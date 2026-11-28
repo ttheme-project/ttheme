@@ -3381,35 +3381,58 @@ pill-train {
 }
 
 [data-art-banner] {
+  --art-h: calc(var(--spacing) * 40);
   position: relative;
-  height: calc(var(--spacing) * 28);
+  isolation: isolate;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: calc(var(--art-h) * 0.7);
   overflow: hidden;
   background: var(--art-field);
   forced-color-adjust: none;
 }
 
+/* Trim each sticker to its drawing so the cast stands side by side; each one
+   after the first tucks behind the one before it. */
 [data-art-banner] img {
-  position: absolute;
-  top: calc(var(--spacing) * -11);
-  left: calc(50% - var(--spacing) * 40);
+  flex: none;
   display: block;
   width: auto;
-  height: calc(var(--spacing) * 40);
+  height: var(--art-h);
+  margin: 0 calc(var(--art-h) * var(--ink-right) / -756) calc(var(--art-h) * -0.025)
+    calc(var(--art-h) * var(--ink-left) / -756);
+}
+
+[data-art-banner] img + img {
+  position: relative;
+  z-index: -1;
+  margin-left: calc(var(--art-h) * (var(--ink-left) / -756 - 0.3));
 }
 
 [data-art-slot] {
-  position: absolute;
-  bottom: -2px;
-  left: calc(50% + var(--spacing) * 24);
+  flex: none;
   display: grid;
   place-items: center;
   width: calc(var(--spacing) * 19);
   height: calc(var(--spacing) * 23);
+  margin-left: calc(var(--spacing) * 3);
   box-sizing: border-box;
   border: 2px dashed color-mix(in oklab, var(--art-ink) 62%, transparent);
   border-bottom: 0;
   border-radius: var(--radius-full, 999px) var(--radius-full, 999px) 0 0;
   color: var(--art-ink);
+}
+
+@media (width < 640px) {
+  [data-art-banner] {
+    --art-h: calc(var(--spacing) * 30);
+  }
+
+  [data-art-slot] {
+    width: calc(var(--spacing) * 15);
+    height: calc(var(--spacing) * 18);
+  }
 }
 
 [data-art-slot] svg {

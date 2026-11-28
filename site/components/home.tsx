@@ -125,7 +125,7 @@ export function Home({
         </div>
       </main>
       <LandingFooter facts={facts} />
-      <ArtCallDialog lead={theme} sticker={stickers[theme.name] as string} />
+      <ArtCallDialog lead={theme} stickers={stickers} />
       <kaomoji-rain>
         <div aria-hidden="true" class="pointer-events-none fixed inset-0 z-50 overflow-hidden" />
       </kaomoji-rain>

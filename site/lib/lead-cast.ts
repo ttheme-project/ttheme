@@ -5,11 +5,13 @@ export interface CastMember {
   name: string
   face: number
   scale: number
+  // Left and right edge of the drawing inside the 1410x756 sticker, in its pixels.
+  ink: readonly [number, number]
 }
 
 export const CAST: readonly CastMember[] = [
-  { name: 'souryuu-asuka-langley', face: 930 / 756, scale: 1 },
-  { name: 'izumi-konata', face: 935 / 756, scale: 1 },
+  { name: 'souryuu-asuka-langley', face: 930 / 756, scale: 1, ink: [521, 1311] },
+  { name: 'izumi-konata', face: 935 / 756, scale: 1, ink: [277, 1367] },
 ]
 
 export interface StickerCredit {

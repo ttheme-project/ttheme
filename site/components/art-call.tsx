@@ -5,6 +5,7 @@ import { Button, LinkButton } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { REPO, REPO_URL } from '@/lib/gallery'
 import { BrandIcon, Icon, NewTab } from '@/lib/icons'
+import { CAST } from '@/lib/lead-cast'
 import { paint, type Theme } from '@/lib/themes'
 
 const ART_CALL = 'art-call'
@@ -97,7 +98,7 @@ function Brand({ icon }: { icon: SimpleIcon }) {
   return <BrandIcon icon={icon} class="size-4 flex-none" />
 }
 
-export function ArtCallDialog({ lead, sticker }: { lead: Theme; sticker: string }) {
+export function ArtCallDialog({ lead, stickers }: { lead: Theme; stickers: Record<string, string> }) {
   return (
     <Dialog id={ART_CALL} aria-labelledby="art-call-title" data-dock class="w-[min(540px,calc(100%-24px))]">
       <div class="flex max-h-[inherit] flex-col">
@@ -118,7 +119,17 @@ export function ArtCallDialog({ lead, sticker }: { lead: Theme; sticker: string 
             aria-hidden="true"
             style={`--art-field:${paint(lead, (shade) => shade.cursor)};--art-ink:${paint(lead, (shade) => shade.background)}`}
           >
-            <img src={sticker} alt="" width="1410" height="756" loading="lazy" decoding="async" />
+            {CAST.map((member) => (
+              <img
+                src={stickers[member.name]}
+                alt=""
+                width="1410"
+                height="756"
+                loading="lazy"
+                decoding="async"
+                style={`--ink-left:${member.ink[0]};--ink-right:${1410 - member.ink[1]}`}
+              />
+            ))}
             <span data-art-slot>
               <Icon node={Plus} />
             </span>

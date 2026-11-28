@@ -5,6 +5,7 @@ import type { Mode } from '../../src/core/mode.ts'
 import { decodePng, type Rgba } from '../../src/core/png.ts'
 import { owned, stem } from '../../src/core/theme.ts'
 import { readBackdrop } from '../../src/pictures/conf.ts'
+import { type DataHome, dataHome, ttShell, ttTerminals } from '../../src/store/paths.ts'
 import { SLOT_CODES } from '../../src/terminals/osc.ts'
 import { type Colors, OWN, SEEN } from './terms.ts'
 
@@ -78,7 +79,7 @@ export function stemName(stemmed: string): string {
 const tables = new Map<string, { stamp: string; palettes: Map<string, Colors> }>()
 
 export function palettesOf(home: string): Map<string, Colors> {
-  const file = join(home, '.config', 'ttheme', 'palettes.zsh')
+  const file = join(ttShell(dataHome({}, home)), 'palettes.zsh')
   const now = stamp(file)
   const kept = tables.get(file)
 
@@ -381,8 +382,8 @@ export function kittyColors(configHome: string): Colors {
   return filled(colors)
 }
 
-export function kittyTheme(configHome: string, palette: string): Colors | undefined {
-  const mode = /^# mode (\S+)$/m.exec(read(join(configHome, 'ttheme', 'kitty.conf')))?.[1] ?? 'dark'
+export function kittyTheme(configHome: string, data: DataHome, palette: string): Colors | undefined {
+  const mode = /^# mode (\S+)$/m.exec(read(join(ttTerminals(data), 'kitty.conf')))?.[1] ?? 'dark'
   const file = join(configHome, 'kitty', 'themes', `${owned(palette)}.${mode}.conf`)
 
   if (!existsSync(file)) {
@@ -588,8 +589,8 @@ export function contourColors(configHome: string, appearance: Mode, profile = co
   return filled(scheme ? contourPick(yamlOf(join(dir, 'colorschemes', `${scheme}.yml`))) : new Map())
 }
 
-export function weztermColors(configHome: string): Colors {
-  const module = read(join(configHome, 'ttheme', 'wezterm.lua'))
+export function weztermColors(configHome: string, data: DataHome): Colors {
+  const module = read(join(ttTerminals(data), 'wezterm.lua'))
 
   const wired =
     read(join(configHome, 'wezterm', 'wezterm.lua')).includes('dofile(') ||

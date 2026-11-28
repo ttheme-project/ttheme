@@ -61,7 +61,7 @@ __tt_ours() {
     while IFS= read -r line; do
       [[ $line == 'typeset -g TTHEME_VERSION='* ]] && { [[ ${line#*=} == $TTHEME_LAYER ]]; return }
     done
-  } < $TTHEME_HOME/start.zsh 2>/dev/null
+  } < $TTHEME_HOME/shell/start.zsh 2>/dev/null
   return 1
 }
 
@@ -80,20 +80,20 @@ __tt_behind() {
 __tt_palettes_load() {
   emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
   local -a at=("")
-  zstat -F %s.%N -A at +mtime -- $TTHEME_HOME/start.zsh 2>/dev/null
+  zstat -F %s.%N -A at +mtime -- $TTHEME_HOME/shell/start.zsh 2>/dev/null
   if [[ $1 != any ]] && ! __tt_ours; then
     TTHEME_PALETTES_AT=$at[1] TTHEME_BEHIND=1
     return 1
   fi
   unset TTHEME_PALETTE TTHEME_SUBJECT TTHEME_ALSO TTHEME_SHORT
-  (( ! TTHEME_PALETTES_IN )) || source $TTHEME_HOME/palettes.zsh || TTHEME_PALETTES_IN=0
-  source $TTHEME_HOME/start.zsh || return 1
+  (( ! TTHEME_PALETTES_IN )) || source $TTHEME_HOME/shell/palettes.zsh || TTHEME_PALETTES_IN=0
+  source $TTHEME_HOME/shell/start.zsh || return 1
   TTHEME_PALETTES_AT=$at[1]
 }
 
 __tt_palettes() {
   local -a at=("")
-  zstat -F %s.%N -A at +mtime -- $TTHEME_HOME/start.zsh 2>/dev/null
+  zstat -F %s.%N -A at +mtime -- $TTHEME_HOME/shell/start.zsh 2>/dev/null
   if [[ $at[1] != "$TTHEME_PALETTES_AT" ]]; then
     if (( ZSH_SUBSHELL )); then
       __tt_palettes_load
@@ -102,7 +102,7 @@ __tt_palettes() {
     fi
   fi
   (( TTHEME_PALETTES_IN )) && return 0
-  source $TTHEME_HOME/palettes.zsh || return 1
+  source $TTHEME_HOME/shell/palettes.zsh || return 1
   TTHEME_PALETTES_IN=1
 }
 
@@ -131,7 +131,7 @@ __tt_fresh() {
   emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
   local -a at reply
   local was=$TTHEME_STARTUP start="$TTHEME_STARTUP ${TTHEME_PALETTE[$TTHEME_STARTUP]}" held=$TTHEME_PAINTED
-  if ! zstat -F %s.%N -A at +mtime -- $TTHEME_HOME/start.zsh 2>/dev/null; then
+  if ! zstat -F %s.%N -A at +mtime -- $TTHEME_HOME/shell/start.zsh 2>/dev/null; then
     [[ -e $TTHEME_HOME ]] || __tt_gone
     return 0
   fi
@@ -196,7 +196,7 @@ __tt_off_here() {
   __tt_reset_reloaded $bg
 }
 
-if [[ -r $TTHEME_HOME/start.zsh ]]; then
+if [[ -r $TTHEME_HOME/shell/start.zsh ]]; then
   __tt_palettes_load || {
     [[ -z ${TTHEME_TRACE-} ]] || __tt_mark cli.start sync
     node $TTHEME_HOME/current/ttheme.js sync </dev/null >/dev/null 2>&1
@@ -208,7 +208,7 @@ else
   return 1
 fi
 
-typeset -g TTHEME_CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}/ttheme/config.zsh
+typeset -g TTHEME_CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}/ttheme/config.zsh TTHEME_DATA=${TTHEME_DATA:-${XDG_DATA_HOME:-$HOME/.local/share}/ttheme}
 
 [[ -r $TTHEME_CONFIG ]] && source "$TTHEME_CONFIG"
 
@@ -1830,7 +1830,7 @@ __tt_pins_map() {
 __tt_keep() {
   local note was="$TTHEME_STARTUP ${TTHEME_PALETTE[$TTHEME_STARTUP]}" followed=""
   note=$(__tt_cli default "$1") || return 1
-  [[ -r $TTHEME_HOME/start.zsh ]] && __tt_palettes_load && __tt_reloaded
+  [[ -r $TTHEME_HOME/shell/start.zsh ]] && __tt_palettes_load && __tt_reloaded
   __tt_hold "$was"
   __tt_follow "$was" && followed=1 && [[ -n $TTHEME_PAINTED ]] && __tt_reloaded
   __tt_worn_shown $2
@@ -1966,7 +1966,7 @@ __tt_installs() {
 }
 
 __tt_installs_done() {
-  [[ -r $TTHEME_HOME/start.zsh ]] || return 0
+  [[ -r $TTHEME_HOME/shell/start.zsh ]] || return 0
   local was=$TTHEME_PALETTES_AT followed=""
   local -a reply
   __tt_specs_named
@@ -1986,7 +1986,7 @@ __tt_installs_done() {
 __tt_switch() {
   __tt_cli "$@" || return
   [[ $1 == off ]] && __tt_unpictured
-  [[ -r $TTHEME_HOME/start.zsh ]] && __tt_palettes_load && __tt_reloaded
+  [[ -r $TTHEME_HOME/shell/start.zsh ]] && __tt_palettes_load && __tt_reloaded
   if ! __tt_active; then
     __tt_reload
     return 0
@@ -2040,7 +2040,7 @@ __tt_mode() {
 }
 
 __tt_resync() {
-  local store=${TTHEME_CONFIG:h}/backgrounds/images.json
+  local store=$TTHEME_DATA/backgrounds/images.json
   local -a was=("") now=("")
   zstat -F %s.%N -A was +mtime -- $store 2>/dev/null
   __tt_cli sync || return 1
@@ -2173,7 +2173,7 @@ __tt_arm() {
 
 __tt_stamp() {
   local -a at=("") pins=("")
-  zstat -F %s.%N -A at +mtime -- $TTHEME_HOME/start.zsh 2>/dev/null
+  zstat -F %s.%N -A at +mtime -- $TTHEME_HOME/shell/start.zsh 2>/dev/null
   zstat -F %s.%N -A pins +mtime -- $TTHEME_PINS_FILE 2>/dev/null
   REPLY="$at[1] $pins[1]"
 }

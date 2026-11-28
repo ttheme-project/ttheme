@@ -35,7 +35,7 @@ import {
 } from '../store/available.ts'
 import { readInstalled } from '../store/installed.ts'
 import { localMarketplaces, type Own, ownFile, ownIn, writeOwn } from '../store/local.ts'
-import { configHome } from '../store/paths.ts'
+import { type DataHome, type Homes, homesOf } from '../store/paths.ts'
 import { overrideOf, readTone, tonedEntry, toneOf, withTone, writeTone } from '../store/tone.ts'
 import { modeFor } from '../store/wiring.ts'
 import { colorless } from '../terminals/osc.ts'
@@ -104,14 +104,14 @@ function whereOf(entry: PaletteEntry, works: readonly Work[]): string {
   return aboutOf(works, entry.subject)?.work.name ?? 'an original'
 }
 
-export function install(home: string, manifest: Manifest, names: string[]) {
-  const state = readInstalled(home)
+export function install(homes: Homes, manifest: Manifest, names: string[]) {
+  const state = readInstalled(homes)
   const fresh = names.filter((n) => !state.palettes.includes(n))
 
   if (fresh.length > 0) {
-    commit(home, manifest, state, { ...state, palettes: [...state.palettes, ...fresh] })
+    commit(homes, manifest, state, { ...state, palettes: [...state.palettes, ...fresh] })
   } else if (names.some((n) => state.palettes.includes(n))) {
-    sync(home, manifest, state)
+    sync(homes, manifest, state)
   }
 
   return { state, fresh }
@@ -138,13 +138,13 @@ interface Adopted {
 }
 
 async function fileInto(
-  home: string,
+  homes: Homes,
   slug: string,
   text: string,
   into: string | undefined,
   what: string,
 ): Promise<string> {
-  const marketplace = await ensureLocal(home, into)
+  const marketplace = await ensureLocal(homes, into)
   const full = `${marketplace.id}/${slug}`
   const problem = nameProblem(full)
 
@@ -160,7 +160,7 @@ async function fileInto(
     throw new Error(`${what} cannot be added — ${(error as Error).message}`)
   }
 
-  const own = ownFile(home, full)
+  const own = ownFile(homes.configHome, full)
 
   if (own && own.text !== text) {
     if (!interactive()) {
@@ -179,14 +179,14 @@ async function fileInto(
     }
   }
 
-  writeOwn(home, full, text)
-  sayProposed(marketplace.id, writeProposals(home, marketplace.dir, [subject]))
+  writeOwn(homes.configHome, full, text)
+  sayProposed(marketplace.id, writeProposals(homes, marketplace.dir, [subject]))
 
   return full
 }
 
-export async function adopt(home: string, code: string, manifest: Manifest, into?: string): Promise<Adopted> {
-  const known = new Map(untuned(home, manifest, false).palettes.map((e) => [e.name, e]))
+export async function adopt(homes: Homes, code: string, manifest: Manifest, into?: string): Promise<Adopted> {
+  const known = new Map(untuned(homes, manifest, false).palettes.map((e) => [e.name, e]))
   const entries: PaletteEntry[] = []
   const placed: PaletteEntry[] = []
   const refused: Refused[] = []
@@ -194,7 +194,7 @@ export async function adopt(home: string, code: string, manifest: Manifest, into
   for (const entry of readCodes(code)) {
     if (publisherOf(entry.name) === '') {
       const text = paletteToml(draftOf(entry))
-      const name = await fileInto(home, entry.name, text, into, `the ${entry.name} in the link`)
+      const name = await fileInto(homes, entry.name, text, into, `the ${entry.name} in the link`)
       entries.push({ ...entry, name })
       continue
     }
@@ -215,7 +215,7 @@ export async function adopt(home: string, code: string, manifest: Manifest, into
   const fresh = placed.filter((e) => !known.has(e.name))
 
   if (fresh.length > 0) {
-    writeKept(home, [...readKept(home), ...fresh])
+    writeKept(homes.dataHome, [...readKept(homes.dataHome), ...fresh])
   }
 
   return { entries, refused }
@@ -225,7 +225,7 @@ export function isPaletteFile(arg: string): boolean {
   return /\.toml$/i.test(arg.trim())
 }
 
-export async function takeFile(home: string, file: string, into: string | undefined): Promise<string[]> {
+export async function takeFile(homes: Homes, file: string, into: string | undefined): Promise<string[]> {
   const path = file.startsWith('~/') ? join(homedir(), file.slice(2)) : resolve(file)
   let text: string
 
@@ -246,7 +246,7 @@ export async function takeFile(home: string, file: string, into: string | undefi
   const names: string[] = []
 
   for (const block of blocks) {
-    names.push(await fileInto(home, block.slug, block.text, into, `${block.slug} in ${file}`))
+    names.push(await fileInto(homes, block.slug, block.text, into, `${block.slug} in ${file}`))
   }
 
   return names
@@ -262,8 +262,8 @@ function problemOf(read: () => void): string | undefined {
   }
 }
 
-function choicesOf(home: string, manifest: Manifest, except: string): Choice[] {
-  return available(home, manifest, false)
+function choicesOf(homes: Homes, manifest: Manifest, except: string): Choice[] {
+  return available(homes, manifest, false)
     .palettes.filter((e) => e.name !== except)
     .map((e) => ({
       name: e.name,
@@ -284,27 +284,27 @@ interface Shelf {
   discard: () => void
 }
 
-export function shelfFor(home: string, name: string): Shelf {
-  const [up, ...others] = rackOf(home, name).map((picture) => picture.key)
+export function shelfFor(homes: Homes, name: string): Shelf {
+  const [up, ...others] = rackOf(homes.dataHome, name).map((picture) => picture.key)
   const before = new Set(up === undefined ? [] : [up, ...others])
 
   return {
-    count: () => rackOf(home, name).length,
-    added: () => rackOf(home, name).filter((picture) => !before.has(picture.key)).length,
-    fresh: () => (heldPictures(home, name) ?? []).filter((picture) => !before.has(imageKey(picture))),
+    count: () => rackOf(homes.dataHome, name).length,
+    added: () => rackOf(homes.dataHome, name).filter((picture) => !before.has(picture.key)).length,
+    fresh: () => (heldPictures(homes.dataHome, name) ?? []).filter((picture) => !before.has(imageKey(picture))),
     discard: () => {
-      const gone = rackOf(home, name).filter((picture) => !before.has(picture.key))
+      const gone = rackOf(homes.dataHome, name).filter((picture) => !before.has(picture.key))
 
       for (const picture of gone) {
-        dropImage(home, name, picture.key)
+        dropImage(homes.dataHome, name, picture.key)
       }
 
       if (up !== undefined && gone.length > 0) {
-        showImage(home, name, up)
+        showImage(homes.dataHome, name, up)
       }
 
       if (gone.length > 0) {
-        refreshPictures(home)
+        refreshPictures(homes)
       }
     },
   }
@@ -316,24 +316,24 @@ function merged(...lists: (readonly SharedPicture[] | undefined)[]): SharedPictu
   return seen.size > 0 ? [...seen.values()] : undefined
 }
 
-function finder(home: string, name: string, text: (edited: Edited) => string): EditorOptions['find'] {
-  if (!showsPictures(process.env, readInstalled(home).terminals)) {
+function finder(homes: Homes, name: string, text: (edited: Edited) => string): EditorOptions['find'] {
+  if (!showsPictures(process.env, readInstalled(homes).terminals)) {
     return undefined
   }
 
   return async (edited, start) => {
     const entry = paletteEntry(readOwnText(name, text(edited)))
-    const { saved } = await findFor(home, entry, start)
+    const { saved } = await findFor(homes, entry, start)
 
-    return { ...(saved ? { note: saved } : {}), count: rackOf(home, name).length }
+    return { ...(saved ? { note: saved } : {}), count: rackOf(homes.dataHome, name).length }
   }
 }
 
 async function editColors(options: EditorOptions, hosted = false): Promise<Edited | undefined> {
   const tty = process.stdout.isTTY === true
-  const home = configHome()
-  const terminals = readInstalled(home).terminals
-  const backdrop = tty ? Backdrop.of(process.env, home, options.name, terminals) : undefined
+  const homes = homesOf()
+  const terminals = readInstalled(homes).terminals
+  const backdrop = tty ? Backdrop.of(process.env, homes.dataHome, options.name, terminals) : undefined
   const layer = tty ? PickerLayer.of(process.env, terminals) : undefined
 
   return runEditor(
@@ -348,9 +348,9 @@ async function editColors(options: EditorOptions, hosted = false): Promise<Edite
 }
 
 export async function runNew(name: string, from: string | undefined, into: string | undefined): Promise<number> {
-  const home = configHome()
-  const manifest = readMarketplaces(home)
-  const marketplace = await ensureLocal(home, into)
+  const homes = homesOf()
+  const manifest = readMarketplaces(homes)
+  const marketplace = await ensureLocal(homes, into)
   const full = name.includes('/') ? name : `${marketplace.id}/${name}`
   const problem = nameProblem(full)
 
@@ -362,27 +362,27 @@ export async function runNew(name: string, from: string | undefined, into: strin
     throw new Error(`palettes in ${marketplace.dir} are named ${marketplace.id}/<palette> — ${full} belongs elsewhere`)
   }
 
-  if (ownFile(home, full)) {
+  if (ownFile(homes.configHome, full)) {
     throw new Error(`${full} already exists — \`ttheme edit ${full}\` changes it`)
   }
 
-  const source = from ? find(available(home, manifest).palettes, from, readInstalled(home).palettes) : undefined
+  const source = from ? find(available(homes, manifest).palettes, from, readInstalled(homes).palettes) : undefined
 
   if (!interactive()) {
     throw new Error('new opens the palette editor — run it in a terminal')
   }
 
   const plain = source
-    ? (shown(home, manifest, false).palettes.find((e) => e.name === source.name) ?? source)
+    ? (shown(homes, manifest, false).palettes.find((e) => e.name === source.name) ?? source)
     : undefined
 
   const kept: Draft | undefined =
     source && plain ? { ...draftOf(source, full), upstream: upstreamFrom(plain) } : undefined
 
-  const held = source ? (heldPictures(home, source.name) ?? source.pictures) : undefined
+  const held = source ? (heldPictures(homes.dataHome, source.name) ?? source.pictures) : undefined
   const blank: Draft = { name: full, ...grow(SEEDS) }
   const rest = kept ?? blank
-  const shelf = shelfFor(home, full)
+  const shelf = shelfFor(homes, full)
 
   const toml = ({ colors }: Edited) => {
     const pictures = merged(held, shelf.fresh())
@@ -394,10 +394,10 @@ export async function runNew(name: string, from: string | undefined, into: strin
     title: 'New palette',
     name: full,
     ...(kept ? { colors: kept } : {}),
-    palettes: choicesOf(home, manifest, full),
+    palettes: choicesOf(homes, manifest, full),
     pictures: shelf.count(),
-    find: finder(home, full, toml),
-    exports: exportsFor(home, full, toml),
+    find: finder(homes, full, toml),
+    exports: exportsFor(homes, full, toml),
     decode: decoded,
     check: (e) => problemOf(() => readOwnText(full, toml(e))),
   })
@@ -409,14 +409,14 @@ export async function runNew(name: string, from: string | undefined, into: strin
     return EXIT.unchanged
   }
 
-  const path = writeOwn(home, full, toml(edited))
-  const proposed = writeProposals(home, marketplace.dir, [rest.subject])
-  const { state: now } = install(home, manifest, [full])
+  const path = writeOwn(homes.configHome, full, toml(edited))
+  const proposed = writeProposals(homes, marketplace.dir, [rest.subject])
+  const { state: now } = install(homes, manifest, [full])
   console.log(`  + ${full}${source ? `  from ${source.name}` : ''}\n    ${path}`)
   sayProposed(marketplace.id, proposed)
   await bringPictures(
-    home,
-    available(home, manifest).palettes.filter((e) => e.name === full),
+    homes,
+    available(homes, manifest).palettes.filter((e) => e.name === full),
     now.terminals,
   )
   console.log(`\n\`ttheme use ${full}\` uses it   \`ttheme edit ${full}\` opens it again`)
@@ -431,18 +431,18 @@ function failuresOf(name: string, source: string, mode: Mode): string[] {
 }
 
 export async function runEdit(name: string): Promise<number> {
-  const home = configHome()
-  const manifest = readMarketplaces(home)
-  const state = readInstalled(home)
-  const full = nameIn(available(home, manifest, false), name, home, state.palettes)
-  const own = mineAt(home, full)
+  const homes = homesOf()
+  const manifest = readMarketplaces(homes)
+  const state = readInstalled(homes)
+  const full = nameIn(available(homes, manifest, false), name, homes.configHome, state.palettes)
+  const own = mineAt(homes.configHome, full)
 
   if (!interactive()) {
     throw new Error('edit opens the palette editor — run it in a terminal')
   }
 
   if (!own) {
-    const count = await editTone(home, full, false)
+    const count = await editTone(homes, full, false)
     console.log(
       count === undefined
         ? 'Nothing changed'
@@ -463,14 +463,14 @@ export async function runEdit(name: string): Promise<number> {
     throw new Error(`${full} in ${own.path} cannot be read — ${(error as Error).message}`)
   }
 
-  const shelf = shelfFor(home, full)
+  const shelf = shelfFor(homes, full)
   const listed = new Set((theme.pictures ?? []).map((picture) => imageKey(picture)))
-  const mode = modeFor(home)
+  const mode = modeFor(homes.configHome)
   const table = mode === modeOf(theme) ? 'colors' : `colors.${mode}`
   const shade = table === 'colors' ? theme : (theme.other ?? mirror(theme))
 
   const clash = clashOf(
-    behindOf(home, manifest).find((b) => b.entry.name === full),
+    behindOf(homes.configHome, manifest).find((b) => b.entry.name === full),
     colorsOfTheme(shade),
   )
 
@@ -488,10 +488,10 @@ export async function runEdit(name: string): Promise<number> {
     name: full,
     colors: colorsOfTheme(shade),
     ...(clash ? { original: clash.original, against: clash.against, notice: clashNote(clash) } : {}),
-    palettes: choicesOf(home, manifest, full),
+    palettes: choicesOf(homes, manifest, full),
     pictures: shelf.count(),
-    find: finder(home, full, rewrite),
-    exports: exportsFor(home, full, rewrite),
+    find: finder(homes, full, rewrite),
+    exports: exportsFor(homes, full, rewrite),
     decode: decoded,
     check: (e) => problemOf(() => readOwnText(full, rewrite(e))),
   })
@@ -512,10 +512,10 @@ export async function runEdit(name: string): Promise<number> {
     return kept ? EXIT.done : EXIT.unchanged
   }
 
-  writeOwn(home, full, after)
+  writeOwn(homes.configHome, full, after)
 
   if (state.palettes.includes(full)) {
-    sync(home, manifest, state)
+    sync(homes, manifest, state)
   }
 
   console.log(
@@ -532,23 +532,23 @@ export async function runEdit(name: string): Promise<number> {
   return EXIT.done
 }
 
-function shownNamed(home: string, name: string): PaletteEntry {
-  return find(shown(home, readMarketplaces(home), false).palettes, name, readInstalled(home).palettes)
+function shownNamed(homes: Homes, name: string): PaletteEntry {
+  return find(shown(homes, readMarketplaces(homes), false).palettes, name, readInstalled(homes).palettes)
 }
 
 export async function runTone(name: string, action: string): Promise<number> {
-  const home = configHome()
+  const homes = homesOf()
 
   if (action === 'reset') {
-    const tone = readTone(home)
-    const base = shownNamed(home, name)
+    const tone = readTone(homes.configHome)
+    const base = shownNamed(homes, name)
 
     if (toneOf(tone, base) === undefined) {
       return EXIT.unchanged
     }
 
-    writeTone(home, withTone(tone, base.name, modeOf(base), {}))
-    sync(home, readMarketplaces(home), readInstalled(home))
+    writeTone(homes.configHome, withTone(tone, base.name, modeOf(base), {}))
+    sync(homes, readMarketplaces(homes), readInstalled(homes))
     process.stderr.write('Back to the original colors')
 
     return 0
@@ -562,7 +562,7 @@ export async function runTone(name: string, action: string): Promise<number> {
     throw new Error('needs a terminal')
   }
 
-  const count = await editTone(home, name, true)
+  const count = await editTone(homes, name, true)
 
   if (count === undefined) {
     return EXIT.unchanged
@@ -577,9 +577,9 @@ function tunedText(count: number): string {
   return `${count} ${count === 1 ? 'color' : 'colors'} tuned`
 }
 
-async function editTone(home: string, name: string, hosted: boolean): Promise<number | undefined> {
-  const base = shownNamed(home, name)
-  const worn = tonedEntry(base, toneOf(readTone(home), base))
+async function editTone(homes: Homes, name: string, hosted: boolean): Promise<number | undefined> {
+  const base = shownNamed(homes, name)
+  const worn = tonedEntry(base, toneOf(readTone(homes.configHome), base))
 
   const edited = await editColors(
     {
@@ -598,24 +598,24 @@ async function editTone(home: string, name: string, hosted: boolean): Promise<nu
     return undefined
   }
 
-  const tone = readTone(home)
+  const tone = readTone(homes.configHome)
   const over = overrideOf(base, listOf(edited.colors))
 
   if (JSON.stringify(over) === JSON.stringify(toneOf(tone, base) ?? {})) {
     return undefined
   }
 
-  writeTone(home, withTone(tone, base.name, modeOf(base), over))
-  sync(home, readMarketplaces(home), readInstalled(home))
+  writeTone(homes.configHome, withTone(tone, base.name, modeOf(base), over))
+  sync(homes, readMarketplaces(homes), readInstalled(homes))
 
   return Object.keys(over).length
 }
 
 export function runCheck(name: string, fix = false): number {
-  const home = configHome()
-  const manifest = readMarketplaces(home)
-  const state = readInstalled(home)
-  const view = available(home, manifest)
+  const homes = homesOf()
+  const manifest = readMarketplaces(homes)
+  const state = readInstalled(homes)
+  const view = available(homes, manifest)
   const entry = find(view.palettes, name, state.palettes)
   console.log(`${entry.name}  ${whereOf(entry, view.works)}\n`)
   console.log(gateLines(entry).join('\n'))
@@ -638,7 +638,7 @@ export function runCheck(name: string, fix = false): number {
   console.log(
     `\n${left.length === 0 ? 'These colors pass' : 'These colors come closer'}:\n${movesText(moves).join('\n')}`,
   )
-  const own = mineAt(home, entry.name)
+  const own = mineAt(homes.configHome, entry.name)
   const theirs = !own
 
   if (!fix) {
@@ -648,9 +648,12 @@ export function runCheck(name: string, fix = false): number {
   }
 
   if (!own) {
-    const base = find(shown(home, manifest, false).palettes, entry.name)
-    writeTone(home, withTone(readTone(home), entry.name, modeOf(base), overrideOf(base, listOf(colorsOfTheme(theme)))))
-    sync(home, manifest, state)
+    const base = find(shown(homes, manifest, false).palettes, entry.name)
+    writeTone(
+      homes.configHome,
+      withTone(readTone(homes.configHome), entry.name, modeOf(base), overrideOf(base, listOf(colorsOfTheme(theme)))),
+    )
+    sync(homes, manifest, state)
     console.log(
       `\nSaved as your tuning of ${entry.name} — R then s in \`ttheme edit ${entry.name}\` puts its own colors back`,
     )
@@ -658,12 +661,12 @@ export function runCheck(name: string, fix = false): number {
     return left.length === 0 ? 0 : 1
   }
 
-  const made = modeOf(find(untuned(home, manifest, false).palettes, entry.name))
+  const made = modeOf(find(untuned(homes, manifest, false).palettes, entry.name))
   const table = modeOf(entry) === made ? 'colors' : `colors.${modeOf(entry)}`
-  const path = writeOwn(home, entry.name, withShade(own.text, colorsOfTheme(theme), table))
+  const path = writeOwn(homes.configHome, entry.name, withShade(own.text, colorsOfTheme(theme), table))
 
   if (state.palettes.includes(entry.name)) {
-    sync(home, manifest, state)
+    sync(homes, manifest, state)
   }
 
   console.log(`\nWrote ${path}`)
@@ -703,16 +706,16 @@ function decoded(text: string): Colors | undefined {
   }
 }
 
-function exportsFor(home: string, full: string, text: (edited: Edited) => string): EditorOptions['exports'] {
+function exportsFor(homes: Homes, full: string, text: (edited: Edited) => string): EditorOptions['exports'] {
   return {
-    code: (edited) => shareCode([draftFor(home, paletteEntry(readOwnText(full, text(edited))))]),
+    code: (edited) => shareCode([draftFor(homes.dataHome, paletteEntry(readOwnText(full, text(edited))))]),
     toml: (edited) => setText([{ slug: slugOf(full), text: text(edited) }]),
     command: 'ttheme add',
   }
 }
 
-export function draftFor(home: string, entry: PaletteEntry): Draft {
-  const held = heldPictures(home, entry.name) ?? entry.pictures
+export function draftFor(dataHome: DataHome, entry: PaletteEntry): Draft {
+  const held = heldPictures(dataHome, entry.name) ?? entry.pictures
   const { pictures: _, ...draft } = draftOf(entry)
 
   return { ...draft, ...(held ? { pictures: held } : {}) }

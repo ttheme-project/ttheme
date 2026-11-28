@@ -7,6 +7,7 @@ import { type Colors, toneFor } from '../core/backdrop-tone.ts'
 import { type Manifest, type PaletteEntry, toTheme } from '../core/manifest.ts'
 import { WIRED, type Wired } from '../core/wired.ts'
 import { installBackdrop } from '../pictures/backdrop.ts'
+import { homesOf } from '../store/paths.ts'
 import type { Output } from '../terminals/emit/types.ts'
 import { WIRINGS } from '../terminals/index.ts'
 import { sync } from './sync.ts'
@@ -79,14 +80,14 @@ function installOf(id: Wired): Map<string, string> {
   }
 
   installPicture(home)
-  sync(home, manifest, state, home)
+  sync(homesOf({}, home), manifest, state, home)
 
   return walk(home)
 }
 
 function installPicture(home: string): void {
   installBackdrop(
-    home,
+    homesOf({}, home).dataHome,
     { ...colors, name: 'ttheme/orla' },
     toneFor(colors, 'cursor'),
     { width: 4, height: 4, data: new Uint8Array(64).fill(90) },

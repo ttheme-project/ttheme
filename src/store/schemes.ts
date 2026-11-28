@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { reach } from './available.ts'
 import { writeAtomic } from './edits.ts'
+import { type CacheHome, ttCache } from './paths.ts'
 
 export interface Corpus {
   schemes: [string, string][]
@@ -14,17 +15,17 @@ const RAW_URL = `https://raw.githubusercontent.com/${REPO}/master/ghostty/`
 const CONCURRENCY = 16
 const FILE_NAME = /^[^./\\\p{Cc}\p{Bidi_Control}][^/\\\p{Cc}\p{Bidi_Control}]*$/u
 
-export function schemesPath(configHome: string): string {
-  return join(configHome, 'ttheme', 'schemes.json')
+export function schemesPath(cacheHome: CacheHome): string {
+  return join(ttCache(cacheHome), 'schemes.json')
 }
 
-export function hasCorpus(configHome: string): boolean {
-  return existsSync(schemesPath(configHome))
+export function hasCorpus(cacheHome: CacheHome): boolean {
+  return existsSync(schemesPath(cacheHome))
 }
 
-export function readCorpus(configHome: string): unknown {
+export function readCorpus(cacheHome: CacheHome): unknown {
   try {
-    return JSON.parse(readFileSync(schemesPath(configHome), 'utf8'))
+    return JSON.parse(readFileSync(schemesPath(cacheHome), 'utf8'))
   } catch {
     return undefined
   }
@@ -57,7 +58,7 @@ async function listed(): Promise<string[]> {
     .filter((name) => FILE_NAME.test(name))
 }
 
-export async function fetchCorpus(configHome: string): Promise<Corpus> {
+export async function fetchCorpus(cacheHome: CacheHome): Promise<Corpus> {
   const names = await listed()
   const queue = [...names]
   const texts = new Map<string, string>()
@@ -82,7 +83,7 @@ export async function fetchCorpus(configHome: string): Promise<Corpus> {
   })
 
   if (schemes.length > 0) {
-    writeAtomic(schemesPath(configHome), `${JSON.stringify({ schemes: Object.fromEntries(schemes) })}\n`)
+    writeAtomic(schemesPath(cacheHome), `${JSON.stringify({ schemes: Object.fromEntries(schemes) })}\n`)
   }
 
   return { schemes, notes }

@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import type { Coloring } from '../core/backdrop-tone.ts'
 import { MAX_PIXELS } from '../core/booru.ts'
 import { decodeImage, decodePng, type Rgba, transparency } from '../core/png.ts'
+import type { DataHome } from '../store/paths.ts'
 import { backgroundsDir, type Paint, type Picture, rackIn, readStore, redrawn, standingOf } from './backdrop.ts'
 import { canRemoveBackground, removeBackground } from './cutout.ts'
 
@@ -50,7 +51,7 @@ function cutOf(dir: string, picture: Picture): () => Rgba | null {
 }
 
 export async function redrawOne(
-  configHome: string,
+  dataHome: DataHome,
   name: string,
   key: string,
   paint: Paint,
@@ -60,7 +61,7 @@ export async function redrawOne(
   coloring?: Coloring,
   sticker = false,
 ): Promise<Picture | null> {
-  const dir = backgroundsDir(configHome)
+  const dir = backgroundsDir(dataHome)
   const picture = rackIn(readStore(dir), name)?.pictures.find((held) => held.key === key)
 
   if (!picture?.original) {
@@ -68,7 +69,7 @@ export async function redrawOne(
   }
 
   const again = (load: () => Rgba | null, cut: boolean) =>
-    redrawn(configHome, name, picture, load, paint, blurring, aligns, home, cut, coloring, sticker)
+    redrawn(dataHome, name, picture, load, paint, blurring, aligns, home, cut, coloring, sticker)
 
   if (picture.cut) {
     return again(cutOf(dir, picture), false)

@@ -29,7 +29,7 @@ import {
   setsDir,
   workFiles,
 } from '../store/local.ts'
-import { configHome } from '../store/paths.ts'
+import { type CacheHome, cacheHome, type Homes, homesOf } from '../store/paths.ts'
 import {
   autoUpdates,
   cachePath,
@@ -73,7 +73,7 @@ function fromGh(): string | undefined {
   }
 }
 
-async function handle(home: string, state: Installed, owner?: string): Promise<string> {
+async function handle(homes: Homes, state: Installed, owner?: string): Promise<string> {
   if (state.author) {
     return state.author
   }
@@ -106,14 +106,14 @@ async function handle(home: string, state: Installed, owner?: string): Promise<s
     author = typed.toLowerCase()
   }
 
-  writeInstalled(home, { ...state, author })
+  writeInstalled(homes, { ...state, author })
   console.log(`Your palettes are named ${author}@<marketplace>/<palette>`)
 
   return author
 }
 
-export function commonsFor(home: string): Commons {
-  return readCommons(home)
+export function commonsFor(cacheHome: CacheHome): Commons {
+  return readCommons(cacheHome)
 }
 
 export function withMarketplaces(
@@ -130,13 +130,13 @@ export function withMarketplaces(
   return { ...rest, marketplaces, ...(kept.length > 0 ? { updates: Object.fromEntries(kept) } : {}) }
 }
 
-function nameTaken(home: string, sources: string[], source: string, name: string): string | undefined {
-  return sources.find((s) => s !== source && !sameMarketplace(s, source) && nameOf(home, s) === name)
+function nameTaken(homes: Homes, sources: string[], source: string, name: string): string | undefined {
+  return sources.find((s) => s !== source && !sameMarketplace(s, source) && nameOf(homes, s) === name)
 }
 
-function unclaimed(home: string, state: Installed, source: string, name: string): string[] {
+function unclaimed(homes: Homes, state: Installed, source: string, name: string): string[] {
   const sources = marketplacesOf(state.marketplaces)
-  const taken = nameTaken(home, sources, source, name)
+  const taken = nameTaken(homes, sources, source, name)
 
   if (taken) {
     throw new Error(
@@ -147,11 +147,11 @@ function unclaimed(home: string, state: Installed, source: string, name: string)
   return sources
 }
 
-function register(home: string, source: string, name: string, auto?: boolean): void {
-  const state = readInstalled(home)
-  const sources = unclaimed(home, state, source, name)
+function register(homes: Homes, source: string, name: string, auto?: boolean): void {
+  const state = readInstalled(homes)
+  const sources = unclaimed(homes, state, source, name)
   const updates = auto === undefined ? { ...state.updates } : { ...state.updates, [source]: auto }
-  writeInstalled(home, withMarketplaces(state, sources.includes(source) ? sources : [...sources, source], updates))
+  writeInstalled(homes, withMarketplaces(state, sources.includes(source) ? sources : [...sources, source], updates))
 }
 
 async function askAuto(id: string): Promise<boolean> {
@@ -171,25 +171,25 @@ async function askAuto(id: string): Promise<boolean> {
   return yes
 }
 
-async function fetching(home: string, source: string): Promise<Fetched> {
+async function fetching(homes: Homes, source: string): Promise<Fetched> {
   const line = pending(`Fetching ${shownSource(source)}`)
 
   try {
-    return await fetchMarketplace(home, source)
+    return await fetchMarketplace(homes, source)
   } finally {
     line.done()
   }
 }
 
-async function repin(home: string, was: string, source: string): Promise<Fetched> {
-  const fetched = await fetching(home, source)
-  const state = readInstalled(home)
-  const sources = unclaimed(home, state, source, fetched.id)
+async function repin(homes: Homes, was: string, source: string): Promise<Fetched> {
+  const fetched = await fetching(homes, source)
+  const state = readInstalled(homes)
+  const sources = unclaimed(homes, state, source, fetched.id)
   const { [was]: auto, ...others } = state.updates ?? {}
   const updates = auto === undefined ? others : { ...others, [source]: auto }
-  storeMarketplace(home, fetched)
+  storeMarketplace(homes.cacheHome, fetched)
   writeInstalled(
-    home,
+    homes,
     withMarketplaces(
       state,
       sources.map((s) => (s === was ? source : s)),
@@ -200,20 +200,20 @@ async function repin(home: string, was: string, source: string): Promise<Fetched
   return fetched
 }
 
-async function addSource(home: string, arg: string): Promise<{ source: string; id: string; fresh: boolean }> {
+async function addSource(homes: Homes, arg: string): Promise<{ source: string; id: string; fresh: boolean }> {
   const source = parseSource(arg)
-  const sources = marketplacesOf(readInstalled(home).marketplaces)
+  const sources = marketplacesOf(readInstalled(homes).marketplaces)
 
   if (sources.includes(source)) {
     console.log(`${shownSource(source)} is already added`)
 
-    return { source, id: nameOf(home, source) ?? source, fresh: false }
+    return { source, id: nameOf(homes, source) ?? source, fresh: false }
   }
 
   const was = isRemote(source) ? sources.find((s) => isRemote(s) && sameMarketplace(s, source)) : undefined
 
   if (was) {
-    const fetched = await repin(home, was, source)
+    const fetched = await repin(homes, was, source)
     console.log(
       `Moved ${fetched.id} to ${refOf(source) ?? 'its default branch'}  ${shownSource(source)} — ${counted(fetched.entries.length)}`,
     )
@@ -223,18 +223,18 @@ async function addSource(home: string, arg: string): Promise<{ source: string; i
 
   if (isLocal(source)) {
     const id = marketplaceId(localIdentity(source))
-    register(home, source, id)
+    register(homes, source, id)
     const count = readMarketplaceDir(source, id).entries.length
     console.log(`Added ${id}  ${shownSource(source)} — ${counted(count)}, always up to date`)
 
     return { source, id, fresh: true }
   }
 
-  const fetched = await fetching(home, source)
+  const fetched = await fetching(homes, source)
   const auto = source === BUILTIN ? undefined : await askAuto(fetched.id)
-  unclaimed(home, readInstalled(home), source, fetched.id)
-  storeMarketplace(home, fetched)
-  register(home, source, fetched.id, auto)
+  unclaimed(homes, readInstalled(homes), source, fetched.id)
+  storeMarketplace(homes.cacheHome, fetched)
+  register(homes, source, fetched.id, auto)
   const count = counted(fetched.entries.length)
   console.log(
     source === BUILTIN
@@ -246,8 +246,8 @@ async function addSource(home: string, arg: string): Promise<{ source: string; i
 }
 
 async function addMarketplace(arg: string): Promise<void> {
-  const home = configHome()
-  const { source, id, fresh } = await addSource(home, arg)
+  const homes = homesOf()
+  const { source, id, fresh } = await addSource(homes, arg)
 
   if (!fresh) {
     return
@@ -264,9 +264,9 @@ async function addMarketplace(arg: string): Promise<void> {
   }
 }
 
-export function dropCache(home: string, source: string): void {
+export function dropCache(cacheHome: CacheHome, source: string): void {
   if (isRemote(source)) {
-    rmSync(cachePath(home, source), { force: true })
+    rmSync(cachePath(cacheHome, source), { force: true })
   }
 }
 
@@ -275,22 +275,22 @@ export function keptNote(kept: string[]): string {
 }
 
 function removeMarketplace(name: string): void {
-  const home = configHome()
-  const state = readInstalled(home)
+  const homes = homesOf()
+  const state = readInstalled(homes)
   const sources = marketplacesOf(state.marketplaces)
-  const source = sources.find((s) => nameOf(home, s) === name) ?? sources.find((s) => s === parseSourceOrNot(name))
+  const source = sources.find((s) => nameOf(homes, s) === name) ?? sources.find((s) => s === parseSourceOrNot(name))
 
   if (!source) {
     throw new Error(`no marketplace named ${name} — the Browse tab of \`ttheme\` lists them`)
   }
 
-  const id = nameOf(home, source)
+  const id = nameOf(homes, source)
   const kept = state.palettes.filter((n) => publisherOf(n) === id)
   const remaining = sources.filter((s) => s !== source)
   const next = withMarketplaces(state, remaining, state.updates ?? {})
-  writeInstalled(home, next)
-  commit(home, readMarketplaces(home), state, next)
-  dropCache(home, source)
+  writeInstalled(homes, next)
+  commit(homes, readMarketplaces(homes), state, next)
+  dropCache(homes.cacheHome, source)
   console.log(`Removed ${id ?? name}  ${shownSource(source)}`)
 
   if (kept.length > 0) {
@@ -306,7 +306,7 @@ function parseSourceOrNot(arg: string): string | undefined {
   }
 }
 
-export function lastUpdate(home: string, source: string, tries = readTries(), now = Date.now()): string {
+export function lastUpdate(homes: Homes, source: string, tries = readTries(), now = Date.now()): string {
   if (isLocal(source)) {
     return 'always up to date'
   }
@@ -315,7 +315,7 @@ export function lastUpdate(home: string, source: string, tries = readTries(), no
     return 'updates with ttheme'
   }
 
-  const fresh = freshness(home, source, tries, now)
+  const fresh = freshness(homes.cacheHome, source, tries, now)
 
   switch (fresh.last) {
     case 'failed':
@@ -350,8 +350,8 @@ async function askName(): Promise<string> {
   return typed.toLowerCase()
 }
 
-export async function ensureLocal(home: string, into?: string): Promise<LocalMarketplace> {
-  const locals = localMarketplaces(home)
+export async function ensureLocal(homes: Homes, into?: string): Promise<LocalMarketplace> {
+  const locals = localMarketplaces(homes.configHome)
 
   if (into) {
     const hit = locals.find((m) => m.name === into || m.id === into || m.dir === parseSourceOrNot(into))
@@ -377,16 +377,16 @@ export async function ensureLocal(home: string, into?: string): Promise<LocalMar
     )
   }
 
-  return newLocal(home)
+  return newLocal(homes)
 }
 
-export async function newLocal(home: string): Promise<LocalMarketplace> {
+export async function newLocal(homes: Homes): Promise<LocalMarketplace> {
   const name = await askName()
 
-  return initLocal(home, defaultLocal(home, name), name)
+  return initLocal(homes, defaultLocal(homes.configHome, name), name)
 }
 
-async function initLocal(home: string, dir: string, name: string, owner?: string): Promise<LocalMarketplace> {
+async function initLocal(homes: Homes, dir: string, name: string, owner?: string): Promise<LocalMarketplace> {
   const fresh = !existsSync(join(dir, MARKETPLACE_FILE))
   let identity: Identity
 
@@ -401,14 +401,14 @@ async function initLocal(home: string, dir: string, name: string, owner?: string
       throw new Error(`${dir} is not empty — pick a new folder for the marketplace`)
     }
 
-    identity = { owner: await handle(home, readInstalled(home), owner), name }
+    identity = { owner: await handle(homes, readInstalled(homes), owner), name }
     scaffold(dir, identity)
   } else {
     identity = localIdentity(dir)
   }
 
   const id = marketplaceId(identity)
-  register(home, dir, id)
+  register(homes, dir, id)
   console.log(`${fresh ? 'Made' : 'Added'} your marketplace ${id}  ${shownSource(dir)}`)
 
   return { dir, ...identity, id }
@@ -419,13 +419,13 @@ function pathLike(arg: string): boolean {
 }
 
 async function initMarketplace(arg: string | undefined, owner?: string): Promise<void> {
-  const home = configHome()
+  const homes = homesOf()
 
   const name =
     arg && !pathLike(arg) ? arg.toLowerCase() : arg ? basename(parseSource(arg)).toLowerCase() : await askName()
 
-  const dir = arg && pathLike(arg) ? parseSource(arg) : defaultLocal(home, name)
-  await initLocal(home, dir, name, owner)
+  const dir = arg && pathLike(arg) ? parseSource(arg) : defaultLocal(homes.configHome, name)
+  await initLocal(homes, dir, name, owner)
   console.log(
     '\n`ttheme new <palette> --from <palette>` puts palettes in it — `ttheme share` puts it on GitHub, where others add it',
   )
@@ -569,7 +569,7 @@ function againstCommons(
   return findings
 }
 
-export function checkMarketplace(arg: string | undefined, commons = commonsFor(configHome())): number {
+export function checkMarketplace(arg: string | undefined, commons = commonsFor(cacheHome())): number {
   const dir = arg ? parseSource(arg) : process.cwd()
   const path = join(dir, MARKETPLACE_FILE)
 
@@ -664,7 +664,7 @@ export async function runMarketplace(
 
       return
     case 'check':
-      await refreshCommons(configHome()).catch(() => false)
+      await refreshCommons(cacheHome()).catch(() => false)
 
       return checkMarketplace(arg)
     default:

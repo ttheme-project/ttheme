@@ -27,7 +27,7 @@ __tt_unpictured() {
 }
 
 __tt_unpictured_ghostty() {
-  local REPLY dir=${TTHEME_CONFIG:h}/backgrounds
+  local REPLY dir=$TTHEME_DATA/backgrounds
   __tt_ghostty_shown && [[ -n $REPLY ]] || return 0
   __tt_put $dir/shown.conf "config-file = ?.conf"
 }
@@ -66,7 +66,7 @@ __tt_reload_ghostty() {
 __tt_reload_wezterm() { [[ -z $TTHEME_PAINTED ]] && (( $+functions[__tt_wezterm_var] )) && __tt_wezterm_var ttheme_reload 1; return 0 }
 
 __tt_ghostty_shown() {
-  local f=${TTHEME_CONFIG:h}/backgrounds/shown.conf
+  local f=$TTHEME_DATA/backgrounds/shown.conf
   REPLY=""
   [[ -r $f ]] || return 1
   REPLY=${${"$(<$f)"}##*\?}

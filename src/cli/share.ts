@@ -13,7 +13,7 @@ import { available, find, readBundled, readMarketplaces, shown, untuned } from '
 import { writeAtomic } from '../store/edits.ts'
 import { readInstalled } from '../store/installed.ts'
 import { dropOwnIn, type LocalMarketplace, localMarketplaces, ownIn, writeOwnIn } from '../store/local.ts'
-import { configHome } from '../store/paths.ts'
+import { type Homes, homesOf } from '../store/paths.ts'
 import { REPO_NAME, readMarketplaceInfo, shownSource } from '../store/sources.ts'
 import { readTone, tonedModes } from '../store/tone.ts'
 import { colorless } from '../terminals/osc.ts'
@@ -98,15 +98,15 @@ async function askTone(names: string[], renamed: boolean): Promise<Tone> {
 }
 
 async function toned(
-  home: string,
+  homes: Homes,
   manifest: Manifest,
   names: readonly string[],
   tone: Tone | undefined,
   renamed: boolean,
 ): Promise<Toned[]> {
-  const view = untuned(home, manifest)
-  const tones = readTone(home)
-  const installed = readInstalled(home).palettes
+  const view = untuned(homes, manifest)
+  const tones = readTone(homes.configHome)
+  const installed = readInstalled(homes).palettes
 
   const pairs = names.map((name) => {
     const original = find(view.palettes, name, installed)
@@ -165,13 +165,13 @@ function showLink(link: string, note: (scanned: boolean) => string, smaller: str
 }
 
 export async function runShare(names: readonly string[], tone?: Tone): Promise<void> {
-  const home = configHome()
-  const manifest = readMarketplaces(home)
-  const shared = [...new Map((await toned(home, manifest, names, tone, true)).map((s) => [s.entry.name, s])).values()]
+  const homes = homesOf()
+  const manifest = readMarketplaces(homes)
+  const shared = [...new Map((await toned(homes, manifest, names, tone, true)).map((s) => [s.entry.name, s])).values()]
   const used = new Set<string>()
 
   const drafts: Draft[] = shared.map(({ entry, original, tuned }) => {
-    const draft = draftFor(home, entry)
+    const draft = draftFor(homes.dataHome, entry)
     const name = tuned ? freeName(tunedName(entry.name), used) : draft.name
     const problem = tuned ? slugProblem(name) : undefined
 
@@ -239,11 +239,11 @@ export async function runShareAsked(tone?: Tone): Promise<void> {
     return shareMarketplace(tone)
   }
 
-  const home = configHome()
-  const manifest = readMarketplaces(home)
+  const homes = homesOf()
+  const manifest = readMarketplaces(homes)
   const worn = process.env.TTHEME_WORN
 
-  const picked = await pickPalettes(available(home, manifest, false), worn ? [worn] : [], 'palette', true, 'share')
+  const picked = await pickPalettes(available(homes, manifest, false), worn ? [worn] : [], 'palette', true, 'share')
 
   if (!picked) {
     throw new Cancelled()
@@ -252,11 +252,11 @@ export async function runShareAsked(tone?: Tone): Promise<void> {
   return runShare(picked, tone)
 }
 
-async function pickMarketplace(home: string): Promise<LocalMarketplace> {
-  const locals = localMarketplaces(home)
+async function pickMarketplace(homes: Homes): Promise<LocalMarketplace> {
+  const locals = localMarketplaces(homes.configHome)
 
   if (locals.length === 0) {
-    return newLocal(home)
+    return newLocal(homes)
   }
 
   const remotes = await Promise.all(locals.map((m) => remoteOf(m.dir)))
@@ -279,7 +279,7 @@ async function pickMarketplace(home: string): Promise<LocalMarketplace> {
     }),
   )
 
-  return locals.find((m) => m.id === choice) ?? newLocal(home)
+  return locals.find((m) => m.id === choice) ?? newLocal(homes)
 }
 
 interface Copy {
@@ -325,7 +325,7 @@ async function settle(
 }
 
 async function copiesFor(
-  home: string,
+  homes: Homes,
   manifest: Manifest,
   marketplace: LocalMarketplace,
   picked: readonly PaletteEntry[],
@@ -339,10 +339,10 @@ async function copiesFor(
   const copies: Copy[] = []
   const used = new Set<string>()
   const taken = (slug: string) => used.has(slug) || keptBy.has(slug) || (files.has(slug) && !leaving.has(slug))
-  const plain = new Map(shown(home, manifest, false).palettes.map((e) => [e.name, e]))
+  const plain = new Map(shown(homes, manifest, false).palettes.map((e) => [e.name, e]))
 
   const shared = await toned(
-    home,
+    homes,
     manifest,
     picked.map((e) => e.name),
     tone,
@@ -370,7 +370,13 @@ async function copiesFor(
     used.add(slug)
     keptBy.delete(slug)
     const full = `${marketplace.id}/${slug}`
-    const copy: Draft = { ...draftFor(home, entry), name: full, upstream: upstreamFrom(plain.get(entry.name) ?? entry) }
+
+    const copy: Draft = {
+      ...draftFor(homes.dataHome, entry),
+      name: full,
+      upstream: upstreamFrom(plain.get(entry.name) ?? entry),
+    }
+
     readOwnText(full, paletteToml(copy))
     copies.push({ entry, slug, draft: copy, kind })
   }
@@ -429,16 +435,16 @@ async function shareMarketplace(tone?: Tone): Promise<void> {
     throw new Error(problem)
   }
 
-  const home = configHome()
-  const marketplace = await pickMarketplace(home)
+  const homes = homesOf()
+  const marketplace = await pickMarketplace(homes)
   const remote = await remoteOf(marketplace.dir)
 
   if (remote === 'elsewhere') {
     throw new Error(`${shownSource(marketplace.dir)} pushes to a remote that is not on GitHub — sharing needs GitHub`)
   }
 
-  const manifest = readMarketplaces(home)
-  const view = available(home, manifest, false)
+  const manifest = readMarketplaces(homes)
+  const view = available(homes, manifest, false)
   const all = view.palettes
   const own = all.filter((e) => publisherOf(e.name) === marketplace.id)
 
@@ -459,7 +465,7 @@ async function shareMarketplace(tone?: Tone): Promise<void> {
   const dropped = own.filter((e) => !chosen.has(e.name))
 
   const copies = await copiesFor(
-    home,
+    homes,
     manifest,
     marketplace,
     all.filter((e) => chosen.has(e.name) && publisherOf(e.name) !== marketplace.id),
@@ -468,7 +474,7 @@ async function shareMarketplace(tone?: Tone): Promise<void> {
     tone,
   )
 
-  const proposals = proposalsFor(view.works, readBundled(home).commons.works, marketplace.dir, [
+  const proposals = proposalsFor(view.works, readBundled(homes).commons.works, marketplace.dir, [
     ...kept.map((entry) => entry.subject),
     ...copies.map((copy) => copy.draft.subject),
   ])

@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { owned } from '../core/theme.ts'
 import { backupPath } from '../store/edits.ts'
+import { type DataHome, ttTerminals } from '../store/paths.ts'
 import {
   BLOCK,
   BLOCK_BEGIN,
@@ -101,8 +102,8 @@ export function alacrittyConfig(at: At): AlacrittyConfig {
   }
 }
 
-function alacrittyOwn(configHome: string): string {
-  return join(configHome, 'ttheme', 'alacritty.toml')
+function alacrittyOwn(dataHome: DataHome): string {
+  return join(ttTerminals(dataHome), 'alacritty.toml')
 }
 
 function alacrittyOwnText(theme: string | undefined): string {
@@ -110,7 +111,7 @@ function alacrittyOwnText(theme: string | undefined): string {
 }
 
 function pointer(at: At): string {
-  const own = alacrittyOwn(at.configHome)
+  const own = alacrittyOwn(at.dataHome)
 
   return fromHome(own, at.home, '~') ?? own
 }
@@ -135,14 +136,14 @@ export const alacritty: Wiring = {
     const ahead = theme === undefined || existsSync(theme)
 
     if (ahead) {
-      out.write(alacrittyOwn(ctx.configHome), alacrittyOwnText(theme))
+      out.write(alacrittyOwn(ctx.dataHome), alacrittyOwnText(theme))
     }
 
     out.themes(alacritty)
     pruneThemes(alacritty, ctx, out)
 
     if (!ahead) {
-      out.write(alacrittyOwn(ctx.configHome), alacrittyOwnText(theme))
+      out.write(alacrittyOwn(ctx.dataHome), alacrittyOwnText(theme))
     }
 
     const config = alacrittyConfig(ctx)
@@ -163,7 +164,7 @@ export const alacritty: Wiring = {
     return !config.yaml && upsertAlacrittyImport(readText(config.file), pointer(now)) !== undefined
       ? [
           `Edit ${tilde(config.file, now.home)} — a ttheme block: general.import`,
-          `Write ${tilde(alacrittyOwn(now.configHome), now.home)} — general.import`,
+          `Write ${tilde(alacrittyOwn(now.dataHome), now.home)} — general.import`,
         ]
       : []
   },

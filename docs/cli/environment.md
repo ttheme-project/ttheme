@@ -9,13 +9,14 @@ before ttheme loads wins over `config.zsh`.
 
 | Variable | Default | What ttheme keeps there |
 |---|---|---|
-| `XDG_CONFIG_HOME` | `~/.config` | `ttheme/`, your settings, palettes and pictures and the command itself |
-| `XDG_STATE_HOME` | `~/.local/state` | `ttheme/`, what it remembers between runs |
-| `XDG_DATA_HOME` | `~/.local/share` | On Linux, the themes it writes for Warp and Konsole |
+| `XDG_CONFIG_HOME` | `~/.config` | `ttheme/`, your settings, pins and own palettes |
+| `XDG_DATA_HOME` | `~/.local/share` | `ttheme/`, your pictures, the command itself and the files it makes for your shell and terminals; on Linux, the themes it writes for Warp and Konsole |
+| `XDG_STATE_HOME` | `~/.local/state` | `ttheme/`, what this machine remembers between runs |
+| `XDG_CACHE_HOME` | `~/.cache` | `ttheme/`, what it fetches again when it is gone |
 
 Set them before you run `init`, and the same way for every shell: the line
 `init` adds to your shell's startup file looks for ttheme under
-`XDG_CONFIG_HOME`.
+`XDG_DATA_HOME`.
 
 ## Network
 

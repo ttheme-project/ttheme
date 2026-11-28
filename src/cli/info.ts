@@ -4,7 +4,7 @@ import { arch, platform, release } from 'node:os'
 import pkg from '../../package.json' with { type: 'json' }
 import { SITES, unsigned } from '../core/booru.ts'
 import { readInstalled } from '../store/installed.ts'
-import { configHome } from '../store/paths.ts'
+import { type Homes, homesOf } from '../store/paths.ts'
 import { SETTING_NAMES, settingDefault, settingPrivate } from '../store/wiring.ts'
 import { detectTerminal, editorOf, type Terminal, TRAITS } from '../terminals/terminal.ts'
 
@@ -110,9 +110,9 @@ function shellLine(env: Env): string {
   return (env.SHELL ? run(env.SHELL, ['--version'])?.split('\n')[0] : undefined) ?? env.SHELL ?? 'unknown'
 }
 
-function wiredLine(home: string): string {
+function wiredLine(homes: Homes): string {
   try {
-    const { terminals } = readInstalled(home)
+    const { terminals } = readInstalled(homes)
 
     return terminals.length > 0 ? terminals.join(', ') : 'none'
   } catch {
@@ -150,7 +150,7 @@ export function runInfo(): void {
     ['OS', osLine()],
     ['Shell', shellLine(env)],
     ['Terminal', describeTerminal(env)],
-    ['Wired', wiredLine(configHome())],
+    ['Wired', wiredLine(homesOf())],
     ['Settings', settingsLine(env)],
     ['Missing', neededLine()],
   ]

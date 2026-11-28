@@ -269,19 +269,22 @@ test('an update that leaves another ttheme installed than the one asked for stop
     PATH: process.env.PATH,
     XDG_STATE_HOME: process.env.XDG_STATE_HOME,
     XDG_CONFIG_HOME: process.env.XDG_CONFIG_HOME,
+    XDG_DATA_HOME: process.env.XDG_DATA_HOME,
     npm_config_user_agent: process.env.npm_config_user_agent,
   }
 
   const log = console.log
 
   try {
-    const home = join(dir, 'config', 'ttheme')
+    const home = join(dir, 'data', 'ttheme')
     const npx = join(dir, 'bin', 'npx')
     mkdirSync(join(dir, 'bin'))
     mkdirSync(join(dir, 'config', 'ttheme'), { recursive: true })
+    mkdirSync(home, { recursive: true })
     process.env.PATH = `${join(dir, 'bin')}:${process.env.PATH}`
     process.env.XDG_STATE_HOME = join(dir, 'state')
     process.env.XDG_CONFIG_HOME = join(dir, 'config')
+    process.env.XDG_DATA_HOME = join(dir, 'data')
     delete process.env.npm_config_user_agent
     console.log = () => {}
 

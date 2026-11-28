@@ -5,6 +5,7 @@ import type { PaletteEntry } from '../../core/manifest.ts'
 import { backgroundsDir, rackOf } from '../../pictures/backdrop.ts'
 import type { Pick } from '../../pictures/fit.ts'
 import type { Renderer } from '../../pictures/render.ts'
+import type { DataHome, Homes } from '../../store/paths.ts'
 import { LOCAL } from './attach.ts'
 import type { Kept } from './kept.ts'
 import type { Paint } from './paint.ts'
@@ -13,10 +14,10 @@ import { type Grid, heldPath, previewPath, previewStem } from './session.ts'
 
 export const THUMB = 12
 
-export function heldOf(home: string, name: string): Held[] {
-  const dir = backgroundsDir(home)
+export function heldOf(dataHome: DataHome, name: string): Held[] {
+  const dir = backgroundsDir(dataHome)
 
-  return rackOf(home, name).flatMap((picture, i): Held[] => {
+  return rackOf(dataHome, name).flatMap((picture, i): Held[] => {
     const [, key, id] = /^([a-z.]+)_(\d+)$/.exec(picture.key) ?? []
     const site = [...SITES, LOCAL].find((s) => s.key === key)
 
@@ -40,7 +41,7 @@ export function heldOf(home: string, name: string): Held[] {
 interface Host {
   view: Owns<ThumbsView>
   grid: () => Grid
-  home: string
+  homes: Homes
   entry: PaletteEntry
   scratch: string
   signal: AbortSignal
@@ -62,7 +63,7 @@ export class Thumbs {
 
   private readonly view: Owns<ThumbsView>
   private readonly grid: () => Grid
-  private readonly home: string
+  private readonly homes: Homes
   private readonly entry: PaletteEntry
   private readonly scratch: string
   private readonly signal: AbortSignal
@@ -74,7 +75,7 @@ export class Thumbs {
   constructor(host: Host) {
     this.view = host.view
     this.grid = host.grid
-    this.home = host.home
+    this.homes = host.homes
     this.entry = host.entry
     this.scratch = host.scratch
     this.signal = host.signal
@@ -120,7 +121,7 @@ export class Thumbs {
   }
 
   holds(): void {
-    this.view.held = heldOf(this.home, this.entry.name).map((held) => {
+    this.view.held = heldOf(this.homes.dataHome, this.entry.name).map((held) => {
       const thumb = this.heldFiles.get(held.from)
 
       return thumb ? { ...held, thumb } : held

@@ -20,7 +20,7 @@ import { redrawOne } from '../pictures/redrawing.ts'
 import { Pool } from '../pictures/render.ts'
 import { type View, viewOf } from '../store/available.ts'
 import { readInstalled } from '../store/installed.ts'
-import { configHome } from '../store/paths.ts'
+import { type DataHome, type Homes, homesOf } from '../store/paths.ts'
 import { blurOf, stickerOf } from '../store/wiring.ts'
 import { aligns as alignsFor, refreshPictures } from './sync.ts'
 
@@ -45,20 +45,20 @@ function plural(n: number): string {
 }
 
 export async function redrawPictures(
-  home: string,
+  homes: Homes,
   say: (line: string) => void,
   user = homedir(),
   { emit = true, view, step, ownColors = false }: Redrawing = {},
 ): Promise<number> {
-  const store = readStore(backgroundsDir(home))
+  const store = readStore(backgroundsDir(homes.dataHome))
 
   if (Object.keys(store.palettes).length === 0) {
     return 0
   }
 
-  const blurring = blurOf(home)
-  const sticker = stickerOf(home)
-  const shown = (view ?? viewOf(home, undefined, true, Object.keys(store.palettes))).available
+  const blurring = blurOf(homes.configHome)
+  const sticker = stickerOf(homes.configHome)
+  const shown = (view ?? viewOf(homes, undefined, true, Object.keys(store.palettes))).available
   const entries = new Map(shown.palettes.map((entry) => [entry.name, entry]))
   const swaps: Job[] = []
   const draws: Job[] = []
@@ -84,18 +84,18 @@ export async function redrawPictures(
   const total = swaps.length + draws.length
 
   if (total === 0) {
-    await shrinkBare(home)
+    await shrinkBare(homes.dataHome)
 
     return 0
   }
 
-  const aligns = alignsFor(readInstalled(home).terminals)
+  const aligns = alignsFor(readInstalled(homes).terminals)
   const drawn: { name: string; picture: Picture }[] = []
   const tried: { name: string; picture: Picture }[] = []
   let done = 0
 
   for (const job of swaps) {
-    const next = swapped(home, job.name, job.picture, job.paint, aligns, user)
+    const next = swapped(homes.dataHome, job.name, job.picture, job.paint, aligns, user)
 
     if (next) {
       drawn.push({ name: job.name, picture: next })
@@ -115,7 +115,7 @@ export async function redrawPictures(
     const results = await pool.map(
       draws.map(({ name, paint, picture, attempt }) => ({
         job: 'redraw' as const,
-        home,
+        dataHome: homes.dataHome,
         user,
         name,
         key: picture.key,
@@ -146,40 +146,40 @@ export async function redrawPictures(
     })
   }
 
-  applyRedraw(home, [...drawn, ...tried])
-  await shrinkBare(home)
+  applyRedraw(homes.dataHome, [...drawn, ...tried])
+  await shrinkBare(homes.dataHome)
 
   if (emit && drawn.length > 0) {
-    refreshPictures(home, user, undefined, view)
+    refreshPictures(homes, user, undefined, view)
   }
 
   return drawn.length
 }
 
-async function shrinkBare(home: string): Promise<void> {
-  const bare = thumbless(home)
+async function shrinkBare(dataHome: DataHome): Promise<void> {
+  const bare = thumbless(dataHome)
 
   if (bare.length <= 2) {
     for (const { name, key } of bare) {
-      writeThumb(home, name, key)
+      writeThumb(dataHome, name, key)
     }
 
     return
   }
 
   const pool = new Pool(Math.min(WORKERS, availableParallelism() - 1, bare.length))
-  await pool.map(bare.map(({ name, key }) => ({ job: 'shrink' as const, home, name, key })))
+  await pool.map(bare.map(({ name, key }) => ({ job: 'shrink' as const, dataHome: dataHome, name, key })))
   pool.close()
 }
 
 export async function redrawColoring(
-  home: string,
+  homes: Homes,
   name: string,
   coloring: Coloring,
   key?: string,
   user = homedir(),
 ): Promise<{ key: string; changed: boolean }> {
-  const rack = rackIn(readStore(backgroundsDir(home)), name)
+  const rack = rackIn(readStore(backgroundsDir(homes.dataHome)), name)
   const picture = rack?.pictures.find((held) => held.key === (key ?? rack.active))
 
   if (!rack || !picture) {
@@ -190,39 +190,39 @@ export async function redrawColoring(
     return { key: picture.key, changed: false }
   }
 
-  const view = viewOf(home)
+  const view = viewOf(homes)
   const entry = view.available.palettes.find((held) => held.name === name)
 
   if (!entry) {
     throw new Error(`no palette called ${name}`)
   }
 
-  const aligns = alignsFor(readInstalled(home).terminals)
+  const aligns = alignsFor(readInstalled(homes).terminals)
 
   const drawn = await redrawOne(
-    home,
+    homes.dataHome,
     name,
     picture.key,
     paintFor(entry),
-    blurOf(home),
+    blurOf(homes.configHome),
     aligns,
     user,
     coloring,
-    stickerOf(home),
+    stickerOf(homes.configHome),
   )
 
   if (!drawn) {
     throw new Error(`${name} ${picture.key} has no original to draw it from`)
   }
 
-  applyRedraw(home, [{ name, picture: drawn }])
-  refreshPictures(home, user, undefined, view)
+  applyRedraw(homes.dataHome, [{ name, picture: drawn }])
+  refreshPictures(homes, user, undefined, view)
 
   return { key: picture.key, changed: true }
 }
 
 export async function runRedraw(): Promise<number> {
-  await redrawPictures(configHome(), (line) => process.stderr.write(`${line}\n`))
+  await redrawPictures(homesOf(), (line) => process.stderr.write(`${line}\n`))
 
   return 0
 }

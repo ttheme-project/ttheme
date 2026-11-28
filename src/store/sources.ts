@@ -6,7 +6,7 @@ import { type Freshness, freshnessOf } from '../core/freshness.ts'
 import { escaped, inert } from '../core/text.ts'
 import { BUILTIN, type Identity, MARKETPLACE_FILE, nameProblem } from '../core/theme.ts'
 import { writeAtomic } from './edits.ts'
-import { stateRoot } from './paths.ts'
+import { type CacheHome, type Homes, stateRoot, ttCache } from './paths.ts'
 
 export const MARKETPLACE_KEYS = ['$schema', 'name', 'description', 'owner']
 
@@ -25,12 +25,22 @@ export function marketplacesOf(marketplaces: string[] | undefined): string[] {
   return marketplaces ?? [BUILTIN]
 }
 
+export function fromTilde(source: string, home = homedir()): string {
+  return source === '~' || source.startsWith('~/') ? join(home, source.slice(1)) : source
+}
+
+export function toTilde(source: string, home = homedir()): string {
+  return source.startsWith(`${home}/`) ? `~${source.slice(home.length)}` : source
+}
+
 export function marketplaceSources(configHome: string): string[] {
   try {
     const { marketplaces } = JSON.parse(readFileSync(installedPath(configHome), 'utf8')) as { marketplaces?: unknown }
 
     return marketplacesOf(
-      Array.isArray(marketplaces) ? marketplaces.filter((m): m is string => typeof m === 'string') : undefined,
+      Array.isArray(marketplaces)
+        ? marketplaces.filter((m): m is string => typeof m === 'string').map((m) => fromTilde(m))
+        : undefined,
     )
   } catch {
     return [BUILTIN]
@@ -117,12 +127,12 @@ export function remoteOwner(source: string): string {
   return source.slice(0, source.indexOf('/'))
 }
 
-export function marketplacesDir(configHome: string): string {
-  return join(configHome, 'ttheme', 'marketplaces')
+export function marketplacesDir(cacheHome: CacheHome): string {
+  return join(ttCache(cacheHome), 'marketplaces')
 }
 
-export function cachePath(configHome: string, source: string): string {
-  return join(marketplacesDir(configHome), `${repoOf(source).replace('/', '--')}.json`)
+export function cachePath(cacheHome: CacheHome, source: string): string {
+  return join(marketplacesDir(cacheHome), `${repoOf(source).replace('/', '--')}.json`)
 }
 
 export const WORKS_LIST = 'works'
@@ -185,12 +195,12 @@ export function freshnessAt(
 }
 
 export function freshness(
-  configHome: string,
+  cacheHome: CacheHome,
   source: string,
   tries: Readonly<Record<string, Tried>> = readTries(),
   now = Date.now(),
 ): Freshness {
-  return freshnessAt(isRemote(source) ? cachePath(configHome, source) : undefined, source, tries, now)
+  return freshnessAt(isRemote(source) ? cachePath(cacheHome, source) : undefined, source, tries, now)
 }
 
 export function localRoot(configHome: string): string {

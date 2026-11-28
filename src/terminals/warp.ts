@@ -20,7 +20,7 @@ import type { Theme } from '../core/theme.ts'
 import { inOther, owned, stem } from '../core/theme.ts'
 import type { ProfileBackground } from '../pictures/conf.ts'
 import { backupOnce, editUserFile, listing, relink, spareBackup, symlinked, writeAtomic } from '../store/edits.ts'
-import { dataHome } from '../store/paths.ts'
+import { dataHome, type StateHome, ttState } from '../store/paths.ts'
 import { readText, running, tilde } from './common.ts'
 import { warp as emitter, WARP_PART, type WarpPicture, warpPictureFile, warpTheme, warpThemeFile } from './emit/warp.ts'
 import type { At, Ctx, Out, Unwired, Wiring } from './types.ts'
@@ -83,12 +83,12 @@ export const WARP_DEFAULT = '"dark"'
 
 export const WARP_SYSTEM_DEFAULT = '{ light = "light", dark = "dark" }'
 
-function warpOwn(configHome: string, channel: WarpChannel, kind: string): string {
-  return join(configHome, 'ttheme', `${channel === 'stable' ? 'warp' : `warp-${channel}`}.${kind}`)
+function warpOwn(stateHome: StateHome, channel: WarpChannel, kind: string): string {
+  return join(ttState(stateHome), `${channel === 'stable' ? 'warp' : `warp-${channel}`}.${kind}`)
 }
 
-export function warpBasePath(configHome: string, channel: WarpChannel = 'stable'): string {
-  return warpOwn(configHome, channel, 'base')
+export function warpBasePath(stateHome: StateHome, channel: WarpChannel = 'stable'): string {
+  return warpOwn(stateHome, channel, 'base')
 }
 
 const WARP_SECTION = '[appearance.themes]'
@@ -198,10 +198,10 @@ export interface WarpPlan {
   side: WarpSide
 }
 
-export function readWarpSide(configHome: string, channel: WarpChannel = 'stable'): WarpSide {
+export function readWarpSide(stateHome: StateHome, channel: WarpChannel = 'stable'): WarpSide {
   return Object.fromEntries(
     WARP_SIDES.flatMap((kind) => {
-      const path = warpOwn(configHome, channel, kind)
+      const path = warpOwn(stateHome, channel, kind)
 
       return existsSync(path) ? [[kind, readText(path)]] : []
     }),
@@ -291,7 +291,7 @@ function withoutContrast(content: string, made: string): string {
 }
 
 export function applyWarp(
-  configHome: string,
+  stateHome: StateHome,
   channel: WarpChannel,
   before: WarpSide,
   plan: WarpPlan,
@@ -301,7 +301,7 @@ export function applyWarp(
     const next = plan.side[kind]
 
     if (next !== undefined && next !== before[kind]) {
-      writeAtomic(warpOwn(configHome, channel, kind), next)
+      writeAtomic(warpOwn(stateHome, channel, kind), next)
     }
   }
 
@@ -309,16 +309,16 @@ export function applyWarp(
 
   for (const kind of WARP_SIDES) {
     if (plan.side[kind] === undefined && before[kind] !== undefined) {
-      rmSync(warpOwn(configHome, channel, kind), { force: true })
+      rmSync(warpOwn(stateHome, channel, kind), { force: true })
     }
   }
 }
 
-export function wearWarpTheme(file: string, value: string, configHome: string, channel: WarpChannel): void {
+export function wearWarpTheme(file: string, value: string, stateHome: StateHome, channel: WarpChannel): void {
   const content = readFileSync(file, 'utf8')
-  const side = readWarpSide(configHome, channel)
+  const side = readWarpSide(stateHome, channel)
 
-  applyWarp(configHome, channel, side, warpPlan(content, side, value), (settings) => {
+  applyWarp(stateHome, channel, side, warpPlan(content, side, value), (settings) => {
     if (settings !== content) {
       editUserFile(file, settings)
       relink(file)
@@ -553,7 +553,7 @@ function wearWarp(
     return undefined
   }
 
-  const later = warpOwn(at.configHome, channel, 'later')
+  const later = warpOwn(at.stateHome, channel, 'later')
   rmSync(later, { force: true })
   const theme = wear ? laid.files.get(wear) : undefined
 
@@ -561,12 +561,12 @@ function wearWarp(
     return undefined
   }
 
-  const side = readWarpSide(at.configHome, channel)
+  const side = readWarpSide(at.stateHome, channel)
   const value = wear && theme !== undefined ? warpRef(shelf.dir, theme, wear) : warpBackOf(content, side)
   const plan = warpPlan(content, side, value, keep ? 'kept' : wear ? 'off' : 'back')
   const moved = plan.settings !== content
 
-  applyWarp(at.configHome, channel, side, plan, (next) => {
+  applyWarp(at.stateHome, channel, side, plan, (next) => {
     if (!moved) {
       return
     }
@@ -674,7 +674,7 @@ export const warp: Wiring = {
       const file = warpSettings(at.home, at.configHome, channel)
       const content = readText(file)
 
-      const side = readWarpSide(at.configHome, channel)
+      const side = readWarpSide(at.stateHome, channel)
       const back = warpPlan(content, side, warpBackOf(content, side), 'back').settings
 
       if (back === content) {

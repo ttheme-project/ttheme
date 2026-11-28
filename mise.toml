@@ -115,10 +115,10 @@ sandboxed() {
   env -i PATH="$PATH" HOME="$tmp" XDG_CONFIG_HOME="$tmp/.config" ZDOTDIR="$tmp" TTHEME_AUTO_UPDATE=off TTHEME_KEYS=text "$@"
 }
 cli() {
-  sandboxed node "$tmp/.config/ttheme/current/ttheme.js" "$@" > /dev/null
+  sandboxed node "$tmp/.local/share/ttheme/current/ttheme.js" "$@" > /dev/null
 }
 layer() {
-  sandboxed zsh -c 'source "$HOME/.config/ttheme/ttheme.zsh"; __tt_reload_ghostty() { :; }; '"$1"
+  sandboxed zsh -c 'source "$HOME/.local/share/ttheme/ttheme.zsh"; __tt_reload_ghostty() { :; }; '"$1"
 }
 tar -xzf "$tmp/$(npm pack --pack-destination "$tmp" --silent)" -C "$tmp"
 printf '{"type":"commonjs"}\n' > "$tmp/package.json"
@@ -128,26 +128,26 @@ run_init() {
   sandboxed GHOSTTY_RESOURCES_DIR=x node "$tmp/package/bin/ttheme.js" init --yes < /dev/null > /dev/null
 }
 run_init
-for f in ttheme/current/ttheme.js ttheme/current/package.json ttheme/current/builtin.json ttheme/ttheme.zsh ttheme/launch-tab.zsh ttheme/current/ttheme.zsh ttheme/current/preview.zsh ttheme/palettes.zsh ttheme/config.zsh ttheme/current/adapters/_osc.zsh ttheme/ghostty.conf ghostty/config; do
-  [ -e "$tmp/.config/$f" ] || { echo "bin:check failed: missing $f"; exit 1; }
+for f in .local/share/ttheme/current/ttheme.js .local/share/ttheme/current/package.json .local/share/ttheme/current/builtin.json .local/share/ttheme/ttheme.zsh .local/share/ttheme/launch-tab.zsh .local/share/ttheme/current/ttheme.zsh .local/share/ttheme/current/preview.zsh .local/share/ttheme/shell/palettes.zsh .config/ttheme/config.zsh .local/share/ttheme/current/adapters/_osc.zsh .local/share/ttheme/terminals/ghostty.conf .config/ghostty/config; do
+  [ -e "$tmp/$f" ] || { echo "bin:check failed: missing $f"; exit 1; }
 done
 layer '(( ${#TTHEME_PALETTE} == 0 ))' ||
   { echo "bin:check failed: a fresh init should install no palettes"; exit 1; }
-grep -q '^theme = ' "$tmp/.config/ttheme/ghostty.conf" &&
+grep -q '^theme = ' "$tmp/.local/share/ttheme/terminals/ghostty.conf" &&
   { echo "bin:check failed: a fresh init should not pin a terminal theme"; exit 1; }
 cli add gojo-satoru
 layer '(( ${#TTHEME_PALETTE} == 1 )) && [[ -n ${TTHEME_PALETTE[ttheme/gojo-satoru]} ]]' ||
   { echo "bin:check failed: add did not reach the installed layer"; exit 1; }
-grep -q '^theme = ttheme-ttheme--gojo-satoru\.dark$' "$tmp/.config/ttheme/ghostty.conf" ||
+grep -q '^theme = ttheme-ttheme--gojo-satoru\.dark$' "$tmp/.local/share/ttheme/terminals/ghostty.conf" ||
   { echo "bin:check failed: add did not point ghostty at the palette"; exit 1; }
 cli add geto-suguru
 layer '__tt_keep ttheme/geto-suguru > /dev/null' ||
   { echo "bin:check failed: keep could not save a default"; exit 1; }
 cli add ryoumen-sukuna
-grep -q '^theme = ttheme-ttheme--geto-suguru\.dark$' "$tmp/.config/ttheme/ghostty.conf" ||
+grep -q '^theme = ttheme-ttheme--geto-suguru\.dark$' "$tmp/.local/share/ttheme/terminals/ghostty.conf" ||
   { echo "bin:check failed: an add undid the default keep saved"; exit 1; }
 printf 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' | base64 -d > "$tmp/dot.png"
-sandboxed node "$tmp/.config/ttheme/current/ttheme.js" palette measure "$tmp/dot.png" --preview --json | grep -q '"status": "done"' ||
+sandboxed node "$tmp/.local/share/ttheme/current/ttheme.js" palette measure "$tmp/dot.png" --preview --json | grep -q '"status": "done"' ||
   { echo "bin:check failed: palette measure did not read a PNG"; exit 1; }
 mkdir -p "$tmp/.cache/ttheme/schemes"
 printf 'Probe\n' > "$tmp/.cache/ttheme/schemes/.index"
@@ -160,7 +160,7 @@ printf 'Probe\n' > "$tmp/.cache/ttheme/schemes/.index"
   done
 } > "$tmp/.cache/ttheme/schemes/Probe"
 printf '{ "probe": { "slots": { "cursor": ["hair", "#ffa040"], "ansi5": ["eyes", "#c080ff"], "selection": ["coat", "#402a20"] } } }\n' > "$tmp/anchors.json"
-sandboxed node "$tmp/.config/ttheme/current/ttheme.js" palette make --anchors "$tmp/anchors.json" --dry-run --json | grep -q '"status": "done"' ||
+sandboxed node "$tmp/.local/share/ttheme/current/ttheme.js" palette make --anchors "$tmp/anchors.json" --dry-run --json | grep -q '"status": "done"' ||
   { echo "bin:check failed: palette make could not make a palette from anchors"; exit 1; }
 code=0
 cli palette make --anchors "$tmp/missing.json" --json 2> /dev/null || code=$?
@@ -169,7 +169,7 @@ cli palette make --anchors "$tmp/missing.json" --json 2> /dev/null || code=$?
 run_init
 layer '(( ${#TTHEME_PALETTE} == 3 ))' ||
   { echo "bin:check failed: init --yes over an install dropped its palettes"; exit 1; }
-grep -q '^theme = ttheme-ttheme--geto-suguru\.dark$' "$tmp/.config/ttheme/ghostty.conf" ||
+grep -q '^theme = ttheme-ttheme--geto-suguru\.dark$' "$tmp/.local/share/ttheme/terminals/ghostty.conf" ||
   { echo "bin:check failed: init --yes over an install lost its default"; exit 1; }
 run_init
 for f in "$tmp/.config/ghostty/config" "$tmp/.zshrc"; do
@@ -179,7 +179,7 @@ done
 sandboxed node "$tmp/package/bin/ttheme.js" uninstall < /dev/null > /dev/null 2>&1 &&
   { echo "bin:check failed: uninstall ran without a terminal or --yes"; exit 1; }
 sandboxed node "$tmp/package/bin/ttheme.js" uninstall --yes < /dev/null > /dev/null
-for f in "$tmp/.config/ttheme" "$tmp/.config/ghostty/config" "$tmp/.zshrc"; do
+for f in "$tmp/.config/ttheme" "$tmp/.local/share/ttheme" "$tmp/.local/state/ttheme" "$tmp/.cache/ttheme" "$tmp/.config/ghostty/config" "$tmp/.zshrc"; do
   [ -e "$f" ] && { echo "bin:check failed: uninstall left $f behind"; exit 1; }
 done
 echo "bin:check ok"

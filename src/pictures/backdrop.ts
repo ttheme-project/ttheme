@@ -42,6 +42,7 @@ import { CLOSED, paperOf, type Sides, STICKERING, sidesOf, stickered } from '../
 import { inert } from '../core/text.ts'
 import { BUILTIN, stem as fileStem, POSITIONS, type SharedPicture } from '../core/theme.ts'
 import { listing, writeAtomic } from '../store/edits.ts'
+import { type DataHome, ttData } from '../store/paths.ts'
 import { CONF_FIT, CONF_IMAGE, CONF_INCLUDE, CONF_OPACITY, CONF_OPTIONAL, CONF_POSITION } from './conf.ts'
 import { MATTING, matte } from './cutout.ts'
 
@@ -533,8 +534,8 @@ export function tryOn(
   }
 }
 
-export function backgroundsDir(configHome: string): string {
-  return join(configHome, 'ttheme', 'backgrounds')
+export function backgroundsDir(dataHome: DataHome): string {
+  return join(ttData(dataHome), 'backgrounds')
 }
 
 export interface Picture {
@@ -792,8 +793,8 @@ function confText(dir: string, rack: Rack): string {
   ].join('\n')
 }
 
-export function freshenConfs(configHome: string): void {
-  const dir = backgroundsDir(configHome)
+export function freshenConfs(dataHome: DataHome): void {
+  const dir = backgroundsDir(dataHome)
 
   for (const [name, rack] of Object.entries(readStore(dir).palettes)) {
     const conf = join(dir, `${fileStem(name)}.conf`)
@@ -1051,8 +1052,8 @@ function owing(store: Store, name: string, keys: readonly string[]): Store {
   return Object.keys(owed).length > 0 ? { ...rest, owed } : rest
 }
 
-export function oweImages(configHome: string, name: string, failed: readonly string[]): void {
-  const dir = backgroundsDir(configHome)
+export function oweImages(dataHome: DataHome, name: string, failed: readonly string[]): void {
+  const dir = backgroundsDir(dataHome)
   const store = readStore(dir)
   const was = owedOf(store, name)
   const now = [...new Set([...was, ...failed])]
@@ -1066,8 +1067,8 @@ export function imageKey(origin: Origin): string {
   return `${origin.site}_${origin.id}`
 }
 
-export function dropImage(configHome: string, name: string, key?: string) {
-  const dir = backgroundsDir(configHome)
+export function dropImage(dataHome: DataHome, name: string, key?: string) {
+  const dir = backgroundsDir(dataHome)
   const store = readStore(dir)
   const rack = rackIn(store, name)
 
@@ -1218,8 +1219,8 @@ function made(name: string, key: string, drawing: Drawing, tone: Hex): Made {
     : result
 }
 
-export function thumbless(configHome: string): { name: string; key: string }[] {
-  const dir = backgroundsDir(configHome)
+export function thumbless(dataHome: DataHome): { name: string; key: string }[] {
+  const dir = backgroundsDir(dataHome)
   const files = new Set(listing(dir))
 
   return Object.entries(readStore(dir).palettes).flatMap(([name, rack]) =>
@@ -1231,8 +1232,8 @@ export function thumbless(configHome: string): { name: string; key: string }[] {
   )
 }
 
-export function writeThumb(configHome: string, name: string, key: string): boolean {
-  const dir = backgroundsDir(configHome)
+export function writeThumb(dataHome: DataHome, name: string, key: string): boolean {
+  const dir = backgroundsDir(dataHome)
   const picture = rackIn(readStore(dir), name)?.pictures.find((held) => held.key === key)
 
   if (!picture) {
@@ -1273,7 +1274,7 @@ function lay(dir: string, files: [string, Uint8Array][]): string[] {
 }
 
 export function installBackdrop(
-  configHome: string,
+  dataHome: DataHome,
   colors: Colors,
   tone: Hue,
   image: Rgba,
@@ -1283,7 +1284,7 @@ export function installBackdrop(
   coloring: Coloring = 'tone',
   sticker = false,
 ): string[] {
-  const dir = backgroundsDir(configHome)
+  const dir = backgroundsDir(dataHome)
   const name = colors.name
   const key = imageKey(source)
   const store = readStore(dir)
@@ -1355,8 +1356,8 @@ export function installBackdrop(
   return [...written, join(dir, `${fileStem(name)}.conf`)]
 }
 
-export function showImage(configHome: string, name: string, key: string) {
-  const dir = backgroundsDir(configHome)
+export function showImage(dataHome: DataHome, name: string, key: string) {
+  const dir = backgroundsDir(dataHome)
   const store = readStore(dir)
   const rack = rackIn(store, name)
   const at = rack ? rack.pictures.findIndex((picture) => picture.key === key) : -1
@@ -1373,8 +1374,8 @@ export function showImage(configHome: string, name: string, key: string) {
   return { at: at + 1, of: rack.pictures.length }
 }
 
-export function rackOf(configHome: string, name: string): Picture[] {
-  const rack = rackIn(readStore(backgroundsDir(configHome)), name)
+export function rackOf(dataHome: DataHome, name: string): Picture[] {
+  const rack = rackIn(readStore(backgroundsDir(dataHome)), name)
 
   if (!rack) {
     return []
@@ -1525,9 +1526,9 @@ export function writeTune(
   return conf
 }
 
-export function origins(configHome: string): Map<string, Origin> {
+export function origins(dataHome: DataHome): Map<string, Origin> {
   return new Map(
-    Object.entries(readStore(backgroundsDir(configHome)).palettes).flatMap(([name, rack]): [string, Origin][] => {
+    Object.entries(readStore(backgroundsDir(dataHome)).palettes).flatMap(([name, rack]): [string, Origin][] => {
       const [, site, id] = /^([a-z.]+)_(\d+)$/.exec(rack.active) ?? []
 
       return site && id ? [[name, { site, id: Number(id) }]] : []
@@ -1545,7 +1546,7 @@ function sizeOf(path: string): { width: number; height: number } | undefined {
   }
 }
 
-export function decodable(configHome: string, picture: Picture): boolean {
+export function decodable(dataHome: DataHome, picture: Picture): boolean {
   if (!picture.original) {
     return false
   }
@@ -1554,7 +1555,7 @@ export function decodable(configHome: string, picture: Picture): boolean {
   let fd: number | undefined
 
   try {
-    fd = openSync(join(backgroundsDir(configHome), picture.original), 'r')
+    fd = openSync(join(backgroundsDir(dataHome), picture.original), 'r')
     readSync(fd, head, 0, head.length, 0)
 
     return isPng(head) || (head[0] === 0xff && head[1] === 0xd8)
@@ -1681,7 +1682,7 @@ function windowOfPicture(dir: string, picture: Picture): { width: number; height
 }
 
 export function redrawn(
-  configHome: string,
+  dataHome: DataHome,
   name: string,
   picture: Picture,
   load: () => Rgba | null,
@@ -1693,7 +1694,7 @@ export function redrawn(
   coloring: Coloring = coloringOf(picture),
   sticker = false,
 ): Picture | null {
-  const dir = backgroundsDir(configHome)
+  const dir = backgroundsDir(dataHome)
   const size = windowOfPicture(dir, picture)
   const image = load()
 
@@ -1737,14 +1738,14 @@ export function redrawn(
 }
 
 export function swapped(
-  configHome: string,
+  dataHome: DataHome,
   name: string,
   picture: Picture,
   paint: Paint,
   aligns: boolean,
   home: string,
 ): Picture | null {
-  const dir = backgroundsDir(configHome)
+  const dir = backgroundsDir(dataHome)
   const drawn = flipped(dir, name, picture, paint)
 
   return drawn
@@ -1766,8 +1767,8 @@ export function swapped(
     : null
 }
 
-export function applyRedraw(configHome: string, drawn: { name: string; picture: Picture }[]): void {
-  const dir = backgroundsDir(configHome)
+export function applyRedraw(dataHome: DataHome, drawn: { name: string; picture: Picture }[]): void {
+  const dir = backgroundsDir(dataHome)
   const store = readStore(dir)
   const names = new Set<string>()
   const stale: string[] = []
@@ -1849,8 +1850,8 @@ function due(picture: Picture, paint: Paint): boolean {
   return standing.drawn === 'tinted' && standing.tone !== paint.hue.color
 }
 
-export function retint(configHome: string, paints: ReadonlyMap<string, Paint>): string[] {
-  const dir = backgroundsDir(configHome)
+export function retint(dataHome: DataHome, paints: ReadonlyMap<string, Paint>): string[] {
+  const dir = backgroundsDir(dataHome)
   const store = readStore(dir)
   const names: string[] = []
   const stale: string[] = []

@@ -3,9 +3,10 @@ import { toneFor } from '../src/core/backdrop-tone.ts'
 import type { PaletteEntry } from '../src/core/manifest.ts'
 import { colorsOf, installBackdrop } from '../src/pictures/backdrop.ts'
 import { find, readPackaged } from '../src/store/available.ts'
+import { type DataHome, dataHome } from '../src/store/paths.ts'
 
 export function installTestPicture(
-  configHome: string,
+  place: DataHome,
   entry: PaletteEntry,
   id: number,
   window: { width: number; height: number },
@@ -23,7 +24,7 @@ export function installTestPicture(
 
   const colors = colorsOf(entry)
   installBackdrop(
-    configHome,
+    place,
     colors,
     toneFor(colors, entry.backdrop?.slot ?? 'cursor'),
     { width: size, height: size, data },
@@ -42,9 +43,9 @@ export function installTestPicture(
 }
 
 if (import.meta.main) {
-  const [configHome = '', name = ''] = process.argv.slice(2)
+  const [share = '', name = ''] = process.argv.slice(2)
   const entry = find(readPackaged(join(import.meta.dirname, '..')).builtin.palettes, name)
 
-  installTestPicture(configHome, entry, 1000, { width: 1160, height: 706 })
+  installTestPicture(dataHome({ XDG_DATA_HOME: share }), entry, 1000, { width: 1160, height: 706 })
   process.stdout.write(`${entry.name}\n`)
 }

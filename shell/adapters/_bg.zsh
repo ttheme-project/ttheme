@@ -158,12 +158,12 @@ __tt_bg_at() {
 __tt_bg_path() {
   local p=${${1#\"}%\"}
   p=${p/#\~\//$HOME/}
-  [[ -z $p || $p == /* ]] || p=${TTHEME_CONFIG:h}/backgrounds/$p
+  [[ -z $p || $p == /* ]] || p=$TTHEME_DATA/backgrounds/$p
   REPLY=$p
 }
 
 __tt_bg_load() {
-  local name=$1 pal=${1%:*} key="" file dir=${TTHEME_CONFIG:h}/backgrounds img="" fit=contain op=1 pos=center line stem="" size=100 REPLY
+  local name=$1 pal=${1%:*} key="" file dir=$TTHEME_DATA/backgrounds img="" fit=contain op=1 pos=center line stem="" size=100 REPLY
   local -i at=5 pass
   local -a fills lines src pics pd
   (( ${+bgsrc[$name]} )) && return 0
@@ -303,7 +303,7 @@ __tt_bg_bake() {
 
 __tt_bg_include() {
   local file=${${1/@/--}/\//--}
-  local conf=${TTHEME_CONFIG:h}/backgrounds/$file.conf line
+  local conf=$TTHEME_DATA/backgrounds/$file.conf line
   local -a lines=() add=()
   [[ -r $conf ]] && lines=("${(@f)$(<$conf)}")
   for line in "config-file = ?${bgtunef[$1]:-$file.tune.conf}" "config-file = ?${bgofff[$1]:-$file.off.conf}"; do
@@ -314,7 +314,7 @@ __tt_bg_include() {
 }
 
 __tt_bg_write() {
-  local name=$1 pal=${1%:*} dir=${TTHEME_CONFIG:h}/backgrounds src=${bgsrc[$1]} size=${bgsize[$1]} shape img="" fit=contain f REPLY
+  local name=$1 pal=${1%:*} dir=$TTHEME_DATA/backgrounds src=${bgsrc[$1]} size=${bgsize[$1]} shape img="" fit=contain f REPLY
   local pos=${TTHEME_BG_POSITIONS[${bgpos[$1]}]}
   local -a wh fr sf
   __tt_bg_surface
@@ -763,7 +763,7 @@ __tt_pv_bg_redone() {
   __tt_label $name
   msg=${err:-"Background  $REPLY"} msgt=$(( rc ? 300 : 200 ))
   [[ $screen == edit && $tename == "$name" ]] || return 0
-  if [[ -r ${TTHEME_CONFIG:h}/backgrounds/${${name/@/--}/\//--}.conf ]]; then
+  if [[ -r $TTHEME_DATA/backgrounds/${${name/@/--}/\//--}.conf ]]; then
     __tt_pv_bg_reopen $name "$tpick" $tf
   else
     tune="" tpick="" tsnaps=() bgname=""
@@ -894,7 +894,7 @@ __tt_pv_bg_panel() {
 __tt_pv_bg_strip() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
   __tt_pv_bg_fresh $5
-  local pal=$4 pick=$5 dir=${TTHEME_CONFIG:h}/backgrounds cur thumb want sty top side bot cmd buf="" z=$TTHEME_SGR[reset] d=$TTHEME_SGR[dim] REPLY
+  local pal=$4 pick=$5 dir=$TTHEME_DATA/backgrounds cur thumb want sty top side bot cmd buf="" z=$TTHEME_SGR[reset] d=$TTHEME_SGR[dim] REPLY
   local -a keys=(${=bgpics[$4]}) wh pd
   local -i r0=$1 col=$2 end=$3 n=${#keys} at show tc tr=$TTHEME_PANEL[strip] gap=$TTHEME_PANEL[gap] i k x r id slot first
   bgframe=""
@@ -1044,7 +1044,7 @@ __tt_pv_bg_save() {
     lab=$REPLY
     __tt_pv_shows $name
     img=$REPLY
-    if [[ ! -r ${TTHEME_CONFIG:h}/backgrounds/${${name/@/--}/\//--}.conf ]]; then
+    if [[ ! -r $TTHEME_DATA/backgrounds/${${name/@/--}/\//--}.conf ]]; then
       note="Background  $lab none"
     elif (( bgoff[$img] )); then
       note="Background  $lab off"

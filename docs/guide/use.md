@@ -227,7 +227,7 @@ its own.
 ## Pictures
 
 A palette can carry a picture of its character behind your text. ttheme ships
-none: pictures are downloaded to your machine, into `~/.config/ttheme/backgrounds`,
+none: pictures are downloaded to your machine, into `~/.local/share/ttheme/backgrounds`,
 cut out and kept faint enough that your text still passes the contrast checks.
 [Terminal Support](../reference/terminals.md) says which terminals draw them.
 
@@ -276,7 +276,7 @@ and every `TTHEME_FIND_*` filter.
 ## What init Changes
 
 `init` adds one guarded block to each config it wires and keeps everything else
-in `~/.config/ttheme`. ttheme sets colors only, never a font or a shader, and
+in ttheme's own folders, listed in [Configuration](../cli/configuration.md#files). ttheme sets colors only, never a font or a shader, and
 `init` keeps `<file>.ttheme.bak` before its first edit of a file. Everything
 outside the block stays yours.
 
@@ -290,8 +290,9 @@ bunx ttheme@latest uninstall
 
 Uninstall lists what it will do, then takes every ttheme block out of your
 configs and startup files, gives Warp, iTerm2, Konsole and Terminal.app their own
-themes and default profiles back, and deletes `~/.config/ttheme`, the
-`ttheme-*` theme files and `~/.cache/ttheme`, which older versions kept. A config you did not touch since `init`
+themes and default profiles back, and deletes ttheme's four folders
+(`~/.config/ttheme`, `~/.local/share/ttheme`, `~/.local/state/ttheme` and
+`~/.cache/ttheme`) and the `ttheme-*` theme files. A config you did not touch since `init`
 comes back byte for byte; one you edited keeps its backup.
 
 > [!WARNING]

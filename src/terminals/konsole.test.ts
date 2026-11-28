@@ -4,13 +4,15 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFil
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { pointXdg } from '../../tests/xdg.ts'
 import { runOff } from '../cli/installs.ts'
 import { commit, sync, wiringNext, wiringPlan } from '../cli/sync.ts'
 import { applyUninstall, planUninstall } from '../cli/uninstall.ts'
 import { type Manifest, type PaletteEntry, toTheme } from '../core/manifest.ts'
 import { backupPath } from '../store/edits.ts'
 import type { Host } from '../store/host.ts'
-import { type Installed, writeInstalled } from '../store/installed.ts'
+import { type Installed, readInstalled, writeInstalled } from '../store/installed.ts'
+import { homesOf, ttShell } from '../store/paths.ts'
 import { konsoleScheme } from './emit/konsole.ts'
 import { baseLook, iniValue, konsole, konsoleData, konsoleProfile, konsolerc, withDefaultProfile } from './konsole.ts'
 
@@ -38,7 +40,9 @@ const manifest: Manifest = {
 function fixture() {
   const home = mkdtempSync(join(tmpdir(), 'ttheme-konsole-'))
 
-  return { configHome: join(home, '.config'), home }
+  const homes = homesOf({}, home)
+
+  return { configHome: homes.configHome, home, homes }
 }
 
 function put(path: string, content: string): void {
@@ -128,7 +132,7 @@ test('a color scheme carries all thirty of Konsole entries: normal, intense from
 })
 
 test('sync gives every installed palette a profile on top of the user’s own, and drops the rest', () => {
-  const { configHome, home } = fixture()
+  const { home, homes } = fixture()
 
   const state: Installed = {
     terminals: ['konsole'],
@@ -136,7 +140,7 @@ test('sync gives every installed palette a profile on top of the user’s own, a
     konsoleBase: 'Mine.profile',
   }
 
-  sync(configHome, manifest, state, home)
+  sync(homes, manifest, state, home)
   const dir = konsoleData(home)
   const versioned = (file: string) => /\.[0-9a-f]{8}\.colorscheme$/.test(file)
   assert.deepEqual(
@@ -160,7 +164,7 @@ test('sync gives every installed palette a profile on top of the user’s own, a
     assert.ok(file && more.length === 0, stem)
     assert.equal(readFileSync(join(dir, file), 'utf8'), readFileSync(join(dir, `ttheme-${stem}.colorscheme`), 'utf8'))
     assert.match(
-      readFileSync(join(configHome, 'ttheme', 'palettes.zsh'), 'utf8'),
+      readFileSync(join(ttShell(homes.dataHome), 'palettes.zsh'), 'utf8'),
       new RegExp(
         `^typeset -g TTHEME_KONSOLE_SCHEMES='.*\\b${stem} ${file.slice(`ttheme-${stem}.`.length, -'.colorscheme'.length)}\\b`,
         'm',
@@ -175,7 +179,7 @@ test('sync gives every installed palette a profile on top of the user’s own, a
   assert.equal(iniValue(orla, 'General', 'Name'), 'ttheme: orla')
   assert.equal(iniValue(orla, 'General', 'Parent'), 'Mine.profile')
 
-  sync(configHome, manifest, { ...state, palettes: ['orla'], konsoleBase: undefined }, home)
+  sync(homes, manifest, { ...state, palettes: ['orla'], konsoleBase: undefined }, home)
   assert.ok(!existsSync(join(dir, 'ttheme-juno.profile')))
   assert.ok(!existsSync(join(dir, 'ttheme-neutral.profile')))
   assert.deepEqual(
@@ -186,13 +190,13 @@ test('sync gives every installed palette a profile on top of the user’s own, a
   )
   assert.equal(iniValue(readFileSync(join(dir, 'ttheme-orla.profile'), 'utf8'), 'General', 'Parent'), 'FALLBACK/')
   assert.match(
-    readFileSync(join(configHome, 'ttheme', 'palettes.zsh'), 'utf8'),
+    readFileSync(join(ttShell(homes.dataHome), 'palettes.zsh'), 'utf8'),
     /^typeset -g TTHEME_KONSOLE_BASE='ColorScheme=Breeze;UseCustomCursorColor=false'$/m,
   )
 })
 
 test('sync drops the scheme a painted tab left behind once its shell is gone, and keeps one whose shell still runs', () => {
-  const { configHome, home } = fixture()
+  const { home, homes } = fixture()
   const state: Installed = { terminals: ['konsole'], palettes: ['neutral'], konsoleBase: 'Mine.profile' }
   const dir = konsoleData(home)
   mkdirSync(dir, { recursive: true })
@@ -200,7 +204,7 @@ test('sync drops the scheme a painted tab left behind once its shell is gone, an
   writeFileSync(join(dir, `ttheme-view.${gone}.3.colorscheme`), '')
   writeFileSync(join(dir, `ttheme-view.${gone}.4.colorscheme`), '')
   writeFileSync(join(dir, `ttheme-view.${process.pid}.1.colorscheme`), '')
-  sync(configHome, manifest, state, home)
+  sync(homes, manifest, state, home)
   assert.deepEqual(
     readdirSync(dir).filter((file) => file.startsWith('ttheme-view.')),
     [`ttheme-view.${process.pid}.1.colorscheme`],
@@ -208,16 +212,16 @@ test('sync drops the scheme a painted tab left behind once its shell is gone, an
 })
 
 test('Konsole opens new tabs on the default palette’s profile, follows ttheme default, and gets the user’s own back while off', () => {
-  const { configHome, home } = fixture()
+  const { configHome, home, homes } = fixture()
   const rc = konsolerc(configHome)
   const mine = '[General]\nConfigVersion=1\n\n[Desktop Entry]\nDefaultProfile=Mine.profile\n'
   put(rc, mine)
   put(join(konsoleData(home), 'Mine.profile'), '[General]\nName=Mine\nParent=FALLBACK/\n')
   const before: Installed = { terminals: ['konsole'], palettes: ['orla', 'juno'], off: true }
-  writeInstalled(configHome, before)
+  writeInstalled(homes, before, home)
 
   const on = commit(
-    configHome,
+    homes,
     manifest,
     before,
     { terminals: ['konsole'], palettes: ['orla', 'juno'] },
@@ -231,14 +235,14 @@ test('Konsole opens new tabs on the default palette’s profile, follows ttheme 
   const state: Installed = { terminals: ['konsole'], palettes: ['orla', 'juno'], konsoleBase: 'Mine.profile' }
   assert.equal(readFileSync(backupPath(rc), 'utf8'), mine)
 
-  commit(configHome, manifest, state, { ...state, startup: 'juno' }, true, nobody, home)
+  commit(homes, manifest, state, { ...state, startup: 'juno' }, true, nobody, home)
   assert.equal(iniValue(readFileSync(rc, 'utf8'), 'Desktop Entry', 'DefaultProfile'), 'ttheme-juno.profile')
 
-  commit(configHome, manifest, { ...state, startup: 'juno' }, { ...state, palettes: ['orla'] }, false, nobody, home)
+  commit(homes, manifest, { ...state, startup: 'juno' }, { ...state, palettes: ['orla'] }, false, nobody, home)
   assert.equal(iniValue(readFileSync(rc, 'utf8'), 'Desktop Entry', 'DefaultProfile'), 'ttheme-orla.profile')
 
   commit(
-    configHome,
+    homes,
     manifest,
     { ...state, palettes: ['orla'] },
     { ...state, palettes: ['orla'], off: true },
@@ -250,19 +254,19 @@ test('Konsole opens new tabs on the default palette’s profile, follows ttheme 
 })
 
 test('a default the user picks in Konsole stays through an add or remove, and ttheme default takes it back', () => {
-  const { configHome, home } = fixture()
+  const { configHome, home, homes } = fixture()
   const rc = konsolerc(configHome)
   put(rc, '[Desktop Entry]\nDefaultProfile=Picked.profile\n')
   const state: Installed = { terminals: ['konsole'], palettes: ['orla', 'juno'], konsoleBase: 'Mine.profile' }
-  commit(configHome, manifest, state, { ...state, palettes: ['juno'] }, false, nobody, home)
+  commit(homes, manifest, state, { ...state, palettes: ['juno'] }, false, nobody, home)
   assert.equal(iniValue(readFileSync(rc, 'utf8'), 'Desktop Entry', 'DefaultProfile'), 'Picked.profile')
-  const pointed = commit(configHome, manifest, state, { ...state, startup: 'juno' }, true, nobody, home)
+  const pointed = commit(homes, manifest, state, { ...state, startup: 'juno' }, true, nobody, home)
   assert.ok(pointed.has('konsole'))
   assert.equal(iniValue(readFileSync(rc, 'utf8'), 'Desktop Entry', 'DefaultProfile'), 'ttheme-juno.profile')
 })
 
 test('every running Konsole takes the new default over D-Bus, and one that cannot yet asks for a restart', () => {
-  const { configHome, home } = fixture()
+  const { home, homes } = fixture()
   const state: Installed = { terminals: ['konsole'], palettes: ['orla', 'juno'], konsoleBase: 'Mine.profile' }
 
   const live = bus([
@@ -270,13 +274,13 @@ test('every running Konsole takes the new default over D-Bus, and one that canno
     { service: 'org.kde.konsole', loaded: ['ttheme: orla', 'ttheme: juno'] },
   ])
 
-  const took = commit(configHome, manifest, state, { ...state, startup: 'juno' }, true, live.host, home)
+  const took = commit(homes, manifest, state, { ...state, startup: 'juno' }, true, live.host, home)
   assert.deepEqual([...took], [['konsole', { restart: false }]])
   assert.deepEqual([...live.defaults.values()], ['ttheme: juno', 'ttheme: juno'])
 
   const stale = bus([{ service: 'org.kde.konsole-9', loaded: ['ttheme: orla'] }])
   assert.deepEqual(
-    [...commit(configHome, manifest, state, { ...state, startup: 'juno' }, true, stale.host, home)],
+    [...commit(homes, manifest, state, { ...state, startup: 'juno' }, true, stale.host, home)],
     [['konsole', { restart: true }]],
   )
 })
@@ -289,7 +293,7 @@ test('a Konsole reset while off wears the user’s own profile, its scheme and c
     join(dir, 'Mine.profile'),
     '[Cursor Options]\nCustomCursorColor=255,128,0\nUseCustomCursorColor=true\n\n[General]\nName=Mine\nParent=Base.profile\n',
   )
-  const at = { configHome: join(home, '.config'), home }
+  const at = { ...homesOf({}, home), home }
   assert.equal(
     baseLook(at, 'Mine.profile'),
     'ColorScheme=Solarized;UseCustomCursorColor=true;customCursorColor=#ff8000',
@@ -317,22 +321,16 @@ test('DefaultProfile is set, replaced and taken out of konsolerc without touchin
 })
 
 test('uninstall gives Konsole its own default back and deletes every scheme and profile ttheme wrote', () => {
-  const { configHome, home } = fixture()
+  const { configHome, home, homes } = fixture()
   const rc = konsolerc(configHome)
   const mine = '[Desktop Entry]\nDefaultProfile=Mine.profile\n'
   put(rc, mine)
   put(join(konsoleData(home), 'Mine.profile'), '[General]\nName=Mine\n')
   const off: Installed = { terminals: ['konsole'], palettes: ['orla'], off: true }
-  writeInstalled(configHome, off)
-  commit(configHome, manifest, off, { terminals: ['konsole'], palettes: ['orla'] }, false, nobody, home)
+  writeInstalled(homes, off, home)
+  commit(homes, manifest, off, { terminals: ['konsole'], palettes: ['orla'] }, false, nobody, home)
 
-  const paths = {
-    home,
-    configHome,
-    zdotdir: home,
-    cacheDir: join(home, '.cache', 'ttheme'),
-    stateDir: join(home, '.local', 'state', 'ttheme'),
-  }
+  const paths = { home, ...homes, zdotdir: home }
 
   applyUninstall(planUninstall(paths), paths, nobody)
   assert.equal(readFileSync(rc, 'utf8'), mine)
@@ -341,58 +339,46 @@ test('uninstall gives Konsole its own default back and deletes every scheme and 
 })
 
 test('ttheme off run again after it was cut short before the default profile moved gives Konsole its own back', () => {
-  const { configHome, home } = fixture()
+  const { configHome, home, homes } = fixture()
   const rc = konsolerc(configHome)
   const mine = '[Desktop Entry]\nDefaultProfile=Mine.profile\n'
   put(rc, mine)
   put(join(konsoleData(home), 'Mine.profile'), '[General]\nName=Mine\n')
   const off: Installed = { terminals: ['konsole'], palettes: ['orla'], off: true }
-  writeInstalled(configHome, off)
-  commit(configHome, manifest, off, { terminals: ['konsole'], palettes: ['orla'] }, false, nobody, home)
-  const on = JSON.parse(readFileSync(join(configHome, 'ttheme', 'installed.json'), 'utf8')) as Installed
+  writeInstalled(homes, off, home)
+  commit(homes, manifest, off, { terminals: ['konsole'], palettes: ['orla'] }, false, nobody, home)
+  const on = readInstalled(homes, home)
   assert.equal(iniValue(readFileSync(rc, 'utf8'), 'Desktop Entry', 'DefaultProfile'), 'ttheme-orla.profile')
-  writeInstalled(configHome, { ...on, off: true })
-  const was = process.env.XDG_CONFIG_HOME
+  writeInstalled(homes, { ...on, off: true }, home)
+  const restore = pointXdg(configHome, homes)
   const log = console.log
-  process.env.XDG_CONFIG_HOME = configHome
   console.log = () => {}
 
   try {
     runOff(nobody)
   } finally {
     console.log = log
-
-    if (was === undefined) {
-      delete process.env.XDG_CONFIG_HOME
-    } else {
-      process.env.XDG_CONFIG_HOME = was
-    }
+    restore()
   }
 
   assert.equal(readFileSync(rc, 'utf8'), mine)
 })
 
 test('uninstall drops the konsolerc backup that ttheme off already made true again', () => {
-  const { configHome, home } = fixture()
+  const { configHome, home, homes } = fixture()
   const rc = konsolerc(configHome)
   const mine = '[Desktop Entry]\nDefaultProfile=Mine.profile\n'
   put(rc, mine)
   put(join(konsoleData(home), 'Mine.profile'), '[General]\nName=Mine\n')
   const off: Installed = { terminals: ['konsole'], palettes: ['orla'], off: true }
-  writeInstalled(configHome, off)
-  commit(configHome, manifest, off, { terminals: ['konsole'], palettes: ['orla'] }, false, nobody, home)
-  const on = JSON.parse(readFileSync(join(configHome, 'ttheme', 'installed.json'), 'utf8')) as Installed
-  commit(configHome, manifest, on, { ...on, off: true }, false, nobody, home)
+  writeInstalled(homes, off, home)
+  commit(homes, manifest, off, { terminals: ['konsole'], palettes: ['orla'] }, false, nobody, home)
+  const on = readInstalled(homes, home)
+  commit(homes, manifest, on, { ...on, off: true }, false, nobody, home)
   assert.equal(readFileSync(rc, 'utf8'), mine)
   assert.ok(existsSync(backupPath(rc)))
 
-  const paths = {
-    home,
-    configHome,
-    zdotdir: home,
-    cacheDir: join(home, '.cache', 'ttheme'),
-    stateDir: join(home, '.local', 'state', 'ttheme'),
-  }
+  const paths = { home, ...homes, zdotdir: home }
 
   applyUninstall(planUninstall(paths), paths, nobody)
 
@@ -401,19 +387,19 @@ test('uninstall drops the konsolerc backup that ttheme off already made true aga
 })
 
 test('init offers Konsole where it runs, preselects it once it has run, and says what it will change', () => {
-  const { configHome, home } = fixture()
-  assert.equal(konsole.offered({ configHome, home }, { ...nobody, platform: 'linux' }), true)
-  assert.equal(konsole.offered({ configHome, home }, { ...nobody, platform: 'darwin' }), false)
-  assert.equal(konsole.present({ configHome, home }), false)
+  const { configHome, home, homes } = fixture()
+  assert.equal(konsole.offered({ ...homes, home }, { ...nobody, platform: 'linux' }), true)
+  assert.equal(konsole.offered({ ...homes, home }, { ...nobody, platform: 'darwin' }), false)
+  assert.equal(konsole.present({ ...homes, home }), false)
   put(konsolerc(configHome), '')
-  assert.equal(konsole.present({ configHome, home }), true)
+  assert.equal(konsole.present({ ...homes, home }), true)
   const state: Installed = { terminals: ['konsole'], palettes: ['orla'] }
-  assert.deepEqual(wiringPlan(configHome, state, home), [
+  assert.deepEqual(wiringPlan(homes, state, home), [
     `Write ${konsoleData(home).replace(home, '~')}/ttheme-* — the palettes' theme files`,
     `Write ${konsoleData(home).replace(home, '~')}/ttheme-*.profile — a "ttheme: <palette>" profile per palette, on top of your own`,
     'Edit ~/.config/konsolerc — DefaultProfile; `ttheme off` puts yours back',
   ])
-  assert.deepEqual(wiringNext(configHome, state, new Map([['konsole', { restart: true }]]), home), [
+  assert.deepEqual(wiringNext(homes, state, new Map([['konsole', { restart: true }]]), home), [
     'Konsole profiles  A "ttheme: <palette>" per palette in its profile list',
     'Restart Konsole   New tabs open on "ttheme: orla"',
   ])

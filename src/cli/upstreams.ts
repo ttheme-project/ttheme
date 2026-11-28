@@ -6,6 +6,7 @@ import { listOf, SLOT_NAMES } from '../core/slots.ts'
 import { type Following, following, moves, type Sides, sidesOf } from '../core/upstream.ts'
 import { readInstalled } from '../store/installed.ts'
 import { ownFile, readLocal, writeOwn } from '../store/local.ts'
+import type { Homes } from '../store/paths.ts'
 
 interface Behind {
   entry: PaletteEntry
@@ -37,10 +38,10 @@ export function takes({ entry, done }: Behind): boolean {
   return entry.upstream !== undefined && moves(entry.upstream, done)
 }
 
-export function updatable(home: string, manifest: Manifest): string[] {
-  const installed = new Set(readInstalled(home).palettes)
+export function updatable(homes: Homes, manifest: Manifest): string[] {
+  const installed = new Set(readInstalled(homes).palettes)
 
-  return behindOf(home, manifest)
+  return behindOf(homes.configHome, manifest)
     .filter((behind) => takes(behind) && installed.has(behind.entry.name))
     .map((behind) => behind.entry.name)
 }

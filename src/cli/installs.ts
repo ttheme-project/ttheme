@@ -19,7 +19,7 @@ import {
 } from '../store/available.ts'
 import { type Host, systemHost } from '../store/host.ts'
 import { type Installed, readInstalled, standingOf } from '../store/installed.ts'
-import { configHome } from '../store/paths.ts'
+import { type Homes, homesOf } from '../store/paths.ts'
 import { fetchCorpus, hasCorpus } from '../store/schemes.ts'
 import { installedPath, isLocal, marketplaceSources, shownSource } from '../store/sources.ts'
 import { wirings } from '../terminals/index.ts'
@@ -49,8 +49,8 @@ export async function runAdd(asked: string[], into?: string): Promise<void> {
     throw new InputError(`${link} is not a share link — one reads ${SHARE_URL}${CODE}…`)
   }
 
-  const home = configHome()
-  let manifest = readMarketplaces(home)
+  const homes = homesOf()
+  let manifest = readMarketplaces(homes)
   const shared = new Map<string, PaletteEntry>()
   const refused: Refused[] = []
   const listed: string[] = []
@@ -59,10 +59,10 @@ export async function runAdd(asked: string[], into?: string): Promise<void> {
     const code = codeOf(n)
 
     if (isPaletteFile(n)) {
-      listed.push(...(await takeFile(home, n, into)))
-      manifest = readMarketplaces(home)
+      listed.push(...(await takeFile(homes, n, into)))
+      manifest = readMarketplaces(homes)
     } else if (code) {
-      const adopted = await adopt(home, code, manifest, into)
+      const adopted = await adopt(homes, code, manifest, into)
       refused.push(...adopted.refused)
 
       for (const entry of adopted.entries) {
@@ -71,7 +71,7 @@ export async function runAdd(asked: string[], into?: string): Promise<void> {
       }
     } else {
       listed.push(
-        nameProblem(n) ? find(untuned(home, manifest, false).palettes, n, readInstalled(home).palettes).name : n,
+        nameProblem(n) ? find(untuned(homes, manifest, false).palettes, n, readInstalled(homes).palettes).name : n,
       )
     }
   }
@@ -86,18 +86,18 @@ export async function runAdd(asked: string[], into?: string): Promise<void> {
     console.error(`ttheme: left ${r.name} out, since it ${r.why}`)
   }
 
-  const state = readInstalled(home)
+  const state = readInstalled(homes)
   const already = names.filter((n) => state.palettes.includes(n))
   const fresh = names.filter((n) => !state.palettes.includes(n))
 
   if (fresh.length === 0) {
-    sync(home, manifest, state)
+    sync(homes, manifest, state)
     console.log(`Already installed: ${already.join(', ')}`)
     await bringPictures(
-      home,
-      available(home, manifest, false)
+      homes,
+      available(homes, manifest, false)
         .palettes.filter((e) => already.includes(e.name))
-        .map((e) => owedPictures(home, e)),
+        .map((e) => owedPictures(homes.dataHome, e)),
       state.terminals,
     )
 
@@ -105,15 +105,15 @@ export async function runAdd(asked: string[], into?: string): Promise<void> {
   }
 
   const next = { ...state, palettes: [...state.palettes, ...fresh] }
-  commit(home, manifest, state, next)
+  commit(homes, manifest, state, next)
 
   for (const name of fresh) {
     console.log(`  + ${name}`)
   }
 
   await bringPictures(
-    home,
-    available(home, manifest, false)
+    homes,
+    available(homes, manifest, false)
       .palettes.filter((e) => fresh.includes(e.name))
       .map((e) => {
         const code = shared.get(e.name)
@@ -126,34 +126,34 @@ export async function runAdd(asked: string[], into?: string): Promise<void> {
 }
 
 export function runDefault(asked: string): void {
-  const home = configHome()
-  const manifest = readMarketplaces(home)
-  const state = readInstalled(home)
+  const homes = homesOf()
+  const manifest = readMarketplaces(homes)
+  const state = readInstalled(homes)
 
   const name = state.palettes.includes(asked)
     ? asked
-    : find(untuned(home, manifest, false).palettes, asked, state.palettes).name
+    : find(untuned(homes, manifest, false).palettes, asked, state.palettes).name
 
   if (!state.palettes.includes(name)) {
     throw new Error(`${name} is not installed — \`ttheme add ${name}\` first`)
   }
 
   const { off: _, ...rest } = state
-  const pointed = commit(home, manifest, state, { ...rest, startup: name }, true)
+  const pointed = commit(homes, manifest, state, { ...rest, startup: name }, true)
   console.log(defaultNote(name, state.terminals, pointed).join('\n'))
 }
 
 export async function runSync(): Promise<void> {
-  const home = configHome()
-  const state = readInstalled(home)
+  const homes = homesOf()
+  const state = readInstalled(homes)
   const host = systemHost()
-  settle(home, state, host)
-  const view = viewOf(home)
+  settle(homes.configHome, state, host)
+  const view = viewOf(homes)
   const wait = pending('Drawing the background pictures')
   let failed: unknown
 
   try {
-    await redrawPictures(home, wait.say, undefined, {
+    await redrawPictures(homes, wait.say, undefined, {
       emit: false,
       view,
       step: (done, of) => wait.set(`Drawing the background pictures  ${done}/${of}`),
@@ -164,7 +164,7 @@ export async function runSync(): Promise<void> {
     wait.done()
   }
 
-  sync(home, view.manifest, state, undefined, host, view)
+  sync(homes, view.manifest, state, undefined, host, view)
 
   if (failed !== undefined) {
     throw failed
@@ -172,21 +172,21 @@ export async function runSync(): Promise<void> {
 }
 
 export function runOn(host: Host = systemHost()): void {
-  const home = configHome()
-  const state = readInstalled(home)
+  const homes = homesOf()
+  const state = readInstalled(homes)
   const standing = standingOf(state)
 
   switch (standing.is) {
     case 'empty':
       throw new Error('no palettes installed — `ttheme` picks some')
     case 'on':
-      pointDefaults(home, state, false, host)
+      pointDefaults(homes, state, false, host)
       console.log(`Already on  ${standing.startup}`)
 
       return
     case 'off': {
       const { off: _, ...next } = state
-      const pointed = commit(home, readMarketplaces(home), state, next, false, host)
+      const pointed = commit(homes, readMarketplaces(homes), state, next, false, host)
       console.log(defaultNote(standing.startup, next.terminals, pointed).join('\n'))
     }
   }
@@ -201,17 +201,17 @@ function restarts(state: Installed, pointed: ReadonlyMap<Wired, Pointed>): strin
 }
 
 export function runOff(host: Host = systemHost()): void {
-  const home = configHome()
-  const state = readInstalled(home)
+  const homes = homesOf()
+  const state = readInstalled(homes)
   const standing = standingOf(state)
 
   if (state.off) {
-    console.log(['Already off', ...restarts(state, pointDefaults(home, state, false, host))].join('\n'))
+    console.log(['Already off', ...restarts(state, pointDefaults(homes, state, false, host))].join('\n'))
 
     return
   }
 
-  const pointed = commit(home, readMarketplaces(home), state, { ...state, off: true }, false, host)
+  const pointed = commit(homes, readMarketplaces(homes), state, { ...state, off: true }, false, host)
 
   console.log(
     [
@@ -248,8 +248,8 @@ function defaultNote(name: string, terminals: Wired[], pointed: ReadonlyMap<Wire
     : [`Default ${name}  no terminal is wired to open with it — \`${initCommand()}\` wires one`]
 }
 
-function marketplaceNamed(home: string, sources: string[], name: string): string {
-  const hit = sources.find((s) => s === name || shownSource(s) === name || nameOf(home, s) === name)
+function marketplaceNamed(homes: Homes, sources: string[], name: string): string {
+  const hit = sources.find((s) => s === name || shownSource(s) === name || nameOf(homes, s) === name)
 
   if (!hit) {
     throw new Error(`no marketplace named ${name} — the Browse tab of \`ttheme\` lists them`)
@@ -259,9 +259,9 @@ function marketplaceNamed(home: string, sources: string[], name: string): string
 }
 
 export async function runUpdate(asked: string[] = []): Promise<number> {
-  const home = configHome()
-  const all = marketplaceSources(home)
-  const named = asked.map((name) => marketplaceNamed(home, all, name))
+  const homes = homesOf()
+  const all = marketplaceSources(homes.configHome)
+  const named = asked.map((name) => marketplaceNamed(homes, all, name))
   const release = await newerRelease()
   const failures: number[] = release.failed ? [EXIT.failed] : []
 
@@ -289,14 +289,14 @@ export async function runUpdate(asked: string[] = []): Promise<number> {
   const kept = (source: string, failure: Error): string =>
     `${failureLine(source, failure)} — kept the copy from the last update`
 
-  const works = await refreshCommons(home).catch((failure: Error) => {
+  const works = await refreshCommons(homes.cacheHome).catch((failure: Error) => {
     console.log(`  the list of works: ${failure.message} — kept the copy from the last update`)
 
     return false
   })
 
-  if (hasCorpus(home)) {
-    await fetchCorpus(home).catch((failure: Error) => {
+  if (hasCorpus(homes.cacheHome)) {
+    await fetchCorpus(homes.cacheHome).catch((failure: Error) => {
       console.log(`  the base schemes: ${failure.message} — kept the copy from the last update`)
     })
   }
@@ -313,7 +313,7 @@ export async function runUpdate(asked: string[] = []): Promise<number> {
   show()
   await Promise.all(
     remote.map(async (source) => {
-      const failure = await attempt(home, source)
+      const failure = await attempt(homes, source)
       waiting.delete(source)
 
       if (waiting.size > 0) {
@@ -332,15 +332,15 @@ export async function runUpdate(asked: string[] = []): Promise<number> {
 
   const code = failures.includes(EXIT.network) ? EXIT.network : (failures[0] ?? EXIT.done)
 
-  if (!existsSync(installedPath(home))) {
+  if (!existsSync(installedPath(homes.configHome))) {
     return code
   }
 
   if (works) {
-    sync(home, readMarketplaces(home, false), readInstalled(home))
+    sync(homes, readMarketplaces(homes, false), readInstalled(homes))
   }
 
-  const updates = updatesLine(home)
+  const updates = updatesLine(homes)
 
   if (updates) {
     console.log(updates)
@@ -349,39 +349,39 @@ export async function runUpdate(asked: string[] = []): Promise<number> {
   return code
 }
 
-export async function takeUpdates(home: string, names: string[]): Promise<string[]> {
-  const manifest = readMarketplaces(home, false)
+export async function takeUpdates(homes: Homes, names: string[]): Promise<string[]> {
+  const manifest = readMarketplaces(homes, false)
 
   const fresh = new Map(
-    updatesOf(home, manifest)
+    updatesOf(homes.dataHome, manifest)
       .filter((e) => names.includes(e.name))
       .map((e) => [e.name, e]),
   )
 
-  const behind = behindOf(home, manifest).filter((b) => names.includes(b.entry.name) && takes(b))
+  const behind = behindOf(homes.configHome, manifest).filter((b) => names.includes(b.entry.name) && takes(b))
 
   if (fresh.size === 0 && behind.length === 0) {
     return []
   }
 
   for (const b of behind) {
-    takeUpstream(home, b)
+    takeUpstream(homes.configHome, b)
   }
 
-  const was = readKept(home)
+  const was = readKept(homes.dataHome)
 
   if (fresh.size > 0) {
     writeKept(
-      home,
+      homes.dataHome,
       was.map((e) => fresh.get(e.name) ?? e),
     )
   }
 
-  const state = readInstalled(home)
-  sync(home, manifest, state)
+  const state = readInstalled(homes)
+  sync(homes, manifest, state)
   await followPictures(
-    home,
-    available(home, manifest, false).palettes.filter((e) => fresh.has(e.name)),
+    homes,
+    available(homes, manifest, false).palettes.filter((e) => fresh.has(e.name)),
     new Map(was.map((e) => [e.name, e.pictures])),
     state.terminals,
   )
@@ -399,7 +399,7 @@ export async function pickPalettes(
   const sort: Sort = process.env.TTHEME_SORT === 'cast' ? 'cast' : 'abc'
   const entries = worldOrder(manifest.palettes, manifest.works, sort)
   const tty = process.stdout.isTTY === true
-  const live = liveOf(process.env, tty, configHome())
+  const live = liveOf(process.env, tty, homesOf())
   const saved = live ? await live.saved() : new Map<string, string>()
 
   const prompt = new PalettePrompt({

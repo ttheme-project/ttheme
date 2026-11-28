@@ -23,7 +23,7 @@ import {
 import { writeAtomic } from '../store/edits.ts'
 import { type Installed, readInstalled } from '../store/installed.ts'
 import { readMarketplaceDir, warning } from '../store/local.ts'
-import { configHome } from '../store/paths.ts'
+import { type CacheHome, type Homes, homesOf } from '../store/paths.ts'
 import {
   archiveUrl,
   autoUpdates,
@@ -69,11 +69,11 @@ export function isDue(auto: boolean, fetched: number | undefined, failed: number
   return auto && freshnessOf(fetched, failed, now).due
 }
 
-export function dueSources(home: string, state: Installed, now = Date.now()): string[] {
+export function dueSources(homes: Homes, state: Installed, now = Date.now()): string[] {
   const tries = readTries()
 
   return marketplacesOf(state.marketplaces).filter(
-    (source) => autoUpdates(source, state.updates) && freshness(home, source, tries, now).due,
+    (source) => autoUpdates(source, state.updates) && freshness(homes.cacheHome, source, tries, now).due,
   )
 }
 
@@ -125,17 +125,17 @@ export function fromArchive(source: string, archive: Archive): FetchedMarketplac
 }
 
 export async function fetchMarketplace(
-  home: string,
+  homes: Homes,
   source: string,
   timeout?: number,
   signal?: AbortSignal,
 ): Promise<Fetched> {
   if (source === BUILTIN) {
-    if (!existsSync(builtinPath(home))) {
+    if (!existsSync(builtinPath(homes.dataHome))) {
       throw new Error(`the built-in palettes are not on this machine — \`${initCommand()}\` puts them back`)
     }
 
-    return { source, id: BUILTIN, entries: cachedEntries(home, BUILTIN), works: [] }
+    return { source, id: BUILTIN, entries: cachedEntries(homes, BUILTIN), works: [] }
   }
 
   const archive = await fetchArchive(source, timeout, signal)
@@ -147,70 +147,73 @@ export async function fetchMarketplace(
   return fromArchive(source, archive)
 }
 
-export function storeMarketplace(home: string, fetched: Fetched): void {
+export function storeMarketplace(cacheHome: CacheHome, fetched: Fetched): void {
   if (!('archive' in fetched)) {
     return
   }
 
-  mkdirSync(marketplacesDir(home), { recursive: true })
-  writeAtomic(cachePath(home, fetched.source), `${JSON.stringify({ ...fetched.archive, source: fetched.source })}\n`)
+  mkdirSync(marketplacesDir(cacheHome), { recursive: true })
+  writeAtomic(
+    cachePath(cacheHome, fetched.source),
+    `${JSON.stringify({ ...fetched.archive, source: fetched.source })}\n`,
+  )
 }
 
-function cachedArchive(home: string, source: string): Archive | undefined {
+function cachedArchive(homes: Homes, source: string): Archive | undefined {
   try {
-    return readCachedArchive(home, source)
+    return readCachedArchive(homes.cacheHome, source)
   } catch {
     return undefined
   }
 }
 
-export function cachedEntries(home: string, source: string): PaletteEntry[] {
+export function cachedEntries(homes: Homes, source: string): PaletteEntry[] {
   try {
     if (source === BUILTIN) {
-      return readBundled(home).builtin.palettes
+      return readBundled(homes).builtin.palettes
     }
 
-    return readArchive(source, readCachedArchive(home, source), warning(false)).entries
+    return readArchive(source, readCachedArchive(homes.cacheHome, source), warning(false)).entries
   } catch {
     return []
   }
 }
 
-async function fetchNewer(home: string, source: string, timeout?: number): Promise<Fetched | undefined> {
+async function fetchNewer(homes: Homes, source: string, timeout?: number): Promise<Fetched | undefined> {
   if (!isRemote(source)) {
-    return fetchMarketplace(home, source, timeout)
+    return fetchMarketplace(homes, source, timeout)
   }
 
-  const cached = cachedArchive(home, source)
+  const cached = cachedArchive(homes, source)
   const etag = cached && (cached.source ?? source) === source ? cached.etag : undefined
   const archive = await fetchArchive(source, timeout, undefined, etag)
 
   return archive && fromArchive(source, archive)
 }
 
-export async function refreshMarketplace(home: string, source: string, timeout?: number): Promise<void> {
+export async function refreshMarketplace(homes: Homes, source: string, timeout?: number): Promise<void> {
   let fetched: Fetched | undefined
 
   try {
-    fetched = await fetchNewer(home, source, timeout)
+    fetched = await fetchNewer(homes, source, timeout)
   } catch (error) {
     writeTry(source, (error as Error).message)
     throw error
   }
 
   if (fetched) {
-    storeMarketplace(home, fetched)
+    storeMarketplace(homes.cacheHome, fetched)
   } else {
     const now = new Date()
-    utimesSync(cachePath(home, source), now, now)
+    utimesSync(cachePath(homes.cacheHome, source), now, now)
   }
 
   writeTry(source, undefined)
 }
 
-export async function attempt(home: string, source: string, timeout?: number): Promise<Error | undefined> {
+export async function attempt(homes: Homes, source: string, timeout?: number): Promise<Error | undefined> {
   try {
-    await refreshMarketplace(home, source, timeout)
+    await refreshMarketplace(homes, source, timeout)
 
     return undefined
   } catch (error) {
@@ -222,7 +225,7 @@ export function failureLine(source: string, failure: Error): string {
   return `${shownSource(source)}: ${failure.message}`
 }
 
-export function cachedMarketplace(home: string, source: string): ReadMarketplace | undefined {
+export function cachedMarketplace(homes: Homes, source: string): ReadMarketplace | undefined {
   try {
     if (isLocal(source)) {
       const info = localIdentity(source)
@@ -231,15 +234,17 @@ export function cachedMarketplace(home: string, source: string): ReadMarketplace
       return { id, info, ...readMarketplaceDir(source, id, warning(false)) }
     }
 
-    return isRemote(source) ? readArchive(source, readCachedArchive(home, source), warning(false)) : undefined
+    return isRemote(source)
+      ? readArchive(source, readCachedArchive(homes.cacheHome, source), warning(false))
+      : undefined
   } catch {
     return undefined
   }
 }
 
-export function updatesLine(home: string): string | undefined {
-  const manifest = readMarketplaces(home, false)
-  const names = [...updatesOf(home, manifest).map((e) => e.name), ...updatable(home, manifest)]
+export function updatesLine(homes: Homes): string | undefined {
+  const manifest = readMarketplaces(homes, false)
+  const names = [...updatesOf(homes.dataHome, manifest).map((e) => e.name), ...updatable(homes, manifest)]
 
   const lines = [
     ...(names.length > 0
@@ -247,20 +252,20 @@ export function updatesLine(home: string): string | undefined {
           `${names.join(', ')} ${names.length === 1 ? 'has an update' : 'have updates'} — ${cap('ctrl+r')} on a palette marked ${MARKS.update} in Browse (\`ttheme\`) takes it`,
         ]
       : []),
-    ...behindOf(home, manifest).flatMap((behind) => conflictLine(behind) ?? []),
+    ...behindOf(homes.configHome, manifest).flatMap((behind) => conflictLine(behind) ?? []),
   ]
 
   return lines.length > 0 ? lines.join('\n') : undefined
 }
 
-export async function autoRefresh(home = configHome()): Promise<void> {
+export async function autoRefresh(homes = homesOf()): Promise<void> {
   try {
-    if (!autoWanted() || !existsSync(installedPath(home))) {
+    if (!autoWanted() || !existsSync(installedPath(homes.configHome))) {
       return
     }
 
-    const due = dueSources(home, readInstalled(home))
-    const works = commonsDue(home)
+    const due = dueSources(homes, readInstalled(homes))
+    const works = commonsDue(homes.cacheHome)
 
     if (due.length === 0 && !works) {
       return
@@ -270,8 +275,8 @@ export async function autoRefresh(home = configHome()): Promise<void> {
     const line = pending(`Checking ${named.join(', ')} for updates`)
 
     await Promise.all([
-      ...due.map((source) => attempt(home, source, AUTO_TIMEOUT)),
-      ...(works ? [refreshCommons(home, AUTO_TIMEOUT).catch(() => false)] : []),
+      ...due.map((source) => attempt(homes, source, AUTO_TIMEOUT)),
+      ...(works ? [refreshCommons(homes.cacheHome, AUTO_TIMEOUT).catch(() => false)] : []),
     ])
     line.done()
   } catch {

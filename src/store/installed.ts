@@ -1,9 +1,12 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, rmSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
 import { RUNNERS, type Runner } from '../core/runner.ts'
 import { WIRED, type Wired } from '../core/wired.ts'
 import { SKILL_TARGETS, type SkillTarget } from './agent-skills.ts'
 import { writeAtomic } from './edits.ts'
-import { installedPath } from './sources.ts'
+import { type Homes, type StateHome, ttState } from './paths.ts'
+import { fromTilde, installedPath, toTilde } from './sources.ts'
 
 export interface Installed {
   terminals: Wired[]
@@ -72,6 +75,12 @@ const OPTIONAL = {
   runner: (value) => RUNNERS.find((runner) => runner === value),
 } satisfies { [K in Optional]-?: (value: unknown) => Installed[K] }
 
+const HOST = ['itermBase', 'konsoleBase', 'terminalBase', 'wtHome', 'wtProfile', 'colorsMoved', 'runner'] as const
+
+export function hostPath(stateHome: StateHome): string {
+  return join(ttState(stateHome), 'host.json')
+}
+
 function parsed(path: string) {
   const text = readFileSync(path, 'utf8')
 
@@ -82,8 +91,20 @@ function parsed(path: string) {
   }
 }
 
-export function readInstalled(configHome: string): Installed {
-  const path = installedPath(configHome)
+// host.json holds only this machine's defaults, found again on the next init: one that cannot be
+// read counts as empty rather than stopping every command.
+function hostOf(stateHome: StateHome): Partial<Record<(typeof HOST)[number], unknown>> {
+  try {
+    const host = JSON.parse(readFileSync(hostPath(stateHome), 'utf8'))
+
+    return host && typeof host === 'object' && !Array.isArray(host) ? host : {}
+  } catch {
+    return {}
+  }
+}
+
+export function readInstalled(homes: Homes, home = homedir()): Installed {
+  const path = installedPath(homes.configHome)
 
   if (!existsSync(path)) {
     throw new Error(`nothing installed yet at ${path} — run \`npx ttheme@latest init\` first`)
@@ -95,19 +116,42 @@ export function readInstalled(configHome: string): Installed {
     throw new Error(`${path} has no palettes or terminals`)
   }
 
-  return {
+  const both = { ...doc, ...hostOf(homes.stateHome) }
+
+  const state: Installed = {
     terminals: doc.terminals.filter((t: Wired) => WIRED.includes(t)),
     ...Object.fromEntries(
       Object.entries(OPTIONAL).flatMap(([key, read]) => {
-        const value = read(doc[key])
+        const value = read(both[key])
 
         return value === undefined ? [] : [[key, value]]
       }),
     ),
     palettes: doc.palettes.filter((name: unknown) => typeof name === 'string'),
   }
+
+  return state.marketplaces
+    ? { ...state, marketplaces: state.marketplaces.map((source) => fromTilde(source, home)) }
+    : state
 }
 
-export function writeInstalled(configHome: string, state: Installed): void {
-  writeAtomic(installedPath(configHome), `${JSON.stringify(state, null, 2)}\n`)
+export function writeInstalled(homes: Homes, state: Installed, home = homedir()): void {
+  const kept = state.marketplaces
+    ? { ...state, marketplaces: state.marketplaces.map((source) => toTilde(source, home)) }
+    : state
+
+  const own = Object.fromEntries(Object.entries(kept).filter(([key]) => !(HOST as readonly string[]).includes(key)))
+  const host = Object.fromEntries(Object.entries(kept).filter(([key]) => (HOST as readonly string[]).includes(key)))
+
+  writeAtomic(installedPath(homes.configHome), `${JSON.stringify(own, null, 2)}\n`)
+
+  const hostText = `${JSON.stringify(host, null, 2)}\n`
+
+  if (Object.keys(host).length > 0) {
+    if (!existsSync(hostPath(homes.stateHome)) || readFileSync(hostPath(homes.stateHome), 'utf8') !== hostText) {
+      writeAtomic(hostPath(homes.stateHome), hostText)
+    }
+  } else {
+    rmSync(hostPath(homes.stateHome), { force: true })
+  }
 }

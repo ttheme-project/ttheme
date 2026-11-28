@@ -77,7 +77,7 @@ __tt_terminal_switch() {
     print -r -u $TTHEME_TERMINAL_WFD -- "tab"$'\t'"$TTY"$'\t'"$1"$'\t'"$base" 2>/dev/null &&
       read -r -t 2 -u $TTHEME_TERMINAL_RFD REPLY
   else
-    REPLY=$(osascript -l JavaScript $TTHEME_HOME/terminal-app.js tab $TTY "$1" "$base" 2>/dev/null)
+    REPLY=$(osascript -l JavaScript $TTHEME_HOME/terminals/terminal-app.js tab $TTY "$1" "$base" 2>/dev/null)
   fi
   [[ $REPLY == worn ]]
 }
@@ -215,7 +215,7 @@ __tt_pv_bg_open() {
 __tt_pv_bg_back() {
   setopt localoptions nomonitor nonotify
   (( ! TTHEME_TERMINAL_PID && ! TTHEME_TMUX )) && __tt_terminal_wired && [[ -n $TTY ]] || return 0
-  coproc osascript -l JavaScript $TTHEME_HOME/terminal-app.js serve 2>/dev/null
+  coproc osascript -l JavaScript $TTHEME_HOME/terminals/terminal-app.js serve 2>/dev/null
   exec {TTHEME_TERMINAL_RFD}<&p {TTHEME_TERMINAL_WFD}>&p
   TTHEME_TERMINAL_PID=$!
 }
@@ -231,7 +231,7 @@ __tt_terminal_view() {
   local -a wh fr held
   local -i W=$(( pw * bgcw )) H=$(( ph * bgch ))
   stem=${${pal/@/--}/\//--}
-  held=(${TTHEME_CONFIG:h}/terminal-app/ttheme-$stem.*.png(N))
+  held=($TTHEME_DATA/terminals/terminal-app/ttheme-$stem.*.png(N))
   (( ${#held} && W && H )) || return 1
   __tt_bg_load $name
   key="$name ${bgsize[$name]} ${bgpos[$name]} ${bgop[$name]} ${bgoff[$name]} $W $H"
@@ -256,7 +256,7 @@ __tt_terminal_view() {
 }
 
 __tt_terminal_lay() {
-  local -a held=(${TTHEME_CONFIG:h}/terminal-app/ttheme-$1.*.png(N))
+  local -a held=($TTHEME_DATA/terminals/terminal-app/ttheme-$1.*.png(N))
   (( ${#held} )) || return 1
   __tt_cli flatten "${@[2,-1]}" $held[1] >/dev/null 2>&1
 }

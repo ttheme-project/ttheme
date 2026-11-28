@@ -15,6 +15,7 @@ import type { Manifest, PaletteEntry } from '../../core/manifest.ts'
 import { origins } from '../../pictures/backdrop.ts'
 import type { Pick } from '../../pictures/fit.ts'
 import { writeAtomic } from '../../store/edits.ts'
+import type { Homes } from '../../store/paths.ts'
 import { Pace } from './pace.ts'
 import type { Net } from './session.ts'
 
@@ -32,7 +33,7 @@ interface Coming {
 }
 
 interface Shelf {
-  home: string
+  homes: Homes
   manifest: Manifest
   entry: PaletteEntry
   signal: AbortSignal
@@ -50,7 +51,7 @@ export class Kept {
   private readonly asking = new Map<string, Promise<void>>()
   readonly pace: Pace
 
-  private readonly home: string
+  private readonly homes: Homes
   private readonly manifest: Manifest
   private readonly entry: PaletteEntry
   private readonly signal: AbortSignal
@@ -59,7 +60,7 @@ export class Kept {
   private readonly arrived: (site: string) => void
 
   constructor(shelf: Shelf) {
-    this.home = shelf.home
+    this.homes = shelf.homes
     this.manifest = shelf.manifest
     this.entry = shelf.entry
     this.signal = shelf.signal
@@ -146,7 +147,7 @@ export class Kept {
       return cached
     }
 
-    const found = origins(this.home)
+    const found = origins(this.homes.dataHome)
     const known = this.keep<string>(site, 'owners.json')
 
     const works = this.manifest.works

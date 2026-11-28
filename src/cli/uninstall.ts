@@ -9,7 +9,8 @@ import { agentHomes, placedSkills } from '../store/agent-skills.ts'
 import { relink, restoreUserFile, symlinked } from '../store/edits.ts'
 import { type Host, systemHost } from '../store/host.ts'
 import { type Installed, readInstalled } from '../store/installed.ts'
-import { cacheRoot, configHome as configDir, stateRoot } from '../store/paths.ts'
+import { heldHomes } from '../store/layout.ts'
+import { type Homes, homesOf, ttCache, ttData, ttState } from '../store/paths.ts'
 import { localRoot } from '../store/sources.ts'
 import { removeBlock } from '../store/wiring.ts'
 import { ownedIn, stripped } from '../terminals/common.ts'
@@ -19,12 +20,9 @@ import { interactive } from '../tui/terminal.ts'
 import * as p from './ask.ts'
 import { pointDefaults } from './sync.ts'
 
-export interface UninstallPaths {
+export interface UninstallPaths extends Homes {
   home: string
-  configHome: string
   zdotdir: string
-  cacheDir: string
-  stateDir: string
   claudeHome?: string
 }
 
@@ -80,9 +78,9 @@ function oldShaders(dir: string): string[] {
   return shipped.length > 0 && shipped.length === readdirSync(dir).length ? [dir] : shipped
 }
 
-function installed(configHome: string): Installed | undefined {
+function installed(homes: Homes): Installed | undefined {
   try {
-    return readInstalled(configHome)
+    return readInstalled(homes)
   } catch {
     return undefined
   }
@@ -90,11 +88,20 @@ function installed(configHome: string): Installed | undefined {
 
 export function planUninstall(paths: UninstallPaths): UninstallPlan {
   const { home, configHome } = paths
-  const state = installed(configHome)
-  const at = { configHome, home }
+  const state = installed(paths)
+  const at = { ...paths, home }
   const every = wirings(WIRED)
   const parts = every.map((wiring) => wiring.unwire(at, state))
-  const owns = [join(configHome, 'ttheme'), paths.cacheDir, paths.stateDir]
+
+  const owns = [
+    ...new Set([
+      join(configHome, 'ttheme'),
+      ttData(paths.dataHome),
+      ttState(paths.stateHome),
+      ttCache(paths.cacheHome),
+    ]),
+  ]
+
   const fish = fishFunction(configHome)
 
   return {
@@ -134,7 +141,7 @@ export function applyUninstall(plan: UninstallPlan, paths: UninstallPaths, host:
   }
 
   if (plan.state) {
-    const pointed = pointDefaults(paths.configHome, { ...plan.state, off: true, palettes: [] }, false, host, paths.home)
+    const pointed = pointDefaults(paths, { ...plan.state, off: true, palettes: [] }, false, host, paths.home)
 
     for (const wiring of wirings(plan.state.terminals)) {
       if (pointed.has(wiring.id)) {
@@ -164,15 +171,15 @@ export function applyUninstall(plan: UninstallPlan, paths: UninstallPaths, host:
   return done
 }
 
+// An install still in the old single folder is taken out where it is: ttData and the rest name
+// that folder until init moves it.
 function uninstallPaths(): UninstallPaths {
   const home = homedir()
 
   return {
     home,
-    configHome: configDir(),
+    ...heldHomes(homesOf()),
     zdotdir: zdotdirOf(systemHost(), home),
-    cacheDir: cacheRoot(),
-    stateDir: stateRoot(),
     claudeHome: agentHomes(home, process.env).claude,
   }
 }
@@ -193,14 +200,17 @@ export async function runUninstall(yes = false): Promise<void> {
     }
 
     const tthemeDir = join(paths.configHome, 'ttheme')
+    const dataDir = ttData(paths.dataHome)
     p.intro('ttheme uninstall')
     p.note(
       [
         ...plan.edits.map((e) => `Take ttheme out of ${e.file}`),
         ...plan.removals.map((r) =>
           r === tthemeDir
-            ? `Delete ${r} — settings, pins, every installed picture${existsSync(localRoot(paths.configHome)) ? `, and your marketplaces under ${localRoot(paths.configHome)} (push them to GitHub first to keep them)` : ''}`
-            : `Delete ${r}`,
+            ? `Delete ${r} — settings, pins${r === dataDir ? ', every installed picture' : ''}${existsSync(localRoot(paths.configHome)) ? `, and your marketplaces under ${localRoot(paths.configHome)} (push them to GitHub first to keep them)` : ''}`
+            : r === dataDir
+              ? `Delete ${r} — every installed picture`
+              : `Delete ${r}`,
         ),
       ].join('\n'),
       'Uninstall',

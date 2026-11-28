@@ -7,7 +7,7 @@ import * as booru from '../../pictures/booru-net.ts'
 import { find, readAvailable } from '../../store/available.ts'
 import { writeAtomic } from '../../store/edits.ts'
 import { readInstalled } from '../../store/installed.ts'
-import { configHome } from '../../store/paths.ts'
+import { type Homes, homesOf } from '../../store/paths.ts'
 import { withSetting } from '../../store/wiring.ts'
 import { viewsInWindow, viewVar } from '../../terminals/terminal.ts'
 import type { Start } from '../../tui/find/attach.ts'
@@ -19,11 +19,11 @@ import { visit } from '../visit.ts'
 
 const spawned = promisify(execFile)
 
-function ioFor(home: string, entry: PaletteEntry): FindIO {
+function ioFor(homes: Homes, entry: PaletteEntry): FindIO {
   return {
     net: booru,
     store: (pairs) => {
-      const path = join(home, 'ttheme', 'config.zsh')
+      const path = join(homes.configHome, 'ttheme', 'config.zsh')
       const before = existsSync(path) ? readFileSync(path, 'utf8') : ''
 
       for (const [name, value] of pairs) {
@@ -36,8 +36,8 @@ function ioFor(home: string, entry: PaletteEntry): FindIO {
       )
     },
     visit,
-    aligns: () => alignsFor(readInstalled(home).terminals),
-    refreshes: () => refreshesPictures(home),
+    aligns: () => alignsFor(readInstalled(homes).terminals),
+    refreshes: () => refreshesPictures(homes),
     refresh: async () => {
       await spawned(process.execPath, [process.argv[1] as string, 'image', entry.name, 'tuned'])
     },
@@ -45,12 +45,12 @@ function ioFor(home: string, entry: PaletteEntry): FindIO {
 }
 
 export async function findFor(
-  home: string,
+  homes: Homes,
   entry: PaletteEntry,
   start?: Start,
 ): Promise<{ saved: string | undefined; installs: number }> {
-  const manifest = readAvailable(home)
-  const finder = new Finder(home, manifest, entry, tagOf(manifest.works, entry), ioFor(home, entry), start)
+  const manifest = readAvailable(homes)
+  const finder = new Finder(homes, manifest, entry, tagOf(manifest.works, entry), ioFor(homes, entry), start)
   await finder.run(true)
 
   if (viewsInWindow(process.env)) {
@@ -61,15 +61,15 @@ export async function findFor(
 }
 
 export async function runFind(name: string): Promise<number> {
-  const home = configHome()
-  const manifest = readAvailable(home)
+  const homes = homesOf()
+  const manifest = readAvailable(homes)
   const entry = find(manifest.palettes, name)
 
   if (!interactive()) {
     throw new Error('needs a terminal')
   }
 
-  const finder = new Finder(home, manifest, entry, tagOf(manifest.works, entry), ioFor(home, entry))
+  const finder = new Finder(homes, manifest, entry, tagOf(manifest.works, entry), ioFor(homes, entry))
   // Preview redraws its whole screen when find returns, so find leaves its own up instead of clearing it first.
   const code = await finder.run(process.env.TTHEME_HANDOVER === '1')
   const saved = finder.saved && code !== 0

@@ -6,9 +6,11 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { writeBundled } from '../../tests/bundled.ts'
 import { tarballOf } from '../../tests/tarball.ts'
+import { homesIn, pointXdg } from '../../tests/xdg.ts'
 import { paletteToml } from '../core/draft.ts'
 import { freshnessOf } from '../core/freshness.ts'
 import { setText } from '../core/sets.ts'
+import type { Homes } from '../store/paths.ts'
 import { cachePath, marketplacesDir } from '../store/sources.ts'
 import { attempt, failureLine, isDue, REFRESH_AFTER, RETRY_AFTER } from './refresh.ts'
 
@@ -60,25 +62,20 @@ const MARKETPLACE = { 'ttheme-marketplace.toml': 'name = "pastel"\n\n[owner]\nna
 
 const empty = { version: '9.0.0', gate: [], palettes: [] }
 
-async function withNetwork<T>(respond: () => Promise<Response>, run: (home: string) => Promise<T>): Promise<T> {
+async function withNetwork<T>(respond: () => Promise<Response>, run: (homes: Homes) => Promise<T>): Promise<T> {
   const home = mkdtempSync(join(tmpdir(), 'ttheme-refresh-'))
-  mkdirSync(marketplacesDir(home), { recursive: true })
-  writeFileSync(cachePath(home, SOURCE), `${JSON.stringify({ files: MARKETPLACE })}\n`)
-  writeBundled(home, { builtin: empty, commons: { works: [] } })
-  const realState = process.env.XDG_STATE_HOME
+  const homes = homesIn(home)
+  mkdirSync(marketplacesDir(homes.cacheHome), { recursive: true })
+  writeFileSync(cachePath(homes.cacheHome, SOURCE), `${JSON.stringify({ files: MARKETPLACE })}\n`)
+  writeBundled(homes, { builtin: empty, commons: { works: [] } })
   const fetched = spyOn(globalThis, 'fetch').mockImplementation(Object.assign(async () => respond(), { preconnect }))
-  process.env.XDG_STATE_HOME = join(home, 'state')
+  const restore = pointXdg(home)
 
   try {
-    return await run(home)
+    return await run(homes)
   } finally {
     fetched.mockRestore()
-
-    if (realState === undefined) {
-      delete process.env.XDG_STATE_HOME
-    } else {
-      process.env.XDG_STATE_HOME = realState
-    }
+    restore()
   }
 }
 
@@ -87,16 +84,16 @@ test('an attempt hands back what happened instead of throwing', async () => {
     async () => {
       throw new Error('offline')
     },
-    async (home) => {
-      const unreachable = await attempt(home, SOURCE)
+    async (homes) => {
+      const unreachable = await attempt(homes, SOURCE)
       assert.ok(unreachable)
       assert.match(failureLine(SOURCE, unreachable), /^github\.com\/ann\/ttheme-pastel: cannot reach/)
     },
   )
   await withNetwork(
     async () => new Response(tarballOf(MARKETPLACE)),
-    async (home) => {
-      assert.equal(await attempt(home, SOURCE), undefined)
+    async (homes) => {
+      assert.equal(await attempt(homes, SOURCE), undefined)
     },
   )
 })
@@ -122,9 +119,9 @@ test('a fetched archive keeps what a marketplace is read from — its file, its 
 
   await withNetwork(
     async () => new Response(tarballOf(files)),
-    async (home) => {
-      assert.equal(await attempt(home, SOURCE), undefined)
-      const kept = JSON.parse(readFileSync(cachePath(home, SOURCE), 'utf8')).files
+    async (homes) => {
+      assert.equal(await attempt(homes, SOURCE), undefined)
+      const kept = JSON.parse(readFileSync(cachePath(homes.cacheHome, SOURCE), 'utf8')).files
       assert.deepEqual(Object.keys(kept).sort(), ['sets/neon.toml', 'ttheme-marketplace.toml', 'works/neon.toml'])
     },
   )
@@ -135,10 +132,13 @@ test('a copy fetched at one ref never answers for another: its ETag is sent only
 
   await withNetwork(
     async () => new Response(tarballOf(MARKETPLACE), { headers: { etag: '"one"' } }),
-    async (home) => {
-      assert.equal(await attempt(home, `${SOURCE}#v1`), undefined)
+    async (homes) => {
+      assert.equal(await attempt(homes, `${SOURCE}#v1`), undefined)
       assert.deepEqual(
-        [JSON.parse(readFileSync(cachePath(home, SOURCE), 'utf8'))].map(({ etag, source }) => [etag, source]),
+        [JSON.parse(readFileSync(cachePath(homes.cacheHome, SOURCE), 'utf8'))].map(({ etag, source }) => [
+          etag,
+          source,
+        ]),
         [['"one"', `${SOURCE}#v1`]],
       )
 
@@ -154,9 +154,9 @@ test('a copy fetched at one ref never answers for another: its ETag is sent only
       )
 
       try {
-        assert.equal(await attempt(home, `${SOURCE}#v1`), undefined)
-        assert.equal(await attempt(home, `${SOURCE}#v2`), undefined)
-        assert.equal(await attempt(home, `${SOURCE}#v2`), undefined)
+        assert.equal(await attempt(homes, `${SOURCE}#v1`), undefined)
+        assert.equal(await attempt(homes, `${SOURCE}#v2`), undefined)
+        assert.equal(await attempt(homes, `${SOURCE}#v2`), undefined)
       } finally {
         fetched.mockRestore()
       }
@@ -174,8 +174,8 @@ test('an archive whose palette and work files hold more than any marketplace is 
 
   await withNetwork(
     async () => new Response(Buffer.concat([header, Buffer.alloc(5 * 1024 * 1024)])),
-    async (home) => {
-      const failure = await attempt(home, SOURCE)
+    async (homes) => {
+      const failure = await attempt(homes, SOURCE)
       assert.ok(failure)
       assert.equal(
         failureLine(SOURCE, failure),
@@ -203,8 +203,8 @@ test('an archive larger than any marketplace is refused before it is read whole'
           },
         }),
       ),
-    async (home) => {
-      const failure = await attempt(home, SOURCE)
+    async (homes) => {
+      const failure = await attempt(homes, SOURCE)
       assert.ok(failure)
       assert.equal(failureLine(SOURCE, failure), 'github.com/ann/ttheme-pastel: the archive is more than 16 MB')
       assert.ok(sent <= 18 * chunk.length, `${sent / chunk.length} MB read`)

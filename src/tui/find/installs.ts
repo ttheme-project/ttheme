@@ -6,6 +6,7 @@ import type { PaletteEntry } from '../../core/manifest.ts'
 import { POSITIONS } from '../../core/theme.ts'
 import type { Tune } from '../../pictures/backdrop.ts'
 import type { Renderer } from '../../pictures/render.ts'
+import type { Homes } from '../../store/paths.ts'
 import type { Tone as NoticeTone } from '../bar.ts'
 import type { Boards } from './boards.ts'
 import type { Kept } from './kept.ts'
@@ -42,7 +43,7 @@ interface Queued {
 interface Host {
   view: Owns<InstallsView>
   grid: () => Grid
-  home: string
+  homes: Homes
   entry: PaletteEntry
   tone: Tone
   blurring: number
@@ -69,7 +70,7 @@ export class Installs {
 
   private readonly view: Owns<InstallsView>
   private readonly grid: () => Grid
-  private readonly home: string
+  private readonly homes: Homes
   private readonly entry: PaletteEntry
   private readonly tone: Tone
   private readonly blurring: number
@@ -91,7 +92,7 @@ export class Installs {
   constructor(host: Host) {
     this.view = host.view
     this.grid = host.grid
-    this.home = host.home
+    this.homes = host.homes
     this.entry = host.entry
     this.tone = host.tone
     this.blurring = host.blurring
@@ -229,7 +230,7 @@ export class Installs {
         job: 'backdrop',
         from,
         source: current.path,
-        home: this.home,
+        dataHome: this.homes.dataHome,
         colors: this.entry,
         tone: this.tone,
         origin: {

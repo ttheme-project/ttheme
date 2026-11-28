@@ -6,6 +6,7 @@ import { Terminal } from '@xterm/headless'
 import type { Mode } from '../../src/core/mode.ts'
 import { owned } from '../../src/core/theme.ts'
 import { listing } from '../../src/store/edits.ts'
+import { type Homes, ttData, ttTerminals } from '../../src/store/paths.ts'
 import { TERMINAL_DOMAIN, terminalPictures } from '../../src/terminals/terminal-app.ts'
 import { type Bookmark, prefsOf, tabFile } from './apple.ts'
 import {
@@ -50,19 +51,15 @@ export const PROMPT = 'pt> '
 const DUMP = '\x1b[5555~'
 const FOLLOW_MS = 5000
 
-export interface Place {
+export interface Place extends Homes {
   root: string
   home: string
-  configHome: string
-  stateHome: string
-  dataHome: string
-  cacheHome: string
   wtHome: string
   env: Record<string, string>
 }
 
 export function backgrounds(place: Place): string {
-  return join(place.configHome, 'ttheme', 'backgrounds')
+  return join(ttData(place.dataHome), 'backgrounds')
 }
 
 export function lingering(place: Place): boolean {
@@ -447,7 +444,9 @@ const kitty = (): Kind => {
           delete slot.over
         }
 
-        const worn = watching ? kittyTheme(app.place.configHome, tab.vars.get('ttheme_worn') ?? '') : undefined
+        const worn = watching
+          ? kittyTheme(app.place.configHome, app.place.dataHome, tab.vars.get('ttheme_worn') ?? '')
+          : undefined
 
         if (worn) {
           for (const [code, slot] of tab.slots) {
@@ -465,7 +464,7 @@ const kitty = (): Kind => {
     },
     appeared(app) {
       if (watching) {
-        hooked(app, /^# appearance (.+)$/m.exec(read(join(app.place.configHome, 'ttheme', 'kitty.conf')))?.[1])
+        hooked(app, /^# appearance (.+)$/m.exec(read(join(ttTerminals(app.place.dataHome), 'kitty.conf')))?.[1])
       }
     },
     focused(app, tab) {
@@ -565,16 +564,16 @@ const wezterm = (): Kind => {
 
   return {
     launch(app) {
-      config = weztermColors(app.place.configHome)
+      config = weztermColors(app.place.configHome, app.place.dataHome)
       wired = module(app)
     },
     opening: (app) => ({ argv: login(app), env: {}, colors: config }),
     watched: (app) => [
       join(app.place.configHome, 'wezterm', 'wezterm.lua'),
-      join(app.place.configHome, 'ttheme', 'wezterm.lua'),
+      join(ttTerminals(app.place.dataHome), 'wezterm.lua'),
     ],
     changed(app) {
-      config = weztermColors(app.place.configHome)
+      config = weztermColors(app.place.configHome, app.place.dataHome)
       wired = module(app)
 
       for (const tab of app.tabs) {
@@ -584,7 +583,7 @@ const wezterm = (): Kind => {
     appeared(app) {
       if (wired) {
         const quoted = /^local APPEARANCE = (".+")$/m.exec(
-          read(join(app.place.configHome, 'ttheme', 'wezterm.lua')),
+          read(join(ttTerminals(app.place.dataHome), 'wezterm.lua')),
         )?.[1]
 
         hooked(app, quoted && JSON.parse(quoted))
@@ -831,7 +830,7 @@ const terminalApp = (): Kind => {
       return undefined
     }
 
-    const laid = terminalPictures(app.place.configHome)
+    const laid = terminalPictures(app.place.dataHome)
 
     const moved = existsSync(laid)
       ? readdirSync(laid)

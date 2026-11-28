@@ -5,6 +5,8 @@ setopt err_return pipe_fail
 typeset -g ROOT=${${(%):-%x}:A:h:h}
 typeset -g REAL_HOME=$HOME
 typeset -g MINE=${XDG_CONFIG_HOME:-$HOME/.config}/ttheme
+typeset -g MINE_DATA=${XDG_DATA_HOME:-$HOME/.local/share}/ttheme
+typeset -g MINE_CACHE=${XDG_CACHE_HOME:-$HOME/.cache}/ttheme
 typeset -g SANDBOX=${${TMPDIR:-/tmp}%/}/ttheme-sandbox
 typeset -g SUITE=ttheme-sandbox
 typeset -g SUITE_DIR="$HOME/Library/Application Support/$SUITE"
@@ -49,7 +51,7 @@ fresh() {
   pkill -f -- "Xvfb $XVFB " 2>/dev/null || :
   quit_iterm
   defaults delete $SUITE 2>/dev/null || :
-  rm -rf -- $SANDBOX $SUITE_DIR
+  rm -rf -- $SANDBOX $SANDBOX-mine $SUITE_DIR
   mkdir -p $SANDBOX
   print -rl -- 'autoload -Uz compinit && compinit' "PROMPT='%F{8}sandbox%f %~ %# '" > $SANDBOX/.zshrc
 }
@@ -64,16 +66,31 @@ clone() {
 }
 
 bring() {
-  local to=$SANDBOX/.config/ttheme tilde=${MINE/#$REAL_HOME/\~} item src dest conf text
+  local to=$SANDBOX/.config/ttheme data=$SANDBOX/.local/share/ttheme cache=$SANDBOX/.cache/ttheme item src dest conf text from
   local -a moved=() lines=()
-  for item in config.zsh tone.json pins kept.json marketplaces backgrounds; do
+  for item in config.zsh tone.json pins; do
     [[ -e $MINE/$item ]] || continue
     rm -rf -- $to/$item
     clone $MINE/$item $to/$item
   done
-  for src in ${(f)"$(node -p "(require(process.argv[1]).marketplaces ?? []).filter((s) => s.startsWith('/')).join('\\n')" $MINE/installed.json)"}; do
+  for item in kept.json backgrounds; do
+    from=$MINE_DATA/$item
+    [[ -e $from ]] || from=$MINE/$item
+    [[ -e $from ]] || continue
+    rm -rf -- $data/$item
+    mkdir -p $data
+    clone $from $data/$item
+  done
+  from=$MINE_CACHE/marketplaces
+  [[ -e $from ]] || from=$MINE/marketplaces
+  if [[ -e $from ]]; then
+    rm -rf -- $cache/marketplaces
+    mkdir -p $cache
+    clone $from $cache/marketplaces
+  fi
+  for src in ${(f)"$(node -p "(require(process.argv[1]).marketplaces ?? []).map((s) => s.replace(/^~(?=\\/|$)/, process.argv[2])).filter((s) => s.startsWith('/')).join('\\n')" $MINE/installed.json $REAL_HOME)"}; do
     [[ -d $src ]] || continue
-    dest=$to/marketplace/${src:t}
+    dest=$SANDBOX-mine/marketplace/${src:t}
     while [[ -e $dest ]]; do dest+=-; done
     mkdir -p ${dest:h}
     clone $src $dest
@@ -83,22 +100,24 @@ bring() {
     lines=("${(@f)$(<$to/pins)}")
     print -rl -- "${(@)lines/#\~/$REAL_HOME}" > $to/pins
   fi
-  for conf in $to/backgrounds/*.conf(N); do
+  for conf in $data/backgrounds/*.conf(N); do
     text=$(<$conf)
-    [[ $text == *($MINE|$tilde)/* ]] || continue
-    text=${text//$MINE\//$to/}
-    print -r -- ${text//$tilde\//$to/} > $conf
+    for from in $MINE_DATA/backgrounds $MINE/backgrounds; do
+      text=${text//$from\//$data/backgrounds/}
+      text=${text//${from/#$REAL_HOME/\~}\//$data/backgrounds/}
+    done
+    print -r -- $text > $conf
   done
-  node -e '
+  REAL_HOME=$REAL_HOME node -e '
 const fs = require("node:fs")
 const [mine, made, ...pairs] = process.argv.slice(1)
 const own = JSON.parse(fs.readFileSync(mine, "utf8"))
 const fresh = JSON.parse(fs.readFileSync(made, "utf8"))
 const moved = new Map(pairs.flatMap((source, i) => (i % 2 === 0 ? [[source, pairs[i + 1]]] : [])))
-const local = ["terminals", "itermBase", "konsoleBase", "terminalBase", "wtHome"]
+const local = ["terminals"]
 const next = Object.fromEntries(Object.entries(own).filter(([key]) => !local.includes(key)))
 for (const key of local.filter((key) => key in fresh)) next[key] = fresh[key]
-if (next.marketplaces) next.marketplaces = next.marketplaces.map((source) => moved.get(source) ?? source)
+if (next.marketplaces) next.marketplaces = next.marketplaces.map((source) => source.replace(/^~(?=\/|$)/, process.env.REAL_HOME)).map((source) => moved.get(source) ?? source)
 fs.writeFileSync(made, `${JSON.stringify(next, null, 2)}\n`)
 ' $MINE/installed.json $to/installed.json $moved
 }
@@ -107,14 +126,14 @@ wire() {
   local label=$1 named
   shift
   node $ROOT/bin/ttheme.js init --yes > /dev/null
-  (( $# == 0 )) || node $SANDBOX/.config/ttheme/current/ttheme.js add $@ > /dev/null
+  (( $# == 0 )) || node $SANDBOX/.local/share/ttheme/current/ttheme.js add $@ > /dev/null
   if (( BRING )); then
     bring
     node $ROOT/bin/ttheme.js init --yes > /dev/null
   fi
   if (( PICTURED && $# )); then
-    named=$(bun $ROOT/tests/picture.ts $SANDBOX/.config ${@[-1]})
-    node $SANDBOX/.config/ttheme/current/ttheme.js image $named tuned > /dev/null
+    named=$(bun $ROOT/tests/picture.ts $SANDBOX/.local/share ${@[-1]})
+    node $SANDBOX/.local/share/ttheme/current/ttheme.js image $named tuned > /dev/null
   fi
   print -r -- "ttheme sandbox — $SANDBOX"
   print -r -- "palettes: $label"
@@ -162,7 +181,7 @@ open_ghostty() {
 iterm_suite() {
   local legacy=$1 trust=$2
   local dp="$SANDBOX/Library/Application Support/iTerm2/DynamicProfiles"
-  local shell="/usr/bin/env HOME=$SANDBOX TTHEME_ITERM_SUITE=$SUITE ZDOTDIR=$SANDBOX XDG_CONFIG_HOME=$SANDBOX/.config XDG_STATE_HOME=$SANDBOX/.local/state XDG_CACHE_HOME=$SANDBOX/.cache TTHEME_AUTO_UPDATE=${TTHEME_AUTO_UPDATE:-off} /bin/zsh -il"
+  local shell="/usr/bin/env HOME=$SANDBOX TTHEME_ITERM_SUITE=$SUITE ZDOTDIR=$SANDBOX XDG_CONFIG_HOME=$SANDBOX/.config XDG_DATA_HOME=$SANDBOX/.local/share XDG_STATE_HOME=$SANDBOX/.local/state XDG_CACHE_HOME=$SANDBOX/.cache TTHEME_AUTO_UPDATE=${TTHEME_AUTO_UPDATE:-off} /bin/zsh -il"
   mkdir -p $dp
   jq -n --arg cmd $shell --arg dir $SANDBOX '{Profiles: [{
       Name: "ttheme sandbox", Guid: "sandbox",
@@ -203,8 +222,8 @@ open_iterm() {
 }
 
 sandbox_shell() {
-  print -rl -- '#!/bin/zsh -f' 'unset ${(M)${(k)parameters}:#TTHEME_*} XDG_DATA_HOME' \
-    "exec /usr/bin/env HOME=$SANDBOX ZDOTDIR=$SANDBOX XDG_CONFIG_HOME=$SANDBOX/.config XDG_STATE_HOME=$SANDBOX/.local/state XDG_CACHE_HOME=$SANDBOX/.cache TTHEME_AUTO_UPDATE=${TTHEME_AUTO_UPDATE:-off} /bin/zsh -il" > $SANDBOX/sandbox.command
+  print -rl -- '#!/bin/zsh -f' 'unset ${(M)${(k)parameters}:#TTHEME_*}' \
+    "exec /usr/bin/env HOME=$SANDBOX ZDOTDIR=$SANDBOX XDG_CONFIG_HOME=$SANDBOX/.config XDG_DATA_HOME=$SANDBOX/.local/share XDG_STATE_HOME=$SANDBOX/.local/state XDG_CACHE_HOME=$SANDBOX/.cache TTHEME_AUTO_UPDATE=${TTHEME_AUTO_UPDATE:-off} /bin/zsh -il" > $SANDBOX/sandbox.command
   chmod +x $SANDBOX/sandbox.command
 }
 
@@ -373,7 +392,7 @@ main() {
     cd $HOME
     exec zsh -il
   fi
-  export XDG_CONFIG_HOME=$SANDBOX/.config XDG_STATE_HOME=$SANDBOX/.local/state XDG_CACHE_HOME=$SANDBOX/.cache ZDOTDIR=$SANDBOX
+  export XDG_CONFIG_HOME=$SANDBOX/.config XDG_DATA_HOME=$SANDBOX/.local/share XDG_STATE_HOME=$SANDBOX/.local/state XDG_CACHE_HOME=$SANDBOX/.cache ZDOTDIR=$SANDBOX
   local front=""
   (( $+commands[lsappinfo] )) && [[ $(lsappinfo info -only pid "$(lsappinfo front)") =~ 'pid"?[[:space:]]*=[[:space:]]*([0-9]+)' ]] && front=$match[1]
   if (( $#iterm )); then

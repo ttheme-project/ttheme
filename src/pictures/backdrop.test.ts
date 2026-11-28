@@ -30,6 +30,7 @@ import {
 } from '../core/png.ts'
 import { STICKERING } from '../core/sticker.ts'
 import { ROOT } from '../root.ts'
+import { type DataHome, dataHome } from '../store/paths.ts'
 import {
   applyRedraw,
   backgroundsDir,
@@ -189,10 +190,16 @@ test("the fill is made at the window's shape, no wider than 2560", () => {
   assert.deepEqual(fillSize(1200, 800), { width: 1200, height: 800 })
 })
 
-function install(configHome: string, id: number, artist = id === 1 ? ['inkwell', 'paper boat'] : undefined): void {
+function freshData(prefix: string): DataHome {
+  const base = mkdtempSync(join(tmpdir(), prefix))
+
+  return dataHome({ XDG_DATA_HOME: base }, base)
+}
+
+function install(dataDir: DataHome, id: number, artist = id === 1 ? ['inkwell', 'paper boat'] : undefined): void {
   const image = { width: 4, height: 4, data: new Uint8Array(64).fill(200 + id) }
   installBackdrop(
-    configHome,
+    dataDir,
     TAMSIN,
     toneFor(TAMSIN, 'cursor'),
     image,
@@ -232,46 +239,46 @@ function tuning(dir: string): string {
 }
 
 test('a palette named like a property every object has keeps its pictures as any other does', () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-images-'))
+  const dataDir = freshData('ttheme-images-')
   const named = { ...TAMSIN, name: 'constructor' }
   const image = { width: 4, height: 4, data: new Uint8Array(64).fill(201) }
   const source = { site: 'safebooru', id: 1, ext: 'png', bytes: new Uint8Array([1]), from: 'safebooru 1' }
-  assert.deepEqual(rackOf(configHome, 'constructor'), [])
-  installBackdrop(configHome, named, toneFor(named, 'cursor'), image, source, { width: 40, height: 20 }, 0)
+  assert.deepEqual(rackOf(dataDir, 'constructor'), [])
+  installBackdrop(dataDir, named, toneFor(named, 'cursor'), image, source, { width: 40, height: 20 }, 0)
   assert.deepEqual(
-    rackOf(configHome, 'constructor').map((picture) => picture.key),
+    rackOf(dataDir, 'constructor').map((picture) => picture.key),
     ['safebooru_1'],
   )
-  assert.deepEqual(showImage(configHome, 'constructor', 'safebooru_1'), { at: 1, of: 1 })
-  dropImage(configHome, 'constructor')
-  assert.deepEqual(rackOf(configHome, 'constructor'), [])
+  assert.deepEqual(showImage(dataDir, 'constructor', 'safebooru_1'), { at: 1, of: 1 })
+  dropImage(dataDir, 'constructor')
+  assert.deepEqual(rackOf(dataDir, 'constructor'), [])
 })
 
 test('a picture put in again that cannot be written leaves the one it would replace whole', () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-images-'))
-  const dir = backgroundsDir(configHome)
+  const dataDir = freshData('ttheme-images-')
+  const dir = backgroundsDir(dataDir)
   const window = { width: 40, height: 20 }
   const image = { width: 4, height: 4, data: new Uint8Array(64).fill(201) }
   const other = { width: 4, height: 4, data: new Uint8Array(64).fill(90) }
   const source = { site: 'safebooru', id: 1, ext: 'png', bytes: new Uint8Array([1]), from: 'safebooru 1' }
-  installBackdrop(configHome, TAMSIN, toneFor(TAMSIN, 'cursor'), image, source, window, 0)
-  const [before] = rackOf(configHome, 'tamsin')
+  installBackdrop(dataDir, TAMSIN, toneFor(TAMSIN, 'cursor'), image, source, window, 0)
+  const [before] = rackOf(dataDir, 'tamsin')
   assert.ok(before?.original)
   const held = [before.fill, before.original, ...readdirSync(join(dir, 'inks')).map((file) => join('inks', file))]
   const blocked = join(dir, 'originals', 'tamsin-safebooru_1.jpg')
   mkdirSync(join(blocked, 'held'), { recursive: true })
   assert.throws(() =>
-    installBackdrop(configHome, TAMSIN, toneFor(TAMSIN, 'cursor'), other, { ...source, ext: 'jpg' }, window, 0),
+    installBackdrop(dataDir, TAMSIN, toneFor(TAMSIN, 'cursor'), other, { ...source, ext: 'jpg' }, window, 0),
   )
-  assert.deepEqual(rackOf(configHome, 'tamsin'), [before])
+  assert.deepEqual(rackOf(dataDir, 'tamsin'), [before])
   assert.deepEqual(
     held.filter((file) => !existsSync(join(dir, file))),
     [],
   )
   rmSync(blocked, { recursive: true })
-  installBackdrop(configHome, TAMSIN, toneFor(TAMSIN, 'cursor'), image, source, window, 0)
-  installBackdrop(configHome, TAMSIN, toneFor(TAMSIN, 'cursor'), other, { ...source, ext: 'jpg' }, window, 0)
-  const [after] = rackOf(configHome, 'tamsin')
+  installBackdrop(dataDir, TAMSIN, toneFor(TAMSIN, 'cursor'), image, source, window, 0)
+  installBackdrop(dataDir, TAMSIN, toneFor(TAMSIN, 'cursor'), other, { ...source, ext: 'jpg' }, window, 0)
+  const [after] = rackOf(dataDir, 'tamsin')
   assert.ok(after?.original)
   assert.notEqual(after.stem, before.stem)
   assert.ok(existsSync(join(dir, after.fill)))
@@ -283,7 +290,7 @@ test('a picture put in again that cannot be written leaves the one it would repl
 })
 
 test('a picture whose artist is named like a property every object has still gets its conf, so sync keeps working', () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-images-'))
+  const dataDir = freshData('ttheme-images-')
   const image = { width: 4, height: 4, data: new Uint8Array(64).fill(201) }
 
   const source = {
@@ -296,54 +303,54 @@ test('a picture whose artist is named like a property every object has still get
     profiles: { inkwell: ['https://x.com/inkwell'] },
   }
 
-  installBackdrop(configHome, TAMSIN, toneFor(TAMSIN, 'cursor'), image, source, { width: 40, height: 20 }, 0)
+  installBackdrop(dataDir, TAMSIN, toneFor(TAMSIN, 'cursor'), image, source, { width: 40, height: 20 }, 0)
   assert.match(
-    readFileSync(join(backgroundsDir(configHome), 'tamsin.conf'), 'utf8'),
+    readFileSync(join(backgroundsDir(dataDir), 'tamsin.conf'), 'utf8'),
     /^# credit safebooru_1 .*constructor/m,
   )
-  freshenConfs(configHome)
+  freshenConfs(dataDir)
 })
 
 test('each picture shows under a path of its own, since terminals reload a background only when its path changes', () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-images-'))
-  const dir = backgroundsDir(configHome)
-  install(configHome, 1)
+  const dataDir = freshData('ttheme-images-')
+  const dir = backgroundsDir(dataDir)
+  install(dataDir, 1)
   const first = shownPath(dir)
-  install(configHome, 2)
+  install(dataDir, 2)
   assert.notEqual(shownPath(dir), first)
-  showImage(configHome, 'tamsin', 'safebooru_1')
+  showImage(dataDir, 'tamsin', 'safebooru_1')
   assert.equal(shownPath(dir), first)
   assert.ok(existsSync(first as string))
 })
 
 test('installing another picture keeps the one shown, and installing the shown one again does not duplicate it', () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-images-'))
-  const dir = backgroundsDir(configHome)
-  install(configHome, 1)
-  install(configHome, 2)
+  const dataDir = freshData('ttheme-images-')
+  const dir = backgroundsDir(dataDir)
+  install(dataDir, 1)
+  install(dataDir, 2)
   assert.deepEqual(keys(dir), ['safebooru_1', 'safebooru_2'])
   assert.equal(shown(dir), 'safebooru_2')
-  install(configHome, 2)
+  install(dataDir, 2)
   assert.deepEqual(keys(dir), ['safebooru_1', 'safebooru_2'])
   assert.match(readFileSync(join(dir, 'tamsin.conf'), 'utf8'), /^# image safebooru_2 2\/2$/m)
 })
 
 test('a picture installed before pictures had keys is kept when another one is installed', () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-images-'))
-  const dir = backgroundsDir(configHome)
+  const dataDir = freshData('ttheme-images-')
+  const dir = backgroundsDir(dataDir)
   mkdirSync(dir, { recursive: true })
   writeFileSync(join(dir, 'tamsin.1a2b3c4d.png'), 'old')
   writeFileSync(join(dir, 'tamsin.1a2b3c4d@fill-9.png'), 'old')
   writeFileSync(join(dir, 'tamsin.conf'), `background-image = ${join(dir, 'tamsin.1a2b3c4d@fill-9.png')}\n`)
-  install(configHome, 1)
+  install(dataDir, 1)
   assert.deepEqual(keys(dir), ['picture_1a2b3c4d', 'safebooru_1'])
   assert.ok(existsSync(join(dir, 'tamsin.1a2b3c4d@fill-9.png')))
-  assert.deepEqual(showImage(configHome, 'tamsin', 'picture_1a2b3c4d'), { at: 1, of: 2 })
+  assert.deepEqual(showImage(dataDir, 'tamsin', 'picture_1a2b3c4d'), { at: 1, of: 2 })
 })
 
 test('a conf ttheme did not write stays as it is and out of the store', () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-images-'))
-  const dir = backgroundsDir(configHome)
+  const dataDir = freshData('ttheme-images-')
+  const dir = backgroundsDir(dataDir)
   mkdirSync(dir, { recursive: true })
   writeFileSync(join(dir, 'tamsin.conf'), 'background-image = ~/walls/tamsin.png\n')
   assert.deepEqual(readStore(dir).palettes, {})
@@ -351,7 +358,7 @@ test('a conf ttheme did not write stays as it is and out of the store', () => {
 })
 
 function shelved(): string {
-  const dir = backgroundsDir(mkdtempSync(join(tmpdir(), 'ttheme-images-')))
+  const dir = backgroundsDir(freshData('ttheme-images-'))
   const shelf = join(dir, 'shelf', 'tamsin', 'safebooru_1')
   mkdirSync(shelf, { recursive: true })
   mkdirSync(join(dir, 'originals'))
@@ -424,49 +431,49 @@ test('a shelf move that fails before the store is written is finished by the nex
 })
 
 test('showing another saved picture moves no file', () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-images-'))
-  const dir = backgroundsDir(configHome)
-  install(configHome, 1)
-  install(configHome, 2)
+  const dataDir = freshData('ttheme-images-')
+  const dir = backgroundsDir(dataDir)
+  install(dataDir, 1)
+  install(dataDir, 2)
   const files = readdirSync(dir).sort()
-  assert.deepEqual(showImage(configHome, 'tamsin', 'safebooru_1'), { at: 1, of: 2 })
+  assert.deepEqual(showImage(dataDir, 'tamsin', 'safebooru_1'), { at: 1, of: 2 })
   assert.equal(shown(dir), 'safebooru_1')
-  assert.deepEqual(showImage(configHome, 'tamsin', 'safebooru_2'), { at: 2, of: 2 })
+  assert.deepEqual(showImage(dataDir, 'tamsin', 'safebooru_2'), { at: 2, of: 2 })
   assert.equal(shown(dir), 'safebooru_2')
   assert.deepEqual(readdirSync(dir).sort(), files)
 })
 
 test('each saved picture keeps its own tuning and off switch', () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-images-'))
-  const dir = backgroundsDir(configHome)
-  install(configHome, 1)
+  const dataDir = freshData('ttheme-images-')
+  const dir = backgroundsDir(dataDir)
+  install(dataDir, 1)
   const first = tuning(dir)
   writeFileSync(first, 'background-image-opacity = 0.42\n')
-  install(configHome, 2)
+  install(dataDir, 2)
   assert.notEqual(tuning(dir), first)
   assert.ok(existsSync(first))
-  showImage(configHome, 'tamsin', 'safebooru_1')
+  showImage(dataDir, 'tamsin', 'safebooru_1')
   assert.equal(tuning(dir), first)
   assert.equal(readFileSync(first, 'utf8'), 'background-image-opacity = 0.42\n')
 })
 
 test('installing the shown post again starts it from the defaults', () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-images-'))
-  const dir = backgroundsDir(configHome)
-  install(configHome, 1)
+  const dataDir = freshData('ttheme-images-')
+  const dir = backgroundsDir(dataDir)
+  install(dataDir, 1)
   writeFileSync(tuning(dir), 'background-image-opacity = 0.42\n')
-  install(configHome, 1)
+  install(dataDir, 1)
   assert.ok(!existsSync(tuning(dir)))
 })
 
 test('dropping a picture takes its files, tuning and original with it', () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-images-'))
-  const dir = backgroundsDir(configHome)
-  install(configHome, 1)
-  install(configHome, 2)
+  const dataDir = freshData('ttheme-images-')
+  const dir = backgroundsDir(dataDir)
+  install(dataDir, 1)
+  install(dataDir, 2)
   const gone = tuning(dir)
   writeFileSync(gone, 'background-image-opacity = 0.42\n')
-  assert.deepEqual(dropImage(configHome, 'tamsin'), { key: 'safebooru_2', left: 1 })
+  assert.deepEqual(dropImage(dataDir, 'tamsin'), { key: 'safebooru_2', left: 1 })
   assert.ok(!existsSync(gone))
   assert.equal(shown(dir), 'safebooru_1')
   assert.deepEqual(readdirSync(join(dir, 'originals')), ['tamsin-safebooru_1.png'])
@@ -474,10 +481,10 @@ test('dropping a picture takes its files, tuning and original with it', () => {
 })
 
 test('the conf lists every picture preview can switch to with its artist, and one not shown drops by key', () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-images-'))
-  const dir = backgroundsDir(configHome)
-  install(configHome, 1)
-  install(configHome, 2)
+  const dataDir = freshData('ttheme-images-')
+  const dir = backgroundsDir(dataDir)
+  install(dataDir, 1)
+  install(dataDir, 2)
   const conf = () => readFileSync(join(dir, 'tamsin.conf'), 'utf8')
   const listed = [...conf().matchAll(/^# picture (\S+) \S+ \S+ \S+ (\S+) (.*)$/gm)].map((m) => m.slice(1))
   assert.deepEqual(listed, [
@@ -494,26 +501,26 @@ test('the conf lists every picture preview can switch to with its artist, and on
       '# profile safebooru_1 inkwell x https://x.com/inkwell',
     ],
   )
-  showImage(configHome, 'tamsin', 'safebooru_1')
+  showImage(dataDir, 'tamsin', 'safebooru_1')
   assert.match(conf(), /^# by inkwell,paper_boat$/m)
-  assert.deepEqual(dropImage(configHome, 'tamsin', 'safebooru_1'), { key: 'safebooru_1', left: 1 })
+  assert.deepEqual(dropImage(dataDir, 'tamsin', 'safebooru_1'), { key: 'safebooru_1', left: 1 })
   assert.equal(shown(dir), 'safebooru_2')
 })
 
 test('an artist name a site sends with control characters reaches the conf without them', () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-images-'))
-  install(configHome, 3, ['mallory\x1b]52;c;aGk=\x07', 'bell\x07'])
-  const conf = readFileSync(join(backgroundsDir(configHome), 'tamsin.conf'), 'utf8')
+  const dataDir = freshData('ttheme-images-')
+  install(dataDir, 3, ['mallory\x1b]52;c;aGk=\x07', 'bell\x07'])
+  const conf = readFileSync(join(backgroundsDir(dataDir), 'tamsin.conf'), 'utf8')
   assert.match(conf, /^# by mallory_\]52;c;aGk=_,bell_$/m)
   assert.doesNotMatch(conf.replaceAll('\n', ''), /\p{Cc}/u)
 })
 
 test('a picture whose file name or artist breaks a line reaches the conf on one line, so no reader takes part of it for a setting', () => {
   const [line, paragraph, rlo] = [0x2028, 0x2029, 0x202e].map((code) => String.fromCodePoint(code))
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-images-'))
-  const dir = backgroundsDir(configHome)
+  const dataDir = freshData('ttheme-images-')
+  const dir = backgroundsDir(dataDir)
   installBackdrop(
-    configHome,
+    dataDir,
     TAMSIN,
     toneFor(TAMSIN, 'cursor'),
     { width: 4, height: 4, data: new Uint8Array(64).fill(200) },
@@ -545,14 +552,14 @@ test('a picture whose file name or artist breaks a line reaches the conf on one 
 })
 
 test('removing the last picture leaves the palette bare', () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-images-'))
-  const dir = backgroundsDir(configHome)
-  install(configHome, 1)
-  assert.deepEqual(dropImage(configHome, 'tamsin'), { key: 'safebooru_1', left: 0 })
+  const dataDir = freshData('ttheme-images-')
+  const dir = backgroundsDir(dataDir)
+  install(dataDir, 1)
+  assert.deepEqual(dropImage(dataDir, 'tamsin'), { key: 'safebooru_1', left: 0 })
   assert.deepEqual(keys(dir), [])
   assert.ok(!existsSync(join(dir, 'tamsin.conf')))
-  assert.throws(() => showImage(configHome, 'tamsin', 'safebooru_1'), /has no picture/)
-  assert.throws(() => dropImage(configHome, 'tamsin'), /has no picture/)
+  assert.throws(() => showImage(dataDir, 'tamsin', 'safebooru_1'), /has no picture/)
+  assert.throws(() => dropImage(dataDir, 'tamsin'), /has no picture/)
 })
 
 test('frameAt places a picture exactly as the shell layer does', () => {
@@ -606,12 +613,12 @@ test('frameAt places a picture exactly as the shell layer does', () => {
 })
 
 test('a shared framing written for a picture reads back the same, and the default writes nothing', () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-tune-'))
-  const dir = backgroundsDir(configHome)
-  install(configHome, 3)
-  const [picture] = rackOf(configHome, 'tamsin')
+  const dataDir = freshData('ttheme-tune-')
+  const dir = backgroundsDir(dataDir)
+  install(dataDir, 3)
+  const [picture] = rackOf(dataDir, 'tamsin')
   assert.ok(picture)
-  assert.equal(writeTune(dir, picture, {}, true, configHome), undefined)
+  assert.equal(writeTune(dir, picture, {}, true, dataDir), undefined)
   assert.deepEqual(tuneOf(dir, picture), {})
 
   for (const tune of [
@@ -620,17 +627,17 @@ test('a shared framing written for a picture reads back the same, and the defaul
     { size: 100, opacity: 0.3 },
     { position: 'bottom-left' },
   ]) {
-    writeTune(dir, picture, tune, true, configHome)
+    writeTune(dir, picture, tune, true, dataDir)
     assert.deepEqual(tuneOf(dir, picture), tune)
   }
 })
 
 test("a marketplace's palette keeps its pictures in files named with -- for the @ and the /", () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-slash-'))
+  const dataDir = freshData('ttheme-slash-')
   const image = { width: 4, height: 4, data: new Uint8Array(64).fill(90) }
   const colors = { ...TAMSIN, name: 'kai@dust/pip' }
   installBackdrop(
-    configHome,
+    dataDir,
     colors,
     toneFor(colors, 'cursor'),
     image,
@@ -638,10 +645,10 @@ test("a marketplace's palette keeps its pictures in files named with -- for the 
     { width: 40, height: 20 },
     0,
   )
-  const files = readdirSync(backgroundsDir(configHome))
+  const files = readdirSync(backgroundsDir(dataDir))
   assert.ok(files.includes('kai--dust--pip.conf'))
   assert.ok(files.some((f) => /^kai--dust--pip\.[0-9a-f]{8}\.png$/.test(f)))
-  assert.ok(readBackdrop(backgroundsDir(configHome), 'kai@dust/pip', configHome))
+  assert.ok(readBackdrop(backgroundsDir(dataDir), 'kai@dust/pip', dataDir))
 })
 
 function figure(): Rgba {
@@ -656,10 +663,10 @@ function figure(): Rgba {
   return { width: 16, height: 16, data }
 }
 
-function installFigure(configHome: string, id: number): Picture {
+function installFigure(dataDir: DataHome, id: number): Picture {
   const image = figure()
   installBackdrop(
-    configHome,
+    dataDir,
     TAMSIN,
     { color: '#9b86c8', opacity: 0.2 },
     image,
@@ -668,7 +675,7 @@ function installFigure(configHome: string, id: number): Picture {
     0,
   )
 
-  return rackOf(configHome, 'tamsin')[0] as Picture
+  return rackOf(dataDir, 'tamsin')[0] as Picture
 }
 
 test('a picture file is the tone with the ink as its alpha, so a terminal lays the tint over the background itself', () => {
@@ -743,15 +750,15 @@ test('a dim picture is lifted until its brightest part reaches the tone, at most
 })
 
 test('a palette that changes its tone paints its pictures again, under new names, with their tuning', () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-retint-'))
-  const dir = backgroundsDir(configHome)
-  const before = installFigure(configHome, 5)
-  writeTune(dir, before, { size: 60, position: 'center' }, true, configHome)
-  assert.deepEqual(retint(configHome, new Map([['tamsin', PAINT]])), [])
-  assert.deepEqual(retint(configHome, new Map([['tamsin', { ...PAINT, hue: { color: '#5fa8d3', opacity: 0.15 } }]])), [
+  const dataDir = freshData('ttheme-retint-')
+  const dir = backgroundsDir(dataDir)
+  const before = installFigure(dataDir, 5)
+  writeTune(dir, before, { size: 60, position: 'center' }, true, dataDir)
+  assert.deepEqual(retint(dataDir, new Map([['tamsin', PAINT]])), [])
+  assert.deepEqual(retint(dataDir, new Map([['tamsin', { ...PAINT, hue: { color: '#5fa8d3', opacity: 0.15 } }]])), [
     'tamsin',
   ])
-  const after = rackOf(configHome, 'tamsin')[0] as Picture
+  const after = rackOf(dataDir, 'tamsin')[0] as Picture
   assert.notEqual(after.stem, before.stem)
   assert.deepEqual([after.tone, after.opacity], ['#5fa8d3', before.opacity])
 
@@ -771,12 +778,12 @@ test('a palette that changes its tone paints its pictures again, under new names
 })
 
 test("every picture keeps a thumbnail of its fill for preview's strip, which a new tone repaints and one without gets back", () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-thumb-'))
-  const dir = backgroundsDir(configHome)
+  const dataDir = freshData('ttheme-thumb-')
+  const dir = backgroundsDir(dataDir)
   const image = figure()
 
   installBackdrop(
-    configHome,
+    dataDir,
     TAMSIN,
     PAINT.hue,
     image,
@@ -786,22 +793,22 @@ test("every picture keeps a thumbnail of its fill for preview's strip, which a n
   )
 
   const thumb = (picture: Picture) => decodePng(new Uint8Array(readFileSync(join(dir, `${picture.stem}@thumb.png`))))
-  const before = rackOf(configHome, 'tamsin')[0] as Picture
+  const before = rackOf(dataDir, 'tamsin')[0] as Picture
   const small = thumb(before)
   assert.deepEqual([small.width, small.height, ...small.data.subarray(0, 3)], [213, 160, 0x9b, 0x86, 0xc8])
-  retint(configHome, new Map([['tamsin', { ...PAINT, hue: { color: '#5fa8d3', opacity: 0.15 } }]]))
-  const after = rackOf(configHome, 'tamsin')[0] as Picture
+  retint(dataDir, new Map([['tamsin', { ...PAINT, hue: { color: '#5fa8d3', opacity: 0.15 } }]]))
+  const after = rackOf(dataDir, 'tamsin')[0] as Picture
   assert.deepEqual([...thumb(after).data.subarray(0, 3)], [0x5f, 0xa8, 0xd3])
   rmSync(join(dir, `${after.stem}@thumb.png`))
-  assert.deepEqual(thumbless(configHome), [{ name: 'tamsin', key: after.key }])
-  assert.equal(writeThumb(configHome, 'tamsin', after.key), true)
-  assert.deepEqual([thumbless(configHome), thumb(after).height], [[], 160])
+  assert.deepEqual(thumbless(dataDir), [{ name: 'tamsin', key: after.key }])
+  assert.equal(writeThumb(dataDir, 'tamsin', after.key), true)
+  assert.deepEqual([thumbless(dataDir), thumb(after).height], [[], 160])
 })
 
 test('a picture drawn before its tone was kept is drawn again from its original, with its tuning and off switch', async () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-redraw-'))
-  const dir = backgroundsDir(configHome)
-  const legacy = installFigure(configHome, 6)
+  const dataDir = freshData('ttheme-redraw-')
+  const dir = backgroundsDir(dataDir)
+  const legacy = installFigure(dataDir, 6)
   const store = readStore(dir)
   store.palettes.tamsin = {
     active: legacy.key,
@@ -813,10 +820,10 @@ test('a picture drawn before its tone was kept is drawn again from its original,
     `background-image = ${join(dir, legacy.fill)}\nbackground-image-fit = cover\nbackground-image-position = bottom-left\nbackground-image-opacity = 0.3\n`,
   )
   writeFileSync(join(dir, `${legacy.stem}.off.conf`), 'background-image =\n')
-  const picture = await redrawOne(configHome, 'tamsin', legacy.key, PAINT, 2, true, configHome)
+  const picture = await redrawOne(dataDir, 'tamsin', legacy.key, PAINT, 2, true, dataDir)
   assert.ok(picture)
-  applyRedraw(configHome, [{ name: 'tamsin', picture }])
-  const after = rackOf(configHome, 'tamsin')[0] as Picture
+  applyRedraw(dataDir, [{ name: 'tamsin', picture }])
+  const after = rackOf(dataDir, 'tamsin')[0] as Picture
   assert.notEqual(after.stem, legacy.stem)
   assert.deepEqual([after.tone, after.blur, after.window], ['#9b86c8', 2, { width: 40, height: 20 }])
   assert.deepEqual(tuneOf(dir, after), { position: 'bottom-left', opacity: 0.3 })
@@ -839,10 +846,10 @@ function colorful(): Rgba {
   return { width: 16, height: 16, data }
 }
 
-function installColorful(configHome: string, id: number): Picture {
+function installColorful(dataDir: DataHome, id: number): Picture {
   const image = colorful()
   installBackdrop(
-    configHome,
+    dataDir,
     TAMSIN,
     PAINT.hue,
     image,
@@ -852,7 +859,7 @@ function installColorful(configHome: string, id: number): Picture {
     'original',
   )
 
-  return rackOf(configHome, 'tamsin')[0] as Picture
+  return rackOf(dataDir, 'tamsin')[0] as Picture
 }
 
 test('the peak of a picture is the color of its brightest 1% of visible pixels, and a clear pixel does not count', () => {
@@ -891,9 +898,9 @@ test('original colors are as faint as their brightest pixel needs, and the text 
 })
 
 test('a picture drawn in its own colors keeps them, with the picture own alpha, and opens at the gate-safe opacity', () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-colors-'))
-  const dir = backgroundsDir(configHome)
-  const picture = installColorful(configHome, 21)
+  const dataDir = freshData('ttheme-colors-')
+  const dir = backgroundsDir(dataDir)
+  const picture = installColorful(dataDir, 21)
   assert.deepEqual([picture.coloring, picture.tone, picture.peak], ['original', undefined, '#ffffff'])
   assert.equal(picture.opacity, originalOpacity(TAMSIN, '#ffffff'))
   assert.equal(coloringOf(picture), 'original')
@@ -904,16 +911,16 @@ test('a picture drawn in its own colors keeps them, with the picture own alpha, 
   const conf = readFileSync(join(dir, 'tamsin.conf'), 'utf8')
   assert.ok(conf.includes(`# colors ${picture.key} original`))
   assert.ok(conf.includes(`background-image-opacity = ${picture.opacity}`))
-  assert.equal(readBackdrop(dir, 'tamsin', configHome)?.opacity, picture.opacity)
+  assert.equal(readBackdrop(dir, 'tamsin', dataDir)?.opacity, picture.opacity)
 })
 
 test('a tone picture has no colors line, and a tuned size of an original-color picture keeps its colors', () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-colors-tune-'))
-  const dir = backgroundsDir(configHome)
-  installFigure(configHome, 3)
+  const dataDir = freshData('ttheme-colors-tune-')
+  const dir = backgroundsDir(dataDir)
+  installFigure(dataDir, 3)
   assert.ok(!readFileSync(join(dir, 'tamsin.conf'), 'utf8').includes('# colors'))
-  const own = installColorful(configHome, 22)
-  writeTune(dir, own, { size: 60, position: 'center' }, true, configHome)
+  const own = installColorful(dataDir, 22)
+  writeTune(dir, own, { size: 60, position: 'center' }, true, dataDir)
   const tuned = decodePng(new Uint8Array(readFileSync(join(dir, `${own.stem}@60-center.png`))))
 
   const pixels = [
@@ -927,24 +934,24 @@ test('a tone picture has no colors line, and a tuned size of an original-color p
 })
 
 test('a palette whose colors change leaves an original-color picture and its opacity as they are', () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-colors-retint-'))
-  const dir = backgroundsDir(configHome)
-  const before = installColorful(configHome, 23)
+  const dataDir = freshData('ttheme-colors-retint-')
+  const dir = backgroundsDir(dataDir)
+  const before = installColorful(dataDir, 23)
   const dimmer = { ...PAINT, colors: { ...TAMSIN, foreground: '#b9b1c2' } }
-  assert.deepEqual(retint(configHome, new Map([['tamsin', dimmer]])), [])
-  assert.deepEqual(rackOf(configHome, 'tamsin')[0], before)
-  assert.equal(readBackdrop(dir, 'tamsin', configHome)?.opacity, before.opacity)
+  assert.deepEqual(retint(dataDir, new Map([['tamsin', dimmer]])), [])
+  assert.deepEqual(rackOf(dataDir, 'tamsin')[0], before)
+  assert.equal(readBackdrop(dir, 'tamsin', dataDir)?.opacity, before.opacity)
 })
 
 test('drawing a picture in its other colors keeps its tuning, its opacity as the same multiple of the default, and takes the old files away', async () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-colors-switch-'))
-  const dir = backgroundsDir(configHome)
-  const before = installFigure(configHome, 7)
-  writeTune(dir, before, { size: 60, position: 'center', opacity: 0.3 }, true, configHome)
-  const original = await redrawOne(configHome, 'tamsin', before.key, PAINT, 0, true, configHome, 'original')
+  const dataDir = freshData('ttheme-colors-switch-')
+  const dir = backgroundsDir(dataDir)
+  const before = installFigure(dataDir, 7)
+  writeTune(dir, before, { size: 60, position: 'center', opacity: 0.3 }, true, dataDir)
+  const original = await redrawOne(dataDir, 'tamsin', before.key, PAINT, 0, true, dataDir, 'original')
   assert.ok(original)
-  applyRedraw(configHome, [{ name: 'tamsin', picture: original }])
-  const own = rackOf(configHome, 'tamsin')[0] as Picture
+  applyRedraw(dataDir, [{ name: 'tamsin', picture: original }])
+  const own = rackOf(dataDir, 'tamsin')[0] as Picture
   assert.deepEqual([own.coloring, own.tone, own.peak !== undefined], ['original', undefined, true])
   assert.equal(own.opacity, originalOpacity(TAMSIN, own.peak as string))
   const scaled = rescaled(0.3, before.opacity, own.opacity)
@@ -954,10 +961,10 @@ test('drawing a picture in its other colors keeps its tuning, its opacity as the
     readdirSync(dir).filter((file) => file.startsWith(before.stem)),
     [],
   )
-  const back = await redrawOne(configHome, 'tamsin', own.key, PAINT, 0, true, configHome, 'tone')
+  const back = await redrawOne(dataDir, 'tamsin', own.key, PAINT, 0, true, dataDir, 'tone')
   assert.ok(back)
-  applyRedraw(configHome, [{ name: 'tamsin', picture: back }])
-  const tinted = rackOf(configHome, 'tamsin')[0] as Picture
+  applyRedraw(dataDir, [{ name: 'tamsin', picture: back }])
+  const tinted = rackOf(dataDir, 'tamsin')[0] as Picture
   assert.deepEqual([tinted.coloring, tinted.tone, tinted.peak, tinted.opacity], ['tone', '#9b86c8', undefined, 0.2])
   assert.equal(tuneOf(dir, tinted).opacity, rescaled(scaled, own.opacity, tinted.opacity))
   assert.ok(!readFileSync(join(dir, 'tamsin.conf'), 'utf8').includes('# colors'))
@@ -985,11 +992,11 @@ test('trying a picture on in its own colors lays it over the background at the d
 })
 
 test('blurring a picture in its own colors softens its edge without dimming the colors at it', () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-colors-blur-'))
-  const dir = backgroundsDir(configHome)
+  const dataDir = freshData('ttheme-colors-blur-')
+  const dir = backgroundsDir(dataDir)
   const image = colorful()
   installBackdrop(
-    configHome,
+    dataDir,
     TAMSIN,
     PAINT.hue,
     image,
@@ -998,7 +1005,7 @@ test('blurring a picture in its own colors softens its edge without dimming the 
     1.5,
     'original',
   )
-  const picture = rackOf(configHome, 'tamsin')[0] as Picture
+  const picture = rackOf(dataDir, 'tamsin')[0] as Picture
   const fill = decodePng(new Uint8Array(readFileSync(join(dir, picture.fill))))
 
   const soft = Array.from({ length: fill.width * fill.height }, (_, i) => fill.data.subarray(i * 4, i * 4 + 4)).filter(
@@ -1038,8 +1045,8 @@ test('a damaged images.json says so, whatever shape it is in', () => {
 })
 
 test('a damaged images.json moved away comes back from the confs: every picture under its palette, with its original, colors and tone', () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-images-'))
-  const dir = backgroundsDir(configHome)
+  const dataDir = freshData('ttheme-images-')
+  const dir = backgroundsDir(dataDir)
   const named = { ...TAMSIN, name: 'kai@dust/pip' }
   const image = { width: 4, height: 4, data: new Uint8Array(64).fill(201) }
 
@@ -1053,9 +1060,9 @@ test('a damaged images.json moved away comes back from the confs: every picture 
   })
 
   const window = { width: 40, height: 20 }
-  installBackdrop(configHome, named, toneFor(named, 'cursor'), image, source(1), window, 0)
-  installBackdrop(configHome, named, toneFor(named, 'cursor'), image, source(2), window, 0, 'original')
-  showImage(configHome, 'kai@dust/pip', 'safebooru_1')
+  installBackdrop(dataDir, named, toneFor(named, 'cursor'), image, source(1), window, 0)
+  installBackdrop(dataDir, named, toneFor(named, 'cursor'), image, source(2), window, 0, 'original')
+  showImage(dataDir, 'kai@dust/pip', 'safebooru_1')
   const before = readStore(dir).palettes['kai@dust/pip']
   assert.ok(before)
   rmSync(join(dir, 'images.json'))
@@ -1085,10 +1092,10 @@ test('a damaged images.json moved away comes back from the confs: every picture 
 })
 
 test('a drawing no picture names is taken away a day later, when its palette is next saved, never while it may still be on its way in', () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-images-'))
-  const dir = backgroundsDir(configHome)
-  install(configHome, 1)
-  install(configHome, 2)
+  const dataDir = freshData('ttheme-images-')
+  const dir = backgroundsDir(dataDir)
+  install(dataDir, 1)
+  install(dataDir, 2)
   const old = new Date(Date.now() - 25 * 60 * 60 * 1000)
 
   for (const file of ['tamsin.0a1b2c3d.png', 'tamsin.0a1b2c3d@fill-40.png', 'tamsin.0a1b2c3d.tune.conf']) {
@@ -1106,7 +1113,7 @@ test('a drawing no picture names is taken away a day later, when its palette is 
   }
 
   utimesSync(join(dir, 'tamsin.4e5f6a7b.png'), new Date(), new Date())
-  showImage(configHome, 'tamsin', 'safebooru_1')
+  showImage(dataDir, 'tamsin', 'safebooru_1')
   assert.deepEqual(
     readdirSync(dir).filter((file) => file.includes('0a1b2c3d')),
     ['tamsina.0a1b2c3d.png'],
@@ -1253,12 +1260,12 @@ test('a stickered figure the picture cut off runs off that edge of the window', 
 })
 
 test('an install records that it drew the sticker, and the file holds the band', () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-sticker-'))
-  const dir = backgroundsDir(configHome)
+  const dataDir = freshData('ttheme-sticker-')
+  const dir = backgroundsDir(dataDir)
   const image = standing()
 
   installBackdrop(
-    configHome,
+    dataDir,
     TAMSIN,
     backdropTone(TAMSIN),
     image,
@@ -1269,7 +1276,7 @@ test('an install records that it drew the sticker, and the file holds the band',
     true,
   )
 
-  const [picture] = rackOf(configHome, TAMSIN.name)
+  const [picture] = rackOf(dataDir, TAMSIN.name)
   assert.equal(picture?.sticker, STICKERING)
 
   const file = decodePng(new Uint8Array(readFileSync(join(dir, `${picture?.stem}.png`))))

@@ -7,7 +7,7 @@ import { freshnessOf } from '../core/freshness.ts'
 import { type Runner, runnerOf } from '../core/runner.ts'
 import { writeAtomic } from '../store/edits.ts'
 import { readInstalled } from '../store/installed.ts'
-import { configHome, stateRoot } from '../store/paths.ts'
+import { configHome, dataHome, homesOf, stateRoot, ttData } from '../store/paths.ts'
 import { currentVersion } from '../store/versions.ts'
 import { settingValue } from '../store/wiring.ts'
 import { colorless } from '../terminals/osc.ts'
@@ -327,15 +327,15 @@ export function releaseLine(now = Date.now(), env: NodeJS.ProcessEnv = process.e
   return { standing, line: standingLine(standing, pkg.version, seen.latest), notes: `${RELEASES}/tag/v${pkg.version}` }
 }
 
-function installedCli(home = configHome()): string {
-  return join(home, 'ttheme', 'current', 'ttheme.js')
+function installedCli(home = dataHome()): string {
+  return join(ttData(home), 'current', 'ttheme.js')
 }
 
 function runsInstalled(): boolean {
   try {
     const running = realpathSync(process.argv[1] as string)
 
-    return [installedCli(), join(configHome(), 'ttheme', 'ttheme.js')].some((cli) => realpathSync(cli) === running)
+    return [installedCli(), join(ttData(dataHome()), 'ttheme.js')].some((cli) => realpathSync(cli) === running)
   } catch {
     return false
   }
@@ -347,7 +347,7 @@ function runner(): Runner {
   }
 
   try {
-    return readInstalled(configHome()).runner ?? 'npx'
+    return readInstalled(homesOf()).runner ?? 'npx'
   } catch {
     return 'npx'
   }
@@ -415,7 +415,7 @@ export function upgradeTo(latest: string, args: readonly string[]): number {
   }
 
   const cli = installedCli()
-  const now = currentVersion(configHome())
+  const now = currentVersion(dataHome())
 
   if (ran.status !== 0 && now === pkg.version) {
     throw new Error(`${by} stopped with status ${ran.status} — ttheme ${pkg.version} is still installed`)

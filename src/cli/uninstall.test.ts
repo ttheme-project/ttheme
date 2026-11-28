@@ -16,6 +16,7 @@ import type { Manifest, PaletteEntry } from '../core/manifest.ts'
 import { backupPath } from '../store/edits.ts'
 import type { Host } from '../store/host.ts'
 import { type Installed, writeInstalled } from '../store/installed.ts'
+import { homesOf, ttCache, ttData, ttState } from '../store/paths.ts'
 import { sync } from './sync.ts'
 import { applyUninstall, planUninstall, type UninstallPaths } from './uninstall.ts'
 
@@ -47,10 +48,8 @@ function paths(): UninstallPaths {
 
   return {
     home,
-    configHome: join(home, '.config'),
+    ...homesOf({}, home),
     zdotdir: home,
-    cacheDir: join(home, '.cache', 'ttheme'),
-    stateDir: join(home, '.local', 'state', 'ttheme'),
   }
 }
 
@@ -60,8 +59,8 @@ function put(path: string, content: string): void {
 }
 
 function install(p: UninstallPaths, state: Installed): void {
-  writeInstalled(p.configHome, state)
-  sync(p.configHome, manifest, state, p.home)
+  writeInstalled(p, state)
+  sync(p, manifest, state, p.home)
 }
 
 test('uninstall gives every config back as it was and deletes only what ttheme wrote', () => {
@@ -94,6 +93,9 @@ test('uninstall gives every config back as it was and deletes only what ttheme w
   assert.equal(readFileSync(mine, 'utf8'), 'background = #000000\n')
   assert.ok(!existsSync(join(p.configHome, 'ghostty', 'themes', 'ttheme-ttheme--orla.dark')))
   assert.ok(!existsSync(join(p.configHome, 'ttheme')))
+  assert.ok(!existsSync(ttData(p.dataHome)))
+  assert.ok(!existsSync(ttState(p.stateHome)))
+  assert.ok(!existsSync(ttCache(p.cacheHome)))
   assert.deepEqual(planUninstall(p), { edits: [], removals: [], touches: [] })
 })
 

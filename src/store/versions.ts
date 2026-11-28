@@ -1,20 +1,21 @@
 import { existsSync, mkdirSync, readdirSync, realpathSync, renameSync, rmSync, statSync, symlinkSync } from 'node:fs'
 import { basename, join } from 'node:path'
+import { type DataHome, ttData } from './paths.ts'
 
 const RELEASE = /^\d+\.\d+\.\d+$/
 const HOUR = 60 * 60 * 1000
 
-export function versionsDir(configHome: string): string {
-  return join(configHome, 'ttheme', 'versions')
+export function versionsDir(dataHome: DataHome): string {
+  return join(ttData(dataHome), 'versions')
 }
 
-export function currentDir(configHome: string): string {
-  return join(configHome, 'ttheme', 'current')
+export function currentDir(dataHome: DataHome): string {
+  return join(ttData(dataHome), 'current')
 }
 
-export function currentVersion(configHome: string): string | undefined {
+export function currentVersion(dataHome: DataHome): string | undefined {
   try {
-    const version = basename(realpathSync(currentDir(configHome)))
+    const version = basename(realpathSync(currentDir(dataHome)))
 
     return RELEASE.test(version) ? version : undefined
   } catch {
@@ -22,8 +23,8 @@ export function currentVersion(configHome: string): string | undefined {
   }
 }
 
-export function placeVersion(configHome: string, version: string, fill: (dir: string) => void): string {
-  const root = versionsDir(configHome)
+export function placeVersion(dataHome: DataHome, version: string, fill: (dir: string) => void): string {
+  const root = versionsDir(dataHome)
   const target = join(root, version)
   const fresh = join(root, `.${version}-${process.pid}`)
   const stale = join(root, `.${version}-${process.pid}-old`)
@@ -43,9 +44,9 @@ export function placeVersion(configHome: string, version: string, fill: (dir: st
   return target
 }
 
-export function pointCurrent(configHome: string, version: string): string | undefined {
-  const was = currentVersion(configHome)
-  const link = currentDir(configHome)
+export function pointCurrent(dataHome: DataHome, version: string): string | undefined {
+  const was = currentVersion(dataHome)
+  const link = currentDir(dataHome)
   const next = `${link}.${process.pid}`
 
   rmSync(next, { force: true })
@@ -55,8 +56,8 @@ export function pointCurrent(configHome: string, version: string): string | unde
   return was
 }
 
-export function pruneVersions(configHome: string, keep: readonly (string | undefined)[]): void {
-  const root = versionsDir(configHome)
+export function pruneVersions(dataHome: DataHome, keep: readonly (string | undefined)[]): void {
+  const root = versionsDir(dataHome)
 
   if (!existsSync(root)) {
     return

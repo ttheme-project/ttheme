@@ -10,6 +10,7 @@ import { removeContourDefault, upsertContourDefault } from '../terminals/contour
 import { ghosttyBlock, ghosttyOwnText } from '../terminals/ghostty.ts'
 import { kittyBlock, kittyOwnText } from '../terminals/kitty.ts'
 import { removeLuaBlock, upsertLuaBlock, weztermBlock } from '../terminals/wezterm.ts'
+import { homesOf } from './paths.ts'
 import {
   blurOf,
   CONFIG_SETTINGS,
@@ -49,25 +50,28 @@ test('upsertBlock is idempotent', () => {
 
 test('the Ghostty block only includes the file ttheme owns, optionally and from the home folder', () => {
   assert.equal(
-    ghosttyBlock('/home/u/.config/ttheme', '/home/u'),
-    `# ${MANAGED}\nconfig-file = ?~/.config/ttheme/ghostty.conf`,
+    ghosttyBlock('/home/u/.local/share/ttheme/terminals', '/home/u'),
+    `# ${MANAGED}\nconfig-file = ?~/.local/share/ttheme/terminals/ghostty.conf`,
   )
-  assert.equal(ghosttyBlock('/cfg/ttheme', '/home/u'), `# ${MANAGED}\nconfig-file = ?/cfg/ttheme/ghostty.conf`)
+  assert.equal(
+    ghosttyBlock('/cfg/ttheme/terminals', '/home/u'),
+    `# ${MANAGED}\nconfig-file = ?/cfg/ttheme/terminals/ghostty.conf`,
+  )
 })
 
 test("ttheme's Ghostty file routes new tabs through the launcher only while they rotate, and always includes the shown background", () => {
   assert.equal(
     ghosttyOwnText('/cfg/ttheme', 'ttheme-miku.dark', true, true),
-    `# ${GENERATED}\ncommand = /cfg/ttheme/launch-tab.zsh\nshell-integration = zsh\ntheme = ttheme-miku.dark\nconfig-file = ?backgrounds/shown.conf\n`,
+    `# ${GENERATED}\ncommand = /cfg/ttheme/launch-tab.zsh\nshell-integration = zsh\ntheme = ttheme-miku.dark\nconfig-file = ?../backgrounds/shown.conf\n`,
   )
   assert.equal(
     ghosttyOwnText('/cfg/ttheme', undefined, false, true),
-    `# ${GENERATED}\nconfig-file = ?backgrounds/shown.conf\n`,
+    `# ${GENERATED}\nconfig-file = ?../backgrounds/shown.conf\n`,
   )
 })
 
-test('zshrcBlock sources the layer only while it is there, from where the layer itself finds its config', () => {
-  const layer = '"${XDG_CONFIG_HOME:-$HOME/.config}/ttheme/ttheme.zsh"'
+test('zshrcBlock sources the layer only while it is there, from where the layer itself is kept', () => {
+  const layer = '"${XDG_DATA_HOME:-$HOME/.local/share}/ttheme/ttheme.zsh"'
   assert.equal(zshrcBlock(), `# ${MANAGED}\n[[ -r ${layer} ]] && source ${layer}`)
 })
 
@@ -138,7 +142,7 @@ test('upsertAlacrittyImport joins an existing [general] table and keeps it on re
 
 test('Alacritty is wired through the config it reads, never one that would hide it', () => {
   const home = mkdtempSync(join(tmpdir(), 'ttheme-alacritty-'))
-  const at = { home, configHome: join(home, '.config') }
+  const at = { home, ...homesOf({}, home) }
   assert.deepEqual(alacrittyConfig(at), { file: join(home, '.config', 'alacritty', 'alacritty.toml') })
   writeFileSync(join(home, '.alacritty.toml'), '[font]\nsize = 14\n')
   assert.deepEqual(alacrittyConfig(at), { file: join(home, '.alacritty.toml') })
@@ -148,7 +152,7 @@ test('Alacritty is wired through the config it reads, never one that would hide 
   const yaml = mkdtempSync(join(tmpdir(), 'ttheme-alacritty-'))
   mkdirSync(join(yaml, '.config', 'alacritty'), { recursive: true })
   writeFileSync(join(yaml, '.config', 'alacritty', 'alacritty.yml'), 'font:\n  size: 14\n')
-  assert.deepEqual(alacrittyConfig({ home: yaml, configHome: join(yaml, '.config') }), {
+  assert.deepEqual(alacrittyConfig({ home: yaml, ...homesOf({}, yaml) }), {
     file: join(yaml, '.config', 'alacritty', 'alacritty.toml'),
     yaml: join(yaml, '.config', 'alacritty', 'alacritty.yml'),
   })

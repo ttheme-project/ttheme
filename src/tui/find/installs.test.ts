@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { homesOf } from '../../store/paths.ts'
 import { LOCAL } from './attach.ts'
 import { Installs } from './installs.ts'
 import type { Current } from './trial.ts'
@@ -43,7 +44,7 @@ test('leaving while an install waits behind the render on its way installs it be
   const installs = new Installs({
     view: view as never,
     grid: () => ({ cols: 80, rows: 24, cell: { w: 8, h: 16 } }),
-    home: '',
+    homes: homesOf({}, ''),
     entry: { name: 'ann@pastel/tamsin' } as never,
     tone: {} as never,
     blurring: 0,

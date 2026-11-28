@@ -1,15 +1,16 @@
 export XDG_CONFIG_HOME=$(mktemp -d)
+export XDG_DATA_HOME=$XDG_CONFIG_HOME/data
 trap "rm -rf $XDG_CONFIG_HOME" EXIT
 export HOME=$XDG_CONFIG_HOME/home TTHEME_KEYS=text
 mkdir -p $HOME
-unset TERM_PROGRAM GHOSTTY_RESOURCES_DIR KITTY_WINDOW_ID WEZTERM_PANE ALACRITTY_WINDOW_ID KONSOLE_VERSION ITERM_SESSION_ID WT_SESSION WARP_TERMINAL_SESSION_UUID XDG_STATE_HOME
+unset TERM_PROGRAM GHOSTTY_RESOURCES_DIR KITTY_WINDOW_ID WEZTERM_PANE ALACRITTY_WINDOW_ID KONSOLE_VERSION ITERM_SESSION_ID WT_SESSION WARP_TERMINAL_SESSION_UUID XDG_STATE_HOME XDG_CACHE_HOME
 tt_ver=${${(M)${(f)"$(<package.json)"}:#*\"version\":*}//[^0-9.]/}
-mkdir -p $XDG_CONFIG_HOME/ttheme/versions/$tt_ver
-cp -R shell/ttheme.zsh shell/preview.zsh shell/adapters $XDG_CONFIG_HOME/ttheme/versions/$tt_ver/
-cp dist/shell/palettes.zsh dist/shell/start.zsh $XDG_CONFIG_HOME/ttheme/
-cp shell/entry.zsh $XDG_CONFIG_HOME/ttheme/ttheme.zsh
-ln -s versions/$tt_ver $XDG_CONFIG_HOME/ttheme/current
-source $XDG_CONFIG_HOME/ttheme/ttheme.zsh
+mkdir -p $XDG_DATA_HOME/ttheme/versions/$tt_ver $XDG_DATA_HOME/ttheme/shell
+cp -R shell/ttheme.zsh shell/preview.zsh shell/adapters $XDG_DATA_HOME/ttheme/versions/$tt_ver/
+cp dist/shell/palettes.zsh dist/shell/start.zsh $XDG_DATA_HOME/ttheme/shell/
+cp shell/entry.zsh $XDG_DATA_HOME/ttheme/ttheme.zsh
+ln -s versions/$tt_ver $XDG_DATA_HOME/ttheme/current
+source $XDG_DATA_HOME/ttheme/ttheme.zsh
 b64d() {
   local in=$(cat)
   [[ $in != *[^A-Za-z0-9+/=]* ]] || { print -u2 "not base64: ${(V)in}"; return 1 }
@@ -21,11 +22,11 @@ b64d() {
 () {
   local line word f
   local -a full=() start=() cold=() bad=()
-  for line in ${(f)"$(<$XDG_CONFIG_HOME/ttheme/palettes.zsh)"}; do
+  for line in ${(f)"$(<$XDG_DATA_HOME/ttheme/shell/palettes.zsh)"}; do
     [[ $line == 'typeset -g'* ]] || continue
     for word in ${(s: :)line}; do [[ $word == TTHEME_[A-Z0-9_]*=* ]] && full+=(${word%%=*}); done
   done
-  for line in ${(f)"$(<$XDG_CONFIG_HOME/ttheme/start.zsh)"}; do
+  for line in ${(f)"$(<$XDG_DATA_HOME/ttheme/shell/start.zsh)"}; do
     [[ $line == 'typeset -g'* ]] || continue
     for word in ${(s: :)line}; do [[ $word == TTHEME_[A-Z0-9_]*=* ]] && start+=(${word%%=*}); done
   done
@@ -121,7 +122,7 @@ REPLY=; __tt_bg_place 2560 1550 -40 -36 2944 1773 16 34 100 3 cover -1 1
 REPLY=; __tt_bg_frame 2056 2560 1600 1000 199 5 contain 62
 [[ $REPLY == "1598 1990 1 -733" ]] || { print -u2 "__tt_bg_frame broke on a zoom around the face: $REPLY"; exit 1 }
 typeset -A bgfrom=() bgurl=() bgby=() bgsrc=() bgfill=() bgfocus=() bgsize=() bgpos=() bgop=() bgdef=() bgoff=() bgbase=() bgload=() bgshot=() bgshotkey=() bgdim=() bgtunef=() bgofff=() bgimages=() bgpic=() bgpics=() bgact=() bgview=() bgswap=() bgthumb=() tsnaps=() bgedit=() bgcolors=() bgcred=() bgpage=() bgprof=()
-bgd=$XDG_CONFIG_HOME/ttheme/backgrounds
+bgd=$XDG_DATA_HOME/ttheme/backgrounds
 mkdir -p $bgd && : > $bgd/ttheme--hiiragi-kagami@fill-42.png && : > $bgd/ttheme--hiiragi-kagami@60-bottom-right.png && : > $bgd/ttheme--hiiragi-kagami@130-bottom-right-1600x1000.png
 base=("# by inkwell,paperboat" "# from safebooru 400001 https://safebooru.org/index.php?page=post&s=view&id=400001" "# image safebooru_400001 1/1" "background-image = ttheme--hiiragi-kagami@fill-42.png" "background-image-fit = cover" "background-image-opacity = 0.2"
   "# credit safebooru_400001 Background art by inkwell (x.com/inkwell), paperboat — https://www.pixiv.net/artworks/123"
@@ -1066,8 +1067,8 @@ TTHEME_STARTUP=
   [[ $out == *"ayanami-rei pinned to this directory and below"*"|$HOME/code/acme/docs/**|${TTHEME_PALETTE[ttheme/ayanami-rei]%% *}" ]] ||
     { print -u2 "a tab under its own pin took a pin above it: $out"; exit 1 }
 ) || exit 1
-print -r -- 'typeset -g TTHEME_STARTUP=ttheme/ayanami-rei' >> $TTHEME_HOME/start.zsh
-touch -t 203001010000 $TTHEME_HOME/start.zsh
+print -r -- 'typeset -g TTHEME_STARTUP=ttheme/ayanami-rei' >> $TTHEME_HOME/shell/start.zsh
+touch -t 203001010000 $TTHEME_HOME/shell/start.zsh
 __tt_fresh
 [[ $TTHEME_STARTUP == ttheme/ayanami-rei && -n ${TTHEME_PALETTE[ttheme/hatsune-miku]} ]] || { print -u2 "a rewritten start.zsh did not reload: startup=$TTHEME_STARTUP"; exit 1 }
 (
@@ -1472,7 +1473,7 @@ done
   zstat -L -A linkto +link -- $TTHEME_WARP_SETTINGS
   [[ $relinked[1] != "$linked[1]" && $linkto[1] == ../dotwarp/settings.toml ]] ||
     { print -u2 "ttheme use in Warp wrote through the link without putting an identical link in its place, which Warp's watch on its folder never hears: $linkto"; exit 1 }
-  [[ "$(<$TTHEME_HOME/warp.base)" == '"dark_city"' && "$(<$TTHEME_WARP_SETTINGS.ttheme.bak)" == "$(print -rl -- "${mine[@]}")" && ${(t)TTHEME_PAINTED} == *export* ]] ||
+  [[ "$(<$TTHEME_STATE_DIR/warp.base)" == '"dark_city"' && "$(<$TTHEME_WARP_SETTINGS.ttheme.bak)" == "$(print -rl -- "${mine[@]}")" && ${(t)TTHEME_PAINTED} == *export* ]] ||
     { print -u2 "a Warp paint did not keep the user's theme where ttheme off finds it, or did not mark the tab painted"; exit 1 }
   [[ $TTHEME_SPEC == "$TTHEME_PALETTE[ttheme/kaito]" && "$(<$tab)" == "$(recorded ttheme/hatsune-miku ttheme/kaito -)" ]] ||
     { print -u2 "a Warp tab did not record the palette it wears where tab switches read it: $(<$tab)"; exit 1 }
@@ -1486,11 +1487,11 @@ done
   mine[6]='theme = "koi"'
   print -rl -- "${mine[@]}" >| $XDG_CONFIG_HOME/dotwarp/settings.toml
   __tt_apply "$TTHEME_PALETTE[ttheme/kaito]"
-  [[ "$(<$TTHEME_WARP_SETTINGS)" == *"$(ours ttheme/kaito)"* && "$(<$TTHEME_HOME/warp.base)" == '"koi"' ]] ||
-    { print -u2 "a Warp paint over a theme picked in Warp kept the theme from before ttheme, which ttheme off then puts back: $(<$TTHEME_HOME/warp.base)"; exit 1 }
+  [[ "$(<$TTHEME_WARP_SETTINGS)" == *"$(ours ttheme/kaito)"* && "$(<$TTHEME_STATE_DIR/warp.base)" == '"koi"' ]] ||
+    { print -u2 "a Warp paint over a theme picked in Warp kept the theme from before ttheme, which ttheme off then puts back: $(<$TTHEME_STATE_DIR/warp.base)"; exit 1 }
   TTHEME_STARTUP=
   __tt_osc_reset
-  [[ "$(<$TTHEME_WARP_SETTINGS)" == "$(print -rl -- "${mine[@]}")" && ! -e $TTHEME_HOME/warp.base ]] ||
+  [[ "$(<$TTHEME_WARP_SETTINGS)" == "$(print -rl -- "${mine[@]}")" && ! -e $TTHEME_STATE_DIR/warp.base ]] ||
     { print -u2 "a Warp reset while ttheme is off did not give the user's theme back as it was:"; cat $TTHEME_WARP_SETTINGS; exit 1 }
   __tt_hear && { print -u2 "a new Warp tab heard a palette while ttheme is off: $REPLY"; exit 1 }
   TTHEME_STARTUP=ttheme/hatsune-miku
@@ -1527,14 +1528,14 @@ done
   __tt_apply "$TTHEME_PALETTE[ttheme/kaito]"
   (( EPOCHREALTIME - at >= 0.25 )) && [[ "$(<$TTHEME_WARP_SETTINGS)" == *'path = "ttheme-ttheme--kaito.dark.0123abcd.yaml"'* ]] ||
     { print -u2 "Warp was pointed at a theme file too new for it to know yet"; exit 1 }
-  rm -f $TTHEME_WARP_THEMES/ttheme-ttheme--kaito.dark.0123abcd.yaml $TTHEME_HOME/warp.base
+  rm -f $TTHEME_WARP_THEMES/ttheme-ttheme--kaito.dark.0123abcd.yaml $TTHEME_STATE_DIR/warp.base
   print -rl -- '[general]' 'x = 1' >| $XDG_CONFIG_HOME/dotwarp/settings.toml
   __tt_apply "$TTHEME_PALETTE[ttheme/hatsune-miku]"
   [[ "$(<$TTHEME_WARP_SETTINGS)" == "$(print -rl -- '[general]' 'x = 1' '' '[appearance.themes]' "$(ours ttheme/hatsune-miku)")" ]] ||
     { print -u2 "a Warp paint did not add the theme table:"; cat $TTHEME_WARP_SETTINGS; exit 1 }
   TTHEME_STARTUP=
   __tt_osc_reset
-  [[ "$(<$TTHEME_WARP_SETTINGS)" == *$'\ntheme = "dark"' && ! -e $TTHEME_HOME/warp.base ]] ||
+  [[ "$(<$TTHEME_WARP_SETTINGS)" == *$'\ntheme = "dark"' && ! -e $TTHEME_STATE_DIR/warp.base ]] ||
     { print -u2 "a Warp reset while ttheme is off, over no theme of the user's, did not leave Warp's default"; cat $TTHEME_WARP_SETTINGS; exit 1 }
   __tt_apply "custom" && { print -u2 "Warp wore a spec that is no palette"; exit 1 }
   : > $TTHEME_WARP_THEMES/ttheme-ttheme--hatsune-miku.dark.0123abcd.yaml
@@ -1548,7 +1549,7 @@ done
 (
   source $TTHEME_CODE/adapters/warp.zsh
   mkdir -p $XDG_CONFIG_HOME/oswarp $XDG_CONFIG_HOME/oswarpthemes
-  rm -f $TTHEME_HOME/warp.base $TTHEME_HOME/warp.system
+  rm -f $TTHEME_STATE_DIR/warp.base $TTHEME_STATE_DIR/warp.system
   TTHEME_WARP_SETTINGS=$XDG_CONFIG_HOME/oswarp/settings.toml TTHEME_WARP_THEMES=$XDG_CONFIG_HOME/oswarpthemes TTHEME_TERMINALS=(warp)
   TTHEME_STARTUP=ttheme/hatsune-miku TTHEME_WARP_FOLLOWS=0 WARP_TERMINAL_SESSION_UUID=cccccccccccccccccccccccccccccccc
   for name in hatsune-miku kaito; do print -r -- "name: \"ttheme/$name\"" > $TTHEME_WARP_THEMES/ttheme-ttheme--$name.dark.00000000.yaml; done
@@ -1560,11 +1561,11 @@ done
   kaito=$REPLY
   [[ "$(<$TTHEME_WARP_SETTINGS)" == "$(print -rl -- "${(@)mine[1,2]}" "selected_system_themes = { light = $kaito, dark = $kaito }" "theme = $kaito")" ]] ||
     { print -u2 "a Warp that follows the system did not get the palette in both of its system slots:"; cat $TTHEME_WARP_SETTINGS; exit 1 }
-  [[ "$(<$TTHEME_HOME/warp.system)" == '{ light = "solarized_light", dark = "dracula" }' ]] ||
+  [[ "$(<$TTHEME_STATE_DIR/warp.system)" == '{ light = "solarized_light", dark = "dracula" }' ]] ||
     { print -u2 "a Warp paint did not keep the user's system themes where ttheme off finds them"; exit 1 }
   TTHEME_STARTUP=
   __tt_osc_reset
-  [[ "$(<$TTHEME_WARP_SETTINGS)" == "$(print -rl -- "${mine[@]}")" && ! -e $TTHEME_HOME/warp.system && ! -e $TTHEME_HOME/warp.base ]] ||
+  [[ "$(<$TTHEME_WARP_SETTINGS)" == "$(print -rl -- "${mine[@]}")" && ! -e $TTHEME_STATE_DIR/warp.system && ! -e $TTHEME_STATE_DIR/warp.base ]] ||
     { print -u2 "a Warp reset while ttheme is off did not give the user's system themes back:"; cat $TTHEME_WARP_SETTINGS; exit 1 }
   print -rl -- '[appearance.themes]' 'system_theme = true' >| $TTHEME_WARP_SETTINGS
   TTHEME_STARTUP=ttheme/hatsune-miku
@@ -1630,7 +1631,7 @@ done
   ours() { __tt_warp_value $1; print -r -- "theme = $REPLY" }
   worn() { grep '^theme' $TTHEME_WARP_SETTINGS }
   __tt_warp_tick
-  [[ "$(<$TTHEME_WARP_TABS/.active)" == aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa && "$(worn)" == "$(ours ttheme/kaito)" && "$(<$TTHEME_HOME/warp.base)" == '"Dracula"' ]] ||
+  [[ "$(<$TTHEME_WARP_TABS/.active)" == aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa && "$(worn)" == "$(ours ttheme/kaito)" && "$(<$TTHEME_STATE_DIR/warp.base)" == '"Dracula"' ]] ||
     { print -u2 "the follower did not put on the palette of Warp's front tab: $(worn)"; exit 1 }
   : > $XDG_CONFIG_HOME/wrote
   __tt_warp_set() { print -r -- "$1" >> $XDG_CONFIG_HOME/wrote; }
@@ -1654,11 +1655,11 @@ done
   [[ "$(worn)" == "$(ours ttheme/kaito)" ]] || { print -u2 "a palette the front tab took did not follow: $(worn)"; exit 1 }
   TTHEME_STARTUP= TTHEME_WARP_LAST=
   __tt_warp_tick
-  [[ "$(worn)" == 'theme = "Dracula"' && ! -e $TTHEME_HOME/warp.base ]] ||
+  [[ "$(worn)" == 'theme = "Dracula"' && ! -e $TTHEME_STATE_DIR/warp.base ]] ||
     { print -u2 "a tab painted before ttheme went off kept its palette in front: $(worn)"; exit 1 }
   print -r -- "$alive - ttheme/kaito -" > $TTHEME_WARP_TABS/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
   __tt_warp_tick
-  [[ "$(worn)" == "$(ours ttheme/kaito)" && "$(<$TTHEME_HOME/warp.base)" == '"Dracula"' ]] ||
+  [[ "$(worn)" == "$(ours ttheme/kaito)" && "$(<$TTHEME_STATE_DIR/warp.base)" == '"Dracula"' ]] ||
     { print -u2 "a palette a tab took while ttheme is off did not follow: $(worn)"; exit 1 }
   print -r -- "$alive - - -" > $TTHEME_WARP_TABS/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
   __tt_warp_tick
@@ -1668,7 +1669,7 @@ done
   wait $alive 2>/dev/null
   __tt_warp_live && { print -u2 "the follower kept going with every tab closed"; exit 1 }
   [[ -z $(print -r $TTHEME_WARP_TABS/[0-9a-f]*(N)) ]] || { print -u2 "the follower left closed tabs behind"; exit 1 }
-  rm -rf $TTHEME_WARP_TABS $TTHEME_HOME/warp.base
+  rm -rf $TTHEME_WARP_TABS $TTHEME_STATE_DIR/warp.base
   cd $XDG_CONFIG_HOME
   __tt_warp_follower
   [[ $PWD == / ]] || { print -u2 "Warp's follower stayed in the folder of the tab that started it: $PWD"; exit 1 }
@@ -1725,7 +1726,7 @@ done
     { print -u2 "a Warp view did not lay its picture whole on the grid's canvas, into the file saving it shows: $(<$XDG_CONFIG_HOME/cli.log)"; exit 1 }
   [[ "$(<$TTHEME_WARP_THEMES/$view)" == $'name: "ttheme/hatsune-miku, dark, picture"\ndetails: darker\nbackground_image:\n  path: "'$out$'"\n  opacity: 19\nterminal_colors:'* && "$(<$TTHEME_WARP_SETTINGS)" == *"name = \"ttheme/hatsune-miku, dark, picture\", path = \"$view\""* ]] ||
     { print -u2 "Warp was not put on a view of the laid picture at its opacity:"; cat $TTHEME_WARP_THEMES/$view; exit 1 }
-  [[ "$(<$TTHEME_HOME/warp.base)" == '"Dracula"' ]] || { print -u2 "a Warp view did not keep the user's theme where ttheme off finds it"; exit 1 }
+  [[ "$(<$TTHEME_STATE_DIR/warp.base)" == '"Dracula"' ]] || { print -u2 "a Warp view did not keep the user's theme where ttheme off finds it"; exit 1 }
   : >| $XDG_CONFIG_HOME/cli.log
   bgop[ttheme/hatsune-miku]=0.3
   shown
@@ -1879,8 +1880,8 @@ out=$(PATH=$XDG_CONFIG_HOME/fakebin:$PATH HTTPS_PROXY=http://proxy.invalid:3128 
 ) || exit 1
 (
   mkdir -p $XDG_CONFIG_HOME/resync/backgrounds
-  TTHEME_CONFIG=$XDG_CONFIG_HOME/resync/config.zsh calls=$XDG_CONFIG_HOME/resync/calls
-  store=${TTHEME_CONFIG:h}/backgrounds/images.json
+  TTHEME_CONFIG=$XDG_CONFIG_HOME/resync/config.zsh TTHEME_DATA=$XDG_CONFIG_HOME/resync calls=$XDG_CONFIG_HOME/resync/calls
+  store=$TTHEME_DATA/backgrounds/images.json
   TTHEME_ORDER=(ttheme/hatsune-miku)
   __tt_reload() { print -r -- reload >> $calls }
   __tt_bg_refresh() { print -r -- "refresh $*" >> $calls }

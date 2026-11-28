@@ -4,6 +4,7 @@ import type { Mode } from '../core/mode.ts'
 import { owned } from '../core/theme.ts'
 import { backgroundsDir } from '../pictures/backdrop.ts'
 import { appearancePath } from '../store/appearance.ts'
+import { type DataHome, ttTerminals } from '../store/paths.ts'
 import {
   fromHome,
   GENERATED,
@@ -18,8 +19,8 @@ import { blockKeys, pruneThemes, readText, stripped, tilde } from './common.ts'
 import { kitty as emitter, kittyWatcher } from './emit/kitty.ts'
 import type { At, Now, Wiring } from './types.ts'
 
-export function kittyBlock(tthemeDir: string, home: string): string {
-  const own = join(tthemeDir, 'kitty.conf')
+export function kittyBlock(terminalsDir: string, home: string): string {
+  const own = join(terminalsDir, 'kitty.conf')
 
   return `# ${MANAGED}\ninclude ${fromHome(own, home, '$HOME') ?? own}`
 }
@@ -46,12 +47,12 @@ function kittyConfig(configHome: string): string {
   return join(configHome, 'kitty', 'kitty.conf')
 }
 
-function kittyOwn(configHome: string): string {
-  return join(configHome, 'ttheme', 'kitty.conf')
+function kittyOwn(dataHome: DataHome): string {
+  return join(ttTerminals(dataHome), 'kitty.conf')
 }
 
-function kittyWatcherPath(configHome: string): string {
-  return join(configHome, 'ttheme', 'kitty.py')
+function kittyWatcherPath(dataHome: DataHome): string {
+  return join(ttTerminals(dataHome), 'kitty.py')
 }
 
 function themes(at: At): string {
@@ -63,7 +64,7 @@ function ownText(now: Now): string {
 
   return kittyOwnText(
     now.startup && join(themes(now), `${owned(now.startup)}.${mode}.conf`),
-    kittyWatcherPath(now.configHome),
+    kittyWatcherPath(now.dataHome),
     mode,
     readText(kittyConfig(now.configHome)),
     modeSetting(now.configHome) === 'auto' ? appearancePath() : undefined,
@@ -81,17 +82,17 @@ export const kitty: Wiring = {
     out.themes(kitty)
     pruneThemes(kitty, ctx, out)
     out.write(
-      kittyWatcherPath(ctx.configHome),
-      kittyWatcher({ themes: themes(ctx), backgrounds: backgroundsDir(ctx.configHome), own: kittyOwn(ctx.configHome) }),
+      kittyWatcherPath(ctx.dataHome),
+      kittyWatcher({ themes: themes(ctx), backgrounds: backgroundsDir(ctx.dataHome), own: kittyOwn(ctx.dataHome) }),
     )
-    out.write(kittyOwn(ctx.configHome), ownText(ctx))
+    out.write(kittyOwn(ctx.dataHome), ownText(ctx))
     const file = kittyConfig(ctx.configHome)
-    out.wire(file, upsertBlock(readText(file), kittyBlock(join(ctx.configHome, 'ttheme'), ctx.home)))
+    out.wire(file, upsertBlock(readText(file), kittyBlock(ttTerminals(ctx.dataHome), ctx.home)))
   },
   plan(now) {
     return [
       `Edit ${tilde(kittyConfig(now.configHome), now.home)} — a ttheme block: include`,
-      `Write ${tilde(kittyOwn(now.configHome), now.home)} — ${blockKeys(ownText(now))}`,
+      `Write ${tilde(kittyOwn(now.dataHome), now.home)} — ${blockKeys(ownText(now))}`,
     ]
   },
   notes(now) {

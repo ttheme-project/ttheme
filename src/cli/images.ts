@@ -17,44 +17,44 @@ import { dropImage, showImage } from '../pictures/backdrop.ts'
 import { find, readAvailable } from '../store/available.ts'
 import { rewrite, writeAtomic } from '../store/edits.ts'
 import { readInstalled } from '../store/installed.ts'
-import { configHome } from '../store/paths.ts'
+import { homesOf } from '../store/paths.ts'
 import { InputError } from './answer.ts'
 import { redrawColoring } from './redraw.ts'
 import { refreshPictures } from './sync.ts'
 
 export async function runImage(asked: string, action: string, key?: string): Promise<number> {
-  const home = configHome()
-  const { name } = find(readAvailable(home).palettes, asked, readInstalled(home).palettes)
+  const homes = homesOf()
+  const { name } = find(readAvailable(homes).palettes, asked, readInstalled(homes).palettes)
 
   if (action === 'show') {
     if (!key) {
       throw new InputError('image show needs the picture to show')
     }
 
-    const { at, of } = showImage(home, name, key)
-    refreshPictures(home)
+    const { at, of } = showImage(homes.dataHome, name, key)
+    refreshPictures(homes)
     process.stderr.write(`Background  ${name} ${at}/${of} ${key}\n`)
 
     return 0
   }
 
   if (action === 'drop') {
-    const { key: gone, left } = dropImage(home, name, key)
-    refreshPictures(home)
+    const { key: gone, left } = dropImage(homes.dataHome, name, key)
+    refreshPictures(homes)
     process.stderr.write(`Background  ${name} removed ${gone}  ${left} left\n`)
 
     return 0
   }
 
   if (action === 'tone' || action === 'original') {
-    const drawn = await redrawColoring(home, name, action, key)
+    const drawn = await redrawColoring(homes, name, action, key)
     process.stderr.write(`Background  ${name} ${drawn.key} ${action === 'tone' ? 'tinted' : 'in its own colors'}\n`)
 
     return 0
   }
 
   if (action === 'tuned') {
-    refreshPictures(home)
+    refreshPictures(homes)
 
     return 0
   }

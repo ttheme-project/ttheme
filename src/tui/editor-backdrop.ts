@@ -8,6 +8,7 @@ import { backgroundsDir, frameAt, type Picture, rackIn, readStore } from '../pic
 import { readBackdrop } from '../pictures/conf.ts'
 import { Renderer } from '../pictures/render.ts'
 import { drafted, pictureOf, Tints } from '../pictures/tints.ts'
+import type { DataHome } from '../store/paths.ts'
 import { colorless } from '../terminals/osc.ts'
 import {
   cropsInBands,
@@ -129,22 +130,22 @@ export class Backdrop {
   private made = 0
   private readonly bands = new Map<string, { path: string; ready: boolean }>()
 
-  private readonly home: string
+  private readonly dataHome: DataHome
   private readonly name: string
   private readonly views: boolean
   private readonly banded: boolean
   private readonly files: boolean
 
-  static of(env: Env, home: string, name: string, terminals: readonly string[]): Backdrop | undefined {
+  static of(env: Env, dataHome: DataHome, name: string, terminals: readonly string[]): Backdrop | undefined {
     if (colorless(env) || !showsPictures(env, terminals) || !(layersUnderCells(env) || viewsInWindow(env))) {
       return undefined
     }
 
-    return new Backdrop(env, home, name)
+    return new Backdrop(env, dataHome, name)
   }
 
-  constructor(env: Env, home: string, name: string) {
-    this.home = home
+  constructor(env: Env, dataHome: DataHome, name: string) {
+    this.dataHome = dataHome
     this.name = name
     this.views = viewsInWindow(env)
     this.banded = cropsInBands(env)
@@ -162,7 +163,7 @@ export class Backdrop {
   }
 
   load(): void {
-    const dir = backgroundsDir(this.home)
+    const dir = backgroundsDir(this.dataHome)
     const shown = readBackdrop(dir, this.name, homedir())
     let pictures: Picture[] = []
 

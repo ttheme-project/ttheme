@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { pointXdg } from '../../tests/xdg.ts'
 import { paletteToml } from '../core/draft.ts'
 import { setText } from '../core/sets.ts'
 import { escaped, quoted } from '../core/text.ts'
@@ -33,8 +34,7 @@ test('marketplace check spells out the control characters and direction marks of
   const hear = (...parts: unknown[]) => void said.push(parts.join(' '))
   const log = spyOn(console, 'log').mockImplementation(hear)
   const error = spyOn(console, 'error').mockImplementation(hear)
-  const was = process.env.XDG_CONFIG_HOME
-  process.env.XDG_CONFIG_HOME = join(dir, 'config')
+  const restore = pointXdg(join(dir, 'config'))
 
   try {
     assert.equal(await runMarketplace('check', dir), 1)
@@ -42,11 +42,7 @@ test('marketplace check spells out the control characters and direction marks of
     log.mockRestore()
     error.mockRestore()
 
-    if (was === undefined) {
-      delete process.env.XDG_CONFIG_HOME
-    } else {
-      process.env.XDG_CONFIG_HOME = was
-    }
+    restore()
   }
 
   assert.ok(said.every((line) => !/[\p{Cc}\p{Bidi_Control}]/u.test(line.replaceAll('\n', ''))))
@@ -172,8 +168,7 @@ test('adding a marketplace already on the list says so, though its copy is gone'
     JSON.stringify({ terminals: [], palettes: [], marketplaces: ['ann/ttheme-pastel'] }),
   )
 
-  const was = process.env.XDG_CONFIG_HOME
-  process.env.XDG_CONFIG_HOME = home
+  const restore = pointXdg(home)
 
   try {
     const { result, said } = heard(() => runMarketplace('add', 'ann/ttheme-pastel'))
@@ -181,11 +176,7 @@ test('adding a marketplace already on the list says so, though its copy is gone'
     await result
     assert.ok(said.includes('github.com/ann/ttheme-pastel is already added'))
   } finally {
-    if (was === undefined) {
-      delete process.env.XDG_CONFIG_HOME
-    } else {
-      process.env.XDG_CONFIG_HOME = was
-    }
+    restore()
   }
 })
 
@@ -194,16 +185,11 @@ test('marketplace init over a file says to pick a new folder', async () => {
   writeFileSync(join(home, 'pastel'), 'a file, not a folder')
   mkdirSync(join(home, 'ttheme'))
   writeFileSync(join(home, 'ttheme', 'installed.json'), JSON.stringify({ terminals: [], palettes: [], author: 'ann' }))
-  const was = process.env.XDG_CONFIG_HOME
-  process.env.XDG_CONFIG_HOME = home
+  const restore = pointXdg(home)
 
   try {
     await assert.rejects(runMarketplace('init', join(home, 'pastel')), /is not empty — pick a new folder/)
   } finally {
-    if (was === undefined) {
-      delete process.env.XDG_CONFIG_HOME
-    } else {
-      process.env.XDG_CONFIG_HOME = was
-    }
+    restore()
   }
 })

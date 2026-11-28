@@ -27,6 +27,7 @@ import { BUILTIN, type Identity, isBuiltin, MARKETPLACE_FILE, marketplaceId, slu
 import { mark } from '../core/trace.ts'
 import { writeAtomic } from './edits.ts'
 import { readLocal, warning } from './local.ts'
+import { type CacheHome, type DataHome, type Homes, ttCache, ttData } from './paths.ts'
 import {
   cachePath,
   freshnessAt,
@@ -50,12 +51,12 @@ const COMMONS_URL = 'https://names.ttheme.dev/authority.json'
 
 const COMMONS_MOST = 8 * 1024 * 1024
 
-export function builtinPath(configHome: string): string {
-  return join(configHome, 'ttheme', 'current', 'builtin.json')
+export function builtinPath(dataHome: DataHome): string {
+  return join(ttData(dataHome), 'current', 'builtin.json')
 }
 
-export function commonsPath(configHome: string): string {
-  return join(configHome, 'ttheme', 'commons.json')
+export function commonsPath(cacheHome: CacheHome): string {
+  return join(ttCache(cacheHome), 'commons.json')
 }
 
 export interface Bundled {
@@ -63,30 +64,30 @@ export interface Bundled {
   commons: Commons
 }
 
-export function writeCommons(configHome: string, commons: Commons): void {
+export function writeCommons(cacheHome: CacheHome, commons: Commons): void {
   if (commons.works.length > 0) {
-    writeAtomic(commonsPath(configHome), `${JSON.stringify(commons, null, 2)}\n`)
+    writeAtomic(commonsPath(cacheHome), `${JSON.stringify(commons, null, 2)}\n`)
   }
 }
 
-export function readCommons(configHome: string): Commons {
+export function readCommons(cacheHome: CacheHome): Commons {
   try {
-    return parseCommons(readFileSync(commonsPath(configHome), 'utf8'))
+    return parseCommons(readFileSync(commonsPath(cacheHome), 'utf8'))
   } catch {
     return { works: [] }
   }
 }
 
-export function commonsDue(configHome: string): boolean {
-  return process.env.TTHEME_NAME_LOOKUP !== 'off' && freshnessAt(commonsPath(configHome), WORKS_LIST).due
+export function commonsDue(cacheHome: CacheHome): boolean {
+  return process.env.TTHEME_NAME_LOOKUP !== 'off' && freshnessAt(commonsPath(cacheHome), WORKS_LIST).due
 }
 
-export async function refreshCommons(configHome: string, timeout?: number): Promise<boolean> {
+export async function refreshCommons(cacheHome: CacheHome, timeout?: number): Promise<boolean> {
   if (process.env.TTHEME_NAME_LOOKUP === 'off') {
     return false
   }
 
-  const path = commonsPath(configHome)
+  const path = commonsPath(cacheHome)
 
   try {
     const bytes = await bodyWithin(await reach(COMMONS_URL, timeout), COMMONS_MOST, 'the list of works is over 8 MB')
@@ -105,15 +106,15 @@ export async function refreshCommons(configHome: string, timeout?: number): Prom
   }
 }
 
-export function readPackaged(root: string, configHome?: string): Bundled {
+export function readPackaged(root: string, cacheHome?: CacheHome): Bundled {
   return {
     builtin: parseBuiltin(readFileSync(join(root, 'dist', 'builtin.json'), 'utf8')),
-    commons: configHome === undefined ? { works: [] } : readCommons(configHome),
+    commons: cacheHome === undefined ? { works: [] } : readCommons(cacheHome),
   }
 }
 
-export function readBundled(configHome: string): Bundled {
-  const path = builtinPath(configHome)
+export function readBundled(homes: Homes): Bundled {
+  const path = builtinPath(homes.dataHome)
 
   if (!existsSync(path)) {
     throw new Error(`no built-in palettes at ${path} — run \`npx ttheme@latest init\` first`)
@@ -121,7 +122,7 @@ export function readBundled(configHome: string): Bundled {
 
   return {
     builtin: parseBuiltin(readFileSync(path, 'utf8')),
-    commons: readCommons(configHome),
+    commons: readCommons(homes.cacheHome),
   }
 }
 
@@ -142,11 +143,11 @@ export interface Read {
   manifest: Manifest
 }
 
-export function readAll(configHome: string, warn = true, bundled = readBundled(configHome)): Read {
-  const sources = marketplaceSources(configHome)
+export function readAll(homes: Homes, warn = true, bundled = readBundled(homes)): Read {
+  const sources = marketplaceSources(homes.configHome)
 
   const sourced = sources.map((source) => {
-    const read = isRemote(source) ? readCached(configHome, source, warn) : undefined
+    const read = isRemote(source) ? readCached(homes, source, warn) : undefined
 
     return read ? { source, read } : { source }
   })
@@ -167,8 +168,8 @@ export function readAll(configHome: string, warn = true, bundled = readBundled(c
   return { bundled, sourced, manifest }
 }
 
-export function readMarketplaces(configHome: string, warn = true, bundled?: Bundled): Manifest {
-  return readAll(configHome, warn, bundled).manifest
+export function readMarketplaces(homes: Homes, warn = true, bundled?: Bundled): Manifest {
+  return readAll(homes, warn, bundled).manifest
 }
 
 function parseArchive(source: string): Archive {
@@ -193,8 +194,8 @@ function parseArchive(source: string): Archive {
   }
 }
 
-export function readCachedArchive(configHome: string, source: string): Archive {
-  return parseArchive(readFileSync(cachePath(configHome, source), 'utf8'))
+export function readCachedArchive(cacheHome: CacheHome, source: string): Archive {
+  return parseArchive(readFileSync(cachePath(cacheHome, source), 'utf8'))
 }
 
 function remoteId(source: string, identity: Identity): string {
@@ -215,19 +216,19 @@ export function archiveId(source: string, archive: Archive): string {
   return remoteId(source, archiveInfo(source, archive))
 }
 
-export function idOf(configHome: string, source: string): string {
+export function idOf(homes: Homes, source: string): string {
   if (source === BUILTIN) {
     return BUILTIN
   }
 
   return isLocal(source)
     ? marketplaceId(localIdentity(source))
-    : archiveId(source, readCachedArchive(configHome, source))
+    : archiveId(source, readCachedArchive(homes.cacheHome, source))
 }
 
-export function nameOf(configHome: string, source: string): string | undefined {
+export function nameOf(homes: Homes, source: string): string | undefined {
   try {
-    return idOf(configHome, source)
+    return idOf(homes, source)
   } catch {
     return undefined
   }
@@ -257,15 +258,15 @@ export function readArchive(source: string, archive: Archive, report: Report): R
   }
 }
 
-function readCached(configHome: string, source: string, warn: boolean): ReadMarketplace | undefined {
-  const path = cachePath(configHome, source)
+function readCached(homes: Homes, source: string, warn: boolean): ReadMarketplace | undefined {
+  const path = cachePath(homes.cacheHome, source)
 
   if (!existsSync(path)) {
     return undefined
   }
 
   try {
-    return readArchive(source, readCachedArchive(configHome, source), warning(false))
+    return readArchive(source, readCachedArchive(homes.cacheHome, source), warning(false))
   } catch (error) {
     if (warn) {
       process.stderr.write(`ttheme: skipping ${path} — ${(error as Error).message}\n`)
@@ -275,17 +276,17 @@ function readCached(configHome: string, source: string, warn: boolean): ReadMark
   }
 }
 
-function keptPath(configHome: string): string {
-  return join(configHome, 'ttheme', 'kept.json')
+function keptPath(dataHome: DataHome): string {
+  return join(ttData(dataHome), 'kept.json')
 }
 
-export function writeKept(configHome: string, entries: PaletteEntry[]): void {
-  writeAtomic(keptPath(configHome), `${JSON.stringify({ palettes: entries }, null, 2)}\n`)
+export function writeKept(dataHome: DataHome, entries: PaletteEntry[]): void {
+  writeAtomic(keptPath(dataHome), `${JSON.stringify({ palettes: entries }, null, 2)}\n`)
 }
 
-export function readKept(configHome: string): PaletteEntry[] {
+export function readKept(dataHome: DataHome): PaletteEntry[] {
   try {
-    const { palettes } = JSON.parse(readFileSync(keptPath(configHome), 'utf8')) as { palettes: PaletteEntry[] }
+    const { palettes } = JSON.parse(readFileSync(keptPath(dataHome), 'utf8')) as { palettes: PaletteEntry[] }
 
     return Array.isArray(palettes) ? palettes.filter((p) => entryProblem(p) === undefined) : []
   } catch {
@@ -297,8 +298,8 @@ function looks(p: PaletteEntry): string {
   return JSON.stringify([p.background, p.foreground, p.cursor, p.selection, p.ansi, p.other ?? null, p.pictures ?? []])
 }
 
-export function updatesOf(configHome: string, manifest: Manifest): PaletteEntry[] {
-  const kept = new Map(readKept(configHome).map((p) => [p.name, p]))
+export function updatesOf(dataHome: DataHome, manifest: Manifest): PaletteEntry[] {
+  const kept = new Map(readKept(dataHome).map((p) => [p.name, p]))
 
   return manifest.palettes.filter((p) => {
     const was = kept.get(p.name)
@@ -317,10 +318,10 @@ function withSubject(entry: PaletteEntry, subject: string | undefined): PaletteE
   return subject === undefined ? rest : { ...rest, subject }
 }
 
-export function untuned(configHome: string, manifest: Manifest, warn = true): Manifest {
-  const kept = readKept(configHome)
+export function untuned(homes: Homes, manifest: Manifest, warn = true): Manifest {
+  const kept = readKept(homes.dataHome)
   const pinned = new Map(kept.filter((p) => !isBuiltin(p.name)).map((p) => [p.name, p]))
-  const local = readLocal(configHome, warn)
+  const local = readLocal(homes.configHome, warn)
 
   const palettes = [
     ...manifest.palettes.map((p) => {
@@ -346,36 +347,31 @@ export interface View {
   available: Manifest
 }
 
-export function viewOf(
-  configHome: string,
-  manifest = readMarketplaces(configHome),
-  warn = true,
-  names?: readonly string[],
-): View {
-  const plain = untuned(configHome, manifest, warn)
-  const mode = modeFor(configHome)
+export function viewOf(homes: Homes, manifest = readMarketplaces(homes), warn = true, names?: readonly string[]): View {
+  const plain = untuned(homes, manifest, warn)
+  const mode = modeFor(homes.configHome)
   const wanted = names && new Set(names)
 
   const worn = (wanted ? plain.palettes.filter((entry) => wanted.has(entry.name)) : plain.palettes).map((entry) =>
     inMode(entry, mode),
   )
 
-  return { manifest, untuned: plain, available: { ...plain, palettes: tuned(worn, readTone(configHome)) } }
+  return { manifest, untuned: plain, available: { ...plain, palettes: tuned(worn, readTone(homes.configHome)) } }
 }
 
-export function shown(configHome: string, manifest: Manifest, warn = true): Manifest {
-  const view = untuned(configHome, manifest, warn)
-  const mode = modeFor(configHome)
+export function shown(homes: Homes, manifest: Manifest, warn = true): Manifest {
+  const view = untuned(homes, manifest, warn)
+  const mode = modeFor(homes.configHome)
 
   return { ...view, palettes: view.palettes.map((entry) => inMode(entry, mode)) }
 }
 
-export function available(configHome: string, manifest: Manifest, warn = true): Manifest {
-  return viewOf(configHome, manifest, warn).available
+export function available(homes: Homes, manifest: Manifest, warn = true): Manifest {
+  return viewOf(homes, manifest, warn).available
 }
 
-export function readAvailable(configHome: string): Manifest {
-  return viewOf(configHome).available
+export function readAvailable(homes: Homes): Manifest {
+  return viewOf(homes).available
 }
 
 export class Missing extends Error {}

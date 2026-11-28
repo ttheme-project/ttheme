@@ -3,6 +3,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { BUILTIN } from '../core/theme.ts'
+import { cacheHome } from './paths.ts'
 import {
   archiveUrl,
   autoUpdates,
@@ -42,7 +43,8 @@ test('a repository takes a tag, branch or commit after #, which the fetch follow
   assert.equal(repoOf('/srv/mark#et'), '/srv/mark#et')
   assert.equal(archiveUrl('alice/anime'), 'https://codeload.github.com/alice/anime/tar.gz/HEAD')
   assert.equal(archiveUrl('alice/anime#release/2'), 'https://codeload.github.com/alice/anime/tar.gz/release/2')
-  assert.equal(cachePath('/c', 'alice/anime#v1'), cachePath('/c', 'alice/anime'))
+  const cache = cacheHome({ XDG_CACHE_HOME: '/c' })
+  assert.equal(cachePath(cache, 'alice/anime#v1'), cachePath(cache, 'alice/anime'))
   assert.ok(sameMarketplace('alice/anime#v1', 'alice/anime'))
   assert.ok(!sameMarketplace('alice/anime', 'alice/other'))
 })

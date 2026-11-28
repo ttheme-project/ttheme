@@ -12,6 +12,7 @@ import { available, nameOf, nearest, type View, viewOf, writeKept } from '../sto
 import { compileZsh, editUserFile, listing, relink, restoreUserFile, symlinked, writeAtomic } from '../store/edits.ts'
 import { type Host, systemHost } from '../store/host.ts'
 import { type Installed, readInstalled, worn, writeInstalled } from '../store/installed.ts'
+import { type DataHome, type Homes, ttShell } from '../store/paths.ts'
 import { marketplacesOf } from '../store/sources.ts'
 import { readTone, tunedNames } from '../store/tone.ts'
 import { modeFor, modeSetting } from '../store/wiring.ts'
@@ -42,12 +43,12 @@ export function resolve(manifest: Manifest, names: string[]): PaletteEntry[] {
   return manifest.palettes.filter((p) => wanted.has(p.name))
 }
 
-function now(configHome: string, state: Installed, home: string): Now {
-  return { configHome, home, state, startup: worn(state) }
+function now(homes: Homes, state: Installed, home: string): Now {
+  return { ...homes, home, state, startup: worn(state) }
 }
 
-function backdropsOf(configHome: string, themes: readonly Theme[], home: string): Map<string, ProfileBackground> {
-  const dir = backgroundsDir(configHome)
+function backdropsOf(dataHome: DataHome, themes: readonly Theme[], home: string): Map<string, ProfileBackground> {
+  const dir = backgroundsDir(dataHome)
   const files = new Set(listing(dir))
   const found = new Map<string, ProfileBackground>()
 
@@ -62,10 +63,10 @@ function backdropsOf(configHome: string, themes: readonly Theme[], home: string)
   return found
 }
 
-function context(configHome: string, entries: PaletteEntry[], state: Installed, home: string, host: Host): Ctx {
+function context(homes: Homes, entries: PaletteEntry[], state: Installed, home: string, host: Host): Ctx {
   const themes = entries.map(toTheme)
 
-  return { ...now(configHome, state, home), entries, themes, backdrops: backdropsOf(configHome, themes, home), host }
+  return { ...now(homes, state, home), entries, themes, backdrops: backdropsOf(homes.dataHome, themes, home), host }
 }
 
 function readOr(path: string): string | undefined {
@@ -156,22 +157,22 @@ export function settle(configHome: string, state: Installed, host: Host): void {
 }
 
 export function sync(
-  configHome: string,
+  homes: Homes,
   manifest: Manifest,
   state: Installed,
   home = homedir(),
   host: Host = systemHost(),
   settled?: View,
 ): string[] {
-  settle(configHome, state, host)
-  const view = settled ?? viewOf(configHome, manifest)
+  settle(homes.configHome, state, host)
+  const view = settled ?? viewOf(homes, manifest)
   const kept = resolve(view.untuned, state.palettes)
   const entries = resolve(view.available, state.palettes)
 
-  retint(configHome, new Map(entries.map((entry) => [entry.name, paintFor(entry)])))
-  freshenConfs(configHome)
-  writeKept(configHome, kept)
-  const ctx = context(configHome, entries, state, home, host)
+  retint(homes.dataHome, new Map(entries.map((entry) => [entry.name, paintFor(entry)])))
+  freshenConfs(homes.dataHome)
+  writeKept(homes.dataHome, kept)
+  const ctx = context(homes, entries, state, home, host)
   const out = writer(ctx)
 
   for (const wiring of wirings(state.terminals)) {
@@ -190,7 +191,7 @@ function writeTables(
   host: Host,
   repainted: boolean,
 ): string[] {
-  const dir = join(ctx.configHome, 'ttheme')
+  const dir = ttShell(ctx.dataHome)
 
   const tables = shellTables(ctx.entries, works, {
     untuned,
@@ -198,7 +199,7 @@ function writeTables(
     terminals: ctx.state.terminals,
     layer: layer(ctx, host),
     tuned: tunedNames(readTone(ctx.configHome), ctx.entries),
-    marketplaces: marketplacesOf(ctx.state.marketplaces).map((source) => nameOf(ctx.configHome, source) ?? source),
+    marketplaces: marketplacesOf(ctx.state.marketplaces).map((source) => nameOf(ctx, source) ?? source),
     mode: {
       worn: modeFor(ctx.configHome),
       auto: modeSetting(ctx.configHome) === 'auto',
@@ -229,17 +230,17 @@ function writeTables(
   return files.map(({ file }) => file)
 }
 
-export function refreshPictures(configHome: string, home = homedir(), host: Host = systemHost(), settled?: View): void {
-  const state = readInstalled(configHome)
+export function refreshPictures(homes: Homes, home = homedir(), host: Host = systemHost(), settled?: View): void {
+  const state = readInstalled(homes)
   const pictured = wirings(state.terminals).filter((wiring) => wiring.pictures)
 
   if (pictured.length === 0) {
     return
   }
 
-  const shown = settled ?? viewOf(configHome)
+  const shown = settled ?? viewOf(homes)
   const view = shown.available
-  const ctx = context(configHome, resolve(view, state.palettes), state, home, host)
+  const ctx = context(homes, resolve(view, state.palettes), state, home, host)
   const out = writer(ctx)
 
   for (const wiring of pictured) {
@@ -249,16 +250,16 @@ export function refreshPictures(configHome: string, home = homedir(), host: Host
   writeTables(ctx, view.works, resolve(shown.untuned, state.palettes), host, false)
 }
 
-export function refreshesPictures(configHome: string): boolean {
-  return wirings(readInstalled(configHome).terminals).some((wiring) => wiring.pictures)
+export function refreshesPictures(homes: Homes): boolean {
+  return wirings(readInstalled(homes).terminals).some((wiring) => wiring.pictures)
 }
 
 export function aligns(terminals: readonly Wired[]): boolean {
   return !wirings(terminals).some((wiring) => wiring.bakes)
 }
 
-export function wiringPlan(configHome: string, state: Installed, home = homedir()): string[] {
-  const at = now(configHome, state, home)
+export function wiringPlan(homes: Homes, state: Installed, home = homedir()): string[] {
+  const at = now(homes, state, home)
 
   return wirings(state.terminals).flatMap((wiring) => [
     ...(wiring.shelf ? [`Write ${tilde(wiring.shelf.dir(at), home)}/${owned('*')} — the palettes' theme files`] : []),
@@ -266,35 +267,35 @@ export function wiringPlan(configHome: string, state: Installed, home = homedir(
   ])
 }
 
-export function wiringNotes(configHome: string, state: Installed, home = homedir()): string[] {
-  const at = now(configHome, state, home)
+export function wiringNotes(homes: Homes, state: Installed, home = homedir()): string[] {
+  const at = now(homes, state, home)
 
   return wirings(state.terminals).flatMap((wiring) => wiring.notes(at))
 }
 
 export function wiringNext(
-  configHome: string,
+  homes: Homes,
   state: Installed,
   pointed: ReadonlyMap<Wired, Pointed>,
   home = homedir(),
 ): string[] {
-  const at = now(configHome, state, home)
+  const at = now(homes, state, home)
 
   return wirings(state.terminals).flatMap((wiring) => wiring.next(at, pointed.get(wiring.id)))
 }
 
 export function forget(
-  configHome: string,
+  homes: Homes,
   manifest: Manifest,
   terminals: Wired[],
   names: string[],
   home = homedir(),
 ): string[] {
   const removed: string[] = []
-  const gone = available(configHome, manifest, false).palettes.filter((p) => names.includes(p.name))
+  const gone = available(homes, manifest, false).palettes.filter((p) => names.includes(p.name))
 
   for (const wiring of wirings(terminals)) {
-    const dir = wiring.shelf?.dir({ configHome, home })
+    const dir = wiring.shelf?.dir({ ...homes, home })
 
     if (!dir) {
       continue
@@ -315,19 +316,19 @@ export function forget(
   return removed
 }
 
-function moment(configHome: string, state: Installed, host: Host, home: string): Moment {
-  return { ...now(configHome, state, home), host }
+function moment(homes: Homes, state: Installed, host: Host, home: string): Moment {
+  return { ...now(homes, state, home), host }
 }
 
-export function withBases(configHome: string, state: Installed, host: Host, home = homedir()): Installed {
+export function withBases(homes: Homes, state: Installed, host: Host, home = homedir()): Installed {
   return wirings(state.terminals).reduce(
-    (next, wiring) => wiring.defaults?.base(moment(configHome, next, host, home)) ?? next,
+    (next, wiring) => wiring.defaults?.base(moment(homes, next, host, home)) ?? next,
     state,
   )
 }
 
 export function pointDefaults(
-  configHome: string,
+  homes: Homes,
   state: Installed,
   take: boolean,
   host: Host,
@@ -336,7 +337,7 @@ export function pointDefaults(
   const pointed = new Map<Wired, Pointed>()
 
   for (const wiring of wirings(state.terminals)) {
-    const moved = wiring.defaults?.point(moment(configHome, state, host, home), take)
+    const moved = wiring.defaults?.point(moment(homes, state, host, home), take)
 
     if (moved) {
       pointed.set(wiring.id, moved)
@@ -347,12 +348,12 @@ export function pointDefaults(
 }
 
 export function planUnwire(
-  configHome: string,
+  homes: Homes,
   terminals: readonly Wired[],
   state: Installed | undefined,
   home = homedir(),
 ): Unwired {
-  const at = { configHome, home }
+  const at = { ...homes, home }
   const parts = wirings(terminals).map((wiring) => wiring.unwire(at, state))
 
   return {
@@ -386,13 +387,13 @@ function applyUnwire(plan: Unwired): void {
 }
 
 function giveBack(
-  configHome: string,
+  homes: Homes,
   state: Installed,
   terminals: readonly Wired[],
   host: Host,
   home = homedir(),
 ): Map<Wired, Pointed> {
-  return pointDefaults(configHome, { ...state, terminals: [...terminals], off: true, palettes: [] }, false, host, home)
+  return pointDefaults(homes, { ...state, terminals: [...terminals], off: true, palettes: [] }, false, host, home)
 }
 
 function only(state: Installed, terminals: readonly Wired[] | undefined): Installed {
@@ -400,7 +401,7 @@ function only(state: Installed, terminals: readonly Wired[] | undefined): Instal
 }
 
 export function commit(
-  configHome: string,
+  homes: Homes,
   manifest: Manifest,
   before: Installed | undefined,
   after: Installed,
@@ -411,15 +412,15 @@ export function commit(
   const was = before ? worn(before) : undefined
   const taking = take !== false || (!was && worn(after) !== undefined)
   const taken = Array.isArray(take) ? take : undefined
-  const next = taking ? { ...withBases(configHome, only(after, taken), host, home), terminals: after.terminals } : after
+  const next = taking ? { ...withBases(homes, only(after, taken), host, home), terminals: after.terminals } : after
   const dropped = before ? before.terminals.filter((id) => !next.terminals.includes(id)) : []
-  sync(configHome, manifest, next, home, host)
-  writeInstalled(configHome, next)
+  sync(homes, manifest, next, home, host)
+  writeInstalled(homes, next)
 
   if (before && dropped.length > 0) {
-    giveBack(configHome, before, dropped, host, home)
-    applyUnwire(planUnwire(configHome, dropped, before, home))
+    giveBack(homes, before, dropped, host, home)
+    applyUnwire(planUnwire(homes, dropped, before, home))
   }
 
-  return taking || was !== worn(next) ? pointDefaults(configHome, only(next, taken), taking, host, home) : new Map()
+  return taking || was !== worn(next) ? pointDefaults(homes, only(next, taken), taking, host, home) : new Map()
 }

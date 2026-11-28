@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Mode, Setting } from '../core/mode.ts'
 import { owned } from '../core/theme.ts'
+import { type DataHome, ttData, ttTerminals } from '../store/paths.ts'
 import {
   fromHome,
   GENERATED,
@@ -30,8 +31,8 @@ function ghosttyConfig(configHome: string): string {
   return join(configHome, 'ghostty', 'config')
 }
 
-function ghosttyOwn(configHome: string): string {
-  return join(configHome, 'ttheme', 'ghostty.conf')
+function ghosttyOwn(dataHome: DataHome): string {
+  return join(ttTerminals(dataHome), 'ghostty.conf')
 }
 
 function ghosttyFiles(at: At, platform: NodeJS.Platform = process.platform): string[] {
@@ -48,8 +49,8 @@ function setBy(at: At, key: string): string | undefined {
   return ghosttyFiles(at).find((file) => userSets(readText(file), key))
 }
 
-export function ghosttyBlock(tthemeDir: string, home: string): string {
-  const own = join(tthemeDir, 'ghostty.conf')
+export function ghosttyBlock(terminalsDir: string, home: string): string {
+  const own = join(terminalsDir, 'ghostty.conf')
 
   return `# ${MANAGED}\nconfig-file = ?${fromHome(own, home, '~') ?? own}`
 }
@@ -70,7 +71,7 @@ export function ghosttyOwnText(
     `# ${GENERATED}`,
     ...(launch ? [`command = ${tthemeDir}/launch-tab.zsh`, ...(integrate ? ['shell-integration = zsh'] : [])] : []),
     ...(theme ? [`theme = ${theme}`] : []),
-    'config-file = ?backgrounds/shown.conf',
+    'config-file = ?../backgrounds/shown.conf',
     '',
   ].join('\n')
 }
@@ -81,7 +82,7 @@ function rotates(now: Now): boolean {
 
 function ownText(now: Now): string {
   return ghosttyOwnText(
-    join(now.configHome, 'ttheme'),
+    ttData(now.dataHome),
     now.startup && ghosttyTheme(now.startup, modeSetting(now.configHome)),
     rotates(now) && setBy(now, 'command') === undefined,
     setBy(now, 'shell-integration') === undefined,
@@ -99,14 +100,14 @@ export const ghostty: Wiring = {
     out.themes(ghostty)
     pruneThemes(ghostty, ctx, out)
 
-    out.write(ghosttyOwn(ctx.configHome), ownText(ctx))
+    out.write(ghosttyOwn(ctx.dataHome), ownText(ctx))
     const file = ghosttyConfig(ctx.configHome)
-    out.wire(file, upsertBlock(readText(file), ghosttyBlock(join(ctx.configHome, 'ttheme'), ctx.home)))
+    out.wire(file, upsertBlock(readText(file), ghosttyBlock(ttTerminals(ctx.dataHome), ctx.home)))
   },
   plan(now) {
     return [
       `Edit ${tilde(ghosttyConfig(now.configHome), now.home)} — a ttheme block: config-file`,
-      `Write ${tilde(ghosttyOwn(now.configHome), now.home)} — ${blockKeys(ownText(now))}`,
+      `Write ${tilde(ghosttyOwn(now.dataHome), now.home)} — ${blockKeys(ownText(now))}`,
     ]
   },
   notes(now) {

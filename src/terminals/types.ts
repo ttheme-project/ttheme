@@ -4,10 +4,10 @@ import type { Wired } from '../core/wired.ts'
 import type { ProfileBackground } from '../pictures/conf.ts'
 import type { Host } from '../store/host.ts'
 import type { Installed } from '../store/installed.ts'
+import type { Homes } from '../store/paths.ts'
 import type { Emitter } from './emit/types.ts'
 
-export interface At {
-  configHome: string
+export interface At extends Homes {
   home: string
 }
 

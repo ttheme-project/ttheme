@@ -40,26 +40,28 @@ home() {
     'print -rn -- UP_$((2*3))_$$_' > $h/.zshenv
   print -rl -- 'autoload -Uz compinit && compinit -u -d $HOME/.zcompdump' "PROMPT='bench> '" > $h/.zshrc
   [[ -n $tab ]] || return 0
-  mkdir -p $h/.config/ttheme
+  local tt=$h/.config/ttheme sh=$h/.config/ttheme
+  [[ "$(<$src/ttheme.zsh)" != *'$TTHEME_HOME/shell/start.zsh'* ]] || { tt=$h/.local/share/ttheme sh=$h/.local/share/ttheme/shell }
+  mkdir -p $h/.config/ttheme $tt $sh
   if [[ -r $src/entry.zsh ]]; then
-    mkdir -p $h/.config/ttheme/versions/$TT_VER
-    cp -R $src/ttheme.zsh $src/preview.zsh(N) $src/adapters $h/.config/ttheme/versions/$TT_VER/
-    cp $src/entry.zsh $h/.config/ttheme/ttheme.zsh
-    ln -s versions/$TT_VER $h/.config/ttheme/current
+    mkdir -p $tt/versions/$TT_VER
+    cp -R $src/ttheme.zsh $src/preview.zsh(N) $src/adapters $tt/versions/$TT_VER/
+    cp $src/entry.zsh $tt/ttheme.zsh
+    ln -s versions/$TT_VER $tt/current
   else
-    cp -R $src/ttheme.zsh $src/preview.zsh(N) $src/adapters $h/.config/ttheme/
+    cp -R $src/ttheme.zsh $src/preview.zsh(N) $src/adapters $tt/
   fi
-  cp $ROOT/dist/shell/palettes.zsh $ROOT/dist/shell/start.zsh $h/.config/ttheme/
+  cp $ROOT/dist/shell/palettes.zsh $ROOT/dist/shell/start.zsh $sh/
   setting $h 'typeset -ga TTHEME_TERMINALS=(konsole warp)' "typeset -g TTHEME_KONSOLE_BASE='ColorScheme=Breeze;UseCustomCursorColor=false'" 'typeset -g TTHEME_STARTUP=ttheme/izumi-konata'
   mkdir -p $h/.warp/themes $h/.config/warp-terminal $h/.local/share/warp-terminal/themes
   print -rl -- '[appearance.themes]' 'theme = "dark"' | tee $h/.warp/settings.toml > $h/.config/warp-terminal/settings.toml
-  ( source $h/.config/ttheme/palettes.zsh
+  ( source $sh/palettes.zsh
     for n in $TTHEME_ORDER; do : > $h/.warp/themes/ttheme-${${n/@/--}/\//--}.yaml; done
     setting $h "typeset -g TTHEME_STARTUP_OTHER=\"$TTHEME_PALETTE_OTHER[$TTHEME_STARTUP]\"" )
   cp $h/.warp/themes/*.yaml $h/.local/share/warp-terminal/themes/
   touch -t 202001010000 $h/.warp/themes/*.yaml $h/.local/share/warp-terminal/themes/*.yaml
   print -r -- ": \${TTHEME_TAB_PALETTE:=$tab}" > $h/.config/ttheme/config.zsh
-  print -r -- 'source $XDG_CONFIG_HOME/ttheme/ttheme.zsh' >> $h/.zshrc
+  print -r -- "source ${tt/#$h/\$HOME}/ttheme.zsh" >> $h/.zshrc
 }
 
 compiled() {
@@ -71,7 +73,7 @@ compiled() {
 
 setting() {
   local f
-  for f in $1/.config/ttheme/{palettes,start}.zsh; do print -rl -- ${@:2} >> $f; done
+  for f in $1/.local/share/ttheme/shell/{palettes,start}.zsh(N) $1/.config/ttheme/{palettes,start}.zsh(N); do print -rl -- ${@:2} >> $f; done
 }
 
 answer() {
@@ -362,7 +364,7 @@ hostile() {
   home $name off
   print -rl -- 'autoload -Uz compinit && compinit -u -d $HOME/.zcompdump' "PROMPT='bench> '" \
     'setopt no_clobber sh_word_split ksh_arrays no_unset warn_create_global glob_subst extended_glob' \
-    'source "$XDG_CONFIG_HOME/ttheme/ttheme.zsh"' > $WORK/$name/.zshrc
+    'source "$HOME/.local/share/ttheme/ttheme.zsh"' > $WORK/$name/.zshrc
   measure $name stderr 0
   start $name
   upto '[[ $BUF == *TYPED_42* ]] && prompts && (( REPLY >= 2 ))' 5 $name || { fail "$name: no prompt within 5s"; return 1 }
@@ -526,7 +528,7 @@ check() {
   print -rl -- "$WORK/paste/a ttheme/kita-ikuyo" "$WORK/paste/a/b ttheme/ayanami-rei" > $WORK/paste/.config/ttheme/pins
   pasting paste
   home back off
-  print -r -- "const { execSync } = require('node:child_process'); if (process.argv[2] === 'browse') { execSync('stty rows 10 cols 30', { stdio: 'inherit' }); process.exit(21) } process.exit(1)" > $WORK/back/.config/ttheme/current/ttheme.js
+  print -r -- "const { execSync } = require('node:child_process'); if (process.argv[2] === 'browse') { execSync('stty rows 10 cols 30', { stdio: 'inherit' }); process.exit(21) } process.exit(1)" > $WORK/back/.local/share/ttheme/current/ttheme.js
   returning back
   home ahead off
   ahead ahead
@@ -563,8 +565,10 @@ bench() {
   for name in ${names:#base}; do
     home $name ${${name#ref-}/terminal-app/off} ${${(M)name:#ref-*}:+$WORK/ref/shell}
     compiled $WORK/$name/.config/ttheme
+    compiled $WORK/$name/.local/share/ttheme
+    compiled $WORK/$name/.local/share/ttheme/shell
   done
-  BG=$(source $WORK/off/.config/ttheme/start.zsh && print -r -- ${TTHEME_PALETTE[$TTHEME_STARTUP]%% *})
+  BG=$(source $WORK/off/.local/share/ttheme/shell/start.zsh && print -r -- ${TTHEME_PALETTE[$TTHEME_STARTUP]%% *})
   for name in $names; do measure $name "" 1 > /dev/null; done
   for i in {1..$runs}; do
     order=(${(Oa)names})

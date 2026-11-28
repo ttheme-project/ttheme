@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `~/.config/ttheme` now holds only what you chose: your settings, your installed palettes, tunings, pins and own palettes, so it can go into your dotfiles as it is. The command, your pictures and the files made for your shell and terminals move to `~/.local/share/ttheme`, what this Mac remembers to `~/.local/state/ttheme`, and the marketplaces and the list of works to `~/.cache/ttheme`, each under its `XDG_*` variable when you set it. The next `init` moves them and points your shell's line at the new folder. An update from 1.2.116 or before ends with "unreadable after the update" once, though the update went through: the older version looks for itself where it no longer is. Tabs left open from before the move may show an error until they close.
 - Trying a picture on in find shows it at once: its preview stands in, drawn as the picture will be, until the picture itself is ready. A picture with no transparency is tried on from the site's smaller copy, which comes in a fraction of the time, and installs from the full file, which find fetches meanwhile.
 - Leaving find with esc goes straight back to Preview's picture panel or the palette editor, with no blank screen in between. Before, the screen stayed empty until find had let go of the sites it was still connecting to, up to half a second.
 - Without your danbooru user number, find's danbooru tab carries a `!` and asks for it each time you open the tab. `ttheme palette consensus` and `ttheme info` name the missing setting instead of saying to try again in a minute.

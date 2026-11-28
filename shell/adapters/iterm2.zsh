@@ -158,7 +158,7 @@ __tt_bg_shown() {
 }
 
 __tt_shown() {
-  local dir=${TTHEME_CONFIG:h}/backgrounds was REPLY
+  local dir=$TTHEME_DATA/backgrounds was REPLY
   __tt_bg_shown
   was=$REPLY
   if __tt_switchable $1; then

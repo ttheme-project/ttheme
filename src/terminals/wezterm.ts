@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path'
 import { backgroundsDir } from '../pictures/backdrop.ts'
 import { appearancePath } from '../store/appearance.ts'
 import { backupPath } from '../store/edits.ts'
+import { ttTerminals } from '../store/paths.ts'
 import { fromHome, MANAGED, modeFor, modeSetting } from '../store/wiring.ts'
 import { pruneThemes, readText, stripped, tilde } from './common.ts'
 import { wezterm as emitter, weztermModule } from './emit/wezterm.ts'
@@ -77,7 +78,7 @@ function colors(at: At): string {
 }
 
 function module(at: At): string {
-  return join(at.configHome, 'ttheme', 'wezterm.lua')
+  return join(ttTerminals(at.dataHome), 'wezterm.lua')
 }
 
 export const wezterm: Wiring = {
@@ -95,7 +96,7 @@ export const wezterm: Wiring = {
       weztermModule({
         path: module(ctx),
         colors: colors(ctx),
-        backgrounds: backgroundsDir(ctx.configHome),
+        backgrounds: backgroundsDir(ctx.dataHome),
         ...(ctx.startup ? { startup: ctx.startup } : {}),
         mode: modeFor(ctx.configHome),
         palettes: ctx.themes,

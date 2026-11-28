@@ -42,7 +42,7 @@ import { reach, readMarketplaces } from '../store/available.ts'
 import { writeAtomic } from '../store/edits.ts'
 import { localMarketplaces, ownIn, readMarketplaceDir, setsDir, warning, worksDir, writeOwnIn } from '../store/local.ts'
 import { liveSource, nameIndex } from '../store/names.ts'
-import { configHome } from '../store/paths.ts'
+import { type CacheHome, cacheHome, type Homes, homesOf } from '../store/paths.ts'
 import { corpusOf, fetchCorpus, readCorpus } from '../store/schemes.ts'
 import { normalize } from '../tui/find/attach.ts'
 import { EXIT, emit, InputError } from './answer.ts'
@@ -407,7 +407,7 @@ function builtinIn(dir: string): boolean {
 }
 
 async function targetOf(into: string | undefined, dry: boolean): Promise<Target | undefined> {
-  const home = configHome()
+  const homes = homesOf()
   const dir = into === undefined ? undefined : expand(into)
 
   if (dir && builtinIn(dir)) {
@@ -421,18 +421,18 @@ async function targetOf(into: string | undefined, dry: boolean): Promise<Target 
     }
   }
 
-  if (dry && into === undefined && localMarketplaces(home, false).length === 0) {
+  if (dry && into === undefined && localMarketplaces(homes.configHome, false).length === 0) {
     return undefined
   }
 
   try {
-    const local = await ensureLocal(home, into)
+    const local = await ensureLocal(homes, into)
 
     return {
       dir: local.dir,
       id: local.id,
       builtin: false,
-      commons: commonsFor(home),
+      commons: commonsFor(homes.cacheHome),
       proposals: readMarketplaceDir(local.dir, local.id, warning(false)).works,
       records: worksDir(local.dir),
     }
@@ -492,22 +492,22 @@ function baseFor(
   }
 }
 
-async function heldCorpus(home: string, notes: string[]): Promise<[string, string][]> {
-  const kept = corpusOf(readCorpus(home))
+async function heldCorpus(cacheHome: CacheHome, notes: string[]): Promise<[string, string][]> {
+  const kept = corpusOf(readCorpus(cacheHome))
 
   if (kept) {
     return kept
   }
 
-  const fetched = await fetchCorpus(home)
+  const fetched = await fetchCorpus(cacheHome)
   notes.push(...fetched.notes)
 
   return fetched.schemes
 }
 
-async function corpus(home: string, notes: string[]): Promise<(readonly [string, Shade | undefined])[]> {
+async function corpus(homes: Homes, notes: string[]): Promise<(readonly [string, Shade | undefined])[]> {
   try {
-    const held = await heldCorpus(home, notes)
+    const held = await heldCorpus(homes.cacheHome, notes)
 
     if (held.length > 0) {
       return [...held.map(([name, text]) => [name, parseScheme(text)] as const), [ROLE_BASE, roleBase()] as const]
@@ -611,12 +611,12 @@ async function make(only: string | undefined, flags: PaletteFlags): Promise<numb
 
   if (unfit.length > 0) throw new InputError('the options do not fit a built-in palette', unfit)
 
-  const commons = target?.commons ?? commonsFor(configHome())
+  const commons = target?.commons ?? commonsFor(cacheHome())
   const known = mergeWorks(commons.works, target?.proposals ?? [])
   const held = (id: string) => workOf(target?.builtin ? commons.works : (target?.proposals ?? []), id)
   const owned = target ? ownIn(target.dir) : undefined
   const notes: string[] = []
-  const schemes = await corpus(configHome(), notes)
+  const schemes = await corpus(homesOf(), notes)
   const made: Made[] = []
   const failed: Problem[] = []
   const records = new Map<string, { work: Work; characters: string[] }>()
@@ -755,10 +755,10 @@ async function make(only: string | undefined, flags: PaletteFlags): Promise<numb
     }
 
     if (!target.builtin) {
-      const home = configHome()
+      const homes = homesOf()
       installed = install(
-        home,
-        readMarketplaces(home),
+        homes,
+        readMarketplaces(homes),
         made.map((m) => m.name),
       ).fresh
     }

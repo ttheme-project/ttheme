@@ -18,7 +18,7 @@ import { type Installed, readInstalled, worn, writeInstalled } from '../store/in
 import { readMarketplaceDir, warning } from '../store/local.ts'
 import { readIndex } from '../store/marketplace-index.ts'
 import { nameSearch } from '../store/names.ts'
-import { configHome } from '../store/paths.ts'
+import { type Homes, homesOf } from '../store/paths.ts'
 import {
   autoUpdates,
   isLocal,
@@ -68,7 +68,7 @@ function sortOf(value: string | undefined): Sort {
 }
 
 function marketplaceState(
-  home: string,
+  homes: Homes,
   state: Installed,
   source: string,
   tries: Record<string, Tried>,
@@ -76,11 +76,11 @@ function marketplaceState(
   mode: Mode,
 ): Marketplace {
   const held = read.sourced.find((sourced) => sourced.source === source)?.read
-  const marketplace = source === BUILTIN ? undefined : (held ?? cachedMarketplace(home, source))
+  const marketplace = source === BUILTIN ? undefined : (held ?? cachedMarketplace(homes, source))
   let id: string
 
   try {
-    id = marketplace?.id ?? idOf(home, source)
+    id = marketplace?.id ?? idOf(homes, source)
   } catch {
     id = isRemote(source) ? repoOf(source) : shownSource(source)
   }
@@ -93,16 +93,16 @@ function marketplaceState(
     entries: inWear(mode, source === BUILTIN ? read.bundled.builtin.palettes : (marketplace?.entries ?? [])),
     works: marketplace?.works ?? [],
     auto: autoUpdates(source, state.updates),
-    status: lastUpdate(home, source, tries),
+    status: lastUpdate(homes, source, tries),
   }
 }
 
-function updateNames(home: string, manifest: Manifest): string[] {
-  return [...updatesOf(home, manifest).map((e) => e.name), ...updatable(home, manifest)]
+function updateNames(homes: Homes, manifest: Manifest): string[] {
+  return [...updatesOf(homes.dataHome, manifest).map((e) => e.name), ...updatable(homes, manifest)]
 }
 
 function browseIo(
-  home: string,
+  homes: Homes,
   state: Installed,
   fetched: Map<string, Fetched>,
   lookups: AbortSignal,
@@ -113,14 +113,14 @@ function browseIo(
   return {
     refresh: async (source) => {
       if (!isLocal(source)) {
-        await refreshMarketplace(home, source, AUTO_TIMEOUT)
+        await refreshMarketplace(homes, source, AUTO_TIMEOUT)
       }
 
-      const read = readAll(home, false)
+      const read = readAll(homes, false)
 
       return {
-        marketplace: marketplaceState(home, state, source, readTries(), read, modeFor(home)),
-        updates: updateNames(home, read.manifest),
+        marketplace: marketplaceState(homes, state, source, readTries(), read, modeFor(homes.configHome)),
+        updates: updateNames(homes, read.manifest),
       }
     },
     fetch: async (source) => {
@@ -134,14 +134,14 @@ function browseIo(
           id,
           ...(info.description ? { description: info.description } : {}),
           shown: shownSource(source),
-          entries: inWear(modeFor(home), entries),
+          entries: inWear(modeFor(homes.configHome), entries),
           works,
           auto: false,
           status: 'always up to date',
         }
       }
 
-      const got = await fetchMarketplace(home, source, undefined, lookups)
+      const got = await fetchMarketplace(homes, source, undefined, lookups)
       fetched.set(source, got)
 
       return {
@@ -149,7 +149,7 @@ function browseIo(
         id: got.id,
         ...('info' in got && got.info.description ? { description: got.info.description } : {}),
         shown: shownSource(source),
-        entries: inWear(modeFor(home), got.entries),
+        entries: inWear(modeFor(homes.configHome), got.entries),
         works: got.works,
         auto: autoUpdates(source, {}),
         status: 'not added yet',
@@ -192,19 +192,19 @@ function marketplaceChanges(result: BrowseResult, marketplaces: Marketplace[], w
 }
 
 async function applyBrowse(
-  home: string,
+  homes: Homes,
   marketplaces: Marketplace[],
   result: BrowseResult,
   fetched: Map<string, Fetched>,
 ): Promise<void> {
-  const current = readInstalled(home)
+  const current = readInstalled(homes)
   const moved = result.adds.length + result.removes.length + Object.keys(result.auto).length > 0
 
   for (const m of result.adds) {
     const got = fetched.get(m.source)
 
     if (got) {
-      storeMarketplace(home, got)
+      storeMarketplace(homes.cacheHome, got)
     }
   }
 
@@ -216,12 +216,12 @@ async function applyBrowse(
   const placed = withMarketplaces(current, sources, { ...current.updates, ...result.auto })
 
   if (moved) {
-    writeInstalled(home, placed)
+    writeInstalled(homes, placed)
   }
 
-  const manifest = readMarketplaces(home, false)
+  const manifest = readMarketplaces(homes, false)
 
-  const wanted = available(home, manifest, false)
+  const wanted = available(homes, manifest, false)
     .palettes.filter((e) => result.picked.has(e.name))
     .map((e) => e.name)
 
@@ -236,11 +236,11 @@ async function applyBrowse(
   }
 
   const next = { ...placed, palettes: wanted }
-  commit(home, manifest, current, next)
-  forget(home, manifest, current.terminals, dropped)
+  commit(homes, manifest, current, next)
+  forget(homes, manifest, current.terminals, dropped)
 
   for (const source of result.removes) {
-    dropCache(home, source)
+    dropCache(homes.cacheHome, source)
   }
 
   for (const line of marketplaceChanges(result, marketplaces, wanted)) {
@@ -256,13 +256,13 @@ async function applyBrowse(
   }
 
   await bringPictures(
-    home,
-    available(home, manifest, false).palettes.filter((e) => added.includes(e.name)),
+    homes,
+    available(homes, manifest, false).palettes.filter((e) => added.includes(e.name)),
     next.terminals,
   )
 
   if (renew.length > 0) {
-    const notes = await takeUpdates(home, renew)
+    const notes = await takeUpdates(homes, renew)
 
     for (const name of renew) {
       say(`  ↑ ${name}`)
@@ -284,18 +284,18 @@ export async function runBrowse(): Promise<number> {
   }
 
   const hub = hubOf(process.env)
-  const home = configHome()
-  const state = readInstalled(home)
-  const was = readKept(home)
+  const homes = homesOf()
+  const state = readInstalled(homes)
+  const was = readKept(homes.dataHome)
   const tries = readTries()
   const auto = autoWanted()
-  const read = readAll(home)
+  const read = readAll(homes)
   const { manifest } = read
-  const mode = modeFor(home)
-  const view = untuned(home, manifest, false)
+  const mode = modeFor(homes.configHome)
+  const view = untuned(homes, manifest, false)
 
   const marketplaces = marketplacesOf(state.marketplaces).map((source) =>
-    marketplaceState(home, state, source, tries, read, mode),
+    marketplaceState(homes, state, source, tries, read, mode),
   )
 
   const names = new Set(marketplaces.flatMap((m) => m.entries.map((e) => e.name)))
@@ -308,7 +308,7 @@ export async function runBrowse(): Promise<number> {
   const fetched = new Map<string, Fetched>()
   const lookups = new AbortController()
   const tty = process.stdout.isTTY === true
-  const live = liveOf(process.env, tty, home)
+  const live = liveOf(process.env, tty, homes)
   const look = hub ? (process.env.TTHEME_HUB_LOOK ?? '') : undefined
   const mark = hub ? (process.env.TTHEME_HUB_MARK ?? '').split(' ').filter(isHex) : []
   const saved = live ? await live.saved(look) : new Map<string, string>()
@@ -322,8 +322,8 @@ export async function runBrowse(): Promise<number> {
     marketplaces,
     kept,
     installed: state.palettes,
-    updates: updateNames(home, manifest),
-    tuned: tunedIn(readTone(home), view.palettes, mode),
+    updates: updateNames(homes, manifest),
+    tuned: tunedIn(readTone(homes.configHome), view.palettes, mode),
     works: view.works,
     sort: sortOf(process.env.TTHEME_SORT),
     ...(startup ? { startup } : {}),
@@ -334,9 +334,9 @@ export async function runBrowse(): Promise<number> {
           ...(mark.length === 3 ? { mark } : {}),
         }
       : {}),
-    due: auto ? dueSources(home, state) : [],
-    io: browseIo(home, state, fetched, lookups.signal, (result, report) =>
-      into({ say: report.say, set: report.status }, () => applyBrowse(home, marketplaces, result, fetched)),
+    due: auto ? dueSources(homes, state) : [],
+    io: browseIo(homes, state, fetched, lookups.signal, (result, report) =>
+      into({ say: report.say, set: report.status }, () => applyBrowse(homes, marketplaces, result, fetched)),
     ),
     color: !colorless(),
     lookups: process.env.TTHEME_MARKETPLACE_LOOKUP !== 'off',

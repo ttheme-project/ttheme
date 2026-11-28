@@ -4,6 +4,8 @@ import { rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { loadCommons } from '../../src/cli/build.ts'
 import { find, readPackaged } from '../../src/store/available.ts'
+import { readInstalled, writeInstalled } from '../../src/store/installed.ts'
+import { homesOf, ttCache, ttData } from '../../src/store/paths.ts'
 import { TERMINAL_DOMAIN } from '../../src/terminals/terminal-app.ts'
 import { installTestPicture } from '../picture.ts'
 import { COLS, ITERM_SUITE, lingering, type Place, ROWS, warpPaths } from './model.ts'
@@ -159,15 +161,13 @@ function nodeDir(): string {
 export function placeFor(work: string, term: Term, bin: string, slot: string): Place {
   const root = join(work, `${term}-${slot}`)
   const home = join(root, 'home')
-  const configHome = join(home, '.config')
+  const homes = homesOf({}, home)
+  const { configHome } = homes
 
   const place: Place = {
     root,
     home,
-    configHome,
-    stateHome: join(home, '.local', 'state'),
-    dataHome: join(home, '.local', 'share'),
-    cacheHome: join(home, '.cache'),
+    ...homes,
     wtHome: join(home, 'wt'),
     env: {},
   }
@@ -237,7 +237,7 @@ async function run(place: Place, argv: string[], extra: Record<string, string> =
 }
 
 export function cli(place: Place, ...args: string[]): Promise<string> {
-  return run(place, ['node', join(place.configHome, 'ttheme', 'current', 'ttheme.js'), ...args])
+  return run(place, ['node', join(ttData(place.dataHome), 'current', 'ttheme.js'), ...args])
 }
 
 const OWN_SCHEME = [
@@ -341,27 +341,24 @@ export async function build(
   await run(place, ['node', join(repo, 'bin', 'ttheme.js'), 'init', '--yes'], {
     GHOSTTY_RESOURCES_DIR: '/nonexistent/ghostty',
   })
-  const installedPath = join(place.configHome, 'ttheme', 'installed.json')
-  const installed = JSON.parse(readFileSync(installedPath, 'utf8'))
+  const installed = readInstalled(place)
   const wired = wiring ? WIRING[term] : undefined
-  installed.terminals = wired ? [wired] : []
 
-  if (wired === 'windows-terminal') {
-    installed.wtHome = place.wtHome
-    installed.wtProfile = WT_PROFILE
-  }
-
-  writeFileSync(installedPath, `${JSON.stringify(installed, null, 2)}\n`)
+  writeInstalled(place, {
+    ...installed,
+    terminals: wired ? [wired] : [],
+    ...(wired === 'windows-terminal' ? { wtHome: place.wtHome, wtProfile: WT_PROFILE } : {}),
+  })
 
   if (wired !== 'ghostty') {
     rmSync(join(place.configHome, 'ghostty'), { recursive: true, force: true })
   }
 
-  write(join(place.configHome, 'ttheme', 'commons.json'), JSON.stringify(loadCommons()))
+  write(join(ttCache(place.cacheHome), 'commons.json'), JSON.stringify(loadCommons()))
   await cli(place, 'add', ...PALETTES)
   const { palettes } = readPackaged(repo).builtin
   PICTURED.forEach((name, i) => {
-    installTestPicture(place.configHome, find(palettes, name), 1000 + i, { width: 800, height: 510 })
+    installTestPicture(place.dataHome, find(palettes, name), 1000 + i, { width: 800, height: 510 })
   })
   await cli(place, 'default', STARTUP)
   writeFileSync(

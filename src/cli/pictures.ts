@@ -42,6 +42,7 @@ import { fetchBytes, fetchCredits, fetchLent, fetchPost, fetchProfiles } from '.
 import { canRemoveBackground, keepable, removeBackground } from '../pictures/cutout.ts'
 import { TIMEOUT } from '../pictures/redrawing.ts'
 import { Renderer } from '../pictures/render.ts'
+import type { DataHome, Homes } from '../store/paths.ts'
 import { blurOf, coloringFor, stickerOf } from '../store/wiring.ts'
 import { colorless } from '../terminals/osc.ts'
 import { linkable } from '../terminals/terminal.ts'
@@ -50,10 +51,10 @@ import { pending, progress } from '../tui/pending.ts'
 import { FG_RESET, MARKS, slotFg } from '../tui/style.ts'
 import { aligns as alignsFor, refreshPictures } from './sync.ts'
 
-export function heldPictures(configHome: string, name: string): SharedPicture[] | undefined {
-  const dir = backgroundsDir(configHome)
+export function heldPictures(dataHome: DataHome, name: string): SharedPicture[] | undefined {
+  const dir = backgroundsDir(dataHome)
 
-  const held = rackOf(configHome, name).flatMap((picture) => {
+  const held = rackOf(dataHome, name).flatMap((picture) => {
     const [, site, id] = /^([a-z.]+)_(\d+)$/.exec(picture.key) ?? []
 
     return site && id && SITES.some((s) => s.key === site)
@@ -117,14 +118,14 @@ export function followed(
   }
 }
 
-function missingPictures(configHome: string, entry: PaletteEntry): SharedPicture[] {
-  const have = new Set(rackIn(readStore(backgroundsDir(configHome)), entry.name)?.pictures.map((p) => p.key))
+function missingPictures(dataHome: DataHome, entry: PaletteEntry): SharedPicture[] {
+  const have = new Set(rackIn(readStore(backgroundsDir(dataHome)), entry.name)?.pictures.map((p) => p.key))
 
   return (entry.pictures ?? []).filter((p) => !have.has(imageKey(p)))
 }
 
-export function owedPictures(configHome: string, entry: PaletteEntry): PaletteEntry {
-  const owed = new Set(owedOf(readStore(backgroundsDir(configHome)), entry.name))
+export function owedPictures(dataHome: DataHome, entry: PaletteEntry): PaletteEntry {
+  const owed = new Set(owedOf(readStore(backgroundsDir(dataHome)), entry.name))
 
   return { ...entry, pictures: (entry.pictures ?? []).filter((p) => owed.has(imageKey(p))) }
 }
@@ -136,7 +137,7 @@ function since(entry: PaletteEntry, before: readonly SharedPicture[] | undefined
 }
 
 async function install(
-  configHome: string,
+  homes: Homes,
   entry: PaletteEntry,
   shared: SharedPicture,
   aligns: boolean,
@@ -231,7 +232,7 @@ async function install(
       job: 'backdrop',
       from: picked,
       source: orig,
-      home: configHome,
+      dataHome: homes.dataHome,
       colors,
       tone: backdropTone(colors),
       origin: {
@@ -245,9 +246,9 @@ async function install(
       },
       width: 0,
       height: 0,
-      blur: blurOf(configHome),
-      sticker: stickerOf(configHome),
-      coloring: coloringFor(configHome),
+      blur: blurOf(homes.configHome),
+      sticker: stickerOf(homes.configHome),
+      coloring: coloringFor(homes.configHome),
       shared,
       aligns,
       user: homedir(),
@@ -270,12 +271,8 @@ function postRef(shared: SharedPicture, links: boolean): string {
   return `${mark} ${linked(ref, site.pageUrl(shared.id))}`
 }
 
-export async function bringPictures(
-  configHome: string,
-  entries: PaletteEntry[],
-  terminals: readonly Wired[],
-): Promise<void> {
-  const due = entries.flatMap((entry) => missingPictures(configHome, entry).map((shared) => ({ entry, shared })))
+export async function bringPictures(homes: Homes, entries: PaletteEntry[], terminals: readonly Wired[]): Promise<void> {
+  const due = entries.flatMap((entry) => missingPictures(homes.dataHome, entry).map((shared) => ({ entry, shared })))
 
   if (due.length === 0) {
     return
@@ -296,7 +293,7 @@ export async function bringPictures(
       line.set(`${stage} ${label}${detail ? `  ${detail}` : ''}${count}`)
 
     try {
-      await install(configHome, entry, shared, aligns, renders, AbortSignal.timeout(TIMEOUT), step)
+      await install(homes, entry, shared, aligns, renders, AbortSignal.timeout(TIMEOUT), step)
       line.say(`  ▣ ${label}`)
       got.add(entry)
     } catch (error) {
@@ -309,35 +306,35 @@ export async function bringPictures(
   line.done()
 
   for (const [name, keys] of failed) {
-    oweImages(configHome, name, keys)
+    oweImages(homes.dataHome, name, keys)
   }
 
   for (const entry of got) {
-    const held = new Set(rackOf(configHome, entry.name).map((picture) => picture.key))
+    const held = new Set(rackOf(homes.dataHome, entry.name).map((picture) => picture.key))
     const first = (entry.pictures ?? []).find((shared) => held.has(imageKey(shared)))
 
     if (first) {
-      showImage(configHome, entry.name, imageKey(first))
+      showImage(homes.dataHome, entry.name, imageKey(first))
     }
   }
 
   if (got.size > 0) {
-    refreshPictures(configHome)
+    refreshPictures(homes)
   }
 }
 
 export async function followPictures(
-  configHome: string,
+  homes: Homes,
   entries: PaletteEntry[],
   before: ReadonlyMap<string, readonly SharedPicture[] | undefined>,
   terminals: readonly Wired[],
 ): Promise<void> {
-  const dir = backgroundsDir(configHome)
+  const dir = backgroundsDir(homes.dataHome)
   const aligns = alignsFor(terminals)
   let moved = false
 
   for (const entry of entries) {
-    const held = new Map(rackOf(configHome, entry.name).map((picture) => [picture.key, picture]))
+    const held = new Map(rackOf(homes.dataHome, entry.name).map((picture) => [picture.key, picture]))
 
     const untouched = (was: SharedPicture): boolean => {
       const picture = held.get(imageKey(was))
@@ -348,7 +345,7 @@ export async function followPictures(
     const { drop, reframe } = followed(before.get(entry.name) ?? [], entry.pictures ?? [], untouched)
 
     for (const was of drop) {
-      dropImage(configHome, entry.name, imageKey(was))
+      dropImage(homes.dataHome, entry.name, imageKey(was))
     }
 
     for (const next of reframe) {
@@ -365,11 +362,11 @@ export async function followPictures(
   }
 
   if (moved) {
-    refreshPictures(configHome)
+    refreshPictures(homes)
   }
 
   await bringPictures(
-    configHome,
+    homes,
     entries.map((entry) => since(entry, before.get(entry.name))),
     terminals,
   )

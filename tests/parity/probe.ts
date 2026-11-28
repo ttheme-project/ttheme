@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { dataHome, ttShell } from '../../src/store/paths.ts'
 import { type Facts, glob } from './facts.ts'
 import { cli, type Fixture, PICTURED } from './home.ts'
 import type { Journey, Probe, Want } from './journeys.ts'
@@ -57,7 +58,7 @@ export function issues(seen: Look, wears: string | undefined, text: string): str
 }
 
 function wornMode(home: string): string {
-  const text = readFileSync(join(home, '.config', 'ttheme', 'palettes.zsh'), 'utf8')
+  const text = readFileSync(join(ttShell(dataHome({}, home)), 'palettes.zsh'), 'utf8')
 
   return /^typeset -g TTHEME_MODE_WORN=(\w+)/m.exec(text)?.[1] ?? '-'
 }

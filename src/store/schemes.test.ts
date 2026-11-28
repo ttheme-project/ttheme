@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { cacheHome } from './paths.ts'
 import { corpusOf, fetchCorpus, readCorpus, schemesPath } from './schemes.ts'
 
 function answering(listing: { name: string; type: string }[]) {
@@ -20,6 +21,7 @@ function answering(listing: { name: string; type: string }[]) {
 
 test('a scheme keeps only a plain name whatever name the listing gives it', async () => {
   const home = mkdtempSync(join(tmpdir(), 'ttheme-schemes-'))
+  const cache = cacheHome({ XDG_CACHE_HOME: home }, home)
 
   const fetched = answering([
     { name: '../../escaped', type: 'file' },
@@ -30,7 +32,7 @@ test('a scheme keeps only a plain name whatever name the listing gives it', asyn
   ])
 
   try {
-    const corpus = await fetchCorpus(home)
+    const corpus = await fetchCorpus(cache)
 
     assert.deepEqual(
       corpus.schemes.map(([name]) => name),
@@ -46,14 +48,15 @@ test('a scheme keeps only a plain name whatever name the listing gives it', asyn
 
 test('a kept corpus is held to the same names', () => {
   const home = mkdtempSync(join(tmpdir(), 'ttheme-schemes-'))
+  const cache = cacheHome({ XDG_CACHE_HOME: home }, home)
   mkdirSync(join(home, 'ttheme'), { recursive: true })
   writeFileSync(
-    schemesPath(home),
+    schemesPath(cache),
     JSON.stringify({ schemes: { '../../escaped': 'x', 'odd\x1b[2J': 'x', 'Dusk Harbor': 'background = #000000\n' } }),
   )
 
   assert.deepEqual(
-    corpusOf(readCorpus(home))?.map(([name]) => name),
+    corpusOf(readCorpus(cache))?.map(([name]) => name),
     ['Dusk Harbor'],
   )
 })

@@ -6,6 +6,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -18,6 +19,7 @@ import { setText } from '../core/sets.ts'
 import { readBundled, readMarketplaces } from '../store/available.ts'
 import type { Host } from '../store/host.ts'
 import type { Installed } from '../store/installed.ts'
+import { homesOf, ttCache, ttData, ttShell, ttState, ttTerminals } from '../store/paths.ts'
 import { MANAGED, withSetting } from '../store/wiring.ts'
 import {
   againManifest,
@@ -75,7 +77,7 @@ function withMarketplaces(paths: InitPaths): string {
   mkdirSync(join(dust, 'sets'), { recursive: true })
   writeFileSync(join(dust, 'ttheme-marketplace.toml'), 'name = "moss"\n\n[owner]\nname = "kai"\n')
   writeFileSync(join(dust, 'sets', 'original.toml'), setText([{ slug: 'fern', text: paletteText() }]))
-  const cache = join(paths.configHome, 'ttheme', 'marketplaces')
+  const cache = join(ttCache(paths.cacheHome), 'marketplaces')
   mkdirSync(cache, { recursive: true })
   writeFileSync(
     join(cache, 'alice--pastel.json'),
@@ -121,11 +123,12 @@ function makeFixture(): InitPaths {
   }
 
   const home = join(base, 'home')
-  const configHome = join(home, '.config')
-  mkdirSync(join(configHome, 'ttheme'), { recursive: true })
-  writeFileSync(join(configHome, 'ttheme', 'commons.json'), JSON.stringify(commonsFixture))
+  const homes = homesOf({}, home)
+  mkdirSync(join(homes.configHome, 'ttheme'), { recursive: true })
+  mkdirSync(ttCache(homes.cacheHome), { recursive: true })
+  writeFileSync(join(ttCache(homes.cacheHome), 'commons.json'), JSON.stringify(commonsFixture))
 
-  return { root, home, configHome, zdotdir: home }
+  return { root, home, ...homes, zdotdir: home }
 }
 
 function options(partial: Partial<InitOptions> = {}): InitOptions {
@@ -135,7 +138,7 @@ function options(partial: Partial<InitOptions> = {}): InitOptions {
 test('planInit places the runtime layer and touches only .zshrc', () => {
   const paths = makeFixture()
   const plan = planInit(options({ terminals: ['ghostty', 'kitty'] }), paths)
-  const tthemeDir = join(paths.configHome, 'ttheme')
+  const tthemeDir = ttData(paths.dataHome)
 
   assert.deepEqual(
     plan.copies.map((c) => c.to),
@@ -171,12 +174,12 @@ test('planInit copies no theme files', () => {
 test('applyInit leaves a fresh install with an empty table and no terminal theme', () => {
   const paths = makeFixture()
   applyInit(planInit(options({ terminals: ['ghostty'] }), paths))
-  const table = readFileSync(join(paths.configHome, 'ttheme', 'palettes.zsh'), 'utf8')
+  const table = readFileSync(join(ttShell(paths.dataHome), 'palettes.zsh'), 'utf8')
   assert.match(table, /TTHEME_ORDER=\(\)/)
   const ghostty = readFileSync(join(paths.configHome, 'ghostty', 'config'), 'utf8')
   assert.doesNotMatch(ghostty, /^theme = /m)
   assert.deepEqual(JSON.parse(readFileSync(join(paths.configHome, 'ttheme', 'installed.json'), 'utf8')).palettes, [])
-  const bundled = readBundled(paths.configHome)
+  const bundled = readBundled(paths)
   assert.deepEqual(
     bundled.builtin.palettes.map((e) => e.name),
     ['ttheme/ember', 'ttheme/juno'],
@@ -191,11 +194,11 @@ test('applyInit creates the layout, marks the launcher executable and wires conf
   const paths = makeFixture()
   const plan = planInit(options(), paths)
   applyInit(plan)
-  const launcher = join(paths.configHome, 'ttheme', 'launch-tab.zsh')
+  const launcher = join(ttData(paths.dataHome), 'launch-tab.zsh')
   assert.ok(statSync(launcher).mode & 0o100, 'launcher is not executable')
   const ghostty = readFileSync(join(paths.configHome, 'ghostty', 'config'), 'utf8')
   assert.match(ghostty, /# ttheme begin/)
-  assert.match(ghostty, /^config-file = \?~\/\.config\/ttheme\/ghostty\.conf$/m)
+  assert.match(ghostty, /^config-file = \?~\/\.local\/share\/ttheme\/terminals\/ghostty\.conf$/m)
   const zshrc = readFileSync(join(paths.home, '.zshrc'), 'utf8')
   assert.match(zshrc, /source .*ttheme\.zsh/)
   assert.ok(!zshrc.includes('export TTHEME_'))
@@ -225,7 +228,7 @@ test('init wears the first palette and leaves the new-tab setting at its default
   const tab = /^(?:# )?: \$\{TTHEME_TAB_PALETTE:=(\w+)\}$/m
   applyInit(planInit(options({ palettes: ['ttheme/ember', 'ttheme/juno'] }), paths))
   assert.match(
-    readFileSync(join(paths.configHome, 'ttheme', 'ghostty.conf'), 'utf8'),
+    readFileSync(join(ttTerminals(paths.dataHome), 'ghostty.conf'), 'utf8'),
     /^theme = ttheme-ttheme--ember\.dark$/m,
   )
   assert.equal(readFileSync(join(paths.configHome, 'ttheme', 'config.zsh'), 'utf8').match(tab)?.[1], 'off')
@@ -238,7 +241,7 @@ test('init writes the mode it was given, and every palette is worn in it from th
   const worn = () => {
     const [, background, foreground] =
       /^ {2}ttheme\/ember +"(#[0-9a-f]{6}) (#[0-9a-f]{6})/m.exec(
-        readFileSync(join(paths.configHome, 'ttheme', 'palettes.zsh'), 'utf8'),
+        readFileSync(join(ttShell(paths.dataHome), 'palettes.zsh'), 'utf8'),
       ) ?? []
 
     return modeOf({ background: background as string, foreground: foreground as string })
@@ -250,7 +253,7 @@ test('init writes the mode it was given, and every palette is worn in it from th
   applyInit(planInit(options({ palettes: ['ttheme/ember'], mode: 'light' }), paths))
   assert.match(readFileSync(config, 'utf8'), /^: \$\{TTHEME_MODE:=light\}$/m)
   assert.equal(worn(), 'light')
-  applyInit(planUpgrade(installedState(paths.configHome) as Installed, paths))
+  applyInit(planUpgrade(installedState(paths) as Installed, paths))
   assert.equal(worn(), 'light')
 })
 
@@ -263,7 +266,7 @@ test('setting it up again starts the mode question on the mode it had, a first i
 
 test('Ghostty opens new tabs through the launcher only while they rotate, and never over a command of the user', () => {
   const paths = makeFixture()
-  const own = join(paths.configHome, 'ttheme', 'ghostty.conf')
+  const own = join(ttTerminals(paths.dataHome), 'ghostty.conf')
   const config = join(paths.configHome, 'ttheme', 'config.zsh')
   applyInit(planInit(options(), paths))
   assert.doesNotMatch(readFileSync(own, 'utf8'), /^command = /m)
@@ -288,13 +291,7 @@ test('bash and fish get the ttheme command through zsh, and uninstall takes both
   assert.match(readFileSync(join(paths.home, '.bashrc'), 'utf8'), /^ttheme\(\) \{ zsh -c /m)
   assert.ok(readFileSync(fish, 'utf8').startsWith(`# ${MANAGED}\nfunction ttheme`))
 
-  const uninstall = {
-    home: paths.home,
-    configHome: paths.configHome,
-    zdotdir: paths.zdotdir,
-    cacheDir: join(paths.home, '.cache', 'ttheme'),
-    stateDir: join(paths.home, '.local', 'state', 'ttheme'),
-  }
+  const uninstall = { home: paths.home, ...homesOf({}, paths.home), zdotdir: paths.zdotdir }
 
   applyUninstall(planUninstall(uninstall), uninstall, { platform: 'darwin', env: {}, run: () => undefined })
   assert.equal(readFileSync(join(paths.home, '.bashrc'), 'utf8'), 'alias ll="ls -l"\n')
@@ -364,10 +361,10 @@ test('an upgrade keeps what is installed and only replaces the layer', () => {
   )
   writeFileSync(join(paths.root, 'shell', 'ttheme.zsh'), 'ttheme layer, next version')
   const settings = readFileSync(configPath, 'utf8')
-  const current = installedState(paths.configHome)
+  const current = installedState(paths)
   assert.ok(current)
   applyInit(planUpgrade(current, paths))
-  assert.deepEqual(installedState(paths.configHome), {
+  assert.deepEqual(installedState(paths), {
     terminals: ['ghostty'],
     startup: 'ttheme/juno',
     off: true,
@@ -375,7 +372,7 @@ test('an upgrade keeps what is installed and only replaces the layer', () => {
   })
   assert.equal(readFileSync(configPath, 'utf8'), settings)
   assert.equal(
-    readFileSync(join(paths.configHome, 'ttheme', 'current', 'ttheme.zsh'), 'utf8'),
+    readFileSync(join(ttData(paths.dataHome), 'current', 'ttheme.zsh'), 'utf8'),
     'ttheme layer, next version',
   )
 })
@@ -383,14 +380,14 @@ test('an upgrade keeps what is installed and only replaces the layer', () => {
 test('an upgrade lets the new layer ask again whether Ghostty names the terminal in front', () => {
   const paths = makeFixture()
   applyInit(planInit(options({ palettes: ['ttheme/juno'] }), paths))
-  const stateDir = join(paths.home, '.local', 'state', 'ttheme')
+  const stateDir = ttState(paths.stateHome)
   const blind = join(stateDir, 'ghostty', '.blind')
   mkdirSync(join(stateDir, 'ghostty'), { recursive: true })
   writeFileSync(blind, '1.3.2\n')
   writeFileSync(join(stateDir, 'ghostty', 'ttys001'), '1 juno juno /dev/ttys001\n')
-  const current = installedState(paths.configHome)
+  const current = installedState(paths)
   assert.ok(current)
-  applyInit(planUpgrade(current, { ...paths, stateDir }))
+  applyInit(planUpgrade(current, paths))
   assert.equal(existsSync(blind), false)
   assert.equal(existsSync(join(stateDir, 'ghostty', 'ttys001')), true)
 })
@@ -408,7 +405,7 @@ test('an upgrade drops palettes no marketplace has any more, and a default among
 })
 
 test('there is no install to upgrade before the first init', () => {
-  assert.equal(installedState(makeFixture().configHome), undefined)
+  assert.equal(installedState(makeFixture()), undefined)
 })
 
 test('setting it up again keeps the marketplaces, their auto-update, the handle and what was installed from them', () => {
@@ -429,14 +426,14 @@ test('setting it up again keeps the marketplaces, their auto-update, the handle 
       palettes,
     }),
   )
-  const state = installedState(paths.configHome)
+  const state = installedState(paths)
   assert.ok(state)
   assert.deepEqual(
     againManifest(state, paths).palettes.map((e) => e.name),
     ['ttheme/ember', ...palettes],
   )
   applyInit(planAgain(state, options({ terminals: ['ghostty', 'kitty'], palettes }), paths))
-  assert.deepEqual(installedState(paths.configHome), {
+  assert.deepEqual(installedState(paths), {
     terminals: ['ghostty', 'kitty'],
     author: 'kai',
     startup: 'alice@pastel/dusk',
@@ -445,7 +442,7 @@ test('setting it up again keeps the marketplaces, their auto-update, the handle 
     palettes,
   })
   assert.match(
-    readFileSync(join(paths.configHome, 'ttheme', 'ghostty.conf'), 'utf8'),
+    readFileSync(join(ttTerminals(paths.dataHome), 'ghostty.conf'), 'utf8'),
     /^theme = ttheme-alice--pastel--dusk\.dark$/m,
   )
 })
@@ -455,19 +452,70 @@ test('an upgrade keeps what came from marketplaces when the caches it finds are 
   applyInit(planInit(options({ palettes: ['ttheme/juno'] }), paths))
   const dust = withMarketplaces(paths)
   const home = join(paths.configHome, 'ttheme')
+  const data = ttData(paths.dataHome)
   const palettes = ['ttheme/juno', 'alice@pastel/dusk', 'kai@moss/fern']
   const state = { terminals: ['ghostty' as const], marketplaces: ['ttheme', 'alice/pastel', dust], palettes }
   writeFileSync(join(home, 'installed.json'), JSON.stringify(state))
-  sync(paths.configHome, readMarketplaces(paths.configHome), state)
-  writeFileSync(join(home, 'current', 'builtin.json'), JSON.stringify({ palettes: 'another shape' }))
+  sync(paths, readMarketplaces(paths), state)
+  writeFileSync(join(data, 'current', 'builtin.json'), JSON.stringify({ palettes: 'another shape' }))
   writeFileSync(
-    join(home, 'marketplaces', 'alice--pastel.json'),
+    join(ttCache(paths.cacheHome), 'marketplaces', 'alice--pastel.json'),
     JSON.stringify({ ...bundleFixture(), owner: 'alice', name: 'pastel' }),
   )
-  assert.throws(() => readMarketplaces(paths.configHome, false), /no version, gate or palettes/)
-  const current = installedState(paths.configHome)
+  assert.throws(() => readMarketplaces(paths, false), /no version, gate or palettes/)
+  const current = installedState(paths)
   assert.ok(current)
   assert.deepEqual(planUpgrade(current, paths).installed.palettes, palettes)
+})
+
+function intoOldLayout(paths: InitPaths): void {
+  const old = join(paths.configHome, 'ttheme')
+  const data = ttData(paths.dataHome)
+
+  for (const dir of [ttShell(paths.dataHome), ttTerminals(paths.dataHome)]) {
+    for (const name of readdirSync(dir)) {
+      renameSync(join(dir, name), join(old, name))
+    }
+
+    rmSync(dir, { recursive: true })
+  }
+
+  for (const name of readdirSync(data)) {
+    renameSync(join(data, name), join(old, name))
+  }
+
+  for (const name of readdirSync(ttCache(paths.cacheHome))) {
+    renameSync(join(ttCache(paths.cacheHome), name), join(old, name))
+  }
+}
+
+test('an upgrade from the one-folder layout keeps what came from marketplaces and moves every file to its folder', () => {
+  const paths = makeFixture()
+  applyInit(planInit(options({ palettes: ['ttheme/juno'] }), paths))
+  const dust = withMarketplaces(paths)
+  const palettes = ['ttheme/juno', 'alice@pastel/dusk', 'kai@moss/fern']
+
+  const state: Installed = {
+    terminals: ['ghostty'],
+    marketplaces: ['ttheme', 'alice/pastel', dust],
+    palettes,
+    startup: 'alice@pastel/dusk',
+  }
+
+  writeFileSync(join(paths.configHome, 'ttheme', 'installed.json'), JSON.stringify(state))
+  sync(paths, readMarketplaces(paths), state)
+  intoOldLayout(paths)
+  const current = installedState(paths)
+  assert.ok(current)
+  const plan = planUpgrade(current, paths)
+  assert.deepEqual(plan.installed.palettes, palettes)
+  assert.equal(plan.installed.startup, 'alice@pastel/dusk')
+  applyInit(plan)
+  assert.deepEqual(readdirSync(join(paths.configHome, 'ttheme')).sort(), ['config.zsh', 'installed.json'])
+  assert.ok(existsSync(join(ttData(paths.dataHome), 'kept.json')))
+  assert.ok(existsSync(join(ttShell(paths.dataHome), 'start.zsh')))
+  assert.ok(existsSync(join(ttTerminals(paths.dataHome), 'ghostty.conf')))
+  assert.ok(existsSync(join(ttCache(paths.cacheHome), 'marketplaces', 'alice--pastel.json')))
 })
 
 test('setting it up again offers no built-in palette once the built-in marketplace was removed', () => {
@@ -523,21 +571,15 @@ test('init places the agent skill it is asked for, records it, writes it again o
   const linked = join(paths.home, '.claude', 'skills', 'ttheme-palette')
 
   applyInit(planInit(options({ skills: ['claude', 'agents'] }), paths))
-  assert.deepEqual(installedState(paths.configHome)?.skills, ['agents', 'claude'])
+  assert.deepEqual(installedState(paths)?.skills, ['agents', 'claude'])
   assert.ok(existsSync(skill))
   assert.ok(lstatSync(linked).isSymbolicLink())
 
   rmSync(skill)
-  applyInit(planUpgrade(installedState(paths.configHome) as Installed, paths))
+  applyInit(planUpgrade(installedState(paths) as Installed, paths))
   assert.ok(existsSync(skill))
 
-  const uninstall = {
-    home: paths.home,
-    configHome: paths.configHome,
-    zdotdir: paths.zdotdir,
-    cacheDir: join(paths.home, '.cache', 'ttheme'),
-    stateDir: join(paths.home, '.local', 'state', 'ttheme'),
-  }
+  const uninstall = { home: paths.home, ...homesOf({}, paths.home), zdotdir: paths.zdotdir }
 
   applyUninstall(planUninstall(uninstall), uninstall, { platform: 'darwin', env: {}, run: () => undefined })
   assert.ok(!existsSync(dirname(skill)))
@@ -561,14 +603,14 @@ test('setting ttheme up again with fewer terminals and skills takes it out of th
   assert.ok(readdirSync(themes).some((file) => file.startsWith('ttheme-')))
   assert.ok(existsSync(skill))
 
-  const state = installedState(paths.configHome)
+  const state = installedState(paths)
   assert.ok(state)
   applyInit(planAgain(state, options({ terminals: ['ghostty'], palettes: ['ttheme/ember'] }), paths))
   assert.equal(readFileSync(kitty, 'utf8'), 'font_size 13\n')
   assert.ok(!existsSync(`${kitty}.ttheme.bak`))
   assert.deepEqual(readdirSync(themes), ['Mine.conf'])
   assert.ok(!existsSync(skill))
-  assert.deepEqual(installedState(paths.configHome), {
+  assert.deepEqual(installedState(paths), {
     terminals: ['ghostty'],
     startup: 'ttheme/ember',
     palettes: ['ttheme/ember'],

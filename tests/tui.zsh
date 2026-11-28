@@ -64,8 +64,9 @@ fixture_home() {
   home=$(mktemp -d)
   env -i PATH=$PATH HOME=$home XDG_CONFIG_HOME=$home TTHEME_AUTO_UPDATE=off ZDOTDIR=$home GHOSTTY_RESOURCES_DIR=x \
     node $ROOT/bin/ttheme.js init --yes < /dev/null > /dev/null
-  cp $FIXTURE/builtin.json $home/ttheme/current/
-  cp $FIXTURE/commons.json $home/ttheme/
+  cp $FIXTURE/builtin.json $home/.local/share/ttheme/current/
+  mkdir -p $home/.cache/ttheme
+  cp $FIXTURE/commons.json $home/.cache/ttheme/
   if [[ $state == marketplace ]]; then
     cp -R $ROOT/tests/marketplace $home/shop
     env -i PATH=$PATH HOME=$home XDG_CONFIG_HOME=$home TTHEME_AUTO_UPDATE=off \
@@ -89,18 +90,18 @@ command_for() {
     browse) print -r -- "node $ROOT/bin/ttheme.js $target" ;;
     edit:?*) print -r -- "node $ROOT/bin/ttheme.js edit ${target#edit:}" ;;
     kit:?*) print -r -- "bun $ROOT/tests/kit.ts ${target#kit:}" ;;
-    hub) print -r -- "source $home/ttheme/ttheme.zsh; ttheme" ;;
-    pins) print -r -- "source $home/ttheme/ttheme.zsh; cd ~/work/api/v2; ttheme pins" ;;
-    pin) print -r -- "source $home/ttheme/ttheme.zsh; cd ~/work; ttheme pin" ;;
-    pin-deep) print -r -- "source $home/ttheme/ttheme.zsh; cd ~/work/api/v2; ttheme pin" ;;
-    pin-ssh) print -r -- "source $home/ttheme/ttheme.zsh; cd ~/work; ttheme pin ssh:teal" ;;
-    unpin) print -r -- "source $home/ttheme/ttheme.zsh; cd ~/work/site; ttheme unpin" ;;
+    hub) print -r -- "source $home/.local/share/ttheme/ttheme.zsh; ttheme" ;;
+    pins) print -r -- "source $home/.local/share/ttheme/ttheme.zsh; cd ~/work/api/v2; ttheme pins" ;;
+    pin) print -r -- "source $home/.local/share/ttheme/ttheme.zsh; cd ~/work; ttheme pin" ;;
+    pin-deep) print -r -- "source $home/.local/share/ttheme/ttheme.zsh; cd ~/work/api/v2; ttheme pin" ;;
+    pin-ssh) print -r -- "source $home/.local/share/ttheme/ttheme.zsh; cd ~/work; ttheme pin ssh:teal" ;;
+    unpin) print -r -- "source $home/.local/share/ttheme/ttheme.zsh; cd ~/work/site; ttheme unpin" ;;
     *) print -u2 "unknown target $target"; return 1 ;;
   esac
 }
 
 scenario_env() {
-  reply=(XDG_CONFIG_HOME=$1 HOME=$1 TTHEME_FORCE=1 TTHEME_GROUP=work TTHEME_SORT=abc TTHEME_ANNOUNCE=0 TTHEME_MARKETPLACE_LOOKUP=off TTHEME_NAME_LOOKUP=off TTHEME_AUTO_UPDATE=off TTHEME_KEYS=${KEYS:-text})
+  reply=(XDG_CONFIG_HOME=$1 XDG_DATA_HOME=$1/.local/share XDG_STATE_HOME=$1/.local/state XDG_CACHE_HOME=$1/.cache HOME=$1 TTHEME_FORCE=1 TTHEME_GROUP=work TTHEME_SORT=abc TTHEME_ANNOUNCE=0 TTHEME_MARKETPLACE_LOOKUP=off TTHEME_NAME_LOOKUP=off TTHEME_AUTO_UPDATE=off TTHEME_KEYS=${KEYS:-text})
 }
 
 settle() {

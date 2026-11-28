@@ -152,7 +152,7 @@ __tt_warp_ripe() {
 }
 
 __tt_warp_write() {
-  local REPLY pair base=$TTHEME_HOME/$TTHEME_WARP_NAME.base held=$TTHEME_HOME/$TTHEME_WARP_NAME.system
+  local REPLY pair base=$TTHEME_STATE_DIR/$TTHEME_WARP_NAME.base held=$TTHEME_STATE_DIR/$TTHEME_WARP_NAME.system
   local -a at reply TTHEME_WARP_LINES
   integer back=0
   __tt_warp_read || return 1
@@ -211,7 +211,7 @@ __tt_warp_wearing() {
 }
 
 __tt_warp_want() {
-  local pal=$1 view=$2 base=$TTHEME_HOME/$TTHEME_WARP_NAME.base
+  local pal=$1 view=$2 base=$TTHEME_STATE_DIR/$TTHEME_WARP_NAME.base
   if [[ -n $pal && -n ${TTHEME_PALETTE[$pal]} ]]; then
     if [[ -n $view && -r $TTHEME_WARP_THEMES/$view ]]; then
       __tt_warp_ref $view $pal
@@ -234,7 +234,7 @@ __tt_warp_wear() {
   local value=$1
   [[ $value != *'path = "ttheme-'* || -e $TTHEME_WARP_THEMES/${${value#*path = \"}%%\"*} ]] || return 1
   __tt_warp_set "$value" || return 1
-  [[ $value == *'path = "ttheme-'* ]] || zf_rm -f -- $TTHEME_HOME/$TTHEME_WARP_NAME.base 2>/dev/null
+  [[ $value == *'path = "ttheme-'* ]] || zf_rm -f -- $TTHEME_STATE_DIR/$TTHEME_WARP_NAME.base 2>/dev/null
   return 0
 }
 
@@ -369,7 +369,7 @@ __tt_warp_tick() {
       TTHEME_WARP_UP=0
     fi
   fi
-  zstat -F %s.%N -A at +mtime -- $TTHEME_HOME/start.zsh 2>/dev/null && [[ $at[1] != "$TTHEME_PALETTES_AT" ]] && __tt_palettes_load
+  zstat -F %s.%N -A at +mtime -- $TTHEME_HOME/shell/start.zsh 2>/dev/null && [[ $at[1] != "$TTHEME_PALETTES_AT" ]] && __tt_palettes_load
   (( came )) && __tt_warp_poke
   [[ -n $TTHEME_WARP_ID && -r $TTHEME_WARP_TABS/$TTHEME_WARP_ID ]] && rec=(${=${"$(<$TTHEME_WARP_TABS/$TTHEME_WARP_ID)"}})
   line="$TTHEME_WARP_ID ${rec[1,4]}"
@@ -409,7 +409,7 @@ __tt_warp_follower() {
   trap '' HUP PIPE
   __tt_warp_code
   TTHEME_WARP_CODE=$REPLY TTHEME_WARP_LIVED=$EPOCHREALTIME
-  while [[ -e $TTHEME_HOME/start.zsh && -e $TTHEME_WARP_DB ]]; do
+  while [[ -e $TTHEME_HOME/shell/start.zsh && -e $TTHEME_WARP_DB ]]; do
     __tt_warp_tick
     if (( EPOCHREALTIME - TTHEME_WARP_LIVED >= 5 )); then
       TTHEME_WARP_LIVED=$EPOCHREALTIME

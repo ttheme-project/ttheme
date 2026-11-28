@@ -8,6 +8,7 @@ import { pointDefaults, sync, withBases } from '../cli/sync.ts'
 import type { Manifest, PaletteEntry } from '../core/manifest.ts'
 import type { Host } from '../store/host.ts'
 import type { Installed } from '../store/installed.ts'
+import { homesOf } from '../store/paths.ts'
 import { TERMINAL_JS, terminalScript } from './terminal-app.ts'
 
 function entry(name: string, partial: Partial<PaletteEntry> = {}): PaletteEntry {
@@ -75,12 +76,13 @@ function terminal(own: string, running = false, loaded = '1'): Terminal {
 }
 
 test('sync writes a profile per listed palette over the user’s own, and the script that does it', () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-terminal-app-'))
+  const home = mkdtempSync(join(tmpdir(), 'ttheme-terminal-app-'))
+  const homes = homesOf({}, home)
   const { host, scripts } = terminal('Clear Dark')
-  const state = withBases(configHome, { terminals: ['terminal-app'], palettes: ['orla', 'juno'] }, host)
+  const state = withBases(homes, { terminals: ['terminal-app'], palettes: ['orla', 'juno'] }, host)
   assert.equal(state.terminalBase, 'Clear Dark')
-  sync(configHome, manifest, state, configHome, host)
-  assert.equal(readFileSync(terminalScript(configHome), 'utf8'), TERMINAL_JS)
+  sync(homes, manifest, state, home, host)
+  assert.equal(readFileSync(terminalScript(homes.dataHome), 'utf8'), TERMINAL_JS)
   const [verb, base, ...rest] = scripts[0] ?? []
   assert.deepEqual([verb, base], ['write', 'Clear Dark'])
   assert.deepEqual(
@@ -93,44 +95,38 @@ test('sync writes a profile per listed palette over the user’s own, and the sc
 })
 
 test('Terminal.app opens new windows on the default palette’s profile, gives the user’s own back while off and drops every profile once nothing is installed', () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-terminal-app-'))
+  const home = mkdtempSync(join(tmpdir(), 'ttheme-terminal-app-'))
+  const homes = homesOf({}, home)
   const { host, scripts, defaults } = terminal('Clear Dark')
-  const state: Installed = withBases(configHome, { terminals: ['terminal-app'], palettes: ['orla'] }, host)
-  assert.deepEqual(pointDefaults(configHome, state, true, host).get('terminal-app'), { restart: false })
+  const state: Installed = withBases(homes, { terminals: ['terminal-app'], palettes: ['orla'] }, host)
+  assert.deepEqual(pointDefaults(homes, state, true, host).get('terminal-app'), { restart: false })
   assert.equal(defaults.get('Default Window Settings'), 'ttheme: orla')
   assert.equal(defaults.get('Startup Window Settings'), 'ttheme: orla')
-  assert.ok(pointDefaults(configHome, { ...state, off: true }, false, host).has('terminal-app'))
+  assert.ok(pointDefaults(homes, { ...state, off: true }, false, host).has('terminal-app'))
   assert.equal(defaults.get('Default Window Settings'), 'Clear Dark')
-  assert.ok(!pointDefaults(configHome, { ...state, off: true }, false, host).has('terminal-app'))
-  pointDefaults(configHome, { ...state, off: true, palettes: [] }, false, host)
+  assert.ok(!pointDefaults(homes, { ...state, off: true }, false, host).has('terminal-app'))
+  pointDefaults(homes, { ...state, off: true, palettes: [] }, false, host)
   assert.deepEqual(scripts.at(-1), ['drop'])
 })
 
 test('Terminal.app keeps a default the user picked, and asks for a restart only while it runs without the profile loaded', () => {
-  const configHome = mkdtempSync(join(tmpdir(), 'ttheme-terminal-app-'))
+  const home = mkdtempSync(join(tmpdir(), 'ttheme-terminal-app-'))
+  const homes = homesOf({}, home)
   const picked = terminal('Pro')
   assert.equal(
-    pointDefaults(
-      configHome,
-      { terminals: ['terminal-app'], palettes: ['orla'], terminalBase: 'Basic' },
-      false,
-      picked.host,
-    ).size,
+    pointDefaults(homes, { terminals: ['terminal-app'], palettes: ['orla'], terminalBase: 'Basic' }, false, picked.host)
+      .size,
     0,
   )
   assert.equal(picked.defaults.get('Default Window Settings'), 'Pro')
   const fresh = terminal('Basic', true, '0')
   assert.deepEqual(
-    pointDefaults(configHome, { terminals: ['terminal-app'], palettes: ['orla'] }, true, fresh.host).get(
-      'terminal-app',
-    ),
+    pointDefaults(homes, { terminals: ['terminal-app'], palettes: ['orla'] }, true, fresh.host).get('terminal-app'),
     { restart: true },
   )
   const loaded = terminal('Basic', true, '1')
   assert.deepEqual(
-    pointDefaults(configHome, { terminals: ['terminal-app'], palettes: ['orla'] }, true, loaded.host).get(
-      'terminal-app',
-    ),
+    pointDefaults(homes, { terminals: ['terminal-app'], palettes: ['orla'] }, true, loaded.host).get('terminal-app'),
     { restart: false },
   )
 })

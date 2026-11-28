@@ -3,10 +3,12 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { homesIn } from '../../tests/xdg.ts'
 import { sync } from '../cli/sync.ts'
 import { GATE_RULES } from '../core/contrast.ts'
 import type { Manifest, PaletteEntry } from '../core/manifest.ts'
 import { available, readKept, untuned } from './available.ts'
+import { ttShell } from './paths.ts'
 import { overrideOf, readTone, slotColors, tonedEntry, tonePath, tuned, withTone, writeTone } from './tone.ts'
 
 function entry(name: string, partial: Partial<PaletteEntry> = {}): PaletteEntry {
@@ -91,9 +93,15 @@ test('a tone file with nonsense in it is read as far as it makes sense', () => {
 test('available lays the tone over the palettes while the untuned view keeps them as the marketplaces give them', () => {
   const dir = home()
   writeTone(dir, { 'ttheme/gojo-satoru': { dark: { cursor: '#ff8800' } } })
-  assert.equal(available(dir, manifest).palettes.find((p) => p.name === 'ttheme/gojo-satoru')?.cursor, '#ff8800')
-  assert.equal(available(dir, manifest).palettes.find((p) => p.name === 'ttheme/geto-suguru')?.cursor, '#7cc1d6')
-  assert.equal(untuned(dir, manifest).palettes.find((p) => p.name === 'ttheme/gojo-satoru')?.cursor, '#7cc1d6')
+  assert.equal(
+    available(homesIn(dir), manifest).palettes.find((p) => p.name === 'ttheme/gojo-satoru')?.cursor,
+    '#ff8800',
+  )
+  assert.equal(
+    available(homesIn(dir), manifest).palettes.find((p) => p.name === 'ttheme/geto-suguru')?.cursor,
+    '#7cc1d6',
+  )
+  assert.equal(untuned(homesIn(dir), manifest).palettes.find((p) => p.name === 'ttheme/gojo-satoru')?.cursor, '#7cc1d6')
 })
 
 test("a tone tunes a palette in one mode, and the palette worn in the other mode takes that mode's tone", () => {
@@ -101,22 +109,25 @@ test("a tone tunes a palette in one mode, and the palette worn in the other mode
   mkdirSync(join(dir, 'ttheme'), { recursive: true })
   writeFileSync(join(dir, 'ttheme', 'config.zsh'), ': ${TTHEME_MODE:=light}\n')
   writeTone(dir, { 'ttheme/gojo-satoru': { dark: { cursor: '#ff8800' } } })
-  const light = available(dir, manifest).palettes.find((p) => p.name === 'ttheme/gojo-satoru')
+  const light = available(homesIn(dir), manifest).palettes.find((p) => p.name === 'ttheme/gojo-satoru')
   assert.notEqual(light?.cursor, '#ff8800')
   assert.equal(light?.other?.cursor, '#ff8800')
   writeTone(dir, { 'ttheme/gojo-satoru': { dark: { cursor: '#ff8800' }, light: { cursor: '#884400' } } })
-  assert.equal(available(dir, manifest).palettes.find((p) => p.name === 'ttheme/gojo-satoru')?.cursor, '#884400')
+  assert.equal(
+    available(homesIn(dir), manifest).palettes.find((p) => p.name === 'ttheme/gojo-satoru')?.cursor,
+    '#884400',
+  )
 })
 
 test('sync writes the tone into every theme file and the zsh table, and kept.json keeps the palette as it was', () => {
   const dir = home()
   writeTone(dir, { 'ttheme/gojo-satoru': { dark: { cursor: '#ff8800' } } })
-  sync(dir, manifest, { terminals: ['ghostty'], palettes: ['ttheme/gojo-satoru'] })
+  sync(homesIn(dir), manifest, { terminals: ['ghostty'], palettes: ['ttheme/gojo-satoru'] })
   assert.match(readFileSync(join(dir, 'ghostty', 'themes', 'ttheme-ttheme--gojo-satoru.dark'), 'utf8'), /#ff8800/)
-  assert.match(readFileSync(join(dir, 'ttheme', 'palettes.zsh'), 'utf8'), /#ff8800/)
-  assert.equal(readKept(dir).find((p) => p.name === 'ttheme/gojo-satoru')?.cursor, '#7cc1d6')
+  assert.match(readFileSync(join(ttShell(homesIn(dir).dataHome), 'palettes.zsh'), 'utf8'), /#ff8800/)
+  assert.equal(readKept(homesIn(dir).dataHome).find((p) => p.name === 'ttheme/gojo-satoru')?.cursor, '#7cc1d6')
   writeTone(dir, {})
-  sync(dir, manifest, { terminals: ['ghostty'], palettes: ['ttheme/gojo-satoru'] })
+  sync(homesIn(dir), manifest, { terminals: ['ghostty'], palettes: ['ttheme/gojo-satoru'] })
   assert.doesNotMatch(
     readFileSync(join(dir, 'ghostty', 'themes', 'ttheme-ttheme--gojo-satoru.dark'), 'utf8'),
     /#ff8800/,

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import * as prompts from '@clack/prompts'
+import { pointXdg } from '../../tests/xdg.ts'
 import { fetchArt } from '../pictures/art.ts'
 import { loadRef } from '../tui/find/attach.ts'
 import * as terminal from '../tui/terminal.ts'
@@ -56,15 +57,14 @@ test('a marketplace of your own named ttheme is yours, not the built-in one', as
     return true
   })
 
-  const was = process.env.XDG_CONFIG_HOME
-  process.env.XDG_CONFIG_HOME = home
+  const restore = pointXdg(home)
 
   try {
     await runPalette('make', undefined, { anchors: join(home, 'anchors.json'), in: dir, 'dry-run': true, json: true })
   } finally {
     fetched.mockRestore()
     written.mockRestore()
-    process.env.XDG_CONFIG_HOME = was
+    restore()
   }
 
   assert.equal(JSON.parse(said.join('')).marketplace, 'ann@ttheme')
@@ -124,8 +124,7 @@ test('palette make leaves a work file it cannot read as it found it', async () =
 
   const fetched = spyOn(globalThis, 'fetch').mockRejectedValue(new Error('no network in a test'))
   const log = spyOn(console, 'log').mockImplementation(() => {})
-  const was = process.env.XDG_CONFIG_HOME
-  process.env.XDG_CONFIG_HOME = home
+  const restore = pointXdg(home)
 
   try {
     await assert.rejects(
@@ -141,7 +140,7 @@ test('palette make leaves a work file it cannot read as it found it', async () =
   } finally {
     fetched.mockRestore()
     log.mockRestore()
-    process.env.XDG_CONFIG_HOME = was
+    restore()
   }
 
   assert.equal(readFileSync(join(dir, 'works', 'starfall.toml'), 'utf8'), typo)
@@ -169,8 +168,7 @@ test('palette make says which palettes would write over one the marketplace alre
 
   const fetched = spyOn(globalThis, 'fetch').mockRejectedValue(new Error('no network in a test'))
   const out = spyOn(process.stdout, 'write').mockImplementation(() => true)
-  const was = process.env.XDG_CONFIG_HOME
-  process.env.XDG_CONFIG_HOME = home
+  const restore = pointXdg(home)
 
   let printed = ''
 
@@ -180,7 +178,7 @@ test('palette make says which palettes would write over one the marketplace alre
   } finally {
     fetched.mockRestore()
     out.mockRestore()
-    process.env.XDG_CONFIG_HOME = was
+    restore()
   }
 
   const answer = JSON.parse(printed) as { palettes: { name: string; replaces: boolean }[] }
@@ -204,8 +202,7 @@ test('a dry run of palette make with no marketplace to write into asks for none 
   const out = spyOn(process.stdout, 'write').mockImplementation(() => true)
   const named = spyOn(prompts, 'text').mockImplementation(async () => 'mine')
   const asking = spyOn(terminal, 'interactive').mockReturnValue(true)
-  const was = process.env.XDG_CONFIG_HOME
-  process.env.XDG_CONFIG_HOME = home
+  const restore = pointXdg(home)
 
   try {
     await runPalette('make', undefined, { anchors: join(home, 'anchors.json'), 'dry-run': true, json: true })
@@ -216,11 +213,7 @@ test('a dry run of palette make with no marketplace to write into asks for none 
     named.mockRestore()
     asking.mockRestore()
 
-    if (was === undefined) {
-      delete process.env.XDG_CONFIG_HOME
-    } else {
-      process.env.XDG_CONFIG_HOME = was
-    }
+    restore()
   }
 
   assert.ok(!existsSync(join(home, 'ttheme', 'marketplace')))

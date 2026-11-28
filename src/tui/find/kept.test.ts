@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import type { Site } from '../../core/booru.ts'
+import { homesOf } from '../../store/paths.ts'
 import { Kept } from './kept.ts'
 
 const SITE = { key: 'files', name: 'files' } as never
@@ -14,7 +15,7 @@ function shelf() {
   const send = new Map<string, () => void>()
 
   const kept = new Kept({
-    home: '',
+    homes: homesOf({}, ''),
     manifest: { palettes: [], works: [] } as never,
     entry: { name: 'orla' } as never,
     signal: session.signal,

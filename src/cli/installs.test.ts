@@ -6,12 +6,14 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import * as p from '@clack/prompts'
 import { writeBundled } from '../../tests/bundled.ts'
+import { homesIn, pointXdg } from '../../tests/xdg.ts'
 import type { Commons } from '../core/commons.ts'
 import { codeOf, draftOf, paletteToml, SHARE_URL, shareLink } from '../core/draft.ts'
 import type { Manifest, PaletteEntry } from '../core/manifest.ts'
 import { fromCode, shareCode } from '../core/own.ts'
 import { setText } from '../core/sets.ts'
 import { readInstalled, writeInstalled } from '../store/installed.ts'
+import { ttTerminals } from '../store/paths.ts'
 import { writeTone } from '../store/tone.ts'
 import * as terminal from '../tui/terminal.ts'
 import { runEdit } from './craft.ts'
@@ -48,34 +50,27 @@ const commons: Commons = {
 function installedHome(palettes: string[]): string {
   const home = mkdtempSync(join(tmpdir(), 'ttheme-marketplace-'))
   const state = { terminals: ['ghostty' as const], palettes }
-  writeBundled(home, { builtin: manifest, commons })
-  writeInstalled(home, state)
-  sync(home, manifest, state)
+  writeBundled(homesIn(home), { builtin: manifest, commons })
+  writeInstalled(homesIn(home), state)
+  sync(homesIn(home), manifest, state)
 
   return home
 }
 
 async function withHome<T>(home: string, run: () => Promise<T>): Promise<T> {
-  const saved = process.env.XDG_CONFIG_HOME
+  const restore = pointXdg(home)
   const log = spyOn(console, 'log').mockImplementation(() => {})
-  process.env.XDG_CONFIG_HOME = home
 
   try {
     return await run()
   } finally {
     log.mockRestore()
-
-    if (saved === undefined) {
-      delete process.env.XDG_CONFIG_HOME
-    } else {
-      process.env.XDG_CONFIG_HOME = saved
-    }
+    restore()
   }
 }
 
 function inHome<T>(home: string, run: () => T): T {
-  const saved = process.env.XDG_CONFIG_HOME
-  process.env.XDG_CONFIG_HOME = home
+  const restore = pointXdg(home)
   const log = console.log
   console.log = () => {}
 
@@ -83,12 +78,7 @@ function inHome<T>(home: string, run: () => T): T {
     return run()
   } finally {
     console.log = log
-
-    if (saved === undefined) {
-      delete process.env.XDG_CONFIG_HOME
-    } else {
-      process.env.XDG_CONFIG_HOME = saved
-    }
+    restore()
   }
 }
 
@@ -98,30 +88,36 @@ test('a kept default survives a later add, each named by its palette name alone'
     runDefault('juno')
     runAdd(['wren'])
   })
-  assert.equal(readInstalled(home).startup, 'ttheme/juno')
-  assert.deepEqual(readInstalled(home).palettes, ['ttheme/orla', 'ttheme/juno', 'ttheme/wren'])
-  assert.match(readFileSync(join(home, 'ttheme', 'ghostty.conf'), 'utf8'), /^theme = ttheme-ttheme--juno\.dark$/m)
+  assert.equal(readInstalled(homesIn(home)).startup, 'ttheme/juno')
+  assert.deepEqual(readInstalled(homesIn(home)).palettes, ['ttheme/orla', 'ttheme/juno', 'ttheme/wren'])
+  assert.match(
+    readFileSync(join(ttTerminals(homesIn(home).dataHome), 'ghostty.conf'), 'utf8'),
+    /^theme = ttheme-ttheme--juno\.dark$/m,
+  )
 })
 
 test('default turns ttheme back on', () => {
   const home = installedHome(['ttheme/orla', 'ttheme/juno'])
-  writeInstalled(home, { terminals: ['ghostty'], off: true, palettes: ['ttheme/orla', 'ttheme/juno'] })
+  writeInstalled(homesIn(home), { terminals: ['ghostty'], off: true, palettes: ['ttheme/orla', 'ttheme/juno'] })
   inHome(home, () => runDefault('ttheme/juno'))
-  assert.equal(readInstalled(home).off, undefined)
-  assert.match(readFileSync(join(home, 'ttheme', 'ghostty.conf'), 'utf8'), /^theme = ttheme-ttheme--juno\.dark$/m)
+  assert.equal(readInstalled(homesIn(home)).off, undefined)
+  assert.match(
+    readFileSync(join(ttTerminals(homesIn(home).dataHome), 'ghostty.conf'), 'utf8'),
+    /^theme = ttheme-ttheme--juno\.dark$/m,
+  )
 })
 
 test('default refuses a palette that is not installed', () => {
   const home = installedHome(['ttheme/orla'])
   assert.throws(() => inHome(home, () => runDefault('juno')), /ttheme\/juno is not installed/)
-  assert.equal(readInstalled(home).startup, undefined)
+  assert.equal(readInstalled(homesIn(home)).startup, undefined)
 })
 
 test('a share link to a palette already in a marketplace installs it, and one with other colors is refused', async () => {
   const home = installedHome(['ttheme/orla'])
   const juno = manifest.palettes[1] as PaletteEntry
   await inHome(home, () => runAdd([shareLink(shareCode([draftOf(juno)]))]))
-  assert.deepEqual(readInstalled(home).palettes, ['ttheme/orla', 'ttheme/juno'])
+  assert.deepEqual(readInstalled(homesIn(home)).palettes, ['ttheme/orla', 'ttheme/juno'])
   const wren = shareLink(shareCode([{ ...draftOf(manifest.palettes[2] as PaletteEntry), background: '#000000' }]))
   await assert.rejects(
     inHome(home, () => runAdd([wren])),
@@ -134,12 +130,12 @@ test('a share link with several palettes installs each one it can and skips one 
   const juno = draftOf(manifest.palettes[1] as PaletteEntry)
   const wren = { ...draftOf(manifest.palettes[2] as PaletteEntry), background: '#000000' }
   await inHome(home, () => runAdd([shareLink(shareCode([juno, wren]))]))
-  assert.deepEqual(readInstalled(home).palettes, ['ttheme/orla', 'ttheme/juno'])
+  assert.deepEqual(readInstalled(homesIn(home)).palettes, ['ttheme/orla', 'ttheme/juno'])
 })
 
 test('a set file joins your local marketplace under its slug and installs, and a changed copy is not taken over it', async () => {
   const home = installedHome(['ttheme/orla'])
-  writeInstalled(home, { ...readInstalled(home), author: 'kai' })
+  writeInstalled(homesIn(home), { ...readInstalled(homesIn(home)), author: 'kai' })
   await inHome(home, () => runMarketplace('init', 'mine'))
   const dir = mkdtempSync(join(tmpdir(), 'ttheme-file-'))
   const file = join(dir, 'pip.toml')
@@ -151,7 +147,7 @@ test('a set file joins your local marketplace under its slug and installs, and a
     /the slug "pip \(1\)" takes lowercase letters/,
   )
   await inHome(home, () => runAdd([file]))
-  assert.deepEqual(readInstalled(home).palettes, ['ttheme/orla', 'kai@mine/pip'])
+  assert.deepEqual(readInstalled(homesIn(home)).palettes, ['ttheme/orla', 'kai@mine/pip'])
   const kept = join(home, 'ttheme', 'marketplace', 'mine', 'sets', 'tidewater.toml')
   assert.equal(readFileSync(kept, 'utf8'), readFileSync(file, 'utf8'))
   await inHome(home, () => runAdd([file]))
@@ -165,7 +161,7 @@ test('a set file joins your local marketplace under its slug and installs, and a
 
 test('a set file adds each palette in it, each to the set of its work in your local marketplace', async () => {
   const home = installedHome(['ttheme/orla'])
-  writeInstalled(home, { ...readInstalled(home), author: 'kai' })
+  writeInstalled(homesIn(home), { ...readInstalled(homesIn(home)), author: 'kai' })
   await inHome(home, () => runMarketplace('init', 'mine'))
   const juno = draftOf(manifest.palettes[1] as PaletteEntry)
   const file = join(mkdtempSync(join(tmpdir(), 'ttheme-file-')), 'mix.toml')
@@ -179,7 +175,7 @@ test('a set file adds each palette in it, each to the set of its work in your lo
   )
 
   await inHome(home, () => runAdd([file]))
-  assert.deepEqual(readInstalled(home).palettes, ['ttheme/orla', 'kai@mine/pip', 'kai@mine/dawn'])
+  assert.deepEqual(readInstalled(homesIn(home)).palettes, ['ttheme/orla', 'kai@mine/pip', 'kai@mine/dawn'])
   assert.deepEqual(readdirSync(join(home, 'ttheme', 'marketplace', 'mine', 'sets')).sort(), [
     'original.toml',
     'tidewater.toml',
@@ -187,23 +183,17 @@ test('a set file adds each palette in it, each to the set of its work in your lo
 })
 
 async function sharedLink(home: string, names: string[]): Promise<string> {
-  const saved = process.env.XDG_CONFIG_HOME
+  const restore = pointXdg(home)
   const said: string[] = []
   const log = spyOn(console, 'log').mockImplementation((line: string) => void said.push(line))
   const error = spyOn(console, 'error').mockImplementation(() => {})
-  process.env.XDG_CONFIG_HOME = home
 
   try {
     await runShare(names, 'tuned')
   } finally {
     log.mockRestore()
     error.mockRestore()
-
-    if (saved === undefined) {
-      delete process.env.XDG_CONFIG_HOME
-    } else {
-      process.env.XDG_CONFIG_HOME = saved
-    }
+    restore()
   }
 
   return said.find((line) => line.startsWith(SHARE_URL)) ?? ''
@@ -223,10 +213,10 @@ test('a tuned palette travels by its name alone, made from the original, and joi
   )
 
   const receiver = installedHome(['ttheme/juno'])
-  writeInstalled(receiver, { ...readInstalled(receiver), author: 'kai' })
+  writeInstalled(homesIn(receiver), { ...readInstalled(homesIn(receiver)), author: 'kai' })
   await inHome(receiver, () => runMarketplace('init', 'mine'))
   await inHome(receiver, () => runAdd([link]))
-  assert.deepEqual(readInstalled(receiver).palettes, ['ttheme/juno', 'kai@mine/juno-tuned', 'ttheme/orla'])
+  assert.deepEqual(readInstalled(homesIn(receiver)).palettes, ['ttheme/juno', 'kai@mine/juno-tuned', 'ttheme/orla'])
   const filed = readFileSync(join(receiver, 'ttheme', 'marketplace', 'mine', 'sets', 'tidewater.toml'), 'utf8')
   assert.match(filed, /^subject = "tidewater\/juno"$/m)
   assert.match(filed, /^upstream\.palette = "ttheme\/juno"$/m)
@@ -254,7 +244,7 @@ test('a tuning that turns a palette into its other mode is not sent as a link th
   }
 
   const juno = { ...entry('ttheme/juno'), other }
-  writeBundled(sender, { builtin: { ...manifest, palettes: [juno] }, commons })
+  writeBundled(homesIn(sender), { builtin: { ...manifest, palettes: [juno] }, commons })
   writeTone(sender, { 'ttheme/juno': { dark: { background: '#fafafa', foreground: '#111111' } } })
 
   await assert.rejects(
@@ -282,10 +272,10 @@ test('adding a set file, or a link with a tuned palette, before you have a local
     ] as const) {
       const home = installedHome(['ttheme/orla'])
       const mine = join(home, 'ttheme', 'marketplace', 'mine')
-      writeInstalled(home, { ...readInstalled(home), author: 'kai' })
+      writeInstalled(homesIn(home), { ...readInstalled(homesIn(home)), author: 'kai' })
       await withHome(home, () => runAdd([asked]))
-      assert.deepEqual(readInstalled(home).palettes, ['ttheme/orla', name])
-      assert.deepEqual(readInstalled(home).marketplaces, ['ttheme', mine])
+      assert.deepEqual(readInstalled(homesIn(home)).palettes, ['ttheme/orla', name])
+      assert.deepEqual(readInstalled(homesIn(home)).marketplaces, ['ttheme', mine])
       assert.equal(
         readFileSync(join(mine, 'works', 'tidewater.toml'), 'utf8')
           .split('\n')
@@ -303,7 +293,7 @@ test('adding a set file, or a link with a tuned palette, before you have a local
 
 test('two tuned palettes of one name each travel under a name of their own, and a palette named twice travels once', async () => {
   const sender = installedHome(['ttheme/orla', 'ttheme/juno'])
-  writeInstalled(sender, { ...readInstalled(sender), author: 'kai' })
+  writeInstalled(homesIn(sender), { ...readInstalled(homesIn(sender)), author: 'kai' })
   await withHome(sender, () => runMarketplace('init', 'mine'))
   const file = join(mkdtempSync(join(tmpdir(), 'ttheme-file-')), 'juno.toml')
   writeFileSync(
@@ -332,7 +322,7 @@ test('two tuned palettes of one name each travel under a name of their own, and 
 
 test('edit asks which palette a name two share means, and says why your own palette of that name does not read', async () => {
   const home = installedHome(['ttheme/orla'])
-  writeInstalled(home, { ...readInstalled(home), author: 'kai' })
+  writeInstalled(homesIn(home), { ...readInstalled(homesIn(home)), author: 'kai' })
   await inHome(home, () => runMarketplace('init', 'mine'))
   const own = join(home, 'ttheme', 'marketplace', 'mine', 'sets', 'tidewater.toml')
 

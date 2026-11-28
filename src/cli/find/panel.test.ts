@@ -184,7 +184,7 @@ test("preview's strip of pictures frames what find's does", () => {
   const script = shellScript([
     'typeset -gA bgpics bgpic bgdim bgthumb',
     'typeset -gi bgcw=1 bgch=1 ph=60',
-    'typeset -g TTHEME_CONFIG=/x/config',
+    'typeset -g TTHEME_DATA=/x',
     '__tt_bg_dim() { : }',
     '__tt_pv_bg_strip_off() { : }',
     shellFunction('__tt_pv_bg_strip'),

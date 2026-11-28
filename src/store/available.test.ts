@@ -17,7 +17,9 @@ import {
   available,
   bodyWithin,
   booruTags,
+  builtinPath,
   commonsDue,
+  commonsPath,
   find,
   firstBytes,
   gateFailures,
@@ -35,6 +37,7 @@ import {
 } from './available.ts'
 import { readInstalled } from './installed.ts'
 import { setFiles } from './local.ts'
+import { type Homes, homesOf, ttCache, ttData } from './paths.ts'
 import { freshnessAt, localIdentity, readTries, WORKS_LIST } from './sources.ts'
 
 function entry(partial: Partial<PaletteEntry> = {}): PaletteEntry {
@@ -79,11 +82,12 @@ test('parseBuiltin refuses an entry whose name or subject would reach a path or 
   assert.throws(() => parseBuiltin(builtinJson([entry({ background: 'red' })])), /#rrggbb/)
 })
 
-function home(sources: string[] = ['ttheme']): string {
-  const at = mkdtempSync(join(tmpdir(), 'ttheme-available-'))
-  mkdirSync(join(at, 'ttheme', 'marketplaces'), { recursive: true })
+function home(sources: string[] = ['ttheme']): Homes {
+  const at = homesOf({}, mkdtempSync(join(tmpdir(), 'ttheme-available-')))
+  mkdirSync(join(at.configHome, 'ttheme'), { recursive: true })
+  mkdirSync(join(ttCache(at.cacheHome), 'marketplaces'), { recursive: true })
   writeFileSync(
-    join(at, 'ttheme', 'installed.json'),
+    join(at.configHome, 'ttheme', 'installed.json'),
     JSON.stringify({ terminals: [], palettes: [], marketplaces: sources }),
   )
 
@@ -92,9 +96,9 @@ function home(sources: string[] = ['ttheme']): string {
 
 test('readMarketplaces can take the bundled palettes and works, so an upgrade never parses the copies it is about to replace', () => {
   const at = home()
-  mkdirSync(join(at, 'ttheme', 'current'))
-  writeFileSync(join(at, 'ttheme', 'current', 'builtin.json'), JSON.stringify({ palettes: 'another shape' }))
-  writeFileSync(join(at, 'ttheme', 'commons.json'), JSON.stringify({ works: [] }))
+  mkdirSync(join(ttData(at.dataHome), 'current'), { recursive: true })
+  writeFileSync(builtinPath(at.dataHome), JSON.stringify({ palettes: 'another shape' }))
+  writeFileSync(commonsPath(at.cacheHome), JSON.stringify({ works: [] }))
   assert.throws(() => readMarketplaces(at, false), /no version, gate or palettes/)
   const bundled = { builtin: parseBuiltin(builtinJson([entry()])), commons: { works: [TIDEWATER] } }
   const read = readMarketplaces(at, false, bundled)
@@ -111,7 +115,7 @@ test('readMarketplaces can take the bundled palettes and works, so an upgrade ne
 test('an installed palette from a marketplace keeps its colors until its update is taken but takes its marketplace’s subject, while a built-in one follows the bundle', () => {
   const at = home()
   const was = [entry({ name: 'ann@pastel/dusk', subject: 'pastel/dusk' }), entry()]
-  writeKept(at, was)
+  writeKept(at.dataHome, was)
   const moved = { background: '#000000' }
 
   const manifest = {
@@ -131,11 +135,11 @@ test('an installed palette from a marketplace keeps its colors until its update 
   assert.equal(view.get('ttheme/tamsin')?.background, '#000000')
   assert.equal(view.get('ann@pastel/dawn')?.background, '#000000')
   assert.deepEqual(
-    updatesOf(at, manifest).map((e) => e.name),
+    updatesOf(at.dataHome, manifest).map((e) => e.name),
     ['ann@pastel/dusk'],
   )
-  writeKept(at, [manifest.palettes[0] as PaletteEntry, was[1] as PaletteEntry])
-  assert.deepEqual(updatesOf(at, manifest), [])
+  writeKept(at.dataHome, [manifest.palettes[0] as PaletteEntry, was[1] as PaletteEntry])
+  assert.deepEqual(updatesOf(at.dataHome, manifest), [])
 })
 
 const seeded = grow(SEEDS)
@@ -239,7 +243,7 @@ test('readMarketplaces lays the built-in palettes, each added marketplace and th
   })
 
   writeFileSync(
-    join(at, 'ttheme', 'marketplaces', 'ann--ttheme-pastel.json'),
+    join(ttCache(at.cacheHome), 'marketplaces', 'ann--ttheme-pastel.json'),
     JSON.stringify({
       files: {
         'ttheme-marketplace.toml': 'name = "pastel"\n\n[owner]\nname = "someone"\n',
@@ -261,7 +265,7 @@ test('readMarketplaces lays the built-in palettes, each added marketplace and th
     setText([{ slug: 'wren', text: own('kai@dust/wren', 'starfall/wren') }]),
   )
   writeFileSync(join(local, 'works', 'starfall.toml'), 'name = "Starfall"\n[[character]]\nid = "wren"\n')
-  writeKept(at, [entry({ name: 'bob@x/gone', subject: undefined })])
+  writeKept(at.dataHome, [entry({ name: 'bob@x/gone', subject: undefined })])
   const manifest = readMarketplaces(at)
   assert.deepEqual(
     manifest.palettes.map((p) => [p.name, shelfOf(p, manifest.works)]),
@@ -333,7 +337,7 @@ test('a kept palette some code would trip on later is left out, and installed.js
   const at = home()
   const { backdrop: _, ...unshown } = entry({ name: 'bob@x/unshown' })
 
-  writeKept(at, [
+  writeKept(at.dataHome, [
     unshown as PaletteEntry,
     entry({ name: 'bob@x/listless', pictures: 'many' as never }),
     entry({ name: 'bob@x/holed', pictures: [null] as never }),
@@ -341,14 +345,17 @@ test('a kept palette some code would trip on later is left out, and installed.js
   ])
 
   assert.deepEqual(
-    readKept(at).map((p) => p.name),
+    readKept(at.dataHome).map((p) => p.name),
     ['bob@x/kept'],
   )
 
-  writeFileSync(join(at, 'ttheme', 'installed.json'), '{"terminals":[],"palettes":["ttheme/orla",1,null,{}]}')
+  writeFileSync(
+    join(at.configHome, 'ttheme', 'installed.json'),
+    '{"terminals":[],"palettes":["ttheme/orla",1,null,{}]}',
+  )
   assert.deepEqual(readInstalled(at).palettes, ['ttheme/orla'])
 
-  writeFileSync(join(at, 'ttheme', 'installed.json'), '{')
+  writeFileSync(join(at.configHome, 'ttheme', 'installed.json'), '{')
   assert.throws(
     () => readInstalled(at),
     (error: Error) => error.constructor === Error && /installed\.json is not valid JSON/.test(error.message),
@@ -357,13 +364,13 @@ test('a kept palette some code would trip on later is left out, and installed.js
 
 test('a kept palette whose name or subject could not be one is left out, so share never copies it outside its marketplace', () => {
   const at = home()
-  writeKept(at, [
+  writeKept(at.dataHome, [
     entry({ name: 'bob@x/alacritty', subject: '../../../../alacritty' }),
     entry({ name: 'gone' }),
     entry({ name: 'bob@x/kept' }),
   ])
   assert.deepEqual(
-    readKept(at).map((p) => p.name),
+    readKept(at.dataHome).map((p) => p.name),
     ['bob@x/kept'],
   )
 })
@@ -475,14 +482,14 @@ test('a request says who is asking unless the caller names someone', async () =>
   assert.equal(seen[1], 'orla')
 })
 
-function answering(answer: () => Promise<Response>, at?: string): () => void {
+function answering(answer: () => Promise<Response>, at?: Homes): () => void {
   const real = globalThis.fetch
   const state = process.env.XDG_STATE_HOME
 
   globalThis.fetch = Object.assign(answer, { preconnect: real.preconnect })
 
   if (at !== undefined) {
-    process.env.XDG_STATE_HOME = join(at, 'state')
+    process.env.XDG_STATE_HOME = at.stateHome
   }
 
   return () => {
@@ -502,13 +509,13 @@ const unasked = async (): Promise<Response> => {
 
 test('palettes read without the list of works, which is due until it has come', () => {
   const at = home()
-  mkdirSync(join(at, 'ttheme', 'current'))
-  writeFileSync(join(at, 'ttheme', 'current', 'builtin.json'), builtinJson([entry()]))
+  mkdirSync(join(ttData(at.dataHome), 'current'), { recursive: true })
+  writeFileSync(builtinPath(at.dataHome), builtinJson([entry()]))
   const done = answering(unasked, at)
 
   try {
     assert.deepEqual(readBundled(at).commons, { works: [] })
-    assert.equal(commonsDue(at), true)
+    assert.equal(commonsDue(at.cacheHome), true)
   } finally {
     done()
   }
@@ -523,10 +530,10 @@ test('the list of works is fetched as a whole, and says whether it changed', asy
   )
 
   try {
-    assert.equal(await refreshCommons(at), true)
-    assert.equal(await refreshCommons(at), false)
-    assert.deepEqual(readCommons(at), { works: [TIDEWATER] })
-    assert.equal(commonsDue(at), false)
+    assert.equal(await refreshCommons(at.cacheHome), true)
+    assert.equal(await refreshCommons(at.cacheHome), false)
+    assert.deepEqual(readCommons(at.cacheHome), { works: [TIDEWATER] })
+    assert.equal(commonsDue(at.cacheHome), false)
   } finally {
     done()
   }
@@ -534,16 +541,16 @@ test('the list of works is fetched as a whole, and says whether it changed', asy
 
 test('a list of works that fails or does not read keeps the copy as old as it was, and is asked for again after an hour like a marketplace', async () => {
   const at = home()
-  const copy = join(at, 'ttheme', 'commons.json')
+  const copy = commonsPath(at.cacheHome)
   writeFileSync(copy, JSON.stringify({ works: [TIDEWATER] }))
   utimesSync(copy, new Date(0), new Date(0))
   const done = answering(async () => new Response('<html>'), at)
 
   try {
-    await assert.rejects(refreshCommons(at), /not valid JSON/)
-    assert.deepEqual(readCommons(at), { works: [TIDEWATER] })
+    await assert.rejects(refreshCommons(at.cacheHome), /not valid JSON/)
+    assert.deepEqual(readCommons(at.cacheHome), { works: [TIDEWATER] })
     assert.equal(statSync(copy).mtimeMs, 0)
-    assert.equal(commonsDue(at), false)
+    assert.equal(commonsDue(at.cacheHome), false)
     const failed = readTries()[WORKS_LIST]
     assert.match(failed?.error ?? '', /not valid JSON/)
     assert.equal(freshnessAt(copy, WORKS_LIST, readTries(), (failed?.at ?? 0) + 60 * 60 * 1000).due, true)
@@ -560,10 +567,10 @@ test('a list of works that never came backs off after a failed try instead of be
   }, at)
 
   try {
-    assert.equal(commonsDue(at), true)
-    await assert.rejects(refreshCommons(at), /offline/)
-    assert.ok(!existsSync(join(at, 'ttheme', 'commons.json')))
-    assert.equal(commonsDue(at), false)
+    assert.equal(commonsDue(at.cacheHome), true)
+    await assert.rejects(refreshCommons(at.cacheHome), /offline/)
+    assert.ok(!existsSync(commonsPath(at.cacheHome)))
+    assert.equal(commonsDue(at.cacheHome), false)
   } finally {
     done()
   }
@@ -571,7 +578,7 @@ test('a list of works that never came backs off after a failed try instead of be
   const again = answering(async () => new Response(JSON.stringify({ works: [TIDEWATER] })), at)
 
   try {
-    assert.equal(await refreshCommons(at), true)
+    assert.equal(await refreshCommons(at.cacheHome), true)
     assert.deepEqual(readTries(), {})
   } finally {
     again()
@@ -585,8 +592,8 @@ test('TTHEME_NAME_LOOKUP=off asks nothing for the list of works', async () => {
   process.env.TTHEME_NAME_LOOKUP = 'off'
 
   try {
-    assert.equal(await refreshCommons(at), false)
-    assert.equal(commonsDue(at), false)
+    assert.equal(await refreshCommons(at.cacheHome), false)
+    assert.equal(commonsDue(at.cacheHome), false)
   } finally {
     delete process.env.TTHEME_NAME_LOOKUP
     done()

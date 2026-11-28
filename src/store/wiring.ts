@@ -44,7 +44,7 @@ export function userSets(content: string, key: string): boolean {
   return new RegExp(String.raw`^[ \t]*${key}(?:[ \t]*=|[ \t]+\S)`, 'm').test(outside)
 }
 
-export const LAYER = `"\${XDG_CONFIG_HOME:-$HOME/.config}/ttheme/ttheme.zsh"`
+export const LAYER = `"\${XDG_DATA_HOME:-$HOME/.local/share}/ttheme/ttheme.zsh"`
 
 export function zshrcBlock(): string {
   return `# ${MANAGED}\n[[ -r ${LAYER} ]] && source ${LAYER}`

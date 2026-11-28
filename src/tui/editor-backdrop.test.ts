@@ -9,13 +9,15 @@ import { encodeMask } from '../core/png.ts'
 import { grow, SEEDS } from '../core/seeds.ts'
 import { listOf } from '../core/slots.ts'
 import { backgroundsDir } from '../pictures/backdrop.ts'
+import { dataHome } from '../store/paths.ts'
 import { Backdrop } from './editor-backdrop.ts'
 
 const NAME = 'kai@dust/rei'
 const colors = grow(SEEDS)
 
 function home() {
-  const at = mkdtempSync(join(tmpdir(), 'ttheme-backdrop-'))
+  const base = mkdtempSync(join(tmpdir(), 'ttheme-backdrop-'))
+  const at = dataHome({ XDG_DATA_HOME: base }, base)
   const dir = backgroundsDir(at)
   mkdirSync(dir, { recursive: true })
   const image = join(dir, 'kai--dust--rei.a1.png')

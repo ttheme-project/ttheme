@@ -39,16 +39,27 @@ import {
 import { compileZsh, editUserFile, writeAtomic } from '../store/edits.ts'
 import { type Host, systemHost } from '../store/host.ts'
 import { type Installed, readInstalled, startupPalette, worn, writeInstalled } from '../store/installed.ts'
-import { configHome as configDir, stateRoot } from '../store/paths.ts'
+import { heldAt, heldHomes, moveLayout } from '../store/layout.ts'
+import { type DataHome, type Homes, homesOf, ttData, ttState } from '../store/paths.ts'
 import { marketplacesOf } from '../store/sources.ts'
 import { placeVersion, pointCurrent, pruneVersions, versionsDir } from '../store/versions.ts'
-import { coloringFor, configFile, modeFor, modeSetting, upsertBlock, withSetting, zshrcBlock } from '../store/wiring.ts'
+import {
+  BLOCK_BEGIN,
+  coloringFor,
+  configFile,
+  modeFor,
+  modeSetting,
+  upsertBlock,
+  withSetting,
+  zshrcBlock,
+} from '../store/wiring.ts'
 import { tilde } from '../terminals/common.ts'
 import { WIRINGS, wirings } from '../terminals/index.ts'
 import { liveOf } from '../terminals/live.ts'
 import { colorless } from '../terminals/osc.ts'
 import {
   bashBlock,
+  bashCandidates,
   bashFiles,
   fishFunction,
   fishText,
@@ -86,7 +97,6 @@ export interface InitOptions {
 export interface InitPaths extends Setup {
   root: string
   zdotdir: string
-  stateDir?: string
   shells?: Shell[]
   platform?: NodeJS.Platform
   claudeHome?: string
@@ -95,6 +105,7 @@ export interface InitPaths extends Setup {
 
 interface InitPlan {
   home: string
+  homes: Homes
   root: string
   agents: AgentHomes
   code: { from: string; to: string }[]
@@ -119,7 +130,7 @@ function manifestOf({ builtin, commons }: Bundled): Manifest {
 }
 
 export function planInit(opts: InitOptions, paths: InitPaths): InitPlan {
-  const home = join(paths.configHome, 'ttheme')
+  const data = ttData(paths.dataHome)
 
   const code: InitPlan['code'] = [
     { from: join(paths.root, 'bin', 'ttheme.js'), to: 'ttheme.js' },
@@ -132,9 +143,9 @@ export function planInit(opts: InitOptions, paths: InitPaths): InitPlan {
   ]
 
   const copies: InitPlan['copies'] = [
-    { from: join(paths.root, 'shell', 'entry.zsh'), to: join(home, 'ttheme.zsh') },
-    { from: join(paths.root, 'shell', 'entry.js'), to: join(home, 'ttheme.js'), executable: true },
-    { from: join(paths.root, 'shell', 'launch-tab.zsh'), to: join(home, 'launch-tab.zsh'), executable: true },
+    { from: join(paths.root, 'shell', 'entry.zsh'), to: join(data, 'ttheme.zsh') },
+    { from: join(paths.root, 'shell', 'entry.js'), to: join(data, 'ttheme.js'), executable: true },
+    { from: join(paths.root, 'shell', 'launch-tab.zsh'), to: join(data, 'launch-tab.zsh'), executable: true },
   ]
 
   const shells = paths.shells ?? ['zsh']
@@ -158,7 +169,7 @@ export function planInit(opts: InitOptions, paths: InitPaths): InitPlan {
       ? [{ file: fish, content: fishText(), about: 'the ttheme command, run through zsh' }]
       : []
 
-  const configPath = join(home, 'config.zsh')
+  const configPath = join(paths.configHome, 'ttheme', 'config.zsh')
   const seeded = configFile(existsSync(configPath) ? readFileSync(configPath, 'utf8') : '')
 
   const settings = {
@@ -180,7 +191,7 @@ export function planInit(opts: InitOptions, paths: InitPaths): InitPlan {
   }
 
   const notes = [
-    ...wiringNotes(paths.configHome, installed, paths.home),
+    ...wiringNotes(paths, installed, paths.home),
     ...(shells.includes('fish') && !ours
       ? [`${tilde(fish, paths.home)} is a function of your own — ttheme left it, so fish has no ttheme command`]
       : []),
@@ -191,45 +202,53 @@ export function planInit(opts: InitOptions, paths: InitPaths): InitPlan {
       : []),
   ]
 
-  const forget = paths.stateDir ? [join(paths.stateDir, 'ghostty', '.blind')] : []
+  const forget = [join(ttState(paths.stateHome), 'ghostty', '.blind')]
+  const also = staleEdits(paths).filter((edit) => !edits.some((e) => e.file === edit.file))
+  const rewrites = staleWrites(paths).filter((write) => !writes.some((w) => w.file === write.file))
 
   return {
     home: paths.home,
+    homes: {
+      configHome: paths.configHome,
+      dataHome: paths.dataHome,
+      stateHome: paths.stateHome,
+      cacheHome: paths.cacheHome,
+    },
     root: paths.root,
     agents: { home: paths.home, claude: paths.claudeHome ?? join(paths.home, '.claude') },
     code,
     copies,
-    edits,
-    writes,
+    edits: [...edits, ...also],
+    writes: [...writes, ...rewrites],
     settings,
     forget,
-    bundled: readPackaged(paths.root, paths.configHome),
+    bundled: readPackaged(paths.root, paths.cacheHome),
     installed,
     notes,
   }
 }
 
-export function installedState(configHome: string): Installed | undefined {
+export function installedState(homes: Homes): Installed | undefined {
   try {
-    return readInstalled(configHome)
+    return readInstalled(homes)
   } catch {
     return undefined
   }
 }
 
-function currentView(configHome: string, bundled: Bundled): Manifest {
+function currentView(homes: Homes, bundled: Bundled): Manifest {
   try {
-    return available(configHome, readMarketplaces(configHome, false, bundled), false)
+    return available(homes, readMarketplaces(homes, false, bundled), false)
   } catch {
     return { ...manifestOf(bundled), palettes: [] }
   }
 }
 
 export function againManifest(state: Installed, paths: InitPaths): Manifest {
-  const bundled = readPackaged(paths.root, paths.configHome)
+  const bundled = readPackaged(paths.root, paths.cacheHome)
   const builtin = marketplacesOf(state.marketplaces).includes(BUILTIN) ? bundled.builtin.palettes : []
   const names = new Set(builtin.map((e) => e.name))
-  const current = currentView(paths.configHome, bundled)
+  const current = currentView(heldHomes(paths), bundled)
 
   const others = current.palettes.filter(
     (e) => !names.has(e.name) && (!isBuiltin(e.name) || state.palettes.includes(e.name)),
@@ -269,7 +288,7 @@ export function planUpgrade(state: Installed, paths: InitPaths): InitPlan {
   const plan = planInit({ terminals: state.terminals, palettes: state.palettes, off: state.off }, paths)
 
   const known = new Set(
-    [...plan.bundled.builtin.palettes, ...currentView(paths.configHome, plan.bundled).palettes].map((e) => e.name),
+    [...plan.bundled.builtin.palettes, ...currentView(heldHomes(paths), plan.bundled).palettes].map((e) => e.name),
   )
 
   const palettes = state.palettes.filter((n) => known.has(n))
@@ -291,7 +310,40 @@ export function planUpgrade(state: Installed, paths: InitPaths): InitPlan {
     content: existsSync(plan.settings.file) ? readFileSync(plan.settings.file, 'utf8') : plan.settings.content,
   }
 
-  return { ...plan, edits: [], writes: [], settings, installed, notes }
+  return {
+    ...plan,
+    edits: staleEdits(paths),
+    writes: staleWrites(paths),
+    settings,
+    installed,
+    notes,
+  }
+}
+
+function stale(file: string, block: string): boolean {
+  const content = existsSync(file) ? readFileSync(file, 'utf8') : ''
+
+  return content.includes(BLOCK_BEGIN) && upsertBlock(content, block) !== content
+}
+
+function staleEdits(paths: InitPaths): InitPlan['edits'] {
+  return [
+    ...[join(paths.zdotdir, '.zshrc')].flatMap((file) =>
+      stale(file, zshrcBlock()) ? [{ file, block: zshrcBlock(), about: 'source ttheme.zsh' }] : [],
+    ),
+    ...bashCandidates(paths.home).flatMap((file) =>
+      stale(file, bashBlock()) ? [{ file, block: bashBlock(), about: 'the ttheme command, run through zsh' }] : [],
+    ),
+  ]
+}
+
+function staleWrites(paths: InitPaths): InitPlan['writes'] {
+  const fish = fishFunction(paths.configHome)
+  const content = existsSync(fish) ? readFileSync(fish, 'utf8') : ''
+
+  return ownsFish(content) && content !== fishText()
+    ? [{ file: fish, content: fishText(), about: 'the ttheme command, run through zsh' }]
+    : []
 }
 
 function summary(state: Installed): string {
@@ -306,8 +358,8 @@ function summary(state: Installed): string {
   ].join('  ')
 }
 
-function placeCode(plan: InitPlan, configHome: string, host: Host): void {
-  placeVersion(configHome, pkg.version, (dir) => {
+function placeCode(plan: InitPlan, homes: Homes, host: Host): void {
+  placeVersion(homes.dataHome, pkg.version, (dir) => {
     for (const c of plan.code) {
       mkdirSync(dirname(join(dir, c.to)), { recursive: true })
       copyFileSync(c.from, join(dir, c.to))
@@ -319,17 +371,23 @@ function placeCode(plan: InitPlan, configHome: string, host: Host): void {
     )
   })
 
-  const was = pointCurrent(configHome, pkg.version)
-  pruneVersions(configHome, [pkg.version, was])
+  const was = pointCurrent(homes.dataHome, pkg.version)
+  pruneVersions(homes.dataHome, [pkg.version, was])
 
   for (const name of FLAT) {
-    rmSync(join(configHome, 'ttheme', name), { recursive: true, force: true })
+    rmSync(join(homes.configHome, 'ttheme', name), { recursive: true, force: true })
   }
 }
 
-function installedVersion(configHome: string): string | undefined {
+function installedVersion(homes: Homes): string | undefined {
   try {
-    const out = execFileSync(process.execPath, [join(configHome, 'ttheme', 'ttheme.js'), '--version'], {
+    const cli = heldAt(homes, 'ttheme.js')
+
+    if (!cli) {
+      return undefined
+    }
+
+    const out = execFileSync(process.execPath, [cli, '--version'], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
       env: { ...process.env, TTHEME_AUTO_UPDATE: 'off' },
@@ -342,9 +400,10 @@ function installedVersion(configHome: string): string | undefined {
 }
 
 export function applyInit(plan: InitPlan, host: Host = systemHost()): Map<Wired, Pointed> {
-  const configHome = dirname(dirname(plan.settings.file))
-  const was = installedVersion(configHome)
-  placeCode(plan, configHome, host)
+  const { homes } = plan
+  const was = installedVersion(homes)
+  const moved = moveLayout(homes)
+  placeCode(plan, homes, host)
 
   if (was && was !== pkg.version) {
     noteUpdate(was)
@@ -374,7 +433,7 @@ export function applyInit(plan: InitPlan, host: Host = systemHost()): Map<Wired,
     rmSync(f, { force: true })
   }
 
-  const kept = installedState(configHome)
+  const kept = installedState(homes)
 
   const carried = Object.fromEntries(
     wirings(plan.installed.terminals).flatMap((wiring) => {
@@ -403,11 +462,11 @@ export function applyInit(plan: InitPlan, host: Host = systemHost()): Map<Wired,
     ),
   )
 
-  writeCommons(configHome, plan.bundled.commons)
+  writeCommons(homes.cacheHome, plan.bundled.commons)
 
   const pointed = commit(
-    configHome,
-    readMarketplaces(configHome),
+    homes,
+    readMarketplaces(homes),
     kept,
     { ...wanted, ...carried, ...(placed.length > 0 ? { skills: placed } : {}) },
     true,
@@ -425,11 +484,15 @@ export function applyInit(plan: InitPlan, host: Host = systemHost()): Map<Wired,
     writeAtomic(w.file, w.content)
   }
 
+  if (moved.length > 0 && plan.installed.terminals.includes('ghostty')) {
+    host.run('zsh', ['-fc', 'source "$1" && __tt_reload_ghostty', 'zsh', join(ttData(homes.dataHome), 'ttheme.zsh')])
+  }
+
   return pointed
 }
 
 function unwiringPlan(
-  configHome: string,
+  homes: Homes,
   existing: Installed | undefined,
   terminals: readonly Wired[],
   home: string,
@@ -437,7 +500,7 @@ function unwiringPlan(
   const dropped = (existing?.terminals ?? []).filter((id) => !terminals.includes(id))
 
   return wirings(dropped).flatMap((wiring) => {
-    const { edits, removals } = planUnwire(configHome, [wiring.id], existing, home)
+    const { edits, removals } = planUnwire(homes, [wiring.id], existing, home)
 
     return [
       ...edits.map((edit) => `Take ttheme out of ${tilde(edit.file, home)} — ${wiring.name} is no longer wired`),
@@ -529,7 +592,7 @@ async function askMode(configHome: string, terminals: readonly Wired[], again: b
 }
 
 function verify(plan: InitPlan): void {
-  const placed = join(versionsDir(dirname(dirname(plan.settings.file))), pkg.version)
+  const placed = join(versionsDir(plan.homes.dataHome), pkg.version)
 
   const missing = [
     ...plan.code.filter((c) => !existsSync(join(placed, c.to))).map((c) => join(placed, c.to)),
@@ -553,10 +616,10 @@ function shelvesOf(manifest: Manifest, names: readonly string[]): string[] {
   return [...new Set(picked.map((e) => aboutOf(manifest.works, e.subject)?.work.name ?? publisherOf(e.name)))]
 }
 
-function paintStartup(manifest: Manifest, installed: Installed, configHome: string): boolean {
+function paintStartup(manifest: Manifest, installed: Installed, homes: Homes): boolean {
   const startup = manifest.palettes.find((e) => e.name === worn(installed))
   const tty = process.stdout.isTTY === true
-  const wear = startup && liveOf(process.env, tty, configHome)?.wear(startup, installed.terminals)
+  const wear = startup && liveOf(process.env, tty, homes)?.wear(startup, installed.terminals)
 
   if (wear === undefined) {
     return false
@@ -583,8 +646,8 @@ function startupLines(installed: Installed, painted: boolean): string[] {
   ]
 }
 
-function pickDefault(configHome: string): void {
-  spawnSync('zsh', ['-c', 'source "$1" && __tt_preview init', 'zsh', join(configHome, 'ttheme', 'ttheme.zsh')], {
+function pickDefault(dataHome: DataHome): void {
+  spawnSync('zsh', ['-c', 'source "$1" && __tt_preview init', 'zsh', join(ttData(dataHome), 'ttheme.zsh')], {
     stdio: 'inherit',
   })
 }
@@ -620,23 +683,23 @@ function receipt(
 }
 
 function nextLines(plan: InitPlan, pointed: ReadonlyMap<Wired, Pointed>): string[] {
-  return [...wiringNext(dirname(dirname(plan.settings.file)), plan.installed, pointed, plan.home), ...plan.notes]
+  return [...wiringNext(plan.homes, plan.installed, pointed, plan.home), ...plan.notes]
 }
 
 function say(interactive: boolean): (line: string) => void {
   return interactive ? (line) => p.log.step(line) : (line) => console.log(line)
 }
 
-export async function moveColors(home: string, say: (line: string) => void, user = homedir()): Promise<void> {
-  if (readInstalled(home).colorsMoved) {
+export async function moveColors(homes: Homes, say: (line: string) => void, user = homedir()): Promise<void> {
+  if (readInstalled(homes).colorsMoved) {
     return
   }
 
-  if (coloringFor(home) !== 'tone') {
-    await redrawPictures(home, say, user, { ownColors: true })
+  if (coloringFor(homes.configHome) !== 'tone') {
+    await redrawPictures(homes, say, user, { ownColors: true })
 
-    const left = Object.values(readStore(backgroundsDir(home)).palettes).some((rack) =>
-      rack.pictures.some((picture) => coloringOf(picture) === 'tone' && decodable(home, picture)),
+    const left = Object.values(readStore(backgroundsDir(homes.dataHome)).palettes).some((rack) =>
+      rack.pictures.some((picture) => coloringOf(picture) === 'tone' && decodable(homes.dataHome, picture)),
     )
 
     if (left) {
@@ -644,7 +707,7 @@ export async function moveColors(home: string, say: (line: string) => void, user
     }
   }
 
-  writeInstalled(home, { ...readInstalled(home), colorsMoved: true })
+  writeInstalled(homes, { ...readInstalled(homes), colorsMoved: true })
 }
 
 async function upgrade(
@@ -657,8 +720,9 @@ async function upgrade(
   const plan = planUpgrade(state, paths)
   const pointed = applyInit(plan, host)
   verify(plan)
-  await moveColors(paths.configHome, say(interactive), paths.home)
-  await redrawPictures(paths.configHome, say(interactive), paths.home)
+
+  await moveColors(paths, say(interactive), paths.home)
+  await redrawPictures(paths, say(interactive), paths.home)
 
   const lines = [
     `${reopen(here).padEnd(18)}Open tabs run the new layer — new tabs already do`,
@@ -729,7 +793,7 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
   }
 
   const home = homedir()
-  const configHome = configDir()
+  const homes = homesOf()
   const host = systemHost()
 
   if (!hasZsh(host)) {
@@ -746,8 +810,8 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
     throw new Error(`ttheme runs on Node.js ${LEAST_NODE} or newer, not ${node} — update Node.js first`)
   }
 
-  await refreshCommons(configHome, AUTO_TIMEOUT).catch(() => {
-    if (readCommons(configHome).works.length === 0) {
+  await refreshCommons(homes.cacheHome, AUTO_TIMEOUT).catch(() => {
+    if (readCommons(homes.cacheHome).works.length === 0) {
       console.log('The list of works did not load: palettes are listed without their works until `ttheme update`\n')
     }
   })
@@ -755,16 +819,14 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
   const runner = runnerOf(host.env.npm_config_user_agent)
   const wtHome = windowsAppData(host)
   const wtProfile = process.env.WT_PROFILE_ID
-  const stateDir = stateRoot()
 
   const paths: InitPaths = {
     root: ROOT,
     home,
-    configHome,
+    ...homes,
     zdotdir: zdotdirOf(host, home),
     shells: shellsOf(host, process.ppid),
     platform: host.platform,
-    stateDir,
     claudeHome: agentHomes(home, process.env).claude,
     runner,
     ...(wtHome ? { wtHome } : {}),
@@ -774,7 +836,7 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
   const here = invokingShell(host.run, process.ppid) ?? shellNamed(host.env.SHELL) ?? 'zsh'
   const detected = detectTerminal(process.env)
   const preselected = offered(paths, host).filter((t) => t === detected)
-  const existing = installedState(configHome)
+  const existing = installedState(homes)
 
   if (flags.yes && existing) {
     await upgrade(existing, paths, host, false, here)
@@ -796,7 +858,7 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
     const plan = planInit(opts, paths)
     const pointed = applyInit(plan, host)
     verify(plan)
-    await moveColors(configHome, say(false), home)
+    await moveColors(homes, say(false), home)
     report(plan, pointed, here)
 
     return
@@ -805,7 +867,7 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
   p.intro(`Setting up ttheme ${paint.accent(pkg.version)}`)
 
   if (existing) {
-    const from = installedVersion(configHome)
+    const from = installedVersion(homes)
 
     const keep = accepted(
       await p.confirm({
@@ -824,9 +886,9 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
   }
 
   const terminals = await askTerminals(detected, existing?.terminals ?? preselected, paths, host)
-  const mode = await askMode(configHome, terminals, existing !== undefined)
+  const mode = await askMode(homes.configHome, terminals, existing !== undefined)
   const worn: Mode = mode === 'auto' ? (readAppearance() ?? systemAppearance(host) ?? 'dark') : mode
-  const made = existing ? againManifest(existing, paths) : manifestOf(readPackaged(ROOT, configHome))
+  const made = existing ? againManifest(existing, paths) : manifestOf(readPackaged(ROOT, homes.cacheHome))
   const manifest = { ...made, palettes: made.palettes.map((entry) => inMode(entry, worn)) }
 
   const palettes = existing
@@ -845,7 +907,7 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
     (TRAITS[detected].paints ||
       (detected === 'warp' &&
         terminals.includes('warp') &&
-        existsSync(warpSettings(home, configHome, warpChannelOf(process.env)))))
+        existsSync(warpSettings(home, homes.configHome, warpChannelOf(process.env)))))
 
   const wear = accepted(
     await p.confirm({
@@ -863,12 +925,12 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
       mode === 'auto'
         ? 'Show every palette in the mode the system is in, following it as it changes'
         : `Show every palette in its ${mode} mode`,
-      `Copy ${plan.copies.length} files under ${configHome}`,
+      `Copy ${plan.copies.length} files under ${ttData(homes.dataHome)}`,
       `Write ${plan.settings.file}`,
       ...plan.edits.map((e) => `Edit ${e.file} — a ttheme block: ${e.about}`),
       ...plan.writes.map((w) => `Write ${w.file} — ${w.about}`),
-      ...wiringPlan(configHome, plan.installed, home),
-      ...unwiringPlan(configHome, existing, terminals, home),
+      ...wiringPlan(homes, plan.installed, home),
+      ...unwiringPlan(homes, existing, terminals, home),
       ...(skills.length > 0
         ? [`Add the ${SKILL} skill — ${skills.map((target) => tilde(skillPath(target, plan.agents), home)).join(', ')}`]
         : []),
@@ -900,13 +962,13 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
 
   const pointed = applyInit(plan, host)
   verify(plan)
-  await moveColors(configHome, say(true), home)
-  await redrawPictures(configHome, say(true), home)
+  await moveColors(homes, say(true), home)
+  await redrawPictures(homes, say(true), home)
 
   if (wear && choose) {
-    pickDefault(configHome)
+    pickDefault(homes.dataHome)
   }
 
-  const installed = readInstalled(configHome)
-  receipt({ ...plan, installed }, manifest, opts, paintStartup(manifest, installed, configHome), pointed, here)
+  const installed = readInstalled(homes)
+  receipt({ ...plan, installed }, manifest, opts, paintStartup(manifest, installed, homes), pointed, here)
 }

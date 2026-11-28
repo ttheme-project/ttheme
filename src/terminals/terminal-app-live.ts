@@ -8,6 +8,7 @@ import { backgroundsDir } from '../pictures/backdrop.ts'
 import { readBackdrop } from '../pictures/conf.ts'
 import { rewrite } from '../store/edits.ts'
 import { readInstalled } from '../store/installed.ts'
+import type { Homes } from '../store/paths.ts'
 import { colorless, paletteOsc, queryTerminalColors, restoreOsc, specColors } from './osc.ts'
 import { detectTerminal, type Live, SETTLE_MS, sendColors } from './terminal.ts'
 import { canvasFor, heldIn, terminalPictures, terminalProfile, terminalScript, windowOf } from './terminal-app.ts'
@@ -17,7 +18,7 @@ type Env = Record<string, string | undefined>
 export function terminalLive(
   env: Env,
   tty: boolean,
-  configHome: string,
+  homes: Homes,
   home = homedir(),
   write: (text: string) => void = sendColors,
 ): Live | undefined {
@@ -27,17 +28,17 @@ export function terminalLive(
 
   const [name = '', version = '-'] = (env.TTHEME_TERMINAL_SHOWN ?? '').split(' ')
   const at = env.TTHEME_TTY
-  const picture = name ? readBackdrop(backgroundsDir(configHome), name, home) : undefined
-  const files = heldIn(terminalPictures(configHome)).get(stem(name)) ?? []
+  const picture = name ? readBackdrop(backgroundsDir(homes.dataHome), name, home) : undefined
+  const files = heldIn(terminalPictures(homes.dataHome)).get(stem(name)) ?? []
   const file = files.find((one) => one === `${owned(name)}.${version}.png`) ?? files[0]
 
   if (!at || !picture || version === '-' || !file || !existsSync(picture.image)) {
     return undefined
   }
 
-  const own = join(terminalPictures(configHome), file)
-  const args = ['-l', 'JavaScript', terminalScript(configHome), 'tab', at, terminalProfile(name)]
-  const base = readInstalled(configHome).terminalBase ?? 'Basic'
+  const own = join(terminalPictures(homes.dataHome), file)
+  const args = ['-l', 'JavaScript', terminalScript(homes.dataHome), 'tab', at, terminalProfile(name)]
+  const base = readInstalled(homes).terminalBase ?? 'Basic'
   const window = windowOf(env, home)
   const kept = readFileSync(own)
   let source: Rgba | undefined
@@ -66,7 +67,7 @@ export function terminalLive(
 
   const show = (background: string, osc: string) => {
     source ??= decodePng(new Uint8Array(readFileSync(picture.image)))
-    const out = join(terminalPictures(configHome), `${owned(name)}.h${process.pid}-${++made}.png`)
+    const out = join(terminalPictures(homes.dataHome), `${owned(name)}.h${process.pid}-${++made}.png`)
     rewrite(
       held,
       out,

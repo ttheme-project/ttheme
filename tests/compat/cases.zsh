@@ -254,7 +254,7 @@ __cc_kitty() {
 }
 
 __cc_logo() {
-  local dir=${TTHEME_CONFIG:h}/backgrounds got
+  local dir=$TTHEME_DATA/backgrounds got
   local -i seen=0
   if [[ $TTHEME_ADAPTER != kitty ]]; then
     __cc_report logo-over fail "only kitty shows a tab's picture as a window logo"
@@ -334,7 +334,7 @@ __cc_profiles() {
     done
     return
   fi
-  dir=${TTHEME_CONFIG:h}/terminal-app
+  dir=$TTHEME_DATA/terminals/terminal-app
   held=($dir/ttheme-*.png(N))
   if (( ! $+functions[__tt_terminal_switch] || ! ${#held} )); then
     for id in profile-picture picture-held picture-renamed picture-gone; do
@@ -826,7 +826,7 @@ __cc_system() {
     fi
   fi
   print -r -- "$mine" > $TTHEME_WARP_SETTINGS.cc && mv -f $TTHEME_WARP_SETTINGS.cc $TTHEME_WARP_SETTINGS
-  rm -f $TTHEME_HOME/$TTHEME_WARP_NAME.system
+  rm -f $TTHEME_STATE_DIR/$TTHEME_WARP_NAME.system
   __tt_osc_reset
   sleep 0.3
   printf '\e[H\e[2J'

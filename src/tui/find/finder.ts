@@ -24,6 +24,7 @@ import { SCENES } from '../../core/scenes.ts'
 import { POSITIONS } from '../../core/theme.ts'
 import type { Pick } from '../../pictures/fit.ts'
 import { Renderer } from '../../pictures/render.ts'
+import type { Homes } from '../../store/paths.ts'
 import { blurOf, coloringFor, settingDefault, stickerOf } from '../../store/wiring.ts'
 import { WIPE } from '../../terminals/graphics.ts'
 import { CLEAR } from '../../terminals/terminal.ts'
@@ -115,13 +116,13 @@ export class Finder {
   private readonly installing: Installs
   private readonly own: Own
 
-  constructor(home: string, manifest: Manifest, entry: PaletteEntry, tag: string, io: FindIO, start?: Start) {
+  constructor(homes: Homes, manifest: Manifest, entry: PaletteEntry, tag: string, io: FindIO, start?: Start) {
     this.start = start
     this.visit = io.visit
     this.net = io.net
     const tone = backdropTone(entry)
-    const blurring = blurOf(home)
-    const sticker = stickerOf(home)
+    const blurring = blurOf(homes.configHome)
+    const sticker = stickerOf(homes.configHome)
     const values = settingValues(process.env)
     const read = (name: string) => values.get(name) as string
     const untuned: Tuning = { size: 'fill', at: TOP_RIGHT, opacity: tone.opacity }
@@ -164,7 +165,7 @@ export class Finder {
       tiles: [],
       installed: [],
       queue: [],
-      held: heldOf(home, entry.name),
+      held: heldOf(homes.dataHome, entry.name),
       checked: 0,
       total: 0,
       hunt: tag === '' ? undefined : { step: 'fetch' },
@@ -182,7 +183,7 @@ export class Finder {
       details: false,
       tune: { ...untuned },
       untuned,
-      coloring: coloringFor(home),
+      coloring: coloringFor(homes.configHome),
       query: tag === '' ? { text: '' } : undefined,
       chips: [],
       keyed: process.env.TTHEME_HELP_BOX !== 'off',
@@ -198,7 +199,7 @@ export class Finder {
       write: (text) => this.write(text),
     })
     this.kept = new Kept({
-      home,
+      homes,
       manifest,
       entry,
       signal: this.signal,
@@ -214,7 +215,7 @@ export class Finder {
     this.thumbs = new Thumbs({
       view: this.whole,
       grid: () => this.grid(),
-      home,
+      homes,
       entry,
       scratch: this.scratch,
       signal: this.signal,
@@ -307,7 +308,7 @@ export class Finder {
     this.installing = new Installs({
       view: this.whole,
       grid: () => this.grid(),
-      home,
+      homes,
       entry,
       tone,
       blurring,

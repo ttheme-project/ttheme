@@ -4,7 +4,7 @@ import { WIRED, type Wired } from '../core/wired.ts'
 import { readMarketplaces } from '../store/available.ts'
 import { systemHost } from '../store/host.ts'
 import { readInstalled } from '../store/installed.ts'
-import { configHome } from '../store/paths.ts'
+import { homesOf } from '../store/paths.ts'
 import { WIRINGS } from '../terminals/index.ts'
 import { interactive } from '../tui/terminal.ts'
 import { InputError } from './answer.ts'
@@ -19,10 +19,10 @@ export async function runWire(name: string): Promise<number> {
 
   const id = name as Wired
   const wiring = WIRINGS[id]
-  const config = configHome()
+  const homes = homesOf()
   const home = homedir()
   const host = systemHost()
-  const state = readInstalled(config)
+  const state = readInstalled(homes)
 
   if (state.terminals.includes(id)) {
     console.log(`${wiring.name} is wired already`)
@@ -30,7 +30,7 @@ export async function runWire(name: string): Promise<number> {
     return 0
   }
 
-  const setup = { configHome: config, home }
+  const setup = { ...homes, home }
 
   if (!wiring.offered(setup, host)) {
     throw new Error(`${wiring.name} cannot be wired on this system`)
@@ -43,8 +43,8 @@ export async function runWire(name: string): Promise<number> {
   const alone = { ...state, ...(wiring.installs?.(setup) ?? {}), terminals: [id] }
   p.note(
     [
-      ...wiringPlan(config, alone, home),
-      ...wiringNotes(config, alone, home),
+      ...wiringPlan(homes, alone, home),
+      ...wiringNotes(homes, alone, home),
       `Each config is backed up once to <file>.ttheme.bak before the first edit — \`${launch(state.runner ?? 'npx', 'uninstall')}\` takes it all out`,
     ].join('\n'),
     `Wiring ${wiring.name}`,
@@ -57,8 +57,8 @@ export async function runWire(name: string): Promise<number> {
   }
 
   const wired = { ...alone, terminals: [...state.terminals, id] }
-  const pointed = commit(config, readMarketplaces(config), state, wired, [id], host, home)
-  const next = wiringNext(config, { ...readInstalled(config), terminals: [id] }, pointed, home)
+  const pointed = commit(homes, readMarketplaces(homes), state, wired, [id], host, home)
+  const next = wiringNext(homes, { ...readInstalled(homes), terminals: [id] }, pointed, home)
 
   if (next.length > 0) {
     p.note(next.join('\n'), 'Next')

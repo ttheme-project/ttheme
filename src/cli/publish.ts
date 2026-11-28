@@ -8,6 +8,7 @@ import { readWorkFiles } from '../core/own.ts'
 import { available, readBundled, readMarketplaces } from '../store/available.ts'
 import { writeAtomic } from '../store/edits.ts'
 import { warning, workFiles, worksDir } from '../store/local.ts'
+import type { Homes } from '../store/paths.ts'
 import { TOPIC } from '../store/sources.ts'
 
 const exec = promisify(execFile)
@@ -302,10 +303,10 @@ export function proposalsFor(
   )
 }
 
-export function writeProposals(home: string, dir: string, subjects: readonly (string | undefined)[]): Proposal[] {
+export function writeProposals(homes: Homes, dir: string, subjects: readonly (string | undefined)[]): Proposal[] {
   const proposals = proposalsFor(
-    available(home, readMarketplaces(home, false), false).works,
-    readBundled(home).commons.works,
+    available(homes, readMarketplaces(homes, false), false).works,
+    readBundled(homes).commons.works,
     dir,
     subjects,
   )

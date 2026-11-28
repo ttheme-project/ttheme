@@ -6,6 +6,7 @@ import { owned } from '../core/theme.ts'
 import { mark } from '../core/trace.ts'
 import { writeAtomic } from '../store/edits.ts'
 import { readInstalled, worn } from '../store/installed.ts'
+import type { Homes } from '../store/paths.ts'
 import { modeFor } from '../store/wiring.ts'
 import { type WarpLook, type WarpPicture, warpTheme, warpThemeFile } from './emit/warp.ts'
 import { colorless } from './osc.ts'
@@ -27,9 +28,9 @@ type Env = Record<string, string | undefined>
 
 export const WARP_SETTLE = 150
 
-function wired(configHome: string): boolean {
+function wired(homes: Homes): boolean {
   try {
-    return readInstalled(configHome).terminals.includes('warp')
+    return readInstalled(homes).terminals.includes('warp')
   } catch {
     return false
   }
@@ -71,27 +72,27 @@ function pictureOf(dir: string, file: string | undefined): WarpPicture | undefin
   return m?.[1] ? { image: m[1], opacity: Number(m[2]) / 100 } : undefined
 }
 
-export function warpLive(env: Env, tty: boolean, configHome: string, home = homedir()): Live | undefined {
+export function warpLive(env: Env, tty: boolean, homes: Homes, home = homedir()): Live | undefined {
   if (!tty || colorless(env) || env.TMUX || detectTerminal(env) !== 'warp') {
     return undefined
   }
 
   const channel = warpChannelOf(env)
-  const settings = warpSettings(home, configHome, channel)
+  const settings = warpSettings(home, homes.configHome, channel)
 
-  if (!existsSync(settings) || !wired(configHome)) {
+  if (!existsSync(settings) || !wired(homes)) {
     return undefined
   }
 
   const dir = warpThemes(home, channel)
   const views: string[] = []
-  const own = env.TTHEME_WARP_WEARS ?? worn(readInstalled(configHome))
-  const mode = modeFor(configHome)
+  const own = env.TTHEME_WARP_WEARS ?? worn(readInstalled(homes))
+  const mode = modeFor(homes.configHome)
   const picture = pictureOf(dir, own && warpInstalled(dir, own, mode))
   let settle: NodeJS.Timeout | undefined
   let known: NodeJS.Timeout | undefined
 
-  const wear = (value: string) => wearWarpTheme(settings, value, configHome, channel)
+  const wear = (value: string) => wearWarpTheme(settings, value, homes.stateHome, channel)
 
   const sweep = (keep?: string) => {
     for (const view of views.splice(0)) {

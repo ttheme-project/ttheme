@@ -9,7 +9,7 @@ import { frameAt } from '../pictures/backdrop.ts'
 import type { ProfileBackground } from '../pictures/conf.ts'
 import { rewrite, writeAtomic } from '../store/edits.ts'
 import type { Host } from '../store/host.ts'
-import { stateRoot } from '../store/paths.ts'
+import { type DataHome, stateRoot, ttTerminals } from '../store/paths.ts'
 import { pointingOf, readText } from './common.ts'
 import { terminalApp as emitter } from './emit/terminal-app.ts'
 import type { Ctx, Defaults, Moment, Wiring } from './types.ts'
@@ -22,12 +22,12 @@ export function terminalProfile(palette: string): string {
   return `${OURS}${palette}`
 }
 
-export function terminalScript(configHome: string): string {
-  return join(configHome, 'ttheme', 'terminal-app.js')
+export function terminalScript(dataHome: DataHome): string {
+  return join(ttTerminals(dataHome), 'terminal-app.js')
 }
 
-export function terminalPictures(configHome: string): string {
-  return join(configHome, 'ttheme', 'terminal-app')
+export function terminalPictures(dataHome: DataHome): string {
+  return join(ttTerminals(dataHome), 'terminal-app')
 }
 
 function terminalWindow(env: Host['env'], home: string): string {
@@ -222,8 +222,8 @@ function run(argv) {
 }
 `
 
-function script(host: Host, configHome: string, args: string[]): string | undefined {
-  return host.run('osascript', ['-l', 'JavaScript', terminalScript(configHome), ...args])
+function script(host: Host, dataHome: DataHome, args: string[]): string | undefined {
+  return host.run('osascript', ['-l', 'JavaScript', terminalScript(dataHome), ...args])
 }
 
 function current(host: Host): string | undefined {
@@ -295,7 +295,7 @@ function pictureVersions(dir: string): string {
 
 function versions(ctx: Ctx): string {
   const pictures = new Map(
-    [...heldIn(terminalPictures(ctx.configHome))].map(([of, files]) => [of, (LAID.exec(files[0] as string) ?? [])[2]]),
+    [...heldIn(terminalPictures(ctx.dataHome))].map(([of, files]) => [of, (LAID.exec(files[0] as string) ?? [])[2]]),
   )
 
   return ctx.entries
@@ -315,7 +315,7 @@ function versions(ctx: Ctx): string {
 }
 
 function lay(ctx: Ctx): Map<string, string> {
-  const dir = terminalPictures(ctx.configHome)
+  const dir = terminalPictures(ctx.dataHome)
   const ahead = join(dir, 'other')
   const held = heldIn(dir)
   const window = windowOf(ctx.host.env, ctx.home)
@@ -416,7 +416,7 @@ function lay(ctx: Ctx): Map<string, string> {
 }
 
 function write(ctx: Ctx, laid: ReadonlyMap<string, string>): void {
-  script(ctx.host, ctx.configHome, [
+  script(ctx.host, ctx.dataHome, [
     'write',
     baseOf(ctx.state, ctx.host),
     ...ctx.themes.flatMap((theme) => [terminalProfile(theme.name), ...slots(theme), laid.get(theme.name) ?? '-']),
@@ -436,7 +436,7 @@ const defaults: Defaults = {
     const pointing = pointingOf(moment.startup, take, now?.startsWith(OURS) === true)
 
     if (moment.state.palettes.length === 0) {
-      script(moment.host, moment.configHome, ['drop'])
+      script(moment.host, moment.dataHome, ['drop'])
     }
 
     const want =
@@ -456,7 +456,7 @@ const defaults: Defaults = {
 
     const running = Boolean(moment.host.run('pgrep', ['-x', 'Terminal']))
 
-    return { restart: running && script(moment.host, moment.configHome, ['loaded', want]) !== '1' }
+    return { restart: running && script(moment.host, moment.dataHome, ['loaded', want]) !== '1' }
   },
 }
 
@@ -467,7 +467,7 @@ export const terminalApp: Wiring = {
   offered: (_, host) => host.platform === 'darwin',
   present: () => false,
   sync(ctx, out) {
-    out.write(terminalScript(ctx.configHome), TERMINAL_JS)
+    out.write(terminalScript(ctx.dataHome), TERMINAL_JS)
     write(ctx, lay(ctx))
   },
   pictures(ctx) {
@@ -475,7 +475,7 @@ export const terminalApp: Wiring = {
   },
   layer: (ctx, host) => ({
     TTHEME_TERMINAL_APP_BASE: baseOf(ctx.state, host),
-    TTHEME_TERMINAL_PICTURES: pictureVersions(terminalPictures(ctx.configHome)),
+    TTHEME_TERMINAL_PICTURES: pictureVersions(terminalPictures(ctx.dataHome)),
     TTHEME_TERMINAL_VERSIONS: versions(ctx),
   }),
   plan: (ctx) => [

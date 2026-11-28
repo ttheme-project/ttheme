@@ -1,4 +1,5 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { dirname } from 'node:path'
 import { isMainThread, parentPort, Worker } from 'node:worker_threads'
 import type { Coloring, Colors, Tone } from '../core/backdrop-tone.ts'
@@ -8,6 +9,7 @@ import { contain, decodeImage, encodeRgba, transparency } from '../core/png.ts'
 import type { SharedPicture } from '../core/theme.ts'
 import { mark } from '../core/trace.ts'
 import { writeAtomic } from '../store/edits.ts'
+import type { DataHome } from '../store/paths.ts'
 import {
   backgroundsDir,
   type Framing,
@@ -80,7 +82,7 @@ interface Backdrop {
   job: 'backdrop'
   from: string
   source: string
-  home: string
+  dataHome: DataHome
   colors: Colors
   tone: Tone
   origin: {
@@ -111,7 +113,7 @@ export interface Shown {
 
 interface Redraw {
   job: 'redraw'
-  home: string
+  dataHome: DataHome
   user: string
   name: string
   key: string
@@ -124,7 +126,7 @@ interface Redraw {
 
 interface Shrink {
   job: 'shrink'
-  home: string
+  dataHome: DataHome
   name: string
   key: string
 }
@@ -176,7 +178,7 @@ async function work(task: Task): Promise<number | boolean | Look | Picture | Sho
 
   if (task.job === 'redraw') {
     return redrawOne(
-      task.home,
+      task.dataHome,
       task.name,
       task.key,
       task.paint,
@@ -189,7 +191,7 @@ async function work(task: Task): Promise<number | boolean | Look | Picture | Sho
   }
 
   if (task.job === 'shrink') {
-    return writeThumb(task.home, task.name, task.key)
+    return writeThumb(task.dataHome, task.name, task.key)
   }
 
   if (task.job === 'show') {
@@ -223,7 +225,7 @@ async function work(task: Task): Promise<number | boolean | Look | Picture | Sho
 
   if (task.job === 'backdrop') {
     installBackdrop(
-      task.home,
+      task.dataHome,
       task.colors,
       task.tone,
       image,
@@ -237,11 +239,11 @@ async function work(task: Task): Promise<number | boolean | Look | Picture | Sho
       task.coloring,
       task.sticker,
     )
-    const picture = rackOf(task.home, task.colors.name).find((p) => p.key === imageKey(task.origin))
+    const picture = rackOf(task.dataHome, task.colors.name).find((p) => p.key === imageKey(task.origin))
     const tune = picture && task.shared ? framedBy(picture, task.shared) : task.tune
 
     if (tune && picture) {
-      writeTune(backgroundsDir(task.home), picture, tune, task.aligns ?? true, task.user ?? task.home)
+      writeTune(backgroundsDir(task.dataHome), picture, tune, task.aligns ?? true, task.user ?? homedir())
     }
 
     return 0

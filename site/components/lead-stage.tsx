@@ -64,20 +64,24 @@ export function LeadCredits() {
     <div data-lead-credits>
       {STICKER_CREDITS.map((credit, at) => (
         <p data-lead-credit={credit.name} data-on={String(at === 0)}>
-          <span class="sr-only" safe>{`${credit.verb} `}</span>
-          {credit.artist === null ? null : (
+          {credit.namedOnLanding ? (
             <>
-              <span lang={credit.japanese ? 'ja' : undefined} translate="no" safe>
-                {credit.artist}
-              </span>{' '}
+              <span class="sr-only" safe>{`${credit.verb} `}</span>
+              {credit.artist === null ? null : (
+                <>
+                  <span lang={credit.japanese ? 'ja' : undefined} translate="no" safe>
+                    {credit.artist}
+                  </span>{' '}
+                </>
+              )}
+              <a href={credit.profile} target="_blank" rel="noopener">
+                <b translate="no" safe>
+                  {credit.handle}
+                </b>
+                <span class="sr-only">, opens in a new tab</span>
+              </a>
             </>
-          )}
-          <a href={credit.profile} target="_blank" rel="noopener">
-            <b translate="no" safe>
-              {credit.handle}
-            </b>
-            <span class="sr-only">, opens in a new tab</span>
-          </a>
+          ) : null}
           <a href={credit.post} target="_blank" rel="noopener">
             <BrandIcon icon={credit.siteIcon} />
             <span class="sr-only">Original post</span>

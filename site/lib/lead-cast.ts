@@ -20,6 +20,8 @@ export interface StickerCredit {
   handle: string
   profile: string
   japanese: boolean
+  // The landing drops the name when /credits carries it alone.
+  namedOnLanding: boolean
   siteIcon: SimpleIcon
   post: string
   license: { brand: string; icon: SimpleIcon; terms: string; url: string } | null
@@ -35,6 +37,7 @@ export const STICKER_CREDITS: readonly StickerCredit[] = [
     handle: '@kmym97457689',
     profile: 'https://x.com/kmym97457689',
     japanese: false,
+    namedOnLanding: true,
     siteIcon: siX,
     post: 'https://x.com/kmym97457689/status/2099432694958719085',
     license: null,
@@ -48,6 +51,7 @@ export const STICKER_CREDITS: readonly StickerCredit[] = [
     handle: 'lllP3lll',
     profile: 'https://www.deviantart.com/lllp3lll',
     japanese: false,
+    namedOnLanding: false,
     siteIcon: siDeviantart,
     post: 'https://www.deviantart.com/lllp3lll/art/Konata-53704375',
     license: {

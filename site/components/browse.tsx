@@ -645,6 +645,7 @@ function Publish({ class: className }: { class?: string }) {
         <li class="grid grid-cols-[1.25rem_minmax(0,1fr)] items-center gap-2.5">
           <span class="font-mono text-xs text-muted-foreground">{PUBLISH.length + 1}</span>
           <span class="px-3 text-sm text-soft-foreground">
+            <BrandIcon icon={siGithub} class="mr-1 inline-block size-3.5 align-text-bottom" />
             Push it to GitHub with the <code class="font-mono text-xs text-foreground">ttheme-marketplace</code> topic
           </span>
         </li>

@@ -162,7 +162,7 @@ export function ArtCallDialog({ lead, sticker }: { lead: Theme; sticker: string 
                 />
                 <Way
                   icon={<Brand icon={siX} />}
-                  name="X"
+                  name="X (Twitter)"
                   address={`@${ART_X}`}
                   action={
                     <LinkButton

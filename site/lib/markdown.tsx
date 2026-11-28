@@ -1,6 +1,7 @@
 import { escapeHtml } from '@kitajs/html'
 import { Check, ChevronRight, Copy, type IconNode, Info, Lightbulb, TriangleAlert } from 'lucide'
 import { Marked, Renderer, type Token, type Tokens } from 'marked'
+import { type SimpleIcon, siGithub, siNpm, siX } from 'simple-icons'
 import { ChoiceRow, CommandRow, TABBED, type Tabbed } from '@/components/command-row'
 import { DocIconTile } from '@/components/doc-icon'
 import { HeadingAnchor } from '@/components/heading-anchor'
@@ -11,7 +12,7 @@ import { TerminalName } from '@/components/terminal-list'
 import { buttonVariants } from '@/components/ui/button'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { highlightHtml } from '@/lib/highlight'
-import { Icon } from '@/lib/icons'
+import { BrandIcon, Icon } from '@/lib/icons'
 import type { DocIcon } from '@/lib/menu'
 import { idsOf, playPins, readPins, swatchOf } from '@/lib/pins-play'
 import { html } from '@/lib/render'
@@ -83,6 +84,12 @@ const FOLD = '<details data-slot="collapsible" data-closed data-fold>'
 const TAB = /\btab="([^"]+)"/
 
 const SITE_ORIGIN = 'https://ttheme.dev'
+
+const BRANDS = new Map<string, SimpleIcon>([
+  ['github.com', siGithub],
+  ['npmjs.com', siNpm],
+  ['x.com', siX],
+])
 
 export function slugOf(text: string): string {
   return text
@@ -453,7 +460,13 @@ function markdown(doc: Doc, place: Place): Marked {
         const local = href.startsWith(`${SITE_ORIGIN}/`) ? href.slice(SITE_ORIGIN.length) : href
 
         if (/^https?:\/\//.test(local)) {
-          return `<a href="${escapeHtml(local)}"${named} target="_blank" rel="noopener">${text}</a>`
+          const brand = BRANDS.get(new URL(local).hostname.replace(/^www\./, ''))
+
+          const mark = brand
+            ? html(<BrandIcon icon={brand} class="mr-1 inline-block size-3.5 align-text-bottom" />)
+            : ''
+
+          return `<a href="${escapeHtml(local)}"${named} target="_blank" rel="noopener">${mark}${text}</a>`
         }
 
         const resolved = local.startsWith('/') ? local : place.resolve(local)

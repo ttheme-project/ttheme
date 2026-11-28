@@ -7,7 +7,7 @@ import { BrandIcon, NewTab } from '@/lib/icons'
 const LINKS: { label: string; href: string; brand?: SimpleIcon }[] = [
   { label: 'GitHub', href: REPO_URL, brand: siGithub },
   { label: 'npm', href: NPM_URL, brand: siNpm },
-  { label: 'X', href: X_URL, brand: siX },
+  { label: 'X (Twitter)', href: X_URL, brand: siX },
   { label: 'Report a Bug', href: `${REPO_URL}/issues/new/choose` },
 ]
 

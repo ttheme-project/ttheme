@@ -31,8 +31,8 @@ const COLUMNS: { title: string; links: { label: string; href: string; brand?: Si
       { label: 'Docs', href: '/docs' },
       { label: 'GitHub', href: REPO_URL, brand: siGithub },
       { label: 'npm', href: NPM_URL, brand: siNpm },
-      { label: 'X', href: X_URL, brand: siX },
-      { label: 'Report a Bug', href: `${REPO_URL}/issues/new/choose` },
+      { label: 'X (Twitter)', href: X_URL, brand: siX },
+      { label: 'Report a Bug', href: `${REPO_URL}/issues/new/choose`, brand: siGithub },
       { label: 'Credits', href: CREDITS_PATH },
     ],
   },
@@ -108,7 +108,7 @@ function Columns({ current, plain = false }: { current: string; plain?: boolean 
                   aria-current={link.href === current ? 'page' : undefined}
                   class="rounded-sm text-sm text-soft-foreground underline decoration-transparent decoration-2 underline-offset-4 aria-[current=page]:text-foreground aria-[current=page]:decoration-primary"
                 >
-                  {link.brand && !plain ? (
+                  {link.brand ? (
                     <BrandIcon icon={link.brand} class="mr-1.5 inline-block size-3.5 align-middle" />
                   ) : null}
                   <span>{outside(link.href) ? <OutLabel label={link.label} /> : <span safe>{link.label}</span>}</span>

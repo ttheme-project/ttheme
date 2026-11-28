@@ -20,11 +20,10 @@ export interface StickerCredit {
   handle: string
   profile: string
   japanese: boolean
-  site: string
   siteIcon: SimpleIcon
   post: string
   license: { brand: string; icon: SimpleIcon; terms: string; url: string } | null
-  after: { work: string; holder: string; url: string } | null
+  after: { work: string } | null
 }
 
 export const STICKER_CREDITS: readonly StickerCredit[] = [
@@ -36,7 +35,6 @@ export const STICKER_CREDITS: readonly StickerCredit[] = [
     handle: '@kmym97457689',
     profile: 'https://x.com/kmym97457689',
     japanese: false,
-    site: 'X',
     siteIcon: siX,
     post: 'https://x.com/kmym97457689/status/2099432694958719085',
     license: null,
@@ -50,7 +48,6 @@ export const STICKER_CREDITS: readonly StickerCredit[] = [
     handle: 'lllP3lll',
     profile: 'https://www.deviantart.com/lllp3lll',
     japanese: false,
-    site: 'DeviantArt',
     siteIcon: siDeviantart,
     post: 'https://www.deviantart.com/lllp3lll/art/Konata-53704375',
     license: {
@@ -59,11 +56,7 @@ export const STICKER_CREDITS: readonly StickerCredit[] = [
       terms: 'CC BY-NC-SA 3.0',
       url: 'https://creativecommons.org/licenses/by-nc-sa/3.0/',
     },
-    after: {
-      work: "Comp H's Vol.3",
-      holder: '©美水かがみ/らっきー☆ぱらだいす',
-      url: 'https://yande.re/post/show/4380',
-    },
+    after: { work: "Comp H's Vol.3" },
   },
 ]
 

@@ -132,11 +132,10 @@ export function Credits({ facts }: { facts: Facts }) {
                     <span class="font-medium text-foreground" translate="no" safe>
                       {credit.handle}
                     </span>
-                    <span class="sr-only" safe>{` on ${credit.site}`}</span>
                   </StickerLink>{' '}
                   <StickerLink href={credit.post}>
                     <BrandIcon icon={credit.siteIcon} class="size-3 flex-none" />
-                    <span class="sr-only" safe>{`Original post on ${credit.site}`}</span>
+                    <span class="sr-only">Original post</span>
                   </StickerLink>
                   {credit.license === null ? null : (
                     <>
@@ -151,12 +150,10 @@ export function Credits({ facts }: { facts: Facts }) {
                   {credit.after === null ? null : (
                     <>
                       <span>, after the </span>
-                      <StickerLink href={credit.after.url}>
-                        <span class="font-medium text-foreground" translate="no" safe>
-                          {credit.after.work}
-                        </span>
-                      </StickerLink>
-                      <span lang="ja" safe>{` cover, ${credit.after.holder}`}</span>
+                      <span class="font-medium text-foreground" translate="no" safe>
+                        {credit.after.work}
+                      </span>
+                      <span> cover</span>
                     </>
                   )}
                 </li>

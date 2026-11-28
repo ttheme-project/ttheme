@@ -76,12 +76,11 @@ export function LeadCredits() {
             <b translate="no" safe>
               {credit.handle}
             </b>
-            <span class="sr-only" safe>{` on ${credit.site}`}</span>
             <span class="sr-only">, opens in a new tab</span>
           </a>
           <a href={credit.post} target="_blank" rel="noopener">
             <BrandIcon icon={credit.siteIcon} />
-            <span class="sr-only" safe>{`Original post on ${credit.site}`}</span>
+            <span class="sr-only">Original post</span>
             <span class="sr-only">, opens in a new tab</span>
           </a>
           {credit.license === null ? null : (
@@ -95,12 +94,9 @@ export function LeadCredits() {
           {credit.after === null ? null : (
             <span data-lead-after>
               <span>After </span>
-              <a href={credit.after.url} target="_blank" rel="noopener">
-                <b translate="no" safe>
-                  {credit.after.work}
-                </b>
-                <span class="sr-only">, opens in a new tab</span>
-              </a>
+              <b translate="no" safe>
+                {credit.after.work}
+              </b>
             </span>
           )}
         </p>

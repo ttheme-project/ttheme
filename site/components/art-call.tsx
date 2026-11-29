@@ -1,8 +1,9 @@
 import type { PropsWithChildren } from '@kitajs/html'
-import { Mail, Paintbrush, Plus, X } from 'lucide'
+import { Mail, Paintbrush, X } from 'lucide'
 import { type SimpleIcon, siGithub, siX } from 'simple-icons'
 import { Button, LinkButton } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import { SLOT_EDGE, SLOT_FIGURE, SLOT_MARK } from '@/lib/art-slot'
 import { REPO, REPO_URL } from '@/lib/gallery'
 import { BrandIcon, Icon, NewTab } from '@/lib/icons'
 import { CAST } from '@/lib/lead-cast'
@@ -98,6 +99,37 @@ function Brand({ icon }: { icon: SimpleIcon }) {
   return <BrandIcon icon={icon} class="size-4 flex-none" />
 }
 
+const SLOT_MARK_AT = 'translate(118 108) rotate(8) scale(0.144 -0.144) translate(-241.2 6)'
+
+const SLOT_FIGURE_AT = 'translate(-61.622 -23.912) scale(0.46)'
+
+const SLOT_FIGURE_UNITS = 'translate(0 720) scale(0.1 -0.1)'
+
+// The cast's next member: a die-cut sticker of a standing silhouette before a
+// question mark, laid on a shadow and a white backing cut wider than both.
+function ArtSlot() {
+  return (
+    <svg data-art-slot viewBox="0 0 160 116" width="160" height="116" aria-hidden="true">
+      <g data-art-cut="shadow" stroke-linejoin="round">
+        <path transform={SLOT_MARK_AT} d={SLOT_MARK} stroke-width="36.1" />
+        <g transform={SLOT_FIGURE_AT}>
+          <path transform={SLOT_FIGURE_UNITS} d={SLOT_EDGE} stroke-width="113.043" />
+        </g>
+      </g>
+      <g data-art-cut="backing" stroke-linejoin="round">
+        <path transform={SLOT_MARK_AT} d={SLOT_MARK} stroke-width="27.769" />
+        <g transform={SLOT_FIGURE_AT}>
+          <path transform={SLOT_FIGURE_UNITS} d={SLOT_EDGE} stroke-width="86.957" />
+        </g>
+      </g>
+      <path data-art-mark transform={SLOT_MARK_AT} d={SLOT_MARK} />
+      <g transform={SLOT_FIGURE_AT}>
+        <path data-art-figure transform={SLOT_FIGURE_UNITS} d={SLOT_FIGURE} />
+      </g>
+    </svg>
+  )
+}
+
 export function ArtCallDialog({ lead, stickers }: { lead: Theme; stickers: Record<string, string> }) {
   return (
     <Dialog id={ART_CALL} aria-labelledby="art-call-title" data-dock class="w-[min(540px,calc(100%-24px))]">
@@ -130,9 +162,7 @@ export function ArtCallDialog({ lead, stickers }: { lead: Theme; stickers: Recor
                 style={`--ink-left:${member.ink[0]};--ink-right:${1410 - member.ink[1]}`}
               />
             ))}
-            <span data-art-slot>
-              <Icon node={Plus} />
-            </span>
+            <ArtSlot />
           </div>
           <div class="grid gap-6 px-7 pt-6 pb-7 text-sm max-[640px]:px-4">
             <div class="grid gap-2 text-center">

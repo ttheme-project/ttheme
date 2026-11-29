@@ -3410,34 +3410,66 @@ pill-train {
   margin-left: calc(var(--art-h) * (var(--ink-left) / -756 - 0.3));
 }
 
+/* The empty slot is a third sticker that the dialog slaps on each time it
+   opens; it tucks behind the last of the cast. Sticker paper stays white in
+   every palette, as it does on the cast's own pictures. */
 [data-art-slot] {
   flex: none;
-  display: grid;
-  place-items: center;
-  width: calc(var(--spacing) * 19);
-  height: calc(var(--spacing) * 23);
-  margin-left: calc(var(--spacing) * 3);
-  box-sizing: border-box;
-  border: 2px dashed color-mix(in oklab, var(--art-ink) 62%, transparent);
-  border-bottom: 0;
-  border-radius: var(--radius-full, 999px) var(--radius-full, 999px) 0 0;
-  color: var(--art-ink);
+  position: relative;
+  z-index: -2;
+  display: block;
+  width: var(--art-h);
+  height: calc(var(--art-h) * 116 / 160);
+  margin: 0 0 calc(var(--art-h) * -0.025) calc(var(--art-h) * -0.1);
+  overflow: visible;
+  transform-origin: 50% 100%;
+  animation: art-slot-place 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+[data-art-cut='shadow'] {
+  fill: color-mix(in oklab, var(--art-ink) 32%, transparent);
+  stroke: color-mix(in oklab, var(--art-ink) 32%, transparent);
+}
+
+[data-art-cut='backing'] {
+  fill: #f7f7f7;
+  stroke: #f7f7f7;
+}
+
+[data-art-mark] {
+  fill: color-mix(in srgb, var(--art-field) 50%, white);
+}
+
+[data-art-figure] {
+  fill: var(--art-ink);
+}
+
+@keyframes art-slot-place {
+  0% {
+    transform: translate(-3px, -12px) rotate(-7deg) scale(1.06);
+    opacity: 0;
+    filter: drop-shadow(0 10px 8px color-mix(in oklab, color-mix(in oklab, var(--art-field), black 62%) 45%, transparent));
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+    filter: drop-shadow(0 0 0 transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-art-slot] {
+    animation: none;
+  }
 }
 
 @media (width < 640px) {
   [data-art-banner] {
     --art-h: calc(var(--spacing) * 30);
   }
-
-  [data-art-slot] {
-    width: calc(var(--spacing) * 15);
-    height: calc(var(--spacing) * 18);
-  }
-}
-
-[data-art-slot] svg {
-  width: calc(var(--spacing) * 5.5);
-  height: calc(var(--spacing) * 5.5);
 }
 
 @media (width < 640px) {

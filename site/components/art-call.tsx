@@ -29,7 +29,7 @@ export function ArtCallTab() {
           class="flex h-8 flex-none items-center gap-1.5 rounded-lg border border-dashed border-(--fg)/30 px-2.5 text-2xs font-medium text-(--fg)/70 outline-none hover:border-(--fg)/55 hover:text-(--fg) focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Icon node={Paintbrush} class="size-3.5" />
-          {ASK}
+          <span class="max-[640px]:sr-only">{ASK}</span>
         </button>
       )}
     />

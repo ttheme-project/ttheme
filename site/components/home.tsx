@@ -28,8 +28,8 @@ const STEPS = [
 
 function Step({ number, title, text, children }: PropsWithChildren<{ number: number; title: string; text: string }>) {
   return (
-    <li class="flex min-w-0 flex-col gap-2.5 p-6 not-first:border-l max-[1080px]:not-first:border-t max-[1080px]:not-first:border-l-0">
-      <span class="flex items-baseline gap-2.5">
+    <li class="flex min-w-0 flex-col gap-2.5 p-6 not-first:border-l max-[1080px]:not-first:border-t max-[1080px]:not-first:border-l-0 max-[640px]:grid max-[640px]:grid-cols-[4.5rem_minmax(0,1fr)] max-[640px]:gap-x-3 max-[640px]:p-4.5">
+      <span class="flex items-baseline gap-2.5 max-[640px]:row-span-2 max-[640px]:flex-col max-[640px]:items-start max-[640px]:gap-1">
         <span class="font-mono text-sm text-muted-foreground">{number}</span>
         <span class="font-display text-display-sm font-black" safe>
           {title}
@@ -51,7 +51,7 @@ function PerTab({ leads }: { leads: Theme[] }) {
   const tabs = leads.slice(0, FIRST_TABS).map((theme, id) => ({ id, theme }))
 
   return (
-    <tab-showcase class="col-span-2 row-span-2 flex min-w-0 flex-col max-[640px]:col-span-1">
+    <tab-showcase class="col-span-2 row-span-2 flex min-w-0 flex-col max-[640px]:row-span-1">
       <TabWindow tabs={tabs} active={0} next={leads[FIRST_TABS % leads.length] as Theme} />
     </tab-showcase>
   )
@@ -90,7 +90,7 @@ export function Home({
               <h2 id="features" class="font-display text-display-lg font-black">
                 Everything a tab needs
               </h2>
-              <feature-cards class="grid auto-rows-[16.75rem] grid-cols-3 gap-4 max-[960px]:grid-cols-2 max-[640px]:grid-cols-1">
+              <feature-cards class="grid auto-rows-[16.75rem] grid-cols-3 gap-4 max-[960px]:grid-cols-2 max-[640px]:grid-rows-[23.25rem_16.75rem_16.75rem_8.5rem] max-[640px]:gap-3">
                 <PerTab leads={leads} />
                 <CharacterCard characters={features.characters} />
                 <CommunityCard community={features.community} />

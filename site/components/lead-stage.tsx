@@ -29,6 +29,13 @@ const WINDOW_LINES: Line[] = [
   ]),
 ]
 
+const SHORT_PROMPT = '«13»❯ «»'
+
+const SHORT_LINES: Line[] = [
+  [...(linesOf([`${SHORT_PROMPT}ttheme use `])[0] ?? []), OWN_NAME],
+  ...linesOf(['«8»this tab only', `${SHORT_PROMPT}«c» `]),
+]
+
 export function LeadWorld({ stickers }: { stickers: Record<string, string> }) {
   return (
     <div data-lead-world aria-hidden="true">
@@ -51,7 +58,7 @@ export function LeadWorld({ stickers }: { stickers: Record<string, string> }) {
             height="756"
             decoding="async"
             fetchpriority={at === 0 ? 'high' : undefined}
-            style={`--face:${member.face.toFixed(4)};--scale:${member.scale.toFixed(4)}`}
+            style={`--face:${member.face.toFixed(4)};--scale:${member.scale.toFixed(4)};--stand:${member.stand.toFixed(4)};--edge:${member.edge.toFixed(4)}`}
           />
         ))}
       </div>
@@ -205,7 +212,12 @@ export function LeadHero({ cast }: { cast: Theme[] }) {
         <TerminalScreen
           lines={WINDOW_LINES}
           decorative
-          class="overflow-hidden px-4.5 pt-3 pb-4 text-code [--term-leading:1.6]"
+          class="overflow-hidden px-4.5 pt-3 pb-4 text-code [--term-leading:1.6] max-[640px]:hidden"
+        />
+        <TerminalScreen
+          lines={SHORT_LINES}
+          decorative
+          class="hidden overflow-hidden px-3 pt-1.5 pb-3 text-2xs [--term-leading:1.6] max-[640px]:block"
         />
       </TerminalFrame>
     </section>

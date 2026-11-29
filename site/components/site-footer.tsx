@@ -80,17 +80,17 @@ function Columns({ current, plain = false }: { current: string; plain?: boolean 
     <nav
       aria-label="more"
       class={cn(
-        'grid max-[640px]:grid-cols-2 max-[640px]:gap-6',
+        'grid',
         plain
-          ? 'grid-cols-[repeat(3,auto)] justify-start gap-14 lead-stacked:gap-8'
-          : 'col-span-3 grid-cols-3 gap-8 max-[640px]:col-span-2',
+          ? 'grid-cols-[repeat(3,auto)] justify-start gap-14 lead-band:gap-8 max-[640px]:grid-cols-3 max-[640px]:gap-3'
+          : 'col-span-3 grid-cols-3 gap-8 max-[640px]:col-span-2 max-[640px]:grid-cols-2 max-[640px]:gap-6',
       )}
     >
       {COLUMNS.map((column, index) => (
         <div
           class={cn(
             'grid content-start gap-3',
-            column.title === 'Your Own' && 'max-[640px]:order-3 max-[640px]:col-span-2',
+            column.title === 'Your Own' && !plain && 'max-[640px]:order-3 max-[640px]:col-span-2',
           )}
           style={plain ? undefined : `--key:var(--sg${index})`}
         >

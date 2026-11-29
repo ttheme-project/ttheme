@@ -20,7 +20,7 @@ function Copy({ title, children }: PropsWithChildren<{ title: string }>) {
       <h3 class="font-display text-display-sm font-black" safe>
         {title}
       </h3>
-      <p class="text-sm text-pretty text-soft-foreground">{children}</p>
+      <p class="text-sm text-pretty text-soft-foreground max-[640px]:text-xs">{children}</p>
     </>
   )
 }
@@ -40,7 +40,7 @@ export function CharacterCard({ characters }: { characters: FeatureCharacter[] }
           class={ART}
         />
       ))}
-      <div class="relative grid gap-1 px-5.5 pb-5">
+      <div class="relative grid gap-1 px-5.5 pb-5 max-[640px]:px-3.5 max-[640px]:pb-3.5">
         <div role="radiogroup" aria-label="try a character" class="mb-2 flex gap-1.75">
           {characters.map((one, at) => (
             <label
@@ -82,7 +82,7 @@ export function CommunityCard({ community }: { community: FeatureCommunity | nul
           </Badge>
         </>
       ) : null}
-      <div class="relative grid gap-1 px-5.5 pb-5">
+      <div class="relative grid gap-1 px-5.5 pb-5 max-[640px]:px-3.5 max-[640px]:pb-3.5">
         <Copy title="More from the community">
           Browse palettes other fans publish, and add a whole marketplace with one command.
         </Copy>
@@ -118,9 +118,9 @@ export function PictureCard({ picture }: { picture: FeaturePicture | null }) {
           <TerminalScreen
             decorative
             lines={linesOf([`${PROMPT}ttheme use ${picture.theme.name}`, '«8»this tab only', `${PROMPT}«c» `])}
-            class="pointer-events-none absolute top-3.5 left-5.5 text-code"
+            class="pointer-events-none absolute top-3.5 left-5.5 text-code max-[640px]:hidden"
           />
-          <label class="absolute top-23 left-5.5 inline-flex h-7 items-center gap-2 rounded-full bg-glass px-3 text-xs font-medium inset-ring inset-ring-foreground/14 backdrop-blur-[14px] backdrop-saturate-130">
+          <label class="absolute top-23 left-5.5 inline-flex h-7 items-center gap-2 rounded-full bg-glass px-3 text-xs font-medium inset-ring inset-ring-foreground/14 backdrop-blur-[14px] backdrop-saturate-130 max-[640px]:top-3.5 max-[640px]:left-3.5">
             Strength
             <input
               type="range"
@@ -130,12 +130,12 @@ export function PictureCard({ picture }: { picture: FeaturePicture | null }) {
               autocomplete="off"
               aria-label="how strongly the picture shows"
               data-strength
-              class="w-21 accent-primary"
+              class="w-21 accent-primary max-[640px]:w-14"
             />
           </label>
         </>
       ) : null}
-      <div class="relative grid gap-1 px-5.5 pb-5">
+      <div class="relative grid gap-1 px-5.5 pb-5 max-[640px]:px-3.5 max-[640px]:pb-3.5">
         <Copy title="A picture behind the text">
           Tint a picture into the palette's background and set how strongly it shows behind the text.
         </Copy>
@@ -148,7 +148,7 @@ export function MakeCard() {
   return (
     <MeltLink href="/builder">
       <span data-slot="stripes" data-melt aria-hidden="true" class="absolute inset-x-0 top-0 -z-10 h-2/3" />
-      <div class="relative grid gap-1 px-5.5 pb-5">
+      <div class="relative grid gap-1 px-5.5 pb-5 max-[640px]:px-3.5 max-[640px]:pb-3.5">
         <Copy title="Make your own">
           <code class="font-mono text-code text-foreground">ttheme new</code> opens a palette editor in your terminal,
           and <code class="font-mono text-code text-foreground">ttheme share</code> turns the result into a link anyone
@@ -161,11 +161,14 @@ export function MakeCard() {
 
 export function FreeCard() {
   return (
-    <MeltCard class="justify-between max-[960px]:col-span-2 max-[640px]:col-span-1">
-      <span aria-hidden="true" class="px-5.5 pt-4.5 font-display text-display-xl font-black text-foreground/18">
+    <MeltCard class="justify-between max-[960px]:col-span-2">
+      <span
+        aria-hidden="true"
+        class="px-5.5 pt-4.5 font-display text-display-xl font-black text-foreground/18 max-[640px]:px-3.5 max-[640px]:pt-3.5"
+      >
         MIT
       </span>
-      <div class="grid gap-1 px-5.5 pb-5">
+      <div class="grid gap-1 px-5.5 pb-5 max-[640px]:px-3.5 max-[640px]:pb-3.5">
         <Copy title="Free and open">MIT licensed, free to use and to change.</Copy>
       </div>
     </MeltCard>

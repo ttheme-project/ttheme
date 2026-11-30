@@ -89,7 +89,7 @@ export function LeadCredits() {
               </a>
             </>
           ) : null}
-          <a href={credit.post} target="_blank" rel="noopener">
+          <a data-lead-post href={credit.post} target="_blank" rel="noopener">
             <BrandIcon icon={credit.siteIcon} />
             <span class="sr-only">Original post</span>
             <span class="sr-only">, opens in a new tab</span>

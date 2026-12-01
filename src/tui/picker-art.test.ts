@@ -10,6 +10,7 @@ import { MARKS } from './style.ts'
 const sent = (out: string) => [...out.matchAll(/a=t,f=100,i=(\d+)/g)].map((m) => Number(m[1]))
 const placed = (out: string) => [...out.matchAll(/a=p,i=(\d+)/g)].map((m) => Number(m[1]))
 const released = (out: string) => [...out.matchAll(/a=d,d=I,i=(\d+)/g)].map((m) => Number(m[1]))
+const byNumber = (a: number, b: number) => a - b
 
 test('the picker layer sends a picture only when it changes, under a spare id, and lets go of the old one after', () => {
   const e = new PaletteEditor({
@@ -44,7 +45,7 @@ test('the picker layer sends a picture only when it changes, under a spare id, a
   const shown = [...sent(first).filter((id) => !released(step).includes(id)), ...sent(step)]
   e.press('enter')
   assert.equal(art(), undefined)
-  assert.deepEqual(released(layer.draw(art())).sort(), shown.sort())
+  assert.deepEqual(released(layer.draw(art())).sort(byNumber), shown.sort(byNumber))
   assert.equal(layer.draw(art()), '')
 })
 

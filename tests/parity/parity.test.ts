@@ -20,6 +20,8 @@ import {
 import { JOURNEYS } from './journeys.ts'
 import { BEHAVIOR, CAPABILITIES, type Capability, MEASURED, REFERENCE, TERMS, WIRING } from './terms.ts'
 
+const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
+
 test('every terminal ttheme knows runs the journeys, the reference first', () => {
   assert.equal(TERMS[0], REFERENCE)
 
@@ -102,8 +104,8 @@ test('facts.tsv holds every journey for every terminal against one spec, and not
   const head = readFileSync(FACTS, 'utf8').split('\n')[0]?.split('\t')
   assert.deepEqual(head, ['fact', ...COLUMNS])
   const table = readTable()
-  const journeys = new Set([...table.keys()].map((id) => id.split('.')[0]))
-  assert.deepEqual([...journeys].sort(), JOURNEYS.map((journey) => journey.id).sort())
+  const journeys = new Set([...table.keys()].map((id) => id.replace(/\..*/s, '')))
+  assert.deepEqual([...journeys].sort(byText), JOURNEYS.map((journey) => journey.id).sort(byText))
 
   for (const [id, row] of table) {
     for (const column of COLUMNS) {

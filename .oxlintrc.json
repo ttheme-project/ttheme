@@ -67,6 +67,7 @@
           }
         ],
         "typescript/no-implied-eval": "error",
+        "typescript/no-misused-promises": "error",
         "typescript/no-unnecessary-type-assertion": "error",
         "typescript/switch-exhaustiveness-check": [
           "error",

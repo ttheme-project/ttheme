@@ -187,29 +187,33 @@ export class Tags {
     query.suggest = known.length > 0 ? { list: known } : undefined
     const control = new AbortController()
 
+    const ask = async () => {
+      try {
+        const found = await this.net.fetchSuggestions(token, AbortSignal.any([this.signal, control.signal]))
+
+        if (this.asking !== asking) {
+          return
+        }
+
+        const counts = new Map(found.map((item) => [item.value, item.count]))
+        const names = new Set(known.map((item) => item.value))
+
+        const list = [
+          ...known.map((item) => ({ ...item, count: counts.get(item.value) ?? 0 })),
+          ...found.filter((item) => !names.has(item.value)),
+        ].slice(0, SUGGESTED)
+
+        const held = query.suggest?.pick
+        const pick = held ?? (WRITTEN.test(text) && list.length > 0 ? 0 : undefined)
+        query.suggest = list.length > 0 ? { list, ...(pick === undefined ? {} : { pick }) } : undefined
+        this.paint.draw()
+      } catch {}
+    }
+
     const asking = {
       control,
-      timer: setTimeout(async () => {
-        try {
-          const found = await this.net.fetchSuggestions(token, AbortSignal.any([this.signal, control.signal]))
-
-          if (this.asking !== asking) {
-            return
-          }
-
-          const counts = new Map(found.map((item) => [item.value, item.count]))
-          const names = new Set(known.map((item) => item.value))
-
-          const list = [
-            ...known.map((item) => ({ ...item, count: counts.get(item.value) ?? 0 })),
-            ...found.filter((item) => !names.has(item.value)),
-          ].slice(0, SUGGESTED)
-
-          const held = query.suggest?.pick
-          const pick = held ?? (WRITTEN.test(text) && list.length > 0 ? 0 : undefined)
-          query.suggest = list.length > 0 ? { list, ...(pick === undefined ? {} : { pick }) } : undefined
-          this.paint.draw()
-        } catch {}
+      timer: setTimeout(() => {
+        void ask()
       }, SUGGEST_WAIT),
     }
 

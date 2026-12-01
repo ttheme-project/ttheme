@@ -266,13 +266,17 @@ async function work(task: Task): Promise<number | boolean | Look | Picture | Sho
 }
 
 function serveRenders(port: NonNullable<typeof parentPort>): void {
-  port.on('message', async (task: Task & { id: number }) => {
-    try {
-      port.postMessage({ id: task.id, value: await work(task) })
-    } catch (error) {
-      port.postMessage({ id: task.id, error: error instanceof Error ? error.message : String(error) })
-    }
+  port.on('message', (task: Task & { id: number }) => {
+    void answerTask(port, task)
   })
+}
+
+async function answerTask(port: NonNullable<typeof parentPort>, task: Task & { id: number }): Promise<void> {
+  try {
+    port.postMessage({ id: task.id, value: await work(task) })
+  } catch (error) {
+    port.postMessage({ id: task.id, error: error instanceof Error ? error.message : String(error) })
+  }
 }
 
 class Line {

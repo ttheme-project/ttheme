@@ -12,7 +12,7 @@ export const CARD_REV = `${pkg.version}-${revision('./card.ts', '../../src/core/
 
 const [OWNER] = REPO.split('/') as [string]
 
-export const ROBOTS = `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`
+export const ROBOTS = `User-agent: *\nAllow: /\n\n# The docs as Markdown: ${ORIGIN}/llms.txt\nSitemap: ${ORIGIN}/sitemap.xml\n`
 
 export function sitemapXml(paths: string[]): string {
   const urls = paths.map((path) => `<url><loc>${escapeHtml(`${ORIGIN}${path}`)}</loc></url>`)

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Each docs page on the site has a Markdown copy for AI assistants at its address plus `.md`, such as ttheme.dev/docs/guide/use.md, and ttheme.dev/llms.txt lists them all.
 - A paste that reaches a text field's 1,024-character limit no longer cuts an emoji such as a family or a flag in half: the field counts characters as you see them. find's account field takes a paste the same way.
 
 ## 1.2.117

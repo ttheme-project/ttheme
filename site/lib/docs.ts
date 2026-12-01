@@ -276,12 +276,34 @@ const problems = [...broken(), ...ungated()]
 
 if (problems.length > 0) throw new Error(problems.join('\n'))
 
-export function bodyOf(page: DocPage, icons: Icons): string {
+function entryOf(page: DocPage): Entry {
   const entry = NAV.find((group) => group.slug === page.group.slug)?.pages.find((one) => one.slug === page.slug)
 
   if (!entry) throw new Error(`${page.path} is missing from the nav table`)
 
-  return renderDoc(entry.text, placeOf(page.file, page.path, icons)).safeBody
+  return entry
+}
+
+export function bodyOf(page: DocPage, icons: Icons): string {
+  return renderDoc(entryOf(page).text, placeOf(page.file, page.path, icons)).safeBody
+}
+
+export function sourceOf(page: DocPage | DocsHome, link: (target: string) => string): string {
+  const resolve = resolver(page.file, page.path)
+  let fenced = false
+
+  return ('group' in page ? entryOf(page).text : indexText)
+    .split('\n')
+    .map((line) => {
+      if (line.trimStart().startsWith('```')) fenced = !fenced
+
+      return fenced
+        ? line
+        : line.replaceAll(/\]\(([^)\s]+)\)/g, (whole, href: string) =>
+            /^[a-z][a-z+.-]*:/i.test(href) ? whole : `](${link(resolve(href))})`,
+          )
+    })
+    .join('\n')
 }
 
 export function homeBody(icons: Icons): string {

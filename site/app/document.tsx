@@ -32,6 +32,7 @@ export interface Page {
   title: string
   description: string
   path?: string
+  markdown?: string
   image?: string
   imageAlt?: string
   robots?: string
@@ -55,6 +56,7 @@ function Document({
   title,
   description,
   path,
+  markdown,
   image,
   imageAlt,
   robots = INDEXABLE,
@@ -69,6 +71,7 @@ function Document({
   title: string
   description: string
   path?: string
+  markdown?: string
   image?: string
   imageAlt?: string
   robots?: string
@@ -97,6 +100,7 @@ function Document({
             <meta property="og:url" content={`${ORIGIN}${path}`} />
           </>
         )}
+        {markdown ? <link rel="alternate" type="text/markdown" href={`${ORIGIN}${markdown}`} /> : null}
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="ttheme" />
         <meta property="og:locale" content="en_US" />
@@ -171,6 +175,7 @@ export function page(
     title,
     description,
     path,
+    markdown,
     image,
     imageAlt,
     robots,
@@ -190,6 +195,7 @@ export function page(
       title={title}
       description={description}
       path={path}
+      markdown={markdown}
       image={image}
       imageAlt={imageAlt}
       robots={robots}

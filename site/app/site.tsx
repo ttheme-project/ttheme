@@ -31,13 +31,14 @@ import {
 import { homeFeatures } from '@/lib/home-features'
 import { artFor, placesFoundFor } from '@/lib/key-art'
 import { castOf, STICKER_SIZES, stickerSet } from '@/lib/lead-cast'
+import { homeMarkdown, LLMS_FULL_PATH, LLMS_PATH, llmsFullText, llmsText, markdownPath, pageMarkdown } from '@/lib/llms'
 import { castNamed, foundPage, lookUp, prime } from '@/lib/lookup'
 import { marketplaces } from '@/lib/marketplaces'
 import { menuCovers, menuPlaces, menuWork, releaseUrl } from '@/lib/menu'
 import { CAST_FILE, type CastAnswer, MOST_ASKED, NAMES_PATH, type NamesAnswer } from '@/lib/names'
 import { SEARCH_PATH, type SearchIndex } from '@/lib/search'
 import { searchPalette } from '@/lib/search-data'
-import { crumbs, ROBOTS, siteGraph, sitemapXml } from '@/lib/seo'
+import { crumbs, ORIGIN, ROBOTS, siteGraph, sitemapXml } from '@/lib/seo'
 import { readShared, type Shared } from '@/lib/share'
 import { faviconIco, touchIconPng } from '@/lib/tab-icon'
 import { BUILTIN, type Marketplace, type Theme } from '@/lib/themes'
@@ -104,6 +105,16 @@ function png(bytes: Buffer): Response {
 
 function text(body: string, type: string): Response {
   return new Response(body, { headers: { 'content-type': `${type}; charset=utf-8` } })
+}
+
+function markdown(path: string, body: string): Response {
+  return new Response(body, {
+    headers: {
+      'content-type': 'text/markdown; charset=utf-8',
+      'cache-control': FIXED,
+      link: `<${ORIGIN}${path}>; rel="canonical"`,
+    },
+  })
 }
 
 function gone(reason: string): Response {
@@ -522,6 +533,7 @@ export const site = new Elysia({ name: 'site' })
       {
         ...docsMeta(),
         path: DOCS_PATH,
+        markdown: markdownPath(DOCS_PATH),
         ...CARD,
         ld: [crumbs(DOCS_TRAIL)],
         cache: FIXED,
@@ -529,15 +541,20 @@ export const site = new Elysia({ name: 'site' })
       <DocsIndex facts={facts} icons={assets.terminals} />,
     ),
   )
+  .get(markdownPath(DOCS_PATH), () => markdown(DOCS_PATH, homeMarkdown()))
   .get(`${DOCS_PATH}/:group/:slug`, ({ params }) => {
-    const doc = docAt(params.group, params.slug)
+    const copy = params.slug.endsWith('.md')
+    const doc = docAt(params.group, copy ? params.slug.slice(0, -'.md'.length) : params.slug)
 
     if (!doc) throw new NotFound()
+
+    if (copy) return markdown(doc.path, pageMarkdown(doc))
 
     return page(
       {
         ...docMeta(doc.title, doc.group.title, doc.description),
         path: doc.path,
+        markdown: markdownPath(doc.path),
         ...CARD,
         ld: [crumbs([...DOCS_TRAIL, { name: doc.title, path: doc.path }])],
         cache: FIXED,
@@ -657,3 +674,5 @@ export const site = new Elysia({ name: 'site' })
   .get('/favicon.ico', { fixed: true }, () => image(faviconIco(fallback), 'image/x-icon'))
   .get('/robots.txt', { fixed: true }, () => text(ROBOTS, 'text/plain'))
   .get('/sitemap.xml', { fixed: true }, () => text(sitemapXml(PRERENDERED), 'application/xml'))
+  .get(LLMS_PATH, { fixed: true }, () => text(llmsText(), 'text/plain'))
+  .get(LLMS_FULL_PATH, { fixed: true }, () => text(llmsFullText(), 'text/plain'))

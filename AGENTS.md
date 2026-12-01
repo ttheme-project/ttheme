@@ -19,7 +19,7 @@ While a change goes back and forth with the person you work for, run no check un
 | Task | Use it when |
 |---|---|
 | `mise run ci` | the gate, from `.claude/hooks/pre-push` |
-| `mise run test`, `check`, `lint` | unit tests with the contrast gate, typecheck, biome, then anti-slop |
+| `mise run test`, `check`, `lint` | unit tests with the contrast gate, typecheck, biome, then oxlint (anti-slop and the rules that read types) |
 | `mise run build` | regenerate `dist/`; fails on a contrast violation |
 | `mise run look <scenario> <cols>x<rows>` | see a TUI screen without a window; compare a change with `--against HEAD`, never by putting a file back from git |
 | `mise run sandbox` | try ttheme in a throwaway home; opens windows, so drive it through the `sandbox` skill (`.agents/skills/sandbox/SKILL.md`), never bare |

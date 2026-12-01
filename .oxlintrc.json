@@ -3,6 +3,10 @@
   "categories": {
     "correctness": "off"
   },
+  "options": {
+    "typeAware": true,
+    "reportUnusedDisableDirectives": "error"
+  },
   "ignorePatterns": [
     ".agent/**",
     ".agents/**",
@@ -46,6 +50,20 @@
     "anti-slop/require-safety-comment-for-type-assertion": "off"
   },
   "overrides": [
+    {
+      "files": ["src/**", "tests/**"],
+      "rules": {
+        "typescript/await-thenable": "error",
+        "typescript/no-implied-eval": "error",
+        "typescript/switch-exhaustiveness-check": [
+          "error",
+          {
+            "allowDefaultCaseForExhaustiveSwitch": true,
+            "considerDefaultExhaustiveForUnions": true
+          }
+        ]
+      }
+    },
     {
       "files": [
         "site/client/handoff.ts",

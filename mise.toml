@@ -19,15 +19,15 @@ description = "typecheck"
 run = "tsc --noEmit"
 
 [tasks.lint]
-description = "biome lint + format check + import order, then oxlint with the vendored anti-slop rules"
+description = "biome lint + format check + import order, then oxlint with the vendored anti-slop rules and, over src/ and tests/, the rules that read types (oxlint-tsgolint)"
 run = "biome check . && oxlint"
 
 [tasks.format]
-description = "apply oxlint's anti-slop fixes, then biome's"
+description = "apply oxlint's fixes, then biome's"
 run = "oxlint --fix && biome check --write ."
 
 [tasks.slop]
-description = "oxlint with the vendored anti-slop rules"
+description = "oxlint alone: the vendored anti-slop rules and the rules that read types"
 run = "oxlint"
 
 [tasks."shell:check"]

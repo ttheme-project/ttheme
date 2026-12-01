@@ -1,11 +1,11 @@
-import { type Hex, mix, rgb } from '../../core/color.ts'
+import { mix, rgb } from '../../core/color.ts'
 import type { Theme } from '../../core/theme.ts'
 import { owned } from '../../core/theme.ts'
 import type { ProfileBackground } from '../../pictures/conf.ts'
 import { banner, type Emitter, type Output } from './types.ts'
 
 function entry(group: string, color: string): string[] {
-  return [`[${group}]`, `Color=${rgb(color as Hex).join(',')}`, '']
+  return [`[${group}]`, `Color=${rgb(color).join(',')}`, '']
 }
 
 export interface SchemeColors {
@@ -19,7 +19,7 @@ export function schemeLines(
   description: string,
   general: readonly string[] = ['Wallpaper='],
 ): string[] {
-  const faint = (color: string) => mix(color as Hex, colors.background as Hex, 0.5)
+  const faint = (color: string) => mix(color, colors.background, 0.5)
 
   return [
     ...entry('Background', colors.background),

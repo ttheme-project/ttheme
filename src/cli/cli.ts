@@ -208,7 +208,7 @@ export function parse(argv: readonly string[]): Invocation {
 
   const { help: _, ...given } = parsed.values
 
-  return { kind: 'run', verb, args, flags: given as Flags }
+  return { kind: 'run', verb, args, flags: given }
 }
 
 const CRASHES = [TypeError, RangeError, ReferenceError, SyntaxError]

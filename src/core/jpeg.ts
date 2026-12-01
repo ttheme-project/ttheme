@@ -113,7 +113,7 @@ function opened(): MozJPEGModule['decode'] {
     },
   }
 
-  void mozjpeg(loaded as never)
+  void mozjpeg(loaded)
   const decode = loaded.decode?.bind(loaded)
 
   if (!decode) {

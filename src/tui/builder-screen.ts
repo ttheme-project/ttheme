@@ -397,7 +397,7 @@ function planeLines(
   const color = (l: number, share: number) => {
     const one = srgb(l, share * reach(l, at.h), at.h) ?? [0, 0, 0]
 
-    return `#${one.map((v) => v.toString(16).padStart(2, '0')).join('')}` as Hex
+    return `#${one.map((v) => v.toString(16).padStart(2, '0')).join('')}`
   }
 
   return Array.from({ length: rows }, (_, r) => {

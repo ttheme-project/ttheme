@@ -1084,7 +1084,7 @@ export async function runEditor(options: EditorOptions, surface: Surface): Promi
       terminal.pixels(seen.cell)
     }
 
-    const answered = slotColors(own) as (Hex | undefined)[]
+    const answered = slotColors(own)
     const chrome = answered.map((hex, slot) => hex ?? (editor.start[slot] as Hex))
     const [ground, ink] = chrome as [Hex, Hex]
 

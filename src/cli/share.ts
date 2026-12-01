@@ -57,7 +57,7 @@ function asked<T>(answer: T | typeof p.CANCEL_SYMBOL): T {
     throw new Cancelled()
   }
 
-  return answer as T
+  return answer
 }
 
 function listed(names: readonly string[]): string {

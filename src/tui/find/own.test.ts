@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { decode } from '../keys.ts'
-import type { Grabber } from './attach.ts'
 import { Own } from './own.ts'
 import type { Mode, Panel } from './screen.ts'
 
@@ -11,7 +10,7 @@ function osc(text: string) {
   const event = decode(text).events[0]
   assert.equal(event?.kind, 'osc')
 
-  return event as Parameters<Grabber['take']>[0]
+  return event
 }
 
 function desk(mode: Mode, panel?: Panel) {

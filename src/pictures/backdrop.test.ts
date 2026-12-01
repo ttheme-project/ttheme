@@ -981,11 +981,7 @@ test('trying a picture on in its own colors lays it over the background at the d
   assert.equal(stronger.opacity, own.opacity, 'the default stays the default while a framing overrides it')
   const [r, g, b] = [0x19, 0x16, 0x1e]
 
-  const wanted = [
-    Math.round((r as number) + (200 - (r as number)) * 0.5),
-    Math.round((g as number) + (60 - (g as number)) * 0.5),
-    Math.round((b as number) + (40 - (b as number)) * 0.5),
-  ]
+  const wanted = [Math.round(r + (200 - r) * 0.5), Math.round(g + (60 - g) * 0.5), Math.round(b + (40 - b) * 0.5)]
 
   const pixels = Array.from({ length: 40 * 20 }, (_, i) => stronger.image.data.subarray(i * 4, i * 4 + 3).join())
   assert.ok(pixels.includes(wanted.join()), `some pixel is red at half strength, ${wanted}`)

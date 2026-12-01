@@ -269,7 +269,7 @@ function readPictures(file: string, raw: unknown, foreign: boolean): SharedPictu
         id: t.id,
         ...(size !== undefined ? { size: size as 'fill' | number } : {}),
         ...(position !== undefined && known ? { position: position as string } : {}),
-        ...(strength !== undefined ? { strength: strength as number } : {}),
+        ...(strength !== undefined ? { strength: strength } : {}),
       },
     ]
   })
@@ -279,7 +279,7 @@ function readPictures(file: string, raw: unknown, foreign: boolean): SharedPictu
 
 export function toml(file: string, source: string): Record<string, unknown> {
   try {
-    return parse(source) as Record<string, unknown>
+    return parse(source)
   } catch (error) {
     fail(file, `is not valid TOML — ${(error instanceof Error ? error.message : String(error)).split('\n')[0]}`)
   }

@@ -55,6 +55,7 @@
       "rules": {
         "typescript/await-thenable": "error",
         "typescript/no-implied-eval": "error",
+        "typescript/no-unnecessary-type-assertion": "error",
         "typescript/switch-exhaustiveness-check": [
           "error",
           {

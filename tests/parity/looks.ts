@@ -415,7 +415,7 @@ function tomlColors(
   let doc: Record<string, unknown>
 
   try {
-    doc = parseToml(text) as Record<string, unknown>
+    doc = parseToml(text)
   } catch {
     return colors
   }

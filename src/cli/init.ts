@@ -280,7 +280,7 @@ export function planAgain(state: Installed, opts: InitOptions, paths: InitPaths)
 
   return {
     ...plan,
-    installed: { ...kept, ...plan.installed, ...(startup ? { startup } : {}) } as Installed,
+    installed: { ...kept, ...plan.installed, ...(startup ? { startup } : {}) },
   }
 }
 
@@ -517,7 +517,7 @@ function accepted<T>(value: T | typeof p.CANCEL_SYMBOL): T {
     throw new Cancelled()
   }
 
-  return value as T
+  return value
 }
 
 function offered(paths: InitPaths, host: Host): Wired[] {

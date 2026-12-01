@@ -127,7 +127,7 @@ export function readSites(
       fail(file, `${field}.${key} takes ${site.tagBudget} tags at most — ${site.name} searches that many at a time`)
     }
 
-    sites[key] = names as string[]
+    sites[key] = names
   }
 
   return sites

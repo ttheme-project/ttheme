@@ -7,11 +7,12 @@ function heard(isTTY: boolean | undefined, lines: string[]): string[] {
   const written: string[] = []
   const write = process.stderr.write
   const tty = Object.getOwnPropertyDescriptor(process.stderr, 'isTTY')
-  process.stderr.write = ((chunk: string) => {
+  process.stderr.write = (chunk: string) => {
     written.push(chunk)
 
     return true
-  }) as typeof process.stderr.write
+  }
+
   Object.defineProperty(process.stderr, 'isTTY', { value: isTTY, configurable: true })
 
   try {

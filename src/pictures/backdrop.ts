@@ -1015,7 +1015,11 @@ function migrate(dir: string): Store {
 
     if (pictures.length > 0) {
       pictures.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
-      store.palettes[namedBy(name)] = { active: (shown ?? (pictures[0] as Picture)).key, pictures }
+      const active = shown ?? pictures[0]
+
+      if (active) {
+        store.palettes[namedBy(name)] = { active: active.key, pictures }
+      }
     }
   }
 

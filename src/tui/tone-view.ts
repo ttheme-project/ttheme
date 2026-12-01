@@ -1,4 +1,3 @@
-import type { Hex } from '../core/color.ts'
 import { oklch } from '../core/color.ts'
 import { missedRules } from '../core/contrast.ts'
 import type { PaletteEntry } from '../core/manifest.ts'
@@ -15,11 +14,11 @@ export const TONE_RULE: readonly [number, string][] = [
 
 function colorsOfEntry(entry: PaletteEntry): Colors {
   return {
-    background: entry.background as Hex,
-    foreground: entry.foreground as Hex,
-    cursor: entry.cursor as Hex,
-    selection: entry.selection as Hex,
-    ansi: entry.ansi as Hex[],
+    background: entry.background,
+    foreground: entry.foreground,
+    cursor: entry.cursor,
+    selection: entry.selection,
+    ansi: entry.ansi,
   }
 }
 

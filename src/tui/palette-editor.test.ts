@@ -114,7 +114,7 @@ test('u in the picker takes back one run of a handle at a time, ctrl+r brings it
 })
 
 test('in a tone the picker’s base and r are the marketplace’s color, not the tone it opened with', () => {
-  const tuned = { ...start, ansi: start.ansi.map((c, i) => (i === 1 ? '#ff728d' : c)) as string[] }
+  const tuned = { ...start, ansi: start.ansi.map<string>((c, i) => (i === 1 ? '#ff728d' : c)) }
   const e = press(editor({ colors: tuned, original: start, tone: true }), ...RED, 'tab', 'up')
   const moved = e.list[5]
   const drawn = renderEditor(e, 130, 38, false).join('\n')
@@ -462,7 +462,7 @@ test('esc in tune puts back the links the tune broke, and u takes back a link as
 })
 
 test('a bright that starts away from its normal’s hue is not linked until l asks', () => {
-  const e = editor({ colors: { ...start, ansi: start.ansi.map((c, i) => (i === 9 ? '#5aa0ff' : c)) as string[] } })
+  const e = editor({ colors: { ...start, ansi: start.ansi.map<string>((c, i) => (i === 9 ? '#5aa0ff' : c)) } })
   assert.equal(e.linkOf(13), undefined)
   press(e, ...RED, 'l')
   assert.equal(e.linkOf(13), 5)
@@ -485,7 +485,7 @@ test('m keeps the slots that changed, and the cursor skips the rest', () => {
 })
 
 test('editing a tone marks the slots off the original colors, and leaves other palettes and pictures out', () => {
-  const tuned = { ...start, ansi: start.ansi.map((c, i) => (i === 1 ? '#ff6fa5' : c)) as string[] }
+  const tuned = { ...start, ansi: start.ansi.map<string>((c, i) => (i === 1 ? '#ff6fa5' : c)) }
   const e = editor({ colors: tuned, original: start, tone: true })
   assert.deepEqual(
     [5, 6, 0].map((slot) => e.changed(slot)),

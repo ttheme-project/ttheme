@@ -649,9 +649,9 @@ function stagePixels(mock: Mock, cell: Cell, box: Box, cols: number, rows: numbe
             const dl = Math.hypot(gx - light.x, gy - middle) - dot
             const fill = clamp(0.5 - dl)
             const rim = 1 - (fill - clamp(-0.5 - dl)) * 0.18
-            r = (r + ((light.fill[0] as number) - r) * fill) * rim
-            g = (g + ((light.fill[1] as number) - g) * fill) * rim
-            b = (b + ((light.fill[2] as number) - b) * fill) * rim
+            r = (r + (light.fill[0] - r) * fill) * rim
+            g = (g + (light.fill[1] - g) * fill) * rim
+            b = (b + (light.fill[2] - b) * fill) * rim
           }
         }
       }

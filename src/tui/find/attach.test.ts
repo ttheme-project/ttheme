@@ -75,7 +75,7 @@ function osc(text: string) {
   const event = decode(text).events[0]
   assert.equal(event?.kind, 'osc')
 
-  return event as Parameters<Grabber['take']>[0]
+  return event
 }
 
 test('a kitty paste event is answered with a read that carries its one-time password', () => {

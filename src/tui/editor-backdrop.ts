@@ -2,6 +2,7 @@ import { closeSync, mkdtempSync, openSync, readSync, rmSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type Hex, rgb } from '../core/color.ts'
+import { need } from '../core/need.ts'
 import { colorsOf } from '../core/slots.ts'
 import { POSITIONS } from '../core/theme.ts'
 import { backgroundsDir, frameAt, type Picture, rackIn, readStore } from '../pictures/backdrop.ts'
@@ -189,7 +190,7 @@ export class Backdrop {
       return ''
     }
 
-    const background = list[0] as Hex
+    const background = need(list[0], 'the background color')
     const look = this.look(list, area, !this.views || (area.cols === cols && area.rows === rows))
 
     if (this.views) {

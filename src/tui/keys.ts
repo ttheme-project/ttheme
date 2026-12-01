@@ -1,5 +1,6 @@
 import { performance } from 'node:perf_hooks'
 import { StringDecoder } from 'node:string_decoder'
+import { need } from '../core/need.ts'
 
 export const ESC_WAIT = 30
 const SEQUENCE_WAIT = 50
@@ -177,7 +178,7 @@ function lone(at: number): Parsed {
 }
 
 function alted(input: string, at: number): Step {
-  const ch = String.fromCodePoint(input.codePointAt(at + 1) as number)
+  const ch = String.fromCodePoint(need(input.codePointAt(at + 1), 'the character after an escape'))
   const code = ch.codePointAt(0) ?? 0
   const control = ALT_CONTROLS.get(ch)
 
@@ -260,7 +261,7 @@ function x10(input: string, stop: number, final: boolean): Step {
   let end = stop
 
   while (codes.length < 3 && end < input.length) {
-    const code = input.codePointAt(end) as number
+    const code = need(input.codePointAt(end), 'a character of a mouse report')
     codes.push(code)
     end += code > 0xffff ? 2 : 1
   }
@@ -422,7 +423,15 @@ function csi(input: string, at: number, final: boolean, cell: Cell | undefined):
   const mouse = SGR_MOUSE.exec(input)
 
   if (mouse) {
-    return { events: report(mouse[1] as string, '', mouse[2] as string, cell), end: at + 1 + mouse[0].length }
+    return {
+      events: report(
+        need(mouse[1], 'the numbers of a mouse report'),
+        '',
+        need(mouse[2], 'the end of a mouse report'),
+        cell,
+      ),
+      end: at + 1 + mouse[0].length,
+    }
   }
 
   CSI.lastIndex = at + 1
@@ -472,7 +481,13 @@ function oscEvents(body: string): Inbound[] {
   const color = COLOR.exec(body)
 
   if (color) {
-    return [{ kind: 'color', code: color[1] as string, value: color[2] as string }]
+    return [
+      {
+        kind: 'color',
+        code: need(color[1], 'the code of a color report'),
+        value: need(color[2], 'the value of a color report'),
+      },
+    ]
   }
 
   const [code = '', meta = '', ...rest] = body.split(';')
@@ -573,7 +588,7 @@ export function decode(input: string, final = false, cell?: Cell) {
       continue
     }
 
-    const ch = String.fromCodePoint(input.codePointAt(at) as number)
+    const ch = String.fromCodePoint(need(input.codePointAt(at), 'a character of the input'))
     const name = keyOf(ch)
 
     if (name) {

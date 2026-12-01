@@ -1,4 +1,5 @@
 import { type Hex, luminance } from './color.ts'
+import { floatAt, need } from './need.ts'
 import { alphaOf, type Box, blur, type Plane, type Rgba, resample, resamplePlane } from './png.ts'
 
 export const STICKERING = 1
@@ -109,7 +110,7 @@ function distances(seed: Uint8Array, width: number, height: number): Float32Arra
     let any = false
 
     for (let q = 0; q < length; q++) {
-      const value = field[start + q * stride] as number
+      const value = need(field[start + q * stride], 'a distance of the field')
       line[q] = value
       any ||= value < far
     }
@@ -124,14 +125,14 @@ function distances(seed: Uint8Array, width: number, height: number): Float32Arra
     bounds[1] = Infinity
 
     for (let q = 1; q < length; q++) {
-      const here = (line[q] as number) + q * q
-      let root = roots[k] as number
-      let s = (here - (line[root] as number) - root * root) / (2 * (q - root))
+      const here = need(line[q], 'a distance of the line') + q * q
+      let root = need(roots[k], 'a root of the parabolas')
+      let s = (here - need(line[root], 'a distance of the line') - root * root) / (2 * (q - root))
 
-      while (s <= (bounds[k] as number)) {
+      while (s <= need(bounds[k], 'a bound of the parabolas')) {
         k--
-        root = roots[k] as number
-        s = (here - (line[root] as number) - root * root) / (2 * (q - root))
+        root = need(roots[k], 'a root of the parabolas')
+        s = (here - need(line[root], 'a distance of the line') - root * root) / (2 * (q - root))
       }
 
       k++
@@ -143,12 +144,12 @@ function distances(seed: Uint8Array, width: number, height: number): Float32Arra
     k = 0
 
     for (let q = 0; q < length; q++) {
-      while ((bounds[k + 1] as number) < q) {
+      while (need(bounds[k + 1], 'a bound of the parabolas') < q) {
         k++
       }
 
-      const root = roots[k] as number
-      field[start + q * stride] = (q - root) * (q - root) + (line[root] as number)
+      const root = need(roots[k], 'a root of the parabolas')
+      field[start + q * stride] = (q - root) * (q - root) + need(line[root], 'a distance of the line')
     }
   }
 
@@ -161,7 +162,7 @@ function distances(seed: Uint8Array, width: number, height: number): Float32Arra
   }
 
   for (let i = 0; i < field.length; i++) {
-    field[i] = Math.sqrt(field[i] as number)
+    field[i] = Math.sqrt(floatAt(field, i))
   }
 
   return field
@@ -171,7 +172,7 @@ function within(field: Float32Array, reach: number): Uint8Array {
   const out = new Uint8Array(field.length)
 
   for (let i = 0; i < field.length; i++) {
-    out[i] = (field[i] as number) <= reach ? 1 : 0
+    out[i] = floatAt(field, i) <= reach ? 1 : 0
   }
 
   return out
@@ -181,7 +182,7 @@ function beyond(field: Float32Array, reach: number): Uint8Array {
   const out = new Uint8Array(field.length)
 
   for (let i = 0; i < field.length; i++) {
-    out[i] = (field[i] as number) > reach ? 1 : 0
+    out[i] = floatAt(field, i) > reach ? 1 : 0
   }
 
   return out
@@ -225,7 +226,7 @@ function swept(
     seen[start] = 1
 
     while (top > 0) {
-      const p = stack[--top] as number
+      const p = need(stack[--top], 'a pixel on the stack')
       const x = p % width
       const y = (p - x) / width
       area++
@@ -309,7 +310,7 @@ function strays(
     seen[start] = 1
 
     while (top > 0) {
-      const p = stack[--top] as number
+      const p = need(stack[--top], 'a pixel on the stack')
       const x = p % width
       const y = (p - x) / width
       area++
@@ -383,7 +384,7 @@ function layers(
 
   for (let y = 0; y < fh && y + y0 < h; y++) {
     for (let x = 0; x < fw && x + x0 < w; x++) {
-      const alpha = small.data[y * fw + x] as number
+      const alpha = need(small.data[y * fw + x], 'the alpha of a pixel')
       const at = (y + y0) * w + x + x0
 
       if (alpha >= FAINT) {
@@ -416,10 +417,10 @@ function layers(
   const thin = band * LENGTHS.thin
   const taper = band * LENGTHS.taper
 
-  for (let i = 0; i < reached.length; i++) {
-    const away = Math.max(0, (fromBody[i] as number) - band)
+  for (let i = 0; i < fromFigure.length; i++) {
+    const away = Math.max(0, floatAt(fromBody, i) - band)
     const reach = thin + (band - thin) * Math.max(0, 1 - away / taper)
-    reached[i] = (fromFigure[i] as number) <= reach ? 1 : 0
+    reached[i] = floatAt(fromFigure, i) <= reach ? 1 : 0
   }
 
   const close = band * LENGTHS.close
@@ -429,8 +430,8 @@ function layers(
   const shade = new Float32Array(w * h)
   const reachShade = band * LENGTHS.shade
 
-  for (let i = 0; i < solid.length; i++) {
-    const d = fromFigure[i] as number
+  for (let i = 0; i < fromFigure.length; i++) {
+    const d = floatAt(fromFigure, i)
     solid[i] = filled[i] || tidy[i] ? 1 : 0
     shade[i] = d < reachShade * 3 ? SHADE * Math.exp(-((d / reachShade) ** 2)) : 0
   }
@@ -448,8 +449,8 @@ function layers(
   const margin = band * LENGTHS.margin
   const keep = new Float32Array(w * h)
 
-  for (let i = 0; i < keep.length; i++) {
-    keep[i] = clamp((fromDropped[i] as number) - margin)
+  for (let i = 0; i < fromDropped.length; i++) {
+    keep[i] = clamp(floatAt(fromDropped, i) - margin)
   }
 
   return { soft: up(blur(planeOf(solid), band * LENGTHS.smooth)), shade: up(planeOf(shade)), keep: up(planeOf(keep)) }
@@ -486,16 +487,16 @@ export function stickered(image: Rgba, box: Box, wide: number, open: Sides, look
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = y * width + x
-      const s = soft.data[i] as number
+      const s = need(soft.data[i], 'the softness of a pixel')
       const paper = clamp((s - 0.5) * steep + 0.5)
       const edge = clamp((s - 0.5 + reach) * steep + 0.5)
-      const shaded = 1 - (shade.data[i] as number)
+      const shaded = 1 - need(shade.data[i], 'the shade of a pixel')
       const fx = x - pad.left
       const fy = y - pad.top
       const inside = fx >= 0 && fy >= 0 && fx < figure.width && fy < figure.height
       const at = (fy * figure.width + fx) * 4
-      const kept = keep ? clamp(keep.data[i] as number) : 1
-      const fa = inside ? ((f[at + 3] as number) / 255) * kept : 0
+      const kept = keep ? clamp(need(keep.data[i], 'the keep of a pixel')) : 1
+      const fa = inside ? (need(f[at + 3], 'the alpha of a pixel') / 255) * kept : 0
       const under = edge - edge * paper + paper
       const glue = 1 - fa
       const alpha = Math.min(1, fa + under * glue)
@@ -507,7 +508,7 @@ export function stickered(image: Rgba, box: Box, wide: number, open: Sides, look
       const ground = RIM * edge * (1 - paper) + look.paper * shaded * paper
 
       for (let c = 0; c < 3; c++) {
-        const top = inside ? (f[at + c] as number) * fa : 0
+        const top = inside ? need(f[at + c], 'a channel of a pixel') * fa : 0
         data[i * 4 + c] = Math.min(255, Math.round((top + ground * glue) / alpha))
       }
 

@@ -78,9 +78,7 @@ export function qrPicture(modules: boolean[][], cell: Cell, room: Room, id: numb
   const left = Math.floor((width - side) / 2) + QUIET * scale
   const top = Math.floor((height - side) / 2) + QUIET * scale
 
-  for (let y = 0; y < modules.length; y++) {
-    const row = modules[y] as boolean[]
-
+  for (const [y, row] of modules.entries()) {
     for (let x = 0; x < row.length; x++) {
       if (!row[x]) {
         continue

@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { need } from '../core/need.ts'
 import { owned } from '../core/theme.ts'
 import { backupPath } from '../store/edits.ts'
 import { type DataHome, ttTerminals } from '../store/paths.ts'
@@ -92,11 +93,11 @@ export function alacrittyConfig(at: At): AlacrittyConfig {
     : candidates.map((file) => file.replace(/\.toml$/, '.yml')).find((file) => existsSync(file))
 
   if (!found && !yaml) {
-    return { file: left[0] ?? (candidates[0] as string) }
+    return { file: left[0] ?? need(candidates[0], 'an Alacritty config path') }
   }
 
   return {
-    file: found ?? (candidates[0] as string),
+    file: found ?? need(candidates[0], 'an Alacritty config path'),
     ...(yaml ? { yaml } : {}),
     ...(left.length > 0 ? { leftover: left } : {}),
   }

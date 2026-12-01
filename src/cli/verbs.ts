@@ -1,5 +1,6 @@
 import pkg from '../../package.json' with { type: 'json' }
 import { CODE, SHARE_URL } from '../core/draft.ts'
+import { need } from '../core/need.ts'
 import { WIRED } from '../core/wired.ts'
 import { SKILL_FORMAT } from '../store/agent-skills.ts'
 import { logoOf } from '../tui/parts.ts'
@@ -414,7 +415,7 @@ function columns(rows: [string, string][], width = WIDTH): string[] {
 }
 
 export function headOf(text: string): string {
-  return text.split(' — ')[0] as string
+  return need(text.split(' — ')[0], 'the head of the text')
 }
 
 export function flagRows(verb: VerbSpec): [string, string][] {

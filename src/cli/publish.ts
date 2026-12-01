@@ -3,8 +3,10 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { promisify } from 'node:util'
 import { parse } from 'smol-toml'
+import { messageOf } from '../core/caught.ts'
 import { aboutOf, type Character, type Work, workOf, workToml } from '../core/commons.ts'
 import { readWorkFiles } from '../core/own.ts'
+import { isRecord } from '../core/record.ts'
 import { available, readBundled, readMarketplaces } from '../store/available.ts'
 import { writeAtomic } from '../store/edits.ts'
 import { warning, workFiles, worksDir } from '../store/local.ts'
@@ -43,14 +45,15 @@ async function run(command: string, args: string[], cwd?: string): Promise<strin
 
     return stdout.trim()
   } catch (error) {
-    const { stderr, message } = error as { stderr?: string; message: string }
+    const stderr = isRecord(error) ? error.stderr : undefined
 
-    const said = (stderr ?? '')
+    const said = [stderr]
+      .join('')
       .split('\n')
       .map((line) => line.trim())
       .find(Boolean)
 
-    throw new Error(`${command} ${args[0]} failed — ${said ?? message.split('\n')[0]}`, { cause: error })
+    throw new Error(`${command} ${args[0]} failed — ${said ?? messageOf(error).split('\n')[0]}`, { cause: error })
   }
 }
 

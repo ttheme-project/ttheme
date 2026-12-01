@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs'
+import { messageOf } from '../core/caught.ts'
 import { type Sort, worldOrder } from '../core/commons.ts'
 import { CODE, codeOf, SHARE_URL } from '../core/draft.ts'
 import type { Manifest, PaletteEntry } from '../core/manifest.ts'
@@ -262,7 +263,7 @@ export async function runUpdate(asked: string[] = []): Promise<number> {
       return upgradeTo(release.latest, asked)
     } catch (error) {
       failures.push(EXIT.failed)
-      console.log(`  ttheme could not update to ${release.latest}: ${(error as Error).message}`)
+      console.log(`  ttheme could not update to ${release.latest}: ${messageOf(error)}`)
 
       if (error instanceof Replaced) {
         return EXIT.failed

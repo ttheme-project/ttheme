@@ -1,3 +1,4 @@
+import { messageOf } from '../../core/caught.ts'
 import { parseSource, sameMarketplace } from '../../store/sources.ts'
 import { wrapText } from '../ansi.ts'
 import type { Hint } from '../bar.ts'
@@ -44,7 +45,7 @@ export class AddForm {
     try {
       return parseSource(typed)
     } catch (error) {
-      this.error = (error as Error).message
+      this.error = messageOf(error)
 
       return undefined
     }

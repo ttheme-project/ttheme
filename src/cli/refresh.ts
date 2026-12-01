@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, utimesSync } from 'node:fs'
+import { messageOf } from '../core/caught.ts'
 import { WORKS_DIR, type Work } from '../core/commons.ts'
 import { freshnessOf, REFRESH_AFTER, RETRY_AFTER } from '../core/freshness.ts'
 import type { PaletteEntry } from '../core/manifest.ts'
@@ -199,7 +200,7 @@ export async function refreshMarketplace(homes: Homes, source: string, timeout?:
   try {
     fetched = await fetchNewer(homes, source, timeout)
   } catch (error) {
-    writeTry(source, (error as Error).message)
+    writeTry(source, messageOf(error))
     throw error
   }
 

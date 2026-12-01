@@ -4,6 +4,8 @@ import type { Work } from './commons.ts'
 import { type GateRule, measure } from './contrast.ts'
 import { mirror } from './mirror.ts'
 import { type Mode, modeOf } from './mode.ts'
+import { need } from './need.ts'
+import { isRecord } from './record.ts'
 import type { Colors } from './seeds.ts'
 import { FACE } from './slots.ts'
 import type { Shade, SharedPicture, Theme, Upstream } from './theme.ts'
@@ -79,7 +81,7 @@ export function slotColor(colors: Painted, slot: string): string {
     return colors[slot]
   }
 
-  return colors.ansi[Number(slot.slice(4))] as string
+  return need(colors.ansi[Number(slot.slice(4))], 'an ANSI color')
 }
 
 export function withColors(entry: PaletteEntry, colors: Colors): PaletteEntry {
@@ -199,6 +201,10 @@ export function swatch(entry: Swatched): string[] {
   return colors
 }
 
+function isBundle(doc: unknown): doc is Bundle {
+  return isRecord(doc) && typeof doc.version === 'string' && Array.isArray(doc.palettes) && Array.isArray(doc.gate)
+}
+
 export function parseBuiltin(source: string): Bundle {
   let doc: unknown
 
@@ -208,11 +214,11 @@ export function parseBuiltin(source: string): Bundle {
     throw new Error('the built-in palettes are not valid JSON')
   }
 
-  const bundle = doc as Bundle
-
-  if (typeof bundle?.version !== 'string' || !Array.isArray(bundle.palettes) || !Array.isArray(bundle.gate)) {
+  if (!isBundle(doc)) {
     throw new Error('the built-in palettes have no version, gate or palettes')
   }
+
+  const bundle = doc
 
   for (const p of bundle.palettes) {
     const problem = entryProblem(p)

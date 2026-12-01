@@ -1,3 +1,4 @@
+import { need } from './need.ts'
 import { SCENES, sceneParts } from './scenes.ts'
 import { cells } from './text.ts'
 
@@ -85,7 +86,7 @@ interface Slots {
 function paneAt(index: number): Pane {
   const n = PANES.length
 
-  return PANES[((index % n) + n) % n] as Pane
+  return need(PANES[((index % n) + n) % n], 'a pane')
 }
 
 export function tabNames(): string[] {
@@ -227,7 +228,7 @@ function topLines(width: number): string[] {
   const half = Math.floor((text - 2) / 2)
 
   const cpu = (i: number) => {
-    const [user, system, nice] = CPUS[i] as [number, number, number]
+    const [user, system, nice] = need(CPUS[i], 'the load of a core')
     const total = `${((user + system + nice) * 100).toFixed(1)}%`
 
     return meter(
@@ -481,7 +482,7 @@ export function moveSpot(
     return runs[0]?.spot
   }
 
-  const here = runs[at] as Run
+  const here = need(runs[at], 'the run under the cursor')
 
   if (way === 'left' || way === 'right') {
     return runs[(at + (way === 'left' ? runs.length - 1 : 1)) % runs.length]?.spot

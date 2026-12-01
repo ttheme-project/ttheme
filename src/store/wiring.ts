@@ -187,12 +187,16 @@ export const CONFIG_SETTINGS = {
   },
 } as const
 
+function isSetting(name: string): name is keyof typeof CONFIG_SETTINGS {
+  return Object.hasOwn(CONFIG_SETTINGS, name)
+}
+
 export function settingDefault(name: string): string | undefined {
-  return CONFIG_SETTINGS[name as keyof typeof CONFIG_SETTINGS]?.default
+  return isSetting(name) ? CONFIG_SETTINGS[name].default : undefined
 }
 
 export function settingPrivate(name: string): boolean {
-  const setting = CONFIG_SETTINGS[name as keyof typeof CONFIG_SETTINGS]
+  const setting = isSetting(name) ? CONFIG_SETTINGS[name] : undefined
 
   return setting !== undefined && 'private' in setting && setting.private
 }
@@ -287,5 +291,5 @@ export function configFile(content: string): string {
     return configTemplate()
   }
 
-  return (Object.keys(CONFIG_SETTINGS) as (keyof typeof CONFIG_SETTINGS)[]).reduce(ensureSetting, content)
+  return Object.keys(CONFIG_SETTINGS).filter(isSetting).reduce(ensureSetting, content)
 }

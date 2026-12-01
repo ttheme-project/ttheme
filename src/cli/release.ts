@@ -3,7 +3,10 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import pkg from '../../package.json' with { type: 'json' }
+import { codeOf, messageOf } from '../core/caught.ts'
 import { freshnessOf } from '../core/freshness.ts'
+import { need } from '../core/need.ts'
+import { isRecord } from '../core/record.ts'
 import { type Runner, runnerOf } from '../core/runner.ts'
 import { writeAtomic } from '../store/edits.ts'
 import { readInstalled } from '../store/installed.ts'
@@ -89,7 +92,11 @@ function seenPath(): string {
 
 function readSeen(): Seen {
   try {
-    const doc = JSON.parse(readFileSync(seenPath(), 'utf8')) as Partial<Seen>
+    const doc: unknown = JSON.parse(readFileSync(seenPath(), 'utf8'))
+
+    if (!isRecord(doc)) {
+      return { checked: 0 }
+    }
 
     return {
       checked: typeof doc.checked === 'number' ? doc.checked : 0,
@@ -141,12 +148,11 @@ function asked(spec: string, fields: readonly string[], timeout = TIMEOUT): Prom
             .find((line) => /\S/.test(line))
             ?.replace(/^(npm (error|ERR!)|error:) /, '')
 
-          const { code, killed } = error as NodeJS.ErrnoException & { killed?: boolean }
           reject(
             new Error(
-              code === 'ENOENT'
+              codeOf(error) === 'ENOENT'
                 ? `cannot run ${tool}`
-                : killed
+                : error.killed
                   ? `${tool} did not answer within ${timeout / 1000} s`
                   : `${tool} could not ask its registry — ${said ?? 'it gave no reason'}`,
             ),
@@ -174,11 +180,11 @@ async function fetchLatest(timeout = TIMEOUT): Promise<string> {
 export function ripe(times: unknown, now: number, latest: string, running: string = pkg.version): string | undefined {
   const published: unknown = Array.isArray(times) ? times[0] : times
 
-  if (!published || typeof published !== 'object' || !isNewer(latest, running) || !Object.hasOwn(published, latest)) {
+  if (!isRecord(published) || !isNewer(latest, running) || !Object.hasOwn(published, latest)) {
     return undefined
   }
 
-  const at: unknown = (published as Record<string, unknown>)[latest]
+  const at: unknown = published[latest]
 
   return typeof at === 'string' && now - Date.parse(at) >= DAY ? latest : undefined
 }
@@ -251,7 +257,7 @@ export function startReleaseCheck(now = Date.now()): void {
 
   try {
     writeSeen(began(seen, now))
-    spawn(process.execPath, [process.argv[1] as string, 'latest'], {
+    spawn(process.execPath, [need(process.argv[1], 'the running script'), 'latest'], {
       detached: true,
       stdio: 'ignore',
       env: process.env,
@@ -333,7 +339,7 @@ function installedCli(home = dataHome()): string {
 
 function runsInstalled(): boolean {
   try {
-    const running = realpathSync(process.argv[1] as string)
+    const running = realpathSync(need(process.argv[1], 'the running script'))
 
     return [installedCli(), join(ttData(dataHome()), 'ttheme.js')].some((cli) => realpathSync(cli) === running)
   } catch {
@@ -455,7 +461,7 @@ export async function newerRelease(): Promise<{ latest?: string; note: string; f
     latest = await fetchLatest()
   } catch (error) {
     return {
-      note: `  ttheme ${pkg.version} — could not check for a newer one: ${(error as Error).message}`,
+      note: `  ttheme ${pkg.version} — could not check for a newer one: ${messageOf(error)}`,
       failed: true,
     }
   }

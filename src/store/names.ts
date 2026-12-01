@@ -2,6 +2,7 @@ import { httpSource, Names, type Source } from '@kecan0406/aninames'
 import { AGENT } from '../core/booru.ts'
 import { isTag } from '../core/commons.ts'
 import { type CastMember, cutSlug, type NameHit, slugOfTag, type TaggedWork, type WorkName } from '../core/names.ts'
+import { isRecord } from '../core/record.ts'
 import { characters, inert } from '../core/text.ts'
 
 const NAMES_URL = 'https://names.ttheme.dev'
@@ -71,12 +72,11 @@ function wordOf(value: unknown): string | null {
   return typeof value === 'string' && WORD.test(value) ? value : null
 }
 
-function hitOf(value: unknown, query: string): NameHit | undefined {
-  if (typeof value !== 'object' || value === null) {
+function hitOf(v: unknown, query: string): NameHit | undefined {
+  if (!isRecord(v)) {
     return undefined
   }
 
-  const v = value as Record<string, unknown>
   const id = typeof v.id === 'string' ? v.id : undefined
   const label = text(v.label)
 
@@ -85,7 +85,7 @@ function hitOf(value: unknown, query: string): NameHit | undefined {
   }
 
   const names = (Array.isArray(v.names) ? v.names : []).flatMap((n: unknown) =>
-    typeof n === 'object' && n !== null ? (text((n as Record<string, unknown>).text) ?? []) : [],
+    isRecord(n) ? (text(n.text) ?? []) : [],
   )
 
   const family = familyOf(v.family)
@@ -94,12 +94,11 @@ function hitOf(value: unknown, query: string): NameHit | undefined {
 }
 
 function workNamesOf(value: unknown): WorkName[] {
-  return (Array.isArray(value) ? value : []).flatMap((n: unknown) => {
-    if (typeof n !== 'object' || n === null) {
+  return (Array.isArray(value) ? value : []).flatMap((v: unknown) => {
+    if (!isRecord(v)) {
       return []
     }
 
-    const v = n as Record<string, unknown>
     const shown = text(v.text)
 
     return shown
@@ -115,12 +114,11 @@ function workNamesOf(value: unknown): WorkName[] {
   })
 }
 
-function taggedOf(value: unknown): TaggedWork | undefined {
-  if (typeof value !== 'object' || value === null) {
+function taggedOf(v: unknown): TaggedWork | undefined {
+  if (!isRecord(v)) {
     return undefined
   }
 
-  const v = value as Record<string, unknown>
   const id = typeof v.id === 'string' ? v.id : undefined
   const label = text(v.label)
 
@@ -135,7 +133,7 @@ function taggedOf(value: unknown): TaggedWork | undefined {
     tags: strings(v.danbooru, isTag),
     refs: strings(v.refs, (r) => REF.test(r)),
     origin: strings(v.origin, (c) => COUNTRY.test(c)),
-    year: Number.isSafeInteger(v.year) && (v.year as number) > 0 ? (v.year as number) : null,
+    year: typeof v.year === 'number' && Number.isSafeInteger(v.year) && v.year > 0 ? v.year : null,
     medium: wordOf(v.medium),
     genres: strings(v.genres, (genre) => WORD.test(genre)),
     nature: wordOf(v.nature),
@@ -147,12 +145,11 @@ function taggedWorks(found: unknown): TaggedWork[] {
   return (Array.isArray(found) ? found : []).flatMap((f: unknown) => taggedOf(f) ?? [])
 }
 
-function memberOf(value: unknown): CastMember | undefined {
-  if (typeof value !== 'object' || value === null) {
+function memberOf(v: unknown): CastMember | undefined {
+  if (!isRecord(v)) {
     return undefined
   }
 
-  const v = value as Record<string, unknown>
   const id = typeof v.id === 'string' ? v.id : undefined
   const label = text(v.label)
 
@@ -179,9 +176,7 @@ export function hitsOf(found: unknown, query: string): NameHit[] {
 }
 
 function cardsOf(found: unknown): Record<string, unknown>[] {
-  return (Array.isArray(found) ? found : []).flatMap((f: unknown) =>
-    typeof f === 'object' && f !== null ? [f as Record<string, unknown>] : [],
-  )
+  return (Array.isArray(found) ? found : []).flatMap((f: unknown) => (isRecord(f) ? [f] : []))
 }
 
 function passing(error: unknown): boolean {

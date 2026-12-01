@@ -1,3 +1,4 @@
+import { need } from '../../core/need.ts'
 import type { Theme } from '../../core/theme.ts'
 import { owned } from '../../core/theme.ts'
 import type { Emitter, Output } from './types.ts'
@@ -11,9 +12,12 @@ function wtScheme(theme: Theme) {
     foreground: theme.foreground,
     cursorColor: theme.cursor,
     selectionBackground: theme.selectionBackground,
-    ...Object.fromEntries(NAMES.map((name, i) => [name, theme.ansi[i] as string])),
+    ...Object.fromEntries(NAMES.map((name, i) => [name, need(theme.ansi[i], 'an ANSI color')])),
     ...Object.fromEntries(
-      NAMES.map((name, i) => [`bright${name[0]?.toUpperCase()}${name.slice(1)}`, theme.ansi[i + 8] as string]),
+      NAMES.map((name, i) => [
+        `bright${name[0]?.toUpperCase()}${name.slice(1)}`,
+        need(theme.ansi[i + 8], 'a bright ANSI color'),
+      ]),
     ),
   }
 }

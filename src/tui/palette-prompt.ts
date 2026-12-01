@@ -1,6 +1,7 @@
 import type { Readable, Writable } from 'node:stream'
 import { aboutIn, aboutOf, leadOf, type Shelves, shelvesOf, type Work, wordsOf, worksFor } from '../core/commons.ts'
 import { type PaletteEntry, swatch } from '../core/manifest.ts'
+import { need } from '../core/need.ts'
 import { cells, characters, containsText } from '../core/text.ts'
 import { BUILTIN, isBuiltin, publisherOf, slugOf } from '../core/theme.ts'
 import { Field } from './field.ts'
@@ -229,8 +230,8 @@ export function pickerRows(
     const shown = seated.filter((s) => hit.has(s.entry))
 
     const shelved = Map.groupBy(
-      shown.filter((s) => s.shelf !== undefined),
-      (s) => s.shelf as string,
+      shown.flatMap((s) => (s.shelf === undefined ? [] : [{ shelf: s.shelf, entry: s.entry }])),
+      (s) => s.shelf,
     )
 
     for (const name of [...shelved.keys()].sort(byNameIn(index))) {
@@ -244,7 +245,7 @@ export function pickerRows(
         name,
         title: shelf?.name ?? name,
         ...(shelf?.native ? { native: shelf.native } : {}),
-        lead: leadIn(inside, shelf) as PaletteEntry,
+        lead: need(leadIn(inside, shelf), 'the lead palette of a shelf'),
         expanded: unfolded,
         count: inside.length,
       })
@@ -648,7 +649,9 @@ export class PaletteList<X extends Extra = Extra> {
 
     const start =
       body.length > 0
-        ? this.rows.indexOf(body[this.mode === 'inside' && !this.filter.trim() ? 0 : firstPalette(body)] as Row<X>)
+        ? this.rows.indexOf(
+            need(body[this.mode === 'inside' && !this.filter.trim() ? 0 : firstPalette(body)], 'the row to start on'),
+          )
         : Math.max(
             0,
             this.rows.findIndex((r) => !passed(r) && !(r.kind === 'extra' && r.extra.idle)),

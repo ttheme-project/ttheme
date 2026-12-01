@@ -1,6 +1,7 @@
 import { pickedNames, type Site, tagsOf } from '../../core/booru.ts'
 import { type About, aboutIn, aboutOf, shelvesOf, siteTags, type Work } from '../../core/commons.ts'
 import type { Manifest, PaletteEntry } from '../../core/manifest.ts'
+import { need } from '../../core/need.ts'
 import { booruTags } from '../../store/available.ts'
 import { edit } from '../field.ts'
 import { lineStep } from '../keys.ts'
@@ -328,7 +329,7 @@ export class Tags {
     const clash = either && cutouts.includes('~')
 
     const wanted = [
-      either ? names.map((name) => `~${name}`).join(' ') : (names[0] as string),
+      either ? names.map((name) => `~${name}`).join(' ') : need(names[0], 'the first tag'),
       site.rate(view.rating),
       ...site.narrow(view.narrow),
       clash ? '' : cutouts,

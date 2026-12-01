@@ -1,5 +1,6 @@
 import { SITES } from './booru.ts'
 import { unqualified } from './names.ts'
+import { need } from './need.ts'
 import { isRecord } from './record.ts'
 import { escaped, quoted } from './text.ts'
 import {
@@ -257,7 +258,8 @@ export function workKeys(file: string, source: string): string[] {
 const q = (value: string) => JSON.stringify(value)
 
 function sitesToml(sites: Record<string, string[]>): string {
-  const value = (tags: string[]) => (tags.length === 1 ? q(tags[0] as string) : `[${tags.map(q).join(', ')}]`)
+  const value = (tags: string[]) =>
+    tags.length === 1 ? q(need(tags[0], 'the tag of a site')) : `[${tags.map(q).join(', ')}]`
 
   return `{ ${Object.entries(sites)
     .map(([site, tags]) => `${site} = ${value(tags)}`)
@@ -285,6 +287,10 @@ export function workToml(work: Work): string {
   return `${lines.join('\n')}\n`
 }
 
+function isWork(raw: unknown): raw is Work {
+  return isRecord(raw) && Array.isArray(raw.characters)
+}
+
 export function parseCommons(source: string): Commons {
   let doc: unknown
 
@@ -298,18 +304,17 @@ export function parseCommons(source: string): Commons {
     throw new Error('the commons has no works')
   }
 
-  const works = doc.works.map((raw) => {
-    const work = raw as Work
-    const id = typeof work?.id === 'string' ? work.id : ''
+  const works = doc.works.map((raw: unknown) => {
+    const id = isRecord(raw) && typeof raw.id === 'string' ? raw.id : ''
 
-    if (!Array.isArray(work?.characters)) {
+    if (!isWork(raw)) {
       throw new Error(`the commons' work ${JSON.stringify(id)} has no characters`)
     }
 
     let text: string
 
     try {
-      text = workToml(work)
+      text = workToml(raw)
     } catch {
       throw new Error(`the commons' work ${JSON.stringify(id)} does not read`)
     }

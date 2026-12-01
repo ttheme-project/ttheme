@@ -1,3 +1,5 @@
+import { need } from './need.ts'
+
 export const WIDE = 44
 
 interface Scene {
@@ -103,7 +105,7 @@ export const SCENES: Scene[] = [
 export function sceneAt(index: number): Scene {
   const n = SCENES.length
 
-  return SCENES[((index % n) + n) % n] as Scene
+  return need(SCENES[((index % n) + n) % n], 'a scene')
 }
 
 export function sceneParts(line: string, width: number): [string, string][] | undefined {

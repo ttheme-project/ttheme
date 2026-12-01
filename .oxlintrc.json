@@ -85,6 +85,7 @@
         "typescript/no-unsafe-call": "error",
         "typescript/no-unsafe-member-access": "error",
         "typescript/no-unsafe-return": "error",
+        "typescript/no-unsafe-type-assertion": "error",
         "typescript/switch-exhaustiveness-check": [
           "error",
           {
@@ -99,7 +100,14 @@
       "rules": {
         "typescript/no-unsafe-argument": "off",
         "typescript/no-unsafe-assignment": "off",
-        "typescript/no-unsafe-member-access": "off"
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-type-assertion": "off"
+      }
+    },
+    {
+      "files": ["src/pictures/answers.ts", "src/store/paths.ts"],
+      "rules": {
+        "typescript/no-unsafe-type-assertion": "off"
       }
     },
     {
@@ -119,11 +127,13 @@
         "site/lib/art-source.ts",
         "site/lib/drafts.ts",
         "src/tui/find/kept.ts",
+        "src/cli/github.ts",
         "src/cli/marketplaces.ts",
         "src/cli/refresh.ts",
         "src/cli/release.ts",
         "src/core/anchors.ts",
         "src/core/booru.ts",
+        "src/core/caught.ts",
         "src/core/commons.ts",
         "src/core/consensus.ts",
         "src/core/draft.ts",

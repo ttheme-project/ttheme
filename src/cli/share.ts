@@ -2,6 +2,7 @@ import { randomInt } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Cancelled } from '../core/cancelled.ts'
+import { messageOf } from '../core/caught.ts'
 import { workToml } from '../core/commons.ts'
 import { type Draft, paletteToml, readOwnText, shareLink } from '../core/draft.ts'
 import type { Manifest, PaletteEntry } from '../core/manifest.ts'
@@ -190,10 +191,9 @@ export async function runShare(names: readonly string[], tone?: Tone): Promise<v
     try {
       readOwnText(name, paletteToml(copy), true)
     } catch (error) {
-      throw new Error(
-        `${entry.name} cannot be shared with your tuning — ${(error as Error).message} — share the original`,
-        { cause: error },
-      )
+      throw new Error(`${entry.name} cannot be shared with your tuning — ${messageOf(error)} — share the original`, {
+        cause: error,
+      })
     }
 
     return copy

@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { postKey, previewOf, SITES } from '../../core/booru.ts'
 import type { PaletteEntry } from '../../core/manifest.ts'
+import { need } from '../../core/need.ts'
 import { backgroundsDir, rackOf } from '../../pictures/backdrop.ts'
 import type { Pick } from '../../pictures/fit.ts'
 import type { Renderer } from '../../pictures/render.ts'
@@ -157,7 +158,7 @@ export class Thumbs {
 
   private thumbs(): void {
     while (!this.signal.aborted && this.thumbing < THUMB && this.thumbQueue.length > 0) {
-      const pick = this.thumbQueue.shift() as Pick
+      const pick = need(this.thumbQueue.shift(), 'the next thumbnail')
       this.thumbing++
       this.thumb(pick)
         .catch(() => {

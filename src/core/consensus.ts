@@ -1,4 +1,6 @@
 import { isTag } from './commons.ts'
+import { need } from './need.ts'
+import { isRecord } from './record.ts'
 
 export interface Tagged {
   name: string
@@ -29,7 +31,7 @@ const CHROMATIC = ['red', 'blue', 'green', 'yellow', 'purple', 'pink', 'orange',
 const NEUTRAL = ['black', 'white', 'grey', 'silver']
 const MIXED = ['multicolored', 'gradient']
 
-const colorOf = (name: string) => name.split('_')[0] as string
+const colorOf = (name: string) => need(name.split('_')[0], 'the color of a tag')
 
 const chromatic = (t: Tagged) => CHROMATIC.includes(colorOf(t.name))
 
@@ -79,17 +81,17 @@ export function hairOf(hair: readonly Tagged[]): (Tagged & { chromatic: boolean 
 }
 
 export function readRelated(doc: unknown): { posts: number; tags: Tagged[]; searched?: string } | undefined {
-  if (typeof doc !== 'object' || doc === null) return undefined
+  if (!isRecord(doc)) return undefined
 
-  const { post_count: posts, related_tags: related, query } = doc as Record<string, unknown>
+  const { post_count: posts, related_tags: related, query } = doc
 
   if (typeof posts !== 'number' || !Array.isArray(related)) return undefined
 
   const tags = (related as unknown[]).flatMap((entry): Tagged[] => {
-    if (typeof entry !== 'object' || entry === null) return []
+    if (!isRecord(entry)) return []
 
-    const { tag, frequency } = entry as Record<string, unknown>
-    const name = typeof tag === 'object' && tag !== null ? (tag as Record<string, unknown>).name : undefined
+    const { tag, frequency } = entry
+    const name = isRecord(tag) ? tag.name : undefined
 
     return isTag(name) && typeof frequency === 'number' ? [{ name, frequency }] : []
   })

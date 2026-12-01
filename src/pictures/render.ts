@@ -5,11 +5,13 @@ import { isMainThread, parentPort, Worker } from 'node:worker_threads'
 import type { Coloring, Colors, Tone } from '../core/backdrop-tone.ts'
 import { MAX_PIXELS } from '../core/booru.ts'
 import type { Hex } from '../core/color.ts'
+import { need } from '../core/need.ts'
 import { contain, decodeImage, encodeRgba, transparency } from '../core/png.ts'
 import type { SharedPicture } from '../core/theme.ts'
 import { mark } from '../core/trace.ts'
 import { writeAtomic } from '../store/edits.ts'
 import type { DataHome } from '../store/paths.ts'
+import { answerFor } from './answers.ts'
 import {
   backgroundsDir,
   type Framing,
@@ -136,13 +138,13 @@ export interface Look {
   hash: string
 }
 
-type Task = Thumb | Band | Match | Twin | Clear | Show | Backdrop | Redraw | Shrink
+export type Task = Thumb | Band | Match | Twin | Clear | Show | Backdrop | Redraw | Shrink
 
 export type Lane = 'tile' | 'band' | 'view' | 'ahead' | 'install'
 
 type Reply = { id: number; value: Result<Task> } | { id: number; error: string }
 
-type Result<T extends Task> = T extends Match
+export type Result<T extends Task> = T extends Match
   ? Look
   : T extends Twin
     ? boolean
@@ -360,7 +362,7 @@ export class Renderer {
       this.lines.set(lane, line)
     }
 
-    return line.send(task) as Promise<Result<T>>
+    return line.send(task).then((answer) => answerFor<T>(answer))
   }
 
   close(): void {
@@ -388,7 +390,7 @@ export class Pool {
           const at = next++
 
           try {
-            results[at] = (await line.send(tasks[at] as T)) as Result<T>
+            results[at] = answerFor<T>(await line.send(need(tasks[at], 'a render task')))
           } catch (error) {
             results[at] = error instanceof Error ? error : new Error(String(error))
           }

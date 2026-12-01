@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { AGENT } from '../core/booru.ts'
+import { messageOf } from '../core/caught.ts'
 import {
   aboutIn,
   type Commons,
@@ -21,6 +22,7 @@ import {
   parseBuiltin,
   toTheme,
 } from '../core/manifest.ts'
+import { need } from '../core/need.ts'
 import { marketplaceLayout, type Report, readMarketplaceFiles, readWorkFiles, workLayout } from '../core/own.ts'
 import { isRecord } from '../core/record.ts'
 import { containsText } from '../core/text.ts'
@@ -182,15 +184,24 @@ function parseArchive(source: string): Archive {
     throw new Error('is not valid JSON')
   }
 
-  if (!isRecord(doc) || !isRecord(doc.files) || Object.values(doc.files).some((text) => typeof text !== 'string')) {
+  const files = isRecord(doc) && isRecord(doc.files) ? textsOf(doc.files) : undefined
+
+  if (!isRecord(doc) || !files) {
     throw new Error('is not a copy of a marketplace this ttheme fetched — `ttheme update` fetches it again')
   }
 
   return {
     ...(typeof doc.etag === 'string' ? { etag: doc.etag } : {}),
     ...(typeof doc.source === 'string' ? { source: doc.source } : {}),
-    files: doc.files as Record<string, string>,
+    files,
   }
+}
+
+function textsOf(record: Record<string, unknown>): Record<string, string> | undefined {
+  const pairs = Object.entries(record)
+  const texts = pairs.filter((pair): pair is [string, string] => typeof pair[1] === 'string')
+
+  return texts.length === pairs.length ? Object.fromEntries(texts) : undefined
 }
 
 export function readCachedArchive(cacheHome: CacheHome, source: string): Archive {
@@ -268,7 +279,7 @@ function readCached(homes: Homes, source: string, warn: boolean): ReadMarketplac
     return readArchive(source, readCachedArchive(homes.cacheHome, source), warning(false))
   } catch (error) {
     if (warn) {
-      process.stderr.write(`ttheme: skipping ${path} — ${(error as Error).message}\n`)
+      process.stderr.write(`ttheme: skipping ${path} — ${messageOf(error)}\n`)
     }
 
     return undefined
@@ -285,9 +296,12 @@ export function writeKept(dataHome: DataHome, entries: PaletteEntry[]): void {
 
 export function readKept(dataHome: DataHome): PaletteEntry[] {
   try {
-    const { palettes } = JSON.parse(readFileSync(keptPath(dataHome), 'utf8')) as { palettes: PaletteEntry[] }
+    const doc: unknown = JSON.parse(readFileSync(keptPath(dataHome), 'utf8'))
+    const palettes = isRecord(doc) ? doc.palettes : undefined
 
-    return Array.isArray(palettes) ? palettes.filter((p) => entryProblem(p) === undefined) : []
+    return Array.isArray(palettes)
+      ? palettes.filter((p: PaletteEntry): p is PaletteEntry => entryProblem(p) === undefined)
+      : []
   } catch {
     return []
   }
@@ -525,7 +539,8 @@ export function gateFailures(palette: PaletteEntry): string[] {
   const values = measure(theme)
 
   return missedRules(theme).map(
-    (rule) => `${rule.label} ${shownOf(values[GATE_RULES.indexOf(rule)] as number)} ${boundOf(rule)}`,
+    (rule) =>
+      `${rule.label} ${shownOf(need(values[GATE_RULES.indexOf(rule)], 'a measured contrast'))} ${boundOf(rule)}`,
   )
 }
 

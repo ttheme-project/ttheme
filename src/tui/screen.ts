@@ -1,4 +1,5 @@
 import { performance } from 'node:perf_hooks'
+import { need } from '../core/need.ts'
 import { mark } from '../core/trace.ts'
 import { colorless } from '../terminals/osc.ts'
 import { fit } from './ansi.ts'
@@ -144,7 +145,7 @@ export class Screen {
       const rows = new Set(zones.filter((one) => one.mark && lit.marks.has(one.mark)).map((one) => one.row))
 
       for (const row of rows) {
-        lines[row] = lift(relit(frame.lines[row] as string, lit, targets), row, targets).text
+        lines[row] = lift(relit(need(frame.lines[row], 'a row of the frame'), lit, targets), row, targets).text
       }
     }
 

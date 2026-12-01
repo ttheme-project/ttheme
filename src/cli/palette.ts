@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path'
 import { type Anchors, type Problem, readAnchors } from '../core/anchors.ts'
 import { bestBase, parseScheme, type Ranked, ROLE_BASE, roleBase } from '../core/base.ts'
 import { agentFor, LENDER, MAX_PIXELS, unsigned } from '../core/booru.ts'
+import { messageOf } from '../core/caught.ts'
 import type { Hex } from '../core/color.ts'
 import {
   aboutOf,
@@ -24,6 +25,7 @@ import { hctOf } from '../core/hct.ts'
 import { colorsOfTheme } from '../core/manifest.ts'
 import { mirrored, withSlot } from '../core/mirror.ts'
 import { slugOfTag } from '../core/names.ts'
+import { need } from '../core/need.ts'
 import { decodeImage, encodeRgba, type Rgba, resample } from '../core/png.ts'
 import type { Colors } from '../core/seeds.ts'
 import { setNameOf } from '../core/sets.ts'
@@ -132,13 +134,20 @@ function cropOf(text: string | undefined): Crop | undefined {
   const parts = text.split(',').map(Number)
   const [x, y, width, height] = parts
 
-  if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0) || !width || !height) {
+  if (
+    parts.length !== 4 ||
+    parts.some((n) => !Number.isInteger(n) || n < 0) ||
+    x === undefined ||
+    y === undefined ||
+    !width ||
+    !height
+  ) {
     throw new InputError(`--crop ${text} is not a box`, [
       { path: 'crop', problem: 'four whole numbers x,y,w,h, w and h above 0' },
     ])
   }
 
-  return { x: x as number, y: y as number, width, height }
+  return { x, y, width, height }
 }
 
 function quantOf(text: string | undefined): number | undefined {
@@ -364,7 +373,7 @@ function readAnchorsFile(path: string | undefined): Anchors[] {
   try {
     doc = JSON.parse(readFileSync(expand(path), 'utf8'))
   } catch (error) {
-    throw new InputError(`${path} is not a JSON file ttheme can read — ${(error as Error).message}`, [
+    throw new InputError(`${path} is not a JSON file ttheme can read — ${messageOf(error)}`, [
       { path: 'anchors', problem: 'a JSON file' },
     ])
   }
@@ -439,7 +448,7 @@ async function targetOf(into: string | undefined, dry: boolean): Promise<Target 
   } catch (error) {
     if (dry) return undefined
 
-    throw new InputError((error as Error).message, [{ path: 'in', problem: 'one of your local marketplaces' }])
+    throw new InputError(messageOf(error), [{ path: 'in', problem: 'one of your local marketplaces' }])
   }
 }
 
@@ -513,7 +522,7 @@ async function corpus(homes: Homes, notes: string[]): Promise<(readonly [string,
       return [...held.map(([name, text]) => [name, parseScheme(text)] as const), [ROLE_BASE, roleBase()] as const]
     }
   } catch (error) {
-    notes.push(`base schemes unavailable (${(error as Error).message})`)
+    notes.push(`base schemes unavailable (${messageOf(error)})`)
   }
 
   notes.push(`no base schemes to rank — the ANSI colors start from the centers of their roles`)
@@ -524,16 +533,18 @@ async function corpus(homes: Homes, notes: string[]): Promise<(readonly [string,
 function workProblems(flags: PaletteFlags): Problem[] {
   const problems: Problem[] = []
   const work = flags.work
+  const workProblem = work === undefined ? undefined : workIdProblem(work)
 
-  if (work !== undefined && workIdProblem(work)) {
-    problems.push({ path: 'work', problem: workIdProblem(work) as string })
+  if (workProblem) {
+    problems.push({ path: 'work', problem: workProblem })
   }
 
   for (const key of ['work-name', 'work-native'] as const) {
     const value = flags[key]
+    const problem = value === undefined ? undefined : textProblem(value)
 
-    if (value !== undefined && textProblem(value)) {
-      problems.push({ path: key, problem: textProblem(value) as string })
+    if (problem) {
+      problems.push({ path: key, problem })
     }
 
     if (value !== undefined && work === undefined) {
@@ -670,10 +681,11 @@ async function make(only: string | undefined, flags: PaletteFlags): Promise<numb
         continue
       }
 
-      const character = characterIdOf(subject) as string
+      const character = need(characterIdOf(subject), 'the character of the subject')
 
       const added = withCharacter(
-        was?.work ?? held(id) ?? { id, name: title as string, ...(native ? { native } : {}), characters: [] },
+        was?.work ??
+          held(id) ?? { id, name: need(title, 'the name of the work'), ...(native ? { native } : {}), characters: [] },
         { id: character, ...(nativeNames ? { native: nativeNames } : {}), ...(booru ? { danbooru: booru } : {}) },
       )
 

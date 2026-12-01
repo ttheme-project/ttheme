@@ -28,10 +28,10 @@ function fromLab([l, a, b]: Lab): Hex {
 }
 
 export function mixOk(from: Hex, to: Hex, t: number): Hex {
-  const start = toLab(from)
-  const end = toLab(to)
+  const [l, a, b] = toLab(from)
+  const [endL, endA, endB] = toLab(to)
 
-  return fromLab(start.map((value, at) => value + ((end[at] as number) - value) * t) as Lab)
+  return fromLab([l + (endL - l) * t, a + (endA - a) * t, b + (endB - b) * t])
 }
 
 export function liftOk(hex: Hex, by: number): Hex {

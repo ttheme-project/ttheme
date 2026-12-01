@@ -3,6 +3,7 @@ import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import type { PaletteEntry } from '../core/manifest.ts'
 import { MODES, SETTINGS, type Setting } from '../core/mode.ts'
+import { need } from '../core/need.ts'
 import { owned } from '../core/theme.ts'
 import { mark } from '../core/trace.ts'
 import type { Wired } from '../core/wired.ts'
@@ -185,6 +186,10 @@ export const TRAITS: Record<Terminal, Traits> = {
   warp: { links: true, pictures: true, bands: true, files: false, moves: false, layers: false, paints: false },
   editor: { links: false, pictures: false, bands: false, files: true, moves: true, layers: true, paints: false },
   unknown: { links: false, pictures: false, bands: false, files: true, moves: true, layers: true, paints: true },
+}
+
+export function isTerminal(name: string): name is Terminal {
+  return Object.hasOwn(TRAITS, name)
 }
 
 function iniValue(text: string, group: string, key: string): string | undefined {
@@ -375,7 +380,7 @@ function wallpaperOf(dirs: readonly string[], look: string): string[] {
 
 function konsoleLive(env: Env, look: string): Live {
   const dirs = konsoleDirs(env)
-  const dir = dirs[0] as string
+  const dir = need(dirs[0], 'a Konsole color scheme folder')
   const general = wallpaperOf(dirs, look)
   const views: string[] = []
 

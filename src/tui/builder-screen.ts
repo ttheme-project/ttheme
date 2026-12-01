@@ -14,6 +14,7 @@ import { type Hex, mix } from '../core/color.ts'
 import { isLight } from '../core/contrast.ts'
 import { srgb } from '../core/fix.ts'
 import { marksOf, PIXELS } from '../core/mark.ts'
+import { need } from '../core/need.ts'
 import { PLANE_BOTTOM, PLANE_TOP, reach, shareOf } from '../core/plane.ts'
 import type { Colors } from '../core/seeds.ts'
 import { BASE, colorsOf, colorText, FACE, type Format, PAIRS, SLOT_NAMES, slotLabel, slotUse } from '../core/slots.ts'
@@ -160,13 +161,15 @@ function drawn(row: Cellrow, color: boolean): string {
 }
 
 function slotShort(slot: number): string {
-  return slot < BASE.length ? (BASE[slot] as string) : (PAIRS[(slot - BASE.length) % 8] as string)
+  return slot < BASE.length
+    ? need(BASE[slot], 'the name of a base color')
+    : need(PAIRS[(slot - BASE.length) % 8], 'the name of an ANSI pair')
 }
 
 function swatch(e: Editing, p: Paint, slot: number, restore: string): string {
   const glyph = p.color ? MARKS.swatch : ' '
 
-  return p.color ? `${p.fg(e.list[slot] as Hex)}${glyph}${restore}` : glyph
+  return p.color ? `${p.fg(e.hexAt(slot))}${glyph}${restore}` : glyph
 }
 
 function markOf(e: Editing, p: Paint, slot: number, missed: Set<number>, restore: string): string {
@@ -187,7 +190,7 @@ function baseRow(e: Editing, p: Paint, c: Colors, slot: number, inner: number, m
   const here = slot === e.slot()
   const restore = here ? p.fg(c.foreground) : FG_RESET
   const name = slotShort(slot).padEnd(12)
-  const at = e.lch[slot] as { l: number; c: number; h: number }
+  const at = e.lchAt(slot)
   const body = `${gutterOf(p, c, here)}${swatch(e, p, slot, restore)} ${here ? p.bold(name) : name}${lchShort(at)} ${markOf(e, p, slot, missed, restore)}`
   const line = fit(body, inner)
 
@@ -214,7 +217,7 @@ function cellText(e: Editing, p: Paint, c: Colors, slot: number, side: number, m
 
   const here = slot === e.slot()
   const restore = here && p.color ? p.fg(c.foreground) : FG_RESET
-  const at = e.lch[slot] as { l: number; c: number; h: number }
+  const at = e.lchAt(slot)
   const short = (n: number, digits: number) => n.toFixed(digits).replace(/^0(?=\.)/, '')
   const hue = `${at.h.toFixed(0).padStart(3)}°`
   const value = side >= FULL_SIDE ? `${short(at.l, 2)} ${short(at.c, 3)} ${hue}` : `${short(at.l, 2)} ${hue}`
@@ -228,7 +231,7 @@ function pairRow(e: Editing, p: Paint, c: Colors, row: number, side: number, mis
   const normal = BASE.length + row
   const bright = normal + 8
   const here = e.row === normal
-  const name = (PAIRS[row] as string).padEnd(NAME)
+  const name = need(PAIRS[row], 'the name of an ANSI pair').padEnd(NAME)
   const link = e.linkOf(bright) !== undefined ? p.dim(MARKS.linked) : ' '
   const first = spot({ kind: 'open', slot: normal }, `${gutterOf(p, c, here)}${here ? p.bold(name) : name}`, LOOKS.row)
 
@@ -254,18 +257,25 @@ const STROKE_NAMES = ['mouth', 'upper arm', 'lower arm']
 const FADED = 0.28
 
 function markLines(e: Editing, p: Paint, c: Colors, slot: number): string[] {
-  const at = (FACE as readonly string[]).indexOf(SLOT_NAMES[slot] as string)
+  const at = (FACE as readonly string[]).indexOf(need(SLOT_NAMES[slot], 'the name of a slot'))
 
   if (!p.color || at < 0) {
     return []
   }
 
-  const inks = marksOf(e.list[0] as Hex, e.list[1] as Hex, e.list[2] as Hex, e.list[3] as Hex)
+  const made = marksOf(e.hexAt(0), e.hexAt(1), e.hexAt(2), e.hexAt(3))
+
+  const inks = [
+    need(made[0], 'the cursor mark'),
+    need(made[1], 'the selection mark'),
+    need(made[2], 'the foreground mark'),
+  ] as const
+
   const own = FACE.map((name) => e.list[(SLOT_NAMES as readonly string[]).indexOf(name)])
 
   const dots = new Map(
     PIXELS.map(([x, y, tone, alpha]) => {
-      const ink = inks[tone] as Hex
+      const ink = inks[tone]
 
       return [`${x},${y}`, mix(c.background, tone === at ? ink : mix(c.background, ink, FADED), alpha)]
     }),
@@ -321,9 +331,9 @@ function aboutBox(e: Editing, p: Paint, c: Colors, layout: Layout, side: number)
   const ansi = slot - BASE.length
 
   if (ansi === 0 || ansi === 7 || ansi === 8 || ansi === 15) {
-    const at = (e.lch[slot] as { l: number }).l
-    const ground = (e.lch[0] as { l: number }).l
-    const ink = (e.lch[1] as { l: number }).l
+    const at = e.lchAt(slot).l
+    const ground = e.lchAt(0).l
+    const ink = e.lchAt(1).l
     const near = Math.abs(at - ground) <= Math.abs(at - ink) ? 'the background' : 'the text'
     lines.push(` ${p.dim(`L ${at.toFixed(2)} reads near ${near}`)}`)
   }
@@ -378,7 +388,7 @@ export function onBase(e: Editing, target: EditorSpot, x: number, width: number)
     return ratioAt(origin.ratio, width) === x
   }
 
-  const hue = CHANNELS[2] as (typeof CHANNELS)[number]
+  const hue = CHANNELS[2]
 
   return target.channel === 2 && position(origin.lch.h, hue.min, hue.max, width) === x
 }
@@ -428,7 +438,7 @@ function planeLines(
 
 function notes(e: Editing, p: Paint, width: number): string[] {
   const slot = e.slot()
-  const at = e.lch[slot] as { l: number; c: number; h: number }
+  const at = e.lchAt(slot)
   const checks = detailChecks(e, slot, at).filter((check) => check.ok === false || check.text.startsWith('Chroma ○'))
 
   const said = checks.flatMap((check) =>
@@ -469,8 +479,8 @@ function linkLine(e: Editing, p: Paint, width: number): string | undefined {
 
 function valueLine(e: Editing, p: Paint, width: number): string {
   const slot = e.slot()
-  const hex = e.list[slot] as Hex
-  const at = e.lch[slot] as { l: number; c: number; h: number }
+  const hex = e.hexAt(slot)
+  const at = e.lchAt(slot)
 
   const typed =
     e.modal?.kind === 'type' ? p.bold(`${e.modal.text}▏`) : keyZone('#', p.bold(colorText(e.format, hex, at)))
@@ -480,8 +490,8 @@ function valueLine(e: Editing, p: Paint, width: number): string {
 
 function pickerLines(e: Editing, p: Paint, outer: number, room: number): Popup {
   const slot = e.slot()
-  const at = e.lch[slot] as { l: number; c: number; h: number }
-  const hex = e.list[slot] as Hex
+  const at = e.lchAt(slot)
+  const hex = e.hexAt(slot)
   const width = outer - 4
   const edge = p.dim('│')
   const boxed = (content: string) => `${edge} ${fit(content, width)} ${edge}`
@@ -493,7 +503,7 @@ function pickerLines(e: Editing, p: Paint, outer: number, room: number): Popup {
   const right = ` H ${at.h.toFixed(0)}° `
   const dashes = Math.max(0, outer - 4 - cells(left) - cells(right))
   const origin = e.origin()
-  const hue = CHANNELS[2] as (typeof CHANNELS)[number]
+  const hue = CHANNELS[2]
 
   const tab = (label: string, format: Format) =>
     spot({ kind: 'format', format }, e.format === format ? pillOf(p, label) : p.dim(` ${label} `))
@@ -533,7 +543,7 @@ const FORMATS: [string, Format][] = [
 ]
 
 function artLines(e: Editing, p: Paint, outer: number, room: number): Popup {
-  const at = e.lch[e.slot()] as { l: number; c: number; h: number }
+  const at = e.lchAt(e.slot())
   const width = outer - 2
   const link = linkLine(e, p, width)
   const fixed = 6 + (link ? 1 : 0)
@@ -604,8 +614,8 @@ function artOf(
   height: number,
 ): Art {
   const slot = e.slot()
-  const at = e.lch[slot] as { l: number; c: number; h: number }
-  const hex = e.list[slot] as Hex
+  const at = e.lchAt(slot)
+  const hex = e.hexAt(slot)
   const box = (part: Part) => ({ row: row + part.row, col: col + part.col, cols: part.cols, rows: part.rows })
   const along = (ratio: number) => Math.log(Math.max(1, ratio)) / Math.log(21)
   const floor = e.partner().floor
@@ -656,9 +666,10 @@ function picker(
   const out = Array.from({ length: height }, (_, i) => lines[i] ?? '')
   pop.lines.forEach((line, i) => {
     const row = first + i
+    const current = row >= 0 ? out[row] : undefined
 
-    if (row >= 0 && row < height) {
-      out[row] = cover(out[row] as string, PICKER_COL, line)
+    if (current !== undefined) {
+      out[row] = cover(current, PICKER_COL, line)
     }
   })
 
@@ -859,7 +870,7 @@ function popoverRows(e: Editing, p: Paint, c: Colors): Cellrow[] | undefined {
     [edge(`${top}${'─'.repeat(POPOVER - cells(top) - 1)}┐`)],
     ...slots.map(([label, slot]): Cellrow => {
       const target: EditorSpot = { kind: 'open', slot }
-      const hex = e.shown()[slot] as Hex
+      const hex = need(e.shown()[slot], 'the shown color of a slot')
       const about = slot < BASE.length ? '' : slotLabel(slot).about
       const lit = p.color ? `${base}${p.bg(c.selection)}${p.fg(c.foreground)}` : ''
 
@@ -1085,8 +1096,10 @@ export function renderBuilder(
   const put = (row: number, col: number, cellrow: Cellrow) => {
     const at = row - 2
 
-    if (at >= 0 && at < grid.length) {
-      grid[at] = overlay(grid[at] as Cellrow, col, cellrow)
+    const current = at >= 0 ? grid[at] : undefined
+
+    if (current) {
+      grid[at] = overlay(current, col, cellrow)
     }
   }
 
@@ -1109,7 +1122,11 @@ export function renderBuilder(
   const pop = pinned ? popoverRows(e, p, c) : undefined
 
   if (pinned && pop) {
-    const tile = layout.tiles.find((t) => t.id === pinned.pane) as Tile
+    const tile = need(
+      layout.tiles.find((t) => t.id === pinned.pane),
+      'the pinned tile',
+    )
+
     const part = paneLines(tile)[pinned.line]?.[pinned.run]
 
     if (part) {

@@ -3,6 +3,7 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import type { Tone } from '../../core/backdrop-tone.ts'
 import { type Post, sourcePage } from '../../core/booru.ts'
 import type { PaletteEntry } from '../../core/manifest.ts'
+import { need } from '../../core/need.ts'
 import { POSITIONS } from '../../core/theme.ts'
 import type { Tune } from '../../pictures/backdrop.ts'
 import type { Renderer } from '../../pictures/render.ts'
@@ -225,7 +226,7 @@ export class Installs {
     try {
       await profiled
       const current = await this.trial.whole(shown)
-      const from = current.using === 'cut' ? (current.cut as string) : current.path
+      const from = current.using === 'cut' ? need(current.cut, 'the cut of a picture') : current.path
       await this.renders.run({
         job: 'backdrop',
         from,

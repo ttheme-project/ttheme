@@ -2,9 +2,12 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { basename, join, relative } from 'node:path'
 import { parse } from 'smol-toml'
+import { messageOf } from '../core/caught.ts'
 import { aboutOf, type Commons, mergeWorks, WORKS_DIR, type Work, workKeys, workOf } from '../core/commons.ts'
 import type { PaletteEntry } from '../core/manifest.ts'
+import { need } from '../core/need.ts'
 import { gateLines } from '../core/own.ts'
+import { isRecord } from '../core/record.ts'
 import { marketplaceNameProblem, marketplaceToml, readmeOf } from '../core/scaffold.ts'
 import { SETS_DIR, unknownKeys } from '../core/sets.ts'
 import { ago, counted, escaped, inertLines, quoted } from '../core/text.ts'
@@ -588,13 +591,13 @@ export function checkMarketplace(arg: string | undefined, commons = commonsFor(c
     text = readFileSync(path, 'utf8')
     info = localIdentity(dir)
   } catch (error) {
-    console.error(`  ✗ ${inertLines((error as Error).message)}`)
+    console.error(`  ✗ ${inertLines(messageOf(error))}`)
 
     return 1
   }
 
   const doc = parse(text) as Record<string, unknown>
-  const owner = doc.owner as Record<string, unknown>
+  const owner = need(isRecord(doc.owner) ? doc.owner : undefined, 'the owner table')
 
   for (const key of Object.keys(doc).filter((k) => !MARKETPLACE_KEYS.includes(k))) {
     warnings.push(`${MARKETPLACE_FILE}: unknown key ${escaped(key)} — ttheme ignores it`)

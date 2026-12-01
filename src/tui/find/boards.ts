@@ -16,6 +16,7 @@ import {
   wantedAccount,
 } from '../../core/booru.ts'
 import type { PaletteEntry } from '../../core/manifest.ts'
+import { need } from '../../core/need.ts'
 import { FACE } from '../../core/slots.ts'
 import { type Frame, fitOrder, interleave, type Pick } from '../../pictures/fit.ts'
 import type { Look, Renderer } from '../../pictures/render.ts'
@@ -293,7 +294,7 @@ export class Boards {
     view.tiles = board.groups.flatMap((group) =>
       group.open
         ? group.posts.map((pick) => this.tileOf(pick, 0))
-        : [this.tileOf(group.posts[0] as Pick, group.posts.length)],
+        : [this.tileOf(need(group.posts[0], 'the first post of a group'), group.posts.length)],
     )
     view.checked = board.checked
     view.total = board.total
@@ -732,13 +733,13 @@ export class Boards {
     const at = board.queue.flatMap((pick, i) => (board.roundOf.get(pick) === round ? [i] : []))
 
     const sorted = fitOrder(
-      at.map((i) => board.queue[i] as Pick),
+      at.map((i) => need(board.queue[i], 'a queued post')),
       this.frame(),
       this.matched,
     )
 
     at.forEach((i, k) => {
-      board.queue[i] = sorted[k] as Pick
+      board.queue[i] = need(sorted[k], 'a sorted post')
     })
   }
 
@@ -809,7 +810,7 @@ export class Boards {
 
     const lane = async () => {
       while (next < picks.length) {
-        await this.sight(picks[next++] as Pick)
+        await this.sight(need(picks[next++], 'a post to sight'))
         each?.()
       }
     }
@@ -887,7 +888,7 @@ export class Boards {
   private async pumped(board: Board, flight: Vetting[]): Promise<void> {
     while (board === this.board) {
       while (flight.length < PROBE && board.queue.length > 0 && this.wants()) {
-        const pick = board.queue.shift() as Pick
+        const pick = need(board.queue.shift(), 'the next queued post')
         flight.push({ pick, passed: this.vet(pick) })
       }
 

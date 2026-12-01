@@ -43,7 +43,7 @@ export function browseTopics(host: TopicsHost): Topic[] {
     { group: 'Move', keys: 'pgup  pgdn  home  end', does: 'Move a page, or to either end' },
   ]
 
-  const filtering: Topic[] = [
+  const filtering: [Topic, Topic] = [
     { group: 'Filter', keys: 'type', does: 'Filter the list' },
     { group: 'Filter', keys: 'ctrl+u', does: 'Clear the filter' },
   ]
@@ -58,7 +58,7 @@ export function browseTopics(host: TopicsHost): Topic[] {
         does: 'Find a work or a marketplace',
         more: "Once you stop typing, the title is looked up in any language, unless TTHEME_NAME_LOOKUP is off. A palette's whole name finds its work too.",
       },
-      filtering[1] as Topic,
+      filtering[1],
       {
         group: 'Add',
         keys: 'space',

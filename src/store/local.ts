@@ -1,7 +1,9 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
+import { messageOf } from '../core/caught.ts'
 import { WORKS_DIR, type Work } from '../core/commons.ts'
 import type { PaletteEntry } from '../core/manifest.ts'
+import { need } from '../core/need.ts'
 import {
   marketplaceLayout,
   type Report,
@@ -37,9 +39,7 @@ export function localMarketplaces(configHome: string, warn = true): LocalMarketp
         return [{ dir, ...identity, id: marketplaceId(identity) }]
       } catch (error) {
         if (warn) {
-          process.stderr.write(
-            `ttheme: skipping the marketplace at ${escaped(dir)} — ${escaped((error as Error).message)}\n`,
-          )
+          process.stderr.write(`ttheme: skipping the marketplace at ${escaped(dir)} — ${escaped(messageOf(error))}\n`)
         }
 
         return []
@@ -126,7 +126,7 @@ export function ownFile(configHome: string, name: string): Own | undefined {
 export function writeOwnIn(dir: string, slug: string, text: string): string {
   const path = ownIn(dir).get(slug)?.path ?? join(setsDir(dir), `${setNameFor(text)}.toml`)
   const before = existsSync(path) ? readFileSync(path, 'utf8') : undefined
-  const after = withPalette(basename(path), before, slug, text) as string
+  const after = need(withPalette(basename(path), before, slug, text), 'the palette set to write')
   mkdirSync(dirname(path), { recursive: true })
   writeAtomic(path, after)
 

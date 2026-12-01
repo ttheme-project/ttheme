@@ -17,6 +17,7 @@ import { type Coloring, type Colors, type Hue, originalOpacity } from '../core/b
 import { type Hex, rgb } from '../core/color.ts'
 import { isLight } from '../core/contrast.ts'
 import type { Mode } from '../core/mode.ts'
+import { need } from '../core/need.ts'
 import {
   alphaBox,
   alphaOf,
@@ -38,9 +39,10 @@ import {
   toneOf,
   transparency,
 } from '../core/png.ts'
+import { isRecord } from '../core/record.ts'
 import { CLOSED, paperOf, type Sides, STICKERING, sidesOf, stickered } from '../core/sticker.ts'
 import { inert } from '../core/text.ts'
-import { BUILTIN, stem as fileStem, POSITIONS, type SharedPicture } from '../core/theme.ts'
+import { BUILTIN, echo, stem as fileStem, POSITIONS, type SharedPicture } from '../core/theme.ts'
 import { listing, writeAtomic } from '../store/edits.ts'
 import { type DataHome, ttData } from '../store/paths.ts'
 import { CONF_FIT, CONF_IMAGE, CONF_INCLUDE, CONF_OPACITY, CONF_OPTIONAL, CONF_POSITION } from './conf.ts'
@@ -221,13 +223,17 @@ function inkOf(image: Rgba, lift: number, light: boolean): Mask {
   const data = new Uint8Array(image.width * image.height)
 
   for (let i = 0, at = 0; i < data.length; i++, at += 4) {
-    const a = src[at + 3] as number
+    const a = need(src[at + 3], 'a pixel alpha')
 
     if (a === 0) {
       continue
     }
 
-    const luma = 0.299 * (src[at] as number) + 0.587 * (src[at + 1] as number) + 0.114 * (src[at + 2] as number)
+    const luma =
+      0.299 * need(src[at], 'a pixel red') +
+      0.587 * need(src[at + 1], 'a pixel green') +
+      0.114 * need(src[at + 2], 'a pixel blue')
+
     const level = (light ? 255 - luma : luma) * lift
 
     data[i] = (Math.min(255, level) * a) / 255 + 0.5
@@ -308,16 +314,17 @@ function blurColors(image: Rgba, sigma: number): Rgba {
   }
 
   const { width, height } = image
-  const planes = [0, 1, 2, 3].map(() => ({ width, height, data: new Float32Array(width * height) }))
+  const fresh = () => ({ width, height, data: new Float32Array(width * height) })
+  const planes = [fresh(), fresh(), fresh(), fresh()] as const
+  const [red, green, blue, alpha] = planes
 
   for (let i = 0; i < width * height; i++) {
     const a = image.data[i * 4 + 3] ?? 0
 
-    for (let c = 0; c < 3; c++) {
-      ;(planes[c] as Plane).data[i] = ((image.data[i * 4 + c] ?? 0) * a) / 255
-    }
-
-    ;(planes[3] as Plane).data[i] = a
+    red.data[i] = ((image.data[i * 4] ?? 0) * a) / 255
+    green.data[i] = ((image.data[i * 4 + 1] ?? 0) * a) / 255
+    blue.data[i] = ((image.data[i * 4 + 2] ?? 0) * a) / 255
+    alpha.data[i] = a
   }
 
   const blurred = planes.map((plane) => blur(plane, sigma).data)
@@ -604,27 +611,36 @@ export function readStore(dir: string): Store {
     throw new Error(`${storePath(dir)} is damaged — move it away and ttheme starts another from the pictures it finds`)
   }
 
-  if (store.version !== VERSION) {
-    throw new Error(`${storePath(dir)} is version ${store.version} — this ttheme reads version ${VERSION}`)
+  if ('older' in store) {
+    throw new Error(`${storePath(dir)} is version ${echo(store.older)} — this ttheme reads version ${VERSION}`)
   }
 
   return store
 }
 
-function parsedStore(text: string): Store | undefined {
-  try {
-    const store = JSON.parse(text) as Partial<Store> | null
+function isStore(doc: unknown): doc is Store {
+  return (
+    isRecord(doc) &&
+    doc.version === VERSION &&
+    isRecord(doc.palettes) &&
+    Object.values(doc.palettes).every(
+      (rack) =>
+        isRecord(rack) &&
+        Array.isArray(rack.pictures) &&
+        rack.pictures.every((picture) => isRecord(picture) && Boolean(picture.key && picture.stem && picture.fill)),
+    )
+  )
+}
 
-    if (store?.version !== VERSION) {
-      return store ? (store as Store) : undefined
+function parsedStore(text: string): Store | { older: unknown } | undefined {
+  try {
+    const doc: unknown = JSON.parse(text)
+
+    if (isStore(doc)) {
+      return doc
     }
 
-    return store.palettes &&
-      Object.values(store.palettes).every((rack) =>
-        rack?.pictures?.every((picture) => picture?.key && picture.stem && picture.fill),
-      )
-      ? (store as Store)
-      : undefined
+    return isRecord(doc) && doc.version !== VERSION ? { older: doc.version } : undefined
   } catch {
     return undefined
   }
@@ -766,7 +782,7 @@ function creditLines(held: Picture): string[] {
 
 function confText(dir: string, rack: Rack): string {
   const at = rack.pictures.findIndex((picture) => picture.key === rack.active)
-  const picture = rack.pictures[at] as Picture
+  const picture = need(rack.pictures[at], 'the active picture')
   const from = fromOf(picture)
 
   return [
@@ -1086,7 +1102,7 @@ export function dropImage(dataHome: DataHome, name: string, key?: string) {
     throw new Error(`${name} has no picture ${key}`)
   }
 
-  const [gone] = rack.pictures.splice(at, 1) as [Picture]
+  const gone = need(rack.pictures.splice(at, 1)[0], 'the picture to drop')
   discard(dir, name, gone)
   const next = rack.pictures[at % Math.max(rack.pictures.length, 1)]
 
@@ -1308,6 +1324,7 @@ export function installBackdrop(
 
   const drawn = made(name, key, drawing, tone.color)
   const original = kept(name, key)
+  const originalName = `${original}.${source.ext}`
 
   const picture: Picture = {
     key,
@@ -1320,7 +1337,7 @@ export function installBackdrop(
     ...(source.artist?.length ? { artist: source.artist } : {}),
     ...(source.profiles && Object.keys(source.profiles).length > 0 ? { profiles: source.profiles } : {}),
     ...(source.source ? { source: source.source } : {}),
-    original: `${original}.${source.ext}`,
+    original: originalName,
     ...(source.cut ? { cut: `${original}.cut.png`, matte: MATTING } : {}),
     ...(sticker ? { sticker: STICKERING } : {}),
   }
@@ -1333,7 +1350,7 @@ export function installBackdrop(
   const written = lay(dir, [
     ...drawn.files,
     ...drawn.inks,
-    [picture.original as string, source.bytes],
+    [originalName, source.bytes],
     ...(picture.cut ? [[picture.cut, encodeGray(alphaOf(image))] as [string, Uint8Array]] : []),
   ])
 

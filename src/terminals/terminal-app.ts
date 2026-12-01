@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Hex } from '../core/color.ts'
+import { need } from '../core/need.ts'
 import { type Canvas, decodePng, encodeRgb, flatten, pngHead, type Rgba } from '../core/png.ts'
 import type { Theme } from '../core/theme.ts'
 import { owned, POSITIONS, stem } from '../core/theme.ts'
@@ -288,14 +289,17 @@ export function heldIn(dir: string): Map<string, string[]> {
 
 function pictureVersions(dir: string): string {
   return [...heldIn(dir)]
-    .map(([of, files]) => `${of} ${(LAID.exec(files[0] as string) ?? [])[2]}`)
+    .map(([of, files]) => `${of} ${(LAID.exec(need(files[0], 'a picture file')) ?? [])[2]}`)
     .sort()
     .join(' ')
 }
 
 function versions(ctx: Ctx): string {
   const pictures = new Map(
-    [...heldIn(terminalPictures(ctx.dataHome))].map(([of, files]) => [of, (LAID.exec(files[0] as string) ?? [])[2]]),
+    [...heldIn(terminalPictures(ctx.dataHome))].map(([of, files]) => [
+      of,
+      (LAID.exec(need(files[0], 'a picture file')) ?? [])[2],
+    ]),
   )
 
   return ctx.entries

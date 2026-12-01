@@ -1,6 +1,6 @@
 import { homedir } from 'node:os'
 import { Cancelled } from '../core/cancelled.ts'
-import { WIRED, type Wired } from '../core/wired.ts'
+import { WIRED } from '../core/wired.ts'
 import { readMarketplaces } from '../store/available.ts'
 import { systemHost } from '../store/host.ts'
 import { readInstalled } from '../store/installed.ts'
@@ -13,11 +13,12 @@ import { launch } from './release.ts'
 import { commit, wiringNext, wiringNotes, wiringPlan } from './sync.ts'
 
 export async function runWire(name: string): Promise<number> {
-  if (!(WIRED as readonly string[]).includes(name)) {
+  const id = WIRED.find((wired) => wired === name)
+
+  if (id === undefined) {
     throw new InputError(`no terminal ${name} — one of ${WIRED.join(', ')}`)
   }
 
-  const id = name as Wired
   const wiring = WIRINGS[id]
   const homes = homesOf()
   const home = homedir()

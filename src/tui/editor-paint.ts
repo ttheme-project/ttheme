@@ -1,6 +1,7 @@
 import type { Spot } from '../core/builder-layout.ts'
 import { type Hex, luminance, type Oklch } from '../core/color.ts'
 import { inGamut, srgb } from '../core/fix.ts'
+import { need } from '../core/need.ts'
 import type { Colors } from '../core/seeds.ts'
 import { BASE, type Check, type Format, ruleSlots, slotChecks, slotLabel } from '../core/slots.ts'
 import { cells } from '../core/text.ts'
@@ -8,7 +9,7 @@ import { fit, spread } from './ansi.ts'
 import { type Channel, CONTRAST, type Editing, gateRows, type Scope } from './palette-editor.ts'
 import { boxEdge, boxed, boxTitle, buttonOf, checkOf, hintOf, moreOf, SEP } from './parts.ts'
 import { FG_RESET, INK_RESET, LOOKS, type Look, MARKS, open, type Paint } from './style.ts'
-import { type KeySpot, keyZone, zone } from './zones.ts'
+import { type KeySpot, keyZone, spotGuard, zone } from './zones.ts'
 
 export const LEFT = 50
 
@@ -29,6 +30,25 @@ export type EditorSpot =
   | { kind: 'open'; slot: number }
   | { kind: 'entry'; index: number }
   | { kind: 'picker' }
+
+export const isEditorSpot = spotGuard<EditorSpot>({
+  key: true,
+  slot: true,
+  channel: true,
+  bar: true,
+  field: true,
+  seed: true,
+  scope: true,
+  view: true,
+  scene: true,
+  choice: true,
+  plane: true,
+  format: true,
+  run: true,
+  open: true,
+  entry: true,
+  picker: true,
+})
 
 const SPOT_LOOKS: Partial<Record<EditorSpot['kind'], Look>> = {
   scope: LOOKS.flat,
@@ -57,7 +77,7 @@ export function heldOf(e: Editing, at: Oklch): number | undefined {
 }
 
 export function baseButton(p: Paint, e: Editing, room: number, value?: string): string {
-  const base = e.original[e.slot()] as Hex
+  const base = e.originalAt(e.slot())
   const chip = buttonOf(p, 'base', 'idle')
   const swatch = p.color ? `${p.fg(base)}${MARKS.swatch}${FG_RESET}` : ''
   const shown = [value ?? base, base, ''].map((text) => [chip, swatch, text].filter(Boolean).join(' '))
@@ -176,10 +196,10 @@ export function roleSgr(p: Paint, c: Colors, role: string, mark: boolean): strin
     return `${p.fg(c.foreground)}${under}`
   }
 
-  const color = c.ansi[Number(m[2])] as Hex
+  const color = need(c.ansi[Number(m[2])], 'an ANSI color')
 
   if (m[1] === 'K') {
-    return `${p.fg(c.ansi[0] as Hex)}${p.bg(color)}${under}`
+    return `${p.fg(need(c.ansi[0], 'an ANSI color'))}${p.bg(color)}${under}`
   }
 
   return `${p.fg(color)}${m[1] === 'B' ? open('bold') : ''}${under}`

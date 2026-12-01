@@ -1,5 +1,6 @@
 import { type Hex, type Oklch, oklch, rgb } from '../core/color.ts'
 import { brightDrift, confusions, hueGap, lookalikes, offRole, ROLE_HUES, roleOf } from '../core/contrast.ts'
+import { need } from '../core/need.ts'
 import { SCENES, sceneAt, sceneParts } from '../core/scenes.ts'
 import type { Colors } from '../core/seeds.ts'
 import { grow, SEED_FIELDS, type Seeds } from '../core/seeds.ts'
@@ -23,6 +24,7 @@ import {
   gateMisses,
   gradient,
   heldOf,
+  isEditorSpot,
   LEFT,
   position,
   quitDialog,
@@ -31,7 +33,7 @@ import {
   used,
 } from './editor-paint.ts'
 import { type Start, typedDrop } from './find/attach.ts'
-import { type Help, type HelpSpot, overlay } from './help.ts'
+import { type Help, isHelpSpot, overlay } from './help.ts'
 import { cap, capped } from './keycaps.ts'
 import { CELL_QUERY, type Cell, CellProbe, type Mouse, PIXEL_QUERY, PixelProbe } from './keys.ts'
 import {
@@ -49,7 +51,7 @@ import type { Chart, Drawn, PickerLayer } from './picker-art.ts'
 import { Screen } from './screen.ts'
 import { FG_RESET, grounded, INK_RESET, LOOKS, MARKS, type Paint, painter, RESET, surfaceOf } from './style.ts'
 import { ALT_SCREEN, HIDE_CURSOR, NO_WRAP, PASTES, pointing, within } from './terminal.ts'
-import { cover, type Hit, keyZone } from './zones.ts'
+import { cover, type Hit, keyZone, spotOf } from './zones.ts'
 
 const MIN_COLS = 80
 const MIN_ROWS = 24
@@ -102,9 +104,9 @@ const SEED_SHOWS: Record<keyof Seeds, (c: Colors) => Hex> = {
   foreground: (c) => c.foreground,
   hue: (c) => c.cursor,
   tint: (c) => c.background,
-  lightness: (c) => c.ansi[4] as Hex,
-  chroma: (c) => c.ansi[1] as Hex,
-  brights: (c) => c.ansi[12] as Hex,
+  lightness: (c) => need(c.ansi[4], 'an ANSI color'),
+  chroma: (c) => need(c.ansi[1], 'an ANSI color'),
+  brights: (c) => need(c.ansi[12], 'an ANSI color'),
 }
 
 function oklchText(at: Oklch): string {
@@ -121,12 +123,12 @@ function slotPane(p: Paint, e: Editing, height: number, wide = LEFT): string[] {
   const focus = e.slot()
 
   const cell = (slot: number) => {
-    const hex = e.list[slot] as Hex
+    const hex = e.hexAt(slot)
     const focused = slot === focus
     const glyph = p.color ? MARKS.swatch : ' '
     const mark = bad.has(slot) ? MARKS.miss : e.tone && e.changed(slot) ? MARKS.on : ' '
     const sw = p.color ? `${p.fg(hex)}${glyph}${focused ? p.fg(c.foreground) : FG_RESET} ` : `${glyph} `
-    const text = `${sw}${lchTight(e.lch[slot] as Oklch)}${mark}`
+    const text = `${sw}${lchTight(e.lchAt(slot))}${mark}`
 
     if (!focused) {
       return spot({ kind: 'slot', slot }, ` ${text}`, LOOKS.bold)
@@ -272,9 +274,8 @@ function chart(
     }
 
     const columns = Array.from({ length: 8 }, (_, k) => {
-      const marks = [' ', ' ', ' ', ' ', ' ']
-      const normal = c.ansi[k] as Hex
-      const bright = c.ansi[k + 8] as Hex
+      const normal = need(c.ansi[k], 'an ANSI color')
+      const bright = need(c.ansi[k + 8], 'an ANSI color')
       const n = at(normal) === r
       const b = at(bright) === r
 
@@ -283,7 +284,7 @@ function chart(
 
         if (j === 3 && b) return p.color ? `${p.fg(bright)}${MARKS.off}` : MARKS.off
 
-        return marks[j] as string
+        return ' '
       }
 
       const cells = [0, 1, 2, 3, 4].map(cellOf).join('')
@@ -338,14 +339,14 @@ function hueLines(p: Paint, shown: Hex[], pictured: boolean): string[] {
   const band = Array.from({ length: SPAN }, (_, cell) => {
     const best = bandAt(cell * 9 + 4.5)
 
-    return best < 0 ? ' ' : p.color ? `${p.fg(c.ansi[best] as Hex)}─` : '─'
+    return best < 0 ? ' ' : p.color ? `${p.fg(need(c.ansi[best], 'an ANSI color'))}─` : '─'
   }).join('')
 
   const dots = (offset: number, glyph: string) => {
     const cells = Array.from({ length: SPAN }, () => ' ')
 
     for (const role of ROLE_HUES.keys()) {
-      const hex = c.ansi[role + offset] as Hex
+      const hex = need(c.ansi[role + offset], 'an ANSI color')
       const at = Math.min(SPAN - 1, Math.round(oklch(hex).h / 9))
       cells[at] = p.color ? `${p.fg(hex)}${glyph}${FG_RESET}` : glyph
     }
@@ -372,8 +373,8 @@ function levelChart(
   const links: Chart['links'] = []
 
   for (let k = 0; k < 8; k++) {
-    const normal = c.ansi[k] as Hex
-    const bright = c.ansi[k + 8] as Hex
+    const normal = need(c.ansi[k], 'an ANSI color')
+    const bright = need(c.ansi[k + 8], 'an ANSI color')
     const from = { x: k * 5 + 1.5, y: yOf(normal) }
     const to = { x: k * 5 + 3.5, y: yOf(bright) }
     links.push({ from, to, color: ink, alpha: 0.3 })
@@ -407,7 +408,7 @@ function hueChart(shown: Hex[], ink: Hex, row: number): Chart {
 
     if (role !== held) {
       if (held >= 0) {
-        bars.push({ x0: across(from), x1: across(degrees), y: 0.5, color: c.ansi[held] as Hex })
+        bars.push({ x0: across(from), x1: across(degrees), y: 0.5, color: need(c.ansi[held], 'an ANSI color') })
       }
 
       from = degrees
@@ -416,8 +417,8 @@ function hueChart(shown: Hex[], ink: Hex, row: number): Chart {
   }
 
   for (const role of ROLE_HUES.keys()) {
-    const normal = c.ansi[role] as Hex
-    const bright = c.ansi[role + 8] as Hex
+    const normal = need(c.ansi[role], 'an ANSI color')
+    const bright = need(c.ansi[role + 8], 'an ANSI color')
     const a = { x: across(oklch(normal).h), y: 1.5 }
     const b = { x: across(oklch(bright).h), y: 2.5 }
 
@@ -455,7 +456,7 @@ function hueChart(shown: Hex[], ink: Hex, row: number): Chart {
 function relationNotes(p: Paint, shown: Hex[]): string[] {
   const theme = gatedOf(shown)
   const name = (ansi: number) => slotLabel(BASE.length + ansi).name
-  const hue = (ansi: number) => oklch(shown[BASE.length + ansi] as Hex).h.toFixed(0)
+  const hue = (ansi: number) => oklch(need(shown[BASE.length + ansi], 'the color of an ANSI slot')).h.toFixed(0)
 
   const notes = [
     ...brightDrift(theme)
@@ -465,7 +466,7 @@ function relationNotes(p: Paint, shown: Hex[]): string[] {
           `${name(normal)} ${hue(normal)}° → bright ${hue(normal + 8)}°${SEP}${gap.toFixed(0)}° apart${SEP}≤ 25°`,
       ),
     ...offRole(theme).map(({ slot, over }) => {
-      const band = ROLE_HUES.get(roleOf(slot)) as { name: string; center: number; width: number }
+      const band = need(ROLE_HUES.get(roleOf(slot)), 'the hue band of a role')
 
       return `${name(slot)} ${hue(slot)}°${SEP}${over.toFixed(0)}° outside ${band.name} ${band.center}±${band.width}°`
     }),
@@ -546,9 +547,9 @@ function viewTabs(p: Paint, e: Editing, width: number): string {
 
 function detailPane(p: Paint, e: Editing, width: number, height: number, ink: Hex | undefined): Plotted {
   const slot = e.slot()
-  const hex = e.list[slot] as Hex
-  const at = e.lch[slot] as Oklch
-  const base = e.original[slot] as Hex
+  const hex = e.hexAt(slot)
+  const at = e.lchAt(slot)
+  const base = e.originalAt(slot)
   const { name, about } = slotLabel(slot)
   const barWidth = Math.max(8, Math.min(64, width - 12))
 
@@ -823,7 +824,7 @@ export function drawEditor(e: Editing, cols: number, rows: number, color: boolea
   }
 
   const dialog = solid(quitDialog(p, e, modal.focus, cols))
-  const col = Math.floor((cols - cells(dialog[0] as string)) / 2)
+  const col = Math.floor((cols - cells(need(dialog[0], 'the first row of the dialog'))) / 2)
   const top = Math.max(0, Math.floor((drawn.lines.length - dialog.length) / 2))
 
   const lines = drawn.lines.map((line, i) => {
@@ -911,7 +912,7 @@ function closesPicker(target: EditorSpot | undefined): boolean {
 }
 
 function pointHelp(e: Editing, help: Help, hit: Hit | undefined, event: Mouse): void {
-  const target = hit?.target as EditorSpot | HelpSpot | undefined
+  const target = spotOf(hit, isEditorSpot) ?? spotOf(hit, isHelpSpot)
 
   if (event.action === 'wheel') {
     help.wheel(event.wheel)
@@ -928,16 +929,16 @@ function pointHelp(e: Editing, help: Help, hit: Hit | undefined, event: Mouse): 
   }
 }
 
-function reaches(e: Editing, target: EditorSpot): boolean {
+function reaches(e: Editing, target: EditorSpot | undefined): boolean {
   switch (e.modal?.kind) {
     case 'quit':
-      return target.kind === 'key'
+      return target?.kind === 'key'
     case 'type':
-      return target.kind === 'key' || target.kind === 'format'
+      return target?.kind === 'key' || target?.kind === 'format'
     case 'open':
-      return target.kind === 'key' || target.kind === 'choice'
+      return target?.kind === 'key' || target?.kind === 'choice'
     case 'menu':
-      return target.kind === 'key' || target.kind === 'entry'
+      return target?.kind === 'key' || target?.kind === 'entry'
     default:
       return true
   }
@@ -962,7 +963,7 @@ export function pointEditor(e: Editing, hit: Hit | undefined, event: Mouse): voi
     return
   }
 
-  const target = hit?.target as EditorSpot | undefined
+  const target = spotOf(hit, isEditorSpot)
 
   if (event.action === 'press' && e.mode === 'tune' && e.roomy && closesPicker(target)) {
     e.dismiss()
@@ -1003,7 +1004,7 @@ export function pointEditor(e: Editing, hit: Hit | undefined, event: Mouse): voi
   }
 
   if (target.kind === 'plane') {
-    const at = planeAt(target.row + hit.exact.y, target.rows, hit.exact.x, hit.width, (e.lch[e.slot()] as Oklch).h)
+    const at = planeAt(target.row + hit.exact.y, target.rows, hit.exact.x, hit.width, e.lchAt(e.slot()).h)
     e.plane(at.lightness, at.chroma)
   } else if (target.kind === 'bar') {
     e.slide(target.channel, along)
@@ -1085,8 +1086,9 @@ export async function runEditor(options: EditorOptions, surface: Surface): Promi
     }
 
     const answered = slotColors(own)
-    const chrome = answered.map((hex, slot) => hex ?? (editor.start[slot] as Hex))
-    const [ground, ink] = chrome as [Hex, Hex]
+    const chrome = answered.map((hex, slot) => hex ?? need(editor.start[slot], 'the start color of a slot'))
+    const ground = need(chrome[0], 'the background of the chrome')
+    const ink = need(chrome[1], 'the foreground of the chrome')
 
     if (!answered[3]) {
       chrome[3] = surfaceOf(ground, ink, 'selection')
@@ -1112,7 +1114,7 @@ export async function runEditor(options: EditorOptions, surface: Surface): Promi
 
         return {
           lines,
-          hovers: (target) => reaches(editor, target as EditorSpot),
+          hovers: (target) => reaches(editor, isEditorSpot(target) ? target : undefined),
           after: () =>
             `${
               (editor.pic

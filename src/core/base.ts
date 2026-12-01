@@ -1,9 +1,11 @@
+import { messageOf } from './caught.ts'
 import { deltaE, type Hex } from './color.ts'
 import { check, ROLE_HUES } from './contrast.ts'
 import { fixRoles, inGamut, type Move } from './fix.ts'
 import { type Anchored, harmonized } from './harmonize.ts'
 import { hctOf } from './hct.ts'
 import { slotOf, withSlot } from './mirror.ts'
+import { need } from './need.ts'
 import type { Shade } from './theme.ts'
 
 export interface Ranked {
@@ -61,25 +63,33 @@ export function parseScheme(text: string): Shade | undefined {
   for (const line of text.split('\n')) {
     const entry = line.match(/^palette\s*=\s*(\d+)\s*=\s*#?([0-9a-f]{6})\s*$/i)
 
-    if (entry) ansi[Number(entry[1])] = `#${(entry[2] as string).toLowerCase()}`
+    if (entry) ansi[Number(entry[1])] = `#${need(entry[2], 'the digits of a color').toLowerCase()}`
 
     const pair = line.match(/^([a-z-]+)\s*=\s*#?([0-9a-f]{6})\s*$/i)
 
-    if (pair) values.set(pair[1] as string, `#${(pair[2] as string).toLowerCase()}`)
+    if (pair)
+      values.set(need(pair[1], 'the name of a color'), `#${need(pair[2], 'the digits of a color').toLowerCase()}`)
   }
 
   const background = values.get('background')
   const foreground = values.get('foreground')
-  const ramp = Array.from({ length: 16 }, (_, i) => ansi[i])
+  const ramp: Hex[] = []
 
-  if (!background || !foreground || ramp.some((c) => c === undefined)) return undefined
+  for (let i = 0; i < 16; i++) {
+    const color = ansi[i]
+
+    if (color === undefined) return undefined
+    ramp.push(color)
+  }
+
+  if (!background || !foreground) return undefined
 
   return {
     background,
     foreground,
     cursor: values.get('cursor-color') ?? foreground,
     selectionBackground: values.get('selection-background') ?? background,
-    ansi: ramp as Hex[],
+    ansi: ramp,
   }
 }
 
@@ -96,7 +106,13 @@ export function gateOf(theme: Anchored, shade: Shade): string[] {
 function scored(name: string, held: ReadonlySet<number>, shade: Shade): Omit<Ranked, 'shade' | 'moves'> {
   const drifts = GROUPS.flat()
     .filter((i) => !held.has(i))
-    .map((i) => ({ slot: i, drift: hueDiff(hctOf(shade.ansi[i] as Hex).hue, FUNCTION_HUE.get(i % 8) as number) }))
+    .map((i) => ({
+      slot: i,
+      drift: hueDiff(
+        hctOf(need(shade.ansi[i], 'an ANSI color')).hue,
+        need(FUNCTION_HUE.get(i % 8), 'the hue of an ANSI role'),
+      ),
+    }))
 
   const worst = drifts.reduce((a, b) => (b.drift > a.drift ? b : a), drifts[0] ?? { slot: 0, drift: 0 })
   const mean = drifts.reduce((sum, d) => sum + d.drift, 0) / Math.max(1, drifts.length)
@@ -108,7 +124,7 @@ function scored(name: string, held: ReadonlySet<number>, shade: Shade): Omit<Ran
       for (const b of group) {
         if (a >= b) continue
 
-        const delta = deltaE(shade.ansi[a] as Hex, shade.ansi[b] as Hex)
+        const delta = deltaE(need(shade.ansi[a], 'an ANSI color'), need(shade.ansi[b], 'an ANSI color'))
 
         if (delta < collision) {
           collision = delta
@@ -134,7 +150,8 @@ function finished(theme: Anchored, shade: Shade) {
 }
 
 export function roleBase(): Shade {
-  const accent = (role: number) => inGamut(ACCENT.lightness, ACCENT.chroma, ROLE_HUES.get(role)?.center as number)
+  const accent = (role: number) =>
+    inGamut(ACCENT.lightness, ACCENT.chroma, need(ROLE_HUES.get(role), 'the hue band of a role').center)
 
   return {
     background: inGamut(NEUTRAL.dark / 2, 0, 0),
@@ -171,7 +188,7 @@ export function bestBase(theme: Anchored, schemes: Iterable<readonly [string, Sh
     try {
       raw = harmonized(seeded(theme, scheme))
     } catch (error) {
-      dropped.push([at, name, `harmonizer: ${(error as Error).message}`])
+      dropped.push([at, name, `harmonizer: ${messageOf(error)}`])
       continue
     }
 
@@ -181,10 +198,10 @@ export function bestBase(theme: Anchored, schemes: Iterable<readonly [string, Sh
   candidates.sort((a, b) => a.score - b.score)
 
   for (let start = 0; start < candidates.length; ) {
-    const score = (candidates[start] as Candidate).score
+    const score = need(candidates[start], 'a candidate').score
     let end = start + 1
 
-    while (end < candidates.length && (candidates[end] as Candidate).score === score) end++
+    while (candidates[end]?.score === score) end++
 
     const tied = candidates.slice(start, end).sort((a, b) => a.name.localeCompare(b.name))
 

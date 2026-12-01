@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { isHex } from '../core/color.ts'
+import { need } from '../core/need.ts'
 import {
   alphaOf,
   type Canvas,
@@ -70,8 +71,13 @@ function geometry(canvas: string, place: string): Canvas {
     throw new InputError('a canvas is <width>x<height> and a place <width>x<height>+<x>+<y>')
   }
 
-  const [width, height] = size.slice(1).map(Number) as [number, number]
-  const [w, h, x, y] = at.slice(1).map(Number) as [number, number, number, number]
+  const number = (text: string | undefined) => Number(need(text, 'a number of the canvas'))
+  const width = number(size[1])
+  const height = number(size[2])
+  const w = number(at[1])
+  const h = number(at[2])
+  const x = number(at[3])
+  const y = number(at[4])
 
   return { width, height, at: { x, y, w, h } }
 }

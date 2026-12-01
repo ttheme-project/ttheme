@@ -23,6 +23,7 @@ import {
   ROLES,
   roleOf,
 } from './contrast.ts'
+import { need } from './need.ts'
 
 export interface Move {
   slot: string
@@ -115,7 +116,7 @@ const OK = new Float64Array(3)
 function lchOf(hex: Hex): [number, number, number] {
   oklchInto(rgbOf(hex), OK, 0)
 
-  return [OK[0] as number, OK[1] as number, OK[2] as number]
+  return [need(OK[0], 'a lightness'), need(OK[1], 'a chroma'), need(OK[2], 'a hue')]
 }
 
 function rehue(hex: Hex, hue: number): Hex {
@@ -168,28 +169,26 @@ function darken(hex: Hex, max: number): Hex {
 
 const MINE = new Float64Array(3)
 
+const ansiAt = (ansi: Hex[], i: number) => need(ansi[i], 'an ANSI color')
+
 function place(ansi: Hex[], role: number): [number, number] | undefined {
-  const band = ROLE_HUES.get(role) as { center: number; width: number }
+  const band = need(ROLE_HUES.get(role), 'the hue band of a role')
   const labs = new Float64Array(48)
 
   for (const j of ROLES) {
-    labInto(rgbOf(ansi[j] as Hex), labs, j * 3)
-    labInto(rgbOf(ansi[j + 8] as Hex), labs, (j + 8) * 3)
+    labInto(rgbOf(ansiAt(ansi, j)), labs, j * 3)
+    labInto(rgbOf(ansiAt(ansi, j + 8)), labs, (j + 8) * 3)
   }
 
-  const [nl, nc, nh] = lchOf(ansi[role] as Hex)
-  const [bl, bc, bh] = lchOf(ansi[role + 8] as Hex)
+  const [nl, nc, nh] = lchOf(ansiAt(ansi, role))
+  const [bl, bc, bh] = lchOf(ansiAt(ansi, role + 8))
   const count = 2 * band.width + 1
-  const hues = new Float64Array(count)
-  const near = new Float64Array(count)
-  const reach = new Float64Array(count)
 
-  for (let i = 0; i < count; i++) {
+  const candidates = Array.from({ length: count }, (_, i) => {
     const hue = (band.center - band.width + i + 360) % 360
-    hues[i] = hue
-    near[i] = hueGap(hue, nh)
-    reach[i] = hueGap(hue, bh)
-  }
+
+    return { i, hue, near: hueGap(hue, nh), reach: hueGap(hue, bh) }
+  })
 
   const clear = (slot: number, l: number, c: number, hue: number) => {
     labInto(gamutOf(l, c, (hue + 360) % 360), MINE, 0)
@@ -207,48 +206,49 @@ function place(ansi: Hex[], role: number): [number, number] | undefined {
   const normal = new Int8Array(count).fill(-1)
   const bright = new Int8Array(count).fill(-1)
 
-  const normalClear = (i: number) => {
-    if (normal[i] === -1) normal[i] = clear(role, nl, nc, hues[i] as number) ? 1 : 0
+  const normalClear = (at: { i: number; hue: number }) => {
+    if (normal[at.i] === -1) normal[at.i] = clear(role, nl, nc, at.hue) ? 1 : 0
 
-    return normal[i] === 1
+    return normal[at.i] === 1
   }
 
-  const brightClear = (j: number) => {
-    if (bright[j] === -1) bright[j] = clear(role + 8, bl, bc, hues[j] as number) ? 1 : 0
+  const brightClear = (at: { i: number; hue: number }) => {
+    if (bright[at.i] === -1) bright[at.i] = clear(role + 8, bl, bc, at.hue) ? 1 : 0
 
-    return bright[j] === 1
+    return bright[at.i] === 1
   }
 
-  const indices = Array.from({ length: count }, (_, i) => i)
-  const byNear = indices.toSorted((a, b) => (near[a] as number) - (near[b] as number))
-  const byReach = indices.toSorted((a, b) => (reach[a] as number) - (reach[b] as number))
+  const byNear = candidates.toSorted((a, b) => a.near - b.near)
+  const byReach = candidates.toSorted((a, b) => a.reach - b.reach)
   let cost = Number.POSITIVE_INFINITY
   let first = -1
   let second = -1
+  let best: [number, number] | undefined
 
-  for (const i of byNear) {
-    const moved = near[i] as number
+  for (const a of byNear) {
+    const moved = a.near
 
     if (moved > cost) break
 
-    if (!normalClear(i)) continue
+    if (!normalClear(a)) continue
 
-    for (const j of byReach) {
-      const total = moved + (reach[j] as number)
+    for (const b of byReach) {
+      const total = moved + b.reach
 
       if (total > cost) break
 
-      if (hueGap(hues[i] as number, hues[j] as number) > BRIGHT_GAP - MARGIN || !brightClear(j)) continue
+      if (hueGap(a.hue, b.hue) > BRIGHT_GAP - MARGIN || !brightClear(b)) continue
 
-      if (total < cost || i < first || (i === first && j < second)) {
+      if (total < cost || a.i < first || (a.i === first && b.i < second)) {
         cost = total
-        first = i
-        second = j
+        first = a.i
+        second = b.i
+        best = [a.hue, b.hue]
       }
     }
   }
 
-  return first < 0 ? undefined : [hues[first] as number, hues[second] as number]
+  return best
 }
 
 function shadeOf(l: number, c: number, h: number, t: number, up: boolean): number {
@@ -282,25 +282,25 @@ class Fixer<T extends Fixable> {
 
     if (slot === 'selection') return this.theme.selectionBackground
 
-    if (slot === 'cursor') return this.theme.cursor as Hex
+    if (slot === 'cursor') return need(this.theme.cursor, 'the cursor color')
 
-    return this.theme.ansi[Number(slot.slice(4))] as Hex
+    return ansiAt(this.theme.ansi, Number(slot.slice(4)))
   }
 
   rehue(slot: number, rule: string, hue: number): void {
-    this.set(`ansi${slot}`, rule, rehue(this.theme.ansi[slot] as Hex, hue))
+    this.set(`ansi${slot}`, rule, rehue(ansiAt(this.theme.ansi, slot), hue))
   }
 
   roles(): void {
     for (const { slot, hue } of offRole(this.theme)) {
-      const band = ROLE_HUES.get(roleOf(slot)) as { center: number; width: number }
+      const band = need(ROLE_HUES.get(roleOf(slot)), 'the hue band of a role')
       this.rehue(slot, 'ansi-role', band.center + toward(band.center, hue) * (band.width - MARGIN))
     }
 
     for (const { normal, gap } of brightDrift(this.theme)) {
       if (gap <= BRIGHT_GAP) continue
-      const a = lchOf(this.theme.ansi[normal] as Hex)[2]
-      const m = lchOf(this.theme.ansi[normal + 8] as Hex)[2]
+      const a = lchOf(ansiAt(this.theme.ansi, normal))[2]
+      const m = lchOf(ansiAt(this.theme.ansi, normal + 8))[2]
       this.rehue(normal + 8, 'bright-follows', a + toward(a, m) * (BRIGHT_GAP - MARGIN))
     }
 
@@ -394,7 +394,7 @@ class Fixer<T extends Fixable> {
 
   net(): Move[] {
     return [...Map.groupBy(this.moves, (m) => m.slot)].flatMap(([slot, mine]) => {
-      const from = (mine[0] as Move).from
+      const from = need(mine[0], 'a move').from
       const to = this.get(slot)
 
       return from === to ? [] : [{ slot, rule: [...new Set(mine.map((m) => m.rule))].join(', '), from, to }]

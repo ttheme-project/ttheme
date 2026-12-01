@@ -1,6 +1,7 @@
 import { contrast, type Hex, luminance, type Oklch, oklch } from './color.ts'
 import { ACCENT_SLOTS, ACHROMATIC, hueGap } from './contrast.ts'
 import { inGamut } from './fix.ts'
+import { need } from './need.ts'
 import { reach } from './plane.ts'
 import { BASE, bound, lchIn, weakestUnder } from './slots.ts'
 
@@ -37,7 +38,7 @@ export function parseColor(text: string): Hex | undefined {
   const hex = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/.exec(t)
 
   if (hex) {
-    const h = hex[1] as string
+    const h = need(hex[1], 'the digits of a color')
 
     return `#${
       h.length === 3
@@ -143,8 +144,8 @@ export function brightLinks(list: Hex[]): Map<number, Oklch> {
   for (let k = 0; k < 8; k++) {
     const normal = BASE.length + k
     const bright = normal + 8
-    const a = lchIn(list, list[normal] as Hex)
-    const b = lchIn(list, list[bright] as Hex)
+    const a = lchIn(list, need(list[normal], 'a color of the palette'))
+    const b = lchIn(list, need(list[bright], 'a color of the palette'))
 
     if (a.c >= ACHROMATIC && b.c >= ACHROMATIC && hueGap(a.h, b.h) <= 3) {
       links.set(bright, offsetOf(a, b))

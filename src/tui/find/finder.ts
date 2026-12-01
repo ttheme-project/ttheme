@@ -19,6 +19,7 @@ import {
   tagList,
 } from '../../core/booru.ts'
 import type { Manifest, PaletteEntry } from '../../core/manifest.ts'
+import { need } from '../../core/need.ts'
 import { TUNE } from '../../core/picture-panel.ts'
 import { SCENES } from '../../core/scenes.ts'
 import { characters } from '../../core/text.ts'
@@ -34,7 +35,7 @@ import { edit, plain } from '../field.ts'
 import { Help } from '../help.ts'
 import { CELL_QUERY, CellProbe, type Inbound, lineStep, type Mouse } from '../keys.ts'
 import { FOCUS, HIDE_CURSOR, NO_WRAP, PASTES, pointing, type Terminal, within } from '../terminal.ts'
-import type { Hit } from '../zones.ts'
+import { type Hit, spotOf } from '../zones.ts'
 import { LOCAL, type Start, typedDrop } from './attach.ts'
 import { Boards } from './boards.ts'
 import { Installs } from './installs.ts'
@@ -50,6 +51,7 @@ import {
   findTopics,
   gridLayout,
   type Info,
+  isFindSpot,
   type Layer,
   layerOf,
   MIN,
@@ -125,7 +127,7 @@ export class Finder {
     const blurring = blurOf(homes.configHome)
     const sticker = stickerOf(homes.configHome)
     const values = settingValues(process.env)
-    const read = (name: string) => values.get(name) as string
+    const read = (name: string) => need(values.get(name), 'the value of a find setting')
     const untuned: Tuning = { size: 'fill', at: TOP_RIGHT, opacity: tone.opacity }
     this.whole = {
       palette: entry.name,
@@ -376,7 +378,7 @@ export class Finder {
   private get nextTabName(): string {
     const next = (this.tab + 1) % (SITES.length + 1)
 
-    return next === 0 ? 'all' : (SITES[next - 1] as Site).name
+    return next === 0 ? 'all' : need(SITES[next - 1], 'a site').name
   }
 
   private syncSite(): void {
@@ -680,7 +682,7 @@ export class Finder {
   private pointer(event: Mouse): void {
     const layer = layerOf(this.view)
     const hit = this.paint.point(event)
-    const spot = hit?.target as FindSpot | undefined
+    const spot = spotOf(hit, isFindSpot)
 
     if (layer.on === 'closing') {
       return
@@ -960,7 +962,7 @@ export class Finder {
   }
 
   private async commit(text: string): Promise<void> {
-    const ref = postRef(text, this.site ?? (SITES[0] as Site))
+    const ref = postRef(text, this.site ?? need(SITES[0], 'the first site'))
 
     if (ref) {
       await this.boards.jump(ref.site, ref.id)

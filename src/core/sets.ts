@@ -1,3 +1,5 @@
+import { need } from './need.ts'
+import { isRecord } from './record.ts'
 import { quoted } from './text.ts'
 import { fail, oddKeys, PALETTE_KEYS, paletteOddKeys, slugProblem, toml, workIdOf } from './theme.ts'
 
@@ -6,7 +8,8 @@ export const SET_SCHEMA_URL = 'https://www.schemastore.org/ttheme-set.json'
 export const SET_KEYS = ['$schema', 'palette']
 
 const ORIGINAL = 'original'
-const READ_KEYS = PALETTE_KEYS.get('') as string[]
+const IN_PLACE = 'writes a palette in a way ttheme cannot change in place — write each one as its own [[palette]] table'
+const READ_KEYS = need(PALETTE_KEYS.get(''), 'the keys of a palette')
 const HEAD = /^[ \t]*\[\[[ \t]*palette[ \t]*\]\][ \t]*(?:#.*)?$/gm
 const SLUG_LINE = /^[ \t]*(?:slug|"slug"|'slug')[ \t]*=.*(?:\n|$)/m
 const NESTED = /^([ \t]*\[\[?)[ \t]*palette[ \t]*\./gm
@@ -38,11 +41,11 @@ export function setNameFor(text: string): string {
 }
 
 function tableOf(file: string, raw: unknown, at: number): Record<string, unknown> {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+  if (!isRecord(raw)) {
     fail(file, `palette[${at}] must be a [[palette]] table`)
   }
 
-  return raw as Record<string, unknown>
+  return raw
 }
 
 export function readSet(file: string, source: string): SetPalette[] {
@@ -113,16 +116,20 @@ export function setBlocks(file: string, source: string): Blocks {
   const body = source.replace(/^\ufeff/, '')
   const starts = [...body.matchAll(HEAD)].map((m) => m.index)
 
+  if (starts.length !== palettes.length) {
+    fail(file, IN_PLACE)
+  }
+
   const read = {
     head: body.slice(0, starts[0]),
     blocks: starts.map((start, i) => ({
-      slug: palettes[i]?.slug as string,
+      slug: need(palettes[i], 'a palette').slug,
       text: unblocked(body.slice(start, starts[i + 1] ?? body.length)),
     })),
   }
 
-  if (starts.length !== palettes.length || !readsTheSame(file, read, palettes)) {
-    fail(file, 'writes a palette in a way ttheme cannot change in place — write each one as its own [[palette]] table')
+  if (!readsTheSame(file, read, palettes)) {
+    fail(file, IN_PLACE)
   }
 
   return read

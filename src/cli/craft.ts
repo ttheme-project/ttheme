@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { Cancelled } from '../core/cancelled.ts'
+import { messageOf } from '../core/caught.ts'
 import { aboutOf, type Work } from '../core/commons.ts'
 import { codeOf, type Draft, draftOf, paletteToml, readOwnText, withPictures } from '../core/draft.ts'
 import { fixGate, type Move } from '../core/fix.ts'
@@ -157,7 +158,7 @@ async function fileInto(
   try {
     subject = readOwnText(full, text).subject
   } catch (error) {
-    throw new Error(`${what} cannot be added — ${(error as Error).message}`, { cause: error })
+    throw new Error(`${what} cannot be added — ${messageOf(error)}`, { cause: error })
   }
 
   const own = ownFile(homes.configHome, full)
@@ -240,7 +241,7 @@ export async function takeFile(homes: Homes, file: string, into: string | undefi
   try {
     blocks = setBlocks(basename(path), text).blocks
   } catch (error) {
-    throw new Error(`${file} cannot be added — ${(error as Error).message}`, { cause: error })
+    throw new Error(`${file} cannot be added — ${messageOf(error)}`, { cause: error })
   }
 
   const names: string[] = []
@@ -258,7 +259,7 @@ function problemOf(read: () => void): string | undefined {
 
     return undefined
   } catch (error) {
-    return (error as Error).message
+    return messageOf(error)
   }
 }
 
@@ -460,7 +461,7 @@ export async function runEdit(name: string): Promise<number> {
   try {
     theme = readOwnText(full, before)
   } catch (error) {
-    throw new Error(`${full} in ${own.path} cannot be read — ${(error as Error).message}`, { cause: error })
+    throw new Error(`${full} in ${own.path} cannot be read — ${messageOf(error)}`, { cause: error })
   }
 
   const shelf = shelfFor(homes, full)

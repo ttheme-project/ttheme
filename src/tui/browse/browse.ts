@@ -3,7 +3,7 @@ import { Glide } from '../motion.ts'
 import { Screen } from '../screen.ts'
 import { ALT_SCREEN, HIDE_CURSOR, NO_WRAP, PASTES, pointing, within } from '../terminal.ts'
 import { Browse } from './model.ts'
-import type { BrowseOptions, BrowseResult, Spot } from './types.ts'
+import { type BrowseOptions, type BrowseResult, isSpot } from './types.ts'
 import { drawBrowse } from './view.ts'
 
 export class BrowsePanel {
@@ -52,7 +52,7 @@ export class BrowsePanel {
             lines: Array.from({ length: rows }, (_, row) => lines[row] ?? ''),
             ticking:
               model.review.phase === 'applying' || model.form.fetching() || model.standing?.standing === 'checking',
-            hovers: (target) => model.free() || !['row', 'hub', 'form'].includes((target as Spot).kind),
+            hovers: (target) => model.free() || !isSpot(target) || !['row', 'hub', 'form'].includes(target.kind),
           }
         },
         beat: () => model.tick(),

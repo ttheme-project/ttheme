@@ -2,7 +2,9 @@ import { SITES } from './booru.ts'
 import { isHex } from './color.ts'
 import type { PaletteEntry, UpstreamEntry } from './manifest.ts'
 import { modeOf, otherOf } from './mode.ts'
+import { need } from './need.ts'
 import type { Colors } from './seeds.ts'
+import { colorsOf } from './slots.ts'
 import { POSITIONS, readTheme, type SharedPicture, slugOf, type Theme } from './theme.ts'
 
 export const CODE = 'tt8:'
@@ -211,15 +213,15 @@ function base64url(bytes: Uint8Array): string {
   let out = ''
 
   for (let at = 0; at < bytes.length; at += 3) {
-    const a = bytes[at] as number
+    const a = need(bytes[at], 'a byte of the share code')
     const b = bytes[at + 1]
     const c = bytes[at + 2]
     const n = (a << 16) | ((b ?? 0) << 8) | (c ?? 0)
-    out += BASE64[n >> 18] + (BASE64[(n >> 12) & 63] as string)
+    out += BASE64.charAt(n >> 18) + BASE64.charAt((n >> 12) & 63)
 
-    if (b !== undefined) out += BASE64[(n >> 6) & 63]
+    if (b !== undefined) out += BASE64.charAt((n >> 6) & 63)
 
-    if (c !== undefined) out += BASE64[n & 63]
+    if (c !== undefined) out += BASE64.charAt(n & 63)
   }
 
   return out
@@ -292,7 +294,7 @@ function writeDraft(w: Writer, d: Draft): void {
 
     for (const slot of moved) {
       w.u8(slot)
-      w.color(colorList(base)[slot] as string)
+      w.color(need(colorList(base)[slot], 'a color of the base'))
     }
   }
 }
@@ -329,7 +331,7 @@ export function smallest(packs: readonly Uint8Array[]): Uint8Array {
     })
     .sort((a, b) => a.length - b.length)
 
-  return packed as Uint8Array
+  return need(packed, 'the smallest pack')
 }
 
 export function sealed(packed: Uint8Array, digest: Uint8Array): string {
@@ -381,29 +383,13 @@ export function checked({ packed, sum }: Sealed, digest: Uint8Array): Uint8Array
 }
 
 function readColors(r: Reader): Colors {
-  const [background, foreground, cursor, selection, ...ansi] = Array.from({ length: 20 }, () => r.color()) as [
-    string,
-    string,
-    string,
-    string,
-    ...string[],
-  ]
+  const list = Array.from({ length: 20 }, () => r.color())
 
-  if (![background, foreground, cursor, selection, ...ansi].every(isHex)) {
+  if (!list.every(isHex)) {
     throw new Error('the share code holds a color that is not one')
   }
 
-  return { background, foreground, cursor, selection, ansi }
-}
-
-function colorsFromList([background, foreground, cursor, selection, ...ansi]: string[]): Colors {
-  return {
-    background: background as string,
-    foreground: foreground as string,
-    cursor: cursor as string,
-    selection: selection as string,
-    ansi,
-  }
+  return colorsOf(list)
 }
 
 function readDraft(r: Reader): Draft {
@@ -451,7 +437,7 @@ function readDraft(r: Reader): Draft {
       list[slot] = color
     }
 
-    return colorsFromList(list)
+    return colorsOf(list)
   })
 
   if (bases.length > 2 || (bases.length > 0 && !upstream)) {

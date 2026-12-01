@@ -3,6 +3,7 @@ import { basename, dirname, join } from 'node:path'
 import type { Tone } from '../../core/backdrop-tone.ts'
 import { extension, fileOf, type Post, postKey, type Rendition, rendition, type Site } from '../../core/booru.ts'
 import type { PaletteEntry } from '../../core/manifest.ts'
+import { need } from '../../core/need.ts'
 import { resized, TUNE, TUNE_SIZE_LEAST } from '../../core/picture-panel.ts'
 import { pngHead } from '../../core/png.ts'
 import { fillSize, rescaled } from '../../pictures/backdrop.ts'
@@ -762,7 +763,7 @@ export class Trial {
   private async sourceOf(pick: Pick, signal: AbortSignal): Promise<Source> {
     const { site, post } = pick
     await this.net.locate(site, post, signal)
-    const version = rendition(post) as Rendition
+    const version = need(rendition(post), 'a small enough copy of the post')
     const own = fileOf(site, post, version)
 
     const whole: Whole = {
@@ -1094,7 +1095,7 @@ export class Trial {
         .run(
           {
             job: 'show',
-            from: using === 'cut' ? (current.cut as string) : current.path,
+            from: using === 'cut' ? need(current.cut, 'the cut of a picture') : current.path,
             cut: using === 'cut',
             to: path,
             width,
@@ -1149,7 +1150,7 @@ export class Trial {
         return
       }
 
-      rmSync(this.tunedFiles.splice(at, 1)[0] as string, { force: true })
+      rmSync(need(this.tunedFiles.splice(at, 1)[0], 'a tuned file'), { force: true })
     }
   }
 

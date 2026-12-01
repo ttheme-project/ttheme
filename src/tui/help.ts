@@ -6,7 +6,7 @@ import { capped } from './keycaps.ts'
 import { lineStep } from './keys.ts'
 import { boxEdge, boxed, boxTitle, moreOf } from './parts.ts'
 import { LOOKS, MARKS, type Paint } from './style.ts'
-import { cover, unzoned, zone } from './zones.ts'
+import { cover, spotGuard, unzoned, zone } from './zones.ts'
 
 export interface Topic {
   group: string
@@ -23,6 +23,8 @@ export interface TopicSpot {
 }
 
 export type HelpSpot = TopicSpot | { kind: 'help' }
+
+export const isHelpSpot = spotGuard<HelpSpot>({ topic: true, help: true })
 
 export type Legend = [mark: string, means: string][]
 
@@ -172,7 +174,8 @@ export class Help {
     const indent = ' '.repeat(gw + 4)
     const side = (text: string) => zone({ kind: 'help' } satisfies HelpSpot, boxed(p, ` ${fit(text, inner)} `, w))
     const edge = (line: string) => zone({ kind: 'help' } satisfies HelpSpot, line)
-    const texts = shown.map((t) => wrap(t.does, room))
+    const pairs = shown.map((t) => [t, wrap(t.does, room)] as const)
+    const texts = pairs.map(([, text]) => text)
     const mores = shown.map((t) => (t.more ? clipped(wrap(capped(t.more), inner - gw - 4), inner - gw - 4) : []))
 
     const tall = (from: number, to: number) => texts.slice(from, to).reduce((sum, wrapped) => sum + wrapped.length, 0)
@@ -205,8 +208,11 @@ export class Help {
     const body: string[] = []
     let end = top
 
-    while (end < shown.length && (end === top || body.length + (texts[end] as string[]).length <= span)) {
-      const t = shown[end] as Topic
+    for (const [t, text] of pairs.slice(top)) {
+      if (end !== top && body.length + text.length > span) {
+        break
+      }
+
       const on = end === this.at
       const lead = on ? (t.run ? p.accent(MARKS.focus) : p.dim(MARKS.focus)) : ' '
       const named = end === top || shown[end - 1]?.group !== t.group
@@ -214,7 +220,7 @@ export class Help {
       const keys = fit(keysOf(t), kw)
       const index = end
 
-      for (const [k, line] of (texts[end] as string[]).entries()) {
+      for (const [k, line] of text.entries()) {
         const head =
           k === 0 ? `${lead} ${group}  ${on && t.run ? p.accent(keys) : p.bold(keys)}` : `${indent}${' '.repeat(kw)}`
 
@@ -250,7 +256,7 @@ export class Help {
 
     const tallest = Math.max(2, rows - 1)
 
-    return { lines: out.length <= tallest ? out : [...out.slice(0, tallest - 1), out.at(-1) as string], top }
+    return { lines: out.length <= tallest ? out : [...out.slice(0, tallest - 1), ...out.slice(-1)], top }
   }
 
   scrolled(top: number): void {

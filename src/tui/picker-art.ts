@@ -1,5 +1,6 @@
 import { type Hex, luminance, mix, rgb } from '../core/color.ts'
 import { edgeChroma, srgb } from '../core/fix.ts'
+import { need } from '../core/need.ts'
 import { PLANE_BOTTOM, PLANE_TOP, RAINBOW_C, RAINBOW_L, reach, shareOf } from '../core/plane.ts'
 import { encodeRgba, type Rgba } from '../core/png.ts'
 import { graphic } from '../terminals/graphics.ts'
@@ -57,6 +58,16 @@ type Env = Record<string, string | undefined>
 type Name = (typeof NAMES)[number]
 
 type Color = [number, number, number, number]
+
+type Rgb = [number, number, number]
+
+function rgbOf(color: readonly number[]): Rgb {
+  return [
+    need(color[0], 'the red of a color'),
+    need(color[1], 'the green of a color'),
+    need(color[2], 'the blue of a color'),
+  ]
+}
 
 interface Cell {
   w: number
@@ -160,12 +171,15 @@ function blend(image: Rgba, x: number, y: number, color: Color, cover: number): 
     return
   }
 
-  const da = (d[i + 3] as number) / 255
+  const da = need(d[i + 3], 'the alpha of a pixel') / 255
   const out = a + da * (1 - a)
 
-  for (let k = 0; k < 3; k++) {
-    d[i + k] = Math.round(((color[k] as number) * a + (d[i + k] as number) * da * (1 - a)) / out)
-  }
+  const mixed = (k: number, over: number) =>
+    Math.round((over * a + need(d[i + k], 'a channel of a pixel') * da * (1 - a)) / out)
+
+  d[i] = mixed(0, color[0])
+  d[i + 1] = mixed(1, color[1])
+  d[i + 2] = mixed(2, color[2])
 
   d[i + 3] = Math.round(out * 255)
 }
@@ -210,8 +224,8 @@ function maskOf(width: number, height: number, cover: (x: number, y: number) => 
 
 function paint(image: Rgba, mask: Mask, color: Color): void {
   for (let k = 0; k < mask.at.length; k++) {
-    const i = mask.at[k] as number
-    blend(image, i % image.width, Math.floor(i / image.width), color, mask.cover[k] as number)
+    const i = need(mask.at[k], 'a pixel of a mask')
+    blend(image, i % image.width, Math.floor(i / image.width), color, need(mask.cover[k], 'the cover of a pixel'))
   }
 }
 
@@ -328,13 +342,15 @@ function planePixels(box: Box, h: number, cell: Cell): Rgba {
   const lightness = (y: number) =>
     PLANE_TOP - Math.min(1, Math.max(0, (((y + 0.5) / cell.h) * 2 - 0.5) / rows)) * (PLANE_TOP - PLANE_BOTTOM)
 
-  let row: number[][] = []
+  let row: Rgb[] = []
 
   for (let y = 0; y < height; y++) {
     if (y % 2 === 0) {
       const l = lightness(y + 0.5)
       const most = reach(l, h)
-      row = Array.from({ length: Math.ceil(width / 2) }, (_, k) => srgb(l, share(k * 2 + 0.5) * most, h) ?? [0, 0, 0])
+      row = Array.from({ length: Math.ceil(width / 2) }, (_, k) =>
+        rgbOf(srgb(l, share(k * 2 + 0.5) * most, h) ?? [0, 0, 0]),
+      )
     }
 
     for (let x = 0; x < width; x++) {
@@ -348,11 +364,11 @@ function planePixels(box: Box, h: number, cell: Cell): Rgba {
         continue
       }
 
-      const color = row[x >> 1] as number[]
+      const color = need(row[x >> 1], 'the color of a column')
       const i = (y * width + x) * 4
-      data[i] = color[0] as number
-      data[i + 1] = color[1] as number
-      data[i + 2] = color[2] as number
+      data[i] = color[0]
+      data[i + 1] = color[1]
+      data[i + 2] = color[2]
       data[i + 3] = Math.round(coverage * 255)
     }
   }
@@ -374,14 +390,14 @@ function huePixels(art: Art['hue'], cell: Cell): Rgba {
     const along = Math.min(1, Math.max(0, ((x + 0.5) / cell.w - 0.5) / Math.max(1, art.cols - 1)))
     const h = along * 360
 
-    return srgb(RAINBOW_L, edgeChroma(RAINBOW_L, h, RAINBOW_C), h) ?? [0, 0, 0]
+    return rgbOf(srgb(RAINBOW_L, edgeChroma(RAINBOW_L, h, RAINBOW_C), h) ?? [0, 0, 0])
   })
 
   for (let y = top; y < top + height; y++) {
     for (let x = 0; x < width; x++) {
       const coverage = Math.min(1, Math.max(0, 0.5 - roundRect(x + 0.5, y + 0.5, 0, top, width, height, height / 2)))
-      const color = colors[x] as number[]
-      blend(image, x, y, [color[0] as number, color[1] as number, color[2] as number, 1], coverage)
+      const color = need(colors[x], 'the color of a column')
+      blend(image, x, y, [color[0], color[1], color[2], 1], coverage)
     }
   }
 
@@ -671,8 +687,8 @@ function tabsPixels(mock: Mock, cell: Cell, box: Box): Rgba {
   const image = canvas(box.cols * cell.w, box.rows * cell.h)
   const at = (col: number) => (col - box.col) * cell.w
   const middle = (mock.frame.row + 1.5 - box.row) * cell.h
-  const first = mock.tabs[0] as Box
-  const last = mock.tabs.at(-1) as Box
+  const first = need(mock.tabs[0], 'the first tab')
+  const last = need(mock.tabs.at(-1), 'the last tab')
   const chosen = mock.tabs[mock.active]
   const x0 = at(first.col) - 0.1 * cell.h
   const w = at(last.col + last.cols) + 0.1 * cell.h - x0
@@ -680,7 +696,7 @@ function tabsPixels(mock: Mock, cell: Cell, box: Box): Rgba {
   const lit = rgbaOf(mock.tab)
 
   const seps = mock.tabs.slice(1).flatMap((tab, i) => {
-    const before = mock.tabs[i] as Box
+    const before = need(mock.tabs[i], 'the tab before')
 
     return i === mock.active || i + 1 === mock.active
       ? []

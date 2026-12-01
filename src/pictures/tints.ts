@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { backdropTone, type Colors } from '../core/backdrop-tone.ts'
 import type { Hex } from '../core/color.ts'
+import { need } from '../core/need.ts'
 import { alphaOf, decodePng, encodeMask, retone } from '../core/png.ts'
 import { coloringOf, type Picture } from './backdrop.ts'
 
@@ -22,7 +23,7 @@ export class Tints {
       this.made.push(out)
 
       while (this.made.length > HELD) {
-        rmSync(this.made.shift() as string, { force: true })
+        rmSync(need(this.made.shift(), 'a tinted picture'), { force: true })
       }
     }
 

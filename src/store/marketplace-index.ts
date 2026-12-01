@@ -1,5 +1,6 @@
 import { isTag } from '../core/commons.ts'
 import type { PaletteEntry } from '../core/manifest.ts'
+import { isRecord } from '../core/record.ts'
 import { containsText, inert } from '../core/text.ts'
 import { nameProblem, slugOf, slugProblem, subjectProblem, textProblem } from '../core/theme.ts'
 import { bodyWithin, reach } from './available.ts'
@@ -56,12 +57,11 @@ function color(value: unknown): string | undefined {
   return typeof value === 'string' && HEX.test(value) ? value.toLowerCase() : undefined
 }
 
-function readPalette(id: string, value: unknown): ListedPalette | undefined {
-  if (typeof value !== 'object' || value === null) {
+function readPalette(id: string, v: unknown): ListedPalette | undefined {
+  if (!isRecord(v)) {
     return undefined
   }
 
-  const v = value as Record<string, unknown>
   const name = word(v.name)
   const [background, foreground, cursor, selection] = [v.background, v.foreground, v.cursor, v.selection].map(color)
   const ansi = Array.isArray(v.ansi) ? v.ansi.map(color) : []
@@ -92,12 +92,10 @@ function readPalette(id: string, value: unknown): ListedPalette | undefined {
   }
 }
 
-function readListedCharacter(value: unknown): ListedCharacter | undefined {
-  if (typeof value !== 'object' || value === null) {
+function readListedCharacter(v: unknown): ListedCharacter | undefined {
+  if (!isRecord(v)) {
     return undefined
   }
-
-  const v = value as Record<string, unknown>
 
   if (typeof v.id !== 'string' || slugProblem(v.id)) {
     return undefined
@@ -106,12 +104,11 @@ function readListedCharacter(value: unknown): ListedCharacter | undefined {
   return { id: v.id, ...(isTag(v.danbooru) ? { danbooru: v.danbooru } : {}) }
 }
 
-function readListedWork(value: unknown): ListedWork | undefined {
-  if (typeof value !== 'object' || value === null) {
+function readListedWork(v: unknown): ListedWork | undefined {
+  if (!isRecord(v)) {
     return undefined
   }
 
-  const v = value as Record<string, unknown>
   const name = word(v.name)
   const native = word(v.native)
 
@@ -130,12 +127,11 @@ function readListedWork(value: unknown): ListedWork | undefined {
   }
 }
 
-function readListed(value: unknown): Listed | undefined {
-  if (typeof value !== 'object' || value === null) {
+function readListed(v: unknown): Listed | undefined {
+  if (!isRecord(v)) {
     return undefined
   }
 
-  const v = value as Record<string, unknown>
   const id = word(v.id)
   const typed = word(v.source)
 
@@ -184,7 +180,7 @@ export function parseIndex(text: string): Listed[] {
     throw new Error('the marketplace index is not JSON')
   }
 
-  const listed = typeof doc === 'object' && doc !== null ? (doc as Record<string, unknown>).marketplaces : undefined
+  const listed = isRecord(doc) ? doc.marketplaces : undefined
 
   if (!Array.isArray(listed)) {
     throw new Error('the marketplace index lists no marketplaces')

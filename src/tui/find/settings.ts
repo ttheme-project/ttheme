@@ -14,6 +14,7 @@ import {
   siteSet,
   tagList,
 } from '../../core/booru.ts'
+import { need } from '../../core/need.ts'
 import { canRemoveBackground } from '../../pictures/cutout.ts'
 import { edit } from '../field.ts'
 import { lineStep } from '../keys.ts'
@@ -154,7 +155,7 @@ export const SETTINGS: Setting[] = [
 
 export function initial(setting: Setting, raw: string | undefined): string {
   if (setting.multi) {
-    return setting.multi.read(raw).join(' ') || (setting.multi.none as string)
+    return setting.multi.read(raw).join(' ') || need(setting.multi.none, 'the empty value of a setting')
   }
 
   if (setting.entry === 'number') {
@@ -169,7 +170,7 @@ export function initial(setting: Setting, raw: string | undefined): string {
     return tagList(raw).join(' ')
   }
 
-  return setting.choices.find((choice) => choice === raw) ?? (setting.choices[0] as string)
+  return setting.choices.find((choice) => choice === raw) ?? need(setting.choices[0], 'the first choice of a setting')
 }
 
 function committed(row: Row, typed: string): string {
@@ -252,7 +253,7 @@ export class Settings {
   }
 
   setting(name: string): string {
-    return this.values.get(name) as string
+    return need(this.values.get(name), 'the value of a find setting')
   }
 
   point(index: number): void {
@@ -390,10 +391,10 @@ export class Settings {
     if (key === ' ' && row?.multi) {
       const on = row.value.split(' ')
       const next = row.choices.filter((choice, k) => (k === row.cursor ? !on.includes(choice) : on.includes(choice)))
-      const empty = row.multi.none
+      const value = next.length > 0 ? next.join(' ') : row.multi.none
 
-      if (next.length > 0 || empty !== undefined) {
-        row.value = next.length > 0 ? next.join(' ') : (empty as string)
+      if (value !== undefined) {
+        row.value = value
         this.recount()
         this.paint.draw()
       }

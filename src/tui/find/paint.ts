@@ -17,9 +17,9 @@ import { chase, GLIDE } from '../motion.ts'
 import { type Frame, Screen } from '../screen.ts'
 import type { Hit } from '../zones.ts'
 import {
-  type FindSpot,
   findHovers,
   gridLayout,
+  isFindSpot,
   layerOf,
   type Owns,
   type PaintView,
@@ -158,7 +158,7 @@ export class Paint {
     return {
       lines: frame.lines,
       zones: frame.zones,
-      hovers: (target) => findHovers(this.view, target as FindSpot),
+      hovers: (target) => findHovers(this.view, isFindSpot(target) ? target : undefined),
       after: (wiped) => this.images(frame.images, wiped, cell),
       ...(layer.on === 'query' ? { cursor: this.caret(layer.query) } : {}),
       ticking: frame.tick,

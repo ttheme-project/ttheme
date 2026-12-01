@@ -16,6 +16,7 @@ import {
   withSlot,
 } from './mirror.ts'
 import { type Mode, modeOf } from './mode.ts'
+import { need } from './need.ts'
 import type { Shade, Theme } from './theme.ts'
 
 export type Anchored = Pick<Theme, 'name'> & Shade & { anchorSlots: string[] }
@@ -61,9 +62,13 @@ function toward(hue: number, seed: number): number {
 
 function accent(value: Hex, index: number, seed: number, mode: Mode, rotate: boolean): Hex {
   const o = hctOf(value)
-  const hue = o.chroma < GREY_CHROMA ? (ROLE_HUES.get(index % 8)?.center as number) : o.hue
+  const hue = o.chroma < GREY_CHROMA ? need(ROLE_HUES.get(index % 8), 'the hue band of a role').center : o.hue
 
-  return hctHex(rotate ? toward(hue, seed) : hue, clamp(o.chroma, CHROMA), TONES[mode][index] as number)
+  return hctHex(
+    rotate ? toward(hue, seed) : hue,
+    clamp(o.chroma, CHROMA),
+    need(TONES[mode][index], 'the tone of an ANSI color'),
+  )
 }
 
 function cursor(value: Hex, mode: Mode): Hex {
@@ -197,9 +202,9 @@ export function harmonized(theme: Anchored): Shade {
     selectionBackground: hctHex(selection.hue, Math.min(selection.chroma, SELECTION_CHROMA), SELECTION_TONE[mode]),
     ansi: theme.ansi.map((value, i) =>
       i === 0 || i === 7 || i === 8
-        ? surface(tones[i] as number)
+        ? surface(need(tones[i], 'the tone of an ANSI color'))
         : i === 15
-          ? text(tones[i] as number)
+          ? text(need(tones[i], 'the tone of an ANSI color'))
           : accent(value, i, seed.hue, mode, rotate),
     ),
   }

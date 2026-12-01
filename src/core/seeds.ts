@@ -1,6 +1,7 @@
 import type { Hex } from './color.ts'
 import { ROLE_HUES, ROLES } from './contrast.ts'
 import { inGamut } from './fix.ts'
+import { need } from './need.ts'
 
 export interface Colors {
   background: Hex
@@ -77,7 +78,7 @@ export function grow(s: Seeds): Colors {
   ansi[15] = at(s.foreground + 0.06, s.tint / 2, s.hue)
 
   for (const role of ROLES) {
-    const hue = (ROLE_HUES.get(role) as { center: number }).center
+    const hue = need(ROLE_HUES.get(role), 'the hue band of a role').center
     const lightness = s.lightness + (STEPS.get(role) ?? 0)
     ansi[role] = at(lightness, s.chroma, hue)
     ansi[role + 8] = at(lightness + s.brights, s.chroma, hue)

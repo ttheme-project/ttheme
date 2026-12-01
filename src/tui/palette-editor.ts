@@ -13,6 +13,7 @@ import { contrast, type Hex, isHex, type Oklch } from '../core/color.ts'
 import { boundOf, check, GATE_RULES, measure, missedRules, ROLES, shownOf } from '../core/contrast.ts'
 import { CODE } from '../core/draft.ts'
 import { fixGate } from '../core/fix.ts'
+import { need } from '../core/need.ts'
 import { PLANE_CHROMA } from '../core/plane.ts'
 import { type Colors, grow, nudge, SEED_FIELDS, SEEDS, type Seeds } from '../core/seeds.ts'
 import {
@@ -61,11 +62,15 @@ export interface Channel {
   wraps?: true
 }
 
-export const CHANNELS: Channel[] = [
+export const CHANNELS: [Channel, Channel, Channel] = [
   { key: 'l', label: 'Lightness', min: 0, max: 1, step: 0.01, digits: 2 },
   { key: 'c', label: 'Chroma', min: 0, max: PLANE_CHROMA, step: 0.005, digits: 3 },
   { key: 'h', label: 'Hue', min: 0, max: 360, step: 1, digits: 0, wraps: true },
 ]
+
+export function channelOf(index: number): Channel {
+  return need(CHANNELS[index], 'a color channel')
+}
 
 const FAST = 5
 const HUE_STEP = 5
@@ -206,7 +211,7 @@ export function gateRows(list: Hex[]): GateRow[] {
   const missed = new Set(missedRules(theme).map((rule) => rule.rule))
 
   return GATE_RULES.map((rule, i) => {
-    const value = values[i] as number
+    const value = need(values[i], 'the measure of a contrast rule')
     const ok = Number.isNaN(value) ? undefined : !missed.has(rule.rule)
 
     return {
@@ -225,7 +230,7 @@ const JUMPS = new Set(['jump', 'hex', 'paste', 'reset'])
 
 const NAME_CHAR = /^[a-z0-9@/-]$/
 
-const C_MAX = (CHANNELS[1] as Channel).max
+const C_MAX = CHANNELS[1].max
 
 function handleOf(key: string, contrast: boolean): string | undefined {
   if (key === 'up' || key === 'down' || key === 'pgup' || key === 'pgdn') {
@@ -335,7 +340,7 @@ export class PaletteEditor {
       normal,
       bright,
       on: this.links.has(bright),
-      lift: (this.lch[bright] as Oklch).l - (this.lch[normal] as Oklch).l,
+      lift: this.lchAt(bright).l - this.lchAt(normal).l,
     }
   }
 
@@ -654,7 +659,7 @@ export class PaletteEditor {
       if (channel === CONTRAST) {
         this.reach(tuning, 21 ** at)
       } else {
-        this.put(tuning, alongside(CHANNELS[channel] as Channel, at))
+        this.put(tuning, alongside(channelOf(channel), at))
       }
     })
   }
@@ -701,6 +706,18 @@ export class PaletteEditor {
     }
   }
 
+  hexAt(slot: number): Hex {
+    return need(this.list[slot], 'the color of a slot')
+  }
+
+  originalAt(slot: number): Hex {
+    return need(this.original[slot], 'the original color of a slot')
+  }
+
+  lchAt(slot: number): Oklch {
+    return need(this.lch[slot], 'the lightness, chroma and hue of a slot')
+  }
+
   lchOf(hex: Hex): Oklch {
     return lchIn(this.list, hex)
   }
@@ -717,7 +734,7 @@ export class PaletteEditor {
     } else if (key === 'home' || key === 'end') {
       this.field = key === 'home' ? 0 : count - 1
     } else if (key === 'left' || key === 'right' || key === 'shift-left' || key === 'shift-right') {
-      const field = SEED_FIELDS[this.field] as (typeof SEED_FIELDS)[number]
+      const field = need(SEED_FIELDS[this.field], 'a seed field')
       const steps = (key.endsWith('left') ? -1 : 1) * (key.startsWith('shift') ? (field.wraps ? 10 : FAST) : 1)
       this.seeds = nudge(this.seeds, field, steps)
       this.list = listOf(grow(this.seeds))
@@ -837,7 +854,7 @@ export class PaletteEditor {
         this.say('Nothing copied yet — c copies a color')
       }
     } else if (key === 'r') {
-      this.set(this.slot(), this.original[this.slot()] as Hex, 'reset')
+      this.set(this.slot(), this.originalAt(this.slot()), 'reset')
     } else if (key === 'R') {
       this.remember('reset-all')
       this.list = this.original
@@ -1137,7 +1154,7 @@ export class PaletteEditor {
   }
 
   private link(normal: number, bright: number): void {
-    this.links = new Map(this.links).set(bright, offsetOf(this.lch[normal] as Oklch, this.lch[bright] as Oklch))
+    this.links = new Map(this.links).set(bright, offsetOf(this.lchAt(normal), this.lchAt(bright)))
   }
 
   private unlink(bright: number): void {
@@ -1157,7 +1174,7 @@ export class PaletteEditor {
     const at = order.indexOf(this.slot())
 
     for (let i = 1; i <= order.length; i++) {
-      const slot = order[(((at + way * i) % order.length) + order.length) % order.length] as number
+      const slot = need(order[(((at + way * i) % order.length) + order.length) % order.length], 'a slot of the grid')
 
       if (bad.has(slot)) {
         this.seat(slot)
@@ -1201,7 +1218,7 @@ export class PaletteEditor {
   private hold(tuning: Tuning): void {
     for (const slot of this.scoped()) {
       if (!tuning.holds.has(slot)) {
-        tuning.holds.set(slot, (this.lch[slot] as Oklch).c)
+        tuning.holds.set(slot, this.lchAt(slot).c)
       }
     }
   }
@@ -1224,7 +1241,7 @@ export class PaletteEditor {
     } else if (key === 'l') {
       this.linkKey()
     } else if (key === 'r') {
-      this.take(this.original[this.slot()] as Hex, 'reset')
+      this.take(this.originalAt(this.slot()), 'reset')
     } else if (key === 'u') {
       this.unstep(tuning)
     } else if (key === 'ctrl-r') {
@@ -1321,7 +1338,7 @@ export class PaletteEditor {
       if (contrastOn) {
         this.reach(tuning, key === 'home' ? (this.partner().floor ?? 1) : 21)
       } else {
-        const channel = CHANNELS[this.channel] as Channel
+        const channel = channelOf(this.channel)
         this.put(tuning, key === 'home' ? channel.min : channel.wraps ? channel.max - channel.step : channel.max)
       }
     } else if (/^[0-9]$/.test(key)) {
@@ -1330,7 +1347,7 @@ export class PaletteEditor {
           this.reach(tuning, Number(key))
         }
       } else {
-        const channel = CHANNELS[this.channel] as Channel
+        const channel = channelOf(this.channel)
         this.put(tuning, channel.min + ((channel.max - channel.min) * Number(key)) / 10)
       }
     }
@@ -1346,7 +1363,7 @@ export class PaletteEditor {
     const at = SCOPES.indexOf(this.scope)
 
     for (let i = 1; i <= SCOPES.length; i++) {
-      const next = SCOPES[(at + i) % SCOPES.length] as Scope
+      const next = need(SCOPES[(at + i) % SCOPES.length], 'a scope')
 
       if (next === 'this' || scopeSlots(next, this.slot()).length > 1) {
         this.scopeTo(next)
@@ -1432,25 +1449,25 @@ export class PaletteEditor {
   }
 
   ratio(): number {
-    return contrast(this.list[this.slot()] as Hex, this.list[this.partner().against] as Hex)
+    return contrast(this.hexAt(this.slot()), this.hexAt(this.partner().against))
   }
 
   origin(): { hex: Hex; lch: Oklch; ratio: number } | undefined {
     const slot = this.slot()
-    const hex = this.original[slot] as Hex
+    const hex = this.originalAt(slot)
 
     if (hex === this.list[slot]) {
       return undefined
     }
 
-    return { hex, lch: this.lchOf(hex), ratio: contrast(hex, this.original[this.partner().against] as Hex) }
+    return { hex, lch: this.lchOf(hex), ratio: contrast(hex, this.originalAt(this.partner().against)) }
   }
 
   private reach(tuning: Tuning, target: number): void {
     const slot = this.slot()
-    const at = this.lch[slot] as Oklch
-    const against = this.list[this.partner().against] as Hex
-    const solved = solveLightness(this.list[slot] as Hex, at, tuning.holds.get(slot) ?? at.c, against, target)
+    const at = this.lchAt(slot)
+    const against = this.hexAt(this.partner().against)
+    const solved = solveLightness(this.hexAt(slot), at, tuning.holds.get(slot) ?? at.c, against, target)
 
     if (solved.stops !== undefined) {
       this.say(`The ratio stops at ${solved.stops.toFixed(2)}:1 on this side of the color it is read against`, 'warn')
@@ -1461,21 +1478,21 @@ export class PaletteEditor {
   }
 
   private step(tuning: Tuning, steps: number): void {
-    const channel = CHANNELS[this.channel] as Channel
-    const was = (this.lch[this.slot()] as Oklch)[channel.key]
+    const channel = channelOf(this.channel)
+    const was = this.lchAt(this.slot())[channel.key]
     this.put(tuning, was + channel.step * steps)
   }
 
   private put({ holds }: Tuning, raw: number): void {
     const slot = this.slot()
-    const channel = CHANNELS[this.channel] as Channel
+    const channel = channelOf(this.channel)
 
     const value = channel.wraps
       ? ((raw % channel.max) + channel.max) % channel.max
       : clamp(raw, channel.min, channel.max)
 
     const rounded = Math.round(value * 10_000) / 10_000
-    const at = this.lch[slot] as Oklch
+    const at = this.lchAt(slot)
     const others = this.scoped().filter((s) => s !== slot)
     const round = (n: number) => Math.round(n * 10_000) / 10_000
 
@@ -1492,7 +1509,7 @@ export class PaletteEditor {
       this.place(slot, at.l, next, at.h)
 
       for (const s of others) {
-        const o = this.lch[s] as Oklch
+        const o = this.lchAt(s)
         const want = round(clamp((holds.get(s) ?? o.c) + delta, 0, C_MAX))
         holds.set(s, want)
         this.place(s, o.l, want, o.h)
@@ -1511,12 +1528,12 @@ export class PaletteEditor {
       channel.key === 'h' ? rounded : at.h,
     )
 
-    if (channel.key === 'h' && grey(this.list[slot] as Hex)) {
+    if (channel.key === 'h' && grey(this.hexAt(slot))) {
       this.say('A grey shows no hue — raise its chroma first', 'warn')
     }
 
     for (const s of others) {
-      const o = this.lch[s] as Oklch
+      const o = this.lchAt(s)
       this.place(
         s,
         channel.key === 'l' ? round(clamp(o.l + delta, 0, 1)) : o.l,
@@ -1537,7 +1554,7 @@ export class PaletteEditor {
       if (among.has(bright) && !among.has(normal)) {
         this.unlink(bright)
       } else if (among.has(normal) && !among.has(bright)) {
-        const moved = following(this.lch[normal] as Oklch, by)
+        const moved = following(this.lchAt(normal), by)
         this.lch = this.lch.with(bright, moved.lch)
         this.list = this.list.with(bright, moved.hex)
       }
@@ -1563,7 +1580,7 @@ export class PaletteEditor {
     this.stepped(tuning, edit, () => {
       this.list = this.list.with(slot, color)
       this.lch = this.lch.with(slot, this.lchOf(color))
-      tuning.holds.set(slot, (this.lch[slot] as Oklch).c)
+      tuning.holds.set(slot, this.lchAt(slot).c)
       this.trail([slot])
     })
   }
@@ -1668,7 +1685,7 @@ export class PaletteEditor {
 
     const normal = this.row
     const bright = this.row + 8
-    const from = this.lch[normal] as Oklch
+    const from = this.lchAt(normal)
     this.remember('follow')
     this.place(bright, clamp(from.l + 0.06, 0, 1), from.c, from.h)
     this.link(normal, bright)
@@ -1679,7 +1696,11 @@ export class PaletteEditor {
   private fix(): void {
     const theme = gatedOf(this.list)
 
-    const { theme: fixed, moves, left } = fixGate({ ...theme, selectionBackground: theme.selectionBackground as Hex })
+    const {
+      theme: fixed,
+      moves,
+      left,
+    } = fixGate({ ...theme, selectionBackground: need(theme.selectionBackground, 'the selection color of a draft') })
 
     if (moves.length === 0) {
       const passes = check(theme).length === 0
@@ -1699,7 +1720,7 @@ export class PaletteEditor {
 
     const was = this.list
     this.list = next
-    this.lch = next.map((c, i) => (c === was[i] ? (this.lch[i] as Oklch) : this.lchOf(c)))
+    this.lch = next.map((c, i) => (c === was[i] ? this.lchAt(i) : this.lchOf(c)))
     this.say(
       `Moved ${moves.length} ${moves.length === 1 ? 'color' : 'colors'}${left.length === 0 ? ', and every check passes' : ', closer to passing'}`,
       left.length === 0 ? 'ok' : 'info',

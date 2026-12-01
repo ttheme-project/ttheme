@@ -1,3 +1,4 @@
+import { need } from '../core/need.ts'
 import { cells, graphemes, printable } from '../core/text.ts'
 import { closing } from './style.ts'
 
@@ -24,7 +25,7 @@ export function sequenceAt(text: string, at: number): number {
 
   let end = at + 2
 
-  while (end < text.length && !/[@-~]/.test(text[end] as string)) {
+  while (end < text.length && !/[@-~]/.test(text.charAt(end))) {
     end++
   }
 
@@ -160,7 +161,7 @@ export function wrapText(text: string, width: number): string[] {
     while (cells(word) > width) {
       const { head } = take(word, width)
       const cut = Math.max(head.lastIndexOf('/') + 1, head.lastIndexOf('#'))
-      const at = cut > 0 ? cut : head.length || (pieces(word)[0] as Piece).end
+      const at = cut > 0 ? cut : head.length || need(pieces(word)[0], 'the first piece of a word').end
       lines.push(word.slice(0, at))
       word = word.slice(at)
     }

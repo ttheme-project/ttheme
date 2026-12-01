@@ -114,15 +114,20 @@ export function surfaceOf(ground: Hex, ink: Hex, name: Surface): Hex {
 function dropsGround(params: string): boolean {
   const codes = (params || '0').split(';').map(Number)
 
-  for (let i = 0; i < codes.length; i++) {
-    const code = codes[i] as number
+  let skip = 0
+
+  for (const [i, code] of codes.entries()) {
+    if (skip > 0) {
+      skip--
+      continue
+    }
 
     if (code === 0 || code === 49) {
       return true
     }
 
     if (code === 38 || code === 48) {
-      i += codes[i + 1] === 5 ? 2 : 4
+      skip = codes[i + 1] === 5 ? 2 : 4
     }
   }
 
@@ -160,8 +165,13 @@ export function closing(text: string): string {
 
     const codes = (params || '0').split(';').map(Number)
 
-    for (let i = 0; i < codes.length; i++) {
-      const code = codes[i] as number
+    let skip = 0
+
+    for (const [i, code] of codes.entries()) {
+      if (skip > 0) {
+        skip--
+        continue
+      }
 
       if (code === 0) {
         weight = italic = under = reverse = fg = bg = false
@@ -178,7 +188,7 @@ export function closing(text: string): string {
       } else if (code === 38 || code === 48) {
         fg ||= code === 38
         bg ||= code === 48
-        i += codes[i + 1] === 5 ? 2 : 4
+        skip = codes[i + 1] === 5 ? 2 : 4
       } else if (code === 39) {
         fg = false
       } else if (code === 49) {

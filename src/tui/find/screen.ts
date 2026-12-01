@@ -4,6 +4,7 @@ import type { Coloring } from '../../core/backdrop-tone.ts'
 import { BLOCKS, type Block, KEY_SPAN, type Kind, type Narrow, type Rating, SITES, unsigned } from '../../core/booru.ts'
 import { type Hex, mix } from '../../core/color.ts'
 import { unqualified } from '../../core/names.ts'
+import { need } from '../../core/need.ts'
 import {
   frameCells,
   orbitLit,
@@ -43,7 +44,7 @@ import {
   slotBg,
   slotFg,
 } from '../style.ts'
-import { cover, hintKey, type KeySpot, unzoned, type Zone, zone } from '../zones.ts'
+import { cover, hintKey, type KeySpot, spotGuard, unzoned, type Zone, zone } from '../zones.ts'
 
 export type Preset = 'cutouts' | 'all'
 
@@ -349,6 +350,26 @@ export type FindSpot =
   | { kind: 'coloring'; coloring: Coloring }
   | { kind: 'scene'; scene: number }
 
+export const isFindSpot = spotGuard<FindSpot>({
+  key: true,
+  topic: true,
+  help: true,
+  link: true,
+  account: true,
+  tile: true,
+  query: true,
+  site: true,
+  chip: true,
+  setting: true,
+  choice: true,
+  suggest: true,
+  field: true,
+  track: true,
+  place: true,
+  coloring: true,
+  scene: true,
+})
+
 interface Frame {
   lines: string[]
   images: Placement[]
@@ -454,8 +475,12 @@ function beat(view: Seen): number {
   return view.beat
 }
 
+function lineAt(lines: Line[], row: number): Line {
+  return need(lines[row], 'a row of the screen')
+}
+
 function spin(view: Seen): string {
-  return SPINNER[beat(view) % SPINNER.length] as string
+  return need(SPINNER[beat(view) % SPINNER.length], 'a frame of the spinner')
 }
 
 function width(text: string): number {
@@ -549,7 +574,8 @@ function familyOf(spot: FindSpot): string | undefined {
   return spot.kind === 'field' || spot.kind === 'track' ? `field ${spot.field}` : undefined
 }
 
-export function findHovers(view: FindView, { kind }: FindSpot): boolean {
+export function findHovers(view: FindView, spot: FindSpot | undefined): boolean {
+  const kind = spot?.kind
   const layer = layerOf(view)
 
   if (layer.on === 'closing') {
@@ -822,22 +848,21 @@ function specimen(
 }
 
 function tagLines(tags: string[], room: number, most: number): string[] {
-  const out: string[][] = [[]]
+  let last: string[] = []
+  const out: string[][] = [last]
 
   for (const tag of tags) {
-    const line = out[out.length - 1] as string[]
-
-    if (line.length === 0 || width([...line, tag].join('  ')) <= room) {
-      line.push(tag)
+    if (last.length === 0 || width([...last, tag].join('  ')) <= room) {
+      last.push(tag)
     } else if (out.length < most) {
-      out.push([tag])
+      last = [tag]
+      out.push(last)
     } else {
       break
     }
   }
 
   let kept = out.reduce((n, line) => n + line.length, 0)
-  const last = out[out.length - 1] as string[]
 
   while (kept < tags.length && last.length > 0 && width([...last, `+${tags.length - kept}`].join('  ')) > room) {
     last.pop()
@@ -1312,7 +1337,7 @@ function tagRow(line: Line, cols: number, view: Seen, accent: string): void {
 
 function shelf(lines: Line[], images: Placement[], cols: number, view: Seen, accent: string): void {
   lines[GRID_TOP - 1]?.put(0, '─'.repeat(cols - 1), D)
-  const head = lines[HELD.top - 1] as Line
+  const head = lineAt(lines, HELD.top - 1)
   const fit = heldFit(cols)
   const shown = view.held.length > fit ? Math.max(0, fit - 1) : view.held.length
 
@@ -1537,8 +1562,10 @@ function bar(line: Line | undefined, x: number, w: number, view: Seen, k: number
   let start = 0
 
   for (let i = 1; i <= w; i++) {
-    if (i === w || cells[i] !== cells[start]) {
-      line?.put(x + start, ' '.repeat(i - start), bg(cells[start] as Hex))
+    const first = cells[start]
+
+    if (first !== undefined && (i === w || cells[i] !== first)) {
+      line?.put(x + start, ' '.repeat(i - start), bg(first))
       start = i
     }
   }
@@ -1639,16 +1666,16 @@ function gridKeys(line: Line, cols: number, used: number, view: Seen): void {
 function grid(
   lines: Line[],
   images: Placement[],
-  tiles: Zone[],
+  tiles: Zone<FindSpot>[],
   cols: number,
   rows: number,
   view: Seen,
   accent: string,
 ): boolean {
   const { perRow, rowsVis, height } = gridLayout(cols, rows)
-  query(lines[0] as Line, cols, view, accent)
-  tabs(lines[1] as Line, cols, view)
-  tagRow(lines[2] as Line, cols, view, accent)
+  query(lineAt(lines, 0), cols, view, accent)
+  tabs(lineAt(lines, 1), cols, view)
+  tagRow(lineAt(lines, 2), cols, view, accent)
   shelf(lines, images, cols, view, accent)
   const inside = lines.map((line, r) => (r >= GRID_TOP && r < GRID_TOP + height ? line : undefined))
   const first = Math.floor(view.scroll / TILE.height)
@@ -1774,7 +1801,7 @@ function grid(
   const quiet = view.hunt !== undefined && view.tiles.length === 0
 
   if (quiet && !view.notice) {
-    const [key, label] = TIPS[Math.floor(beat(view) / TIP_BEATS) % TIPS.length] as [string, string]
+    const [key, label] = need(TIPS[Math.floor(beat(view) / TIP_BEATS) % TIPS.length], 'a tip')
     lines[rows - 2]?.run(0, [
       ['Tip  ', D],
       [cap(key), B],
@@ -1791,7 +1818,7 @@ function grid(
   }
 
   if (view.keyed && !quiet && !view.query) {
-    gridKeys(lines[rows - 2] as Line, cols, width(scroll.join('   ')), view)
+    gridKeys(lineAt(lines, rows - 2), cols, width(scroll.join('   ')), view)
   }
 
   if (!view.hunt && view.tiles.length === 0 && !view.notice && view.tag) {
@@ -1807,7 +1834,7 @@ function grid(
   const stage = loading(view, waiting, shown)
   const lead = status(view, stage)
   const closing = layerOf(view).on === 'closing'
-  foot(lines[rows - 1] as Line, cols, {
+  foot(lineAt(lines, rows - 1), cols, {
     badge: 'PICTURE SEARCH',
     lead,
     keys:
@@ -1899,7 +1926,7 @@ function trial(lines: Line[], images: Placement[], cols: number, rows: number, v
   }
 
   if (tuning) {
-    foot(lines[rows - 1] as Line, cols, {
+    foot(lineAt(lines, rows - 1), cols, {
       badge: 'PICTURE EDIT',
       lead: status(view),
       keys: [
@@ -1924,7 +1951,7 @@ function trial(lines: Line[], images: Placement[], cols: number, rows: number, v
   }
 
   const lead = status(view)
-  foot(lines[rows - 1] as Line, cols, {
+  foot(lineAt(lines, rows - 1), cols, {
     badge: 'PICTURE PREVIEW',
     lead,
     keys:
@@ -2144,13 +2171,13 @@ export function stepped(choices: readonly string[], value: string, step: 1 | -1)
   const at = choices.indexOf(value)
 
   if (at !== -1) {
-    return choices[(at + step + choices.length) % choices.length] as string
+    return need(choices[(at + step + choices.length) % choices.length], 'a choice')
   }
 
   const n = Number(value) || 0
   const next = step > 0 ? choices.find((c) => (Number(c) || 0) > n) : choices.findLast((c) => (Number(c) || 0) < n)
 
-  return next ?? (choices[step > 0 ? 0 : choices.length - 1] as string)
+  return next ?? need(choices[step > 0 ? 0 : choices.length - 1], 'a choice')
 }
 
 function wrapped(text: string, room: number): string[] {
@@ -2331,8 +2358,8 @@ function panel(lines: Line[], cols: number, rows: number, view: Seen, shown: Pan
   const label = Math.max(...view.settings.map((row) => width(row.label)))
   const lead = 6 + label
   const said = Math.max(...view.settings.map((row) => width(standard(row))))
-  const need = lead + Math.max(...view.settings.map((row) => span(widest(row)))) + said + 5
-  const w = Math.min(cols - 2, Math.max(48, need))
+  const wanted = lead + Math.max(...view.settings.map((row) => span(widest(row)))) + said + 5
+  const w = Math.min(cols - 2, Math.max(48, wanted))
   const room = w - lead - said - 5
   const text = w - 7
 
@@ -2342,7 +2369,10 @@ function panel(lines: Line[], cols: number, rows: number, view: Seen, shown: Pan
   }))
 
   const held = view.settings.map((row) => pack(widest(row), room).length)
-  const body = Math.max(...pages.map((page) => page.rows.reduce((n, i) => n + (held[i] as number), 0)))
+
+  const body = Math.max(
+    ...pages.map((page) => page.rows.reduce((n, i) => n + need(held[i], 'the height of a setting'), 0)),
+  )
 
   const aboutRoom = Math.max(
     ...pages.map((page) => wrapped(pageAbout(view.settings, page.advanced), text).length),
@@ -2368,7 +2398,7 @@ function panel(lines: Line[], cols: number, rows: number, view: Seen, shown: Pan
   let r = y + 2
 
   for (const i of pageOf(view.settings, shown.advanced).slice(0, -1)) {
-    const row = view.settings[i] as Row
+    const row = need(view.settings[i], 'a setting row')
     const focused = i === at
 
     if (focused) {
@@ -2396,7 +2426,7 @@ function panel(lines: Line[], cols: number, rows: number, view: Seen, shown: Pan
           }) ?? col) + 1
       }
     })
-    r += held[i] as number
+    r += need(held[i], 'the height of a setting')
   }
 
   const other = pages.find((page) => page.advanced !== shown.advanced)?.rows ?? []
@@ -2426,7 +2456,7 @@ function panel(lines: Line[], cols: number, rows: number, view: Seen, shown: Pan
   })
   lines[y + h - 1]?.put(x, `╰${'─'.repeat(w - 2)}╯`)
   const { keys, right } = panelKeys(shown, view.settings[at])
-  foot(lines[rows - 1] as Line, cols, { keys, right })
+  foot(lineAt(lines, rows - 1), cols, { keys, right })
 }
 
 function accountDialog(ask: AccountAsk, cols: number): string[] {
@@ -2478,7 +2508,7 @@ function accountDialog(ask: AccountAsk, cols: number): string[] {
 
 function helpOver(lines: Line[], cols: number, rows: number, help: Help) {
   const { badge, keys, right } = help.bar()
-  foot(lines[rows - 1] as Line, cols, { badge, keys, ...(right ? { right } : {}) })
+  foot(lineAt(lines, rows - 1), cols, { badge, keys, ...(right ? { right } : {}) })
   const box = help.box(painter(true), cols, rows - 1)
 
   return {
@@ -2494,7 +2524,8 @@ function helpOver(lines: Line[], cols: number, rows: number, help: Help) {
 }
 
 function suggestions(lines: Line[], { list, pick }: NonNullable<Query['suggest']>, accent: string): void {
-  const said = list.map((item) => (item.count > 0 ? String(item.count) : (item.palette ?? '0')))
+  const sayOf = (item: (typeof list)[number]) => (item.count > 0 ? String(item.count) : (item.palette ?? '0'))
+  const said = list.map(sayOf)
   const wide = Math.max(...list.map((item) => width(item.value)))
   const note = Math.max(7, ...said.map(width))
   list.forEach((item, i) => {
@@ -2504,7 +2535,7 @@ function suggestions(lines: Line[], { list, pick }: NonNullable<Query['suggest']
       [on ? '▸ ' : '  ', accent, undefined, { kind: 'suggest', index: i }],
       [item.value, on ? B + accent : '', undefined, { kind: 'suggest', index: i }],
     ])
-    line?.right(2 + wide + 2 + note, [[said[i] as string, D]])
+    line?.right(2 + wide + 2 + note, [[sayOf(item), D]])
   })
 }
 
@@ -2528,7 +2559,7 @@ function zonesOf(lines: Line[], under: Zone[] = []): Zone[] {
 export function renderFind(told: FindView, cols: number, rows: number): Frame {
   const lines = Array.from({ length: rows }, () => new Line(cols))
   const images: Placement[] = []
-  const tiles: Zone[] = []
+  const tiles: Zone<FindSpot>[] = []
   const accent = open('accent')
   const view: Seen = { ...told, reads: { beat: false } }
 
@@ -2568,7 +2599,7 @@ export function renderFind(told: FindView, cols: number, rows: number): Frame {
     const y = Math.max(0, Math.min(Math.max(1, Math.floor((rows - dialog.length) / 2)), rows - 1 - dialog.length))
     lines[rows - 2] = new Line(cols)
     lines[rows - 1] = new Line(cols)
-    foot(lines[rows - 1] as Line, cols, {
+    foot(lineAt(lines, rows - 1), cols, {
       badge: 'PICTURE SEARCH',
       keys: [
         ['↑↓', 'move'],

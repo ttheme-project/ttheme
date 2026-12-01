@@ -3,6 +3,7 @@ import { passes, roleOf } from './contrast.ts'
 import { fixRoles, type Move } from './fix.ts'
 import { type Hued, hctHex, hctOf, type Solved, solve } from './hct.ts'
 import { type Mode, modeOf, otherOf } from './mode.ts'
+import { need } from './need.ts'
 import type { Shade, Theme } from './theme.ts'
 
 type Mirrored = Shade & Pick<Theme, 'name'>
@@ -104,7 +105,7 @@ const NAMED = new Map<string, Exclude<keyof Shade, 'ansi'>>([
 export function slotOf(shade: Shade, slot: string): Hex {
   const named = NAMED.get(slot)
 
-  return named === undefined ? (shade.ansi[Number(slot.slice(4))] as Hex) : shade[named]
+  return named === undefined ? need(shade.ansi[Number(slot.slice(4))], 'an ANSI color') : shade[named]
 }
 
 function flip(theme: Mirrored): Shade {
@@ -120,7 +121,7 @@ function flip(theme: Mirrored): Shade {
     cursor: carried(cursor, clamp(across(cursor.tone, CURSOR_SPREAD[from], CURSOR_SPREAD[to]), CURSOR_TONE[to])).hex,
     selectionBackground: own(theme.selectionBackground, SELECTION_TONE[to], SELECTION_CHROMA),
     ansi: theme.ansi.map((value, i) => {
-      const tone = TONES[to][i] as number
+      const tone = need(TONES[to][i], 'the tone of an ANSI color')
 
       if (NEUTRALS.has(i)) return surface(tone)
 

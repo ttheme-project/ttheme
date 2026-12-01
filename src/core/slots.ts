@@ -15,7 +15,10 @@ import {
   ROLES,
   roleOf,
 } from './contrast.ts'
+import { need } from './need.ts'
 import { type Colors, SEEDS } from './seeds.ts'
+
+const colorAt = (colors: Hex[], i: number) => need(colors[i], 'a color of the palette')
 
 export const SLOT_NAMES = [
   'background',
@@ -33,11 +36,11 @@ export function listOf(c: Colors): Hex[] {
 
 export function slotLabel(slot: number) {
   if (slot < BASE.length) {
-    return { name: BASE[slot] as string, about: SLOT_NAMES[slot] as string }
+    return { name: need(BASE[slot], 'the name of a color'), about: need(SLOT_NAMES[slot], 'the label of a color') }
   }
 
   const ansi = slot - BASE.length
-  const pair = PAIRS[ansi % 8] as string
+  const pair = need(PAIRS[ansi % 8], 'the name of an ANSI pair')
 
   return ansi < 8
     ? { name: pair, about: `ANSI ${ansi}` }
@@ -48,10 +51,10 @@ export function slotUse(slot: number): string {
   const ansi = slot - BASE.length
 
   if (ansi >= 9 && ansi <= 15) {
-    return `Bold or bright ${(PAIRS[ansi - 8] as string).toLowerCase()} text`
+    return `Bold or bright ${need(PAIRS[ansi - 8], 'the name of an ANSI pair').toLowerCase()} text`
   }
 
-  return USES[slot] as string
+  return need(USES[slot], 'the use of a color')
 }
 
 export function ruleSlots(list: Hex[], rule: string): number[] {
@@ -68,29 +71,29 @@ export function ruleSlots(list: Hex[], rule: string): number[] {
   }
 
   if (rule === 'accents') {
-    return ACCENT_SLOTS.flatMap((i) => under(BASE.length + i, ansi[i] as Hex, bg))
+    return ACCENT_SLOTS.flatMap((i) => under(BASE.length + i, colorAt(ansi, i), bg))
   }
 
   if (rule === 'light-ansi') {
-    return [7, 15].flatMap((i) => under(BASE.length + i, ansi[i] as Hex, bg))
+    return [7, 15].flatMap((i) => under(BASE.length + i, colorAt(ansi, i), bg))
   }
 
   if (rule === 'ansi8-visible') {
-    return under(BASE.length + 8, ansi[8] as Hex, bg)
+    return under(BASE.length + 8, colorAt(ansi, 8), bg)
   }
 
   if (rule === 'ansi0-dark') {
-    return !isLight(theme) && luminance(ansi[0] as Hex) > bound(rule) ? [BASE.length] : []
+    return !isLight(theme) && luminance(colorAt(ansi, 0)) > bound(rule) ? [BASE.length] : []
   }
 
   if (rule === 'ansi0-on-accents') {
-    const low = ROLES.flatMap((i) => under(BASE.length + i, ansi[i] as Hex, ansi[0] as Hex))
+    const low = ROLES.flatMap((i) => under(BASE.length + i, colorAt(ansi, i), colorAt(ansi, 0)))
 
     return low.length > 0 ? [BASE.length, ...low] : []
   }
 
   if (rule === 'ansi7-on-ansi8') {
-    return contrast(ansi[7] as Hex, ansi[8] as Hex) < bound(rule) ? [BASE.length + 7, BASE.length + 8] : []
+    return contrast(colorAt(ansi, 7), colorAt(ansi, 8)) < bound(rule) ? [BASE.length + 7, BASE.length + 8] : []
   }
 
   if (rule === 'cvd-red-green') {
@@ -124,13 +127,13 @@ export function slotChecks(list: Hex[], slot: number): Check[] {
 
   if (slot === 0) {
     const weakest = ACCENT_SLOTS.reduce((a, b) =>
-      contrast(c.ansi[a] as Hex, c.background) <= contrast(c.ansi[b] as Hex, c.background) ? a : b,
+      contrast(colorAt(c.ansi, a), c.background) <= contrast(colorAt(c.ansi, b), c.background) ? a : b,
     )
 
     return [
       ratioCheck(c.foreground, c.background, 'foreground', 'Foreground on it'),
-      ratioCheck(c.ansi[weakest] as Hex, c.background, 'accents', `Weakest, ANSI ${weakest},`),
-      ratioCheck(c.ansi[8] as Hex, c.background, 'ansi8-visible', 'ANSI 8 on it'),
+      ratioCheck(colorAt(c.ansi, weakest), c.background, 'accents', `Weakest, ANSI ${weakest},`),
+      ratioCheck(colorAt(c.ansi, 8), c.background, 'ansi8-visible', 'ANSI 8 on it'),
     ]
   }
 
@@ -150,13 +153,13 @@ export function slotChecks(list: Hex[], slot: number): Check[] {
   }
 
   const ansi = slot - BASE.length
-  const color = c.ansi[ansi] as Hex
+  const color = colorAt(c.ansi, ansi)
 
   if (ansi === 0) {
     const lum = luminance(color)
     const max = bound('ansi0-dark')
     const weakest = weakestUnder(list)
-    const under = ratioCheck(color, c.ansi[weakest] as Hex, 'ansi0-on-accents', `On ANSI ${weakest}`)
+    const under = ratioCheck(color, colorAt(c.ansi, weakest), 'ansi0-on-accents', `On ANSI ${weakest}`)
 
     if (isLight(theme)) return [under]
 
@@ -166,7 +169,7 @@ export function slotChecks(list: Hex[], slot: number): Check[] {
   if (ansi === 7) {
     return [
       ratioCheck(color, c.background, 'light-ansi', 'On background'),
-      ratioCheck(color, c.ansi[8] as Hex, 'ansi7-on-ansi8', 'On ANSI 8'),
+      ratioCheck(color, colorAt(c.ansi, 8), 'ansi7-on-ansi8', 'On ANSI 8'),
     ]
   }
 
@@ -177,19 +180,19 @@ export function slotChecks(list: Hex[], slot: number): Check[] {
   if (ansi === 8) {
     return [
       ratioCheck(color, c.background, 'ansi8-visible', 'On background'),
-      ratioCheck(c.ansi[7] as Hex, color, 'ansi7-on-ansi8', 'ANSI 7 on it'),
+      ratioCheck(colorAt(c.ansi, 7), color, 'ansi7-on-ansi8', 'ANSI 7 on it'),
     ]
   }
 
   const checks = [ratioCheck(color, c.background, 'accents', 'On background')]
 
   if (ROLES.includes(ansi)) {
-    checks.push(ratioCheck(c.ansi[0] as Hex, color, 'ansi0-on-accents', 'ANSI 0 on it'))
+    checks.push(ratioCheck(colorAt(c.ansi, 0), color, 'ansi0-on-accents', 'ANSI 0 on it'))
   }
 
   const here = oklch(color)
   const role = roleOf(ansi)
-  const band = ROLE_HUES.get(role) as { name: string; center: number; width: number }
+  const band = need(ROLE_HUES.get(role), 'the hue band of a role')
   const range = `${band.name} ${band.center}±${band.width}°`
 
   if (here.c < ACHROMATIC) {
@@ -232,7 +235,7 @@ export function lchIn(list: Hex[], hex: Hex): Oklch {
     return found
   }
 
-  const tinted = [0, 1, 3, 2].map((slot) => list[slot] as Hex).find((color) => !grey(color))
+  const tinted = [0, 1, 3, 2].map((slot) => colorAt(list, slot)).find((color) => !grey(color))
 
   return { ...found, h: tinted ? oklch(tinted).h : SEEDS.hue }
 }
@@ -296,7 +299,7 @@ export function weakestUnder(list: Hex[]): number {
   const ansi = colorsOf(list).ansi
 
   return ROLES.reduce((a, b) =>
-    contrast(ansi[0] as Hex, ansi[a] as Hex) <= contrast(ansi[0] as Hex, ansi[b] as Hex) ? a : b,
+    contrast(colorAt(ansi, 0), colorAt(ansi, a)) <= contrast(colorAt(ansi, 0), colorAt(ansi, b)) ? a : b,
   )
 }
 
@@ -308,9 +311,15 @@ export interface Check {
 }
 
 export function colorsOf(list: Hex[]): Colors {
-  const [background, foreground, cursor, selection, ...ansi] = list as [Hex, Hex, Hex, Hex, ...Hex[]]
+  const [background, foreground, cursor, selection, ...ansi] = list
 
-  return { background, foreground, cursor, selection, ansi }
+  return {
+    background: need(background, 'the background color'),
+    foreground: need(foreground, 'the foreground color'),
+    cursor: need(cursor, 'the cursor color'),
+    selection: need(selection, 'the selection color'),
+    ansi,
+  }
 }
 
 export type Format = 'hex' | 'rgb' | 'oklch'

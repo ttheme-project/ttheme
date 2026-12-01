@@ -44,7 +44,7 @@ function anchorOf(path: string, value: unknown, problems: Problem[]): Anchor | u
 
   if (hex === undefined || !isHex(hex)) problems.push({ path: `${path}[1]`, problem: 'must be a "#rrggbb" color' })
 
-  return named === undefined && hex !== undefined && isHex(hex) ? { part: part as string, hex } : undefined
+  return named === undefined && typeof part === 'string' && hex !== undefined && isHex(hex) ? { part, hex } : undefined
 }
 
 function slotsOf(path: string, value: unknown, problems: Problem[]): [string, Anchor][] {
@@ -91,7 +91,7 @@ function namesOf(path: string, value: unknown, problems: Problem[]): string[] | 
 
     if (problem !== undefined) problems.push({ path: `${path}[${i}]`, problem })
 
-    return problem === undefined ? [name as string] : []
+    return problem === undefined && typeof name === 'string' ? [name] : []
   })
 
   return names.length === value.length ? names : undefined

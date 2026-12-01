@@ -6,7 +6,7 @@ import { SITES, unsigned } from '../core/booru.ts'
 import { readInstalled } from '../store/installed.ts'
 import { type Homes, homesOf } from '../store/paths.ts'
 import { SETTING_NAMES, settingDefault, settingPrivate } from '../store/wiring.ts'
-import { detectTerminal, editorOf, type Terminal, TRAITS } from '../terminals/terminal.ts'
+import { detectTerminal, editorOf, isTerminal, type Terminal } from '../terminals/terminal.ts'
 
 type Env = Record<string, string | undefined>
 
@@ -55,7 +55,7 @@ function named(terminal: Terminal, env: Env): string {
 
 export function describeTerminal(env: Env): string {
   const told = env.TTHEME_ADAPTER
-  const terminal = told && Object.hasOwn(TRAITS, told) ? (told as Terminal) : detectTerminal(env)
+  const terminal = told && isTerminal(told) ? told : detectTerminal(env)
   const program = env.TERM_PROGRAM && env.TERM_PROGRAM !== 'tmux' ? env.TERM_PROGRAM : undefined
 
   const name =

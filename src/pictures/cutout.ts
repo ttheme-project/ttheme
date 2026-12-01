@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process'
+import { byteAt } from '../core/need.ts'
 import type { Rgba } from '../core/png.ts'
 
 const TIMEOUT = 30_000
@@ -48,13 +49,13 @@ export function matte(image: Rgba): Rgba {
   const data = image.data.slice()
 
   for (let at = 3; at < data.length; at += 4) {
-    data[at] = CURVE[data[at] as number] as number
+    data[at] = byteAt(CURVE, byteAt(data, at))
   }
 
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const at = (y * width + x) * 4
-      const a = data[at + 3] as number
+      const a = byteAt(data, at + 3)
 
       if (a === 0 || a === 255) {
         continue
@@ -70,9 +71,9 @@ export function matte(image: Rgba): Rgba {
           const o = (near * width + across) * 4
 
           if (data[o + 3] === 255) {
-            r += data[o] as number
-            g += data[o + 1] as number
-            b += data[o + 2] as number
+            r += byteAt(data, o)
+            g += byteAt(data, o + 1)
+            b += byteAt(data, o + 2)
             n++
           }
         }

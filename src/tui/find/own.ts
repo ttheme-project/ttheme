@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { type Post, postRef, SITES, type Site } from '../../core/booru.ts'
+import { need } from '../../core/need.ts'
 import { writeAtomic } from '../../store/edits.ts'
 import type { Tone as NoticeTone } from '../bar.ts'
 import { plain } from '../field.ts'
@@ -154,7 +155,7 @@ export class Own {
     const trimmed = text.trim()
 
     if (/^https?:\/\/\S+$/i.test(trimmed)) {
-      return !postRef(trimmed, this.site() ?? (SITES[0] as Site))
+      return !postRef(trimmed, this.site() ?? need(SITES[0], 'the first site'))
     }
 
     return pastedRefs(trimmed).length > 0
@@ -290,7 +291,7 @@ export class Own {
     const trimmed = text.trim()
 
     if (/^https?:\/\//i.test(trimmed)) {
-      const ref = postRef(trimmed, this.site() ?? (SITES[0] as Site))
+      const ref = postRef(trimmed, this.site() ?? need(SITES[0], 'the first site'))
 
       if (ref) {
         await this.boards.jump(ref.site, ref.id)

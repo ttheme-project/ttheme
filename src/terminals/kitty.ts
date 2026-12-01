@@ -38,7 +38,12 @@ export function kittyOwnText(
     ...(appearance ? [`# appearance ${appearance}`] : []),
     ...(theme ? [`include ${theme}`] : []),
     `watcher ${watcher}`,
-    ...['window_logo_scale 100', 'window_logo_alpha 1'].filter((line) => !userSets(user, line.split(' ')[0] as string)),
+    ...(
+      [
+        ['window_logo_scale', '100'],
+        ['window_logo_alpha', '1'],
+      ] as const
+    ).flatMap(([key, value]) => (userSets(user, key) ? [] : [`${key} ${value}`])),
     '',
   ].join('\n')
 }

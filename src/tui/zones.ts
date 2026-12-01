@@ -1,8 +1,11 @@
+import { isRecord } from '../core/record.ts'
 import { cells, characters } from '../core/text.ts'
 import { type Piece, pieces, sequenceAt } from './ansi.ts'
 import { LOOKS, type Look, RESET } from './style.ts'
 
-export interface Zone<T = unknown> {
+export type Target = { readonly kind: string } | string
+
+export interface Zone<T = Target> {
   row: number
   col: number
   width: number
@@ -31,14 +34,24 @@ interface Lifted {
 const MOST = 9999
 
 export interface Marked {
-  target: unknown
+  target: Target
   look?: Look
   family?: string
 }
 
 let marks: Marked[] | undefined
 
-export type Target = { readonly kind: string } | string
+export function spotGuard<S extends { readonly kind: string }>(
+  kinds: Record<S['kind'], true>,
+): (target: unknown) => target is S {
+  const names = Object.keys(kinds)
+
+  return (target): target is S => isRecord(target) && names.some((name) => name === target.kind)
+}
+
+export function spotOf<S>(hit: Hit | undefined, guard: (target: unknown) => target is S): S | undefined {
+  return hit && guard(hit.target) ? hit.target : undefined
+}
 
 export function zone<T extends Target>(target: T, text: string, look?: Look, family?: string): string {
   if (!marks || text === '' || marks.length >= MOST) {
@@ -190,8 +203,10 @@ export function cover(line: string, col: number, over: string): string {
   let x = 0
   let k = 0
 
-  while (k < all.length && x < col) {
-    const piece = all[k] as Piece
+  for (const piece of all) {
+    if (x >= col) {
+      break
+    }
 
     if (piece.sequence) {
       track(piece.text)
@@ -209,19 +224,22 @@ export function cover(line: string, col: number, over: string): string {
   const closing = `${'\x1b[?0y'.repeat(open.length)}${link ? '\x1b]8;;\x1b\\' : ''}${reset}`
   const end = col + cells(over)
 
-  while (k < all.length && x < end) {
-    const piece = all[k] as Piece
+  let next: Piece | undefined
+
+  for (const piece of all.slice(k)) {
+    if (x >= end) {
+      next = piece
+      break
+    }
 
     if (piece.sequence) {
       track(piece.text)
     } else {
       x += piece.width
     }
-
-    k++
   }
 
-  const rest = k < all.length ? line.slice((all[k] as Piece).start) : ''
+  const rest = next ? line.slice(next.start) : ''
 
   if (rest === '' && x <= end) {
     return `${head}${closing}${over}${reset}`
@@ -391,22 +409,27 @@ export class Pointer {
   lit(allowed: (target: Target) => boolean = () => true): Lit {
     this.under = this.hovered()
     const held = this.held
-    const hot = this.under.filter((one) => one.hot && allowed(one.target as Target))
+    const hot = this.under.filter((one) => one.hot && allowed(one.target))
     const shown = held ? hot.filter((one) => same(one, held)) : hot
 
     if (shown.length === 0) {
       return UNLIT
     }
 
-    const lighted = this.zones.filter(
-      (one) =>
+    const lighted = new Set<number>()
+
+    for (const one of this.zones) {
+      if (
         one.hot &&
         one.mark !== undefined &&
-        shown.some((each) => same(each, one) || (each.family && each.family === one.family)),
-    )
+        shown.some((each) => same(each, one) || (each.family && each.family === one.family))
+      ) {
+        lighted.add(one.mark)
+      }
+    }
 
     return {
-      marks: new Set(lighted.map((one) => one.mark as number)),
+      marks: lighted,
       pressed: held !== undefined,
       hot: true,
     }

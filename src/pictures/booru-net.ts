@@ -25,7 +25,9 @@ import {
   sourcePage,
   uncredited,
 } from '../core/booru.ts'
+import { need } from '../core/need.ts'
 import { pngHead } from '../core/png.ts'
+import { isRecord } from '../core/record.ts'
 import { mark } from '../core/trace.ts'
 import { bodyWithin, firstBytes } from '../store/available.ts'
 
@@ -247,11 +249,15 @@ async function answerOf(site: Site, response: Response): Promise<string> {
   return new TextDecoder().decode(bytes)
 }
 
+function statusOf(error: unknown): unknown {
+  return isRecord(error) ? error.status : undefined
+}
+
 async function listed(site: Site, url: string, signal: AbortSignal): Promise<string> {
   try {
     return await answerOf(site, await get(site, url, signal))
   } catch (error) {
-    if (site.missing !== undefined && (error as { status?: number }).status === site.missing) {
+    if (site.missing !== undefined && statusOf(error) === site.missing) {
       return ''
     }
 
@@ -347,7 +353,7 @@ export async function locate(
 
       return head
     } catch (error) {
-      if (signal.aborted || (error as { status?: number }).status !== 404) {
+      if (signal.aborted || statusOf(error) !== 404) {
         throw error
       }
     }
@@ -375,7 +381,11 @@ export async function fetchSuggestions(prefix: string, signal: AbortSignal): Pro
     }
   }
 
-  const yande = SITES.find((s) => s.key === 'yande') as Site
+  const yande = need(
+    SITES.find((s) => s.key === 'yande'),
+    'the yande.re site',
+  )
+
   const params = new URLSearchParams({ name: prefix, order: 'count', limit: String(SUGGESTED) })
 
   return parseTagList(await answerOf(yande, await get(yande, `${yande.origin}/tag.json?${params}`, signal, ask)))

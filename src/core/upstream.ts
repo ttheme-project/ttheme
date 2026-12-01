@@ -1,6 +1,8 @@
 import type { PaletteEntry, UpstreamEntry } from './manifest.ts'
 import { type Mode, modeOf } from './mode.ts'
+import { need } from './need.ts'
 import type { Colors } from './seeds.ts'
+import { colorsOf, listOf } from './slots.ts'
 
 export interface Sides {
   colors: Colors
@@ -21,18 +23,6 @@ export interface Following {
   conflicts: { mode: Mode; slots: number[] }[]
 }
 
-const listOf = (c: Colors): string[] => [c.background, c.foreground, c.cursor, c.selection, ...c.ansi]
-
-function colorsOf([background, foreground, cursor, selection, ...ansi]: string[]): Colors {
-  return {
-    background: background as string,
-    foreground: foreground as string,
-    cursor: cursor as string,
-    selection: selection as string,
-    ansi,
-  }
-}
-
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
 
 const MODE_SLOTS = [0, 1]
@@ -46,8 +36,8 @@ export function follow(mine: Colors, base: Colors, theirs: Colors): Followed {
   const conflicts: number[] = []
 
   for (const [slot, their] of listOf(theirs).entries()) {
-    const before = was[slot] as string
-    const kept = own[slot] as string
+    const before = need(was[slot], 'a color of the base')
+    const kept = need(own[slot], 'a color of the copy')
 
     if (same(their, before)) {
       continue
@@ -71,8 +61,8 @@ export function follow(mine: Colors, base: Colors, theirs: Colors): Followed {
   const their = listOf(theirs)
 
   for (const slot of MODE_SLOTS) {
-    colors[slot] = own[slot] as string
-    next[slot] = was[slot] as string
+    colors[slot] = need(own[slot], 'a color of the copy')
+    next[slot] = need(was[slot], 'a color of the base')
   }
 
   return {
@@ -80,7 +70,12 @@ export function follow(mine: Colors, base: Colors, theirs: Colors): Followed {
     base: colorsOf(next),
     taken: taken.filter((slot) => !MODE_SLOTS.includes(slot)),
     conflicts: [
-      ...new Set([...MODE_SLOTS.filter((slot) => !same(own[slot] as string, their[slot] as string)), ...conflicts]),
+      ...new Set([
+        ...MODE_SLOTS.filter(
+          (slot) => !same(need(own[slot], 'a color of the copy'), need(their[slot], 'a color of the parent')),
+        ),
+        ...conflicts,
+      ]),
     ],
   }
 }
@@ -142,9 +137,11 @@ export function moves(upstream: UpstreamEntry, done: Following): boolean {
   return bases.some((base, at) => {
     const now = next[at]
 
-    return (
-      base !== undefined && now !== undefined && listOf(base).some((c, slot) => !same(c, listOf(now)[slot] as string))
-    )
+    if (base === undefined || now === undefined) return false
+
+    const current = listOf(now)
+
+    return listOf(base).some((c, slot) => !same(c, need(current[slot], 'a color of the parent')))
   })
 }
 

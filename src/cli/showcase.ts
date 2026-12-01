@@ -1,3 +1,4 @@
+import { messageOf } from '../core/caught.ts'
 import type { Work } from '../core/commons.ts'
 import type { PaletteEntry } from '../core/manifest.ts'
 import { FACE } from '../core/slots.ts'
@@ -6,6 +7,7 @@ import { slugOf } from '../core/theme.ts'
 import { reach } from '../store/available.ts'
 import type { Listed, ListedPalette, ListedWork, Shown } from '../store/marketplace-index.ts'
 import { TOPIC } from '../store/sources.ts'
+import { type Found, factsIn, foundIn, type RepoFacts } from './github.ts'
 import { fetchArchive, fromArchive } from './refresh.ts'
 
 const ONE_LISTED_MOST = 300
@@ -16,21 +18,6 @@ const ONE_LISTED_BYTES = 1024 * 1024
 
 const LISTED_BYTES = 16 * 1024 * 1024
 
-interface Found {
-  full_name: string
-  name: string
-  description: string | null
-  stargazers_count: number
-  owner: { login: string }
-  pushed_at: string
-  license: { spdx_id: string } | null
-}
-
-interface RepoFacts {
-  stars: number
-  pushedAt: string
-}
-
 function authorized(token: string | undefined): Record<string, string> {
   return token ? { authorization: `Bearer ${token}` } : {}
 }
@@ -39,14 +26,13 @@ async function found(token: string | undefined): Promise<Found[]> {
   const url = `https://api.github.com/search/repositories?q=${encodeURIComponent(`topic:${TOPIC}`)}&sort=stars&per_page=100`
   const response = await reach(url, undefined, undefined, authorized(token))
 
-  return ((await response.json()) as { items: Found[] }).items
+  return foundIn(await response.json())
 }
 
 export async function repoFacts(repo: string, token?: string): Promise<RepoFacts> {
   const response = await reach(`https://api.github.com/repos/${repo}`, undefined, undefined, authorized(token))
-  const r = (await response.json()) as Pick<Found, 'stargazers_count' | 'pushed_at'>
 
-  return { stars: r.stargazers_count, pushedAt: r.pushed_at.slice(0, 10) }
+  return factsIn(await response.json())
 }
 
 function listedWork({ id, name, native, danbooru, characters }: Work): ListedWork {
@@ -95,7 +81,7 @@ async function shown(r: Found): Promise<Shown[]> {
           },
         ]
   } catch (error) {
-    process.stderr.write(`showcase: skipping ${source} — ${(error as Error).message}\n`)
+    process.stderr.write(`showcase: skipping ${source} — ${messageOf(error)}\n`)
 
     return []
   }

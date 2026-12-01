@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { messageOf } from '../core/caught.ts'
 import { reach } from '../store/available.ts'
 import { INDEX_URL, parseIndex } from '../store/marketplace-index.ts'
 import { buildIndex, repoFacts } from './showcase.ts'
@@ -12,7 +13,7 @@ async function index(): Promise<string> {
   try {
     return await buildIndex(process.env.GITHUB_TOKEN)
   } catch (error) {
-    process.stderr.write(`pages: the marketplace index keeps the published copy — ${(error as Error).message}\n`)
+    process.stderr.write(`pages: the marketplace index keeps the published copy — ${messageOf(error)}\n`)
     const text = await (await reach(INDEX_URL)).text()
     parseIndex(text)
 
@@ -26,13 +27,13 @@ async function stars(): Promise<string | null> {
 
     return `${JSON.stringify({ repo: REPO, stars })}\n`
   } catch (error) {
-    process.stderr.write(`pages: stars.json keeps the published copy — ${(error as Error).message}\n`)
+    process.stderr.write(`pages: stars.json keeps the published copy — ${messageOf(error)}\n`)
   }
 
   try {
     return await (await reach(STARS_URL)).text()
   } catch (error) {
-    process.stderr.write(`pages: no stars.json — ${(error as Error).message}\n`)
+    process.stderr.write(`pages: no stars.json — ${messageOf(error)}\n`)
 
     return null
   }

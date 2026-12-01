@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { isRecord } from '../core/record.ts'
 import { reach } from './available.ts'
 import { writeAtomic } from './edits.ts'
 import { type CacheHome, ttCache } from './paths.ts'
@@ -32,7 +33,7 @@ export function readCorpus(cacheHome: CacheHome): unknown {
 }
 
 export function corpusOf(doc: unknown): [string, string][] | undefined {
-  const held = typeof doc === 'object' && doc !== null ? (doc as Record<string, unknown>).schemes : undefined
+  const held = isRecord(doc) ? doc.schemes : undefined
 
   if (typeof held !== 'object' || held === null) {
     return undefined
@@ -51,7 +52,7 @@ async function listed(): Promise<string[]> {
 
   return (Array.isArray(entries) ? entries : [])
     .flatMap((entry: unknown) => {
-      const v = typeof entry === 'object' && entry !== null ? (entry as Record<string, unknown>) : {}
+      const v = isRecord(entry) ? entry : {}
 
       return v.type === 'file' && typeof v.name === 'string' ? [v.name] : []
     })

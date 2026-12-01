@@ -1,4 +1,5 @@
 import type { Post, Site } from '../core/booru.ts'
+import { need } from '../core/need.ts'
 import { type Rgba, resample } from '../core/png.ts'
 
 const NEAR = 2
@@ -88,12 +89,12 @@ export function dhash(image: Rgba): string {
       for (let yy = y0; yy < y1; yy++) {
         for (let xx = x0; xx < x1; xx++) {
           const at = (yy * image.width + xx) * 4
-          const alpha = (image.data[at + 3] as number) / 255
+          const alpha = need(image.data[at + 3], 'a pixel alpha') / 255
 
           const luma =
-            0.299 * (image.data[at] as number) +
-            0.587 * (image.data[at + 1] as number) +
-            0.114 * (image.data[at + 2] as number)
+            0.299 * need(image.data[at], 'a pixel red') +
+            0.587 * need(image.data[at + 1], 'a pixel green') +
+            0.114 * need(image.data[at + 2], 'a pixel blue')
 
           sum += luma * alpha + 255 * (1 - alpha)
         }
@@ -107,7 +108,7 @@ export function dhash(image: Rgba): string {
 
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W - 1; x++) {
-      hash = (hash << 1n) | ((grey[y * W + x] as number) > (grey[y * W + x + 1] as number) ? 1n : 0n)
+      hash = (hash << 1n) | (need(grey[y * W + x], 'a grey cell') > need(grey[y * W + x + 1], 'a grey cell') ? 1n : 0n)
     }
   }
 
@@ -156,11 +157,11 @@ function shrunk(image: Rgba, k: number): Rgba {
 function slid(cut: Rgba, whole: Rgba, x0: number, x1: number, y0: number, y1: number, scale: number): Fit {
   const solid: number[] = []
 
-  for (let i = 0; i < cut.width * cut.height; i++) {
-    if ((cut.data[i * 4 + 3] as number) >= TWIN.solid) {
-      solid.push(i)
+  cut.data.forEach((alpha, at) => {
+    if (at % 4 === 3 && at < cut.width * cut.height * 4 && alpha >= TWIN.solid) {
+      solid.push((at - 3) / 4)
     }
-  }
+  })
 
   let best = MISS
 
@@ -183,9 +184,9 @@ function slid(cut: Rgba, whole: Rgba, x0: number, x1: number, y0: number, y1: nu
           const a = i * 4
           const b = (py * whole.width + px) * 4
           d = Math.max(
-            Math.abs((cut.data[a] as number) - (whole.data[b] as number)),
-            Math.abs((cut.data[a + 1] as number) - (whole.data[b + 1] as number)),
-            Math.abs((cut.data[a + 2] as number) - (whole.data[b + 2] as number)),
+            Math.abs(need(cut.data[a], 'a cut-out red') - need(whole.data[b], 'a pixel red')),
+            Math.abs(need(cut.data[a + 1], 'a cut-out green') - need(whole.data[b + 1], 'a pixel green')),
+            Math.abs(need(cut.data[a + 2], 'a cut-out blue') - need(whole.data[b + 2], 'a pixel blue')),
           )
         }
 
@@ -212,11 +213,11 @@ function slid(cut: Rgba, whole: Rgba, x0: number, x1: number, y0: number, y1: nu
 export function sameArtwork(cut: Rgba, whole: Rgba): boolean {
   let solid = 0
 
-  for (let at = 3; at < cut.data.length; at += 4) {
-    if ((cut.data[at] as number) >= TWIN.solid) {
+  cut.data.forEach((alpha, at) => {
+    if (at % 4 === 3 && alpha >= TWIN.solid) {
       solid++
     }
-  }
+  })
 
   const share = solid / (cut.width * cut.height)
 

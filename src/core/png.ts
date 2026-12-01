@@ -1,8 +1,10 @@
 import { constants, deflateSync, inflateSync } from 'node:zlib'
 import { PNG } from 'pngjs'
+import { messageOf } from './caught.ts'
 import { type Hex, rgb } from './color.ts'
 import { crc32 } from './crc.ts'
 import { decodeJpeg, exifTurn } from './jpeg.ts'
+import { byteAt, floatAt, intAt, need, wordAt } from './need.ts'
 
 export interface Rgba {
   width: number
@@ -46,6 +48,14 @@ const CLEAR = 13
 const INDEXED = 3
 const SPARE = 1 << 16
 const DEEPEST_PIXEL = 8
+
+function levelAt(values: Float32Array | Uint8Array, index: number): number {
+  return need(values[index], 'a level of the picture')
+}
+
+function numberAt(values: readonly number[], index: number): number {
+  return need(values[index], 'a weight of the resample')
+}
 
 export function isPng(bytes: Uint8Array): boolean {
   return bytes.length >= SIGNATURE.length && SIGNATURE.every((b, i) => bytes[i] === b)
@@ -99,7 +109,7 @@ function scanned(bytes: Uint8Array): Scan | undefined {
   const png = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   const width = png.readUInt32BE(16)
   const height = png.readUInt32BE(20)
-  const type = png[25] as number
+  const type = byteAt(png, 25)
 
   if (png[24] !== 8 || png[28] !== 0 || !CHANNELS.has(type)) {
     return undefined
@@ -151,40 +161,40 @@ function unfilter(raw: Uint8Array, stride: number, height: number, bpp: number):
 
   for (let y = 0; y < height; y++) {
     const o = y * (stride + 1)
-    const type = raw[o] as number
+    const type = byteAt(raw, o)
     const row = o + 1
     const up = y > 0 ? raw : none
     const above = y > 0 ? row - stride - 1 : 0
 
     if (type === 1) {
       for (let i = bpp; i < stride; i++) {
-        raw[row + i] = (raw[row + i] as number) + (raw[row + i - bpp] as number)
+        raw[row + i] = byteAt(raw, row + i) + byteAt(raw, row + i - bpp)
       }
     } else if (type === 2) {
       for (let i = 0; i < stride; i++) {
-        raw[row + i] = (raw[row + i] as number) + (up[above + i] as number)
+        raw[row + i] = byteAt(raw, row + i) + byteAt(up, above + i)
       }
     } else if (type === 3) {
       for (let i = 0; i < bpp; i++) {
-        raw[row + i] = (raw[row + i] as number) + ((up[above + i] as number) >> 1)
+        raw[row + i] = byteAt(raw, row + i) + (byteAt(up, above + i) >> 1)
       }
 
       for (let i = bpp; i < stride; i++) {
-        raw[row + i] = (raw[row + i] as number) + (((raw[row + i - bpp] as number) + (up[above + i] as number)) >> 1)
+        raw[row + i] = byteAt(raw, row + i) + ((byteAt(raw, row + i - bpp) + byteAt(up, above + i)) >> 1)
       }
     } else if (type === 4) {
       for (let i = 0; i < bpp; i++) {
-        raw[row + i] = (raw[row + i] as number) + (up[above + i] as number)
+        raw[row + i] = byteAt(raw, row + i) + byteAt(up, above + i)
       }
 
       for (let i = bpp; i < stride; i++) {
-        const a = raw[row + i - bpp] as number
-        const b = up[above + i] as number
-        const c = up[above + i - bpp] as number
+        const a = byteAt(raw, row + i - bpp)
+        const b = byteAt(up, above + i)
+        const c = byteAt(up, above + i - bpp)
         const pa = Math.abs(b - c)
         const pb = Math.abs(a - c)
         const pc = Math.abs(a + b - 2 * c)
-        raw[row + i] = (raw[row + i] as number) + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c)
+        raw[row + i] = byteAt(raw, row + i) + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c)
       }
     } else if (type !== 0) {
       throw new Error(`bad PNG filter ${type}`)
@@ -207,7 +217,7 @@ function unpacked(idat: Buffer, width: number, height: number, pixel: number): B
 
 function inflated(scan: Scan): Rgba {
   const { width, height, type } = scan
-  const bpp = CHANNELS.get(type) as number
+  const bpp = need(CHANNELS.get(type), 'the channels of a PNG color type')
   const stride = width * bpp
   const raw = unpacked(Buffer.concat(scan.idat), width, height, bpp)
 
@@ -217,7 +227,7 @@ function inflated(scan: Scan): Rgba {
 
   unfilter(raw, stride, height, bpp)
   const data = new Uint8Array(width * height * 4)
-  const table = type === INDEXED ? lookup(scan.palette as Buffer, scan.opacity) : undefined
+  const table = type === INDEXED ? lookup(need(scan.palette, 'the palette of an indexed PNG'), scan.opacity) : undefined
   const pixels = new Uint32Array(data.buffer)
 
   for (let y = 0; y < height; y++) {
@@ -226,20 +236,20 @@ function inflated(scan: Scan): Rgba {
 
     if (table) {
       for (let x = 0, at = y * width; x < width; x++, at++) {
-        pixels[at] = table[raw[from + x] as number] as number
+        pixels[at] = wordAt(table, byteAt(raw, from + x))
       }
     } else if (type === 6) {
       data.set(raw.subarray(from, from + stride), to)
     } else if (type === 2) {
       for (let x = 0, i = from, o = to; x < width; x++, i += 3, o += 4) {
-        data[o] = raw[i] as number
-        data[o + 1] = raw[i + 1] as number
-        data[o + 2] = raw[i + 2] as number
+        data[o] = byteAt(raw, i)
+        data[o + 1] = byteAt(raw, i + 1)
+        data[o + 2] = byteAt(raw, i + 2)
         data[o + 3] = 255
       }
     } else if (type === 0) {
       for (let x = 0, o = to; x < width; x++, o += 4) {
-        const v = raw[from + x] as number
+        const v = byteAt(raw, from + x)
         data[o] = v
         data[o + 1] = v
         data[o + 2] = v
@@ -247,11 +257,11 @@ function inflated(scan: Scan): Rgba {
       }
     } else {
       for (let x = 0, i = from, o = to; x < width; x++, i += 2, o += 4) {
-        const v = raw[i] as number
+        const v = byteAt(raw, i)
         data[o] = v
         data[o + 1] = v
         data[o + 2] = v
-        data[o + 3] = raw[i + 1] as number
+        data[o + 3] = byteAt(raw, i + 1)
       }
     }
   }
@@ -292,7 +302,7 @@ function turned(image: Rgba, turn: number): Rgba {
     for (let u = 0; u < width; u++) {
       const x = turn <= 3 && turn >= 2 ? w - 1 - u : turn === 5 || turn === 6 ? v : turn >= 7 ? w - 1 - v : u
       const y = turn === 3 || turn === 4 ? h - 1 - v : turn === 5 || turn === 8 ? u : turn >= 6 ? h - 1 - u : v
-      to[v * width + u] = from[y * w + x] as number
+      to[v * width + u] = wordAt(from, y * w + x)
     }
   }
 
@@ -315,7 +325,7 @@ function readByPngjs(bytes: Uint8Array): Rgba {
 
     return { width, height, data: new Uint8Array(data) }
   } catch (error) {
-    throw new Error(`this PNG does not read — ${(error as Error).message}`, { cause: error })
+    throw new Error(`this PNG does not read — ${messageOf(error)}`, { cause: error })
   }
 }
 
@@ -425,7 +435,7 @@ export function flatten(
   opacity: number,
   canvas: Canvas = { width: image.width, height: image.height, at: { x: 0, y: 0, w: image.width, h: image.height } },
 ): Rgb {
-  const base = rgb(background)
+  const base = Uint8Array.from(rgb(background))
   const { width, height } = canvas
   const data = new Uint8Array(width * height * 3)
 
@@ -449,10 +459,10 @@ export function flatten(
     for (let x = 0; x < box.w; x++) {
       const s = ((y + dy) * part.width + x + dx) * 4
       const o = ((box.y + y) * width + box.x + x) * 3
-      const a = ((part.data[s + 3] as number) / 255) * opacity
+      const a = (byteAt(part.data, s + 3) / 255) * opacity
 
       for (let c = 0; c < 3; c++) {
-        data[o + c] = Math.round((base[c] as number) * (1 - a) + (part.data[s + c] as number) * a)
+        data[o + c] = Math.round(byteAt(base, c) * (1 - a) + byteAt(part.data, s + c) * a)
       }
     }
   }
@@ -484,7 +494,7 @@ export function alphaBox(image: Rgba, threshold = CLEAR): Box | null {
 
   const filled = (y: number): boolean => {
     for (let at = y * width * 4 + 3, end = at + width * 4; at < end; at += 4) {
-      if ((data[at] as number) >= threshold) {
+      if (byteAt(data, at) >= threshold) {
         return true
       }
     }
@@ -515,14 +525,14 @@ export function alphaBox(image: Rgba, threshold = CLEAR): Box | null {
     const row = y * width * 4 + 3
 
     for (let x = 0; x < x0; x++) {
-      if ((data[row + x * 4] as number) >= threshold) {
+      if (byteAt(data, row + x * 4) >= threshold) {
         x0 = x
         break
       }
     }
 
     for (let x = width - 1; x > x1; x--) {
-      if ((data[row + x * 4] as number) >= threshold) {
+      if (byteAt(data, row + x * 4) >= threshold) {
         x1 = x
         break
       }
@@ -641,10 +651,10 @@ function sweep(
   for (let y = 0; y < height; y++) {
     slots.length = 0
     weights.length = 0
-    const from = ty.first[y] as number
+    const from = intAt(ty.first, y)
 
     for (let k = 0; k < ty.size; k++) {
-      const w = ty.weights[y * ty.size + k] as number
+      const w = floatAt(ty.weights, y * ty.size + k)
 
       if (w === 0) {
         continue
@@ -652,7 +662,7 @@ function sweep(
 
       const at = from + k
       const slot = at % ring
-      const row = rows[slot] as Float32Array
+      const row = need(rows[slot], 'a row of the resample')
 
       if (held[slot] !== at) {
         across(at, row)
@@ -666,26 +676,25 @@ function sweep(
     let k = 0
 
     while (k < slots.length) {
-      const r0 = slots[k] as Float32Array
-      const w0 = weights[k] as number
+      const r0 = need(slots[k], 'a row of the resample')
+      const w0 = numberAt(weights, k)
 
       if (slots.length - k >= 4) {
-        const r1 = slots[k + 1] as Float32Array
-        const r2 = slots[k + 2] as Float32Array
-        const r3 = slots[k + 3] as Float32Array
-        const w1 = weights[k + 1] as number
-        const w2 = weights[k + 2] as number
-        const w3 = weights[k + 3] as number
+        const r1 = need(slots[k + 1], 'a row of the resample')
+        const r2 = need(slots[k + 2], 'a row of the resample')
+        const r3 = need(slots[k + 3], 'a row of the resample')
+        const w1 = numberAt(weights, k + 1)
+        const w2 = numberAt(weights, k + 2)
+        const w3 = numberAt(weights, k + 3)
 
         if (k === 0) {
           for (let x = 0; x < span; x++) {
-            sums[x] = (r0[x] as number) * w0 + (r1[x] as number) * w1 + (r2[x] as number) * w2 + (r3[x] as number) * w3
+            sums[x] = floatAt(r0, x) * w0 + floatAt(r1, x) * w1 + floatAt(r2, x) * w2 + floatAt(r3, x) * w3
           }
         } else {
           for (let x = 0; x < span; x++) {
             sums[x] =
-              (sums[x] as number) +
-              ((r0[x] as number) * w0 + (r1[x] as number) * w1 + (r2[x] as number) * w2 + (r3[x] as number) * w3)
+              floatAt(sums, x) + (floatAt(r0, x) * w0 + floatAt(r1, x) * w1 + floatAt(r2, x) * w2 + floatAt(r3, x) * w3)
           }
         }
 
@@ -693,11 +702,11 @@ function sweep(
       } else {
         if (k === 0) {
           for (let x = 0; x < span; x++) {
-            sums[x] = (r0[x] as number) * w0
+            sums[x] = floatAt(r0, x) * w0
           }
         } else {
           for (let x = 0; x < span; x++) {
-            sums[x] = (sums[x] as number) + (r0[x] as number) * w0
+            sums[x] = floatAt(sums, x) + floatAt(r0, x) * w0
           }
         }
 
@@ -720,7 +729,7 @@ function reached(first: Int32Array, size: number, count: number, low: number, hi
   while (a < b) {
     const mid = (a + b) >> 1
 
-    if ((first[mid] as number) + size - 1 < low) {
+    if (intAt(first, mid) + size - 1 < low) {
       a = mid + 1
     } else {
       b = mid
@@ -733,7 +742,7 @@ function reached(first: Int32Array, size: number, count: number, low: number, hi
   while (a < b) {
     const mid = (a + b) >> 1
 
-    if ((first[mid] as number) <= high) {
+    if (intAt(first, mid) <= high) {
       a = mid + 1
     } else {
       b = mid
@@ -761,7 +770,7 @@ export function resample(image: Rgba, box: Box, width: number, height: number): 
       let high = -1
 
       for (let i = 0, px = 0; i < sw * 4; i += 4, px++) {
-        const a = d[row + i + 3] as number
+        const a = byteAt(d, row + i + 3)
 
         if (a === 0) {
           pre[i] = 0
@@ -776,9 +785,9 @@ export function resample(image: Rgba, box: Box, width: number, height: number): 
         }
 
         high = px
-        pre[i] = (d[row + i] as number) * a
-        pre[i + 1] = (d[row + i + 1] as number) * a
-        pre[i + 2] = (d[row + i + 2] as number) * a
+        pre[i] = byteAt(d, row + i) * a
+        pre[i + 1] = byteAt(d, row + i + 1) * a
+        pre[i + 2] = byteAt(d, row + i + 2) * a
         pre[i + 3] = a
       }
 
@@ -791,7 +800,7 @@ export function resample(image: Rgba, box: Box, width: number, height: number): 
       const [from, to] = reached(tx.first, tx.size, width, low, high)
 
       for (let x = from; x < to; x++) {
-        const f = (tx.first[x] as number) * 4
+        const f = intAt(tx.first, x) * 4
         const wi = x * tx.size
         let r = 0
         let g = 0
@@ -799,12 +808,12 @@ export function resample(image: Rgba, box: Box, width: number, height: number): 
         let a = 0
 
         for (let k = 0; k < tx.size; k++) {
-          const w = tx.weights[wi + k] as number
+          const w = floatAt(tx.weights, wi + k)
           const p = f + k * 4
-          r += (pre[p] as number) * w
-          g += (pre[p + 1] as number) * w
-          b += (pre[p + 2] as number) * w
-          a += (pre[p + 3] as number) * w
+          r += floatAt(pre, p) * w
+          g += floatAt(pre, p + 1) * w
+          b += floatAt(pre, p + 2) * w
+          a += floatAt(pre, p + 3) * w
         }
 
         into[x * 4] = r
@@ -818,17 +827,17 @@ export function resample(image: Rgba, box: Box, width: number, height: number): 
 
       for (let x = 0; x < width; x++) {
         const i = x * 4
-        const a = sums[i + 3] as number
+        const a = floatAt(sums, i + 3)
 
         if (a <= 0) {
           continue
         }
 
-        let v = (sums[i] as number) / a
+        let v = floatAt(sums, i) / a
         out[o + i] = Math.max(0, Math.min(255, v)) + 0.5
-        v = (sums[i + 1] as number) / a
+        v = floatAt(sums, i + 1) / a
         out[o + i + 1] = Math.max(0, Math.min(255, v)) + 0.5
-        v = (sums[i + 2] as number) / a
+        v = floatAt(sums, i + 2) / a
         out[o + i + 2] = Math.max(0, Math.min(255, v)) + 0.5
         out[o + i + 3] = Math.min(255, a) + 0.5
       }
@@ -855,7 +864,7 @@ export function resamplePlane(source: Plane | Mask, box: Box, width: number, hei
       let high = -1
 
       for (let x = 0; x < sw; x++) {
-        if ((d[row + x] as number) !== 0) {
+        if (levelAt(d, row + x) !== 0) {
           if (x < low) {
             low = x
           }
@@ -873,12 +882,12 @@ export function resamplePlane(source: Plane | Mask, box: Box, width: number, hei
       const [from, to] = reached(tx.first, tx.size, width, low, high)
 
       for (let x = from; x < to; x++) {
-        const f = row + (tx.first[x] as number)
+        const f = row + intAt(tx.first, x)
         const wi = x * tx.size
         let acc = 0
 
         for (let k = 0; k < tx.size; k++) {
-          acc += (d[f + k] as number) * (tx.weights[wi + k] as number)
+          acc += levelAt(d, f + k) * floatAt(tx.weights, wi + k)
         }
 
         into[x] = acc
@@ -939,7 +948,7 @@ export function quantize(plane: Plane): Mask {
   const data = new Uint8Array(plane.data.length)
 
   for (let i = 0; i < data.length; i++) {
-    const v = plane.data[i] as number
+    const v = floatAt(plane.data, i)
     data[i] = Math.max(0, Math.min(255, v)) + 0.5
   }
 
@@ -977,7 +986,7 @@ function rows(data: Uint8Array, stride: number, height: number): Uint8Array {
     raw[o] = 2
 
     for (let x = 0; x < stride; x++) {
-      raw[o + 1 + x] = (data[cur + x] as number) - (data[up + x] as number)
+      raw[o + 1 + x] = byteAt(data, cur + x) - byteAt(data, up + x)
     }
   }
 
@@ -1088,7 +1097,7 @@ export function flatIndexed(bytes: Uint8Array, background: Hex, opacity: number)
     return undefined
   }
 
-  const base = rgb(background)
+  const base = Uint8Array.from(rgb(background))
   const palette = scan.palette
   const laid = new Uint8Array(palette.length)
 
@@ -1096,7 +1105,7 @@ export function flatIndexed(bytes: Uint8Array, background: Hex, opacity: number)
     const a = ((scan.opacity?.[i / 3] ?? 255) / 255) * opacity
 
     for (let c = 0; c < 3; c++) {
-      laid[i + c] = Math.round((base[c] as number) * (1 - a) + (palette[i + c] as number) * a)
+      laid[i + c] = Math.round(byteAt(base, c) * (1 - a) + byteAt(palette, i + c) * a)
     }
   }
 

@@ -11,7 +11,7 @@ import { lineStep, type Mouse } from '../keys.ts'
 import type { ReleaseLine } from '../notice.ts'
 import { PaletteList, pageStep, paletteExample, type RowSpot, type Scroll, SearchHint } from '../palette-prompt.ts'
 import { type Paint, painter } from '../style.ts'
-import type { Hit } from '../zones.ts'
+import { type Hit, spotOf } from '../zones.ts'
 import { MIN_ITEMS, more } from './draw.ts'
 import { AddForm } from './form.ts'
 import { Network } from './network.ts'
@@ -20,7 +20,15 @@ import { type Phase, Review } from './review.ts'
 import { Search } from './search.ts'
 import { Staged } from './staged.ts'
 import { browseLegend, browseTopics, type TopicsHost } from './topics.ts'
-import type { BrowseIo, BrowseOptions, BrowseResult, Found, Marketplace, Row, Spot } from './types.ts'
+import {
+  type BrowseIo,
+  type BrowseOptions,
+  type BrowseResult,
+  type Found,
+  isSpot,
+  type Marketplace,
+  type Row,
+} from './types.ts'
 import { about, badge, heads, mark } from './view.ts'
 
 export type Place = 'cards' | 'panel' | 'form' | 'search'
@@ -570,7 +578,7 @@ export class Browse {
   }
 
   mouse(event: Mouse, hit: Hit | undefined): void {
-    const spot = hit?.target as Spot | undefined
+    const spot = spotOf(hit, isSpot)
 
     if (event.action === 'press') {
       this.notice = undefined

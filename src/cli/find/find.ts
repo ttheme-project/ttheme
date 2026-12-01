@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import type { PaletteEntry } from '../../core/manifest.ts'
+import { need } from '../../core/need.ts'
 import * as booru from '../../pictures/booru-net.ts'
 import { find, readAvailable } from '../../store/available.ts'
 import { writeAtomic } from '../../store/edits.ts'
@@ -39,7 +40,7 @@ function ioFor(homes: Homes, entry: PaletteEntry): FindIO {
     aligns: () => alignsFor(readInstalled(homes).terminals),
     refreshes: () => refreshesPictures(homes),
     refresh: async () => {
-      await spawned(process.execPath, [process.argv[1] as string, 'image', entry.name, 'tuned'])
+      await spawned(process.execPath, [need(process.argv[1], 'the running script'), 'image', entry.name, 'tuned'])
     },
   }
 }

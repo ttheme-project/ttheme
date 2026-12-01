@@ -1,19 +1,10 @@
 import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
+import { codeOf } from '../core/caught.ts'
 import { isRecord } from '../core/record.ts'
 import { listing, writeAtomic } from './edits.ts'
-import {
-  type CacheHome,
-  type DataHome,
-  type Homes,
-  type StateHome,
-  ttCache,
-  ttData,
-  ttShell,
-  ttState,
-  ttTerminals,
-} from './paths.ts'
+import { cacheHome, dataHome, type Homes, stateHome, ttCache, ttData, ttShell, ttState, ttTerminals } from './paths.ts'
 
 const DATA = [
   'ttheme.zsh',
@@ -102,9 +93,9 @@ export function heldHomes(homes: Homes): Homes {
 
   return {
     configHome: homes.configHome,
-    dataHome: held('data') ? (homes.configHome as DataHome) : homes.dataHome,
-    stateHome: held('state') ? (homes.configHome as StateHome) : homes.stateHome,
-    cacheHome: held('cache') ? (homes.configHome as CacheHome) : homes.cacheHome,
+    dataHome: held('data') ? dataHome({ XDG_DATA_HOME: homes.configHome }) : homes.dataHome,
+    stateHome: held('state') ? stateHome({ XDG_STATE_HOME: homes.configHome }) : homes.stateHome,
+    cacheHome: held('cache') ? cacheHome({ XDG_CACHE_HOME: homes.configHome }) : homes.cacheHome,
   }
 }
 
@@ -114,7 +105,7 @@ function moveOne(from: string, to: string): void {
   try {
     renameSync(from, to)
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'EXDEV') {
+    if (codeOf(error) !== 'EXDEV') {
       throw error
     }
 

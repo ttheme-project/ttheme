@@ -15,6 +15,7 @@ import {
 } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import type { Hex } from '../core/color.ts'
+import { need } from '../core/need.ts'
 import { decodePng, encodeRgb, flatIndexed, flatten } from '../core/png.ts'
 import type { Theme } from '../core/theme.ts'
 import { inOther, owned, stem } from '../core/theme.ts'
@@ -598,7 +599,7 @@ export const warp: Wiring = {
   id: 'warp',
   name: 'Warp',
   emitter,
-  shelf: { from: 'themes', dir: (at) => (shelvesOf(at.home)[0] as WarpShelf).dir, addressed: true },
+  shelf: { from: 'themes', dir: (at) => need(shelvesOf(at.home)[0], 'a Warp theme folder').dir, addressed: true },
   bakes: true,
   offered: (_, host) => host.platform !== 'win32',
   present: (setup) => warpChannels(setup.home).length > 0,

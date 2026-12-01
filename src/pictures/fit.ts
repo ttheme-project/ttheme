@@ -1,5 +1,6 @@
 import type { Post, Site } from '../core/booru.ts'
 import { type Hex, rgb } from '../core/color.ts'
+import { need } from '../core/need.ts'
 import type { Rgba } from '../core/png.ts'
 
 const FLAT = new Set(['comic', '4koma', 'monochrome', 'greyscale', 'sketch', 'lineart', 'speech_bubble'])
@@ -100,6 +101,7 @@ export function paletteMatch(image: Rgba, colors: Hex[]): number {
     .values()
     .map((hex) => oklab(...rgb(hex)))
     .filter(([, a, b]) => Math.hypot(a, b) >= CHROMA)
+    .map(([l, a, b]) => ({ l, a, b, hits: 0 }))
     .toArray()
 
   if (targets.length === 0) {
@@ -107,24 +109,29 @@ export function paletteMatch(image: Rgba, colors: Hex[]): number {
   }
 
   const step = Math.max(1, Math.floor(Math.sqrt((image.width * image.height) / SAMPLES)))
-  const hits = targets.map(() => 0)
   let seen = 0
 
   for (let y = 0; y < image.height; y += step) {
     for (let x = 0; x < image.width; x += step) {
       const at = (y * image.width + x) * 4
 
-      if ((image.data[at + 3] as number) < 128) {
+      if (need(image.data[at + 3], 'a pixel alpha') < 128) {
         continue
       }
 
       seen++
-      const [L, a, b] = oklab(image.data[at] as number, image.data[at + 1] as number, image.data[at + 2] as number)
-      targets.forEach(([tL, ta, tb], i) => {
-        if (Math.hypot(L - tL, a - ta, b - tb) < NEAR) {
-          hits[i] = (hits[i] as number) + 1
+
+      const [L, a, b] = oklab(
+        need(image.data[at], 'a pixel red'),
+        need(image.data[at + 1], 'a pixel green'),
+        need(image.data[at + 2], 'a pixel blue'),
+      )
+
+      for (const target of targets) {
+        if (Math.hypot(L - target.l, a - target.a, b - target.b) < NEAR) {
+          target.hits++
         }
-      })
+      }
     }
   }
 
@@ -132,5 +139,5 @@ export function paletteMatch(image: Rgba, colors: Hex[]): number {
     return 0
   }
 
-  return hits.reduce((sum, hit) => sum + Math.min(1, hit / seen / FULL), 0) / targets.length
+  return targets.reduce((sum, target) => sum + Math.min(1, target.hits / seen / FULL), 0) / targets.length
 }

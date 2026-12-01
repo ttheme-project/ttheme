@@ -2,11 +2,13 @@ import { mkdirSync, readFileSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { parse } from 'smol-toml'
+import { messageOf } from '../core/caught.ts'
 import { type Freshness, freshnessOf } from '../core/freshness.ts'
+import { isRecord } from '../core/record.ts'
 import { escaped, inert } from '../core/text.ts'
 import { BUILTIN, type Identity, MARKETPLACE_FILE, nameProblem } from '../core/theme.ts'
 import { writeAtomic } from './edits.ts'
-import { type CacheHome, type Homes, stateRoot, ttCache } from './paths.ts'
+import { type CacheHome, stateRoot, ttCache } from './paths.ts'
 
 export const MARKETPLACE_KEYS = ['$schema', 'name', 'description', 'owner']
 
@@ -35,7 +37,8 @@ export function toTilde(source: string, home = homedir()): string {
 
 export function marketplaceSources(configHome: string): string[] {
   try {
-    const { marketplaces } = JSON.parse(readFileSync(installedPath(configHome), 'utf8')) as { marketplaces?: unknown }
+    const doc: unknown = JSON.parse(readFileSync(installedPath(configHome), 'utf8'))
+    const marketplaces = isRecord(doc) ? doc.marketplaces : undefined
 
     return marketplacesOf(
       Array.isArray(marketplaces)
@@ -148,11 +151,16 @@ function triesPath(): string {
 
 export function readTries(): Record<string, Tried> {
   try {
-    const doc = JSON.parse(readFileSync(triesPath(), 'utf8')) as Record<string, Partial<Tried>>
+    const doc: unknown = JSON.parse(readFileSync(triesPath(), 'utf8'))
+
+    if (!isRecord(doc)) {
+      return {}
+    }
 
     return Object.fromEntries(
       Object.entries(doc).filter(
-        (pair): pair is [string, Tried] => typeof pair[1]?.at === 'number' && typeof pair[1].error === 'string',
+        (pair): pair is [string, Tried] =>
+          isRecord(pair[1]) && typeof pair[1].at === 'number' && typeof pair[1].error === 'string',
       ),
     )
   } catch {
@@ -241,17 +249,17 @@ export function readMarketplaceInfo(text: string, where: string): MarketplaceInf
   try {
     doc = parse(text)
   } catch (error) {
-    throw new Error(`${where} is not valid TOML — ${(error as Error).message.split('\n')[0]}`, { cause: error })
+    throw new Error(`${where} is not valid TOML — ${messageOf(error).split('\n')[0]}`, { cause: error })
   }
 
   const name = shown(where, 'name', doc.name, 'the marketplace name')
   const raw = doc.owner
 
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+  if (!isRecord(raw)) {
     throw new Error(`${where}: owner is a table — [owner] with name = "<GitHub handle>"`)
   }
 
-  const owner = shown(where, 'owner.name', (raw as Record<string, unknown>).name, 'the GitHub handle')
+  const owner = shown(where, 'owner.name', raw.name, 'the GitHub handle')
   const description = optional(where, 'description', doc.description)
   const problem = marketplaceProblem(owner, name)
 

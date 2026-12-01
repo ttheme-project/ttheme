@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { Coloring } from '../core/backdrop-tone.ts'
 import { MAX_PIXELS } from '../core/booru.ts'
+import { need } from '../core/need.ts'
 import { decodeImage, decodePng, type Rgba, transparency } from '../core/png.ts'
 import type { DataHome } from '../store/paths.ts'
 import { backgroundsDir, type Paint, type Picture, rackIn, readStore, redrawn, standingOf } from './backdrop.ts'
@@ -36,7 +37,11 @@ function wasCut(dir: string, picture: Picture): boolean {
 }
 
 function originalOf(dir: string, picture: Picture): () => Rgba {
-  return () => decodeImage(new Uint8Array(readFileSync(join(dir, picture.original as string))), MAX_PIXELS)
+  return () =>
+    decodeImage(
+      new Uint8Array(readFileSync(join(dir, need(picture.original, 'the original of the picture')))),
+      MAX_PIXELS,
+    )
 }
 
 function cutOf(dir: string, picture: Picture): () => Rgba | null {
@@ -44,7 +49,7 @@ function cutOf(dir: string, picture: Picture): () => Rgba | null {
 
   return () => {
     const image = decoded()
-    const cut = decodePng(new Uint8Array(readFileSync(join(dir, picture.cut as string))))
+    const cut = decodePng(new Uint8Array(readFileSync(join(dir, need(picture.cut, 'the cut-out of the picture')))))
 
     return cutAlpha(image, cut, 0) ? image : null
   }

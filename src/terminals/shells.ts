@@ -7,7 +7,7 @@ import { LAYER, MANAGED } from '../store/wiring.ts'
 export function shellNamed(path: string | undefined): Shell | undefined {
   const name = basename(path ?? '').replace(/^-/, '')
 
-  return (SHELLS as readonly string[]).includes(name) ? (name as Shell) : undefined
+  return SHELLS.find((shell) => shell === name)
 }
 
 export function invokingShell(run: Host['run'], pid: number): Shell | undefined {

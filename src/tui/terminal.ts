@@ -1,5 +1,5 @@
 import type { Readable, Writable } from 'node:stream'
-import { SIGNALS, Signalled } from '../core/cancelled.ts'
+import { type SIGNALS, Signalled } from '../core/cancelled.ts'
 import { mark, tracing } from '../core/trace.ts'
 import { type Cell, type Inbound, KEYBOARD_QUERY, Keys, type Mouse } from './keys.ts'
 
@@ -77,9 +77,9 @@ function failAll(error: Error): void {
   }
 }
 
-const onSignal = Object.fromEntries(
-  Object.keys(SIGNALS).map((name) => [name, () => failAll(new Signalled(name as keyof typeof SIGNALS))]),
-)
+const SIGNAL_NAMES = ['SIGHUP', 'SIGINT', 'SIGQUIT', 'SIGTERM'] as const satisfies readonly (keyof typeof SIGNALS)[]
+
+const onSignal = Object.fromEntries(SIGNAL_NAMES.map((name) => [name, () => failAll(new Signalled(name))]))
 
 function exiting(): void {
   for (const terminal of opened.toReversed()) {

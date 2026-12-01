@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { basename } from 'node:path'
 import { brotliCompressSync, brotliDecompressSync, deflateRawSync, inflateRawSync } from 'node:zlib'
+import { messageOf } from './caught.ts'
 import { readWork, WORKS_DIR, type Work } from './commons.ts'
 import { boundOf, GATE_RULES, measure, missedRules, shownOf } from './contrast.ts'
 import {
@@ -18,6 +19,7 @@ import {
   UNPACKED,
 } from './draft.ts'
 import { type PaletteEntry, paletteEntry, toTheme } from './manifest.ts'
+import { need } from './need.ts'
 import type { Colors } from './seeds.ts'
 import { readSet, SETS_DIR, type SetPalette } from './sets.ts'
 import { quoted } from './text.ts'
@@ -84,7 +86,7 @@ function shelfOf(path: string, text: string, id: string, foreign: boolean): Shel
   try {
     palettes = readSet(basename(path), text)
   } catch (error) {
-    return { entries: [], problems: [[path, (error as Error).message]] }
+    return { entries: [], problems: [[path, messageOf(error)]] }
   }
 
   const place = foreign ? { foreign: true as const } : {}
@@ -94,7 +96,7 @@ function shelfOf(path: string, text: string, id: string, foreign: boolean): Shel
     try {
       shelf.entries.push(paletteEntry(themeOf(slug, doc, { name: `${id}/${slug}`, ...place })))
     } catch (error) {
-      shelf.problems.push([path, (error as Error).message])
+      shelf.problems.push([path, messageOf(error)])
     }
   }
 
@@ -116,7 +118,7 @@ export function readMarketplaceFiles(
     try {
       text = read(file)
     } catch (error) {
-      report(file.path, (error as Error).message)
+      report(file.path, messageOf(error))
 
       return []
     }
@@ -156,7 +158,7 @@ export function readWorkFiles(
 
       return [readWork(file.path, text, file.id, foreign)]
     } catch (error) {
-      report(file.path, (error as Error).message)
+      report(file.path, messageOf(error))
 
       return []
     }
@@ -191,7 +193,8 @@ export function shareCode(drafts: readonly Draft[]): string {
 export function fromCode(code: string): Draft[] {
   const sealedCode = opened(code)
   const packed = checked(sealedCode, checksum(sealedCode.packed))
-  const unpack = UNPACKS[packed[0] as number]
+  const format = packed[0]
+  const unpack = format === undefined ? undefined : UNPACKS[format]
 
   if (!unpack) {
     throw new Error('the share code is packed in a way this ttheme does not read')
@@ -265,7 +268,9 @@ function recoloredList(rest: string, ansi: readonly string[]): string {
 
     closed = part === ']'
 
-    return closed ? part : q(ansi[index++] as string)
+    const color = closed ? undefined : ansi[index++]
+
+    return color === undefined ? part : q(color)
   })
 }
 
@@ -342,7 +347,7 @@ export function gateLines(entry: PaletteEntry): string[] {
   const pad = Math.max(...GATE_RULES.map((r) => r.label.length))
 
   return GATE_RULES.map((rule, i) => {
-    const value = values[i] as number
+    const value = need(values[i], 'the measure of a contrast check')
     const ok = Number.isNaN(value) || !missed.has(rule.rule)
 
     return `  ${ok ? '✓' : '✗'} ${rule.label.padEnd(pad)}  ${shownOf(value).padStart(6)} ${boundOf(rule)}`

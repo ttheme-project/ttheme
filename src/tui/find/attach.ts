@@ -49,7 +49,7 @@ function words(line: string): string[] {
   let open = false
 
   for (let i = 0; i < line.length; i++) {
-    const c = line[i] as string
+    const c = line.charAt(i)
 
     if (quote === "'") {
       if (c === "'") {
@@ -366,8 +366,12 @@ export type Clip = { image: string } | { text: string }
 
 async function unix(out: string): Promise<Clip> {
   const wayland = Boolean(process.env.WAYLAND_DISPLAY)
-  const list = wayland ? ['wl-paste', ['--list-types']] : ['xclip', ['-selection', 'clipboard', '-t', 'TARGETS', '-o']]
-  const types = (await run(list[0] as string, list[1] as string[])).stdout.split('\n').map((t) => t.trim())
+
+  const [command, args]: [string, string[]] = wayland
+    ? ['wl-paste', ['--list-types']]
+    : ['xclip', ['-selection', 'clipboard', '-t', 'TARGETS', '-o']]
+
+  const types = (await run(command, args)).stdout.split('\n').map((t) => t.trim())
 
   const read = (type: string) =>
     wayland
@@ -415,8 +419,10 @@ export async function readClipboard(out: string): Promise<Clip> {
         .map(async (line) => (/^[A-Za-z]:\\/.test(line) ? (await run('wslpath', ['-u', line])).stdout.trim() : line)),
     )
 
-    return lines.length === 1 && /ttheme-clipboard\.png$/.test(lines[0] ?? '')
-      ? { image: lines[0] as string }
+    const [only] = lines
+
+    return lines.length === 1 && only !== undefined && /ttheme-clipboard\.png$/.test(only)
+      ? { image: only }
       : { text: lines.join('\n') }
   }
 

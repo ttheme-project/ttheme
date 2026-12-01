@@ -8,7 +8,7 @@ import type { HelpSpot } from '../help.ts'
 import type { HubSpot, HubTab } from '../hub.ts'
 import type { ReleaseLine } from '../notice.ts'
 import type { Extra, PromptFx, RowSpot } from '../palette-prompt.ts'
-import type { KeySpot } from '../zones.ts'
+import { type KeySpot, spotGuard } from '../zones.ts'
 
 export interface Marketplace {
   source: string
@@ -109,3 +109,14 @@ export type Spot =
   | { kind: 'notes'; url: string }
   | { kind: 'page'; step: number; pane?: string }
   | { kind: 'form' }
+
+export const isSpot = spotGuard<Spot>({
+  row: true,
+  key: true,
+  hub: true,
+  topic: true,
+  help: true,
+  notes: true,
+  page: true,
+  form: true,
+})

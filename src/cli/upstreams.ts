@@ -1,5 +1,6 @@
 import type { Manifest, PaletteEntry } from '../core/manifest.ts'
 import { type Mode, modeOf, otherOf } from '../core/mode.ts'
+import { need } from '../core/need.ts'
 import { recolor } from '../core/own.ts'
 import type { Colors } from '../core/seeds.ts'
 import { listOf, SLOT_NAMES } from '../core/slots.ts'
@@ -72,12 +73,15 @@ export function clashOf(behind: Behind | undefined, mine: Colors): Clash | undef
   const their = listOf(theirs)
   const was = listOf(base)
   const own = listOf(mine)
-  const moved = colorsFrom(was.map((c, slot) => (slots.includes(slot) ? (their[slot] as string) : c)))
+
+  const moved = colorsFrom(
+    was.map((c, slot) => (slots.includes(slot) ? need(their[slot], 'a color of the parent') : c)),
+  )
 
   return {
     against: upstream.palette,
     slots,
-    original: colorsFrom(own.map((c, slot) => (slots.includes(slot) ? (their[slot] as string) : c))),
+    original: colorsFrom(own.map((c, slot) => (slots.includes(slot) ? need(their[slot], 'a color of the parent') : c))),
     table: base === upstream.colors ? 'upstream.colors' : `upstream.colors.${mode}`,
     base: modeOf(moved) === mode ? moved : { ...moved, background: theirs.background, foreground: theirs.foreground },
   }
@@ -85,10 +89,10 @@ export function clashOf(behind: Behind | undefined, mine: Colors): Clash | undef
 
 function colorsFrom([background, foreground, cursor, selection, ...ansi]: string[]): Colors {
   return {
-    background: background as string,
-    foreground: foreground as string,
-    cursor: cursor as string,
-    selection: selection as string,
+    background: need(background, 'the background'),
+    foreground: need(foreground, 'the foreground'),
+    cursor: need(cursor, 'the cursor color'),
+    selection: need(selection, 'the selection color'),
     ansi,
   }
 }

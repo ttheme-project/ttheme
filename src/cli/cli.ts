@@ -1,6 +1,7 @@
 import { type ParseArgsOptionsConfig, parseArgs } from 'node:util'
 import pkg from '../../package.json' with { type: 'json' }
 import { Cancelled, Signalled } from '../core/cancelled.ts'
+import { need } from '../core/need.ts'
 import { inertLines } from '../core/text.ts'
 import { colorless } from '../terminals/osc.ts'
 import { interactive } from '../tui/terminal.ts'
@@ -39,21 +40,21 @@ interface Verb extends VerbSpec {
 }
 
 const RUNS = new Map<string, Verb['run']>([
-  ['default', ([name]) => runDefault(name as string)],
+  ['default', ([name]) => runDefault(need(name, 'the palette'))],
   ['on', () => runOn()],
   ['off', () => runOff()],
   ['browse', () => runBrowse()],
   ['add', (names, { in: into }) => runAdd(names, into)],
   ['update', (marketplaces) => runUpdate(marketplaces)],
-  ['marketplace', ([action, arg], { owner }) => runMarketplace(action as string, arg, owner)],
-  ['new', ([name], { from, in: into }) => runNew(name as string, from, into)],
+  ['marketplace', ([action, arg], { owner }) => runMarketplace(need(action, 'the action'), arg, owner)],
+  ['new', ([name], { from, in: into }) => runNew(need(name, 'the name'), from, into)],
   ['edit', async (args) => runEdit(await paletteOf(args, 'edit'))],
   ['check', async (args, { fix }) => runCheck(await paletteOf(args, 'check'), fix)],
-  ['palette', ([action, arg], flags) => runPalette(action as string, arg, flags)],
+  ['palette', ([action, arg], flags) => runPalette(need(action, 'the action'), arg, flags)],
   [
     'share',
     async ([name], { tone }) => {
-      const asked = tone as Tone | undefined
+      const asked: Tone | undefined = tone === 'tuned' || tone === 'original' ? tone : undefined
 
       if (name !== undefined) {
         return runShare([name], asked)
@@ -76,23 +77,37 @@ const RUNS = new Map<string, Verb['run']>([
   ],
   ['init', (_, { yes }) => runInit({ yes })],
   ['uninstall', (_, { yes }) => runUninstall(yes)],
-  ['wire', ([name]) => runWire(name as string)],
+  ['wire', ([name]) => runWire(need(name, 'the terminal'))],
   ['info', () => runInfo()],
   ['build', (_, { only }) => build({ only })],
-  ['find', ([name]) => runFind(name as string)],
-  ['image', ([name, action, key]) => runImage(name as string, action as string, key)],
+  ['find', ([name]) => runFind(need(name, 'the palette'))],
+  ['image', ([name, action, key]) => runImage(need(name, 'the palette'), need(action, 'the action'), key)],
   ['sync', () => runSync()],
   ['redraw', () => runRedraw()],
   ['latest', () => checkLatest()],
-  ['tone', ([name, action]) => runTone(name as string, action as string)],
+  ['tone', ([name, action]) => runTone(need(name, 'the palette'), need(action, 'the action'))],
   [
     'flatten',
     ([source, out, background, opacity, canvas, place, into]) =>
-      runFlatten(source as string, out as string, background as string, opacity as string, canvas, place, into),
+      runFlatten(
+        need(source, 'the source'),
+        need(out, 'the output'),
+        need(background, 'the background'),
+        need(opacity, 'the opacity'),
+        canvas,
+        place,
+        into,
+      ),
   ],
   [
     'bake',
-    ([source, out, canvas, place]) => runBake(source as string, out as string, canvas as string, place as string),
+    ([source, out, canvas, place]) =>
+      runBake(
+        need(source, 'the source'),
+        need(out, 'the output'),
+        need(canvas, 'the canvas'),
+        need(place, 'the place'),
+      ),
   ],
 ])
 

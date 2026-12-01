@@ -1,5 +1,6 @@
 import type { Hex } from './color.ts'
 import { hctOf } from './hct.ts'
+import { byteAt, doubleAt, intAt, need, wordAt } from './need.ts'
 import type { Rgba } from './png.ts'
 
 export interface Crop {
@@ -68,7 +69,7 @@ class Tally {
     const mask = this.slots.length - 1
     let at = Math.imul(key, SPREAD) >>> this.shift
 
-    for (let held = this.slots[at] as number; held !== 0; held = this.slots[at] as number) {
+    for (let held = intAt(this.slots, at); held !== 0; held = intAt(this.slots, at)) {
       if (this.keys[held - 1] === key) return held - 1
 
       at = (at + 1) & mask
@@ -107,7 +108,7 @@ class Tally {
     this.shift--
 
     for (let id = 0; id < this.size; id++) {
-      let at = Math.imul(this.keys[id] as number, SPREAD) >>> this.shift
+      let at = Math.imul(intAt(this.keys, id), SPREAD) >>> this.shift
 
       while (slots[at] !== 0) at = (at + 1) & mask
 
@@ -121,13 +122,14 @@ class Tally {
     const kept: number[] = []
 
     for (let id = 0; id < this.size; id++) {
-      const count = this.counts[id] as number
+      const count = doubleAt(this.counts, id)
+      const last = kept[most - 1]
 
-      if (kept.length === most && count <= (this.counts[kept[most - 1] as number] as number)) continue
+      if (kept.length === most && last !== undefined && count <= doubleAt(this.counts, last)) continue
 
       let at = kept.length
 
-      while (at > 0 && count > (this.counts[kept[at - 1] as number] as number)) at--
+      while (at > 0 && count > doubleAt(this.counts, need(kept[at - 1], 'a kept color'))) at--
 
       kept.splice(at, 0, id)
 
@@ -170,7 +172,7 @@ function median(histogram: Uint32Array, total: number): number {
   let seen = 0
 
   for (let v = 0; v < 256; v++) {
-    seen += histogram[v] as number
+    seen += wordAt(histogram, v)
 
     if (seen * 2 >= total) return v
   }
@@ -186,11 +188,11 @@ const levelsOf = (quant: number) => {
 
 function spread(tally: Tally, channels: readonly [Uint32Array, Uint32Array, Uint32Array]): void {
   for (let at = 0; at < tally.size; at++) {
-    const key = tally.keys[at] as number
-    const count = tally.counts[at] as number
-    channels[0][key >> 16] = (channels[0][key >> 16] as number) + count
-    channels[1][(key >> 8) & 255] = (channels[1][(key >> 8) & 255] as number) + count
-    channels[2][key & 255] = (channels[2][key & 255] as number) + count
+    const key = intAt(tally.keys, at)
+    const count = doubleAt(tally.counts, at)
+    channels[0][key >> 16] = wordAt(channels[0], key >> 16) + count
+    channels[1][(key >> 8) & 255] = wordAt(channels[1], (key >> 8) & 255) + count
+    channels[2][key & 255] = wordAt(channels[2], key & 255) + count
   }
 }
 
@@ -203,9 +205,9 @@ function countColors(image: Rgba, crop: Crop, tally: Tally): number {
 
   for (let row = crop.y; row < crop.y + crop.height; row++) {
     for (let at = (row * image.width + crop.x) * 4, end = at + crop.width * 4; at < end; at += 4) {
-      if ((data[at + 3] as number) < OPAQUE) continue
+      if (byteAt(data, at + 3) < OPAQUE) continue
 
-      const key = ((data[at] as number) << 16) | ((data[at + 1] as number) << 8) | (data[at + 2] as number)
+      const key = (byteAt(data, at) << 16) | (byteAt(data, at + 1) << 8) | byteAt(data, at + 2)
 
       opaque++
 
@@ -215,7 +217,7 @@ function countColors(image: Rgba, crop: Crop, tally: Tally): number {
         counts = tally.counts
       }
 
-      counts[id] = (counts[id] as number) + 1
+      counts[id] = doubleAt(counts, id) + 1
     }
   }
 
@@ -236,28 +238,28 @@ function countLevels(
 
   for (let row = crop.y; row < crop.y + crop.height; row++) {
     for (let at = (row * image.width + crop.x) * 4, end = at + crop.width * 4; at < end; at += 4) {
-      if ((data[at + 3] as number) < OPAQUE) continue
+      if (byteAt(data, at + 3) < OPAQUE) continue
 
-      const r = data[at] as number
-      const g = data[at + 1] as number
-      const b = data[at + 2] as number
+      const r = byteAt(data, at)
+      const g = byteAt(data, at + 1)
+      const b = byteAt(data, at + 2)
 
       opaque++
-      channels[0][r] = (channels[0][r] as number) + 1
-      channels[1][g] = (channels[1][g] as number) + 1
-      channels[2][b] = (channels[2][b] as number) + 1
+      channels[0][r] = wordAt(channels[0], r) + 1
+      channels[1][g] = wordAt(channels[1], g) + 1
+      channels[2][b] = wordAt(channels[2], b) + 1
 
-      const key = ((level[r] as number) << 16) | ((level[g] as number) << 8) | (level[b] as number)
+      const key = (byteAt(level, r) << 16) | (byteAt(level, g) << 8) | byteAt(level, b)
 
       if (key !== last) {
         id = tally.idOf(key)
         last = key
       }
 
-      tally.counts[id] = (tally.counts[id] as number) + 1
-      tally.sums[id * 3] = (tally.sums[id * 3] as number) + r
-      tally.sums[id * 3 + 1] = (tally.sums[id * 3 + 1] as number) + g
-      tally.sums[id * 3 + 2] = (tally.sums[id * 3 + 2] as number) + b
+      tally.counts[id] = doubleAt(tally.counts, id) + 1
+      tally.sums[id * 3] = doubleAt(tally.sums, id * 3) + r
+      tally.sums[id * 3 + 1] = doubleAt(tally.sums, id * 3 + 1) + g
+      tally.sums[id * 3 + 2] = doubleAt(tally.sums, id * 3 + 2) + b
     }
   }
 
@@ -292,19 +294,19 @@ export function flatsOf(image: Rgba, counting: Counting = {}): Flats {
   if (quant === 0) spread(tally, channels)
 
   const color = (at: number, count: number) => {
-    const key = tally.keys[at] as number
+    const key = intAt(tally.keys, at)
 
     if (quant === 0) return hex(key >> 16, (key >> 8) & 255, key & 255)
 
     return hex(
-      (tally.sums[at * 3] as number) / count,
-      (tally.sums[at * 3 + 1] as number) / count,
-      (tally.sums[at * 3 + 2] as number) / count,
+      doubleAt(tally.sums, at * 3) / count,
+      doubleAt(tally.sums, at * 3 + 1) / count,
+      doubleAt(tally.sums, at * 3 + 2) / count,
     )
   }
 
   const flats = tally.top(TOP).map((at) => {
-    const count = tally.counts[at] as number
+    const count = doubleAt(tally.counts, at)
 
     return flat(color(at, count), count)
   })
@@ -314,6 +316,6 @@ export function flatsOf(image: Rgba, counting: Counting = {}): Flats {
     opaque,
     distinct: tally.size,
     flats: labelled(flats),
-    median: hex(...(channels.map((c) => median(c, opaque)) as [number, number, number])),
+    median: hex(median(channels[0], opaque), median(channels[1], opaque), median(channels[2], opaque)),
   }
 }

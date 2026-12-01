@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { isRecord } from '../core/record.ts'
 import { cells } from '../core/text.ts'
 import { clip, fit } from './ansi.ts'
 import { Screen } from './screen.ts'
@@ -11,7 +12,10 @@ function spans(line: () => string) {
   const { drawn, targets } = marking(line)
   const { text, zones } = lift(drawn, 3, targets)
 
-  return { text, spans: zones.map((z) => `${String(z.target)} ${z.row}:${z.col}+${z.width}`) }
+  return {
+    text,
+    spans: zones.map((z) => `${isRecord(z.target) ? z.target.kind : z.target} ${z.row}:${z.col}+${z.width}`),
+  }
 }
 
 test('a zone is plain text outside a frame, so a view drawn elsewhere carries no marks', () => {

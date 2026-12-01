@@ -1,4 +1,5 @@
 import { mix, rgb } from '../../core/color.ts'
+import { need } from '../../core/need.ts'
 import type { Theme } from '../../core/theme.ts'
 import { owned } from '../../core/theme.ts'
 import type { ProfileBackground } from '../../pictures/conf.ts'
@@ -30,7 +31,7 @@ export function schemeLines(
       .flatMap((color, i) => [
         ...entry(`Color${i}`, color),
         ...entry(`Color${i}Faint`, faint(color)),
-        ...entry(`Color${i}Intense`, colors.ansi[i + 8] as string),
+        ...entry(`Color${i}Intense`, need(colors.ansi[i + 8], 'a bright ANSI color')),
       ]),
     ...entry('Foreground', colors.foreground),
     ...entry('ForegroundFaint', faint(colors.foreground)),

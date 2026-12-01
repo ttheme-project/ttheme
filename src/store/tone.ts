@@ -3,6 +3,8 @@ import { join } from 'node:path'
 import { isHex } from '../core/color.ts'
 import { inMode, type PaletteEntry, slotColor, withColors } from '../core/manifest.ts'
 import { MODES, type Mode, modeOf, otherOf } from '../core/mode.ts'
+import { need } from '../core/need.ts'
+import { isRecord } from '../core/record.ts'
 import { writeAtomic } from './edits.ts'
 
 const TONE_SLOTS = [
@@ -64,23 +66,27 @@ export function readTone(configHome: string): Tone {
     return {}
   }
 
-  const file = parsed as { version?: unknown; palettes?: unknown } | null
+  if (!isRecord(parsed) || parsed.version !== VERSION) {
+    return {}
+  }
 
-  if (file?.version !== VERSION || typeof file.palettes !== 'object' || file.palettes === null) {
+  const file = parsed.palettes
+
+  if (typeof file !== 'object' || file === null) {
     return {}
   }
 
   const tone: Tone = {}
 
-  for (const [name, modes] of Object.entries(file.palettes)) {
-    if (typeof modes !== 'object' || modes === null) {
+  for (const [name, modes] of Object.entries(file)) {
+    if (!isRecord(modes)) {
       continue
     }
 
     const kept: Moded = {}
 
     for (const mode of MODES) {
-      const over = readOverride((modes as Record<string, unknown>)[mode])
+      const over = readOverride(modes[mode])
 
       if (Object.keys(over).length > 0) {
         kept[mode] = over
@@ -117,7 +123,7 @@ export function slotColors(
 export function overrideOf(entry: PaletteEntry, colors: readonly string[]): Override {
   return Object.fromEntries(
     TONE_SLOTS.flatMap((slot, i) => {
-      const color = (colors[i] as string).toLowerCase()
+      const color = need(colors[i], 'a color of the tuning').toLowerCase()
 
       return color === slotColor(entry, slot).toLowerCase() ? [] : [[slot, color]]
     }),

@@ -1,3 +1,5 @@
+import { need } from './need.ts'
+
 export type Hex = string
 
 const HEX = /^#[0-9a-f]{6}$/
@@ -42,12 +44,12 @@ export const LINEAR = Float64Array.from({ length: 256 }, (_, channel) => {
   return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
 })
 
+function linear(channel: number): number {
+  return need(LINEAR[channel], 'a channel of the linear table')
+}
+
 export function luminanceOf(n: number): number {
-  return (
-    0.2126 * (LINEAR[(n >> 16) & 0xff] as number) +
-    0.7152 * (LINEAR[(n >> 8) & 0xff] as number) +
-    0.0722 * (LINEAR[n & 0xff] as number)
-  )
+  return 0.2126 * linear((n >> 16) & 0xff) + 0.7152 * linear((n >> 8) & 0xff) + 0.0722 * linear(n & 0xff)
 }
 
 export function luminance(hex: Hex): number {
@@ -73,9 +75,9 @@ export interface Oklch {
 }
 
 export function oklchInto(n: number, out: Float64Array, at: number): void {
-  const r = LINEAR[(n >> 16) & 0xff] as number
-  const g = LINEAR[(n >> 8) & 0xff] as number
-  const b = LINEAR[n & 0xff] as number
+  const r = linear((n >> 16) & 0xff)
+  const g = linear((n >> 8) & 0xff)
+  const b = linear(n & 0xff)
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
@@ -89,10 +91,14 @@ export function oklchInto(n: number, out: Float64Array, at: number): void {
 
 const SCRATCH = new Float64Array(3)
 
+function scratch(at: number): number {
+  return need(SCRATCH[at], 'a scratch value')
+}
+
 export function oklchOf(n: number): Oklch {
   oklchInto(n, SCRATCH, 0)
 
-  return { l: SCRATCH[0] as number, c: SCRATCH[1] as number, h: SCRATCH[2] as number }
+  return { l: scratch(0), c: scratch(1), h: scratch(2) }
 }
 
 export function oklch(hex: Hex): Oklch {
@@ -118,13 +124,13 @@ function labFrom(r: number, g: number, b: number, out: Float64Array, at: number)
 }
 
 export function labInto(n: number, out: Float64Array, at: number): void {
-  labFrom(LINEAR[(n >> 16) & 0xff] as number, LINEAR[(n >> 8) & 0xff] as number, LINEAR[n & 0xff] as number, out, at)
+  labFrom(linear((n >> 16) & 0xff), linear((n >> 8) & 0xff), linear(n & 0xff), out, at)
 }
 
 export function labOf(n: number): Lab {
   labInto(n, SCRATCH, 0)
 
-  return { l: SCRATCH[0] as number, a: SCRATCH[1] as number, b: SCRATCH[2] as number }
+  return { l: scratch(0), a: scratch(1), b: scratch(2) }
 }
 
 export function lab(hex: Hex): Lab {
@@ -134,9 +140,9 @@ export function lab(hex: Hex): Lab {
 const clip = (v: number) => Math.min(1, Math.max(0, v))
 
 export function deuteranopeInto(n: number, out: Float64Array, at: number): void {
-  const r = LINEAR[(n >> 16) & 0xff] as number
-  const g = LINEAR[(n >> 8) & 0xff] as number
-  const b = LINEAR[n & 0xff] as number
+  const r = linear((n >> 16) & 0xff)
+  const g = linear((n >> 8) & 0xff)
+  const b = linear(n & 0xff)
   const seen = clip(0.2903053213 * r + 0.7096946787 * g)
 
   labFrom(seen, seen, clip(b + 0.0219735394 * (g - r)), out, at)
@@ -145,7 +151,7 @@ export function deuteranopeInto(n: number, out: Float64Array, at: number): void 
 export function deuteranopeOf(n: number): Lab {
   deuteranopeInto(n, SCRATCH, 0)
 
-  return { l: SCRATCH[0] as number, a: SCRATCH[1] as number, b: SCRATCH[2] as number }
+  return { l: scratch(0), a: scratch(1), b: scratch(2) }
 }
 
 export function deuteranope(hex: Hex): Lab {

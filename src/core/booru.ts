@@ -1,4 +1,6 @@
 import pkg from '../../package.json' with { type: 'json' }
+import { need } from './need.ts'
+import { isRecord } from './record.ts'
 
 export const PAGE = 100
 export const MAX_PIXELS = 25_000_000
@@ -98,7 +100,7 @@ export function unsigned(site: Site): boolean {
 }
 
 export function wantedAccount(error: unknown): string | undefined {
-  const account = error instanceof Error ? (error as { account?: unknown }).account : undefined
+  const account = error instanceof Error && 'account' in error ? error.account : undefined
 
   return typeof account === 'string' ? account : undefined
 }
@@ -218,18 +220,18 @@ function records(text: string): Record<string, unknown>[] {
   const raw: unknown = JSON.parse(body)
 
   if (Array.isArray(raw)) {
-    return raw as Record<string, unknown>[]
+    return raw.filter(isRecord)
   }
 
-  const posts = (raw as { posts?: unknown }).posts
+  const posts = isRecord(raw) ? raw.posts : undefined
 
-  return Array.isArray(posts) ? (posts as Record<string, unknown>[]) : []
+  return Array.isArray(posts) ? posts.filter(isRecord) : []
 }
 
 function tagTypes(text: string): Map<string, string> {
   const body = text.trim()
   const raw: unknown = body ? JSON.parse(body) : {}
-  const tags = (raw as { tags?: Record<string, unknown> }).tags ?? {}
+  const tags = isRecord(raw) && isRecord(raw.tags) ? raw.tags : {}
 
   return new Map(Object.entries(tags).map(([name, type]) => [name, textOf(type)]))
 }
@@ -365,8 +367,9 @@ function sampleName(tag: unknown): string {
 
 export function parseZerochan(text: string): Post[] {
   const body = text.trim()
-  const raw = (body ? JSON.parse(body) : {}) as Record<string, unknown>
-  const items = Array.isArray(raw.items) ? (raw.items as Record<string, unknown>[]) : raw.id ? [raw] : []
+  const parsed: unknown = body ? JSON.parse(body) : {}
+  const raw: Record<string, unknown> = isRecord(parsed) ? parsed : {}
+  const items = Array.isArray(raw.items) ? raw.items.filter(isRecord) : raw.id ? [raw] : []
 
   return items.flatMap((item): Post[] => {
     const id = Number(item.id)
@@ -423,8 +426,8 @@ export function parseZerochanPage(html: string): Credit {
   const named: Named = { artist: [], character: [], copyright: [] }
 
   for (const [, kind, tag] of html.matchAll(/<li class="([a-z]+)[^">]{0,64}"[^>]{0,256}\bdata-tag="([^"]*)"/g)) {
-    const role = ZEROCHAN_ROLES.get(kind as string)
-    const name = zerochanTag(unescaped(tag as string))
+    const role = ZEROCHAN_ROLES.get(need(kind, 'the kind of a tag'))
+    const name = zerochanTag(unescaped(need(tag, 'the name of a tag')))
 
     if (role && !named[role].includes(name)) {
       named[role].push(name)
@@ -472,7 +475,8 @@ export function parseCount(xml: string): number {
 
 export function parseCounts(text: string): number {
   const raw: unknown = text.trim() ? JSON.parse(text) : {}
-  const posts = (raw as { counts?: { posts?: unknown } }).counts?.posts
+  const counts = isRecord(raw) ? raw.counts : undefined
+  const posts = isRecord(counts) ? counts.posts : undefined
 
   return posts === null ? Number.NaN : Number(posts) || 0
 }
@@ -794,7 +798,10 @@ export const SITES: Site[] = [
   }),
 ]
 
-export const LENDER = SITES.find((site) => site.key === 'danbooru') as Site
+export const LENDER = need(
+  SITES.find((site) => site.key === 'danbooru'),
+  'the site tags are borrowed from',
+)
 
 export const KEY_SPAN = 2 ** 27
 
@@ -973,7 +980,7 @@ export function parseArtistUrls(text: string): Map<string, string[]> {
         return []
       }
 
-      const urls = Array.isArray(artist.urls) ? (artist.urls as Record<string, unknown>[]) : []
+      const urls = Array.isArray(artist.urls) ? artist.urls.filter(isRecord) : []
 
       return [[name, urls.flatMap((url) => (url.is_active === false || !url.url ? [] : [textOf(url.url)]))]]
     }),
@@ -982,11 +989,16 @@ export function parseArtistUrls(text: string): Map<string, string[]> {
 
 export function parseRelated(text: string): Suggestion[] {
   try {
-    const body = JSON.parse(text) as { related_tags?: { tag?: { name?: string; post_count?: number } }[] }
+    const body: unknown = JSON.parse(text)
+    const related: unknown[] = isRecord(body) && Array.isArray(body.related_tags) ? body.related_tags : []
 
-    return (body.related_tags ?? []).flatMap(({ tag }) =>
-      tag?.name ? [{ value: tag.name, count: Number(tag.post_count) || 0 }] : [],
-    )
+    return related.flatMap((entry): Suggestion[] => {
+      const tag = isRecord(entry) ? entry.tag : undefined
+
+      return isRecord(tag) && typeof tag.name === 'string' && tag.name
+        ? [{ value: tag.name, count: Number(tag.post_count) || 0 }]
+        : []
+    })
   } catch {
     return []
   }

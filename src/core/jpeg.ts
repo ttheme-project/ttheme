@@ -35,6 +35,7 @@ export function jpegSize(bytes: Uint8Array): { width: number; height: number } |
     return null
   }
 
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   let turn = 1
   let at = 2
 
@@ -44,7 +45,7 @@ export function jpegSize(bytes: Uint8Array): { width: number; height: number } |
       continue
     }
 
-    const marker = bytes[at + 1] as number
+    const marker = view.getUint8(at + 1)
 
     if (marker === 0xff) {
       at++
@@ -56,15 +57,15 @@ export function jpegSize(bytes: Uint8Array): { width: number; height: number } |
       continue
     }
 
-    const length = ((bytes[at + 2] as number) << 8) | (bytes[at + 3] as number)
+    const length = view.getUint16(at + 2)
 
     if (marker === 0xe1 && String.fromCharCode(...bytes.subarray(at + 4, at + 10)) === 'Exif\0\0') {
       turn = exifTurn(bytes.subarray(at + 10, Math.min(bytes.length, at + 2 + length)))
     }
 
     if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
-      const height = ((bytes[at + 5] as number) << 8) | (bytes[at + 6] as number)
-      const width = ((bytes[at + 7] as number) << 8) | (bytes[at + 8] as number)
+      const height = view.getUint16(at + 5)
+      const width = view.getUint16(at + 7)
 
       return turn >= 5 ? { width: height, height: width } : { width, height }
     }

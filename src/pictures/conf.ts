@@ -43,18 +43,18 @@ export function readConf(file: string, dir: string, home: string): Map<string, s
     }
 
     for (const line of text.split('\n')) {
-      const m = /^([a-z-]+)\s*=\s*(.*?)\s*$/.exec(line)
+      const [, key, value] = /^([a-z-]+)\s*=\s*(.*?)\s*$/.exec(line) ?? []
 
-      if (!m) {
+      if (key === undefined || value === undefined) {
         continue
       }
 
-      if (m[1] === CONF_INCLUDE) {
+      if (key === CONF_INCLUDE) {
         if (depth < CONF_DEPTH) {
-          read(locate(dir, (m[2] as string).replace(/^\?/, ''), home), depth + 1)
+          read(locate(dir, value.replace(/^\?/, ''), home), depth + 1)
         }
       } else {
-        set.set(m[1] as string, m[2] as string)
+        set.set(key, value)
       }
     }
 

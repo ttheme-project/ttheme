@@ -43,8 +43,22 @@ interface Shelf {
   arrived: (site: string) => void
 }
 
+function shelfIn<K, V>(all: Map<string, Map<K, V>>, site: Site): Map<K, V> {
+  let known = all.get(site.key)
+
+  if (!known) {
+    known = new Map<K, V>()
+    all.set(site.key, known)
+  }
+
+  return known
+}
+
 export class Kept {
-  private readonly answers = new Map<string, Record<string, unknown>>()
+  private readonly probed = new Map<string, Map<number, boolean>>()
+  private readonly postOwners = new Map<string, Map<number, string>>()
+  private readonly profiled = new Map<string, Map<string, Known>>()
+  private readonly creditsOf = new Map<string, Map<number, Credit>>()
   private readonly owners = new Map<string, Map<string, string[]>>()
   private readonly crediting = new Map<number, Promise<void>>()
   private readonly inflight = new Map<string, Coming>()
@@ -80,8 +94,8 @@ export class Kept {
 
   // Whether the post's file carries an alpha channel, or undefined where its head could not be fetched.
   async alpha(site: Site, post: Post): Promise<boolean | undefined> {
-    const known = this.keep<boolean>(site, 'probes.json')
-    const cached = known[post.id]
+    const known = shelfIn(this.probed, site)
+    const cached = known.get(post.id)
 
     if (cached !== undefined) {
       return cached
@@ -94,7 +108,7 @@ export class Kept {
       const alpha =
         (found === undefined ? await this.net.headOf(from.site, from.url, this.signal) : found)?.alpha === true
 
-      known[post.id] = alpha
+      known.set(post.id, alpha)
 
       return alpha
     } catch {
@@ -103,7 +117,7 @@ export class Kept {
   }
 
   owned(site: Site, id: number, owner: string): void {
-    this.keep<string>(site, 'owners.json')[id] = owner
+    shelfIn(this.postOwners, site).set(id, owner)
   }
 
   credit(pick: Pick, signal: AbortSignal): Promise<void> {
@@ -125,11 +139,11 @@ export class Kept {
   }
 
   links(names: readonly string[]): Record<string, string[]> {
-    const known = this.keep<Known>(LENDER, 'profiles.json')
+    const known = shelfIn(this.profiled, LENDER)
 
     return Object.fromEntries(
       names.flatMap((name): [string, string[]][] => {
-        const urls = known[name]?.urls ?? []
+        const urls = known.get(name)?.urls ?? []
 
         return urls.length > 0 ? [[name, urls]] : []
       }),
@@ -148,7 +162,7 @@ export class Kept {
     }
 
     const found = origins(this.homes.dataHome)
-    const known = this.keep<string>(site, 'owners.json')
+    const known = shelfIn(this.postOwners, site)
 
     const works = this.manifest.works
     const shelf = shelfOf(this.entry, works)
@@ -163,7 +177,7 @@ export class Kept {
 
     const asked = await Promise.all(
       siblings.map(async (sibling) => {
-        const owner = known[sibling.id]
+        const owner = known.get(sibling.id)
 
         if (owner !== undefined) {
           return { ...sibling, owner }
@@ -181,7 +195,7 @@ export class Kept {
 
     for (const sibling of asked) {
       if (sibling) {
-        known[sibling.id] = sibling.owner
+        known.set(sibling.id, sibling.owner)
         byPalette.set(sibling.name, sibling.owner)
       }
     }
@@ -259,21 +273,9 @@ export class Kept {
     return coming
   }
 
-  private keep<T>(site: Site, name: string): Record<string, T> {
-    const at = `${site.key}/${name}`
-    let known = this.answers.get(at)
-
-    if (!known) {
-      known = Object.create(null) as Record<string, T>
-      this.answers.set(at, known)
-    }
-
-    return known as Record<string, T>
-  }
-
   private async profiles(names: readonly string[], signal: AbortSignal): Promise<void> {
-    const known = this.keep<Known>(LENDER, 'profiles.json')
-    const due = names.filter((name) => !this.asking.has(name) && known[name] === undefined)
+    const known = shelfIn(this.profiled, LENDER)
+    const due = names.filter((name) => !this.asking.has(name) && !known.has(name))
 
     if (due.length > 0) {
       const job = this.net
@@ -281,7 +283,7 @@ export class Kept {
         .then(
           (found) => {
             for (const name of due) {
-              known[name] = { urls: found.get(name) ?? [] }
+              known.set(name, { urls: found.get(name) ?? [] })
             }
 
             this.credited()
@@ -303,8 +305,8 @@ export class Kept {
   }
 
   private async credits({ site, post }: Pick, signal: AbortSignal): Promise<void> {
-    const known = this.keep<Credit>(site, 'credits.json')
-    let found = known[post.id]
+    const known = shelfIn(this.creditsOf, site)
+    let found = known.get(post.id)
 
     if (!found) {
       try {
@@ -317,7 +319,7 @@ export class Kept {
         return
       }
 
-      known[post.id] = found
+      known.set(post.id, found)
     }
 
     credit(post, found)

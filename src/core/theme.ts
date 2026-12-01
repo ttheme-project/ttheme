@@ -2,6 +2,7 @@ import { parse } from 'smol-toml'
 import { SITES } from './booru.ts'
 import { type Hex, isHex } from './color.ts'
 import { MODES, modeOf, otherOf } from './mode.ts'
+import { isRecord } from './record.ts'
 import { escaped, quoted } from './text.ts'
 
 export const POSITIONS = [
@@ -214,7 +215,7 @@ function subjectOf(file: string, value: unknown): string | undefined {
 }
 
 export function table(value: unknown): Record<string, unknown> {
-  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {}
+  return isRecord(value) ? value : {}
 }
 
 function readPictures(file: string, raw: unknown, foreign: boolean): SharedPicture[] | undefined {
@@ -267,8 +268,8 @@ function readPictures(file: string, raw: unknown, foreign: boolean): SharedPictu
       {
         site: site.key,
         id: t.id,
-        ...(size !== undefined ? { size: size as 'fill' | number } : {}),
-        ...(position !== undefined && known ? { position: position as string } : {}),
+        ...(size === 'fill' || typeof size === 'number' ? { size } : {}),
+        ...(typeof position === 'string' && known ? { position } : {}),
         ...(strength !== undefined ? { strength: strength } : {}),
       },
     ]
@@ -374,11 +375,11 @@ function readUpstream(file: string, raw: unknown, name: string): Upstream | unde
     return undefined
   }
 
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+  if (!isRecord(raw)) {
     fail(file, 'upstream is a table — upstream.palette = "<marketplace>/<palette>"')
   }
 
-  const up = raw as Record<string, unknown>
+  const up = raw
   const palette = paletteName(file, 'upstream.palette', up.palette)
 
   if (palette === name) {

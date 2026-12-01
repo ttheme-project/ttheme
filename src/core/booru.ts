@@ -190,12 +190,20 @@ function absolute(url: string): string {
   return url.startsWith('//') ? `https:${url}` : url
 }
 
+function textOf(value: unknown): string {
+  if (typeof value === 'string') {
+    return value
+  }
+
+  return typeof value === 'number' || typeof value === 'boolean' ? String(value) : ''
+}
+
 export function extension(url: string): string {
   return (/\.([a-z0-9]+)(?:\?.*)?$/i.exec(url)?.[1] ?? '').toLowerCase()
 }
 
 function extOf(raw: unknown, file: string): string {
-  const said = String(raw ?? '').toLowerCase()
+  const said = textOf(raw).toLowerCase()
 
   return /^[a-z0-9]{1,8}$/.test(said) ? said : extension(file)
 }
@@ -223,19 +231,17 @@ function tagTypes(text: string): Map<string, string> {
   const raw: unknown = body ? JSON.parse(body) : {}
   const tags = (raw as { tags?: Record<string, unknown> }).tags ?? {}
 
-  return new Map(Object.entries(tags).map(([name, type]) => [name, String(type)]))
+  return new Map(Object.entries(tags).map(([name, type]) => [name, textOf(type)]))
 }
 
 function version(url: unknown, width: unknown, height: unknown): Rendition {
-  const file = absolute(String(url ?? ''))
+  const file = absolute(textOf(url))
 
   return { file, width: Number(width) || 0, height: Number(height) || 0, ext: extension(file) }
 }
 
 function words(text: unknown): string[] {
-  return String(text ?? '')
-    .split(/\s+/)
-    .filter(Boolean)
+  return textOf(text).split(/\s+/).filter(Boolean)
 }
 
 function day(at: unknown): string | undefined {
@@ -257,7 +263,7 @@ interface Raw {
 }
 
 function post(p: Record<string, unknown>, raw: Raw): Post[] {
-  const preview = absolute(String(raw.preview ?? ''))
+  const preview = absolute(textOf(raw.preview))
 
   if (!raw.file || !preview || !Number(p.id)) {
     return []
@@ -274,11 +280,11 @@ function post(p: Record<string, unknown>, raw: Raw): Post[] {
       file: raw.file,
       preview,
       ext: raw.ext,
-      owner: String(raw.owner ?? ''),
+      owner: textOf(raw.owner),
       score: Number(p.score) || 0,
-      rating: String(p.rating ?? ''),
-      md5: String(raw.md5 ?? ''),
-      source: String(p.source ?? ''),
+      rating: textOf(p.rating),
+      md5: textOf(raw.md5),
+      source: textOf(p.source),
       tags: words(raw.tags),
       named: raw.named,
       ...(day(p.created_at) ? { posted: day(p.created_at) } : {}),
@@ -293,8 +299,8 @@ export function parseMoebooru(text: string): Post[] {
   const types = tagTypes(text)
 
   return records(text).flatMap((p) => {
-    const file = absolute(String(p.file_url ?? ''))
-    const tags = String(p.tags ?? '')
+    const file = absolute(textOf(p.file_url))
+    const tags = textOf(p.tags)
     const typed = (type: string) => words(tags).filter((tag) => types.get(tag) === type)
 
     return post(p, {
@@ -316,8 +322,8 @@ export function parseMoebooru(text: string): Post[] {
 
 export function parseDanbooru(text: string): Post[] {
   return records(text).flatMap((p) => {
-    const file = absolute(String(p.file_url ?? ''))
-    const tags = String(p.tag_string ?? '')
+    const file = absolute(textOf(p.file_url))
+    const tags = textOf(p.tag_string)
     const asset = (p.media_asset ?? {}) as { variants?: { type: string; width: number; height: number; url: string }[] }
 
     return post(p, {
@@ -346,12 +352,12 @@ function zerochanTag(name: string): string {
 }
 
 function zerochanTags(raw: unknown): string[] {
-  return (Array.isArray(raw) ? raw : []).map((tag) => zerochanTag(String(tag)))
+  return (Array.isArray(raw) ? raw : []).map((tag) => zerochanTag(textOf(tag)))
 }
 
 function sampleName(tag: unknown): string {
   return (
-    String(tag ?? '')
+    textOf(tag)
       .replace(/[^0-9a-z]+/gi, '.')
       .replace(/^\.+|\.+$/g, '') || 'zerochan'
   )
@@ -370,7 +376,7 @@ export function parseZerochan(text: string): Post[] {
     }
 
     const tags = zerochanTags(item.tags)
-    const file = absolute(String(item.full ?? ''))
+    const file = absolute(textOf(item.full))
 
     return [
       {
@@ -383,8 +389,8 @@ export function parseZerochan(text: string): Post[] {
         owner: '',
         score: 0,
         rating: tags.some((tag) => EXPOSED.nudity.has(tag)) ? 'q' : 'g',
-        md5: String(item.md5 ?? item.hash ?? ''),
-        source: String(item.source ?? ''),
+        md5: textOf(item.md5 ?? item.hash),
+        source: textOf(item.source),
         tags,
         named: { artist: [], character: [], copyright: [] },
         solo: tags.includes('solo'),
@@ -446,7 +452,7 @@ export interface Suggestion {
 
 export function parseSuggestions(text: string): Suggestion[] {
   return records(text).flatMap((item) => {
-    const value = String(item.value ?? '')
+    const value = textOf(item.value)
 
     return value ? [{ value, count: Number(item.post_count) || 0 }] : []
   })
@@ -454,7 +460,7 @@ export function parseSuggestions(text: string): Suggestion[] {
 
 export function parseTagList(text: string): Suggestion[] {
   return records(text).flatMap((item) => {
-    const value = String(item.name ?? '')
+    const value = textOf(item.name)
 
     return value ? [{ value, count: Number(item.count) || 0 }] : []
   })
@@ -909,7 +915,7 @@ export function lentUrl(md5s: readonly string[]): string {
 export function parseLent(text: string): Map<string, Lent> {
   return new Map(
     records(text).flatMap((p): [string, Lent][] => {
-      const md5 = String(p.md5 ?? '')
+      const md5 = textOf(p.md5)
 
       return md5
         ? [
@@ -922,8 +928,8 @@ export function parseLent(text: string): Map<string, Lent> {
                   character: words(p.tag_string_character),
                   copyright: words(p.tag_string_copyright),
                 },
-                source: String(p.source ?? ''),
-                file: absolute(String(p.file_url ?? '')),
+                source: textOf(p.source),
+                file: absolute(textOf(p.file_url)),
               },
             ],
           ]
@@ -961,7 +967,7 @@ export function lend(posts: readonly Post[], lent: ReadonlyMap<string, Lent>): v
 export function parseArtistUrls(text: string): Map<string, string[]> {
   return new Map(
     records(text).flatMap((artist): [string, string[]][] => {
-      const name = String(artist.name ?? '')
+      const name = textOf(artist.name)
 
       if (!name || artist.is_deleted === true) {
         return []
@@ -969,7 +975,7 @@ export function parseArtistUrls(text: string): Map<string, string[]> {
 
       const urls = Array.isArray(artist.urls) ? (artist.urls as Record<string, unknown>[]) : []
 
-      return [[name, urls.flatMap((url) => (url.is_active === false || !url.url ? [] : [String(url.url)]))]]
+      return [[name, urls.flatMap((url) => (url.is_active === false || !url.url ? [] : [textOf(url.url)]))]]
     }),
   )
 }

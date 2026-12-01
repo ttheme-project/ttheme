@@ -11,7 +11,7 @@ function answering(listing: { name: string; type: string }[]) {
   return spyOn(globalThis, 'fetch').mockImplementation(
     Object.assign(
       async (url: string | URL | Request) =>
-        new URL(String(url)).hostname === 'api.github.com'
+        new URL(url instanceof Request ? url.url : url).hostname === 'api.github.com'
           ? Response.json(listing)
           : new Response('background = #000000\n'),
       { preconnect: () => {} },

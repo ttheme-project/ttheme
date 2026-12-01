@@ -529,7 +529,7 @@ export function rioColors(configHome: string): Colors {
   let theme = ''
 
   try {
-    theme = String((parseToml(read(config)) as { theme?: unknown }).theme ?? '')
+    theme = textOf((parseToml(read(config)) as { theme?: unknown }).theme)
   } catch {
     theme = ''
   }
@@ -537,6 +537,10 @@ export function rioColors(configHome: string): Colors {
   const file = theme ? join(configHome, 'rio', 'themes', `${theme}.toml`) : ''
 
   return filled(tomlColors(read(file && existsSync(file) ? file : config), rioPick))
+}
+
+function textOf(value: unknown): string {
+  return typeof value === 'string' ? value : ''
 }
 
 function yamlOf(file: string): Record<string, unknown> {
@@ -575,7 +579,7 @@ function contourPick(doc: Record<string, unknown>): Map<string, string> {
 export function contourProfile(configHome: string): string {
   const dir = join(configHome, 'contour')
 
-  return String(
+  return textOf(
     yamlOf(join(dir, 'settings.yml')).default_profile ?? yamlOf(join(dir, 'contour.yml')).default_profile ?? 'main',
   )
 }
@@ -673,12 +677,12 @@ export function itermProfiles(home: string, appearance: Mode = 'dark'): Map<stri
       }
     }
 
-    const guid = String(profile.Guid ?? '')
+    const guid = textOf(profile.Guid)
     profiles.set(guid, {
       guid,
-      name: String(profile.Name ?? ''),
+      name: textOf(profile.Name),
       colors: filled(colors),
-      image: String(profile['Background Image Location'] ?? ''),
+      image: textOf(profile['Background Image Location']),
       blend: Number(profile.Blend ?? 0.5),
     })
   }

@@ -707,7 +707,7 @@ test('find fetches only web addresses, wherever an answer or a redirect points',
   const fetched = spyOn(globalThis, 'fetch').mockImplementation(
     Object.assign(
       async (url: Parameters<typeof fetch>[0]) => {
-        asked.push(String(url))
+        asked.push(url instanceof Request ? url.url : String(url))
 
         return new Response(null, { status: 302, headers: { location: 'file:///outside' } })
       },
@@ -824,7 +824,7 @@ test('a site behind a Cloudflare challenge is spared what find borrows from it, 
   const fetched = spyOn(globalThis, 'fetch').mockImplementation(
     Object.assign(
       async (url: Parameters<typeof fetch>[0]) => {
-        asked.push(String(url))
+        asked.push(url instanceof Request ? url.url : String(url))
 
         return new Response(null, { status: 403, headers: { server: 'cloudflare', 'cf-mitigated': 'challenge' } })
       },

@@ -396,7 +396,7 @@ async function fetched<T>(path: string, what: string, load: () => Promise<T>, em
   try {
     writeFileSync(path, `${JSON.stringify(await load())}\n`)
   } catch (error) {
-    if (fresh) throw new Error(`the ${what} did not load — ${(error as Error).message}`)
+    if (fresh) throw new Error(`the ${what} did not load — ${(error as Error).message}`, { cause: error })
     process.stderr.write(`site: no ${what} — ${(error as Error).message}\n`)
     writeFileSync(path, `${JSON.stringify(empty)}\n`)
   }

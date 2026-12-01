@@ -38,7 +38,7 @@ export function describe(error: Error | string): string {
     return describe(inner instanceof Error ? inner : String(inner))
   }
 
-  if (error.cause) {
+  if (error instanceof TypeError && error.cause) {
     return describe(error.cause instanceof Error ? error.cause : String(error.cause))
   }
 

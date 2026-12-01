@@ -103,7 +103,9 @@ export async function fetchArchive(
   } catch (error) {
     if (error instanceof Missing) {
       const ref = refOf(source)
-      throw new Error(`${shownSource(source)}${ref ? ` has no ${ref}` : ' is not there'} — is the repository public?`)
+      throw new Error(`${shownSource(source)}${ref ? ` has no ${ref}` : ' is not there'} — is the repository public?`, {
+        cause: error,
+      })
     }
 
     throw error

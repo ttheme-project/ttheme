@@ -50,7 +50,7 @@ async function run(command: string, args: string[], cwd?: string): Promise<strin
       .map((line) => line.trim())
       .find(Boolean)
 
-    throw new Error(`${command} ${args[0]} failed — ${said ?? message.split('\n')[0]}`)
+    throw new Error(`${command} ${args[0]} failed — ${said ?? message.split('\n')[0]}`, { cause: error })
   }
 }
 

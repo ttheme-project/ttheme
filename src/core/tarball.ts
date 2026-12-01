@@ -62,6 +62,7 @@ function inflate(bytes: Uint8Array): Uint8Array {
       error instanceof RangeError
         ? `the archive unpacks to more than ${LIMIT / 1024 / 1024} MB`
         : 'the archive is not a gzip file that reads',
+      { cause: error },
     )
   }
 }

@@ -241,7 +241,7 @@ export function readMarketplaceInfo(text: string, where: string): MarketplaceInf
   try {
     doc = parse(text)
   } catch (error) {
-    throw new Error(`${where} is not valid TOML — ${(error as Error).message.split('\n')[0]}`)
+    throw new Error(`${where} is not valid TOML — ${(error as Error).message.split('\n')[0]}`, { cause: error })
   }
 
   const name = shown(where, 'name', doc.name, 'the marketplace name')

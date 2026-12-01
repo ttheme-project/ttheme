@@ -157,7 +157,7 @@ async function fileInto(
   try {
     subject = readOwnText(full, text).subject
   } catch (error) {
-    throw new Error(`${what} cannot be added — ${(error as Error).message}`)
+    throw new Error(`${what} cannot be added — ${(error as Error).message}`, { cause: error })
   }
 
   const own = ownFile(homes.configHome, full)
@@ -240,7 +240,7 @@ export async function takeFile(homes: Homes, file: string, into: string | undefi
   try {
     blocks = setBlocks(basename(path), text).blocks
   } catch (error) {
-    throw new Error(`${file} cannot be added — ${(error as Error).message}`)
+    throw new Error(`${file} cannot be added — ${(error as Error).message}`, { cause: error })
   }
 
   const names: string[] = []
@@ -460,7 +460,7 @@ export async function runEdit(name: string): Promise<number> {
   try {
     theme = readOwnText(full, before)
   } catch (error) {
-    throw new Error(`${full} in ${own.path} cannot be read — ${(error as Error).message}`)
+    throw new Error(`${full} in ${own.path} cannot be read — ${(error as Error).message}`, { cause: error })
   }
 
   const shelf = shelfFor(homes, full)

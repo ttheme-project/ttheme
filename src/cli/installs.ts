@@ -150,7 +150,6 @@ export async function runSync(): Promise<void> {
   settle(homes.configHome, state, host)
   const view = viewOf(homes)
   const wait = pending('Drawing the background pictures')
-  let failed: unknown
 
   try {
     await redrawPictures(homes, wait.say, undefined, {
@@ -158,16 +157,9 @@ export async function runSync(): Promise<void> {
       view,
       step: (done, of) => wait.set(`Drawing the background pictures  ${done}/${of}`),
     })
-  } catch (error) {
-    failed = error
   } finally {
     wait.done()
-  }
-
-  sync(homes, view.manifest, state, undefined, host, view)
-
-  if (failed !== undefined) {
-    throw failed
+    sync(homes, view.manifest, state, undefined, host, view)
   }
 }
 

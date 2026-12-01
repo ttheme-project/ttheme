@@ -2,7 +2,7 @@
 
 @custom-variant app (@media (width >= 900px) and (height >= 600px));
 @custom-variant header-wide (@container site-header (width >= 792px));
-@custom-variant header-short (@container site-header (792px <= width < 840px));
+@custom-variant header-short (@container site-header (792px <= width < 864px));
 @custom-variant header-search (@container site-header (width < 1008px));
 @custom-variant header-menu (@container site-header (width < 792px));
 @custom-variant lead-stacked (@media (width < 1180px));
@@ -296,6 +296,9 @@ html {
 
   :root:has(dialog:modal) {
     overflow: hidden;
+  }
+
+  :root[data-gutter]:has(dialog:modal) {
     scrollbar-gutter: stable;
   }
 
@@ -2517,6 +2520,10 @@ pill-train {
   translate: 0 -4px;
 }
 
+[data-slot='popover'][data-side='top'][data-starting-style] {
+  translate: 0 4px;
+}
+
 [data-slot='dialog-content'],
 [data-slot='dialog-content']::backdrop {
   transition:
@@ -2533,29 +2540,7 @@ pill-train {
   opacity: 0;
 }
 
-[data-slot='dialog-content'][data-screen] {
-  width: 100%;
-  max-width: none;
-  height: 100dvh;
-  max-height: none;
-  margin: 0;
-  border-width: 0;
-  border-radius: 0;
-  background-color: var(--background);
-  box-shadow: none;
-}
-
-[data-slot='dialog-content'][data-screen][open] {
-  display: flex;
-  flex-direction: column;
-}
-
-[data-slot='dialog-content'][data-screen]::backdrop {
-  background: transparent;
-  backdrop-filter: none;
-}
-
-[data-slot='dialog-content'][data-screen]:is([data-starting-style], [data-ending-style]) {
+[data-slot='dialog-content'][data-size='screen']:is([data-starting-style], [data-ending-style]) {
   scale: none;
 }
 

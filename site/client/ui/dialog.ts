@@ -1,6 +1,8 @@
 import { emit, type Reason } from './change'
 import { enter, leave, mark, rest } from './popup'
 
+const root = document.documentElement
+
 function isDialog(target: EventTarget | null): target is HTMLDialogElement {
   return target instanceof HTMLDialogElement && target.matches('[data-slot="dialog-content"]')
 }
@@ -12,6 +14,7 @@ function show(dialog: HTMLDialogElement, trigger: Element) {
   if (host?.matches(':popover-open')) host.hidePopover()
   mark(dialog, true)
   enter(dialog)
+  root.toggleAttribute('data-gutter', window.innerWidth > root.clientWidth)
   dialog.showModal()
 }
 
@@ -96,6 +99,8 @@ document.addEventListener(
       emit(dialog, 'openchange', { open: false, reason: 'none', trigger: null }, false)
     mark(dialog, false)
     rest(dialog)
+
+    if (!document.querySelector('dialog:modal')) root.removeAttribute('data-gutter')
   },
   true,
 )

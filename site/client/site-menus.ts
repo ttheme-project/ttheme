@@ -29,8 +29,13 @@ function popupOf(target: EventTarget | null): HTMLElement | null {
   return id ? document.getElementById(id) : null
 }
 
-function samePage(link: HTMLAnchorElement): boolean {
-  return link.pathname === location.pathname && link.search === location.search
+function leaving(link: HTMLAnchorElement, event: MouseEvent): boolean {
+  return (
+    link.origin === location.origin &&
+    link.target === '' &&
+    event.button === 0 &&
+    !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+  )
 }
 
 function drawerOf(): HTMLDialogElement | null {
@@ -145,7 +150,7 @@ class SiteMenus extends HTMLElement {
 
     const link = target.closest('a[href]')
 
-    if (link instanceof HTMLAnchorElement && samePage(link)) void hideDialog(drawer, 'item-press')
+    if (link instanceof HTMLAnchorElement && leaving(link, event)) void hideDialog(drawer, 'item-press')
   }
 
   #fit = () => {

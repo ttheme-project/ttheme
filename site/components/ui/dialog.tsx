@@ -1,4 +1,5 @@
 import type { Children, PropsWithChildren } from '@kitajs/html'
+import { cva, type VariantProps } from 'class-variance-authority'
 import { X } from 'lucide'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/lib/icons'
@@ -15,15 +16,31 @@ type ButtonAttrs = Omit<JSX.HtmlButtonTag, 'class'> & {
 
 type Render = (props: ButtonAttrs) => JSX.Element
 
-function Dialog({ class: className, children, ...props }: DivProps) {
+const dialogVariants = cva('max-w-none overflow-hidden p-0 text-popover-foreground outline-none', {
+  variants: {
+    size: {
+      default:
+        'm-auto max-h-[calc(100dvh-48px)] w-[min(1100px,calc(100%-24px))] rounded-3xl border border-border bg-popover shadow-lg backdrop:bg-overlay backdrop:backdrop-blur-[7px]',
+      screen: 'm-0 h-dvh max-h-none w-full bg-background open:flex open:flex-col backdrop:bg-transparent',
+    },
+  },
+  defaultVariants: {
+    size: 'default',
+  },
+})
+
+function Dialog({
+  class: className,
+  size = 'default',
+  children,
+  ...props
+}: DivProps & VariantProps<typeof dialogVariants>) {
   return (
     <dialog
       data-slot="dialog-content"
+      data-size={size}
       data-closed
-      class={cn(
-        'm-auto max-h-[calc(100dvh-48px)] w-[min(1100px,calc(100%-24px))] max-w-none overflow-hidden rounded-3xl border border-border bg-popover p-0 text-popover-foreground shadow-lg outline-none backdrop:bg-overlay backdrop:backdrop-blur-[7px]',
-        className,
-      )}
+      class={cn(dialogVariants({ size }), className)}
       {...props}
     >
       {children}

@@ -32,7 +32,7 @@ export function GitHubLink({ stars, large = false }: { stars: number | null; lar
           </span>
         </>
       )}
-      {stars === null ? <NewTab class="header-short:hidden" /> : <span class="sr-only">, opens in a new tab</span>}
+      <NewTab class="size-3.5 text-muted-foreground header-short:hidden" />
     </LinkButton>
   )
 }

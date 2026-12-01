@@ -41,14 +41,11 @@ function Section({
       >
         <span safe>{label}</span>
       </a>
-      <Collapsible class="group/section">
-        <CollapsibleTrigger
-          aria-label={`${label} menu`}
-          class="my-2 ml-auto grid size-11 place-items-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring group-data-open/section:bg-secondary group-data-open/section:text-foreground"
-        >
+      <Collapsible>
+        <CollapsibleTrigger look="round" aria-label={`${label} menu`} class="my-2 ml-auto">
           <Icon
             node={ChevronDown}
-            class="size-5 transition-transform duration-200 group-data-open/section:rotate-180"
+            class="size-5 transition-transform duration-200 group-data-open/collapsible:rotate-180"
           />
         </CollapsibleTrigger>
         <CollapsiblePanel>
@@ -86,7 +83,7 @@ export function NavDrawer({
   fixed: boolean
 }) {
   return (
-    <Dialog id={NAV_DRAWER} aria-label="site menu" data-screen>
+    <Dialog id={NAV_DRAWER} size="screen" aria-label="site menu">
       <div data-drawer-bar class="flex h-13 flex-none items-center justify-between gap-2.5 px-5">
         <a
           href="/"

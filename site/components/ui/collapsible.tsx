@@ -1,27 +1,46 @@
 import type { PropsWithChildren } from '@kitajs/html'
-import type { VariantProps } from 'class-variance-authority'
+import { cva, type VariantProps } from 'class-variance-authority'
 import { rowVariants } from '@/components/ui/row'
 import { cn } from '@/lib/utils'
 
 type PartProps = PropsWithChildren<Omit<JSX.HtmlTag, 'class'> & { class?: string }>
 
-function Collapsible({ open = false, ...props }: PartProps & { open?: boolean }) {
-  return <details data-slot="collapsible" open={open} data-open={open} data-closed={!open} {...props} />
+const triggerVariants = cva('cursor-pointer list-none [&::-webkit-details-marker]:hidden', {
+  variants: {
+    look: {
+      plain: '',
+      round:
+        'grid size-11 place-items-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring group-data-open/collapsible:bg-secondary group-data-open/collapsible:text-foreground',
+    },
+  },
+  defaultVariants: {
+    look: 'plain',
+  },
+})
+
+function Collapsible({ open = false, class: className, ...props }: PartProps & { open?: boolean }) {
+  return (
+    <details
+      data-slot="collapsible"
+      open={open}
+      data-open={open}
+      data-closed={!open}
+      class={cn('group/collapsible', className)}
+      {...props}
+    />
+  )
 }
 
 function CollapsibleTrigger({
   class: className,
   row,
+  look,
   ...props
-}: PartProps & { row?: VariantProps<typeof rowVariants>['size'] }) {
+}: PartProps & { row?: VariantProps<typeof rowVariants>['size'] } & VariantProps<typeof triggerVariants>) {
   return (
     <summary
       data-slot="collapsible-trigger"
-      class={cn(
-        'cursor-pointer list-none [&::-webkit-details-marker]:hidden',
-        row ? rowVariants({ size: row }) : null,
-        className,
-      )}
+      class={cn(triggerVariants({ look }), row ? rowVariants({ size: row }) : null, className)}
       {...props}
     />
   )

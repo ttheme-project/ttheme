@@ -38,6 +38,7 @@ export async function leave(popup: HTMLElement): Promise<void> {
     .getAnimations({ subtree: true })
     .filter(
       (animation) =>
+        animation.timeline === document.timeline &&
         animation.playState === 'running' &&
         animation.effect?.getComputedTiming().iterations !== Number.POSITIVE_INFINITY,
     )

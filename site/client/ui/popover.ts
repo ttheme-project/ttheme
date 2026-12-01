@@ -78,13 +78,19 @@ function place(popup: HTMLElement) {
   const spot = anchor.getBoundingClientRect()
   popup.style.setProperty('--anchor-width', `${spot.width}px`)
   const width = popup.offsetWidth
+  const height = popup.offsetHeight
+  const gap = Number(popup.dataset.offset ?? GAP)
+  const below = window.innerHeight - spot.bottom - gap - EDGE
+  const above = spot.top - gap - EDGE
+  const up = height > below && above > below
   const edge = align === 'end' ? spot.right - width : spot.left
   const left = Math.max(EDGE, Math.min(edge, window.innerWidth - width - EDGE))
-  popup.style.top = `${spot.bottom + Number(popup.dataset.offset ?? GAP)}px`
+  popup.dataset.side = up ? 'top' : 'bottom'
+  popup.style.top = `${up ? Math.max(EDGE, spot.top - gap - height) : spot.bottom + gap}px`
   popup.style.left = `${left}px`
   popup.style.setProperty(
     '--transform-origin',
-    `${Math.max(0, Math.min(spot.left + spot.width / 2 - left, width))}px 0`,
+    `${Math.max(0, Math.min(spot.left + spot.width / 2 - left, width))}px ${up ? '100%' : '0'}`,
   )
 }
 

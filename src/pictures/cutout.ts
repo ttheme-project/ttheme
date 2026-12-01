@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { byteAt } from '../core/need.ts'
+import { holds } from '../core/need.ts'
 import type { Rgba } from '../core/png.ts'
 
 const TIMEOUT = 30_000
@@ -46,16 +46,17 @@ export function keepable(clear: number): boolean {
 
 export function matte(image: Rgba): Rgba {
   const { width, height } = image
+  holds(image.data, width * height * 4, 'a picture')
   const data = image.data.slice()
 
   for (let at = 3; at < data.length; at += 4) {
-    data[at] = byteAt(CURVE, byteAt(data, at))
+    data[at] = CURVE[data[at] ?? 0] ?? 0
   }
 
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const at = (y * width + x) * 4
-      const a = byteAt(data, at + 3)
+      const a = data[at + 3] ?? 0
 
       if (a === 0 || a === 255) {
         continue
@@ -71,9 +72,9 @@ export function matte(image: Rgba): Rgba {
           const o = (near * width + across) * 4
 
           if (data[o + 3] === 255) {
-            r += byteAt(data, o)
-            g += byteAt(data, o + 1)
-            b += byteAt(data, o + 2)
+            r += data[o] ?? 0
+            g += data[o + 1] ?? 0
+            b += data[o + 2] ?? 0
             n++
           }
         }

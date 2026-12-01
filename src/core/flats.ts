@@ -1,6 +1,6 @@
 import type { Hex } from './color.ts'
 import { hctOf } from './hct.ts'
-import { byteAt, doubleAt, intAt, need, wordAt } from './need.ts'
+import { holds, need } from './need.ts'
 import type { Rgba } from './png.ts'
 
 export interface Crop {
@@ -69,7 +69,7 @@ class Tally {
     const mask = this.slots.length - 1
     let at = Math.imul(key, SPREAD) >>> this.shift
 
-    for (let held = intAt(this.slots, at); held !== 0; held = intAt(this.slots, at)) {
+    for (let held = this.slots[at] ?? 0; held !== 0; held = this.slots[at] ?? 0) {
       if (this.keys[held - 1] === key) return held - 1
 
       at = (at + 1) & mask
@@ -108,7 +108,7 @@ class Tally {
     this.shift--
 
     for (let id = 0; id < this.size; id++) {
-      let at = Math.imul(intAt(this.keys, id), SPREAD) >>> this.shift
+      let at = Math.imul(this.keys[id] ?? 0, SPREAD) >>> this.shift
 
       while (slots[at] !== 0) at = (at + 1) & mask
 
@@ -122,14 +122,14 @@ class Tally {
     const kept: number[] = []
 
     for (let id = 0; id < this.size; id++) {
-      const count = doubleAt(this.counts, id)
+      const count = this.counts[id] ?? 0
       const last = kept[most - 1]
 
-      if (kept.length === most && last !== undefined && count <= doubleAt(this.counts, last)) continue
+      if (kept.length === most && last !== undefined && count <= (this.counts[last] ?? 0)) continue
 
       let at = kept.length
 
-      while (at > 0 && count > doubleAt(this.counts, need(kept[at - 1], 'a kept color'))) at--
+      while (at > 0 && count > (this.counts[need(kept[at - 1], 'a kept color')] ?? 0)) at--
 
       kept.splice(at, 0, id)
 
@@ -172,7 +172,7 @@ function median(histogram: Uint32Array, total: number): number {
   let seen = 0
 
   for (let v = 0; v < 256; v++) {
-    seen += wordAt(histogram, v)
+    seen += histogram[v] ?? 0
 
     if (seen * 2 >= total) return v
   }
@@ -188,11 +188,11 @@ const levelsOf = (quant: number) => {
 
 function spread(tally: Tally, channels: readonly [Uint32Array, Uint32Array, Uint32Array]): void {
   for (let at = 0; at < tally.size; at++) {
-    const key = intAt(tally.keys, at)
-    const count = doubleAt(tally.counts, at)
-    channels[0][key >> 16] = wordAt(channels[0], key >> 16) + count
-    channels[1][(key >> 8) & 255] = wordAt(channels[1], (key >> 8) & 255) + count
-    channels[2][key & 255] = wordAt(channels[2], key & 255) + count
+    const key = tally.keys[at] ?? 0
+    const count = tally.counts[at] ?? 0
+    channels[0][key >> 16] = (channels[0][key >> 16] ?? 0) + count
+    channels[1][(key >> 8) & 255] = (channels[1][(key >> 8) & 255] ?? 0) + count
+    channels[2][key & 255] = (channels[2][key & 255] ?? 0) + count
   }
 }
 
@@ -205,9 +205,9 @@ function countColors(image: Rgba, crop: Crop, tally: Tally): number {
 
   for (let row = crop.y; row < crop.y + crop.height; row++) {
     for (let at = (row * image.width + crop.x) * 4, end = at + crop.width * 4; at < end; at += 4) {
-      if (byteAt(data, at + 3) < OPAQUE) continue
+      if ((data[at + 3] ?? 0) < OPAQUE) continue
 
-      const key = (byteAt(data, at) << 16) | (byteAt(data, at + 1) << 8) | byteAt(data, at + 2)
+      const key = ((data[at] ?? 0) << 16) | ((data[at + 1] ?? 0) << 8) | (data[at + 2] ?? 0)
 
       opaque++
 
@@ -217,7 +217,7 @@ function countColors(image: Rgba, crop: Crop, tally: Tally): number {
         counts = tally.counts
       }
 
-      counts[id] = doubleAt(counts, id) + 1
+      counts[id] = (counts[id] ?? 0) + 1
     }
   }
 
@@ -238,28 +238,28 @@ function countLevels(
 
   for (let row = crop.y; row < crop.y + crop.height; row++) {
     for (let at = (row * image.width + crop.x) * 4, end = at + crop.width * 4; at < end; at += 4) {
-      if (byteAt(data, at + 3) < OPAQUE) continue
+      if ((data[at + 3] ?? 0) < OPAQUE) continue
 
-      const r = byteAt(data, at)
-      const g = byteAt(data, at + 1)
-      const b = byteAt(data, at + 2)
+      const r = data[at] ?? 0
+      const g = data[at + 1] ?? 0
+      const b = data[at + 2] ?? 0
 
       opaque++
-      channels[0][r] = wordAt(channels[0], r) + 1
-      channels[1][g] = wordAt(channels[1], g) + 1
-      channels[2][b] = wordAt(channels[2], b) + 1
+      channels[0][r] = (channels[0][r] ?? 0) + 1
+      channels[1][g] = (channels[1][g] ?? 0) + 1
+      channels[2][b] = (channels[2][b] ?? 0) + 1
 
-      const key = (byteAt(level, r) << 16) | (byteAt(level, g) << 8) | byteAt(level, b)
+      const key = ((level[r] ?? 0) << 16) | ((level[g] ?? 0) << 8) | (level[b] ?? 0)
 
       if (key !== last) {
         id = tally.idOf(key)
         last = key
       }
 
-      tally.counts[id] = doubleAt(tally.counts, id) + 1
-      tally.sums[id * 3] = doubleAt(tally.sums, id * 3) + r
-      tally.sums[id * 3 + 1] = doubleAt(tally.sums, id * 3 + 1) + g
-      tally.sums[id * 3 + 2] = doubleAt(tally.sums, id * 3 + 2) + b
+      tally.counts[id] = (tally.counts[id] ?? 0) + 1
+      tally.sums[id * 3] = (tally.sums[id * 3] ?? 0) + r
+      tally.sums[id * 3 + 1] = (tally.sums[id * 3 + 1] ?? 0) + g
+      tally.sums[id * 3 + 2] = (tally.sums[id * 3 + 2] ?? 0) + b
     }
   }
 
@@ -284,6 +284,7 @@ export function flatsOf(image: Rgba, counting: Counting = {}): Flats {
 
   if (problem !== undefined) throw new Error(problem)
 
+  holds(image.data, image.width * image.height * 4, 'a picture')
   const quant = counting.quant ?? 0
   const tally = new Tally(quant > 0)
   const channels = [new Uint32Array(256), new Uint32Array(256), new Uint32Array(256)] as const
@@ -294,19 +295,19 @@ export function flatsOf(image: Rgba, counting: Counting = {}): Flats {
   if (quant === 0) spread(tally, channels)
 
   const color = (at: number, count: number) => {
-    const key = intAt(tally.keys, at)
+    const key = tally.keys[at] ?? 0
 
     if (quant === 0) return hex(key >> 16, (key >> 8) & 255, key & 255)
 
     return hex(
-      doubleAt(tally.sums, at * 3) / count,
-      doubleAt(tally.sums, at * 3 + 1) / count,
-      doubleAt(tally.sums, at * 3 + 2) / count,
+      (tally.sums[at * 3] ?? 0) / count,
+      (tally.sums[at * 3 + 1] ?? 0) / count,
+      (tally.sums[at * 3 + 2] ?? 0) / count,
     )
   }
 
   const flats = tally.top(TOP).map((at) => {
-    const count = doubleAt(tally.counts, at)
+    const count = tally.counts[at] ?? 0
 
     return flat(color(at, count), count)
   })

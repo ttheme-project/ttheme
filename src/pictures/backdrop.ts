@@ -17,7 +17,7 @@ import { type Coloring, type Colors, type Hue, originalOpacity } from '../core/b
 import { type Hex, rgb } from '../core/color.ts'
 import { isLight } from '../core/contrast.ts'
 import type { Mode } from '../core/mode.ts'
-import { need } from '../core/need.ts'
+import { holds, need } from '../core/need.ts'
 import {
   alphaBox,
   alphaOf,
@@ -221,18 +221,16 @@ export function peakOf(image: Rgba, box: Box, light = false): Hex {
 function inkOf(image: Rgba, lift: number, light: boolean): Mask {
   const src = image.data
   const data = new Uint8Array(image.width * image.height)
+  holds(src, data.length * 4, 'a picture')
 
   for (let i = 0, at = 0; i < data.length; i++, at += 4) {
-    const a = need(src[at + 3], 'a pixel alpha')
+    const a = src[at + 3] ?? 0
 
     if (a === 0) {
       continue
     }
 
-    const luma =
-      0.299 * need(src[at], 'a pixel red') +
-      0.587 * need(src[at + 1], 'a pixel green') +
-      0.114 * need(src[at + 2], 'a pixel blue')
+    const luma = 0.299 * (src[at] ?? 0) + 0.587 * (src[at + 1] ?? 0) + 0.114 * (src[at + 2] ?? 0)
 
     const level = (light ? 255 - luma : luma) * lift
 

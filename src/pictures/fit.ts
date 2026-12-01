@@ -1,6 +1,6 @@
 import type { Post, Site } from '../core/booru.ts'
 import { type Hex, rgb } from '../core/color.ts'
-import { need } from '../core/need.ts'
+import { holds } from '../core/need.ts'
 import type { Rgba } from '../core/png.ts'
 
 const FLAT = new Set(['comic', '4koma', 'monochrome', 'greyscale', 'sketch', 'lineart', 'speech_bubble'])
@@ -108,6 +108,7 @@ export function paletteMatch(image: Rgba, colors: Hex[]): number {
     return 0
   }
 
+  holds(image.data, image.width * image.height * 4, 'a picture')
   const step = Math.max(1, Math.floor(Math.sqrt((image.width * image.height) / SAMPLES)))
   let seen = 0
 
@@ -115,17 +116,13 @@ export function paletteMatch(image: Rgba, colors: Hex[]): number {
     for (let x = 0; x < image.width; x += step) {
       const at = (y * image.width + x) * 4
 
-      if (need(image.data[at + 3], 'a pixel alpha') < 128) {
+      if ((image.data[at + 3] ?? 0) < 128) {
         continue
       }
 
       seen++
 
-      const [L, a, b] = oklab(
-        need(image.data[at], 'a pixel red'),
-        need(image.data[at + 1], 'a pixel green'),
-        need(image.data[at + 2], 'a pixel blue'),
-      )
+      const [L, a, b] = oklab(image.data[at] ?? 0, image.data[at + 1] ?? 0, image.data[at + 2] ?? 0)
 
       for (const target of targets) {
         if (Math.hypot(L - target.l, a - target.a, b - target.b) < NEAR) {

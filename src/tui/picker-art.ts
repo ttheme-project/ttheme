@@ -171,11 +171,10 @@ function blend(image: Rgba, x: number, y: number, color: Color, cover: number): 
     return
   }
 
-  const da = need(d[i + 3], 'the alpha of a pixel') / 255
+  const da = (d[i + 3] ?? 0) / 255
   const out = a + da * (1 - a)
 
-  const mixed = (k: number, over: number) =>
-    Math.round((over * a + need(d[i + k], 'a channel of a pixel') * da * (1 - a)) / out)
+  const mixed = (k: number, over: number) => Math.round((over * a + (d[i + k] ?? 0) * da * (1 - a)) / out)
 
   d[i] = mixed(0, color[0])
   d[i + 1] = mixed(1, color[1])
@@ -224,8 +223,8 @@ function maskOf(width: number, height: number, cover: (x: number, y: number) => 
 
 function paint(image: Rgba, mask: Mask, color: Color): void {
   for (let k = 0; k < mask.at.length; k++) {
-    const i = need(mask.at[k], 'a pixel of a mask')
-    blend(image, i % image.width, Math.floor(i / image.width), color, need(mask.cover[k], 'the cover of a pixel'))
+    const i = mask.at[k] ?? 0
+    blend(image, i % image.width, Math.floor(i / image.width), color, mask.cover[k] ?? 0)
   }
 }
 

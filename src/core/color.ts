@@ -1,5 +1,3 @@
-import { need } from './need.ts'
-
 export type Hex = string
 
 const HEX = /^#[0-9a-f]{6}$/
@@ -45,7 +43,7 @@ export const LINEAR = Float64Array.from({ length: 256 }, (_, channel) => {
 })
 
 function linear(channel: number): number {
-  return need(LINEAR[channel], 'a channel of the linear table')
+  return LINEAR[channel] ?? 0
 }
 
 export function luminanceOf(n: number): number {
@@ -92,7 +90,7 @@ export function oklchInto(n: number, out: Float64Array, at: number): void {
 const SCRATCH = new Float64Array(3)
 
 function scratch(at: number): number {
-  return need(SCRATCH[at], 'a scratch value')
+  return SCRATCH[at] ?? 0
 }
 
 export function oklchOf(n: number): Oklch {

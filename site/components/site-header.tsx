@@ -1,4 +1,4 @@
-import { BookOpen, ChevronDown, Compass, Menu, Paintbrush } from 'lucide'
+import { BookOpen, ChevronDown, Compass, Equal, Paintbrush } from 'lucide'
 import { Button, LinkButton } from '@/components/ui/button'
 import { DialogTrigger } from '@/components/ui/dialog'
 import type { Facts } from '@/lib/facts'
@@ -94,7 +94,13 @@ export function SiteHeader({
         </div>
         <div class="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1.5 header-search:flex-none header-menu:gap-2.5">
           <SiteSearch />
-          <LinkButton href={facts.menu.quick.path} data-install class="hidden self-center header-menu:inline-flex">
+          <LinkButton
+            href={facts.menu.quick.path}
+            variant="main"
+            size="md"
+            data-install
+            class="hidden self-center header-menu:inline-flex"
+          >
             Install
           </LinkButton>
           <DialogTrigger
@@ -102,12 +108,12 @@ export function SiteHeader({
             render={(props) => (
               <Button
                 {...props}
-                variant="outline"
-                size="icon"
+                variant="glass"
+                size="icon-md"
                 aria-label="menu"
                 class="hidden self-center header-menu:inline-flex"
               >
-                <Icon node={Menu} class="size-5" />
+                <Icon node={Equal} class="size-5" />
               </Button>
             )}
           />

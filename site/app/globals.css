@@ -121,6 +121,7 @@
   --shadow-sm: var(--elevation-sm);
   --shadow-md: var(--elevation-md);
   --shadow-lg: var(--elevation-lg);
+  --shadow-glow: 0 8px 22px -8px color-mix(in oklab, var(--primary) 70%, transparent);
   --drop-shadow-md: var(--elevation-drop);
 }
 

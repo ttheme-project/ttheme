@@ -9,6 +9,7 @@ const buttonVariants = cva(
       variant: {
         default:
           'bg-primary text-primary-foreground shadow-sm hover:bg-[color-mix(in_oklab,var(--primary)_88%,var(--fg))] hover:shadow-md',
+        main: 'bg-primary text-primary-foreground shadow-glow hover:bg-[color-mix(in_oklab,var(--primary)_88%,var(--fg))]',
         outline:
           'border-border bg-card text-soft-foreground hover:border-input hover:bg-secondary hover:text-foreground aria-expanded:bg-secondary data-popup-open:bg-secondary data-pressed:border-primary data-pressed:text-foreground',
         secondary: 'bg-secondary text-secondary-foreground hover:bg-muted',
@@ -22,10 +23,11 @@ const buttonVariants = cva(
         scene: 'text-(--fg)/65 hover:bg-(--fg)/12 hover:text-(--fg)',
         destructive: 'bg-destructive/16 text-destructive hover:bg-destructive/24',
         link: 'font-medium text-primary underline-offset-4 hover:underline',
-        lead: 'bg-primary text-primary-foreground shadow-md transition-[translate,box-shadow] duration-150 hover:-translate-y-px hover:shadow-lg active:translate-y-0 active:scale-100 active:shadow-sm lead-band:bg-background lead-band:text-foreground',
+        lead: 'bg-primary text-primary-foreground shadow-glow transition-[translate,box-shadow] duration-150 hover:-translate-y-px active:translate-y-0 active:scale-100 active:shadow-sm lead-band:bg-background lead-band:text-foreground lead-band:shadow-md lead-band:hover:shadow-lg',
       },
       size: {
         default: 'h-9 px-4.5',
+        md: 'h-10 px-4.5',
         lg: 'h-11 px-6 text-base',
         xl: 'h-12.5 px-5.5 text-base',
         sm: 'h-7.5 px-3',
@@ -34,6 +36,7 @@ const buttonVariants = cva(
         icon: 'size-9',
         'icon-sm': 'size-7.5',
         'icon-round': 'size-8',
+        'icon-md': 'size-10',
         'icon-lg': 'size-12',
       },
     },

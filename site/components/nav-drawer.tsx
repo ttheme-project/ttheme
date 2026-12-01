@@ -99,10 +99,12 @@ export function NavDrawer({
           <Wordmark />
         </a>
         <div class="flex items-center gap-2.5">
-          <LinkButton href={menu.quick.path}>Install</LinkButton>
+          <LinkButton href={menu.quick.path} variant="main" size="md">
+            Install
+          </LinkButton>
           <DialogClose
             render={(props) => (
-              <Button {...props} variant="outline" size="icon" aria-label="close menu">
+              <Button {...props} variant="outline" size="icon-md" aria-label="close menu">
                 <Icon node={X} class="size-5" />
               </Button>
             )}

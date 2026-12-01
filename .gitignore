@@ -19,8 +19,8 @@ pages/
 *.jpg
 *.jpeg
 *.webp
-!site/app/stickers/*.webp
 *.avif
+!site/app/stickers/*.avif
 *.gif
 !docs/demo.gif
 !site/app/terminals/*.png

@@ -71,7 +71,7 @@ export const STICKER_CREDITS: readonly StickerCredit[] = [
 export const STICKER_SIZES = '(min-width: 1180px) min(148.4vh, 104.4vw, 1679px), 199vw'
 
 export function stickerSet(stickers: Record<string, string>, name: string): string {
-  return `${stickers[name]} 1410w, ${stickers[`${name}-2x`]} 2820w`
+  return `${stickers[name]} 1410w, ${stickers[`${name}-1.5x`]} 2115w, ${stickers[`${name}-2x`]} 2820w`
 }
 
 export function castOf(themes: readonly Theme[]): Theme[] {

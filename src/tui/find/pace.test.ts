@@ -25,7 +25,7 @@ test('a preview that never comes is waited on only while others keep coming', as
 
   let back = false
 
-  pace.wait('files.test', never).then(() => {
+  void pace.wait('files.test', never).then(() => {
     back = true
   })
 

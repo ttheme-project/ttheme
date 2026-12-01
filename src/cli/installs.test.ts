@@ -69,24 +69,24 @@ async function withHome<T>(home: string, run: () => Promise<T>): Promise<T> {
   }
 }
 
-function inHome<T>(home: string, run: () => T): T {
+async function inHome<T>(home: string, run: () => T): Promise<Awaited<T>> {
   const restore = pointXdg(home)
   const log = console.log
   console.log = () => {}
 
   try {
-    return run()
+    return await run()
   } finally {
     console.log = log
     restore()
   }
 }
 
-test('a kept default survives a later add, each named by its palette name alone', () => {
+test('a kept default survives a later add, each named by its palette name alone', async () => {
   const home = installedHome(['ttheme/orla', 'ttheme/juno'])
-  inHome(home, () => {
+  await inHome(home, async () => {
     runDefault('juno')
-    runAdd(['wren'])
+    await runAdd(['wren'])
   })
   assert.equal(readInstalled(homesIn(home)).startup, 'ttheme/juno')
   assert.deepEqual(readInstalled(homesIn(home)).palettes, ['ttheme/orla', 'ttheme/juno', 'ttheme/wren'])
@@ -96,10 +96,10 @@ test('a kept default survives a later add, each named by its palette name alone'
   )
 })
 
-test('default turns ttheme back on', () => {
+test('default turns ttheme back on', async () => {
   const home = installedHome(['ttheme/orla', 'ttheme/juno'])
   writeInstalled(homesIn(home), { terminals: ['ghostty'], off: true, palettes: ['ttheme/orla', 'ttheme/juno'] })
-  inHome(home, () => runDefault('ttheme/juno'))
+  await inHome(home, () => runDefault('ttheme/juno'))
   assert.equal(readInstalled(homesIn(home)).off, undefined)
   assert.match(
     readFileSync(join(ttTerminals(homesIn(home).dataHome), 'ghostty.conf'), 'utf8'),
@@ -107,9 +107,12 @@ test('default turns ttheme back on', () => {
   )
 })
 
-test('default refuses a palette that is not installed', () => {
+test('default refuses a palette that is not installed', async () => {
   const home = installedHome(['ttheme/orla'])
-  assert.throws(() => inHome(home, () => runDefault('juno')), /ttheme\/juno is not installed/)
+  await assert.rejects(
+    inHome(home, () => runDefault('juno')),
+    /ttheme\/juno is not installed/,
+  )
   assert.equal(readInstalled(homesIn(home)).startup, undefined)
 })
 

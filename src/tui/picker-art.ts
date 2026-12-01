@@ -951,7 +951,7 @@ function chartPieces(charts: readonly Chart[], cell: Cell): Piece[] {
     if (chart.rules.length > 0 || chart.ticks.length > 0) {
       pieces.push({
         name: `chart-${name}-grid`,
-        key: `${size} ${box.cols}x${box.rows} ${ink} ${chart.rules} ${chart.ticks}`,
+        key: `${size} ${box.cols}x${box.rows} ${ink} ${chart.rules.join(',')} ${chart.ticks.join(',')}`,
         box,
         z: ART_Z,
         paint: () => gridPixels(chart, cell),

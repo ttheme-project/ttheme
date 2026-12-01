@@ -66,7 +66,7 @@ if (unknown !== undefined) {
 }
 
 if (journeys.length === 0) {
-  console.error(`no journey named ${values.journey} — one of ${JOURNEYS.map((j) => j.id).join(', ')}`)
+  console.error(`no journey named ${String(values.journey)} — one of ${JOURNEYS.map((j) => j.id).join(', ')}`)
   process.exit(2)
 }
 
@@ -157,7 +157,7 @@ async function walk(fixture: Fixture, journey: Journey): Promise<Facts> {
     wanted[`${journey.id}.error`] = '-'
 
     if (values.verbose) {
-      line.say(`${fixture.term} ${journey.id}: ${error instanceof Error ? error.message : error}`)
+      line.say(`${fixture.term} ${journey.id}: ${error instanceof Error ? error.message : String(error)}`)
     }
   } finally {
     for (const one of [app, ...extra]) {

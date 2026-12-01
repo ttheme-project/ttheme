@@ -68,7 +68,7 @@ test('a list that glides shows the window it left until stepped, and one that do
 
   seen.push(above(gliding))
   assert.equal(seen.at(-1), 36)
-  assert.ok(seen.length > 3 && seen.length < 12, `${seen}`)
+  assert.ok(seen.length > 3 && seen.length < 12, `${seen.join(',')}`)
   assert.deepEqual(
     seen,
     seen.toSorted((a, b) => a - b),

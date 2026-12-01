@@ -11,7 +11,7 @@ function spans(line: () => string) {
   const { drawn, targets } = marking(line)
   const { text, zones } = lift(drawn, 3, targets)
 
-  return { text, spans: zones.map((z) => `${z.target} ${z.row}:${z.col}+${z.width}`) }
+  return { text, spans: zones.map((z) => `${String(z.target)} ${z.row}:${z.col}+${z.width}`) }
 }
 
 test('a zone is plain text outside a frame, so a view drawn elsewhere carries no marks', () => {

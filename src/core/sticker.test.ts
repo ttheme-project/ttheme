@@ -60,7 +60,7 @@ test('a figure keeps its own pixels and gets paper around it, with a thin dark e
   assert.ok(figureAt - start >= 10 && figureAt - start <= 15, `band of ${figureAt - start}`)
 
   const paper = pixel(image, Math.round((start + figureAt) / 2), middle)
-  assert.ok((paper[0] ?? 0) > 200 && (paper[3] ?? 0) === 255, `paper is ${paper}`)
+  assert.ok((paper[0] ?? 0) > 200 && (paper[3] ?? 0) === 255, `paper is ${paper.join(',')}`)
 
   const rim = Array.from({ length: 4 }, (_, i) => pixel(image, start + i, middle)).find(
     (seen) => (seen[3] ?? 0) > 60 && (seen[0] ?? 255) < 120,
@@ -147,7 +147,7 @@ test('a small hole takes the paper and a wide one stays open', () => {
   const room = 25
   const hole = pixel(out, 150 + room, 70 + room)
   assert.equal(hole[3], 255)
-  assert.ok((hole[0] ?? 0) > 180, `the hole shows ${hole}`)
+  assert.ok((hole[0] ?? 0) > 180, `the hole shows ${hole.join(',')}`)
 
   const wide = canvas(600, 600, (x, y) => disc(300, 300, 280)(x, y) && !disc(300, 300, 160)(x, y))
   const ring = drawn(wide, 8)
@@ -205,7 +205,7 @@ test('a translucent part of a solid figure stays, drawn over the paper', () => {
   const room = (out.width - 141) / 2
   const seen = pixel(out, Math.round(room + 70 - 66), Math.round(out.height / 2))
   assert.equal(seen[3], 255)
-  assert.ok((seen[1] ?? 255) < 230, `the veil is gone: ${seen}`)
+  assert.ok((seen[1] ?? 255) < 230, `the veil is gone: ${seen.join(',')}`)
 })
 
 test('a speck is erased from a cut-out but stays in a picture that came transparent, with no band', () => {

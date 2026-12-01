@@ -71,6 +71,12 @@
         "typescript/no-misused-promises": "error",
         "typescript/only-throw-error": "error",
         "typescript/require-array-sort-compare": "error",
+        "typescript/restrict-template-expressions": [
+          "error",
+          {
+            "allow": [{ "from": "package", "package": "@types/node", "name": ["URL", "URLSearchParams"] }]
+          }
+        ],
         "typescript/no-unnecessary-type-assertion": "error",
         "typescript/switch-exhaustiveness-check": [
           "error",

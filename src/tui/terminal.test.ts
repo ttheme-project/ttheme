@@ -36,7 +36,10 @@ test('the kitty keyboard flags are pushed once, after the terminal answers, and 
   const outer = new Terminal({ input, output })
   await settle()
   assert.equal(count('\x1b[?u'), 1)
-  assert.ok(order.indexOf('raw true') < order.indexOf('query'), `the terminal is raw before it is asked: ${order}`)
+  assert.ok(
+    order.indexOf('raw true') < order.indexOf('query'),
+    `the terminal is raw before it is asked: ${order.join(',')}`,
+  )
   assert.equal(count('\x1b[>5u'), 0)
   input.write('\x1b[?0u')
   await settle()

@@ -984,7 +984,7 @@ test('trying a picture on in its own colors lays it over the background at the d
   const wanted = [Math.round(r + (200 - r) * 0.5), Math.round(g + (60 - g) * 0.5), Math.round(b + (40 - b) * 0.5)]
 
   const pixels = Array.from({ length: 40 * 20 }, (_, i) => stronger.image.data.subarray(i * 4, i * 4 + 3).join())
-  assert.ok(pixels.includes(wanted.join()), `some pixel is red at half strength, ${wanted}`)
+  assert.ok(pixels.includes(wanted.join()), `some pixel is red at half strength, ${wanted.join(',')}`)
 })
 
 test('blurring a picture in its own colors softens its edge without dimming the colors at it', () => {

@@ -1,13 +1,14 @@
 import { BookOpen, ChevronDown, Compass, Menu, Paintbrush } from 'lucide'
-import { siGithub } from 'simple-icons'
 import { Button, LinkButton } from '@/components/ui/button'
-import { Popover, PopoverTrigger } from '@/components/ui/popover'
+import { DialogTrigger } from '@/components/ui/dialog'
 import type { Facts } from '@/lib/facts'
-import { BROWSE_PATH, REPO_URL, starCount } from '@/lib/gallery'
-import { BrandIcon, GitHubStar, Icon, NewTab } from '@/lib/icons'
-import { cn, plural } from '@/lib/utils'
+import { BROWSE_PATH } from '@/lib/gallery'
+import { Icon } from '@/lib/icons'
+import { cn } from '@/lib/utils'
+import { GitHubLink } from './github-link'
 import { HeaderBar } from './header-bar'
 import { Mark } from './mark'
+import { NAV_DRAWER, NavDrawer } from './nav-drawer'
 import { BrowseMenu, BuilderMenu, DocsMenu, MENUS, type MenuKey, NAV_ANCHOR } from './site-menus'
 import { SiteSearch } from './site-search'
 import { Wordmark } from './wordmark'
@@ -19,7 +20,7 @@ const NAV = [
 ] as const satisfies readonly { key: MenuKey; href: string; label: string; icon: typeof Compass }[]
 
 const ITEM =
-  'rounded-sm px-3 text-sm leading-13 font-medium whitespace-nowrap text-soft-foreground underline decoration-transparent decoration-2 underline-offset-4 aria-[current=page]:text-foreground aria-[current=page]:decoration-primary header-tight:px-2.5 header-icons:px-2'
+  'rounded-sm px-3 text-sm leading-13 font-medium whitespace-nowrap text-soft-foreground underline decoration-transparent decoration-2 underline-offset-4 aria-[current=page]:text-foreground aria-[current=page]:decoration-primary'
 
 export function SiteHeader({
   current,
@@ -47,7 +48,7 @@ export function SiteHeader({
           fixed ? 'w-full px-5' : wide ? 'w-[min(1600px,calc(100%-40px))]' : 'w-[min(1280px,calc(100%-40px))]',
         )}
       >
-        <div class="flex flex-wrap items-stretch gap-x-3 header-tight:gap-x-1.5">
+        <div class="flex flex-wrap items-stretch gap-x-3">
           <a
             href="/"
             data-wordmark
@@ -55,14 +56,14 @@ export function SiteHeader({
             translate="no"
             class={cn(
               'self-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring',
-              fixed ? 'text-display-sm' : 'text-display-md header-tight:text-display-sm',
+              fixed ? 'text-display-sm' : 'text-display-md',
             )}
           >
             <Mark />
             <Wordmark />
           </a>
           <site-menus class="contents">
-            <nav id={NAV_ANCHOR} aria-label="site" data-glide class="flex flex-wrap items-stretch">
+            <nav id={NAV_ANCHOR} aria-label="site" data-glide class="flex flex-wrap items-stretch header-menu:hidden">
               {NAV.map((item) => (
                 <span data-menu-item={MENUS[item.key]} class="group/item flex items-stretch">
                   <a
@@ -70,11 +71,8 @@ export function SiteHeader({
                     aria-current={item.href === current ? 'page' : undefined}
                     class={cn(ITEM, 'header-wide:pr-0')}
                   >
-                    <Icon node={item.icon} class="mr-1.5 inline-block size-4 align-middle header-icons:hidden" />
-                    <span class="header-icons:inline-flex header-icons:align-middle">
-                      <Icon node={item.icon} class="hidden size-4 header-icons:block" />
-                      <span class="header-icons:sr-only">{item.label}</span>
-                    </span>
+                    <Icon node={item.icon} class="mr-1.5 inline-block size-4 align-middle" />
+                    {item.label}
                   </a>
                   <button
                     type="button"
@@ -94,68 +92,38 @@ export function SiteHeader({
             </nav>
           </site-menus>
         </div>
-        <div class="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1.5 header-search:flex-none">
+        <div class="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1.5 header-search:flex-none header-menu:gap-2.5">
           <SiteSearch />
-          <PopoverTrigger
-            popover="site-menu"
-            dialog={false}
+          <LinkButton href={facts.menu.quick.path} data-install class="hidden self-center header-menu:inline-flex">
+            Install
+          </LinkButton>
+          <DialogTrigger
+            dialog={NAV_DRAWER}
             render={(props) => (
               <Button
                 {...props}
                 variant="outline"
-                size="icon-sm"
+                size="icon"
                 aria-label="menu"
                 class="hidden self-center header-menu:inline-flex"
               >
-                <Icon node={Menu} />
+                <Icon node={Menu} class="size-5" />
               </Button>
             )}
           />
         </div>
-        <Popover
-          id="site-menu"
-          render={(props) => (
-            <div
-              {...props}
-              class="top-15 right-5 m-0 w-64 gap-1.5 rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-lg inset-auto open:grid header-wide:static header-wide:my-2.5 header-wide:flex header-wide:w-auto header-wide:flex-wrap header-wide:items-center header-wide:justify-end header-wide:self-center header-wide:gap-2.5 header-wide:overflow-visible header-wide:border-0 header-wide:bg-transparent header-wide:p-0 header-wide:text-inherit header-wide:shadow-none"
-            />
-          )}
+        <div
+          data-site-toolbar
+          class="my-2.5 hidden flex-wrap items-center justify-end gap-2.5 self-center header-wide:flex"
         >
           <HeaderBar />
-          <LinkButton
-            variant="raised"
-            size="sm"
-            href={REPO_URL}
-            target="_blank"
-            rel="noopener"
-            class="h-8 justify-start gap-2 header-menu:rounded-xl header-short:w-8 header-short:justify-center header-short:px-0"
-          >
-            <BrandIcon icon={siGithub} />
-            <span class={stars === null ? 'header-short:sr-only' : 'sr-only'}>GitHub</span>
-            {stars === null ? null : (
-              <>
-                <span aria-hidden="true" class="inline-flex items-center gap-1.5 header-short:hidden">
-                  <GitHubStar />
-                  <span class="font-bold text-foreground tabular-nums" safe>
-                    {starCount(stars)}
-                  </span>
-                </span>
-                <span class="sr-only" safe>
-                  {plural(stars, 'star')}
-                </span>
-              </>
-            )}
-            {stars === null ? (
-              <NewTab class="header-short:hidden" />
-            ) : (
-              <span class="sr-only">, opens in a new tab</span>
-            )}
-          </LinkButton>
-        </Popover>
+          <GitHubLink stars={stars} />
+        </div>
       </div>
       <BrowseMenu menu={facts.menu} />
       <BuilderMenu menu={facts.menu} />
       <DocsMenu menu={facts.menu} />
+      <NavDrawer menu={facts.menu} current={current} stars={stars} fixed={fixed} />
     </header>
   )
 }

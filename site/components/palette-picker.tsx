@@ -14,6 +14,7 @@ import { searchText } from '@/lib/gallery'
 import { Icon } from '@/lib/icons'
 import type { SearchWork } from '@/lib/search'
 import type { Theme } from '@/lib/themes'
+import { cn } from '@/lib/utils'
 import { byWork, leadOf, shelfFocusOf, tileLook } from '@/lib/works'
 import { Dots, dotColors } from './dots'
 import { WorkArt } from './work-art'
@@ -30,10 +31,12 @@ export function PaletteOptions({
   themes,
   current,
   arts,
+  ids,
 }: {
   themes: Theme[]
   current: string
   arts: ReadonlyMap<string, Pick<SearchWork, 'art' | 'facets'>>
+  ids: string
 }) {
   return (
     <>
@@ -75,7 +78,7 @@ export function PaletteOptions({
               </p>
               {shelf.themes.map((theme) => (
                 <ComboboxItem
-                  id={`wear-option-${shelf.key}-${theme.name}`}
+                  id={`${ids}-option-${shelf.key}-${theme.name}`}
                   value={theme.name}
                   text={searchText(theme)}
                   selected={theme.name === current}
@@ -99,16 +102,19 @@ export function PaletteOptions({
   )
 }
 
-export function PalettePicker() {
+export function PalettePicker({ ids = 'wear', large = false }: { ids?: string; large?: boolean }) {
   return (
-    <palette-picker class="inline-flex header-menu:flex-1">
+    <palette-picker data-ids={ids} class={cn('inline-flex', large && 'min-w-0 flex-1')}>
       <PopoverTrigger
-        popover="wear-picker"
+        popover={`${ids}-picker`}
         render={(props) => (
           <button
             {...props}
             data-wear-trigger
-            class="inline-flex h-8 w-48 cursor-pointer items-center gap-2 rounded-full border border-border bg-card pr-2.5 pl-3.5 shadow-sm transition-colors outline-none hover:bg-muted/65 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-popup-open:bg-muted/65 header-menu:w-full"
+            class={cn(
+              'inline-flex h-8 w-48 cursor-pointer items-center gap-2 rounded-full border border-border bg-card pr-2.5 pl-3.5 shadow-sm transition-colors outline-none hover:bg-muted/65 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-popup-open:bg-muted/65',
+              large && 'h-11 w-full',
+            )}
           >
             <span class="sr-only">palette</span>
             <span
@@ -121,7 +127,7 @@ export function PalettePicker() {
           </button>
         )}
       />
-      <Popover id="wear-picker" label="pick a palette" variant="picker" align="end" offset={6}>
+      <Popover id={`${ids}-picker`} label="pick a palette" variant="picker" align="end" offset={6}>
         <Combobox>
           <label class="relative block">
             <Icon
@@ -129,7 +135,7 @@ export function PalettePicker() {
               class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint-foreground"
             />
             <ComboboxInput
-              list="wear-options"
+              list={`${ids}-options`}
               label="search palettes"
               placeholder="Search palettes"
               enterkeyhint="go"
@@ -138,7 +144,7 @@ export function PalettePicker() {
             />
           </label>
           <ComboboxList
-            id="wear-options"
+            id={`${ids}-options`}
             label="palettes"
             data-options
             class="grid max-h-[min(560px,calc(100dvh-140px))] min-h-0 auto-rows-max grid-cols-[minmax(0,1fr)] gap-1.5 overflow-y-auto overscroll-contain"

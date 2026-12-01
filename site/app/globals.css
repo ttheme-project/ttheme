@@ -1,12 +1,10 @@
 @import 'tailwindcss';
 
 @custom-variant app (@media (width >= 900px) and (height >= 600px));
-@custom-variant header-menu (@container site-header (width < 792px));
 @custom-variant header-wide (@container site-header (width >= 792px));
 @custom-variant header-short (@container site-header (792px <= width < 840px));
-@custom-variant header-tight (@container site-header (width < 680px));
-@custom-variant header-icons (@container site-header (width < 456px));
 @custom-variant header-search (@container site-header (width < 1008px));
+@custom-variant header-menu (@container site-header (width < 792px));
 @custom-variant lead-stacked (@media (width < 1180px));
 @custom-variant lead-band (@media (640px <= width < 1180px));
 @custom-variant bar-squeezed (@media (900px <= width < 1104px) and (height >= 600px));
@@ -298,6 +296,7 @@ html {
 
   :root:has(dialog:modal) {
     overflow: hidden;
+    scrollbar-gutter: stable;
   }
 
   body {
@@ -418,6 +417,10 @@ facet-ground .t2 {
   container: site-header / inline-size;
 }
 
+[data-drawer-bar] {
+  margin-top: calc(var(--fold) / 2);
+}
+
 [data-site-header] :is(a, button, input):not(:popover-open *) {
   scroll-margin-block: calc(var(--clearance) * -1) var(--clearance);
 }
@@ -455,6 +458,12 @@ facet-ground .t2 {
     animation-name: header-row;
   }
 
+  [data-drawer-bar] {
+    animation: drawer-bar linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0px var(--fold);
+  }
+
   [data-site-header] [data-wordmark] {
     animation-name: header-wordmark;
   }
@@ -479,14 +488,12 @@ facet-ground .t2 {
     animation-range: 0px var(--fold), normal;
   }
 
-  @container site-header (width >= 680px) {
-    :root[data-unfold] [data-site-header] [data-wordmark] {
-      animation:
-        header-wordmark linear both,
-        wordmark-unfold 0.4s cubic-bezier(0.3, 0.7, 0.2, 1) 0.06s backwards;
-      animation-timeline: scroll(root), auto;
-      animation-range: 0px var(--fold), normal;
-    }
+  :root[data-unfold] [data-site-header] [data-wordmark] {
+    animation:
+      header-wordmark linear both,
+      wordmark-unfold 0.4s cubic-bezier(0.3, 0.7, 0.2, 1) 0.06s backwards;
+    animation-timeline: scroll(root), auto;
+    animation-range: 0px var(--fold), normal;
   }
 }
 
@@ -528,10 +535,8 @@ facet-ground .t2 {
     animation: row-fold 0.4s cubic-bezier(0.3, 0.7, 0.2, 1) 0.06s backwards;
   }
 
-  @container site-header (width >= 680px) {
-    :root[data-unfold] [data-site-header][data-fixed] [data-wordmark] {
-      animation: wordmark-unfold 0.4s cubic-bezier(0.3, 0.7, 0.2, 1) 0.06s backwards;
-    }
+  :root[data-unfold] [data-site-header][data-fixed] [data-wordmark] {
+    animation: wordmark-unfold 0.4s cubic-bezier(0.3, 0.7, 0.2, 1) 0.06s backwards;
   }
 }
 
@@ -574,6 +579,12 @@ facet-ground .t2 {
 @keyframes header-row {
   to {
     translate: 0 calc(var(--fold) / 2);
+  }
+}
+
+@keyframes drawer-bar {
+  to {
+    margin-top: 0;
   }
 }
 
@@ -661,7 +672,7 @@ facet-ground .t2 {
     display: none;
   }
 
-  [data-site-header]:has([data-search-box][data-expanded]) :is([data-wordmark], [data-glide], [popovertarget='site-menu'], #site-menu) {
+  [data-site-header]:has([data-search-box][data-expanded]) :is([data-wordmark], [data-glide], [data-install], [commandfor='nav-drawer'], [data-site-toolbar]) {
     visibility: hidden;
   }
 }
@@ -2520,6 +2531,32 @@ pill-train {
 
 [data-slot='dialog-content']:is([data-starting-style], [data-ending-style])::backdrop {
   opacity: 0;
+}
+
+[data-slot='dialog-content'][data-screen] {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border-width: 0;
+  border-radius: 0;
+  background-color: var(--background);
+  box-shadow: none;
+}
+
+[data-slot='dialog-content'][data-screen][open] {
+  display: flex;
+  flex-direction: column;
+}
+
+[data-slot='dialog-content'][data-screen]::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+
+[data-slot='dialog-content'][data-screen]:is([data-starting-style], [data-ending-style]) {
+  scale: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

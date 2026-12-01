@@ -260,7 +260,7 @@ export function SiteSearch() {
             data-search-open
             aria-label="search works"
             aria-keyshortcuts="Meta+K Control+K"
-            class="hidden size-8 flex-none place-items-center rounded-full border border-border bg-card text-soft-foreground shadow-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring header-search:grid header-icons:size-7.5"
+            class="hidden size-8 flex-none place-items-center rounded-full border border-border bg-card text-soft-foreground shadow-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring header-search:grid header-menu:hidden"
           >
             <Icon node={Search} class="size-4" />
           </button>

@@ -1,3 +1,4 @@
+import { NAV_DRAWER } from '@/components/nav-drawer'
 import { DraftCard, InUseCard, MENUS } from '@/components/site-menus'
 import { DRAFT_KEY, type DraftLine, draftLines, STORE } from '@/lib/drafts'
 import { palettePath } from '@/lib/gallery'
@@ -12,6 +13,7 @@ import { swap } from './dom'
 import { afterPaint } from './palettes'
 import { heldIndex, searchIndex } from './search-index'
 import type { OpenChange } from './ui/change'
+import { hide as hideDialog } from './ui/dialog'
 import { hide, show } from './ui/popover'
 import { fallback, recall } from './wear'
 
@@ -25,6 +27,16 @@ function popupOf(target: EventTarget | null): HTMLElement | null {
   const id = target instanceof Element ? target.closest<HTMLElement>('[data-menu-item]')?.dataset.menuItem : undefined
 
   return id ? document.getElementById(id) : null
+}
+
+function samePage(link: HTMLAnchorElement): boolean {
+  return link.pathname === location.pathname && link.search === location.search
+}
+
+function drawerOf(): HTMLDialogElement | null {
+  const drawer = document.getElementById(NAV_DRAWER)
+
+  return drawer instanceof HTMLDialogElement ? drawer : null
 }
 
 function isOpen(popup: HTMLElement): boolean {
@@ -118,12 +130,44 @@ class SiteMenus extends HTMLElement {
 
   #wore = (event: Event) => this.#inUse((event as CustomEvent<Theme>).detail)
 
+  #drawerPress = (event: MouseEvent) => {
+    const drawer = event.currentTarget as HTMLDialogElement
+    const target = event.target as Element
+
+    if (!drawer.open) return
+
+    if (target.closest('[data-drawer-search]')) {
+      drawer.close()
+      document.querySelector<HTMLElement>('[data-search-open]')?.click()
+
+      return
+    }
+
+    const link = target.closest('a[href]')
+
+    if (link instanceof HTMLAnchorElement && samePage(link)) void hideDialog(drawer, 'item-press')
+  }
+
+  #fit = () => {
+    const drawer = drawerOf()
+    const trigger = document.querySelector(`[commandfor="${NAV_DRAWER}"]`)
+
+    if (drawer?.open && trigger?.getClientRects().length === 0) drawer.close()
+  }
+
+  #back = (event: PageTransitionEvent) => {
+    if (event.persisted) drawerOf()?.close()
+  }
+
   connectedCallback() {
     this.addEventListener('pointermove', this.#moved)
     this.addEventListener('pointerout', this.#out)
     this.addEventListener('click', this.#press)
     document.addEventListener('openchange', this.#changed)
     document.addEventListener(WEAR_EVENT, this.#wore)
+    drawerOf()?.addEventListener('click', this.#drawerPress)
+    window.addEventListener('resize', this.#fit)
+    window.addEventListener('pageshow', this.#back)
 
     for (const popup of this.#popups()) {
       popup.addEventListener('pointerenter', this.#enter)
@@ -140,6 +184,9 @@ class SiteMenus extends HTMLElement {
     this.removeEventListener('click', this.#press)
     document.removeEventListener('openchange', this.#changed)
     document.removeEventListener(WEAR_EVENT, this.#wore)
+    drawerOf()?.removeEventListener('click', this.#drawerPress)
+    window.removeEventListener('resize', this.#fit)
+    window.removeEventListener('pageshow', this.#back)
 
     for (const popup of this.#popups()) {
       popup.removeEventListener('pointerenter', this.#enter)

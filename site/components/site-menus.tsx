@@ -52,7 +52,7 @@ function MenuFoot({ children }: { children: Children }) {
   )
 }
 
-function MenuGo({ href, label }: { href: string; label: string }) {
+export function MenuGo({ href, label }: { href: string; label: string }) {
   return (
     <a
       href={href}

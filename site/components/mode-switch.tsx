@@ -9,10 +9,10 @@ const ITEMS = [
   { label: 'auto, follows the system', icon: Monitor, shown: 'in-data-[setting=auto]:flex' },
 ] as const satisfies readonly { label: string; icon: typeof Moon; shown: string }[]
 
-export function ModeSwitch() {
+export function ModeSwitch({ large = false }: { large?: boolean }) {
   return (
     <mode-switch class="flex">
-      <Button variant="outline" size="icon-round" class="shadow-sm">
+      <Button variant="outline" size="icon-round" class={cn('shadow-sm', large && 'size-11')}>
         {ITEMS.map((item) => (
           <span class={cn('hidden size-full items-center justify-center', item.shown)}>
             <Icon node={item.icon} />

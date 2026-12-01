@@ -65,7 +65,10 @@ class PalettePicker extends HTMLElement {
         const arts = new Map(index?.works.map((work) => [work.id, work]))
 
         this.#options = { state: 'ready', themes }
-        fill(list, html(<PaletteOptions themes={themes} current={current()} arts={arts} />))
+        fill(
+          list,
+          html(<PaletteOptions themes={themes} current={current()} arts={arts} ids={this.dataset.ids ?? 'wear'} />),
+        )
         this.#watch(list)
       })
       .catch(() => {

@@ -15,7 +15,7 @@ function show(dialog: HTMLDialogElement, trigger: Element) {
   dialog.showModal()
 }
 
-async function hide(dialog: HTMLDialogElement, reason: Reason) {
+export async function hide(dialog: HTMLDialogElement, reason: Reason) {
   if (!dialog.open || dialog.hasAttribute('data-ending-style')) return
 
   if (!emit(dialog, 'openchange', { open: false, reason, trigger: null }, true)) return

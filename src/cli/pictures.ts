@@ -178,7 +178,7 @@ async function install(
         )
       : Promise.resolve()
   )
-    .then(() => (post.named.artist.length > 0 ? fetchProfiles(post.named.artist, signal) : new Map()))
+    .then(() => (post.named.artist.length > 0 ? fetchProfiles(post.named.artist, signal) : new Map<string, string[]>()))
     .then(
       (found) => {
         profiles = Object.fromEntries(found.entries().filter(([, urls]) => urls.length > 0))

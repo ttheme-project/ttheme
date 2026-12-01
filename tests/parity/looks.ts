@@ -447,8 +447,8 @@ function alacrittyPick(doc: Record<string, unknown>): Record<string, unknown> | 
     ...(c.selection?.background ? { 17: c.selection.background } : {}),
     ...Object.fromEntries(
       ALACRITTY_NAMES.flatMap((name, i) => [
-        ...(c.normal?.[name] ? [[`4;${i}`, c.normal[name]]] : []),
-        ...(c.bright?.[name] ? [[`4;${i + 8}`, c.bright[name]]] : []),
+        ...pairOf(`4;${i}`, c.normal?.[name]),
+        ...pairOf(`4;${i + 8}`, c.bright?.[name]),
       ]),
     ),
   }
@@ -512,10 +512,7 @@ function rioPick(doc: Record<string, unknown>): Record<string, unknown> | undefi
     ...(c.cursor ? { 12: c.cursor } : {}),
     ...(c['selection-background'] ? { 17: c['selection-background'] } : {}),
     ...Object.fromEntries(
-      ALACRITTY_NAMES.flatMap((name, i) => [
-        ...(c[name] ? [[`4;${i}`, c[name]]] : []),
-        ...(c[`light-${name}`] ? [[`4;${i + 8}`, c[`light-${name}`]]] : []),
-      ]),
+      ALACRITTY_NAMES.flatMap((name, i) => [...pairOf(`4;${i}`, c[name]), ...pairOf(`4;${i + 8}`, c[`light-${name}`])]),
     ),
   }
 }
@@ -537,6 +534,10 @@ export function rioColors(configHome: string): Colors {
   const file = theme ? join(configHome, 'rio', 'themes', `${theme}.toml`) : ''
 
   return filled(tomlColors(read(file && existsSync(file) ? file : config), rioPick))
+}
+
+function pairOf(code: string, color: string | undefined): [string, string][] {
+  return color ? [[code, color]] : []
 }
 
 function textOf(value: unknown): string {

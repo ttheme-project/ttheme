@@ -1,6 +1,7 @@
 import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
+import { isRecord } from '../core/record.ts'
 import { listing, writeAtomic } from './edits.ts'
 import {
   type CacheHome,
@@ -129,26 +130,50 @@ function moveOne(from: string, to: string): void {
 // lacks, join the new index, or their files would come over with nothing naming them.
 function mergeStores(from: string, to: string): void {
   try {
-    const old = JSON.parse(readFileSync(from, 'utf8'))
-    const now = JSON.parse(readFileSync(to, 'utf8'))
+    const old: unknown = JSON.parse(readFileSync(from, 'utf8'))
+    const now: unknown = JSON.parse(readFileSync(to, 'utf8'))
 
-    if (old?.version !== now?.version || !old?.palettes || !now?.palettes) {
+    if (
+      !isRecord(old) ||
+      !isRecord(now) ||
+      old.version !== now.version ||
+      !isRecord(old.palettes) ||
+      !isRecord(now.palettes)
+    ) {
       return
     }
 
-    for (const [name, rack] of Object.entries<{ pictures?: { key: string }[] }>(old.palettes)) {
-      const here = now.palettes[name]
+    const palettes = now.palettes
 
-      if (here) {
-        const keys = new Set(here.pictures.map((picture: { key: string }) => picture.key))
-        here.pictures.push(...(rack.pictures ?? []).filter((picture) => !keys.has(picture.key)))
-      } else {
-        now.palettes[name] = rack
+    for (const [name, rack] of Object.entries(old.palettes)) {
+      const here = palettes[name]
+
+      if (!here) {
+        palettes[name] = rack
+        continue
       }
+
+      if (!isRecord(here) || !Array.isArray(here.pictures)) {
+        return
+      }
+
+      const keys = new Set(here.pictures.map((picture) => (isRecord(picture) ? picture.key : undefined)))
+      const brought: unknown[] = isRecord(rack) && Array.isArray(rack.pictures) ? rack.pictures : []
+      here.pictures.push(...brought.filter((picture) => isRecord(picture) && !keys.has(picture.key)))
     }
 
-    for (const [name, owed] of Object.entries<string[]>(old.owed ?? {})) {
-      now.owed = { ...now.owed, [name]: [...new Set([...(now.owed?.[name] ?? []), ...owed])] }
+    const owing = isRecord(old.owed) ? old.owed : {}
+
+    for (const [name, owed] of Object.entries(owing)) {
+      const held = isRecord(now.owed) ? now.owed : {}
+      const mine: unknown[] = Array.isArray(held[name]) ? held[name] : []
+
+      if (!Array.isArray(owed)) {
+        return
+      }
+
+      const theirs: unknown[] = owed
+      now.owed = { ...held, [name]: [...new Set([...mine, ...theirs])] }
     }
 
     writeAtomic(to, `${JSON.stringify(now, null, 2)}\n`)

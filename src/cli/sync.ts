@@ -145,7 +145,9 @@ function writer(ctx: Ctx): Out & { written: string[]; repainted: boolean } {
 }
 
 function layer(ctx: Ctx, host: Host): Record<string, string> {
-  return Object.assign({}, ...wirings(ctx.state.terminals).map((wiring) => wiring.layer?.(ctx, host) ?? {}))
+  return Object.fromEntries(
+    wirings(ctx.state.terminals).flatMap((wiring) => Object.entries(wiring.layer?.(ctx, host) ?? {})),
+  )
 }
 
 export function settle(configHome: string, state: Installed, host: Host): void {
@@ -422,5 +424,7 @@ export function commit(
     applyUnwire(planUnwire(homes, dropped, before, home))
   }
 
-  return taking || was !== worn(next) ? pointDefaults(homes, only(next, taken), taking, host, home) : new Map()
+  return taking || was !== worn(next)
+    ? pointDefaults(homes, only(next, taken), taking, host, home)
+    : new Map<Wired, Pointed>()
 }

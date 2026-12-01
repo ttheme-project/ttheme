@@ -1,5 +1,6 @@
 import { SITES } from './booru.ts'
 import { unqualified } from './names.ts'
+import { isRecord } from './record.ts'
 import { escaped, quoted } from './text.ts'
 import {
   BUILTIN,
@@ -285,7 +286,7 @@ export function workToml(work: Work): string {
 }
 
 export function parseCommons(source: string): Commons {
-  let doc: { works?: unknown } | null
+  let doc: unknown
 
   try {
     doc = JSON.parse(source)
@@ -293,7 +294,7 @@ export function parseCommons(source: string): Commons {
     throw new Error('the commons is not valid JSON')
   }
 
-  if (!Array.isArray(doc?.works)) {
+  if (!isRecord(doc) || !Array.isArray(doc.works)) {
     throw new Error('the commons has no works')
   }
 

@@ -22,6 +22,7 @@ import {
   toTheme,
 } from '../core/manifest.ts'
 import { marketplaceLayout, type Report, readMarketplaceFiles, readWorkFiles, workLayout } from '../core/own.ts'
+import { isRecord } from '../core/record.ts'
 import { containsText } from '../core/text.ts'
 import { BUILTIN, type Identity, isBuiltin, MARKETPLACE_FILE, marketplaceId, slugOf } from '../core/theme.ts'
 import { mark } from '../core/trace.ts'
@@ -173,7 +174,7 @@ export function readMarketplaces(homes: Homes, warn = true, bundled?: Bundled): 
 }
 
 function parseArchive(source: string): Archive {
-  let doc: { etag?: unknown; source?: unknown; files?: unknown } | null
+  let doc: unknown
 
   try {
     doc = JSON.parse(source)
@@ -181,16 +182,14 @@ function parseArchive(source: string): Archive {
     throw new Error('is not valid JSON')
   }
 
-  const files = doc?.files
-
-  if (!files || typeof files !== 'object' || Object.values(files).some((text) => typeof text !== 'string')) {
+  if (!isRecord(doc) || !isRecord(doc.files) || Object.values(doc.files).some((text) => typeof text !== 'string')) {
     throw new Error('is not a copy of a marketplace this ttheme fetched — `ttheme update` fetches it again')
   }
 
   return {
-    ...(typeof doc?.etag === 'string' ? { etag: doc.etag } : {}),
-    ...(typeof doc?.source === 'string' ? { source: doc.source } : {}),
-    files: files as Record<string, string>,
+    ...(typeof doc.etag === 'string' ? { etag: doc.etag } : {}),
+    ...(typeof doc.source === 'string' ? { source: doc.source } : {}),
+    files: doc.files as Record<string, string>,
   }
 }
 
@@ -476,13 +475,14 @@ export async function bodyWithin(
 
   try {
     for (let read = await next(); !read.done; read = await next()) {
-      got += read.value.length
+      const chunk = bytesOf(read.value)
+      got += chunk.length
 
       if (got > most) {
         throw new Error(tooLarge)
       }
 
-      chunks.push(read.value)
+      chunks.push(chunk)
       progress?.(got, size)
     }
   } catch (error) {
@@ -493,14 +493,23 @@ export async function bodyWithin(
   return Buffer.concat(chunks)
 }
 
+function bytesOf(chunk: unknown): Uint8Array {
+  if (!(chunk instanceof Uint8Array)) {
+    throw new Error('the answer is not bytes')
+  }
+
+  return chunk
+}
+
 export async function firstBytes(response: Response, count: number): Promise<Uint8Array> {
   const reader = response.body?.getReader()
   const chunks: Uint8Array[] = []
   let got = 0
 
   for (let read = await reader?.read(); read && !read.done; read = await reader?.read()) {
-    chunks.push(read.value)
-    got += read.value.length
+    const chunk = bytesOf(read.value)
+    chunks.push(chunk)
+    got += chunk.length
 
     if (got >= count) {
       await reader?.cancel()

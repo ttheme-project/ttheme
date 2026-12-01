@@ -31,7 +31,7 @@ function conf(dir: string, name: string, lines: string[]): string {
 }
 
 function entries(set: Map<string, string> | undefined): [string, string][] {
-  return [...(set ?? new Map()).entries()].sort(([a], [b]) => (a < b ? -1 : 1))
+  return [...(set ?? new Map<string, string>()).entries()].sort(([a], [b]) => (a < b ? -1 : 1))
 }
 
 const PYTHON_DRIVER = [

@@ -80,6 +80,11 @@
           }
         ],
         "typescript/no-unnecessary-type-assertion": "error",
+        "typescript/no-unsafe-argument": "error",
+        "typescript/no-unsafe-assignment": "error",
+        "typescript/no-unsafe-call": "error",
+        "typescript/no-unsafe-member-access": "error",
+        "typescript/no-unsafe-return": "error",
         "typescript/switch-exhaustiveness-check": [
           "error",
           {
@@ -87,6 +92,24 @@
             "considerDefaultExhaustiveForUnions": true
           }
         ]
+      }
+    },
+    {
+      "files": ["**/*.test.ts", "tests/**"],
+      "rules": {
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-member-access": "off"
+      }
+    },
+    {
+      "files": ["**/*.js"],
+      "rules": {
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off"
       }
     },
     {
@@ -106,6 +129,7 @@
         "src/core/draft.ts",
         "src/core/manifest.ts",
         "src/core/own.ts",
+        "src/core/record.ts",
         "src/core/sets.ts",
         "src/core/theme.ts",
         "src/pictures/booru-net.ts",

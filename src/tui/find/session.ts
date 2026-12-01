@@ -32,10 +32,10 @@ export function describe(error: Error | string): string {
     return error
   }
 
-  const [inner] = error instanceof AggregateError ? error.errors : []
+  const inner: unknown = error instanceof AggregateError ? error.errors[0] : undefined
 
-  if (inner) {
-    return describe(inner instanceof Error ? inner : String(inner))
+  if (inner instanceof Error) {
+    return describe(inner)
   }
 
   if (error instanceof TypeError && error.cause instanceof Error) {

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { isRecord } from '../core/record.ts'
 import { RUNNERS, type Runner } from '../core/runner.ts'
 import { WIRED, type Wired } from '../core/wired.ts'
 import { SKILL_TARGETS, type SkillTarget } from './agent-skills.ts'
@@ -81,7 +82,7 @@ export function hostPath(stateHome: StateHome): string {
   return join(ttState(stateHome), 'host.json')
 }
 
-function parsed(path: string) {
+function parsed(path: string): unknown {
   const text = readFileSync(path, 'utf8')
 
   try {
@@ -93,11 +94,11 @@ function parsed(path: string) {
 
 // host.json holds only this machine's defaults, found again on the next init: one that cannot be
 // read counts as empty rather than stopping every command.
-function hostOf(stateHome: StateHome): Partial<Record<(typeof HOST)[number], unknown>> {
+function hostOf(stateHome: StateHome): Record<string, unknown> {
   try {
-    const host = JSON.parse(readFileSync(hostPath(stateHome), 'utf8'))
+    const host: unknown = JSON.parse(readFileSync(hostPath(stateHome), 'utf8'))
 
-    return host && typeof host === 'object' && !Array.isArray(host) ? host : {}
+    return isRecord(host) ? host : {}
   } catch {
     return {}
   }
@@ -112,14 +113,14 @@ export function readInstalled(homes: Homes, home = homedir()): Installed {
 
   const doc = parsed(path)
 
-  if (!Array.isArray(doc?.palettes) || !Array.isArray(doc.terminals)) {
+  if (!isRecord(doc) || !Array.isArray(doc.palettes) || !Array.isArray(doc.terminals)) {
     throw new Error(`${path} has no palettes or terminals`)
   }
 
   const both = { ...doc, ...hostOf(homes.stateHome) }
 
   const state: Installed = {
-    terminals: doc.terminals.filter((t: Wired) => WIRED.includes(t)),
+    terminals: doc.terminals.filter((t: unknown): t is Wired => WIRED.some((wired) => wired === t)),
     ...Object.fromEntries(
       Object.entries(OPTIONAL).flatMap(([key, read]) => {
         const value = read(both[key])
@@ -127,7 +128,7 @@ export function readInstalled(homes: Homes, home = homedir()): Installed {
         return value === undefined ? [] : [[key, value]]
       }),
     ),
-    palettes: doc.palettes.filter((name: unknown) => typeof name === 'string'),
+    palettes: doc.palettes.filter((name: unknown): name is string => typeof name === 'string'),
   }
 
   return state.marketplaces

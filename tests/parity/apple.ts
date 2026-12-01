@@ -127,7 +127,7 @@ async function serve(): Promise<void> {
   let buf = ''
 
   for await (const chunk of process.stdin) {
-    buf += chunk.toString()
+    buf += String(chunk)
     let at = buf.indexOf('\n')
 
     while (at >= 0) {

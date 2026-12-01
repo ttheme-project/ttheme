@@ -236,7 +236,7 @@ export function probe(
     },
     async wire(terminal) {
       const installed = join(fixture.place.configHome, 'ttheme', 'installed.json')
-      const state = JSON.parse(readFileSync(installed, 'utf8'))
+      const state: { terminals: string[]; startup: string } = JSON.parse(readFileSync(installed, 'utf8'))
 
       if (!state.terminals.includes(terminal)) {
         state.terminals.push(terminal)

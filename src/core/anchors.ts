@@ -1,5 +1,6 @@
 import { type Hex, isHex } from './color.ts'
 import { isTag } from './commons.ts'
+import { isRecord } from './record.ts'
 import { SLOT_NAMES } from './slots.ts'
 import { slugProblem, textProblem } from './theme.ts'
 
@@ -27,9 +28,6 @@ export interface Problem {
 }
 
 const ANCHOR_FIELDS = ['slots', 'booru', 'native_names', 'source']
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
 
 function anchorOf(path: string, value: unknown, problems: Problem[]): Anchor | undefined {
   if (!Array.isArray(value) || value.length !== 2) {

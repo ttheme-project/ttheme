@@ -134,13 +134,12 @@ test('a copy fetched at one ref never answers for another: its ETag is sent only
     async () => new Response(tarballOf(MARKETPLACE), { headers: { etag: '"one"' } }),
     async (homes) => {
       assert.equal(await attempt(homes, `${SOURCE}#v1`), undefined)
-      assert.deepEqual(
-        [JSON.parse(readFileSync(cachePath(homes.cacheHome, SOURCE), 'utf8'))].map(({ etag, source }) => [
-          etag,
-          source,
-        ]),
-        [['"one"', `${SOURCE}#v1`]],
+
+      const cached: { etag?: string; source?: string } = JSON.parse(
+        readFileSync(cachePath(homes.cacheHome, SOURCE), 'utf8'),
       )
+
+      assert.deepEqual([cached.etag, cached.source], ['"one"', `${SOURCE}#v1`])
 
       const fetched = spyOn(globalThis, 'fetch').mockImplementation(
         Object.assign(

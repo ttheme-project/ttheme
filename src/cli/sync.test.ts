@@ -1031,12 +1031,30 @@ test('the shell names a laid Warp picture as the CLI does, so preview draws stra
   )
 })
 
+interface ItermProfile {
+  Name: string
+  Guid: string
+  'Dynamic Profile Parent GUID'?: string
+  'Use Separate Colors for Light and Dark Mode'?: boolean
+  'Harmonize 256 Colors'?: boolean
+  'Background Image Location'?: string
+  'Background Image Mode'?: number
+  'Background Color'?: Record<string, string | number>
+  Blend?: number
+}
+
 test('sync writes an iTerm2 profile per installed palette, in P3 with one color set for both modes', () => {
   const configHome = fixture()
   const home = fixture()
   const homes = homesAt(configHome, home)
   const profiles = itermProfilesPath(home)
-  const read = () => JSON.parse(readFileSync(profiles, 'utf8')).Profiles
+
+  const read = () => {
+    const doc: { Profiles: ItermProfile[] } = JSON.parse(readFileSync(profiles, 'utf8'))
+
+    return doc.Profiles
+  }
+
   sync(
     homes,
     manifest,
@@ -1050,11 +1068,10 @@ test('sync writes an iTerm2 profile per installed palette, in P3 with one color 
   )
   const written = read()
   const orla = written[1]
-  assert.ok(
-    written.every((p: { 'Dynamic Profile Parent GUID'?: string }) => p['Dynamic Profile Parent GUID'] === 'BASE'),
-  )
+  assert.ok(orla)
+  assert.ok(written.every((p) => p['Dynamic Profile Parent GUID'] === 'BASE'))
   assert.deepEqual(
-    written.map((p: { Name: string; Guid: string }) => [p.Name, p.Guid]),
+    written.map((p) => [p.Name, p.Guid]),
     [
       ['ttheme: default', 'ttheme-default'],
       ['ttheme: ttheme/orla', 'ttheme-ttheme--orla'],
@@ -1078,7 +1095,7 @@ test('sync writes an iTerm2 profile per installed palette, in P3 with one color 
   })
   sync(homes, manifest, { terminals: ['iterm2'], off: true, itermBase: 'BASE', palettes: ['ttheme/orla'] }, home)
   assert.deepEqual(
-    read().map((p: { Name: string }) => p.Name),
+    read().map((p) => p.Name),
     ['ttheme: default', 'ttheme: ttheme/orla'],
   )
   assert.deepEqual(read()[0], {
@@ -1089,7 +1106,7 @@ test('sync writes an iTerm2 profile per installed palette, in P3 with one color 
   })
   sync(homes, manifest, { terminals: ['iterm2'], off: true, palettes: ['ttheme/orla'] }, home)
   assert.deepEqual(
-    read().map((p: { Name: string }) => p.Name),
+    read().map((p) => p.Name),
     ['ttheme: ttheme/orla'],
   )
   assert.ok(!existsSync(join(configHome, 'iterm2')))
@@ -1141,17 +1158,16 @@ test("sync gives a palette's iTerm2 profile its picture, tuning and off switch",
   writeFileSync(join(dir, 'ttheme--juno.off.conf'), 'background-image =\n')
   sync(homes, manifest, { terminals: ['iterm2'], palettes: ['ttheme/orla', 'ttheme/juno'] }, home)
 
-  const pick = ({
+  const pick = ({ Name, ...p }: ItermProfile) => [
     Name,
-    ...p
-  }: {
-    Name: string
-    'Background Image Location'?: string
-    'Background Image Mode'?: number
-    Blend?: number
-  }) => [Name, p['Background Image Location'], p['Background Image Mode'], p.Blend]
+    p['Background Image Location'],
+    p['Background Image Mode'],
+    p.Blend,
+  ]
 
-  assert.deepEqual(JSON.parse(readFileSync(itermProfilesPath(home), 'utf8')).Profiles.map(pick), [
+  const doc: { Profiles: ItermProfile[] } = JSON.parse(readFileSync(itermProfilesPath(home), 'utf8'))
+
+  assert.deepEqual(doc.Profiles.map(pick), [
     ['ttheme: default', join(home, 'orla@60-center.png'), 3, 0.2],
     ['ttheme: ttheme/orla', join(home, 'orla@60-center.png'), 3, 0.2],
     ['ttheme: ttheme/juno', '', undefined, undefined],

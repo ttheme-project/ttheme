@@ -286,7 +286,7 @@ test('a window too short for the search, the marketplace strip and three rows sa
 })
 
 test('the Remove marketplace row asks first, and on yes takes the marketplace off the list while its installed palettes stay picked', async () => {
-  const { panel, frames } = await drive([...REMOVE, ...'orla', ...APPLY])
+  const { panel, frames } = await drive([...REMOVE, ...'orla'.split(''), ...APPLY])
   assert.deepEqual(panel.removes, ['alice/ttheme-pastel'])
   assert.ok(panel.picked.has('alice@pastel/dusk'))
   assert.match(frames, /Remove alice@pastel\? Its installed palettes stay installed {3}y remove {3}n keep +esc back/)
@@ -301,14 +301,22 @@ test('the Remove marketplace row asks first, and on yes takes the marketplace of
 })
 
 test('adding a marketplace staged for removal takes the removal back and lands in its panel', async () => {
-  const { panel, frames, last } = await drive([...REMOVE, ...ADD, ...'alice/ttheme-pastel', '\r', '\x1b', '\x1b'])
+  const { panel, frames, last } = await drive([
+    ...REMOVE,
+    ...ADD,
+    ...'alice/ttheme-pastel'.split(''),
+    '\r',
+    '\x1b',
+    '\x1b',
+  ])
+
   assert.deepEqual(panel.removes, [])
   assert.match(frames.slice(frames.lastIndexOf('Enter marketplace source')), /╭─ alice@pastel ─+╮$/m)
   assert.match(last, /^ ▌ {2}● alice@pastel +│/m)
 })
 
 test('the Auto-update row turns a marketplace’s auto-update on and off, and only a change is kept', async () => {
-  const on = await drive([...AUTO, '\x1b', ...'orla', ...APPLY])
+  const on = await drive([...AUTO, '\x1b', ...'orla'.split(''), ...APPLY])
   assert.deepEqual(on.panel.auto, { 'alice/ttheme-pastel': true })
   assert.match(on.frames, /● alice@pastel {2}↻ auto-update/)
   assert.match(on.frames, /Auto-update turns on/)
@@ -321,7 +329,7 @@ test('+ Add marketplace takes a source in the panel, fetches it there, and lands
   const neon = marketplace('bob/ttheme-neon', 'bob@neon', ['glow'])
   const fetched: string[] = []
 
-  const { frames, panel, ran } = await drive([...ADD, ...'bob/ttheme-neon', '\r', 20, ...APPLY], {
+  const { frames, panel, ran } = await drive([...ADD, ...'bob/ttheme-neon'.split(''), '\r', 20, ...APPLY], {
     io: io({
       fetch: (source) => {
         fetched.push(source)
@@ -355,13 +363,17 @@ test('esc in the form goes back to the marketplaces keeping what was typed, and 
     },
   })
 
-  const left = await drive([...ADD, ...'bob/ttheme-neon', '\r', '\x1b', 120, '\x03'], { io: slow })
+  const left = await drive([...ADD, ...'bob/ttheme-neon'.split(''), '\r', '\x1b', 120, '\x03'], { io: slow })
   assert.match(left.frames, /│ [⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏] Fetching bob\/ttheme-neon… +│$/m)
   assert.match(left.last, /│ │ bob\/ttheme-neon +│ │$/m)
   assert.match(left.last, /\[BROWSE\] enter open/)
   assert.deepEqual(left.panel.adds, [])
   const twice = ['\x03', '\x03']
-  const again = await drive([...ADD, ...'bob/ttheme-neon', '\r', '\x1b', 120, '\r', '\r', 20, ...twice], { io: slow })
+
+  const again = await drive([...ADD, ...'bob/ttheme-neon'.split(''), '\r', '\x1b', 120, '\r', '\r', 20, ...twice], {
+    io: slow,
+  })
+
   assert.equal(fetches, 2)
   assert.deepEqual(
     again.panel.adds.map((m) => m.id),
@@ -375,7 +387,7 @@ test('a marketplace the form asked for and left, then added from Search, is adde
   const fetch = () => new Promise<Marketplace>((resolve) => setTimeout(() => resolve(neon), 60))
 
   const { frames, panel } = await drive(
-    [...ADD, ...'bob/ttheme-neon', '\r', '\x1b', 120, DOWN, '\r', 20, ' ', 20, UP, 20, '\x03', '\x03'],
+    [...ADD, ...'bob/ttheme-neon'.split(''), '\r', '\x1b', 120, DOWN, '\r', 20, ' ', 20, UP, 20, '\x03', '\x03'],
     { io: io({ index, fetch }) },
   )
 
@@ -518,7 +530,7 @@ test('Search marketplace opens a screen of its own that loads the marketplace li
 })
 
 test('a filter that matches no palette says so under the head rows', async () => {
-  const { frames } = await drive([...'zzz', 20, '\x1b', '\x1b'])
+  const { frames } = await drive([...'zzz'.split(''), 20, '\x1b', '\x1b'])
   assert.match(frames, /^ {4}No palettes match 'zzz'/m)
 })
 
@@ -531,12 +543,12 @@ test('typing in the search filters the list at once, a whole palette name includ
       ),
     )
 
-  const typed = await drive([...SEARCH, 20, ...'glow', '\x1b', '\x1b', '\x1b'], { io: io({ index }) })
+  const typed = await drive([...SEARCH, 20, ...'glow'.split(''), '\x1b', '\x1b', '\x1b'], { io: io({ index }) })
   assert.match(typed.frames, / Search marketplace \(2 found\)$/m)
   assert.match(typed.frames, / Search marketplace \(1 found\)\n.*\n │ ⌕ glow_/)
-  const part = await drive([...SEARCH, 20, ...'glo', '\x1b', '\x1b', '\x1b'], { io: io({ index }) })
+  const part = await drive([...SEARCH, 20, ...'glo'.split(''), '\x1b', '\x1b', '\x1b'], { io: io({ index }) })
   assert.match(part.frames, /⌕ No marketplaces match 'glo'/)
-  const seeded = await drive([...'zzz', '\r', 20, '\x1b', '\x1b', '\x1b', '\x1b'], { io: io({ index }) })
+  const seeded = await drive([...'zzz'.split(''), '\r', 20, '\x1b', '\x1b', '\x1b', '\x1b'], { io: io({ index }) })
   assert.match(seeded.frames, /│ ⌕ zzz_ +│/)
   assert.match(seeded.frames, /⌕ No marketplaces match 'zzz'/)
 })
@@ -552,7 +564,10 @@ test('a name the provider reads finds its work once typing stops, asking once fo
     )
   }
 
-  const { frames } = await drive([...SEARCH, 20, ...'星降', 800, '\x1b', '\x1b', '\x1b'], { io: io({ names }) })
+  const { frames } = await drive([...SEARCH, 20, ...'星降'.split(''), 800, '\x1b', '\x1b', '\x1b'], {
+    io: io({ names }),
+  })
+
   assert.deepEqual(asked, ['星降'])
   assert.match(frames, /Looking up names…/)
 })
@@ -562,7 +577,7 @@ test('a search nothing answers offers a request and the guide, and enter on the 
 
   const names = () => Promise.resolve([{ id: 'w/9', label: 'Moonlit Harbor', names: [], tags: [] }])
 
-  const { frames } = await drive([...SEARCH, 20, ...'moonlit', 800, '\r', 20, '\x1b', '\x1b', '\x1b'], {
+  const { frames } = await drive([...SEARCH, 20, ...'moonlit'.split(''), 800, '\r', 20, '\x1b', '\x1b', '\x1b'], {
     io: io({
       names,
       visit: (url) => {
@@ -583,7 +598,7 @@ test('a search nothing answers offers a request and the guide, and enter on the 
 test('where no browser can open, enter on the request shows the address instead', async () => {
   const names = () => Promise.resolve([{ id: 'w/9', label: 'Moonlit Harbor', names: [], tags: [] }])
 
-  const { frames } = await drive([...SEARCH, 20, ...'moonlit', 800, '\r', 20, '\x1b', '\x1b', '\x1b'], {
+  const { frames } = await drive([...SEARCH, 20, ...'moonlit'.split(''), 800, '\r', 20, '\x1b', '\x1b', '\x1b'], {
     columns: 160,
     io: io({ names, visit: () => false }),
   })
@@ -597,15 +612,18 @@ test('a search taken back while its longer name is asked keeps the works it foun
       ? Promise.resolve([{ id: 'w/1', label: 'スターフォール', names: ['Starfall'], tags: [] }])
       : new Promise<NameHit[]>((resolve) => setTimeout(() => resolve([]), 1000))
 
-  const { frames } = await drive([...SEARCH, 20, ...'星降', 800, 'ろ', 700, '\x7f', 1200, '\x1b', '\x1b', '\x1b'], {
-    io: io({ names }),
-  })
+  const { frames } = await drive(
+    [...SEARCH, 20, ...'星降'.split(''), 800, 'ろ', 700, '\x7f', 1200, '\x1b', '\x1b', '\x1b'],
+    {
+      io: io({ names }),
+    },
+  )
 
   assert.match(frames.split(FRAME).findLast((frame) => frame.includes('星降')) ?? '', /Starfall/)
 })
 
 test('a name lookup that failed stops saying so once the search text changes', async () => {
-  const { frames } = await drive([...SEARCH, 20, ...'orl', 800, '\x15', 30, '\x1b', '\x1b'], {
+  const { frames } = await drive([...SEARCH, 20, ...'orl'.split(''), 800, '\x15', 30, '\x1b', '\x1b'], {
     io: io({
       index: () => Promise.reject(new Error('cannot reach the list')),
       names: () => Promise.reject(new Error('the name service is away')),
@@ -658,7 +676,7 @@ test('enter on a listed marketplace adds it and goes back to its card, and ← B
 
   const fetched: string[] = []
 
-  const { frames, panel } = await drive([...SEARCH, 20, '\r', 20, ...'glow', ...APPLY], {
+  const { frames, panel } = await drive([...SEARCH, 20, '\r', 20, ...'glow'.split(''), ...APPLY], {
     io: io({
       index,
       fetch: (source) => {
@@ -685,14 +703,14 @@ test('a source the form cannot read or fetch says why under the field, and one a
   const { frames, panel, last } = await drive([
     ...ADD,
     '\r',
-    ...'bob',
+    ...'bob'.split(''),
     '\r',
     '\x15',
-    ...'bob/ttheme-neon',
+    ...'bob/ttheme-neon'.split(''),
     '\r',
     20,
     '\x15',
-    ...'alice/ttheme-pastel',
+    ...'alice/ttheme-pastel'.split(''),
     '\r',
     '\x03',
   ])
@@ -705,7 +723,19 @@ test('a source the form cannot read or fetch says why under the field, and one a
 })
 
 test('enter with something staged opens a review of it, and esc goes back to the list', async () => {
-  const { frames, ran } = await drive([...ORLA, DOWN, ' ', '\x1b', ...REMOVE, ...'orla', '\r', 20, '\x1b', ...APPLY])
+  const { frames, ran } = await drive([
+    ...ORLA,
+    DOWN,
+    ' ',
+    '\x1b',
+    ...REMOVE,
+    ...'orla'.split(''),
+    '\r',
+    20,
+    '\x1b',
+    ...APPLY,
+  ])
+
   assert.match(frames, /Review changes/)
   assert.match(frames, /Marketplaces \(1\)/)
   assert.match(frames, /Palettes \(1 to install\)/)
@@ -742,7 +772,7 @@ test('? shows the keys and marks over the list until ? or esc, typing filters th
   assert.match(frames, /Type to filter/)
   assert.doesNotMatch(last, /Type to filter/)
   assert.deepEqual([...panel.picked].sort(), ['alice@pastel/dusk', 'ttheme/orla'])
-  const ran = await drive(['?', ...'search', '\r', '\x03'])
+  const ran = await drive(['?', ...'search'.split(''), '\r', '\x03'])
   assert.match(ran.frames, /▶ Marketplaces +enter on ⌕ Search +Find one on GitHub/)
   assert.doesNotMatch(ran.frames.split('\u0001').at(-2) ?? '', /space +Pick or unpick/)
   assert.match(ran.last, /\[SEARCH\]/)
@@ -752,7 +782,7 @@ test('applying shows what the work reports and waits for it, and done stays unti
   let calls = 0
 
   const { frames, ran, log, failed, panel } = await drive(
-    [...REMOVE, ...'orla', '\r', '\r', 30, '\x1b', '\r', 350, '\r'],
+    [...REMOVE, ...'orla'.split(''), '\r', '\r', 30, '\x1b', '\r', 350, '\r'],
     {
       io: io({
         apply: async (_, report) => {
@@ -783,7 +813,7 @@ test('applying shows what the work reports and waits for it, and done stays unti
 })
 
 test('a failed apply says so, keeps what it reported, and still closes on enter', async () => {
-  const { frames, failed, log } = await drive([...REMOVE, ...'orla', ...APPLY], {
+  const { frames, failed, log } = await drive([...REMOVE, ...'orla'.split(''), ...APPLY], {
     io: io({
       apply: (_, report) => {
         report.say('Removed alice@pastel')
@@ -800,12 +830,12 @@ test('a failed apply says so, keeps what it reported, and still closes on enter'
 })
 
 test('ctrl+r stages the update of an installed palette marked ⇡, and does nothing on one without', async () => {
-  const taken = await drive([...'dusk', '\x12', ...APPLY], { updates: ['alice@pastel/dusk'] })
+  const taken = await drive([...'dusk'.split(''), '\x12', ...APPLY], { updates: ['alice@pastel/dusk'] })
   assert.deepEqual(taken.panel.renew, ['alice@pastel/dusk'])
   assert.match(taken.frames, /dusk +⇡ update/)
   assert.match(taken.frames, /Palettes \(1 to update\)/)
   assert.match(taken.frames, /Applied \(1 updated\)/)
-  const none = await drive([...'orla', '\x12', '\x03'], { updates: ['alice@pastel/dusk'] })
+  const none = await drive([...'orla'.split(''), '\x12', '\x03'], { updates: ['alice@pastel/dusk'] })
   assert.deepEqual(none.panel.renew, [])
 })
 

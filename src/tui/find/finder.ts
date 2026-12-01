@@ -21,6 +21,7 @@ import {
 import type { Manifest, PaletteEntry } from '../../core/manifest.ts'
 import { TUNE } from '../../core/picture-panel.ts'
 import { SCENES } from '../../core/scenes.ts'
+import { characters } from '../../core/text.ts'
 import { POSITIONS } from '../../core/theme.ts'
 import type { Pick } from '../../pictures/fit.ts'
 import { Renderer } from '../../pictures/render.ts'
@@ -1064,7 +1065,11 @@ export class Finder {
     }
 
     if ('text' in said) {
-      this.typeAccount([...`${ask.typed}${plain(said.text).trim()}`].slice(0, ACCOUNT_MOST).join(''))
+      this.typeAccount(
+        characters(`${ask.typed}${plain(said.text).trim()}`)
+          .slice(0, ACCOUNT_MOST)
+          .join(''),
+      )
     } else {
       ask.note = said.note
       this.paint.draw()

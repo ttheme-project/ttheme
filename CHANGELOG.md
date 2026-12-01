@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A paste that reaches a text field's 1,024-character limit no longer cuts an emoji such as a family or a flag in half: the field counts characters as you see them. find's account field takes a paste the same way.
+
 ## 1.2.117
 
 - `~/.config/ttheme` now holds only what you chose: your settings, your installed palettes, tunings, pins and own palettes, so it can go into your dotfiles as it is. The command, your pictures and the files made for your shell and terminals move to `~/.local/share/ttheme`, what this Mac remembers to `~/.local/state/ttheme`, and the marketplaces and the list of works to `~/.cache/ttheme`, each under its `XDG_*` variable when you set it. The next `init` moves them and points your shell's line at the new folder. An update from 1.2.116 or before ends with "unreadable after the update" once, though the update went through: the older version looks for itself where it no longer is. Tabs left open from before the move may show an error until they close.

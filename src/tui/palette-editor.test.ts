@@ -132,7 +132,7 @@ test('# takes hex, rgb() or oklch(), and a paste sets the focused slot', () => {
   assert.equal(parseColor('rgb(0 128 255)'), '#0080ff')
   assert.match(parseColor('oklch(70% 0.1 250)') ?? '', /^#[0-9a-f]{6}$/)
   assert.equal(parseColor('red'), undefined)
-  const e = press(editor(), ...RED, 'right', '#', ...'ff0000', 'enter')
+  const e = press(editor(), ...RED, 'right', '#', ...'ff0000'.split(''), 'enter')
   assert.equal(e.colors().ansi[9], '#ff0000')
   e.paste('rgb(0 0 255)')
   assert.equal(e.colors().ansi[9], '#0000ff')
@@ -518,7 +518,7 @@ test('a spot on the sample finds its slots, and enter goes to the slot', () => {
 test('? lists what each key does, typing filters the list and enter runs the one chosen', () => {
   const e = press(editor(), '?')
   assert.ok(helpOf(e))
-  press(e, ...'relations', 'enter')
+  press(e, ...'relations'.split(''), 'enter')
   assert.equal(e.modal, undefined)
   assert.equal(e.view, 'relations')
   press(e, '?', 'esc')

@@ -3,7 +3,7 @@ import { BUILTIN } from '../../core/theme.ts'
 import { isRemote, parseSource, shownSource } from '../../store/sources.ts'
 import { fit } from '../ansi.ts'
 import { rowSpot } from '../palette-prompt.ts'
-import { boxEdge, buttonOf, moreOf } from '../parts.ts'
+import { buttonOf, CORNERS, moreOf } from '../parts.ts'
 import { LOOKS, MARKS, type Paint } from '../style.ts'
 import { zone } from '../zones.ts'
 import type { Detail, Spot } from './types.ts'
@@ -70,7 +70,7 @@ export function edge(
   lit: boolean,
 ): string {
   const frame = (text: string) => (lit ? p.accent(text) : p.dim(text))
-  const [left = '', right = ''] = [...boxEdge(2, at)]
+  const [left, right] = CORNERS[at]
   const title = head ? ` ${fit(head, width - 8, false)} ` : ''
   const end = tail ? ` ${tail} ` : ''
   const fill = Math.max(0, width - 3 - cells(title) - cells(end) - (tail ? 1 : 0))

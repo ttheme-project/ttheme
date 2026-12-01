@@ -28,7 +28,7 @@ import {
   ruleSlots,
   slotLabel,
 } from '../core/slots.ts'
-import { inert } from '../core/text.ts'
+import { characters, inert } from '../core/text.ts'
 import {
   brightLinks,
   following,
@@ -438,7 +438,10 @@ export class PaletteEditor {
 
         return
       case 'open': {
-        const typed = [...text.toLowerCase()].filter((ch) => NAME_CHAR.test(ch)).join('')
+        const typed = characters(text.toLowerCase())
+          .filter((ch) => NAME_CHAR.test(ch))
+          .join('')
+
         this.modal = { kind: 'open', filter: modal.filter + typed, pick: 0 }
 
         return

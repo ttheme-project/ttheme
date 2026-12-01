@@ -1,4 +1,4 @@
-import { cells } from '../core/text.ts'
+import { cells, characters } from '../core/text.ts'
 import { type Piece, pieces, sequenceAt } from './ansi.ts'
 import { LOOKS, type Look, RESET } from './style.ts'
 
@@ -337,7 +337,7 @@ export function hintKey(word: string): string | undefined {
     return `${modified[1]}-${modified[2]}`
   }
 
-  return WORDS.get(word) ?? ([...word].length === 1 && word !== ' ' ? word : undefined)
+  return WORDS.get(word) ?? (characters(word).length === 1 && word !== ' ' ? word : undefined)
 }
 
 export function keyZone(word: string, text: string): string {

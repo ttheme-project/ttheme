@@ -229,7 +229,11 @@ function fromBase64url(text: string): Uint8Array {
   const out: number[] = []
 
   for (let at = 0; at + 1 < text.length; at += 4) {
-    const [a = 0, b = 0, c, d] = [...text.slice(at, at + 4)].map((ch) => BASE64.indexOf(ch))
+    const [a = 0, b = 0, c, d] = text
+      .slice(at, at + 4)
+      .split('')
+      .map((ch) => BASE64.indexOf(ch))
+
     out.push(((a << 2) | (b >> 4)) & 255)
 
     if (c !== undefined) out.push(((b << 4) | (c >> 2)) & 255)

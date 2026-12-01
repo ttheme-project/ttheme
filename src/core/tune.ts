@@ -39,7 +39,14 @@ export function parseColor(text: string): Hex | undefined {
   if (hex) {
     const h = hex[1] as string
 
-    return `#${h.length === 3 ? [...h].map((c) => c + c).join('') : h}`
+    return `#${
+      h.length === 3
+        ? h
+            .split('')
+            .map((c) => c + c)
+            .join('')
+        : h
+    }`
   }
 
   const rgb = /^rgb\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)\s*\)$/.exec(t)

@@ -94,7 +94,13 @@ function stepsOf(seed: number, count: number): Step[] {
     [3, () => ({ do: 'type', line: pick(['ttheme light', 'ttheme dark', 'ttheme auto']) })],
     [3, () => ({ do: 'appear', mode: pick(['light', 'dark'] as const) })],
     [3, () => ({ do: 'type', line: pick([`ttheme add ${ANOTHER}`, `ttheme use ${ANOTHER}`]) })],
-    [4, () => ({ do: 'preview', keys: Array.from({ length: 1 + Math.floor(next() * 3) }, () => pick([...LETTERS])) })],
+    [
+      4,
+      () => ({
+        do: 'preview',
+        keys: Array.from({ length: 1 + Math.floor(next() * 3) }, () => pick(LETTERS.split(''))),
+      }),
+    ],
   ]
 
   const total = weighted.reduce((sum, [weight]) => sum + weight, 0)

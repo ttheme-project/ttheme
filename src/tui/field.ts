@@ -1,23 +1,22 @@
-import { graphemes } from '../core/text.ts'
+import { characters } from '../core/text.ts'
 
 const CONTROL = /[\p{Cc}\p{Bidi_Control}]/u
 
 const PASTE_MOST = 1024
 
 function printable(key: string): boolean {
-  return [...key].length === 1 && !CONTROL.test(key)
+  return characters(key).length === 1 && !CONTROL.test(key)
 }
 
 export function plain(text: string): string {
-  return [...text.replace(/[\r\n\t]+/g, ' ')].filter(printable).join('')
+  return characters(text.replace(/[\r\n\t]+/g, ' '))
+    .filter(printable)
+    .join('')
 }
 
 export function edit(value: string, key: string, accept: (ch: string) => boolean = () => true): string | undefined {
   if (key === 'backspace') {
-    return [...graphemes(value)]
-      .slice(0, -1)
-      .map((part) => part.segment)
-      .join('')
+    return characters(value).slice(0, -1).join('')
   }
 
   if (key === 'ctrl-u') {
@@ -51,6 +50,8 @@ export class Field {
   }
 
   paste(text: string): void {
-    this.value = [...(this.value + plain(text))].slice(0, PASTE_MOST).join('')
+    this.value = characters(this.value + plain(text))
+      .slice(0, PASTE_MOST)
+      .join('')
   }
 }

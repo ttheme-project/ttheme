@@ -1,7 +1,7 @@
 import type { Readable, Writable } from 'node:stream'
 import { aboutIn, aboutOf, leadOf, type Shelves, shelvesOf, type Work, wordsOf, worksFor } from '../core/commons.ts'
 import { type PaletteEntry, swatch } from '../core/manifest.ts'
-import { cells, containsText } from '../core/text.ts'
+import { cells, characters, containsText } from '../core/text.ts'
 import { BUILTIN, isBuiltin, publisherOf, slugOf } from '../core/theme.ts'
 import { Field } from './field.ts'
 import { capped } from './keycaps.ts'
@@ -1053,7 +1053,7 @@ export class SearchHint {
     const still = this.fx === 'decode' ? (ch: string) => !/[a-z0-9]/i.test(ch) : (ch: string) => ch === ' '
     const noise = (i: number) => (Math.imul(i + 1, 2654435761) ^ Math.imul(this.seed + this.step * 131, 40503)) >>> 0
 
-    return [...this.example]
+    return characters(this.example)
       .map((ch, i) => (i + ((i * 7 + this.seed) % 3) < keep || still(ch) ? ch : (pool[noise(i) % pool.length] ?? ch)))
       .join('')
   }

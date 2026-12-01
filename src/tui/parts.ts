@@ -1,5 +1,6 @@
 import type { Hex } from '../core/color.ts'
 import { PIXELS } from '../core/mark.ts'
+import { characters } from '../core/text.ts'
 import { fit } from './ansi.ts'
 import { cap } from './keycaps.ts'
 import { FG_RESET, MARKS, type Paint } from './style.ts'
@@ -106,14 +107,14 @@ export function checkOf(p: Paint, ok: boolean | undefined): string {
   return ok === undefined ? p.dim(MARKS.none) : ok ? p.dim(MARKS.ok) : p.bold(MARKS.miss)
 }
 
-const CORNERS = { top: '╭╮', mid: '├┤', bottom: '╰╯' }
+export const CORNERS = { top: ['╭', '╮'], mid: ['├', '┤'], bottom: ['╰', '╯'] } as const
 
 export function boxEdge(width: number, at: keyof typeof CORNERS, labels: [number, string][] = []): string {
-  const [left, right] = [...CORNERS[at]]
-  const line = [...`${left}${'─'.repeat(Math.max(0, width - 2))}${right}`]
+  const [left, right] = CORNERS[at]
+  const line = [left, ...Array.from({ length: Math.max(0, width - 2) }, () => '─'), right]
 
   for (const [col, text] of labels) {
-    ;[...text].forEach((ch, i) => {
+    characters(text).forEach((ch, i) => {
       if (col + i > 0 && col + i < width - 1) {
         line[col + i] = ch
       }
@@ -129,8 +130,8 @@ export function boxTitle(
   edge: (text: string) => string,
   paint: (text: string) => string,
 ): string {
-  const line = [...boxEdge(width, 'top', [[2, title]])]
-  const end = 2 + [...title].length
+  const line = characters(boxEdge(width, 'top', [[2, title]]))
+  const end = 2 + characters(title).length
 
   return `${edge(line.slice(0, 2).join(''))}${paint(title)}${edge(line.slice(end).join(''))}`
 }

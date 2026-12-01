@@ -47,6 +47,10 @@ export function graphemes(text: string): Intl.Segments {
   return segmenter.segment(text)
 }
 
+export function characters(text: string): string[] {
+  return Array.from(graphemes(text), (part) => part.segment)
+}
+
 const KATAKANA = /[ァ-ヶ]/g
 
 const SPACE = /[\s\p{P}\p{S}]+/gu

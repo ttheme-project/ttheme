@@ -1,4 +1,4 @@
-import { cells } from '../core/text.ts'
+import { cells, characters } from '../core/text.ts'
 import { fit, pieces } from './ansi.ts'
 import type { Bar, Hint } from './bar.ts'
 import { Field } from './field.ts'
@@ -337,7 +337,7 @@ const EDGES = /^[─│╭╮╯╰├┤┬┴┼┌┐└┘]$/u
 function edgeAt(line: string, col: number): boolean {
   let at = 0
 
-  for (const ch of pieces(line).flatMap((piece) => (piece.sequence ? [] : [...piece.text]))) {
+  for (const ch of pieces(line).flatMap((piece) => (piece.sequence ? [] : characters(piece.text)))) {
     if (at === col) {
       return EDGES.test(ch)
     }

@@ -70,6 +70,7 @@
         ],
         "typescript/no-implied-eval": "error",
         "typescript/no-misused-promises": "error",
+        "typescript/no-misused-spread": "error",
         "typescript/only-throw-error": "error",
         "typescript/require-array-sort-compare": "error",
         "typescript/restrict-template-expressions": [

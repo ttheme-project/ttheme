@@ -2,7 +2,7 @@ import { httpSource, Names, type Source } from '@kecan0406/aninames'
 import { AGENT } from '../core/booru.ts'
 import { isTag } from '../core/commons.ts'
 import { type CastMember, cutSlug, type NameHit, slugOfTag, type TaggedWork, type WorkName } from '../core/names.ts'
-import { inert } from '../core/text.ts'
+import { characters, inert } from '../core/text.ts'
 
 const NAMES_URL = 'https://names.ttheme.dev'
 
@@ -57,7 +57,7 @@ const SURE = new Set(['name', 'family', 'prefix'])
 
 function sureOf(match: unknown, query: string): boolean {
   if (match === 'part') {
-    return [...query].length >= (LATIN_QUERY.test(query) ? 5 : 3)
+    return characters(query).length >= (LATIN_QUERY.test(query) ? 5 : 3)
   }
 
   return typeof match === 'string' && SURE.has(match)

@@ -245,6 +245,12 @@ dir = "{{config_root}}/site"
 depends = ["build"]
 run = "bun install --frozen-lockfile && bun build.ts && ./node_modules/.bin/tsc --noEmit -p . && ./node_modules/.bin/tsc --noEmit -p client && ./node_modules/.bin/xss-scan && ./node_modules/.bin/xss-scan --cwd client -p tsconfig.json"
 
+[tasks."site:design-system"]
+description = "rebuild the Design System artifact's derived files from the site's own build into tools/design-system/out/project: the stylesheet, the fonts, tokens.json resolved in Chrome and every card's preview rendered by the site's components; `-- --shots` screenshots each card, card names limit the previews"
+dir = "{{config_root}}/site"
+depends = ["site:build"]
+run = "bun ../tools/design-system/build.ts"
+
 [tasks."site:install"]
 description = "install the showcase site's packages, once for every task that needs them: bun test runs the site's tests too, so a test task beside site:check no longer races its install"
 hide = true

@@ -1,0 +1,298 @@
+// tokens.json for the Design System artifact: the colours and shadows build.ts resolved per theme, the site's type,
+// spacing, radius and tracking scales, each with a usage note. Values follow site/app/globals.css; the notes are
+// written here.
+
+export const COLOR_USAGE: Record<string, string> = {
+  background:
+    "bg-background. The page: the worn palette's background (--bg). Every surface but a raised one is this color.",
+  foreground:
+    "text-foreground. Names, headings and body text: the palette's foreground (--fg). On background, card and popover.",
+  card: 'bg-card. The same color as background: a card, a field or a pressed toggle is told apart by its hairline and shadow, never by a lighter fill.',
+  'card-foreground': 'text-card-foreground. Text on card.',
+  popover:
+    "bg-popover. A popover's solid fill (the palette's background); menus, search and the picker use glass-panel instead.",
+  'popover-foreground': 'text-popover-foreground. Text on popover.',
+  primary:
+    "The worn palette's cursor color (--cu), its one accent: the page's main button, links, focus, the current item, the applied card. Never decoration or a section heading. As small text it never carries a meaning alone.",
+  'primary-foreground': "text-primary-foreground. Text and icons on primary: the palette's background.",
+  secondary: "bg-secondary. The palette's selection color (--se): a hover fill and selected text.",
+  'secondary-foreground': 'text-secondary-foreground. Text on secondary.',
+  muted:
+    'bg-muted. foreground at 6% over background (OKLab): ghost hover, a row hover; bg-muted/65 for a track or a command row.',
+  'muted-foreground':
+    'text-muted-foreground. foreground at 62%: ids, counts, labels, taglines, on background, card and muted. Not on accent, where it falls under 4.5:1 on many palettes. 80% under prefers-contrast: more.',
+  'soft-foreground':
+    'text-soft-foreground. foreground at 82%: resting controls, body copy next to a name. 92% under prefers-contrast: more.',
+  'faint-foreground':
+    'foreground at 42%: placeholders and the search icon only; never text a person must read. 66% under prefers-contrast: more.',
+  accent: 'bg-accent. primary at 15% over background: the current row in a list or menu, a tinted icon tile in a menu.',
+  'accent-foreground': 'text-accent-foreground. Text on accent.',
+  destructive: "text-destructive. The palette's ansi1 (--a1): something stopped working. Always with a word.",
+  success: "text-success. The palette's ansi2 (--a2): a contrast check that passes, always beside its number.",
+  warning:
+    "text-warning. The palette's ansi3 (--a3): a contrast check a marketplace palette fails, beside its number. Advisory, never refusal.",
+  star: "GitHub's star, beside a star count: a fixed gold, one per mode.",
+  raised:
+    "bg-raised. foreground at 9% in dark mode, the page's own background in light: the header's GitHub link (Button raised) and the landing's credit tab.",
+  'raised-edge':
+    'border-raised-edge. foreground at 22%: the hairline of the raised GitHub link and the credit tab. 40% under prefers-contrast: more.',
+  border:
+    'border-border. foreground at 14%: every hairline. Never text, never a meaning on its own. 36% under prefers-contrast: more.',
+  input: 'border-input. foreground at 26%: a hairline on hover. 50% under prefers-contrast: more.',
+  ring: 'ring-ring. The cursor color: focus, a solid 2px ring with a 2px offset in background; a field adds ring-4 ring-ring/35.',
+  overlay: "bg-overlay. A dialog's backdrop: the shadow ink at 44% in dark mode, 34% in light.",
+  glass:
+    'bg-glass. background at 72%, under blur 14px: the folded header and a glass Badge on a picture. Solid under prefers-reduced-transparency.',
+  'glass-panel':
+    'bg-glass-panel. foreground 5% over background, at 70%, under blur 24px: the header menus, the search and the picker.',
+  sidebar: 'bg-sidebar. foreground at 3%: the workspace sidebar and page bands a hair above background.',
+}
+
+export const SHADOW_USAGE: Record<string, string> = {
+  'shadow-sm':
+    'shadow-sm: a resting card, a pressed toggle, a raised pill. Two layers of the shadow ink at strength × 4% and × 9%.',
+  'shadow-md': 'shadow-md: a hovered card. Layers at strength × 3% and × 17%.',
+  'shadow-lg': 'shadow-lg: popovers, dialogs and raised terminal windows. Layers at strength × 4% and × 14%.',
+  'shadow-glow':
+    "shadow-glow: the page's one main button (Button main and lead, the phone header's Install). The worn primary itself at 70%; the one shadow that is not ink.",
+  'drop-shadow-md': "drop-shadow-md: a terminal's app icon. The ink at strength × 14%.",
+}
+
+const DISPLAY: [string, string, number, string, string, string][] = [
+  [
+    'display-hero',
+    '68px',
+    1.08,
+    '-0.02em',
+    'use souryuu-asuka-langley',
+    'text-display-hero. The landing headline; fluid clamp(44px, 4.72vw, 68px).',
+  ],
+  [
+    'display-xl',
+    '72px',
+    1.02,
+    '-0.02em',
+    'Neon Genesis Evangelion',
+    "text-display-xl. A work page's name; fluid clamp(40px, 6vw, 72px).",
+  ],
+  [
+    'display-lg',
+    '44px',
+    1.1,
+    '-0.01em',
+    'Browse',
+    "text-display-lg. Page titles, the Browse switch, the drawer's links; fluid clamp(28px, 3.2vw, 44px).",
+  ],
+  [
+    'display-md',
+    '30px',
+    1.15,
+    '-0.01em',
+    'ttheme',
+    'text-display-md. The wordmark at the top of a page, section titles on a work page; fluid clamp(24px, 2.4vw, 30px).',
+  ],
+  [
+    'display-sm',
+    '24px',
+    1.15,
+    '-0.01em',
+    'hatsune-miku',
+    "text-display-sm. A name on a card, a marketplace's id, the folded wordmark; fluid clamp(20px, 1.9vw, 24px).",
+  ],
+  [
+    'mega',
+    '300px',
+    0.85,
+    '-0.04em',
+    'ttheme',
+    "text-mega. The landing footer's wordmark only, cropped through its glyphs; fluid clamp(88px, 20.83vw, 300px).",
+  ],
+]
+
+const TEXT: [string, string, number, number, string | null, string, string][] = [
+  [
+    'text-base',
+    '15px',
+    1.55,
+    400,
+    null,
+    'Every palette is checked for readable text before it ships.',
+    'text-base. Running text and search fields.',
+  ],
+  ['text-sm', '13px', 1.55, 500, null, 'Browse Palettes', 'text-sm. Controls, buttons (600), rows, popover text.'],
+  ['text-xs', '12px', 1.55, 500, null, 'Updated 2 days ago', 'text-xs. Taglines, counts, terminal tabs, the tip.'],
+  [
+    'text-2xs-caps',
+    '11px',
+    1.3,
+    700,
+    '0.08em',
+    'SECTION',
+    'text-2xs font-bold uppercase tracking-caps. Section labels.',
+  ],
+  [
+    'text-2xs-badge',
+    '11px',
+    1.3,
+    600,
+    '0.025em',
+    'BUILT IN',
+    'text-2xs font-semibold uppercase tracking-wide. Badges.',
+  ],
+]
+
+const MONO: [string, string, number, number, string, string][] = [
+  [
+    'text-code',
+    '12.5px',
+    1.6,
+    400,
+    'ttheme use hatsune-miku',
+    'font-mono text-code. Terminal screens and command rows.',
+  ],
+  [
+    'mono-xs',
+    '12px',
+    1.55,
+    400,
+    'kecan0406@bemani/alice',
+    "font-mono text-xs. Ids, hex values, a marketplace palette's full id.",
+  ],
+]
+
+const STEPS: [string, string][] = [
+  ['0.5', 'gap-0.5: toggles inside a group; inside a pill.'],
+  ['1', "Small insets: a Kbd, a badge's vertical padding."],
+  ['1.5', 'gap-1.5: icon to label in small controls; between dots.'],
+  ['2', 'gap-2: icon to label in buttons and rows.'],
+  ['2.5', "gap-2.5: rows of controls; a badge's horizontal padding."],
+  ['3', "gap-3: between blocks in the docs; a bordered box's vertical padding (py-3)."],
+  ['3.5', 'Card rows and popover padding.'],
+  ['4', "gap-4: between cards and tiles; a bordered box's horizontal padding (px-4)."],
+  ['4.5', "px-4.5: inside a card or a panel; a terminal screen's side padding."],
+  ['5', 'The page gutter: the track is min(1280px, 100% - 40px).'],
+  ['6', 'A heading or a step from what comes before it.'],
+  ['8', 'Section padding on wide screens.'],
+  ['13', "The landing's header overlap and large section gaps."],
+]
+
+const RADII: [string, string, string][] = [
+  ['radius', '10px', 'The base. Change only this.'],
+  ['radius-sm', '6px', 'rounded-sm: a Kbd, a small tile.'],
+  ['radius-md', '8px', 'rounded-md: swatches, a terminal tab, the tip.'],
+  ['radius-lg', '10px', 'rounded-lg: fields, command rows, tab tracks, list rows.'],
+  ['radius-xl', '14px', 'rounded-xl: every terminal window, popovers that hold no cards, a MeltCard inside a popover.'],
+  ['radius-2xl', '18px', "rounded-2xl: a work's tile (WorkThumb), the credit tab."],
+  ['radius-3xl', '22px', 'rounded-3xl: cards, covers, and the popovers that hold cards (menus, search, picker).'],
+  ['radius-4xl', '26px', 'rounded-4xl: defined by the scale, unused so far.'],
+  ['radius-full', '9999px', 'rounded-full: every button, toggle groups, badges, dots and the mode pill.'],
+]
+
+type ThemeEntry = { readonly id: string; readonly name: string }
+
+type Resolved = Record<string, { colors: Record<string, string>; shadows: Record<string, string> }>
+
+const head = () => Bun.spawnSync(['git', 'rev-parse', '--short', 'HEAD']).stdout.toString().trim()
+
+export function tokensJson(themes: readonly ThemeEntry[], resolved: Resolved, fonts: object[]) {
+  const perTheme = (pick: (one: Resolved[string]) => Record<string, string>, name: string) =>
+    Object.fromEntries(
+      themes.map(({ id }) => [id, (pick(resolved[id] as Resolved[string]) as Record<string, string>)[name]]),
+    )
+
+  return {
+    name: 'ttheme',
+    version: 6,
+    meta: {
+      source: 'github',
+      repo: 'ttheme-project/ttheme',
+      ref: `main@${head()}`,
+      package: 'site',
+      paths: { tokens: ['site/app/globals.css'], build: ['tools/design-system/build.ts'] },
+      synced: new Date().toISOString().slice(0, 10),
+      note: "Every colour token is a mix of the worn palette's slots; the values here are Chrome's resolution of site/app/globals.css for hatsune-miku and souryuu-asuka-langley in each mode, with no contrast or transparency preference.",
+    },
+    color: {
+      themes: themes.map(({ id, name }) => ({ id, name })),
+      tokens: Object.entries(COLOR_USAGE).map(([name, usage]) => ({
+        name,
+        value: perTheme((one) => one.colors, name),
+        usage,
+      })),
+    },
+    type: {
+      fonts,
+      families: {
+        sans: "'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif",
+        display:
+          "'Nunito', 'Nunito Fallback', 'Hiragino Maru Gothic ProN', 'Hiragino Maru Gothic Pro', 'BIZ UDGothic', 'BIZ UDGothic Fallback', sans-serif",
+        mono: "'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
+      },
+      groups: [
+        {
+          name: 'Display',
+          family: 'display',
+          styles: DISPLAY.map(([name, fontSize, lineHeight, letterSpacing, sample, usage]) => ({
+            name,
+            fontSize,
+            lineHeight,
+            fontWeight: 900,
+            letterSpacing,
+            sample,
+            usage,
+          })),
+        },
+        {
+          name: 'Text',
+          family: 'sans',
+          styles: TEXT.map(([name, fontSize, lineHeight, fontWeight, letterSpacing, sample, usage]) => ({
+            name,
+            fontSize,
+            lineHeight,
+            fontWeight,
+            ...(letterSpacing ? { letterSpacing } : {}),
+            sample,
+            usage,
+          })),
+        },
+        {
+          name: 'Mono',
+          family: 'mono',
+          styles: MONO.map(([name, fontSize, lineHeight, fontWeight, sample, usage]) => ({
+            name,
+            fontSize,
+            lineHeight,
+            fontWeight,
+            sample,
+            usage,
+          })),
+        },
+      ],
+    },
+    spacing: {
+      note: "Tailwind's scale on a 4px base (--spacing: 0.25rem). Use steps as utilities (p-4.5, gap-2.5); an arbitrary value is off the system, save layout tracks, breakpoints and blur.",
+      tokens: [
+        { name: 'spacing', value: '4px', usage: 'The base; every step is a multiple of it.' },
+        ...STEPS.map(([step, usage]) => ({ name: `step-${step}`, value: `${Number(step) * 4}px`, usage })),
+      ],
+    },
+    radius: {
+      note: 'One base, --radius: 10px; the rest are multiples (sm 0.6, md 0.8, lg 1, xl 1.4, 2xl 1.8, 3xl 2.2, 4xl 2.6). Things you type into are square-ish, things you press are pills, things you look at are soft.',
+      tokens: RADII.map(([name, value, usage]) => ({ name, value, usage })),
+    },
+    shadow: {
+      note: 'A shadow takes its colour from the page it falls on, never black: --shadow-ink is the worn --bg with its lightness and its OKLab a and b scaled, and --shadow-strength scales every layer (3.4 in dark mode, 1 in light). Each tier is a wide ambient layer and a key layer with a negative spread; the hairline draws the edge. shadow-glow alone casts the primary.',
+      tokens: Object.entries(SHADOW_USAGE).map(([name, usage]) => ({
+        name,
+        value: perTheme((one) => one.shadows, name),
+        usage,
+      })),
+    },
+    tracking: {
+      tokens: [
+        { name: 'tracking-caps', value: '0.08em', usage: 'tracking-caps: uppercase section labels.' },
+        { name: 'tracking-wide', value: '0.025em', usage: 'tracking-wide: badges.' },
+      ],
+    },
+  }
+}

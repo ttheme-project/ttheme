@@ -19,6 +19,7 @@
     ".pi/**",
     ".roo/**",
     ".windsurf/**",
+    "tools/design-system/**",
     "tools/oxlint/anti-slop/**",
     "tools/palette/**"
   ],

@@ -389,7 +389,7 @@ export function MarketplaceWorkspace({
           <Popover id="workspace-gate" label="contrast checks" inset="padded" align="start" data-gate-panel>
             <GatePanel theme={theme} gate={gate} where={where} />
           </Popover>
-          <Popover id="workspace-slots" label="slots" inset="padded" align="start" data-slots-panel>
+          <Popover id="workspace-slots" label="colors" inset="padded" align="start" data-slots-panel>
             <SlotsPanel theme={theme} />
           </Popover>
         </main>

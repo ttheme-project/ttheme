@@ -26,7 +26,9 @@ const popoverVariants = cva('m-0 border border-border bg-popover text-popover-fo
   },
 })
 
-type Align = 'start' | 'end'
+type Align = 'start' | 'center' | 'end'
+
+type Side = 'top' | 'bottom'
 
 type PopupAttrs = Omit<JSX.HtmlTag, 'class'> & {
   id: string
@@ -35,7 +37,7 @@ type PopupAttrs = Omit<JSX.HtmlTag, 'class'> & {
   'aria-label'?: string
   'data-slot': 'popover'
   'data-closed': true
-  'data-side'?: 'bottom'
+  'data-side'?: Side
   'data-align'?: Align
   'data-offset'?: string
   'data-anchor'?: string
@@ -55,6 +57,7 @@ type PopoverProps = PropsWithChildren<
       id: string
       label?: string
       align?: Align
+      side?: Side
       offset?: number
       anchor?: string
       manual?: boolean
@@ -69,6 +72,7 @@ function Popover({
   id,
   label,
   align,
+  side = 'bottom',
   offset,
   anchor,
   manual = false,
@@ -83,7 +87,7 @@ function Popover({
     'aria-label': label,
     'data-slot': 'popover',
     'data-closed': true,
-    'data-side': align ? 'bottom' : undefined,
+    'data-side': align ? side : undefined,
     'data-align': align,
     'data-offset': offset === undefined ? undefined : String(offset),
     'data-anchor': anchor,

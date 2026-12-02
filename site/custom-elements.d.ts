@@ -18,6 +18,7 @@ declare namespace JSX {
     'feature-cards': HtmlTag
     'kaomoji-rain': HtmlTag
     'lead-showcase': HtmlTag
+    'mark-mouth': HtmlTag
     'marketplace-workspace': HtmlTag
     'mode-switch': HtmlTag
     'palette-builder': HtmlTag

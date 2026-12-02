@@ -303,7 +303,7 @@ function noMarketplace(id: string): Response {
 function noWork(): Response {
   return page(
     { title: 'ttheme — no such work', description: STORE, status: 404, cache: RETRY },
-    <Missing title="No such work" text="No marketplace has a palette of this work yet." facts={facts} />,
+    <Missing title="No such work" text="No marketplace has a palette of this work yet." facts={facts} face />,
   )
 }
 
@@ -383,7 +383,7 @@ export const site = new Elysia({ name: 'site' })
   .onError('global', NotFound, () =>
     page(
       { title: 'ttheme — no such page', description: 'Nothing lives at this address.', status: 404, cache: RETRY },
-      <Missing title="No such page" text="Nothing lives at this address." facts={facts} />,
+      <Missing title="No such page" text="Nothing lives at this address." facts={facts} face />,
     ),
   )
   .onError('global', ({ error }) => {
@@ -467,7 +467,7 @@ export const site = new Elysia({ name: 'site' })
     if (!category)
       return page(
         { title: 'ttheme — no such page', description: STORE, status: 404, cache: RETRY },
-        <Missing title="No such page" text="Nothing lives at this address." facts={facts} />,
+        <Missing title="No such page" text="Nothing lives at this address." facts={facts} face />,
       )
 
     const path = categoryPath(category.slug)
@@ -582,6 +582,7 @@ export const site = new Elysia({ name: 'site' })
           title="Broken share link"
           text={`This link does not open a palette — ${found.message}`}
           facts={facts}
+          face
         />,
       )
 

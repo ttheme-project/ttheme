@@ -7,7 +7,7 @@ import { Icon } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import { GitHubLink } from './github-link'
 import { HeaderBar } from './header-bar'
-import { Mark } from './mark'
+import { Mark, MouthSpot } from './mark'
 import { NAV_DRAWER, NavDrawer } from './nav-drawer'
 import { BrowseMenu, BuilderMenu, DocsMenu, MENUS, type MenuKey, NAV_ANCHOR } from './site-menus'
 import { SiteSearch } from './site-search'
@@ -34,11 +34,13 @@ export function SiteHeader({
   wide?: boolean
 }) {
   const stars = facts.repo?.stars ?? null
+  const home = !NAV.some((item) => item.href === current)
 
   return (
     <header
       data-sticky
       data-site-header
+      data-mouth={home ? '' : undefined}
       data-fixed={fixed}
       class="sticky z-10 before:absolute before:inset-0 before:-z-1 before:border-b before:border-border before:bg-glass before:backdrop-blur-[14px] before:backdrop-saturate-130"
     >
@@ -59,7 +61,8 @@ export function SiteHeader({
               fixed ? 'text-display-sm' : 'text-display-md',
             )}
           >
-            <Mark />
+            <Mark mouth={home} />
+            {home ? <MouthSpot /> : null}
             <Wordmark />
           </a>
           <site-menus class="contents">

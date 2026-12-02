@@ -5,7 +5,7 @@ import { BROWSE_PATH, MARKETPLACES_PATH, marketplacePath, NPM_URL, REPO_URL, X_U
 import { BrandIcon, NewTab } from '@/lib/icons'
 import { BUILTIN } from '@/lib/themes'
 import { cn } from '@/lib/utils'
-import { Mark } from './mark'
+import { Mark, MouthSpot } from './mark'
 import { Wordmark } from './wordmark'
 
 const COLUMNS: { title: string; links: { label: string; href: string; brand?: SimpleIcon }[] }[] = [
@@ -93,9 +93,10 @@ function Columns({ current, plain = false }: { current: string; plain?: boolean 
             column.title === 'Your Own' && !plain && 'max-[640px]:order-3 max-[640px]:col-span-2',
           )}
           style={plain ? undefined : `--key:var(--sg${index})`}
+          data-footer-column={plain ? undefined : column.links.some((link) => link.href === current) ? 'held' : 'free'}
         >
           <h2 class="flex items-center gap-2 text-2xs font-bold tracking-caps text-muted-foreground uppercase">
-            {plain ? null : <i aria-hidden="true" class="h-1 w-3 rounded-full bg-(--key)" />}
+            {plain ? null : <i aria-hidden="true" data-glide-home class="h-1 w-3 rounded-full bg-(--key)" />}
             <span safe>{column.title}</span>
           </h2>
           <ul data-glide class="grid gap-2">
@@ -133,7 +134,7 @@ export function LandingFooter({ facts }: { facts: Facts }) {
         <div aria-hidden="true" translate="no" data-lead-footer-mega class="text-mega select-none">
           <Wordmark leading={0.85} />
         </div>
-        <div data-lead-footer-body>
+        <div data-lead-footer-body data-mouth>
           <div class="grid content-start justify-items-start gap-3">
             <a
               href="/"
@@ -141,7 +142,8 @@ export function LandingFooter({ facts }: { facts: Facts }) {
               data-slot="lockup"
               class="rounded-sm text-display-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <Mark />
+              <Mark mouth />
+              <MouthSpot />
               <Wordmark />
             </a>
             <p class="text-base font-medium">Use your favorite character</p>

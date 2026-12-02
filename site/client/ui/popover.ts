@@ -7,6 +7,8 @@ const EDGE = 16
 
 const anchors = new WeakMap<Element, Element>()
 
+const asked = new WeakMap<Element, string>()
+
 let cause: { reason: Reason; popup: Element | null } | null = null
 
 let pressed: Element | null = null
@@ -75,6 +77,8 @@ function place(popup: HTMLElement) {
   const anchor = anchorOf(popup)
 
   if (!align || !anchor) return
+
+  if (!asked.has(popup)) asked.set(popup, popup.dataset.side ?? 'bottom')
   const spot = anchor.getBoundingClientRect()
   popup.style.setProperty('--anchor-width', `${spot.width}px`)
   const width = popup.offsetWidth
@@ -82,8 +86,11 @@ function place(popup: HTMLElement) {
   const gap = Number(popup.dataset.offset ?? GAP)
   const below = window.innerHeight - spot.bottom - gap - EDGE
   const above = spot.top - gap - EDGE
-  const up = height > below && above > below
-  const edge = align === 'end' ? spot.right - width : spot.left
+  const up = asked.get(popup) === 'top' ? height <= above || above > below : height > below && above > below
+
+  const edge =
+    align === 'end' ? spot.right - width : align === 'center' ? spot.left + (spot.width - width) / 2 : spot.left
+
   const left = Math.max(EDGE, Math.min(edge, window.innerWidth - width - EDGE))
   popup.dataset.side = up ? 'top' : 'bottom'
   popup.style.top = `${up ? Math.max(EDGE, spot.top - gap - height) : spot.bottom + gap}px`

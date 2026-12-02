@@ -72,7 +72,7 @@ export function SiteHeader({
                     class={cn(ITEM, 'header-wide:pr-0')}
                   >
                     <Icon node={item.icon} class="mr-1.5 inline-block size-4 align-middle" />
-                    {item.label}
+                    <span>{item.label}</span>
                   </a>
                   <button
                     type="button"

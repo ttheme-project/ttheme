@@ -217,13 +217,15 @@
   --raised: var(--bg);
 }
 
+/* Chroma scales through OKLab's a and b, which keeps the hue: oklch(from …) loses it on a near-grey --bg, whose hue a
+   browser takes as powerless (none, read as 0), and its shadows turned red. */
 @supports (color: oklab(from red l a b)) {
   :root {
-    --shadow-ink: oklch(from var(--bg) calc(l * 0.3) calc(c * 1.5) h);
+    --shadow-ink: oklab(from var(--bg) calc(l * 0.3) calc(a * 1.5) calc(b * 1.5));
   }
 
   :root[data-mode='light'] {
-    --shadow-ink: oklch(from var(--bg) calc(l * 0.42) calc(c * 8) h);
+    --shadow-ink: oklab(from var(--bg) calc(l * 0.42) calc(a * 8) calc(b * 8));
   }
 }
 

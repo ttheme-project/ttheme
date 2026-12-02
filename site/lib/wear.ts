@@ -69,6 +69,14 @@ export function wearScript(fallback: Theme): string {
   return `(function(){try{var h=document.documentElement,s=h.style,m=document.querySelector('meta[name=theme-color]'),c=document.querySelector('link[rel=icon]'),a=[${ADVANCES.join(',')}],g='${GLYPHS}',q=localStorage.getItem('${MODE_KEY}'),l=q==='light'||(q!=='dark'&&matchMedia('(prefers-color-scheme: light)').matches),d=l?'light':'dark',w=JSON.parse(localStorage.getItem('${WEAR_KEY}')),v=w&&w.v&&w.v[d],i,e=0,k,n,o,B,F,L,M,K=${json(MARKS)};h.setAttribute('data-mode',d);h.setAttribute('data-setting',q==='light'||q==='dark'?q:'auto');if(!v||!v.length){if(!l)return;v=${light};w=null}for(i=0;i<v.length;i++)if(v[i][0].indexOf('--')===0){s.setProperty(v[i][0],v[i][1]);if(m&&v[i][0]==='--bg')m.content=v[i][1]}s.colorScheme=l?'light only':'dark only';n=w&&w.t&&w.t.name;if(typeof n==='string'){h.setAttribute('data-picked','');for(i=0;i<n.length;i++){k=g.indexOf(n[i]);e+=(k<0?${WIDEST}:a[k])+(${TRACKING})}s.setProperty('--palette-name',JSON.stringify(n));s.setProperty('--palette-work',JSON.stringify(w.t.work&&w.t.work.name||''));s.setProperty('--palette-em',String(e/1000))}o=function(x){for(var z=0;z<v.length;z++)if(v[z][0]===x)return v[z][1]};B=o('--bg');F=o('--fg');L=${LIFT};M=[L(o('--cu'),B,F),L(o('--se'),B,F),L(o('--fg'),B,F)];for(i=0;i<3;i++)s.setProperty(K[i],M[i]);if(c)c.href=(${ICON})(B,F,M)}catch(x){}})()`
 }
 
+const ENTRY_MS = 3000
+
+// A visit from outside the site opens the landing with its field wiping in, as a palette change wipes it. CSS runs
+// it from the first paint, since a slow phone runs the module script seconds later, and the picture is left alone:
+// hiding it until it loaded cost 0.2-0.3 s of LCP. A move from another page of the site, a back or forward move and
+// reduced motion open the landing as it is, and ENTRY_MS ends the entry if the wipe never ran.
+export const LEAD_ENTRY_SCRIPT = `(function(){try{var h=document.documentElement,n=performance.getEntriesByType('navigation')[0],r=document.referrer,f=function(){h.removeAttribute('data-entry')};if(matchMedia('(prefers-reduced-motion: reduce)').matches||(n&&n.type==='back_forward')||(r&&new URL(r).origin===location.origin))return;h.setAttribute('data-entry','');document.addEventListener('animationend',function(e){if(e.target instanceof Element&&e.target.hasAttribute('data-lead-solid'))f()},true);setTimeout(f,${ENTRY_MS})}catch(x){}})()`
+
 export function leadScript(cast: readonly Theme[]): string {
   const lead = cast[0] as Theme
   const vars = (mode: Mode) => json(withMarks([...wearVars(inMode(lead, mode)), ...wearOwn(inMode(lead, mode))]))

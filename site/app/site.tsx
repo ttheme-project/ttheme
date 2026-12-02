@@ -57,7 +57,7 @@ import {
   siteMeta,
   workMeta,
 } from '@/lib/titles'
-import { leadScript } from '@/lib/wear'
+import { LEAD_ENTRY_SCRIPT, leadScript } from '@/lib/wear'
 import { workPages } from '@/lib/work-page'
 import { byWork, leadOf, leadsOf, ribbon, WORK_PATH, workEntries, workPath } from '@/lib/works'
 import repo from '@/repo.json' with { type: 'json' }
@@ -415,7 +415,7 @@ export const site = new Elysia({ name: 'site' })
         cache: FIXED,
         wear: lead,
         flat: true,
-        head: leadScript(cast),
+        head: `${leadScript(cast)};${LEAD_ENTRY_SCRIPT}`,
         preload: { src: stickers[lead.name] as string, srcset: stickerSet(stickers, lead.name), sizes: STICKER_SIZES },
       },
       <Home themes={themes} features={features} facts={facts} terminals={assets.terminals} stickers={stickers} />,

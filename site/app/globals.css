@@ -1102,6 +1102,14 @@ lead-showcase > [data-site-header] {
   background: var(--lead-was, var(--cu));
 }
 
+:root[data-entry] [data-lead-was] {
+  visibility: hidden;
+}
+
+:root[data-entry] [data-lead-solid] {
+  animation: lead-wipe-a 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
 [data-lead-solid] {
   background: var(--lead-field, var(--cu));
 }

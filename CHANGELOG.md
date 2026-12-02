@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Opening the site's landing page from outside the site wipes its colored field in from the right edge, as a change of palette does.
 - The site's landing page draws its character sooner on a slow connection: the picture is AVIF, about 60% of the bytes it was, and a phone that needs a little more than the smaller size gets one between the two instead of the largest.
 - The site loads a work's key art at the size it is drawn where the picture's host makes smaller copies (TMDB, IGDB and Bangumi), so the header's menus no longer fetch a full-size picture for each small tile.
 - Each docs page on the site has a Markdown copy for AI assistants at its address plus `.md`, such as ttheme.dev/docs/guide/use.md, and ttheme.dev/llms.txt lists them all.

@@ -66,7 +66,7 @@ function Ink({ stroke, mouth = false }: { stroke: Stroke; mouth?: boolean }) {
   )
 }
 
-export function Mark({ mouth = false }: { mouth?: boolean }) {
+export function Mark({ mouth = false }: { mouth?: boolean } = {}) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"

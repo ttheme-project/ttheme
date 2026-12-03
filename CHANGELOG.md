@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.2.118
+
 - Searching for works in Browse and the work notes in `palette` work again: names.ttheme.dev now serves its name index in a new format that 1.2.117 and before cannot read, so they found no works.
 - Opening the site's landing page from outside the site wipes its colored field in from the right edge, as a change of palette does.
 - The site's landing page draws its character sooner on a slow connection: the picture is AVIF, about 60% of the bytes it was, and a phone that needs a little more than the smaller size gets one between the two instead of the largest.

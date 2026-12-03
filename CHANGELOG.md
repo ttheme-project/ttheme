@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Search in Browse and the work notes in `palette` keep names.ttheme.dev's name index in `~/.cache/ttheme/names` and check it once a day, so a search in a newly opened Browse no longer waits for the index's table of contents first: about 20 ms instead of 130 on a fast connection.
 ## 1.2.118
 
 - Searching for works in Browse and the work notes in `palette` work again: names.ttheme.dev now serves its name index in a new format that 1.2.117 and before cannot read, so they found no works.

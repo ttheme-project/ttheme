@@ -574,7 +574,7 @@ async function indexNotes(outside: readonly Outside[]): Promise<string[]> {
   }
 
   const signal = AbortSignal.timeout(INDEX_TIMEOUT)
-  const index = nameIndex(liveSource())
+  const index = nameIndex(liveSource({ cache: cacheHome() }))
 
   const notes = await Promise.all(
     [...new Set(outside.map((o) => workIdOf(o.subject)))].map(async (work) => {

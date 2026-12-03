@@ -108,7 +108,7 @@ function browseIo(
   lookups: AbortSignal,
   apply: BrowseIo['apply'],
 ): BrowseIo {
-  const names = nameSearch(process.env.TTHEME_NAME_LOOKUP)
+  const names = nameSearch(process.env.TTHEME_NAME_LOOKUP, { cache: homes.cacheHome })
 
   return {
     refresh: async (source) => {

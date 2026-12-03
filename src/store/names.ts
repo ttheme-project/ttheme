@@ -1,9 +1,11 @@
-import { httpSource, Names, type Source } from '@kecan0406/aninames'
+import { join } from 'node:path'
+import { cachedSource, httpSource, Names, type Source } from '@kecan0406/aninames'
 import { AGENT } from '../core/booru.ts'
 import { isTag } from '../core/commons.ts'
 import { type CastMember, cutSlug, type NameHit, slugOfTag, type TaggedWork, type WorkName } from '../core/names.ts'
 import { isRecord } from '../core/record.ts'
 import { characters, inert } from '../core/text.ts'
+import { type CacheHome, ttCache } from './paths.ts'
 
 const NAMES_URL = 'https://names.ttheme.dev'
 
@@ -208,8 +210,10 @@ function retrying(source: Source): Source {
   }
 }
 
-export function liveSource(base = NAMES_URL): Source {
-  return httpSource(base, { headers: { 'user-agent': AGENT } })
+export function liveSource({ base = NAMES_URL, cache }: { base?: string; cache?: CacheHome } = {}): Source {
+  const source = httpSource(base, { headers: { 'user-agent': AGENT } })
+
+  return cache === undefined ? source : cachedSource(source, join(ttCache(cache), 'names'))
 }
 
 export function nameIndex(source: Source): NameIndex {
@@ -282,12 +286,15 @@ export function nameIndex(source: Source): NameIndex {
   }
 }
 
-export function nameSearch(provider: string | undefined, base = NAMES_URL, most = LOOKUP_MOST): NameSearch | undefined {
+export function nameSearch(
+  provider: string | undefined,
+  { base = NAMES_URL, most = LOOKUP_MOST, cache }: { base?: string; most?: number; cache?: CacheHome } = {},
+): NameSearch | undefined {
   if (provider === 'off') {
     return undefined
   }
 
-  const { search } = nameIndex(liveSource(base))
+  const { search } = nameIndex(liveSource({ base, cache }))
 
   return async (query, signal) => {
     const limit = AbortSignal.timeout(most)

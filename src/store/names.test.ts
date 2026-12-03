@@ -57,7 +57,7 @@ test('a lookup the server never answers ends as a failure, so the screen stops s
     })) as typeof fetch
 
   try {
-    const search = nameSearch('aninames', 'https://names.example.test', 20)
+    const search = nameSearch('aninames', { base: 'https://names.example.test', most: 20 })
 
     await assert.rejects(search?.('harbor', new AbortController().signal) as Promise<unknown>, {
       message: 'names.example.test gave no answer within 0.02 s',

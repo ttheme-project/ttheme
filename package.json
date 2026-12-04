@@ -43,7 +43,7 @@
     "@biomejs/biome": "^2.6.7",
     "@clack/prompts": "^1.9.0",
     "@jsquash/jpeg": "^1.6.0",
-    "@kecan0406/aninames": "^0.10.0",
+    "@kecan0406/aninames": "^0.10.1",
     "@material/material-color-utilities": "^0.4.0",
     "@oxlint/plugins": "1.95.0",
     "@types/bun": "^1.4.4",

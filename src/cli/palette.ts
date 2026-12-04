@@ -501,22 +501,13 @@ function baseFor(
   }
 }
 
-async function heldCorpus(cacheHome: CacheHome, notes: string[]): Promise<[string, string][]> {
-  const kept = corpusOf(readCorpus(cacheHome))
-
-  if (kept) {
-    return kept
-  }
-
-  const fetched = await fetchCorpus(cacheHome)
-  notes.push(...fetched.notes)
-
-  return fetched.schemes
+async function heldCorpus(cacheHome: CacheHome): Promise<[string, string][]> {
+  return corpusOf(readCorpus(cacheHome)) ?? (await fetchCorpus(cacheHome))
 }
 
 async function corpus(homes: Homes, notes: string[]): Promise<(readonly [string, Shade | undefined])[]> {
   try {
-    const held = await heldCorpus(homes.cacheHome, notes)
+    const held = await heldCorpus(homes.cacheHome)
 
     if (held.length > 0) {
       return [...held.map(([name, text]) => [name, parseScheme(text)] as const), [ROLE_BASE, roleBase()] as const]

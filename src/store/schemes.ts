@@ -1,19 +1,15 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { isRecord } from '../core/record.ts'
-import { reach } from './available.ts'
+import { untar } from '../core/tarball.ts'
+import { bodyWithin, reach } from './available.ts'
 import { writeAtomic } from './edits.ts'
 import { type CacheHome, ttCache } from './paths.ts'
 
-export interface Corpus {
-  schemes: [string, string][]
-  notes: string[]
-}
-
-const REPO = 'mbadolato/iTerm2-Color-Schemes'
-const LIST_URL = `https://api.github.com/repos/${REPO}/contents/ghostty`
-const RAW_URL = `https://raw.githubusercontent.com/${REPO}/master/ghostty/`
-const CONCURRENCY = 16
+// The upstream's weekly release packs its ghostty/ folder into one archive, so
+// every scheme comes in one request.
+const ARCHIVE_URL = 'https://github.com/mbadolato/iTerm2-Color-Schemes/releases/latest/download/ghostty-themes.tgz'
+const ARCHIVE_MOST = 8 * 1024 * 1024
 const FILE_NAME = /^[^./\\\p{Cc}\p{Bidi_Control}][^/\\\p{Cc}\p{Bidi_Control}]*$/u
 
 export function schemesPath(cacheHome: CacheHome): string {
@@ -46,46 +42,18 @@ export function corpusOf(doc: unknown): [string, string][] | undefined {
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
 }
 
-async function listed(): Promise<string[]> {
-  const response = await reach(LIST_URL, undefined, undefined, { accept: 'application/vnd.github+json' })
-  const entries: unknown = await response.json()
+export async function fetchCorpus(cacheHome: CacheHome): Promise<[string, string][]> {
+  const response = await reach(ARCHIVE_URL)
+  const bytes = await bodyWithin(response, ARCHIVE_MOST, 'the base schemes are more than 8 MB')
+  const text = new TextDecoder()
 
-  return (Array.isArray(entries) ? entries : [])
-    .flatMap((entry: unknown) => {
-      const v = isRecord(entry) ? entry : {}
-
-      return v.type === 'file' && typeof v.name === 'string' ? [v.name] : []
-    })
-    .filter((name) => FILE_NAME.test(name))
-}
-
-export async function fetchCorpus(cacheHome: CacheHome): Promise<Corpus> {
-  const names = await listed()
-  const queue = [...names]
-  const texts = new Map<string, string>()
-  const notes: string[] = []
-
-  const worker = async () => {
-    for (let name = queue.shift(); name !== undefined; name = queue.shift()) {
-      try {
-        texts.set(name, await (await reach(RAW_URL + encodeURIComponent(name))).text())
-      } catch (error) {
-        notes.push(`skipped ${name}: ${error instanceof Error ? error.message : String(error)}`)
-      }
-    }
-  }
-
-  await Promise.all(Array.from({ length: CONCURRENCY }, worker))
-
-  const schemes = names.toSorted().flatMap((name): [string, string][] => {
-    const text = texts.get(name)
-
-    return text === undefined ? [] : [[name, text]]
-  })
+  const schemes = [...untar(bytes)]
+    .flatMap(([name, data]): [string, string][] => (FILE_NAME.test(name) ? [[name, text.decode(data)]] : []))
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
 
   if (schemes.length > 0) {
     writeAtomic(schemesPath(cacheHome), `${JSON.stringify({ schemes: Object.fromEntries(schemes) })}\n`)
   }
 
-  return { schemes, notes }
+  return schemes
 }

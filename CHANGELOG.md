@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `ttheme update` fetches the base schemes that `palette make` ranks as one archive instead of a thousand separate files, so a slow moment on GitHub's side no longer holds the update up. It also gets all of them now: about a fifth, every one named after Solarized Dark Higher Contrast in alphabetical order, were missing.
+
 ## 1.2.119
 
 - Search in Browse and the work notes in `palette` keep names.ttheme.dev's name index in `~/.cache/ttheme/names` and check it once a day, so a search in a newly opened Browse no longer waits for the index's table of contents first: about 20 ms instead of 130 on a fast connection.

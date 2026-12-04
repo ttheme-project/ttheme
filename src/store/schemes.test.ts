@@ -4,41 +4,36 @@ import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { tarballOf } from '../../tests/tarball.ts'
 import { cacheHome } from './paths.ts'
 import { corpusOf, fetchCorpus, readCorpus, schemesPath } from './schemes.ts'
 
-function answering(listing: { name: string; type: string }[]) {
+function answering(archive: Uint8Array) {
   return spyOn(globalThis, 'fetch').mockImplementation(
-    Object.assign(
-      async (url: string | URL | Request) =>
-        new URL(url instanceof Request ? url.url : url).hostname === 'api.github.com'
-          ? Response.json(listing)
-          : new Response('background = #000000\n'),
-      { preconnect: () => {} },
-    ),
+    Object.assign(async () => new Response(archive), { preconnect: () => {} }),
   )
 }
 
-test('a scheme keeps only a plain name whatever name the listing gives it', async () => {
+test('a scheme keeps only a plain name whatever name the archive gives it', async () => {
   const home = mkdtempSync(join(tmpdir(), 'ttheme-schemes-'))
   const cache = cacheHome({ XDG_CACHE_HOME: home }, home)
 
-  const fetched = answering([
-    { name: '../../escaped', type: 'file' },
-    { name: '..\\escaped', type: 'file' },
-    { name: '.hidden', type: 'file' },
-    { name: 'odd\x1b[2J', type: 'file' },
-    { name: 'Dusk Harbor', type: 'file' },
-  ])
+  const fetched = answering(
+    tarballOf(
+      {
+        '.hidden': 'x',
+        'odd\x1b[2J': 'x',
+        'nested/Deep Water': 'x',
+        'Dusk Harbor': 'background = #000000\n',
+      },
+      'ghostty',
+    ),
+  )
 
   try {
     const corpus = await fetchCorpus(cache)
 
-    assert.deepEqual(
-      corpus.schemes.map(([name]) => name),
-      ['Dusk Harbor'],
-    )
-    assert.deepEqual(corpus.notes, [])
+    assert.deepEqual(corpus, [['Dusk Harbor', 'background = #000000\n']])
     assert.deepEqual(readdirSync(home), ['ttheme'])
     assert.deepEqual(readdirSync(join(home, 'ttheme')), ['schemes.json'])
   } finally {

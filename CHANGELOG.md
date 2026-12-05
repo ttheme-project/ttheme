@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- `ttheme update` installs a newer ttheme only when the registry holds a build provenance for it, as the daily background install already did. Before, it installed one without.
+- `ttheme update` installs a newer ttheme only when the registry holds a build provenance for it, as the daily background install already did, and ttheme no longer tells you to update to a release without one. Before, `ttheme update` installed it, and the notice asked for it every day.
 - A tinted picture of a palette installed from a marketplace takes the tint this ttheme draws, not the one of the version that installed the palette.
 - ttheme works in Rex: `ttheme use`, pins and the bare `ttheme` change a Rex tab as in any other terminal, the tab follows focus, and its palette stays when Rex switches its own theme or appearance. Rex keeps its theme in its own settings, so a new tab opens in Rex's theme; import a palette's Ghostty theme in Rex to open new tabs on it.
 - `init` run in Rex or foot installs without asking for a terminal to wire, since neither keeps its colors in a file ttheme could write. Before, it stopped until you picked another terminal.

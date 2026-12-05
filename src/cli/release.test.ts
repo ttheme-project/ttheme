@@ -139,7 +139,7 @@ test('ttheme update finding the latest release clears a background check that fa
   }
 })
 
-test('ttheme update never takes a newer release that names no provenance, as the background install never does', async () => {
+test('ttheme update never takes a newer release that names no provenance, and the release check never tells it', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'ttheme-release-'))
 
   const was = {
@@ -151,15 +151,21 @@ test('ttheme update never takes a newer release that names no provenance, as the
   try {
     const latest = `${pkg.version.replace(/\d+$/, (patch) => String(Number(patch) + 1))}`
     mkdirSync(join(dir, 'bin'))
-    writeFileSync(join(dir, 'bin', 'npm'), `#!/bin/sh\n[ "$3" = version ] && echo ${latest}\nexit 0\n`)
+    writeFileSync(
+      join(dir, 'bin', 'npm'),
+      `#!/bin/sh\n[ "$3" = version ] && echo ${latest}\n[ "$3" = dist ] && echo '{"tarball":"x"}'\nexit 0\n`,
+    )
     chmodSync(join(dir, 'bin', 'npm'), 0o755)
     process.env.PATH = `${join(dir, 'bin')}:${process.env.PATH}`
     process.env.XDG_STATE_HOME = join(dir, 'state')
     delete process.env.TTHEME_UPDATED
     const release = await newerRelease()
     assert.equal(release.latest, undefined)
-    assert.equal(release.failed, true)
-    assert.equal(release.note, `  ttheme ${latest} names no provenance — kept ${pkg.version}`)
+    assert.equal(release.failed, undefined)
+    assert.match(release.note, new RegExp(`${latest.replaceAll('.', '\\.')} names no provenance`))
+    assert.equal(JSON.parse(readFileSync(join(dir, 'state', 'ttheme', 'release.json'), 'utf8')).latest, pkg.version)
+    assert.equal(await checkLatest(), 0)
+    assert.equal(JSON.parse(readFileSync(join(dir, 'state', 'ttheme', 'release.json'), 'utf8')).latest, pkg.version)
   } finally {
     for (const [key, value] of Object.entries(was)) {
       if (value === undefined) {
@@ -186,7 +192,7 @@ test('a release told while the background check asked npm stays told', async () 
     writeFileSync(stamp, `${JSON.stringify({ checked: Date.now(), latest, trying: Date.now() })}\n`)
     writeFileSync(
       join(dir, 'bin', 'npm'),
-      `#!/bin/sh\nprintf '%s\\n' '${JSON.stringify({ checked: Date.now(), latest, told, trying: Date.now() })}' > "$XDG_STATE_HOME/ttheme/release.json"\necho ${latest}\n`,
+      `#!/bin/sh\nif [ "$3" = dist ]; then echo '{"attestations":{"provenance":{"predicateType":"https://slsa.dev/provenance/v1"}}}'; exit 0; fi\nprintf '%s\\n' '${JSON.stringify({ checked: Date.now(), latest, told, trying: Date.now() })}' > "$XDG_STATE_HOME/ttheme/release.json"\necho ${latest}\n`,
     )
     chmodSync(join(dir, 'bin', 'npm'), 0o755)
     process.env.PATH = `${join(dir, 'bin')}:${process.env.PATH}`

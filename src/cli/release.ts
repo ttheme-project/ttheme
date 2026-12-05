@@ -190,17 +190,27 @@ export function ripe(times: unknown, now: number, latest: string, running: strin
 }
 
 async function fetchRipe(now: number, latest: string): Promise<string | undefined> {
-  const version = ripe(JSON.parse(await asked(pkg.name, ['time', '--json'])), now, latest)
-
-  if (version === undefined) {
-    return undefined
-  }
-
-  return (await proven(version).catch(() => false)) ? version : undefined
+  return ripe(JSON.parse(await asked(pkg.name, ['time', '--json'])), now, latest)
 }
 
-async function proven(version: string): Promise<boolean> {
-  return PROVEN.test(await asked(`${pkg.name}@${version}`, ['dist.attestations.provenance.predicateType']))
+export function provenOf(dist: unknown): boolean {
+  const attestations = isRecord(dist) ? dist.attestations : undefined
+  const provenance = isRecord(attestations) ? attestations.provenance : undefined
+  const kind = isRecord(provenance) ? provenance.predicateType : undefined
+
+  return typeof kind === 'string' && PROVEN.test(kind)
+}
+
+async function fetchTaken(): Promise<{ latest: string; taken: string }> {
+  const latest = await fetchLatest()
+
+  if (!isNewer(latest, pkg.version)) {
+    return { latest, taken: latest }
+  }
+
+  const proven = provenOf(JSON.parse(await asked(`${pkg.name}@${latest}`, ['dist', '--json'])))
+
+  return { latest, taken: proven ? latest : pkg.version }
 }
 
 function failedAt(seen: Seen, now: number): number | undefined {
@@ -271,7 +281,7 @@ export async function checkLatest(): Promise<number> {
   let latest: string
 
   try {
-    latest = await fetchLatest()
+    latest = (await fetchTaken()).taken
     writeSeen(answered(readSeen(), Date.now(), latest))
   } catch {
     writeSeen(failing(readSeen(), Date.now()))
@@ -457,10 +467,10 @@ export async function newerRelease(): Promise<{ latest?: string; note: string; f
     return { note: `  ttheme ${pkg.version} — updated` }
   }
 
-  let latest: string
+  let found: { latest: string; taken: string }
 
   try {
-    latest = await fetchLatest()
+    found = await fetchTaken()
   } catch (error) {
     return {
       note: `  ttheme ${pkg.version} — could not check for a newer one: ${messageOf(error)}`,
@@ -468,19 +478,21 @@ export async function newerRelease(): Promise<{ latest?: string; note: string; f
     }
   }
 
-  writeSeen(answered(readSeen(), Date.now(), latest))
+  const { latest, taken } = found
+  writeSeen(answered(readSeen(), Date.now(), taken))
 
   if (!isNewer(latest, pkg.version)) {
     return { note: `  ttheme ${pkg.version} — up to date` }
   }
 
-  try {
-    if (!(await proven(latest))) {
-      return { note: `  ttheme ${latest} names no provenance — kept ${pkg.version}`, failed: true }
+  const installs = runsInstalled()
+
+  if (taken !== latest) {
+    return {
+      note: `  ttheme ${pkg.version} — ${latest} names no provenance, so ttheme does not install it`,
+      ...(installs ? { failed: true as const } : {}),
     }
-  } catch (error) {
-    return { note: `  ttheme ${pkg.version} — could not check ${latest}'s provenance: ${messageOf(error)}`, failed: true }
   }
 
-  return runsInstalled() ? { latest, note: '' } : { note: `  ${outdatedLine(latest)}` }
+  return installs ? { latest, note: '' } : { note: `  ${outdatedLine(latest)}` }
 }

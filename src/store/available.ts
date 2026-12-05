@@ -20,6 +20,7 @@ import {
   type Manifest,
   type PaletteEntry,
   parseBuiltin,
+  remeasured,
   toTheme,
 } from '../core/manifest.ts'
 import { need } from '../core/need.ts'
@@ -340,7 +341,7 @@ export function untuned(homes: Homes, manifest: Manifest, warn = true): Manifest
     ...manifest.palettes.map((p) => {
       const was = pinned.get(p.name)
 
-      return was ? withSubject(was, p.subject) : p
+      return was ? withSubject(remeasured(was), p.subject) : p
     }),
     ...local.entries,
   ]
@@ -349,7 +350,7 @@ export function untuned(homes: Homes, manifest: Manifest, warn = true): Manifest
 
   return {
     ...manifest,
-    palettes: [...palettes, ...kept.filter((p) => !known.has(p.name))],
+    palettes: [...palettes, ...kept.filter((p) => !known.has(p.name)).map(remeasured)],
     works: mergeWorks(manifest.works, local.works),
   }
 }

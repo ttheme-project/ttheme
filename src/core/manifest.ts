@@ -114,15 +114,21 @@ export function inMode(entry: PaletteEntry, mode: Mode): PaletteEntry {
     return { ...entry, other }
   }
 
-  const own = {
+  return withColors({ ...entry, other: ownColors(entry) }, other)
+}
+
+function ownColors(entry: PaletteEntry): Colors {
+  return {
     background: entry.background,
     foreground: entry.foreground,
     cursor: entry.cursor,
     selection: entry.selection,
     ansi: entry.ansi,
   }
+}
 
-  return withColors({ ...entry, other: own }, other)
+export function remeasured(entry: PaletteEntry): PaletteEntry {
+  return withColors(entry, ownColors(entry))
 }
 
 export function paletteEntry(t: Theme): PaletteEntry {

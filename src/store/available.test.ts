@@ -8,7 +8,7 @@ import { test } from 'node:test'
 import { writeBundled } from '../../tests/bundled.ts'
 import { shelfOf, type Work } from '../core/commons.ts'
 import { paletteToml } from '../core/draft.ts'
-import { type PaletteEntry, parseBuiltin } from '../core/manifest.ts'
+import { type PaletteEntry, parseBuiltin, remeasured } from '../core/manifest.ts'
 import { grow, SEEDS } from '../core/seeds.ts'
 import { setText } from '../core/sets.ts'
 import {
@@ -140,6 +140,30 @@ test('an installed palette from a marketplace keeps its colors until its update 
   )
   writeKept(at.dataHome, [manifest.palettes[0] as PaletteEntry, was[1] as PaletteEntry])
   assert.deepEqual(updatesOf(at.dataHome, manifest), [])
+})
+
+test('an installed palette from a marketplace keeps its colors but has its contrast and its picture tint measured again, never the ones an older ttheme wrote beside them', () => {
+  const at = home()
+  const dusk = entry({ name: 'ann@pastel/dusk', subject: 'pastel/dusk' })
+  const stale = { gate: [1], backdrop: { slot: 'ansi1', color: '#ff0000', opacity: 0.9 } }
+  writeKept(at.dataHome, [{ ...dusk, ...stale }, entry({ name: 'ann@pastel/gone', ...stale })])
+
+  const manifest = {
+    version: '0.1.0',
+    gate: [],
+    works: [],
+    palettes: [entry({ name: 'ann@pastel/dusk', background: '#000000' })],
+  }
+
+  const view = new Map(untuned(at, manifest, false).palettes.map((e) => [e.name, e]))
+  const fresh = remeasured(dusk)
+  assert.notDeepEqual(fresh.backdrop, stale.backdrop)
+
+  for (const name of ['ann@pastel/dusk', 'ann@pastel/gone']) {
+    assert.equal(view.get(name)?.background, '#11191c')
+    assert.deepEqual(view.get(name)?.backdrop, fresh.backdrop)
+    assert.deepEqual(view.get(name)?.gate, fresh.gate)
+  }
 })
 
 const seeded = grow(SEEDS)

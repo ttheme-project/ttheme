@@ -1,9 +1,10 @@
 import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { basename, join } from 'node:path'
+import { basename, join, relative } from 'node:path'
 import { aboutOf, type Commons, parseCommons } from '../core/commons.ts'
 import { checkAll } from '../core/contrast.ts'
+import { mirror } from '../core/mirror.ts'
 import { readSet, SETS_DIR, setNameOf } from '../core/sets.ts'
-import { BUILTIN, fail, inOther, MARKETPLACE_FILE, type Theme, themeOf, toml } from '../core/theme.ts'
+import { BUILTIN, fail, inOther, MARKETPLACE_FILE, type Shade, type Theme, themeOf, toml } from '../core/theme.ts'
 import { WIRED } from '../core/wired.ts'
 import { ROOT } from '../root.ts'
 import type { Emitter } from '../terminals/emit/types.ts'
@@ -16,6 +17,13 @@ export const AUTHORITY_PATH = join(ROOT, 'node_modules', '@kecan0406', 'aninames
 const DIST = join(ROOT, 'dist')
 
 const TERMINAL_EMITTERS: Emitter[] = WIRED.map((id) => WIRINGS[id].emitter)
+
+function sameShade(a: Shade, b: Shade): boolean {
+  const own = ({ background, foreground, cursor, selectionBackground, ansi }: Shade) =>
+    JSON.stringify([background, foreground, cursor, selectionBackground, ansi])
+
+  return own(a) === own(b)
+}
 
 function tomlFiles(dir: string, at: string): string[] {
   return readdirSync(dir, { withFileTypes: true })
@@ -60,6 +68,13 @@ export function loadBuiltin(dir: string, commons: Commons): Theme[] {
 
       if (about?.character && about.character.id !== slug) {
         fail(`${at}: ${slug}`, `a palette of a character takes its id for a slug: ${about.character.id}`)
+      }
+
+      if (theme.other && !sameShade(theme.other, mirror(theme))) {
+        fail(
+          `${at}: ${slug}`,
+          `its other mode is not the mirror of its colors — bun tools/palette/light.ts --write ${relative(ROOT, join(dir, SETS_DIR, file))}`,
+        )
       }
 
       if (basename(file, '.toml') !== setNameOf(theme.subject)) {

@@ -7,7 +7,7 @@ metadata:
 
 # Where a lesson goes
 
-A lesson is written once, in the smallest place that holds it. Most lessons go into no instruction file at all.
+A lesson is written once, in the smallest place that holds it. Most lessons go into no instruction file at all, and one a check can hold goes into the check.
 
 ## 1. Search first
 
@@ -18,6 +18,7 @@ A lesson is written once, in the smallest place that holds it. Most lessons go i
 | The lesson | Goes to |
 |---|---|
 | A preference for the task in hand | nowhere |
+| A rule a check can hold: a pattern never to write, a path or a name that must exist, a version, two copies that must agree | a rule in `tools/oxlint/ttheme/`, a check in `tests/rules.test.ts`, a type, or the task that runs it, never a line of prose |
 | A preference of the person you work for that the repository does not share | their own memory or settings |
 | A mistake made for the first time | the fixing commit's body |
 | A bug that must not come back | a regression test beside the code |

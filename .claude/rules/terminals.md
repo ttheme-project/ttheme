@@ -42,9 +42,7 @@ paths:
 - Preview's `painted` and the layers' `bg*` say only what the terminal is believed to hold, and whatever deletes the layers forgets them (`__tt_pv_bg_lost`).
 - Every screen preview hands the terminal to goes through `__tt_pv_leave` and `__tt_pv_back`; the hub hands Browse its look as `TTHEME_HUB_LOOK`, and Browse's `restore` puts exactly that back.
 - Every paint exports `TTHEME_PAINTED` and a reset unsets it; only a tab's own colors are kept.
-- `line-init` is one widget, `__tt_line_init`: never add another `add-zle-hook-widget`.
 - Preview's key loop never waits on a process for a picture: ask `_bg.zsh`'s runner (`__tt_bg_ask`).
-- On a hot path use `$(<file)`, `zstat`, `sysread -t`, `__tt_b64s` and parameter expansion, never `$(…)`, a pipe or an external command.
 - A zle widget's own processes never reach the fork ratchet's trace.
 - `auto` is offered only beside a terminal that passes the appearance on (`TRAITS.appears`).
 - `__tt_appearance_heard` always returns 0.
@@ -54,7 +52,6 @@ paths:
 - Every function the shell calls on its own, and every block that runs while the layer is sourced, starts with `emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}`.
 - Every question to the terminal goes through `__tt_ask`.
 - An answer from the terminal, a line of a file or a file's name is matched whole against a number pattern before it reaches arithmetic or an arithmetic subscript: zsh runs a `$(…)` it finds there.
-- Open the tty as `{ exec {fd}<>/dev/tty } 2>/dev/null`, never `exec {fd}<>/dev/tty 2>/dev/null`.
 - Never run `stty` inside zle or preview, and run preview's `stty -echo -icanon` in the foreground, never from `$(…)`.
 - Inside double quotes spell an escape in `${var//pattern/replacement}` through a variable (`local e=$'\e'`), never `$'…'`.
 - Ghostty, Alacritty and Warp leave OSC 17 unanswered: a color query ends at a DSR answer.
@@ -90,7 +87,6 @@ paths:
 - A profile sets no key bindings.
 - An OSC color divorces a session from its profile until the next `SetProfile`: track it in `TTHEME_ITERM_DYED`, and reset the dyed slots before a switch.
 - iTerm2 ignores a switch to a profile it has not read yet: `__tt_profiled` paints OSC colors for a second after `ttheme.json` moves.
-- Never use a color preset (`SetColors=preset=`) as a shortcut.
 - iTerm2 shares kitty placement ids across images: every placement takes its own image's id.
 - `a=d,d=i` frees the image's data too: take a picture down with `d=i,i=N,p=N`.
 - iTerm2 answers no `CSI 16t`: the cell size comes from `OSC 1337;ReportCellSize`.
@@ -104,7 +100,6 @@ paths:
 - The adapter sends `ttheme_worn` ahead of the colors, base64'd in zsh (`__tt_b64s`), so a paint forks nothing.
 - A config reload resets every OSC color: the watcher puts each window's `ttheme_worn` palette back after it.
 - Every solid layer is a 3×3 of one color placed through its middle pixel (`solid`, `SOLID`).
-- The appearance hook wraps `boss.on_system_color_scheme_change` and leaves kitty alone where it has none; never use kitty's `dark-theme.auto.conf` or `light-theme.auto.conf`.
 - The block names its include from `$HOME`, never `~`.
 - A kitty screenshot needs the window in front on an unlocked screen.
 
@@ -177,13 +172,10 @@ paths:
 ## Contour
 
 - The wiring owns `profiles/ttheme.yml` and `colorschemes/ttheme.dark.yml` and `ttheme.light.yml`, and edits only `settings.yml`, once.
-- Never send `DCS $p <name> ST`.
 - `sync` touches `contour.yml`'s times whenever one of its files changed.
 - The layer sends OSC 11 in Contour as everywhere, though Contour draws the background it started with; once it draws an OSC 11, run `mise run compat --linux --update contour`.
-- The compat image is amd64 and takes Ubuntu's `nodejs`, never a Node tarball.
 
 ## Rex
 
 - Rex has no wiring: its theme lives in the app's own settings and `init.lua` takes no colors, so a new tab opens in Rex's theme and the layer never paints the startup palette over it, which would flash.
 - Rex keeps every OSC color across a change of its own theme or appearance, so nothing repaints after one.
-- Never depend on Remote Control (`rex do client.*`): it is off by default.

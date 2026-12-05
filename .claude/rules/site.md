@@ -9,13 +9,10 @@ The design system is the Design System artifact https://claude.ai/artifact/D3Ttw
 
 ## Server and pages
 
-- `elysia` stays pinned to `2.0.0-rc.3`; a bump is a deliberate step.
-- Never use `@elysia/html`.
 - `onError('global', …)` goes before every route in the chain.
 - A group's `derive` answers a miss with `status(404, …)`, never a thrown error class.
 - Every response goes through `page()` (`app/document.tsx`).
 - A canonical link, `og:url` and a card's URL are on the production origin (`SHARE_URL`), never a preview URL.
-- Structured data is `WebSite` and `SoftwareSourceCode`, never `SoftwareApplication`.
 - A share link's page is `noindex`, and `robots.txt` never disallows `/builder/`.
 - Every page's title and description come from `lib/titles.ts`.
 - The server bundle reads no file at run time: wasm and fonts go in through the macros in `lib/embed.ts`.
@@ -31,13 +28,12 @@ The design system is the Design System artifact https://claude.ai/artifact/D3Ttw
 - A new `--text-*` size is also added to `cn`'s tailwind-merge config (`lib/utils.ts`).
 - A UI part in `components/ui/*` keeps its looks as `cva` variants, renders `data-slot` and carries no `dark:` variants; a feature component never passes it a long `class`.
 - Spell out a Tailwind class whole for each value; never build a class name from parts.
-- A link off the site opens in a new tab with `rel="noopener"`, without `noreferrer`, and ends in `NewTab`.
+- A link off the site opens in a new tab with `rel="noopener"` and ends in `NewTab`.
 - A stylesheet that turns on an OpenType feature adds it to `FEATURES` in `build.ts`.
 - `translate="no"` goes on the element that holds a name or a command, never on one that also holds prose.
 - In forced colors a swatch takes `forced-color-adjust: none`, and nothing that holds text does.
 - A page wrapper that is a `grid` takes `grid-cols-[minmax(0,1fr)]`.
 - A swatch that stands for a palette is one element, never one element per color.
-- Never put `content-visibility: auto` on rows, tiles or any list a visitor jumps through.
 
 ## Client code
 
@@ -49,8 +45,6 @@ The design system is the Design System artifact https://claude.ai/artifact/D3Ttw
 - A keyboard shortcut goes through `client/keys.ts`, and a single key never fires with a modifier held, in a field or during an IME composition.
 - A search field is `autocapitalize="none"` and `autocorrect="off"`.
 - `Dialog`, `Popover`, `Tabs`, `Collapsible`, `Combobox`, `Toggle` and `ToggleGroup` are Base UI's parts on native elements, with Base UI's event and attribute names; a feature only composes them.
-- Client code never imports `lib/builtin.ts`, `lib/lookup.ts`, `lib/marketplaces.ts` or `lib/share.ts`, not even for a type, and of the root's `src/` only `src/core` modules that do no I/O.
-- `components/` and `lib/` touch neither `document` nor `Bun`, and `components/` never imports `lib/builtin.ts`.
 
 ## The worn palette and motion
 
@@ -92,9 +86,6 @@ The design system is the Design System artifact https://claude.ai/artifact/D3Ttw
 ## Traps
 
 - Lightning CSS writes an `animation` shorthand that names no keyframes as `animation: none`: a rule that leaves the name to another rule takes longhands, and CSS is checked on a built site.
-- KitaJS escapes attributes but not children: a string child takes `safe`, or `escapeHtml()` as a component's child.
-- Both KitaJS packages are prereleases that need TypeScript 6, so `site/` stays on TypeScript 6.
 - An `aria-*` that must read `false` is written `String(value)`.
 - `xss-scan` takes `.map()` over an array from a JSON import for unescaped content: give the array a typed constant first.
 - `Bun.build` lowers no built-in.
-- The dev reload stream is held only while the page is visible or prerendering, and pings every 5s.

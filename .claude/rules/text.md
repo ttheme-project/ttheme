@@ -76,8 +76,8 @@ row under the cursor (a panel's foot, a button's note) says what the person gets
 in one sentence, never how ttheme does it.
 
 Short facts on one line stand two spaces apart (`6 available  1 installed`,
-`1920×1080 PNG  2.1 MB`), written through `SEP` (`src/tui/parts.ts`), and no
-text uses a middle dot; a site page, where spaces collapse, takes commas. Keys in
+`1920×1080 PNG  2.1 MB`), written through `SEP` (`src/tui/parts.ts`); a site
+page, where spaces collapse, takes commas. Keys in
 a bar are apart by three spaces, names in a list by commas, a title and its
 subject by two spaces, and what to do after a state by ` — `
 (`Opaque — x cuts it out`).
@@ -131,8 +131,3 @@ foot. A notice a key earns is plain when the key had nothing to act on
 (`Already passes every contrast check`), and warn when the key was refused for
 something the person can change (`The builder needs a window of at least 96×28`,
 `Pick at least one palette`, `No picture on the clipboard`).
-
-Text someone else wrote — a marketplace's files and the names of its files and
-folders, the marketplace index, a booru's answer, an error message built from
-any of them — has every control and direction character dropped or spelled out
-before a screen or a message shows it (`src/core/text.ts`).

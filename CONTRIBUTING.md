@@ -111,7 +111,7 @@ you have up.
 
 A set holds one or more palettes, and a built-in one holds one work's:
 `builtin/sets/madoka-magica.toml` holds every palette of Madoka Magica, and a
-palette of no work would go in `builtin/sets/original.toml`. A palette is a `[[palette]]`
+palette of no work would go in a set named `original.toml`. A palette is a `[[palette]]`
 table in it — copy any of them:
 
 ```toml
@@ -226,7 +226,7 @@ the tool's own `Co-Authored-By:` trailer. It only helps the review; nothing is
 refused for having it or for leaving it out. The repository's own agent rules
 are in `AGENTS.md`.
 
-Claude Code reads `AGENTS.md` only while no `CLAUDE.md`, `.claude/CLAUDE.md` or
+Claude Code reads `AGENTS.md` only while no `CLAUDE.md` (in the checkout or its `.claude` folder) or
 `CLAUDE.local.md` sits in your checkout or in a folder above it (your own
 `~/.claude/CLAUDE.md` does not count); if you keep one, set **Project
 instructions** to `claude-md-and-agents-md` in `/config`, or it reads none of

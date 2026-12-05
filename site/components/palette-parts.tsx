@@ -17,7 +17,6 @@ export function ChecksHead({ summary }: { summary: string }) {
   )
 }
 
-// A rule that opens with a slot name (`ansi0 luminance`) keeps it as spelled.
 export function ruleLabel(label: string): string {
   return label.startsWith('ansi') ? label : capitalize(label)
 }

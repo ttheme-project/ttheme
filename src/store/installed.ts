@@ -92,8 +92,6 @@ function parsed(path: string): unknown {
   }
 }
 
-// host.json holds only this machine's defaults, found again on the next init: one that cannot be
-// read counts as empty rather than stopping every command.
 function hostOf(stateHome: StateHome): Record<string, unknown> {
   try {
     const host: unknown = JSON.parse(readFileSync(hostPath(stateHome), 'utf8'))

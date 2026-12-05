@@ -6,7 +6,6 @@ const SIZE = 120
 const JITTER = 0.64
 const RELIEF = 34
 
-// One light from the upper left, the same over every facet, so no part of the ground is brighter than another.
 const SUN = (() => {
   const [x, y, z] = [-0.35, -0.5, 1]
   const length = Math.hypot(x, y, z)

@@ -7,7 +7,6 @@ export interface CastMember {
   scale: number
   stand: number
   edge: number
-  // Left and right edge of the drawing inside the 1410x756 sticker, in its pixels.
   ink: readonly [number, number]
 }
 
@@ -24,7 +23,6 @@ export interface StickerCredit {
   handle: string
   profile: string
   japanese: boolean
-  // The landing drops the name when /credits carries it alone.
   namedOnLanding: boolean
   siteIcon: SimpleIcon
   post: string

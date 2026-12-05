@@ -388,8 +388,6 @@ export class Finder {
     view.nextSite = this.nextTabName
   }
 
-  // With `handing`, find leaves its screen and pictures up when it ends well: the screen that takes over clears
-  // both in its own first frame, where clearing them here would show a blank frame until then.
   run(handing = false): Promise<number> {
     const burst = (typed: string) => layerOf(this.view).on !== 'query' && typedDrop(typed)
 
@@ -473,8 +471,6 @@ export class Finder {
         }
 
         this.renders.close()
-        // Not awaited here, so the editor draws while it goes; `ttheme find` awaits `removed` before it exits. The
-        // retries cover a render worker still writing into the folder as `close` stops it.
         this.removed = rm(this.scratch, { recursive: true, force: true, maxRetries: 3 }).catch(() => {})
       }
     })

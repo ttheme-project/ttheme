@@ -171,8 +171,6 @@ export function applyUninstall(plan: UninstallPlan, paths: UninstallPaths, host:
   return done
 }
 
-// An install still in the old single folder is taken out where it is: ttData and the rest name
-// that folder until init moves it.
 function uninstallPaths(): UninstallPaths {
   const home = homedir()
 

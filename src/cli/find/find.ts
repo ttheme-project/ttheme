@@ -71,7 +71,6 @@ export async function runFind(name: string): Promise<number> {
   }
 
   const finder = new Finder(homes, manifest, entry, tagOf(manifest.works, entry), ioFor(homes, entry))
-  // Preview redraws its whole screen when find returns, so find leaves its own up instead of clearing it first.
   const code = await finder.run(process.env.TTHEME_HANDOVER === '1')
   const saved = finder.saved && code !== 0
 
@@ -81,8 +80,6 @@ export async function runFind(name: string): Promise<number> {
 
   await finder.removed
   await Promise.all([flushed(process.stdout), flushed(process.stderr)])
-  // A request find gave up on keeps this process alive until its connection finishes opening, up to half a
-  // second, while preview waits on it to draw again: once find is done and its output is out, it ends here.
   process.exit(saved ? 0 : code)
 }
 

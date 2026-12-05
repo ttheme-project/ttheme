@@ -1,7 +1,3 @@
-// Renders every component card's preview.html from the site's own KitaJS components (build.ts runs it).
-// Pictures: build.ts swaps art.json for an empty map, so every part draws its own no-picture fallback (facets).
-// Popups (Popover, Dialog) are written open, in normal flow: the `popover` attribute is dropped and `open` set.
-// Each preview's height is measured in headless Chrome (miku, at its width) unless the card fixes one.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { dumpDom } from './chrome.ts'
@@ -75,8 +71,6 @@ const parts = {
   ...(await imp('components/workspace-shell.tsx')),
 }
 
-// ---- the site's data, as app/site.tsx builds it (art left out) ----
-
 const known = { version: pkg.version as string, repo }
 const everyTheme = [...themes, ...marketplaces.flatMap((one: Any) => one.palettes)]
 const listings = gallery.shelvesOf(themes, marketplaces, known)
@@ -123,8 +117,6 @@ const asuka = named('souryuu-asuka-langley')
 const rei = named('ayanami-rei')
 const ofWork = (id: string): Any[] => themes.filter((theme: Any) => theme.work?.id === id)
 
-// ---- whole pages, rendered once; private parts are cut out of them ----
-
 const pages = {
   markets: await parts.BrowseMarketplaces({ shelves: listings, works: entries.length, facts }),
   game: await parts.BrowseWorks({
@@ -140,7 +132,6 @@ const pages = {
 
 const VOID = new Set(['input', 'img', 'br', 'hr', 'meta', 'link', 'source', 'col', 'wbr'])
 
-// Where the start tag at `start` ends: past its '>', skipping quoted attribute values (classes hold '>').
 function tagEnd(html: string, start: number): number {
   let quote = ''
 
@@ -156,7 +147,6 @@ function tagEnd(html: string, start: number): number {
   throw new Error('unclosed start tag')
 }
 
-// The element whose start tag holds `marker` (the nth time it occurs), with everything inside it.
 function cut(html: string, marker: string, nth = 0): string {
   let at = -1
 
@@ -183,7 +173,6 @@ function cut(html: string, marker: string, nth = 0): string {
   throw new Error(`unclosed ${tag} at ${marker}`)
 }
 
-// The first start tag in `html`, changed by `edit`.
 function retag(html: string, edit: (tag: string) => string): string {
   const end = tagEnd(html, 0)
 
@@ -193,7 +182,6 @@ function retag(html: string, edit: (tag: string) => string): string {
 const withStyle = (tag: string, style: string) =>
   / style="/.test(tag) ? tag.replace(/ style="/, ` style="${style};`) : tag.replace(/>$/, ` style="${style}">`)
 
-// A popover or dialog as it looks open, in normal flow.
 function opened(html: string, style = ''): string {
   return retag(html, (tag) => {
     const open = tag
@@ -205,15 +193,12 @@ function opened(html: string, style = ''): string {
   })
 }
 
-// A <details> Collapsible as it looks open.
 function unfolded(html: string): string {
   return retag(html, (tag) => tag.replace(/ data-closed(="")?/, '').replace(/^<details/, '<details open data-open'))
 }
 
-// ByMode draws both modes and <html data-mode> picks one; keep the light one alone.
 const lightView = (html: string) => html.replace(cut(html, 'data-view="dark"'), '').replace(' data-view="light"', '')
 
-// `html` with the element holding `marker` emptied and given `inner`.
 function fill(html: string, marker: string, inner: string): string {
   const element = cut(html, marker)
   const start = element.slice(0, tagEnd(element, 0))
@@ -224,8 +209,6 @@ function fill(html: string, marker: string, inner: string): string {
 
 const unhidden = (html: string) => retag(html, (tag) => tag.replace(/ hidden(="")?(?=[ >])/, ''))
 
-// ---- page helpers: the preview's own frame, kept to plain layout ----
-
 const icon = (node: string, cls?: string) => Icon({ node: lucide[node], class: cls })
 const note = (text: string) => `<p class="mb-2 font-mono text-2xs text-muted-foreground">${text}</p>`
 const row = (inner: string, gap = 12) =>
@@ -235,8 +218,6 @@ const page = (inner: string) => `<div style="padding:24px">${inner}</div>`
 const bleed = (label: string, inner: string) =>
   `<div><div style="padding:16px 24px 0">${note(label)}</div>${inner}</div>`
 const cell = (label: string, inner: string) => `<div style="min-width:0">${note(label)}${inner}</div>`
-
-// ---- the cards ----
 
 type Card = { name: string; group: string; width?: number; height?: number; body: () => Promise<string> }
 
@@ -603,8 +584,6 @@ const cards: Card[] = [
     },
   },
 
-  // ---- ttheme · components ----
-
   {
     name: 'CastMembers',
     group: TTHEME,
@@ -701,7 +680,6 @@ const cards: Card[] = [
     name: 'GateList',
     group: TTHEME,
     body: async () => {
-      // No palette fails a check today; a light shade with no ansi0 reading shows the n/a row.
       const community = marketplaces[0].palettes.map((theme: Any) => inMode(theme, 'light'))
       const other = community.find((theme: Any) => theme.gate.some(Number.isNaN)) ?? community[0]
       const panel = async (theme: Any, where: boolean) =>
@@ -810,7 +788,6 @@ const cards: Card[] = [
     body: async () => {
       const drawer = await parts.NavDrawer({ menu: facts.menu, current: '/browse', stars: repo.stars, fixed: false })
       const sheet = opened(drawer, 'position:relative;height:752px')
-      // The nth section's <details> open, as a tap on its chevron leaves it.
       const unfoldNth = (html: string, nth: number) => {
         const section = cut(html, '<details data-slot="collapsible"', nth)
 
@@ -1002,8 +979,6 @@ const cards: Card[] = [
   },
 ]
 
-// ---- write, measure, write again ----
-
 const fontCss = (dir: string) => {
   const faces = JSON.parse(readFileSync(join(OUT, 'fonts.json'), 'utf8')) as Any[]
   const rel = (path: string) => relative(dir, join(OUT, 'project', path))
@@ -1051,7 +1026,6 @@ for (const card of cards) {
   const file = join(COMPONENTS, card.name, 'preview.html')
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, documentOf(card, card.height ?? 400, body))
-  // Measured once in a tall window; a card whose popup is sized by dvh fixes its own height instead.
   const height = card.height ?? Math.ceil(measure(file, card.width ?? 960, 1200) / 8) * 8
   writeFileSync(file, documentOf(card, height, body))
   console.log(`${card.name.padEnd(14)} ${String(height).padStart(5)}px  ${(body.length / 1024).toFixed(0)} KB`)

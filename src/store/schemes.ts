@@ -6,8 +6,6 @@ import { bodyWithin, reach } from './available.ts'
 import { writeAtomic } from './edits.ts'
 import { type CacheHome, ttCache } from './paths.ts'
 
-// The upstream's weekly release packs its ghostty/ folder into one archive, so
-// every scheme comes in one request.
 const ARCHIVE_URL = 'https://github.com/mbadolato/iTerm2-Color-Schemes/releases/latest/download/ghostty-themes.tgz'
 const ARCHIVE_MOST = 8 * 1024 * 1024
 const FILE_NAME = /^[^./\\\p{Cc}\p{Bidi_Control}][^/\\\p{Cc}\p{Bidi_Control}]*$/u

@@ -92,7 +92,6 @@ export class Kept {
     return (await this.alpha(site, post)) === true
   }
 
-  // Whether the post's file carries an alpha channel, or undefined where its head could not be fetched.
   async alpha(site: Site, post: Post): Promise<boolean | undefined> {
     const known = shelfIn(this.probed, site)
     const cached = known.get(post.id)

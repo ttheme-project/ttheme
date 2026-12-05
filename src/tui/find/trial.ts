@@ -69,7 +69,6 @@ function scaleOf(opacity: number, base: number): number | undefined {
   return opacity === base || base <= 0 ? undefined : opacity / base
 }
 
-// A post's own file, where the try view draws from a smaller copy of it.
 interface Whole {
   site: Site
   path: string
@@ -757,9 +756,6 @@ export class Trial {
     return undefined
   }
 
-  // The file the try view draws from: the post's own, or, where the post is opaque and its own is not here yet,
-  // the smallest JPEG copy as wide as the try view, which comes in a fraction of the time. A transparent post,
-  // or one whose head could not be read, draws from its own, since every copy is a JPEG.
   private async sourceOf(pick: Pick, signal: AbortSignal): Promise<Source> {
     const { site, post } = pick
     await this.net.locate(site, post, signal)
@@ -790,7 +786,6 @@ export class Trial {
     }
   }
 
-  // A copy at most half the post's pixels: a nearer one saves too little to be worth a second download.
   private copyOf(post: Post, version: Rendition): Rendition | undefined {
     const { width, height } = this.tryBox()
 
@@ -805,8 +800,6 @@ export class Trial {
       .sort((a, b) => a.width * a.height - b.width * b.height)[0]
   }
 
-  // Fetches the post's own file behind a try view drawn from a copy, for its size on the panel and for an
-  // install, which takes the post's own.
   private fetchWhole(current: Current): void {
     const whole = current.whole
 
@@ -828,8 +821,6 @@ export class Trial {
       .catch(() => {})
   }
 
-  // What installs: the post's own file in place of the copy the try view drew from, cut out again where the
-  // try view showed it cut out.
   async whole(current: Current): Promise<Current> {
     const whole = current.whole
 
@@ -849,8 +840,6 @@ export class Trial {
     return own
   }
 
-  // Draws the post's preview, which the grid already holds, the way the try view will draw the post, to hold
-  // its place while the post comes.
   private async sketch(tile: Tile, pick: Pick, job: Job): Promise<void> {
     const preview = previewPath(this.scratch, pick)
 
@@ -960,7 +949,6 @@ export class Trial {
   }
 
   private async cutOut(site: Site, id: number, path: string, signal: AbortSignal): Promise<string | undefined> {
-    // A cut of a copy is kept apart from the cut of the post's own file, which an install makes.
     const out = heldPath(this.scratch, site, 'cut', `${id}${basename(dirname(path)) === 'copy' ? '-copy' : ''}.png`)
 
     if (existsSync(out)) {

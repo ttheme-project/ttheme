@@ -1097,8 +1097,6 @@ export class PickerLayer {
     return `${transmit(id, this.png(piece))}${place(id, piece.box, piece.z)}${was ? release(was.id) : ''}`
   }
 
-  // Painting is the slow part of a frame that sends every piece again (after find, a resize): a piece's key
-  // already names its pixels, so the PNG it made last time is sent as it was.
   private png(piece: Piece): Buffer {
     const made = this.made.get(piece.name)
 

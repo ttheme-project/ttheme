@@ -81,9 +81,6 @@ export function oldLayout(homes: Homes): boolean {
   return waiting(homes).length > 0
 }
 
-// A base is read from the old folder only while the new one holds none of its files: a file put
-// back in the old folder after the move (an open tab's old layer, a dotfiles checkout) must not
-// send every read back to a folder the move emptied.
 export function heldHomes(homes: Homes): Homes {
   const all = moves(homes)
   const left = waiting(homes)
@@ -117,8 +114,6 @@ function moveOne(from: string, to: string): void {
   }
 }
 
-// Each picture folder keeps its own index: the old one's palettes, and its pictures the new one
-// lacks, join the new index, or their files would come over with nothing naming them.
 function mergeStores(from: string, to: string): void {
   try {
     const old: unknown = JSON.parse(readFileSync(from, 'utf8'))
@@ -168,9 +163,7 @@ function mergeStores(from: string, to: string): void {
     }
 
     writeAtomic(to, `${JSON.stringify(now, null, 2)}\n`)
-  } catch {
-    // An index either side cannot read stays as the new folder has it.
-  }
+  } catch {}
 }
 
 function mergeInto(from: string, to: string): void {

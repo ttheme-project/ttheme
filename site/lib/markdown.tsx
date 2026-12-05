@@ -289,7 +289,6 @@ interface Featured {
   about: Token[]
 }
 
-/* A list item that is only `[Page](page.md): what it holds`. */
 function featuredOf(item: Tokens.ListItem): Featured | undefined {
   const [first, ...others] = item.tokens
 

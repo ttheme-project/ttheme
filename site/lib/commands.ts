@@ -30,7 +30,6 @@ export function sectionId(section: CommandSection): string {
 
 const MINOR = new Set(['a', 'an', 'and', 'at', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'with'])
 
-/* The CLI's help keeps its section titles in sentence case; the docs set them in Title Case. */
 export function sectionTitle(section: CommandSection): string {
   return section.title
     .split(' ')

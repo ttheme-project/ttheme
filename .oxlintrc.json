@@ -19,14 +19,16 @@
     ".pi/**",
     ".roo/**",
     ".windsurf/**",
-    "tools/design-system/**",
-    "tools/oxlint/anti-slop/**",
-    "tools/palette/**"
+    "tools/oxlint/anti-slop/**"
   ],
   "jsPlugins": [
     {
       "name": "anti-slop",
       "specifier": "./tools/oxlint/anti-slop/index.ts"
+    },
+    {
+      "name": "ttheme",
+      "specifier": "./tools/oxlint/ttheme/index.ts"
     }
   ],
   "rules": {
@@ -49,7 +51,9 @@
     "anti-slop/no-unsafe-dictionary-type": "error",
     "anti-slop/no-widen-then-assert": "error",
     "anti-slop/require-readable-spacing": "error",
-    "anti-slop/require-safety-comment-for-type-assertion": "off"
+    "anti-slop/require-safety-comment-for-type-assertion": "off",
+    "ttheme/no-comments": "error",
+    "ttheme/one-width": "error"
   },
   "overrides": [
     {
@@ -77,7 +81,13 @@
         "typescript/restrict-template-expressions": [
           "error",
           {
-            "allow": [{ "from": "package", "package": "@types/node", "name": ["URL", "URLSearchParams"] }]
+            "allow": [
+              {
+                "from": "package",
+                "package": "@types/node",
+                "name": ["URL", "URLSearchParams"]
+              }
+            ]
           }
         ],
         "typescript/no-unnecessary-type-assertion": "error",
@@ -162,6 +172,12 @@
       }
     },
     {
+      "files": ["src/**"],
+      "rules": {
+        "ttheme/package-root": "error"
+      }
+    },
+    {
       "files": ["src/core/**"],
       "excludeFiles": ["**/*.test.ts"],
       "rules": {
@@ -175,7 +191,7 @@
               },
               {
                 "group": ["node:*", "node:*/*", "bun", "bun:*", "!node:crypto", "!node:path", "!node:zlib"],
-                "message": "core does no I/O \u2014 that is store's, pictures' or a terminal's"
+                "message": "core does no I/O — that is store's, pictures' or a terminal's"
               }
             ]
           }
@@ -184,15 +200,15 @@
           "error",
           {
             "name": "process",
-            "message": "core does no I/O \u2014 that is store's, pictures' or a terminal's"
+            "message": "core does no I/O — that is store's, pictures' or a terminal's"
           },
           {
             "name": "fetch",
-            "message": "core does no I/O \u2014 that is store's, pictures' or a terminal's"
+            "message": "core does no I/O — that is store's, pictures' or a terminal's"
           },
           {
             "name": "Bun",
-            "message": "core does no I/O \u2014 that is store's, pictures' or a terminal's"
+            "message": "core does no I/O — that is store's, pictures' or a terminal's"
           }
         ]
       }
@@ -204,11 +220,11 @@
           "error",
           {
             "name": "fetch",
-            "message": "core does no I/O \u2014 that is store's, pictures' or a terminal's"
+            "message": "core does no I/O — that is store's, pictures' or a terminal's"
           },
           {
             "name": "Bun",
-            "message": "core does no I/O \u2014 that is store's, pictures' or a terminal's"
+            "message": "core does no I/O — that is store's, pictures' or a terminal's"
           }
         ]
       }
@@ -381,7 +397,105 @@
             "patterns": [
               {
                 "group": ["**/src/terminals/**", "**/src/tui/**", "**/src/cli/**"],
-                "message": "the site renders from src/core, src/store and src/pictures \u2014 never a terminal, a screen or a verb"
+                "message": "the site renders from src/core, src/store and src/pictures — never a terminal, a screen or a verb"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["tools/design-system/**", "tools/palette/**"],
+      "rules": {
+        "oxc/no-accumulating-spread": "off",
+        "preserve-caught-error": "off",
+        "anti-slop/no-array-filter-map": "off",
+        "anti-slop/no-reduce-accumulator-copy": "off",
+        "anti-slop/no-chained-type-assertions": "off",
+        "anti-slop/no-conditional-empty-object-spread": "off",
+        "anti-slop/no-known-value-widening": "off",
+        "anti-slop/no-module-mocking": "off",
+        "anti-slop/no-object-parameters": "off",
+        "anti-slop/no-reflect-apply": "off",
+        "anti-slop/no-reflect-get": "off",
+        "anti-slop/no-runtime-typeof": "off",
+        "anti-slop/no-shape-in-symbol-names": "off",
+        "anti-slop/no-unknown-parameters": "off",
+        "anti-slop/no-unknown-returns": "off",
+        "anti-slop/no-unknown-type-aliases": "off",
+        "anti-slop/no-unsafe-dictionary-type": "off",
+        "anti-slop/no-widen-then-assert": "off",
+        "anti-slop/require-readable-spacing": "off",
+        "anti-slop/require-safety-comment-for-type-assertion": "off",
+        "ttheme/one-width": "off"
+      }
+    },
+    {
+      "files": ["site/client/**"],
+      "excludeFiles": ["**/*.test.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/src/terminals/**", "**/src/tui/**", "**/src/cli/**"],
+                "message": "the site renders from src/core, src/store and src/pictures — never a terminal, a screen or a verb"
+              },
+              {
+                "group": ["**/src/store/**", "**/src/pictures/**"],
+                "message": "browser code imports only src/core modules, which do no I/O"
+              },
+              {
+                "group": [
+                  "**/lib/builtin.ts",
+                  "**/lib/lookup.ts",
+                  "**/lib/marketplaces.ts",
+                  "**/lib/share.ts",
+                  "**/lib/builtin",
+                  "**/lib/lookup",
+                  "**/lib/marketplaces",
+                  "**/lib/share"
+                ],
+                "message": "browser code never imports the server-side data modules, not even for a type: they pull the whole catalog or the network into the bundle"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["site/components/**", "site/lib/**"],
+      "excludeFiles": ["**/*.test.ts", "**/*.test.tsx"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "document",
+            "message": "components/ and lib/ render on the server and in the browser alike: the DOM belongs to client/"
+          },
+          {
+            "name": "Bun",
+            "message": "components/ and lib/ render on the server and in the browser alike: Bun belongs to the server and the build"
+          }
+        ]
+      }
+    },
+    {
+      "files": ["site/components/**"],
+      "excludeFiles": ["**/*.test.ts", "**/*.test.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/src/terminals/**", "**/src/tui/**", "**/src/cli/**"],
+                "message": "the site renders from src/core, src/store and src/pictures — never a terminal, a screen or a verb"
+              },
+              {
+                "group": ["**/lib/builtin.ts", "**/lib/builtin"],
+                "message": "a component takes the palettes it shows from its caller, never from lib/builtin.ts"
               }
             ]
           }

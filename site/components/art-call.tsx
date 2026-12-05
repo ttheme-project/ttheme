@@ -105,8 +105,6 @@ const SLOT_FIGURE_AT = 'translate(-61.622 -23.912) scale(0.46)'
 
 const SLOT_FIGURE_UNITS = 'translate(0 720) scale(0.1 -0.1)'
 
-// The cast's next member: a die-cut sticker of a standing silhouette before a
-// question mark, laid on a shadow and a white backing cut wider than both.
 function ArtSlot() {
   return (
     <svg data-art-slot viewBox="0 0 160 116" width="160" height="116" aria-hidden="true">

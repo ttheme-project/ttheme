@@ -1,7 +1,3 @@
-// tokens.json for the Design System artifact: the colours and shadows build.ts resolved per theme, the site's type,
-// spacing, radius and tracking scales, each with a usage note. Values follow site/app/globals.css; the notes are
-// written here.
-
 export const COLOR_USAGE: Record<string, string> = {
   background:
     "bg-background. The page: the worn palette's background (--bg). Every surface but a raised one is this color.",

@@ -218,7 +218,6 @@ export interface TrialView {
   work?: Work
   redraw?: { key: number; from: number; done: boolean }
   shown?: Shown
-  // The post's preview drawn as the try view would draw it, held up until its own picture is shown.
   sketch?: { id: number; path: string }
 }
 

@@ -1154,8 +1154,6 @@ export async function runEditor(options: EditorOptions, surface: Surface): Promi
         editor.say(error instanceof Error ? error.message : String(error), 'error')
       }
 
-      // find leaves its screen and pictures up for this first frame to clear: the editor sends all of its own
-      // pictures again after it, however find ended.
       if (over) {
         terminal.write(`${WIPE}${CLEAR}`)
 

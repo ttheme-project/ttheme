@@ -1,8 +1,3 @@
-// Rebuilds the files of the ttheme Design System artifact (the one .claude/rules/site.md names) from the site's
-// own build, so its previews are the site's CSS and components: `mise run site:design-system [-- --shots] [Card …]`.
-// It writes project/components/bundle.css, project/fonts/*, project/tokens.json and every card's preview.html into
-// tools/design-system/out/; the README, the cards' README.md and index.d.ts are prose and stay in the artifact.
-// Publishing out/project to the artifact is a separate step.
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -10,8 +5,6 @@ import type { Theme } from '../../site/lib/themes.ts'
 import { dumpDom, screenshot } from './chrome.ts'
 import { COLOR_USAGE, SHADOW_USAGE, tokensJson } from './tokens.ts'
 
-// No picture leaves the artifact: art.json reads as empty, so every part draws its own fallback (facets). Registered
-// before any site module loads, which is why those come in by import() below.
 Bun.plugin({
   name: 'no-art',
   setup(build) {
@@ -33,7 +26,6 @@ const OUT = join(import.meta.dir, 'out')
 const PROJECT = join(OUT, 'project')
 const ASSETS = join(import.meta.dir, '../../site/.vercel/output/static/assets')
 
-// miku is what every page but the landing wears until a visitor picks; the landing wears its first cast member.
 export const THEMES = [
   { id: 'miku', name: 'miku, dark (the site default)', theme: 'hatsune-miku', mode: 'dark' },
   { id: 'miku-light', name: 'miku, light', theme: 'hatsune-miku', mode: 'light' },
@@ -50,9 +42,6 @@ function slotsOf(name: string, mode: 'dark' | 'light'): [string, string][] {
   return withMarks([...wearVars(worn), ...wearOwn(worn)])
 }
 
-// bundle.css: the site's compiled stylesheet, its real font faces moved to tokens.json with their files under
-// fonts/, its light-mode rules also answering a preview frame's data-theme (the frame never sets data-mode), and
-// each theme's slots at the end.
 function writeBundle(): Face[] {
   const cssFile = readdirSync(ASSETS).find((name) => /^site-.*\.css$/.test(name))
 
@@ -106,8 +95,6 @@ function writeBundle(): Face[] {
 
 export type Resolved = Record<string, { colors: Record<string, string>; shadows: Record<string, string> }>
 
-// Every colour and shadow token per theme, as Chrome resolves bundle.css with no contrast or transparency
-// preference: colours as hex, shadows as Chrome serializes them.
 function resolve(): Resolved {
   const css = readFileSync(join(PROJECT, 'components/bundle.css'), 'utf8').replace(
     /@media \(prefers-(?:contrast|reduced-transparency)[^)]*\)/g,
@@ -174,7 +161,6 @@ function resolve(): Resolved {
   return JSON.parse(text.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&')) as Resolved
 }
 
-// A card's look in two themes, for a person to check: out/shots/<Card>-<theme>.png.
 function shoot(faces: Face[]) {
   const shots = join(OUT, 'shots')
   mkdirSync(shots, { recursive: true })

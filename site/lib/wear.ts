@@ -71,10 +71,6 @@ export function wearScript(fallback: Theme): string {
 
 const ENTRY_MS = 3000
 
-// A visit from outside the site opens the landing with its field wiping in, as a palette change wipes it. CSS runs
-// it from the first paint, since a slow phone runs the module script seconds later, and the picture is left alone:
-// hiding it until it loaded cost 0.2-0.3 s of LCP. A move from another page of the site, a back or forward move and
-// reduced motion open the landing as it is, and ENTRY_MS ends the entry if the wipe never ran.
 export const LEAD_ENTRY_SCRIPT = `(function(){try{var h=document.documentElement,n=performance.getEntriesByType('navigation')[0],r=document.referrer,f=function(){h.removeAttribute('data-entry')};if(matchMedia('(prefers-reduced-motion: reduce)').matches||(n&&n.type==='back_forward')||(r&&new URL(r).origin===location.origin))return;h.setAttribute('data-entry','');document.addEventListener('animationend',function(e){if(e.target instanceof Element&&e.target.hasAttribute('data-lead-solid'))f()},true);setTimeout(f,${ENTRY_MS})}catch(x){}})()`
 
 export function leadScript(cast: readonly Theme[]): string {

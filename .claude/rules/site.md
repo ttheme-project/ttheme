@@ -5,7 +5,7 @@ paths:
 
 # site/
 
-The design system is the Design System artifact https://claude.ai/artifact/D3TtwiZtWyM175ydwyWCyv: read its README before styling anything. `app/globals.css` is its code form. Its stylesheet, fonts, tokens and card previews are built from the site by `mise run site:design-system`: after a change to how the site looks, publish what it writes to `tools/design-system/out/project` and bring the artifact's README and the cards' text in step by hand. It holds how the site looks; what the site says, from its words to their case, is `.claude/rules/text.md`'s.
+The design system is the Design System artifact https://claude.ai/artifact/D3TtwiZtWyM175ydwyWCyv: read its README before styling anything. `app/globals.css` is its code form. Its stylesheet, fonts, tokens and card previews are built from the site by `mise run site:design-system`: after a change to how the site looks, publish what it writes to `tools/design-system/out/project` and bring the artifact's README and the cards' text in step by hand.
 
 ## Server and pages
 

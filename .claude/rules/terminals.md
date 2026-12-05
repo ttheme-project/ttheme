@@ -11,7 +11,6 @@ paths:
   - "tests/compat/**"
   - "tests/parity/**"
   - ".agents/skills/sandbox/**"
-  - ".claude/skills/sandbox/**"
 ---
 
 # Terminals, pictures and the shell layer

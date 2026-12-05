@@ -1,10 +1,6 @@
 # Contributing
 
-This file is for anyone opening an issue or a pull request. A pull request
-that changes code also follows [HACKING.md](HACKING.md), which says how the code
-is put together: the terminal checks, the shell layer, and how every screen is
-drawn and keyed. How every screen and message is worded is in
-[`.claude/rules/text.md`](.claude/rules/text.md).
+This file is for anyone opening an issue or a pull request.
 
 A ttheme palette is someone's reading of a character or a work, in twenty
 colors. The built-in palettes are the `ttheme` marketplace, which ships inside
@@ -212,8 +208,8 @@ mise run build                # regenerates dist/ for every terminal — fails o
 mise run build --only kitty   # one terminal's subtree, plus the shared files, still gating every palette
 ```
 
-A change to the shell layer, a terminal or a screen has checks of its own,
-which [HACKING.md](HACKING.md) describes.
+A change to the shell layer, a terminal or a screen has checks of its own:
+`mise tasks` lists them.
 
 ## Using AI Tools
 
@@ -231,6 +227,4 @@ Claude Code reads `AGENTS.md` only while no `CLAUDE.md` (in the checkout or its 
 `~/.claude/CLAUDE.md` does not count); if you keep one, set **Project
 instructions** to `claude-md-and-agents-md` in `/config`, or it reads none of
 the `AGENTS.md` files. Gemini CLI reads `AGENTS.md` once its `context.fileName`
-setting names it. The repository's skills are in `.agents/skills`, where Codex and
-Gemini CLI find them, and Claude Code reads them through the `.claude/skills`
-link.
+setting names it.

@@ -3,7 +3,7 @@
     "target": "esnext",
     "module": "nodenext",
     "moduleResolution": "nodenext",
-    "lib": ["esnext"],
+    "lib": ["es2024", "es2025.collection", "es2025.iterator", "esnext.array"],
     "types": ["bun"],
 
     "strict": true,

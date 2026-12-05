@@ -677,8 +677,6 @@ __tt_release() {
   return 0
 }
 
-# Once after an update, as the hub quits: the notes of the one release it moved
-# up by, or the list when it skipped some.
 __tt_release_notes() {
   emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
   local -a reply a b
@@ -768,7 +766,7 @@ __tt_appearance() {
   [[ $1 == $TTHEME_MODE_WORN ]] && return 0
   __tt_modes
   at=()
-  zstat -A at +mtime -- $TTHEME_STATE_DIR/remode.failed 2>/dev/null && (( EPOCHSECONDS - at[1] < 3600 )) && return 0
+  zstat -F %s.%N -A at +mtime -- $TTHEME_STATE_DIR/remode.failed 2>/dev/null && (( EPOCHREALTIME - at[1] < 3600 )) && return 0
   __tt_remode </dev/null >/dev/null 2>&1 &!
 }
 
@@ -785,7 +783,7 @@ __tt_appeared() {
 __tt_modes() {
   zmodload -F zsh/files b:zf_mkdir b:zf_rm 2>/dev/null
   zmodload -F zsh/system b:zsystem p:sysparams 2>/dev/null
-  zmodload -F zsh/datetime p:EPOCHSECONDS 2>/dev/null
+  zmodload -F zsh/datetime p:EPOCHSECONDS p:EPOCHREALTIME 2>/dev/null
   [[ -e $TTHEME_STATE_DIR/mode.lock ]] && return 0
   zf_mkdir -p $TTHEME_STATE_DIR 2>/dev/null
   { : >>| $TTHEME_STATE_DIR/mode.lock } 2>/dev/null
@@ -1375,7 +1373,7 @@ __tt_clip() {
   for (( i = 1; i <= n; i++ )); do
     c=${1[i]}
     if [[ $c == $'\e' ]]; then
-      while (( i < n )) && [[ ${1[i]} != [A-Za-z] || ${1[i]} == $'\e' ]]; do (( i++ )); done
+      while (( i < n )) && [[ ${1[i]} != [A-Za-z] || ${1[i]} == $'\e' ]]; do (( ++i )); done
       continue
     fi
     (( w += ${(m)#c} ))
@@ -1387,7 +1385,7 @@ __tt_clip() {
     if [[ $c == $'\e' ]]; then
       out+=$c
       while (( i < n )); do
-        (( i++ ))
+        (( ++i ))
         out+=${1[i]}
         [[ ${1[i]} == [A-Za-z] ]] && break
       done

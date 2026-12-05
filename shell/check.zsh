@@ -623,7 +623,7 @@ cd $XDG_CONFIG_HOME; __tt_dir_sync > /dev/null
 [[ $TTHEME_SPEC == "$TTHEME_PALETTE[ttheme/ayanami-rei]" ]] || { print -u2 "leaving overrode a hand-painted tab"; exit 1 }
 TTHEME_SPEC= TTHEME_PIN= TTHEME_PIN_SPEC= TTHEME_BASE_SPEC=
 resets=0 reset_fn=$functions[__tt_osc_reset]
-__tt_osc_reset() { (( resets++ )) }
+__tt_osc_reset() { (( ++resets )) }
 cd $proj/sub; __tt_dir_sync > /dev/null
 cd $XDG_CONFIG_HOME; __tt_dir_sync > /dev/null
 functions[__tt_osc_reset]=$reset_fn

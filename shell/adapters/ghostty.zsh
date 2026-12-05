@@ -51,9 +51,9 @@ __tt_ghostty_follows() {
 
 __tt_ghostty_blind() {
   local -a at
-  zstat -A at +mtime -- $TTHEME_GHOSTTY_TABS/.blind 2>/dev/null && [[ "$(<$TTHEME_GHOSTTY_TABS/.blind)" == "${TERM_PROGRAM_VERSION:--}" ]] || return 1
-  zmodload -F zsh/datetime p:EPOCHSECONDS 2>/dev/null
-  (( EPOCHSECONDS - at[1] < 86400 ))
+  zstat -F %s.%N -A at +mtime -- $TTHEME_GHOSTTY_TABS/.blind 2>/dev/null && [[ "$(<$TTHEME_GHOSTTY_TABS/.blind)" == "${TERM_PROGRAM_VERSION:--}" ]] || return 1
+  (( $+EPOCHREALTIME )) || zmodload -F zsh/datetime p:EPOCHREALTIME 2>/dev/null
+  (( EPOCHREALTIME - at[1] < 86400 ))
 }
 
 __tt_ghostty_publish() {

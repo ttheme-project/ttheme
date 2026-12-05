@@ -469,7 +469,7 @@ __tt_pv_bar() {
   fi
   for (( i = 1; i <= ${#TTHEME_HUB_TITLES}; i++ )); do
     title=${TTHEME_HUB_TITLES[i]}
-    (( i > 1 )) && { line+=" "; (( zc++ )) }
+    (( i > 1 )) && { line+=" "; (( ++zc )) }
     pvz+=("1 $zc $(( zc + ${(m)#title} + 1 )) hub $i")
     (( zc += ${(m)#title} + 2 ))
     if (( i != at )); then
@@ -930,7 +930,7 @@ __tt_pv_help() {
   for (( i = 1; i <= ${#hk}; i++ )); do
     __tt_pv_wrap "${hd[i]}" $tw
     hl+=("${reply[@]}") wn+=(${#reply}) hn+=(${#reply})
-    [[ ${hg[i]} != "${hg[i-1]}" ]] && (( hn[i]++ ))
+    [[ ${hg[i]} != "${hg[i-1]}" ]] && (( ++hn[i] ))
     (( used += hn[i] ))
   done
   n=${#hk}
@@ -1512,7 +1512,7 @@ __tt_pv_conf_panel() {
     fi
     local -i zc=$(( col + 13 ))
     for (( j = 1; j <= ${#sh}; j++ )); do
-      (( j > 1 )) && (( zc++ ))
+      (( j > 1 )) && (( ++zc ))
       pvz+=("$(( r0 + k - 1 )) $zc $(( zc + ${(m)#sh[j]} + 1 )) confv $k $j")
       (( zc += ${(m)#sh[j]} + 2 ))
       (( j > 1 )) && out+=" "

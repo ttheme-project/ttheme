@@ -1,6 +1,6 @@
 import { isHex } from '../core/color.ts'
 import type { Sort } from '../core/commons.ts'
-import { inMode, type Manifest, type PaletteEntry } from '../core/manifest.ts'
+import { inMode, type Manifest, type PaletteEntry, remeasured } from '../core/manifest.ts'
 import { type Mode, modeOf } from '../core/mode.ts'
 import { counted } from '../core/text.ts'
 import { BUILTIN, marketplaceId, publisherOf } from '../core/theme.ts'
@@ -300,10 +300,7 @@ export async function runBrowse(): Promise<number> {
 
   const names = new Set(marketplaces.flatMap((m) => m.entries.map((e) => e.name)))
 
-  const kept = inWear(
-    mode,
-    was.filter((e) => state.palettes.includes(e.name) && !names.has(e.name)),
-  )
+  const kept = inWear(mode, was.filter((e) => state.palettes.includes(e.name) && !names.has(e.name)).map(remeasured))
 
   const fetched = new Map<string, Fetched>()
   const lookups = new AbortController()

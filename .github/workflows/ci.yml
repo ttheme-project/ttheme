@@ -60,7 +60,7 @@ jobs:
             slots: 4
           - terminals: kitty,alacritty,wezterm,contour
             slots: 4
-          - terminals: konsole,terminal-app,rio
+          - terminals: konsole,terminal-app,rio,rex
             slots: 4
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

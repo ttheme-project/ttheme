@@ -70,7 +70,7 @@ import {
   shellsOf,
   zdotdirOf,
 } from '../terminals/shells.ts'
-import { detectTerminal, sendColors, settingsFor, TRAITS } from '../terminals/terminal.ts'
+import { detectTerminal, sendColors, settingsFor, type Terminal, TRAITS, tabsOnlyName } from '../terminals/terminal.ts'
 import type { Pointed, Setup } from '../terminals/types.ts'
 import { warpChannelOf, warpSettings } from '../terminals/warp.ts'
 import { windowsAppData } from '../terminals/windows-terminal.ts'
@@ -350,9 +350,11 @@ function summary(state: Installed): string {
   const startup = worn(state)
 
   return [
-    wirings(state.terminals)
-      .map((wiring) => wiring.name)
-      .join(', '),
+    state.terminals.length > 0
+      ? wirings(state.terminals)
+          .map((wiring) => wiring.name)
+          .join(', ')
+      : 'no terminal wired',
     `${state.palettes.length} palettes`,
     startup ? `default ${startup}` : 'no default — ttheme is off',
   ].join('  ')
@@ -524,17 +526,21 @@ function offered(paths: InitPaths, host: Host): Wired[] {
   return WIRED.filter((id) => WIRINGS[id].offered(paths, host))
 }
 
-async function askTerminals(detected: string, preselected: Wired[], paths: InitPaths, host: Host): Promise<Wired[]> {
+async function askTerminals(detected: Terminal, preselected: Wired[], paths: InitPaths, host: Host): Promise<Wired[]> {
+  const own = tabsOnlyName(detected)
+
   return accepted(
     await p.multiselect({
-      message: 'Wire which terminals?',
+      message: own
+        ? `Wire which terminals?\n${own} keeps its theme in its own settings, so its tabs change without wiring it`
+        : 'Wire which terminals?',
       options: offered(paths, host).map((t) => ({
         value: t,
         label: WIRINGS[t].name,
         hint: t === detected ? 'detected' : undefined,
       })),
       initialValues: preselected,
-      required: true,
+      required: own === undefined,
     }),
   )
 }
@@ -741,11 +747,20 @@ async function upgrade(
   p.outro('Done')
 }
 
-function report(plan: InitPlan, pointed: ReadonlyMap<Wired, Pointed>, here: Shell): void {
+function tabsOnlyLines(detected: Terminal): string[] {
+  const own = tabsOnlyName(detected)
+
+  return own
+    ? [`Leave ${own}'s settings alone — its tabs change through the shell, and new tabs open in its own theme`]
+    : []
+}
+
+function report(plan: InitPlan, pointed: ReadonlyMap<Wired, Pointed>, here: Shell, detected: Terminal): void {
   const lines = [
     `Placed ${plan.copies.length} files`,
     `Settings in ${plan.settings.file} — edit later with \`ttheme config\``,
     ...[...plan.edits, ...plan.writes].map((e) => `Wired ${e.file}`),
+    ...tabsOnlyLines(detected),
     ...nextLines(plan, pointed),
     `No palettes yet — open a new shell (\`${reopen(here)}\`), then \`ttheme\` picks them from your marketplaces`,
   ]
@@ -845,7 +860,7 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
   }
 
   if (flags.yes) {
-    if (preselected.length === 0) {
+    if (preselected.length === 0 && !tabsOnlyName(detected)) {
       throw new Error(
         `no supported terminal detected — run this inside ${wirings(offered(paths, host))
           .map((wiring) => wiring.name.toLowerCase())
@@ -859,7 +874,7 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
     const pointed = applyInit(plan, host)
     verify(plan)
     await moveColors(homes, say(false), home)
-    report(plan, pointed, here)
+    report(plan, pointed, here, detected)
 
     return
   }
@@ -931,6 +946,7 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
       ...plan.writes.map((w) => `Write ${w.file} — ${w.about}`),
       ...wiringPlan(homes, plan.installed, home),
       ...unwiringPlan(homes, existing, terminals, home),
+      ...tabsOnlyLines(detected),
       ...(skills.length > 0
         ? [`Add the ${SKILL} skill — ${skills.map((target) => tilde(skillPath(target, plan.agents), home)).join(', ')}`]
         : []),
@@ -950,9 +966,11 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
           )
         : []),
     ].join('\n'),
-    `Wiring ${wirings(terminals)
-      .map((wiring) => wiring.name)
-      .join(', ')}`,
+    terminals.length > 0
+      ? `Wiring ${wirings(terminals)
+          .map((wiring) => wiring.name)
+          .join(', ')}`
+      : 'Wiring no terminal',
   )
 
   if (!accepted(await p.confirm({ message: 'Apply these changes?' }))) {

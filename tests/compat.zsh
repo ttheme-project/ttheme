@@ -8,13 +8,16 @@ typeset -g OUT=${TTHEME_COMPAT_OUT:-${${TMPDIR:-/tmp}%/}/ttheme-compat}
 typeset -g EXPECT=$ROOT/tests/compat/expect.tsv
 typeset -g XVFB=${TTHEME_XVFB_DISPLAY:-:77}
 typeset -g TIP=${TTHEME_GHOSTTY_TIP:-/opt/ghostty-tip/bin}
-typeset -ga TERMINALS=(ghostty iterm2 wezterm kitty alacritty warp terminal-app konsole rio contour)
+typeset -g REX_APP=${TTHEME_REX_APP:-/Applications/Rex.app}
+typeset -g REX_CLI="${commands[rex]:-$REX_APP/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex}"
+typeset -ga TERMINALS=(ghostty iterm2 wezterm kitty alacritty warp terminal-app konsole rio contour rex)
 typeset -ga LINUX_TERMINALS=(ghostty ghostty-tip kitty alacritty wezterm warp rio contour)
-typeset -gA FLAG=(ghostty '' ghostty-tip '' iterm2 '--iterm --trust' wezterm --wezterm kitty --kitty alacritty --alacritty warp --warp terminal-app '--terminal-app --pictured' konsole --konsole rio --rio contour --contour)
-typeset -gA ADAPTER=(ghostty ghostty ghostty-tip ghostty iterm2 iterm2 wezterm wezterm kitty kitty alacritty alacritty warp warp terminal-app terminal-app konsole konsole rio rio contour contour)
+typeset -gA FLAG=(ghostty '' ghostty-tip '' iterm2 '--iterm --trust' wezterm --wezterm kitty --kitty alacritty --alacritty warp --warp terminal-app '--terminal-app --pictured' konsole --konsole rio --rio contour --contour rex --rex)
+typeset -gA ADAPTER=(ghostty ghostty ghostty-tip ghostty iterm2 iterm2 wezterm wezterm kitty kitty alacritty alacritty warp warp terminal-app terminal-app konsole konsole rio rio contour contour rex rex)
 typeset -gA PATTERN=(ghostty "--config-file=$SANDBOX/" ghostty-tip "--config-file=$SANDBOX/" iterm2 "iTerm2 -suite ttheme-sandbox"
   wezterm "wezterm-gui --config-file $SANDBOX/" kitty "kitty --config $SANDBOX/" alacritty "alacritty --config-file $SANDBOX/"
-  warp /Applications/Warp.app/Contents/MacOS/ konsole "konsole --separate --workdir $SANDBOX" rio "rio --working-dir $SANDBOX" contour "contour working-directory $SANDBOX")
+  warp /Applications/Warp.app/Contents/MacOS/ konsole "konsole --separate --workdir $SANDBOX" rio "rio --working-dir $SANDBOX" contour "contour working-directory $SANDBOX"
+  rex $REX_APP/Contents/MacOS/Rex)
 typeset -gi LINUX=0
 typeset -ga MEASURING=()
 if [[ $OSTYPE == linux* ]]; then
@@ -56,6 +59,7 @@ installed() {
     konsole) (( $+commands[konsole] && $+commands[dbus-run-session] && $+commands[Xvfb] && $+commands[xdotool] && $+commands[import] )) ;;
     rio) [[ -x ${TTHEME_RIO_APP:-/Applications/Rio.app}/Contents/MacOS/rio ]] ;;
     contour) [[ -x ${TTHEME_CONTOUR_APP:-/Applications/contour.app}/Contents/MacOS/contour ]] ;;
+    rex) [[ -d $REX_APP && -x $REX_CLI ]] ;;
     *) return 1 ;;
   esac
 }
@@ -182,6 +186,7 @@ quit() {
         rm -f -- $HOME/.warp/launch_configurations/ttheme-sandbox.yaml
       fi
       ;;
+    rex) "$REX_CLI" --autostart=false kill ttheme-sandbox > /dev/null 2>&1 || : ;;
     *) pkill -f -- $PATTERN[$1] 2>/dev/null || : ;;
   esac
   (( LINUX )) && { pkill -f -- "Xvfb $XVFB " 2>/dev/null || : }
@@ -191,7 +196,7 @@ quit() {
 measure() {
   local term=$1 hook i title=ttheme-compat-$1-$$ was=0 old=""
   local -a env=()
-  (( LINUX )) || [[ $term == konsole ]] || old=$(windows_of "$(pids_of $term)")
+  (( LINUX )) || [[ $term == (konsole|rex) ]] || old=$(windows_of "$(pids_of $term)")
   [[ $term == terminal-app ]] && pgrep -x Terminal > /dev/null && was=1
   [[ $term == ghostty-tip ]] && env=(PATH=$TIP:$PATH)
   hook=$(mktemp "${TMPDIR:-/tmp}/ttheme-compat.XXXXXX")
@@ -316,6 +321,7 @@ version_of() {
       terminal-app) app=/System/Applications/Utilities/Terminal.app ;;
       rio) app=${TTHEME_RIO_APP:-/Applications/Rio.app} ;;
       contour) app=${TTHEME_CONTOUR_APP:-/Applications/contour.app} ;;
+      rex) app=$REX_APP ;;
     esac
     [[ -n $app ]] && REPLY=$(defaults read $app/Contents/Info.plist CFBundleShortVersionString 2>/dev/null)
   fi

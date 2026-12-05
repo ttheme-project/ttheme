@@ -14,7 +14,7 @@ import { colorless, paletteOsc, queryTerminalColors, restoreOsc, SLOT_CODES, sch
 
 type Env = Record<string, string | undefined>
 
-export type Terminal = Wired | 'terminal-app' | 'foot' | 'editor' | 'unknown'
+export type Terminal = Wired | 'terminal-app' | 'rex' | 'foot' | 'editor' | 'unknown'
 
 export function editorOf(env: Env): string | undefined {
   if (env.NVIM) {
@@ -47,6 +47,10 @@ export function detectTerminal(env: Env): Terminal {
 
   if (env.TERM_PROGRAM === 'contour') {
     return 'contour'
+  }
+
+  if (env.TERM_PROGRAM === 'rex') {
+    return 'rex'
   }
 
   if (env.GHOSTTY_RESOURCES_DIR || env.TERM_PROGRAM === 'ghostty') {
@@ -160,6 +164,16 @@ export const TRAITS: Record<Terminal, Traits> = {
     paints: true,
     appears: 'reports',
   },
+  rex: {
+    links: true,
+    pictures: false,
+    bands: false,
+    files: true,
+    moves: true,
+    layers: true,
+    paints: true,
+    appears: 'reports',
+  },
   'windows-terminal': {
     links: true,
     pictures: false,
@@ -190,6 +204,10 @@ export const TRAITS: Record<Terminal, Traits> = {
 
 export function isTerminal(name: string): name is Terminal {
   return Object.hasOwn(TRAITS, name)
+}
+
+export function tabsOnlyName(terminal: Terminal): string | undefined {
+  return terminal === 'rex' ? 'Rex' : terminal === 'foot' ? 'foot' : undefined
 }
 
 function iniValue(text: string, group: string, key: string): string | undefined {

@@ -27,6 +27,7 @@ typeset -gA IDENTITY=(
   warp 'TERM_PROGRAM=WarpTerminal'
   rio 'TERM_PROGRAM=rio'
   contour 'TERM_PROGRAM=contour'
+  rex 'TERM_PROGRAM=rex'
 )
 trap 'stop; rm -rf $WORK' EXIT
 

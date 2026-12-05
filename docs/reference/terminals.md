@@ -1,6 +1,6 @@
 # Terminal Support
 
-ttheme wires eleven terminals, and every one of them shows a palette per tab. Nothing
+ttheme shows a palette per tab in twelve terminals and wires eleven of them. Nothing
 is emulated: a terminal that cannot express something does not get it.
 
 | | Set up by `init` | A palette per tab | Pictures | Follows the system's appearance |
@@ -16,13 +16,15 @@ is emulated: a terminal that cannot express something does not get it.
 | Terminal.app | ✓ | ✓ | ✓ | – |
 | Rio | ✓ | ✓ | – | – |
 | Contour | ✓ | ✓ | – | ✓ |
+| Rex | – | ✓ | – | ✓ |
 
 `init` offers iTerm2 and Terminal.app on macOS, Konsole on Linux, and Windows
 Terminal from WSL. "Follows the system's appearance" means the terminal tells
 ttheme when the system switches between light and dark, for `auto`; once one
 wired terminal does, every terminal you wired switches with it. Any other
 terminal that speaks the OSC color sequences, such as foot or a VTE-based one,
-gets `ttheme use` and nothing else.
+gets `ttheme use` and nothing else; run in foot, `init` installs without asking
+for a terminal to wire.
 
 Every terminal shares three things: ttheme sets **colors only** (no font, font
 size or shader), a change made in one terminal reaches **every terminal you
@@ -85,6 +87,17 @@ restart each once after `init`.
   while Terminal.app runs gets its profile at the next start. A profile stretches
   its picture over the window, so ttheme lays it out for your window's shape, and
   find is not offered.
+- **Rex** keeps its theme in its own settings, which no file reaches, so `init`
+  has nothing to wire, and run in Rex it installs without asking for a terminal
+  to wire. A new tab opens in the theme you picked in Rex,
+  `ttheme use` and pins change a tab as anywhere else, and a palette stays on its
+  tab when Rex switches its own theme or appearance. To open new tabs on your
+  default palette, import its Ghostty theme with Import Theme in Rex's Themes
+  settings, from `~/.config/ghostty/themes` where ttheme wired Ghostty or from a
+  release's `ttheme-ghostty.tar.gz`, and again after `ttheme default` names
+  another; `uninstall` leaves a theme you imported. Rex tells ttheme its
+  appearance for `auto`, which ttheme offers once it wired a terminal that does
+  too. No pictures.
 
 ## Editors and tmux
 
@@ -99,7 +112,7 @@ restart each once after `init`.
 - **Color resets**: Neovim and some plugins put the terminal's colors back as
   they exit, and `reset` puts back the 16 ANSI colors in Ghostty and Alacritty.
   A tab showing a palette shows it again after the command in Ghostty, kitty,
-  Alacritty, WezTerm, Windows Terminal, Rio and Contour; iTerm2 lands on the
+  Alacritty, WezTerm, Windows Terminal, Rio, Contour and Rex; iTerm2 lands on the
   palette's profile; Terminal.app and Konsole ignore resets. The 256-color extension stays
   as every terminal ships it.
 - **tmux**: the colors belong to the terminal tab, not the pane, so a pane shows

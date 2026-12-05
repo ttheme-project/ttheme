@@ -18,6 +18,7 @@ const PROGRAM: Partial<Record<Terminal, string>> = {
   warp: 'WarpTerminal',
   rio: 'rio',
   contour: 'contour',
+  rex: 'rex',
 }
 
 function terminalVersion(terminal: Terminal, env: Env): string | undefined {

@@ -64,7 +64,7 @@ export const JOURNEYS: Journey[] = [
     about: 'a new tab opens wearing the default palette and its picture, and knows what it wears',
     async run(p) {
       await p.open()
-      await p.look('open', { want: 'ttheme/izumi-konata', repaints: 0, text: true })
+      await p.look('open', { want: 'ttheme/izumi-konata', unpainted: true, repaints: 0, text: true })
     },
   },
   {
@@ -713,7 +713,7 @@ export const JOURNEYS: Journey[] = [
       await p.expect(a, 'GitHub')
       await p.keys(a, 'm', 'i', 'k', 'u')
       await p.keys(a, 'tab')
-      await p.look('back', { want: 'ttheme/izumi-konata', wears: false })
+      await p.look('back', { want: 'ttheme/izumi-konata', unpainted: true, wears: false })
       await p.quit(a)
       await p.look('closed', { want: 'ttheme/izumi-konata', unpainted: true })
     },
@@ -835,7 +835,7 @@ export const JOURNEYS: Journey[] = [
       await p.focus(a)
       await p.look('unpainted', { want: 'ttheme/izumi-konata', unpainted: true })
       await p.open()
-      await p.look('new', { want: 'ttheme/izumi-konata', repaints: 0 })
+      await p.look('new', { want: 'ttheme/izumi-konata', unpainted: true, repaints: 0 })
     },
   },
   {
@@ -881,7 +881,7 @@ export const JOURNEYS: Journey[] = [
       await p.focus(a)
       await p.look('unpainted', { want: 'ttheme/izumi-konata', unpainted: true })
       await p.open()
-      await p.look('new', { want: 'ttheme/izumi-konata', repaints: 0 })
+      await p.look('new', { want: 'ttheme/izumi-konata', unpainted: true, repaints: 0 })
       await ghostty.look('ghostty', { want: 'ttheme/izumi-konata', at: g })
       await p.focus(b)
       await ghostty.appear('dark')
@@ -906,7 +906,7 @@ export const JOURNEYS: Journey[] = [
       await p.focus(a)
       await p.look('unpainted', { want: 'ttheme/izumi-konata', unpainted: true })
       await p.open()
-      await p.look('new', { want: 'ttheme/izumi-konata', repaints: 0 })
+      await p.look('new', { want: 'ttheme/izumi-konata', unpainted: true, repaints: 0 })
       await p.focus(b)
       await p.appear('dark')
       await p.look('back', { want: 'ttheme/kita-ikuyo', mode: 'dark' })

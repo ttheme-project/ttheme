@@ -22,6 +22,8 @@ typeset -g RIO_APP=${TTHEME_RIO_APP:-/Applications/Rio.app}
 typeset -g RIO_GUI="rio --working-dir $SANDBOX"
 typeset -g CONTOUR_APP=${TTHEME_CONTOUR_APP:-/Applications/contour.app}
 typeset -g CONTOUR_GUI="contour working-directory $SANDBOX"
+typeset -g REX_APP=${TTHEME_REX_APP:-/Applications/Rex.app}
+typeset -g REX_CLI="${commands[rex]:-$REX_APP/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex}"
 typeset -g WARP_LAUNCH=$HOME/.warp/launch_configurations/ttheme-sandbox.yaml
 typeset -g KONSOLE_GUI="konsole --separate --workdir $SANDBOX"
 typeset -g XVFB=${TTHEME_XVFB_DISPLAY:-:77}
@@ -42,6 +44,15 @@ quit_iterm() {
   pkill -f -- $ITERM_SERVER 2>/dev/null || :
 }
 
+rex_cli() {
+  env -u ZDOTDIR -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_STATE_HOME -u XDG_CACHE_HOME HOME=$REAL_HOME "$REX_CLI" "$@"
+}
+
+quit_rex() {
+  [[ -x $REX_CLI ]] || return 0
+  rex_cli --autostart=false kill $SUITE > /dev/null 2>&1 || :
+}
+
 fresh() {
   pkill -f -- "--config-file=$SANDBOX/" 2>/dev/null || :
   pkill -f -- $WEZTERM_GUI 2>/dev/null || :
@@ -50,6 +61,7 @@ fresh() {
   pkill -f -- $KONSOLE_GUI 2>/dev/null || :
   pkill -f -- "Xvfb $XVFB " 2>/dev/null || :
   quit_iterm
+  quit_rex
   defaults delete $SUITE 2>/dev/null || :
   rm -rf -- $SANDBOX $SANDBOX-mine $SUITE_DIR
   mkdir -p $SANDBOX
@@ -283,6 +295,15 @@ open_contour() {
   env ${FOREIGN/#/-u} $CONTOUR_APP/Contents/MacOS/contour working-directory $SANDBOX /bin/zsh -il > /dev/null 2>&1 &!
 }
 
+open_rex() {
+  (( ! LINUX )) && [[ -x $REX_CLI ]] || return 1
+  rex_cli --autostart=false new $SUITE --shell=none --cwd $SANDBOX --env HOME=$SANDBOX --env ZDOTDIR=$SANDBOX \
+    --env XDG_CONFIG_HOME=$SANDBOX/.config --env XDG_DATA_HOME=$SANDBOX/.local/share \
+    --env XDG_STATE_HOME=$SANDBOX/.local/state --env XDG_CACHE_HOME=$SANDBOX/.cache \
+    --env TTHEME_AUTO_UPDATE=${TTHEME_AUTO_UPDATE:-off} -- /bin/zsh -il > /dev/null || return 1
+  osascript -e "tell application \"Rex\" to show session \"$SUITE\"" > /dev/null
+}
+
 open_konsole() {
   local behind=$1
   local -a env=(${FOREIGN/#/-u})
@@ -352,13 +373,13 @@ told() {
   fi
 }
 
-usage() { print -u2 "usage: sandbox [--here | --behind] [--iterm [--legacy] [--trust] | --wezterm | --kitty | --alacritty | --warp | --terminal-app | --konsole | --rio | --contour] [--pictured] [--size COLSxROWS] [--zshenv FILE] [--empty | --mine | palette…]" }
+usage() { print -u2 "usage: sandbox [--here | --behind] [--iterm [--legacy] [--trust] | --wezterm | --kitty | --alacritty | --warp | --terminal-app | --konsole | --rio | --contour | --rex] [--pictured] [--size COLSxROWS] [--zshenv FILE] [--empty | --mine | palette…]" }
 
 main() {
-  local -a here behind iterm wezterm kitty alacritty warp tapp konsole rio contour legacy trust empty mine pictured zshenv size
+  local -a here behind iterm wezterm kitty alacritty warp tapp konsole rio contour rex legacy trust empty mine pictured zshenv size
   zparseopts -D -E -F -- -here=here -behind=behind -iterm=iterm -wezterm=wezterm -kitty=kitty -alacritty=alacritty -warp=warp -terminal-app=tapp \
-    -konsole=konsole -rio=rio -contour=contour -legacy=legacy -trust=trust -empty=empty -mine=mine -pictured=pictured -zshenv:=zshenv -size:=size || { usage; return 1 }
-  local -i other=$(( $#iterm + $#wezterm + $#kitty + $#alacritty + $#warp + $#tapp + $#konsole + $#rio + $#contour ))
+    -konsole=konsole -rio=rio -contour=contour -rex=rex -legacy=legacy -trust=trust -empty=empty -mine=mine -pictured=pictured -zshenv:=zshenv -size:=size || { usage; return 1 }
+  local -i other=$(( $#iterm + $#wezterm + $#kitty + $#alacritty + $#warp + $#tapp + $#konsole + $#rio + $#contour + $#rex ))
   (( other > 1 || $#here && ($#behind || other) || ($#legacy || $#trust) && ! $#iterm || ($#empty || $#mine) && $# || $#empty && $#mine )) && { usage; return 1 }
   if (( $#mine )); then
     (( $#warp || $#tapp )) && { print -u2 -r -- "--mine stays out of --warp and --terminal-app, which wire the user's own app settings"; return 1 }
@@ -429,6 +450,13 @@ main() {
     open_contour "${behind:+1}" || { absent contour "no Contour at $CONTOUR_APP — TTHEME_CONTOUR_APP names another contour.app"; return 1 }
     (( $#behind )) && hand_back "$front" $CONTOUR_GUI
     told Contour "${behind:+1}"
+    return
+  fi
+  if (( $#rex )); then
+    ( unset $FOREIGN; TERM_PROGRAM=rex wire $label $palettes )
+    open_rex || { absent rex "no Rex at $REX_APP — TTHEME_REX_APP names another Rex.app"; return 1 }
+    (( $#behind )) && hand_back "$front" "rex server run"
+    print -r -- "opened a Rex session, $SUITE, on it — closing its tab ends it; files stay until the next run"
     return
   fi
   if (( $#rio )); then

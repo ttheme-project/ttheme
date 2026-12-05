@@ -554,6 +554,12 @@ const contour = (): Kind => {
   }
 }
 
+const rex = (): Kind => ({
+  launch() {},
+  opening: (app) => ({ argv: login(app), env: {}, colors: OWN }),
+  picture: () => 'none',
+})
+
 const wezterm = (): Kind => {
   let config = OWN
   let wired = false
@@ -940,6 +946,7 @@ const KINDS: Record<Term, () => Kind> = {
   'terminal-app': terminalApp,
   rio,
   contour,
+  rex,
 }
 
 export interface Look {

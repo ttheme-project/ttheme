@@ -33,7 +33,7 @@ paths:
 - Every external command a wiring runs goes through `Host.run`.
 - A config ttheme cannot edit safely is left alone, and init says so.
 - Everything a terminal does differently is an adapter hook over `_osc.zsh`'s default.
-- The detection block names Rio and Contour ahead of Ghostty.
+- The detection block names Rio, Contour and Rex ahead of Ghostty.
 - `livePaint` is the one way a TUI repaints the tab while it browses.
 
 ## What a tab shows
@@ -181,3 +181,9 @@ paths:
 - `sync` touches `contour.yml`'s times whenever one of its files changed.
 - The layer sends OSC 11 in Contour as everywhere, though Contour draws the background it started with; once it draws an OSC 11, run `mise run compat --linux --update contour`.
 - The compat image is amd64 and takes Ubuntu's `nodejs`, never a Node tarball.
+
+## Rex
+
+- Rex has no wiring: its theme lives in the app's own settings and `init.lua` takes no colors, so a new tab opens in Rex's theme and the layer never paints the startup palette over it, which would flash.
+- Rex keeps every OSC color across a change of its own theme or appearance, so nothing repaints after one.
+- Never depend on Remote Control (`rex do client.*`): it is off by default.

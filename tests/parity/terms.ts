@@ -13,6 +13,7 @@ export const TERMS = [
   'terminal-app',
   'rio',
   'contour',
+  'rex',
 ] as const
 
 export type Term = (typeof TERMS)[number]
@@ -124,6 +125,23 @@ export const BEHAVIOR: Record<Term, Behavior> = {
     cells: ['pixels', 'points'],
     graphics: true,
     relative: false,
+    syncQuery: true,
+    pictures: 'none',
+    front: 'none',
+    promptTrap: true,
+    cache: 'none',
+    bookmarks: false,
+    appearance: 'system',
+  },
+  rex: {
+    draws: NO_SELECTION,
+    answers: NO_SELECTION,
+    resets: true,
+    baseline: false,
+    focus: 'change',
+    cells: ['pixels', 'points'],
+    graphics: true,
+    relative: true,
     syncQuery: true,
     pictures: 'none',
     front: 'none',
@@ -282,6 +300,7 @@ export const WIRING: Record<Term, Wired | undefined> = {
   'terminal-app': 'terminal-app',
   rio: 'rio',
   contour: 'contour',
+  rex: undefined,
 }
 
 export const CAPABILITIES = {
@@ -320,6 +339,8 @@ export function identity(term: Term, n: number, session: string) {
       return { TERM_PROGRAM: 'rio' }
     case 'contour':
       return { TERM_PROGRAM: 'contour' }
+    case 'rex':
+      return { TERM_PROGRAM: 'rex' }
   }
 }
 

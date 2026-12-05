@@ -215,8 +215,8 @@ installed; `exec zsh` or a new tab runs it, and `ttheme` in that tab asks for
 the same until then. The first `ttheme` after an update prints a link to its release
 notes as you quit it.
 
-`ttheme update` does the same at once, then fetches the other marketplaces
-again. The built-in palettes change with a new ttheme release. An installed
+`ttheme update` does the same at once, without the day's wait but never
+without the build provenance, then fetches the other marketplaces again. The built-in palettes change with a new ttheme release. An installed
 palette keeps the colors it was installed with until you take its update:
 `ttheme update` names the palettes that have one, and Browse marks them `⇡`,
 where `ctrl+r` stages one for `enter` to apply. Your tuning stays on top.

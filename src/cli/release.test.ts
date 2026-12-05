@@ -139,6 +139,40 @@ test('ttheme update finding the latest release clears a background check that fa
   }
 })
 
+test('ttheme update never takes a newer release that names no provenance, as the background install never does', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ttheme-release-'))
+
+  const was = {
+    PATH: process.env.PATH,
+    XDG_STATE_HOME: process.env.XDG_STATE_HOME,
+    TTHEME_UPDATED: process.env.TTHEME_UPDATED,
+  }
+
+  try {
+    const latest = `${pkg.version.replace(/\d+$/, (patch) => String(Number(patch) + 1))}`
+    mkdirSync(join(dir, 'bin'))
+    writeFileSync(join(dir, 'bin', 'npm'), `#!/bin/sh\n[ "$3" = version ] && echo ${latest}\nexit 0\n`)
+    chmodSync(join(dir, 'bin', 'npm'), 0o755)
+    process.env.PATH = `${join(dir, 'bin')}:${process.env.PATH}`
+    process.env.XDG_STATE_HOME = join(dir, 'state')
+    delete process.env.TTHEME_UPDATED
+    const release = await newerRelease()
+    assert.equal(release.latest, undefined)
+    assert.equal(release.failed, true)
+    assert.equal(release.note, `  ttheme ${latest} names no provenance — kept ${pkg.version}`)
+  } finally {
+    for (const [key, value] of Object.entries(was)) {
+      if (value === undefined) {
+        delete process.env[key]
+      } else {
+        process.env[key] = value
+      }
+    }
+
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 test('a release told while the background check asked npm stays told', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'ttheme-release-'))
   const was = { PATH: process.env.PATH, XDG_STATE_HOME: process.env.XDG_STATE_HOME }

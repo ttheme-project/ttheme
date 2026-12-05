@@ -196,9 +196,11 @@ async function fetchRipe(now: number, latest: string): Promise<string | undefine
     return undefined
   }
 
-  const proof = await asked(`${pkg.name}@${version}`, ['dist.attestations.provenance.predicateType']).catch(() => '')
+  return (await proven(version).catch(() => false)) ? version : undefined
+}
 
-  return PROVEN.test(proof) ? version : undefined
+async function proven(version: string): Promise<boolean> {
+  return PROVEN.test(await asked(`${pkg.name}@${version}`, ['dist.attestations.provenance.predicateType']))
 }
 
 function failedAt(seen: Seen, now: number): number | undefined {
@@ -470,6 +472,14 @@ export async function newerRelease(): Promise<{ latest?: string; note: string; f
 
   if (!isNewer(latest, pkg.version)) {
     return { note: `  ttheme ${pkg.version} — up to date` }
+  }
+
+  try {
+    if (!(await proven(latest))) {
+      return { note: `  ttheme ${latest} names no provenance — kept ${pkg.version}`, failed: true }
+    }
+  } catch (error) {
+    return { note: `  ttheme ${pkg.version} — could not check ${latest}'s provenance: ${messageOf(error)}`, failed: true }
   }
 
   return runsInstalled() ? { latest, note: '' } : { note: `  ${outdatedLine(latest)}` }

@@ -158,13 +158,14 @@ __tt_prompt() {
 }
 
 __tt_follow() {
+  local -i took=0
   [[ -n $TTHEME_STARTUP && "$TTHEME_STARTUP ${TTHEME_PALETTE[$TTHEME_STARTUP]}" != "$1" && -z $TTHEME_PAINTED ]] || return 1
-  __tt_active && __tt_takes_default || return 1
-  TTHEME_SPEC=${TTHEME_PALETTE[$TTHEME_STARTUP]}
+  __tt_active || return 1
+  __tt_takes_default && { TTHEME_SPEC=${TTHEME_PALETTE[$TTHEME_STARTUP]} took=1 }
   __tt_pin_forget
   __tt_pins_load
   __tt_dir_sync
-  return 0
+  (( took ))
 }
 
 __tt_hold() {

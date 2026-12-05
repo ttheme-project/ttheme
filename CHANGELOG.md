@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- In a terminal ttheme did not wire, a tab in a pinned folder puts its pin's palette back on once `ttheme on` reaches it, instead of staying in the terminal's own colors until you change folders.
+
 ## 1.2.120
 
 - `ttheme update` fetches the base schemes that `palette make` ranks as one archive instead of a thousand separate files, so a slow moment on GitHub's side no longer holds the update up. It also gets all of them now: about a fifth, every one named after Solarized Dark Higher Contrast in alphabetical order, were missing.

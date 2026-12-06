@@ -20,7 +20,7 @@ const NAV = [
 ] as const satisfies readonly { key: MenuKey; href: string; label: string; icon: typeof Compass }[]
 
 const ITEM =
-  'rounded-sm px-3 text-sm leading-13 font-medium whitespace-nowrap text-soft-foreground underline decoration-transparent decoration-2 underline-offset-4 aria-[current=page]:text-foreground aria-[current=page]:decoration-primary'
+  'rounded-sm px-3 text-sm leading-15 font-medium whitespace-nowrap text-soft-foreground underline decoration-transparent decoration-2 underline-offset-4 aria-[current=page]:text-foreground aria-[current=page]:decoration-primary'
 
 export function SiteHeader({
   current,
@@ -46,7 +46,7 @@ export function SiteHeader({
     >
       <div
         class={cn(
-          'relative mx-auto flex min-h-13 flex-wrap items-stretch justify-between gap-x-4',
+          'relative mx-auto flex min-h-15 flex-wrap items-stretch justify-between gap-x-4',
           fixed ? 'w-full px-5' : wide ? 'w-[min(1600px,calc(100%-40px))]' : 'w-[min(1280px,calc(100%-40px))]',
         )}
       >

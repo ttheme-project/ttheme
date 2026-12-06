@@ -119,7 +119,7 @@ export function NavDrawer({
             class="flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-full border border-border bg-card px-4 text-base text-faint-foreground shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Icon node={Search} class="size-4 flex-none" />
-            Search works
+            Search your favorite work!
           </button>
           <nav aria-label="site" class="grid">
             <Section label="Browse" href={BROWSE_PATH} current={current} go="Browse Works">

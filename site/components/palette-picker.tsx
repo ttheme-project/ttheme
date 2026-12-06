@@ -112,7 +112,7 @@ export function PalettePicker({ ids = 'wear', large = false }: { ids?: string; l
             {...props}
             data-wear-trigger
             class={cn(
-              'inline-flex h-8 w-48 cursor-pointer items-center gap-2 rounded-full border border-border bg-card pr-2.5 pl-3.5 shadow-sm transition-colors outline-none hover:bg-muted/65 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-popup-open:bg-muted/65',
+              'inline-flex h-10 w-48 cursor-pointer items-center gap-2 rounded-full border border-border bg-card pr-3 pl-4 shadow-sm transition-colors outline-none hover:bg-muted/65 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-popup-open:bg-muted/65',
               large && 'h-11 w-full',
             )}
           >

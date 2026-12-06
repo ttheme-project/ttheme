@@ -169,7 +169,9 @@ const STEPS: [string, string][] = [
   ['5', 'The page gutter: the track is min(1280px, 100% - 40px).'],
   ['6', 'A heading or a step from what comes before it.'],
   ['8', 'Section padding on wide screens.'],
-  ['13', "The landing's header overlap and large section gaps."],
+  ['13', 'Large section gaps (pt-13); the height of the drawer bar and of a builder row (h-13).'],
+  ['15', "The header's height (min-h-15, 60px), the line height of its menu, and the landing's overlap of it."],
+  ['18', '--clearance (72px): scroll padding and the sticky offset below the header.'],
 ]
 
 const RADII: [string, string, string][] = [

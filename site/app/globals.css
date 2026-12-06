@@ -286,10 +286,15 @@ lead-showcase > [data-site-header] {
 }
 
 html {
-  --clearance: calc(var(--spacing) * 16);
+  --clearance: calc(var(--spacing) * 18);
   overflow-anchor: none;
   scroll-padding-top: var(--clearance);
   scrollbar-color: var(--faint-foreground) transparent;
+}
+
+/* The caret of a field in the sticky header sits inside the clearance, so each keystroke scrolled the page up to clear it. */
+html:has([data-site-header] input:focus) {
+  scroll-padding-top: 0;
 }
 
 @layer base {
@@ -415,7 +420,7 @@ facet-ground .t2 {
 [data-site-header] {
   --fold: 0px;
   top: calc(var(--fold) * -1);
-  min-height: calc(var(--fold) + var(--spacing) * 13);
+  min-height: calc(var(--fold) + var(--spacing) * 15);
   padding-top: calc(var(--fold) / 2);
 }
 
@@ -1222,7 +1227,7 @@ route-progress[data-state='done'],
 }
 
 lead-showcase > [data-site-header] {
-  margin-bottom: calc((var(--fold) + var(--spacing) * 13) * -1);
+  margin-bottom: calc((var(--fold) + var(--spacing) * 15) * -1);
 }
 
 [data-lead-stage] {
@@ -2842,7 +2847,7 @@ pill-train {
 
   .workspace[data-stack='window'] [data-stage] {
     position: sticky;
-    top: calc(var(--spacing) * 13);
+    top: calc(var(--spacing) * 15);
     z-index: 5;
     height: min(340px, 46dvh);
     border-bottom: 1px solid var(--border);

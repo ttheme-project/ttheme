@@ -13,8 +13,8 @@ export function GitHubLink({ stars, large = false }: { stars: number | null; lar
       target="_blank"
       rel="noopener"
       class={cn(
-        'h-8 justify-start gap-2',
-        large ? 'h-11 px-4' : 'header-short:w-8 header-short:justify-center header-short:px-0',
+        'h-10 justify-start gap-2',
+        large ? 'h-11 px-4' : 'header-short:w-10 header-short:justify-center header-short:px-0',
       )}
     >
       <BrandIcon icon={siGithub} />

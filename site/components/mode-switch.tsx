@@ -12,7 +12,7 @@ const ITEMS = [
 export function ModeSwitch({ large = false }: { large?: boolean }) {
   return (
     <mode-switch class="flex">
-      <Button variant="outline" size="icon-round" class={cn('shadow-sm', large && 'size-11')}>
+      <Button variant="outline" size="icon-round" class={cn('size-10 shadow-sm', large && 'size-11')}>
         {ITEMS.map((item) => (
           <span class={cn('hidden size-full items-center justify-center', item.shown)}>
             <Icon node={item.icon} />

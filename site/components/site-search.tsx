@@ -1,4 +1,4 @@
-import { ArrowRight, Search, Store, X } from 'lucide'
+import { ArrowRight, Compass, Search, Store, X } from 'lucide'
 import { Badge } from '@/components/ui/badge'
 import { LinkButton } from '@/components/ui/button'
 import { Combobox, ComboboxInput, ComboboxLink, ComboboxList } from '@/components/ui/combobox'
@@ -12,6 +12,7 @@ import { type Hit, lookStyle, type SearchMarket } from '@/lib/search'
 import { focusOf, WORN_FACETS, workPath } from '@/lib/works'
 import { CommandRow } from './command-row'
 import { Dots } from './dots'
+import { Mark } from './mark'
 import { WorkArt } from './work-art'
 
 export const SEARCH_POPUP = 'site-search'
@@ -238,13 +239,29 @@ export function SearchPreview({ hit, inUse = false }: { hit: Hit | null; inUse?:
 
 export function SearchFoot({ href, query }: { href: string; query: string }) {
   return (
-    <div class="flex items-center justify-end border-t border-border px-5 py-3 text-sm">
+    <div class="flex items-center justify-between gap-3 border-t border-border px-5 py-3 text-sm">
+      <span class="flex min-w-0 items-center gap-2 font-semibold text-foreground [&_[data-slot=mark]]:h-4">
+        <Mark />
+        <span class="truncate">Search your favorite work or character!</span>
+        <span aria-hidden="true" class="flex-none font-normal text-muted-foreground">
+          (・ω・)
+        </span>
+      </span>
       <a
         href={href}
-        class="group/go inline-flex items-center gap-1.5 rounded-sm font-semibold text-foreground outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+        class="group/go inline-flex flex-none items-center gap-1.5 rounded-sm font-semibold text-foreground outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
       >
-        {query ? 'See All Results' : 'Browse Works'}
-        <Icon node={ArrowRight} class="size-4 transition-transform duration-150 group-hover/go:translate-x-0.5" />
+        {query ? (
+          <>
+            See All Results
+            <Icon node={ArrowRight} class="size-4 transition-transform duration-150 group-hover/go:translate-x-0.5" />
+          </>
+        ) : (
+          <>
+            <Icon node={Compass} class="size-4" />
+            Browse Works
+          </>
+        )}
       </a>
     </div>
   )
@@ -252,7 +269,7 @@ export function SearchFoot({ href, query }: { href: string; query: string }) {
 
 export function SiteSearch() {
   return (
-    <site-search class="flex min-w-0 max-w-80 flex-1 items-center justify-end header-search:flex-none">
+    <site-search class="flex min-w-0 max-w-128 flex-1 items-center justify-end header-search:flex-none">
       <Combobox filter={false}>
         <search id={SEARCH_BOX} data-search-box class="relative flex w-full min-w-0 items-center self-center">
           <button
@@ -260,19 +277,19 @@ export function SiteSearch() {
             data-search-open
             aria-label="search works"
             aria-keyshortcuts="Meta+K Control+K"
-            class="hidden size-8 flex-none place-items-center rounded-full border border-border bg-card text-soft-foreground shadow-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring header-search:grid header-menu:hidden"
+            class="hidden size-10 flex-none place-items-center rounded-full border border-border bg-card text-soft-foreground shadow-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring header-search:grid header-menu:hidden"
           >
             <Icon node={Search} class="size-4" />
           </button>
           <label
             data-search-field
-            class="flex h-8 w-full min-w-0 items-center gap-2 rounded-full border border-border bg-card pr-1.5 pl-3 text-soft-foreground shadow-sm transition-colors has-focus-visible:border-ring header-search:hidden"
+            class="flex h-10 w-full min-w-0 items-center gap-2.5 rounded-full border border-border bg-card pr-2 pl-4 text-soft-foreground shadow-sm transition-colors has-focus-visible:border-ring header-search:hidden"
           >
             <Icon node={Search} class="size-4 flex-none text-muted-foreground" />
             <ComboboxInput
               list={SEARCH_LIST}
               label="search works and characters"
-              placeholder="Search works"
+              placeholder="Search your favorite work!"
               name="q"
               enterkeyhint="search"
               aria-keyshortcuts="Meta+K Control+K"

@@ -314,7 +314,7 @@ export function MarketplaceWorkspace({
                 <InputGroupInput
                   type="search"
                   name="query"
-                  placeholder="Search works, palettes"
+                  placeholder="Search your favorite work or palette!"
                   aria-label="search works and palettes"
                   aria-keyshortcuts="Meta+K Control+K"
                   spellcheck="false"

@@ -45,6 +45,7 @@ import { marketplacesOf } from '../store/sources.ts'
 import { placeVersion, pointCurrent, pruneVersions, versionsDir } from '../store/versions.ts'
 import {
   BLOCK_BEGIN,
+  CONFIG_SETTINGS,
   coloringFor,
   configFile,
   modeFor,
@@ -572,12 +573,13 @@ export function startingMode(offered: readonly Setting[], was: Setting, again: b
     return was
   }
 
-  return offered.includes('auto') ? 'auto' : offered.includes(was) ? was : undefined
+  const fresh = CONFIG_SETTINGS.TTHEME_MODE.fresh
+
+  return offered.includes(fresh) ? fresh : offered.includes(was) ? was : undefined
 }
 
-async function askMode(configHome: string, terminals: readonly Wired[], again: boolean): Promise<Setting> {
+async function askMode(terminals: readonly Wired[], initialValue: Setting): Promise<Setting> {
   const offered = settingsFor(terminals)
-  const was = modeSetting(configHome)
 
   const hints: Record<Setting, string> = {
     auto: "the system's, followed as it changes",
@@ -592,7 +594,7 @@ async function askMode(configHome: string, terminals: readonly Wired[], again: b
     await p.select<Setting>({
       message: `Show the palettes in ${modes} mode?\nEvery palette comes in both — ${picks.join(', ')} or ${cap('alt+c')} in \`ttheme\` switches it later`,
       options: offered.map((value) => ({ value, label: value, hint: hints[value] })),
-      initialValue: startingMode(offered, was, again) ?? modeFor(configHome),
+      initialValue,
     }),
   )
 }
@@ -690,6 +692,10 @@ function receipt(
 
 function nextLines(plan: InitPlan, pointed: ReadonlyMap<Wired, Pointed>): string[] {
   return [...wiringNext(plan.homes, plan.installed, pointed, plan.home), ...plan.notes]
+}
+
+function step<T, R = T>(yes: boolean, initial: T, ask: (initial: T) => Promise<R>): Promise<T | R> {
+  return yes ? Promise.resolve(initial) : ask(initial)
 }
 
 function say(interactive: boolean): (line: string) => void {
@@ -853,62 +859,60 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
   const preselected = offered(paths, host).filter((t) => t === detected)
   const existing = installedState(homes)
 
-  if (flags.yes && existing) {
-    await upgrade(existing, paths, host, false, here)
+  const yes = flags.yes === true
 
-    return
+  if (!yes) {
+    p.intro(`Setting up ttheme ${paint.accent(pkg.version)}`)
   }
-
-  if (flags.yes) {
-    if (preselected.length === 0 && !tabsOnlyName(detected)) {
-      throw new Error(
-        `no supported terminal detected — run this inside ${wirings(offered(paths, host))
-          .map((wiring) => wiring.name.toLowerCase())
-          .join(', ')
-          .replace(/, ([^,]*)$/, ' or $1')}`,
-      )
-    }
-
-    const opts: InitOptions = { terminals: preselected, palettes: [] }
-    const plan = planInit(opts, paths)
-    const pointed = applyInit(plan, host)
-    verify(plan)
-    await moveColors(homes, say(false), home)
-    report(plan, pointed, here, detected)
-
-    return
-  }
-
-  p.intro(`Setting up ttheme ${paint.accent(pkg.version)}`)
 
   if (existing) {
     const from = installedVersion(homes)
 
-    const keep = accepted(
-      await p.confirm({
-        message: `ttheme${from ? ` ${from}` : ''} is installed — ${summary(existing)}\n${from === pkg.version ? 'Reinstall' : 'Update to'} ${pkg.version} and keep all of it?`,
-        active: 'Yes',
-        inactive: 'No, set it up again',
-        initialValue: true,
-      }),
+    const keep = await step(yes, true, async (initialValue) =>
+      accepted(
+        await p.confirm({
+          message: `ttheme${from ? ` ${from}` : ''} is installed — ${summary(existing)}\n${from === pkg.version ? 'Reinstall' : 'Update to'} ${pkg.version} and keep all of it?`,
+          active: 'Yes',
+          inactive: 'No, set it up again',
+          initialValue,
+        }),
+      ),
     )
 
     if (keep) {
-      await upgrade(existing, paths, host, true, here)
+      await upgrade(existing, paths, host, !yes, here)
 
       return
     }
   }
 
-  const terminals = await askTerminals(detected, existing?.terminals ?? preselected, paths, host)
-  const mode = await askMode(homes.configHome, terminals, existing !== undefined)
+  const terminals = await step(yes, existing?.terminals ?? preselected, (initial) =>
+    askTerminals(detected, initial, paths, host),
+  )
+
+  if (terminals.length === 0 && !tabsOnlyName(detected)) {
+    throw new Error(
+      `no supported terminal detected — run this inside ${wirings(offered(paths, host))
+        .map((wiring) => wiring.name.toLowerCase())
+        .join(', ')
+        .replace(/, ([^,]*)$/, ' or $1')}`,
+    )
+  }
+
+  const mode = await step(
+    yes,
+    startingMode(settingsFor(terminals), modeSetting(homes.configHome), existing !== undefined) ??
+      modeFor(homes.configHome),
+    (initial) => askMode(terminals, initial),
+  )
+
   const worn: Mode = mode === 'auto' ? (readAppearance() ?? systemAppearance(host) ?? 'dark') : mode
   const made = existing ? againManifest(existing, paths) : manifestOf(readPackaged(ROOT, homes.cacheHome))
   const manifest = { ...made, palettes: made.palettes.map((entry) => inMode(entry, worn)) }
 
-  const palettes = existing
-    ? await pickPalettes(manifest, existing.palettes, 'palette', true)
-    : await pickPalettes(manifest, [], 'work', true)
+  const palettes = await step(yes, existing?.palettes ?? [], (initial) =>
+    pickPalettes(manifest, initial, existing ? 'palette' : 'work', true),
+  )
 
   if (!palettes) {
     p.cancel('Nothing changed')
@@ -924,64 +928,77 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
         terminals.includes('warp') &&
         existsSync(warpSettings(home, homes.configHome, warpChannelOf(process.env)))))
 
-  const wear = accepted(
-    await p.confirm({
-      message: choose ? 'Pick a default palette in ttheme once installed?' : `Use ${first} in every tab?`,
-      initialValue: existing ? !existing.off : true,
-    }),
+  const wear = await step(yes, existing ? !existing.off : true, async (initialValue) =>
+    accepted(
+      await p.confirm({
+        message: choose ? 'Pick a default palette in ttheme once installed?' : `Use ${first} in every tab?`,
+        initialValue,
+      }),
+    ),
   )
 
-  const skills = await askSkills(agentHomes(home, process.env), existing?.skills ?? [])
+  const skills = yes ? [] : await askSkills(agentHomes(home, process.env), existing?.skills ?? [])
   const opts: InitOptions = { terminals, palettes, off: !wear, mode, skills }
   const plan = existing ? planAgain(existing, opts, paths) : planInit(opts, paths)
-  p.note(
-    [
-      `Install ${palettes.length} palettes — ${shelvesOf(manifest, palettes).join(', ')}`,
-      mode === 'auto'
-        ? 'Show every palette in the mode the system is in, following it as it changes'
-        : `Show every palette in its ${mode} mode`,
-      `Copy ${plan.copies.length} files under ${ttData(homes.dataHome)}`,
-      `Write ${plan.settings.file}`,
-      ...plan.edits.map((e) => `Edit ${e.file} — a ttheme block: ${e.about}`),
-      ...plan.writes.map((w) => `Write ${w.file} — ${w.about}`),
-      ...wiringPlan(homes, plan.installed, home),
-      ...unwiringPlan(homes, existing, terminals, home),
-      ...tabsOnlyLines(detected),
-      ...(skills.length > 0
-        ? [`Add the ${SKILL} skill — ${skills.map((target) => tilde(skillPath(target, plan.agents), home)).join(', ')}`]
-        : []),
-      ...placedSkills(
-        (existing?.skills ?? []).filter((target) => !skills.includes(target)),
-        plan.agents,
-      ).map((path) => `Delete ${tilde(path, home)} — the ${SKILL} skill ttheme added`),
-      `Each config is backed up once to <file>.ttheme.bak before the first edit — \`${launch(runner, 'uninstall')}\` takes it all out`,
-      wear
-        ? choose
-          ? `Open ttheme — every tab uses the palette picked there, ${first} until then`
-          : `Use ${first} in every tab, this one now`
-        : 'Leave the terminal colors as they are — `ttheme on` uses a palette later',
-      ...(wear && first
-        ? wirings(terminals).flatMap((wiring) =>
-            wiring.defaults ? [`Make "${wiring.defaults.profile(first)}" the ${wiring.name} default profile`] : [],
-          )
-        : []),
-    ].join('\n'),
-    terminals.length > 0
-      ? `Wiring ${wirings(terminals)
-          .map((wiring) => wiring.name)
-          .join(', ')}`
-      : 'Wiring no terminal',
-  )
 
-  if (!accepted(await p.confirm({ message: 'Apply these changes?' }))) {
-    p.cancel('Nothing changed')
-    throw new Cancelled()
+  if (!yes) {
+    p.note(
+      [
+        `Install ${palettes.length} palettes — ${shelvesOf(manifest, palettes).join(', ')}`,
+        mode === 'auto'
+          ? 'Show every palette in the mode the system is in, following it as it changes'
+          : `Show every palette in its ${mode} mode`,
+        `Copy ${plan.copies.length} files under ${ttData(homes.dataHome)}`,
+        `Write ${plan.settings.file}`,
+        ...plan.edits.map((e) => `Edit ${e.file} — a ttheme block: ${e.about}`),
+        ...plan.writes.map((w) => `Write ${w.file} — ${w.about}`),
+        ...wiringPlan(homes, plan.installed, home),
+        ...unwiringPlan(homes, existing, terminals, home),
+        ...tabsOnlyLines(detected),
+        ...(skills.length > 0
+          ? [
+              `Add the ${SKILL} skill — ${skills.map((target) => tilde(skillPath(target, plan.agents), home)).join(', ')}`,
+            ]
+          : []),
+        ...placedSkills(
+          (existing?.skills ?? []).filter((target) => !skills.includes(target)),
+          plan.agents,
+        ).map((path) => `Delete ${tilde(path, home)} — the ${SKILL} skill ttheme added`),
+        `Each config is backed up once to <file>.ttheme.bak before the first edit — \`${launch(runner, 'uninstall')}\` takes it all out`,
+        wear
+          ? choose
+            ? `Open ttheme — every tab uses the palette picked there, ${first} until then`
+            : `Use ${first} in every tab, this one now`
+          : 'Leave the terminal colors as they are — `ttheme on` uses a palette later',
+        ...(wear && first
+          ? wirings(terminals).flatMap((wiring) =>
+              wiring.defaults ? [`Make "${wiring.defaults.profile(first)}" the ${wiring.name} default profile`] : [],
+            )
+          : []),
+      ].join('\n'),
+      terminals.length > 0
+        ? `Wiring ${wirings(terminals)
+            .map((wiring) => wiring.name)
+            .join(', ')}`
+        : 'Wiring no terminal',
+    )
+
+    if (!accepted(await p.confirm({ message: 'Apply these changes?' }))) {
+      p.cancel('Nothing changed')
+      throw new Cancelled()
+    }
   }
 
   const pointed = applyInit(plan, host)
   verify(plan)
-  await moveColors(homes, say(true), home)
-  await redrawPictures(homes, say(true), home)
+  await moveColors(homes, say(!yes), home)
+  await redrawPictures(homes, say(!yes), home)
+
+  if (yes) {
+    report(plan, pointed, here, detected)
+
+    return
+  }
 
   if (wear && choose) {
     pickDefault(homes.dataHome)

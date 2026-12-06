@@ -64,6 +64,9 @@ fixture_home() {
   home=$(mktemp -d)
   env -i PATH=$PATH HOME=$home XDG_CONFIG_HOME=$home TTHEME_AUTO_UPDATE=off ZDOTDIR=$home GHOSTTY_RESOURCES_DIR=x \
     node $ROOT/bin/ttheme.js init --yes < /dev/null > /dev/null
+  perl -pi -e 's/^: \$\{TTHEME_MODE:=auto\}$/: \$\{TTHEME_MODE:=dark\}/' $home/ttheme/config.zsh
+  env -i PATH=$PATH HOME=$home XDG_CONFIG_HOME=$home TTHEME_AUTO_UPDATE=off \
+    node $ROOT/bin/ttheme.js sync > /dev/null
   cp $FIXTURE/builtin.json $home/.local/share/ttheme/current/
   mkdir -p $home/.cache/ttheme
   cp $FIXTURE/commons.json $home/.cache/ttheme/

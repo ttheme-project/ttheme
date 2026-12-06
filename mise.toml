@@ -128,6 +128,8 @@ run_init() {
   sandboxed GHOSTTY_RESOURCES_DIR=x node "$tmp/package/bin/ttheme.js" init --yes < /dev/null > /dev/null
 }
 run_init
+grep -q '^: ${TTHEME_MODE:=auto}$' "$tmp/.config/ttheme/config.zsh" ||
+  { echo "bin:check failed: a first init --yes in Ghostty should set the mode to auto"; exit 1; }
 for f in .local/share/ttheme/current/ttheme.js .local/share/ttheme/current/package.json .local/share/ttheme/current/builtin.json .local/share/ttheme/ttheme.zsh .local/share/ttheme/launch-tab.zsh .local/share/ttheme/current/ttheme.zsh .local/share/ttheme/current/preview.zsh .local/share/ttheme/shell/palettes.zsh .config/ttheme/config.zsh .local/share/ttheme/current/adapters/_osc.zsh .local/share/ttheme/terminals/ghostty.conf .config/ghostty/config; do
   [ -e "$tmp/$f" ] || { echo "bin:check failed: missing $f"; exit 1; }
 done
@@ -138,13 +140,13 @@ grep -q '^theme = ' "$tmp/.local/share/ttheme/terminals/ghostty.conf" &&
 cli add gojo-satoru
 layer '(( ${#TTHEME_PALETTE} == 1 )) && [[ -n ${TTHEME_PALETTE[ttheme/gojo-satoru]} ]]' ||
   { echo "bin:check failed: add did not reach the installed layer"; exit 1; }
-grep -q '^theme = ttheme-ttheme--gojo-satoru\.dark$' "$tmp/.local/share/ttheme/terminals/ghostty.conf" ||
+grep -q '^theme = light:ttheme-ttheme--gojo-satoru\.light,dark:ttheme-ttheme--gojo-satoru\.dark$' "$tmp/.local/share/ttheme/terminals/ghostty.conf" ||
   { echo "bin:check failed: add did not point ghostty at the palette"; exit 1; }
 cli add geto-suguru
 layer '__tt_keep ttheme/geto-suguru > /dev/null' ||
   { echo "bin:check failed: keep could not save a default"; exit 1; }
 cli add ryoumen-sukuna
-grep -q '^theme = ttheme-ttheme--geto-suguru\.dark$' "$tmp/.local/share/ttheme/terminals/ghostty.conf" ||
+grep -q '^theme = light:ttheme-ttheme--geto-suguru\.light,dark:ttheme-ttheme--geto-suguru\.dark$' "$tmp/.local/share/ttheme/terminals/ghostty.conf" ||
   { echo "bin:check failed: an add undid the default keep saved"; exit 1; }
 printf 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' | base64 -d > "$tmp/dot.png"
 sandboxed node "$tmp/.local/share/ttheme/current/ttheme.js" palette measure "$tmp/dot.png" --preview --json | grep -q '"status": "done"' ||
@@ -169,7 +171,7 @@ cli palette make --anchors "$tmp/missing.json" --json 2> /dev/null || code=$?
 run_init
 layer '(( ${#TTHEME_PALETTE} == 3 ))' ||
   { echo "bin:check failed: init --yes over an install dropped its palettes"; exit 1; }
-grep -q '^theme = ttheme-ttheme--geto-suguru\.dark$' "$tmp/.local/share/ttheme/terminals/ghostty.conf" ||
+grep -q '^theme = light:ttheme-ttheme--geto-suguru\.light,dark:ttheme-ttheme--geto-suguru\.dark$' "$tmp/.local/share/ttheme/terminals/ghostty.conf" ||
   { echo "bin:check failed: init --yes over an install lost its default"; exit 1; }
 run_init
 for f in "$tmp/.config/ghostty/config" "$tmp/.zshrc"; do

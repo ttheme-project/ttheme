@@ -146,7 +146,8 @@ A switch changes every open tab in every terminal you wired, and moves each
 palette's pictures to the new mode. `alt+c` in `ttheme` has the same setting as
 its **Mode** row. `auto` is offered where a wired terminal tells ttheme about the
 system's appearance: Ghostty, iTerm2, kitty, WezTerm and Contour. Once one of
-them hears a change, every terminal you wired switches with it.
+them hears a change, every terminal you wired switches with it. A first `init`
+in one of them starts on `auto`, with `--yes` too.
 
 The built-in palettes carry both modes. A marketplace palette made in one mode
 gets the other by the same rules: each color keeps its hue, its lightness moves

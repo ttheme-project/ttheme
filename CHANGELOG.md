@@ -6,6 +6,7 @@
 - A tinted picture of a palette installed from a marketplace takes the tint this ttheme draws, not the one of the version that installed the palette.
 - ttheme works in Rex: `ttheme use`, pins and the bare `ttheme` change a Rex tab as in any other terminal, the tab follows focus, and its palette stays when Rex switches its own theme or appearance. Rex keeps its theme in its own settings, so a new tab opens in Rex's theme; import a palette's Ghostty theme in Rex to open new tabs on it.
 - `init` run in Rex or foot installs without asking for a terminal to wire, since neither keeps its colors in a file ttheme could write. Before, it stopped until you picked another terminal.
+- A first `init --yes` in Ghostty, iTerm2, kitty, WezTerm or Contour sets the mode to `auto`, so the palettes follow the system's light or dark appearance, as a first `init` that asks already starts on. Before, it left them in dark mode.
 - In a terminal ttheme did not wire, a tab in a pinned folder puts its pin's palette back on once `ttheme on` reaches it, instead of staying in the terminal's own colors until you change folders.
 
 ## 1.2.120

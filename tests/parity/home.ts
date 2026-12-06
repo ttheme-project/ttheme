@@ -6,6 +6,7 @@ import { loadCommons } from '../../src/cli/build.ts'
 import { find, readPackaged } from '../../src/store/available.ts'
 import { readInstalled, writeInstalled } from '../../src/store/installed.ts'
 import { homesOf, ttCache, ttData } from '../../src/store/paths.ts'
+import { withSetting } from '../../src/store/wiring.ts'
 import { TERMINAL_DOMAIN } from '../../src/terminals/terminal-app.ts'
 import { installTestPicture } from '../picture.ts'
 import { COLS, ITERM_SUITE, lingering, type Place, ROWS, warpPaths } from './model.ts'
@@ -341,6 +342,8 @@ export async function build(
   await run(place, ['node', join(repo, 'bin', 'ttheme.js'), 'init', '--yes'], {
     GHOSTTY_RESOURCES_DIR: '/nonexistent/ghostty',
   })
+  const settings = join(place.configHome, 'ttheme', 'config.zsh')
+  write(settings, withSetting(readFileSync(settings, 'utf8'), 'TTHEME_MODE', 'dark'))
   const installed = readInstalled(place)
   const wired = wiring ? WIRING[term] : undefined
 

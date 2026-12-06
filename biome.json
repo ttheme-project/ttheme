@@ -56,6 +56,22 @@
       }
     },
     {
+      "includes": ["docs/**", "README.md", "CONTRIBUTING.md"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noEmptySource": "error"
+          },
+          "nursery": {
+            "useConsistentHeadingLevel": "error",
+            "useFencedCodeLanguage": "error",
+            "useSingleTopLevelHeading": "error",
+            "useTopLevelHeading": "error"
+          }
+        }
+      }
+    },
+    {
       "includes": ["src/**/*.test.ts", "tests/parity/**"],
       "linter": {
         "rules": {

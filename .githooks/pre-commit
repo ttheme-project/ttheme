@@ -2,7 +2,7 @@
 emulate -L zsh
 cd ${0:A:h:h}
 [[ -x node_modules/.bin/biome && -x node_modules/.bin/oxlint ]] || return 0
-local -a staged=(${(f)"$(git diff --cached --name-only --diff-filter=ACMR -- '*.ts' '*.tsx' '*.js' '*.mjs' '*.json' '*.jsonc' '*.css')"})
+local -a staged=(${(f)"$(git diff --cached --name-only --diff-filter=ACMR -- '*.ts' '*.tsx' '*.js' '*.mjs' '*.json' '*.jsonc' '*.css' '*.md')"})
 (( $#staged )) || return 0
 local -a scripts=(${(M)staged:#*.(ts|tsx|js|mjs)})
 node_modules/.bin/biome check --no-errors-on-unmatched -- $staged >&2 &&

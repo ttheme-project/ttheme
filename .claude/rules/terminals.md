@@ -32,7 +32,7 @@ paths:
 - Every external command a wiring runs goes through `Host.run`.
 - A config ttheme cannot edit safely is left alone, and init says so.
 - Everything a terminal does differently is an adapter hook over `_osc.zsh`'s default.
-- The detection block names Rio, Contour and Rex ahead of Ghostty.
+- The detection block names Rio, Contour, Rex and Orca ahead of Ghostty.
 - `livePaint` is the one way a TUI repaints the tab while it browses.
 
 ## What a tab shows
@@ -178,3 +178,10 @@ paths:
 
 - Rex has no wiring: its theme lives in the app's own settings and `init.lua` takes no colors, so a new tab opens in Rex's theme and the layer never paints the startup palette over it, which would flash.
 - Rex keeps every OSC color across a change of its own theme or appearance, so nothing repaints after one.
+
+## Orca
+
+- The wiring owns `terminals/orca` whole, a data plugin whose one terminal theme `ttheme` is the startup palette in the mode worn; Orca's own settings are never written, only Orca's CLI adds or removes the folder, and the user picks the theme.
+- Orca drops every OSC color of every tab whenever its terminal theme changes, about half a second after the plugin's file does: `__tt_reloaded` waits for that drop before it paints a painted tab again.
+- While off the plugin keeps the palette it holds: ttheme never knew the theme the user picked before it.
+- A hidden tab Orca brings back from a snapshot loses the OSC colors written while it was hidden and gets `?1004l` and a cleared 2031 subscription, so no focus-in or report tells the shell; only the next prompt's `__tt_mend` paints it again. Orca's answers to color queries still name the lost colors.

@@ -26,6 +26,8 @@ import {
   konsoleLook,
   konsoleProfile,
   named,
+  orcaColors,
+  orcaFile,
   palettesOf,
   pictureOf,
   read,
@@ -560,6 +562,51 @@ const rex = (): Kind => ({
   picture: () => 'none',
 })
 
+const orca = (): Kind => {
+  let theme: Colors | undefined
+
+  const drop = (tab: Tab) => {
+    for (const slot of tab.slots.values()) {
+      slot.over = undefined
+    }
+  }
+
+  return {
+    delay: 450,
+    launch(app) {
+      theme = orcaColors(app.place.dataHome)
+    },
+    opening: (app) => ({ argv: login(app), env: {}, colors: theme ?? OWN }),
+    watched: (app) => [orcaFile(app.place.dataHome)],
+    changed(app) {
+      const next = orcaColors(app.place.dataHome)
+
+      if (!next || (theme && [...next].every(([code, color]) => theme?.get(code) === color))) {
+        return
+      }
+
+      theme = next
+
+      for (const tab of app.tabs) {
+        drop(tab)
+        app.rebase(tab, next)
+      }
+
+      app.log('reload')
+    },
+    appeared(app) {
+      for (const tab of app.tabs) {
+        if (!theme) {
+          drop(tab)
+        }
+
+        app.report(tab)
+      }
+    },
+    picture: () => 'none',
+  }
+}
+
 const wezterm = (): Kind => {
   let config = OWN
   let wired = false
@@ -947,6 +994,7 @@ const KINDS: Record<Term, () => Kind> = {
   rio,
   contour,
   rex,
+  orca,
 }
 
 export interface Look {

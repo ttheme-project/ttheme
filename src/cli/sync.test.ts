@@ -48,7 +48,17 @@ import {
 } from '../terminals/warp.ts'
 import { wezterm, weztermBlock } from '../terminals/wezterm.ts'
 import { wtFragmentPath } from '../terminals/windows-terminal.ts'
-import { commit, forget, pointDefaults, refreshPictures, resolve, sync, wiringNotes, withBases } from './sync.ts'
+import {
+  commit,
+  forget,
+  pointDefaults,
+  refreshPictures,
+  release,
+  resolve,
+  sync,
+  wiringNotes,
+  withBases,
+} from './sync.ts'
 
 function entry(name: string, partial: Partial<PaletteEntry> = {}): PaletteEntry {
   return {
@@ -369,6 +379,71 @@ test('sync makes Contour open on a profile of its own over the default one, and 
   assert.equal(readFileSync(join(dir, 'profiles', 'ttheme.yml'), 'utf8').split('\n')[1], '{}')
   assert.equal(readFileSync(settings, 'utf8'), wired)
   assert.equal(removeContourDefault(wired), 'default_profile: work\nreflow_on_resize: true\n')
+})
+
+test('sync gives Orca one plugin whose terminal theme is the startup palette, loads it only into an Orca of this home, keeps it while off, and takes it out when unwired', () => {
+  const configHome = fixture()
+  const home = fixture()
+  const homes = homesAt(configHome, home)
+  const runs: string[][] = []
+
+  const answering = (answer: string | undefined): Host => ({
+    platform: 'darwin',
+    env: { ORCA_CLI_COMMAND: 'orca' },
+    run: (command, args) => {
+      if (command !== 'orca') {
+        return undefined
+      }
+
+      runs.push([command, ...args])
+
+      return answer
+    },
+  })
+
+  const host = answering('{}')
+
+  const two: Manifest = {
+    ...manifest,
+    palettes: [entry('ttheme/orla'), entry('ttheme/juno', { background: '#202830' })],
+  }
+
+  const plugin = join(ttTerminals(homes.dataHome), 'orca')
+
+  const theme = () =>
+    JSON.parse(readFileSync(join(plugin, 'themes', 'ttheme.json'), 'utf8')) as {
+      mode: string
+      terminal: Record<string, string>
+    }
+
+  const state: Installed = { terminals: ['orca'], palettes: ['ttheme/orla', 'ttheme/juno'], startup: 'ttheme/orla' }
+
+  sync(homes, two, state, home, host)
+
+  const listed = JSON.parse(readFileSync(join(plugin, 'orca-plugin.json'), 'utf8')) as {
+    contributes: { terminalThemes: unknown }
+  }
+
+  assert.deepEqual(listed.contributes.terminalThemes, [{ id: 'ttheme', title: 'ttheme', path: 'themes/ttheme.json' }])
+  assert.equal(theme().mode, 'dark')
+  assert.equal(theme().terminal.background, '#11191c')
+  assert.equal(theme().terminal.brightWhite, '#808080')
+  assert.deepEqual(runs, [])
+
+  mkdirSync(join(home, 'Library', 'Application Support', 'orca'), { recursive: true })
+  sync(homes, two, { ...state, startup: 'ttheme/juno' }, home, host)
+  assert.equal(theme().terminal.background, '#202830')
+  assert.deepEqual(runs, [['orca', 'plugin', 'dev', 'load', plugin, '--json']])
+
+  sync(homes, two, { ...state, startup: 'ttheme/juno' }, home, host)
+  sync(homes, two, { ...state, off: true }, home, host)
+  assert.equal(theme().terminal.background, '#202830')
+  assert.equal(runs.length, 1)
+
+  assert.match(release(homes, state, ['orca'], answering(undefined), home).join('\n'), /Development folders/)
+  commit(homes, two, state, { ...state, terminals: [] }, false, host, home)
+  assert.deepEqual(runs.at(-1), ['orca', 'plugin', 'dev', 'unload', plugin, '--json'])
+  assert.ok(!existsSync(plugin))
 })
 
 test('sync drops an alacritty.toml that held only the ttheme block and hid the config Alacritty would read without it', () => {

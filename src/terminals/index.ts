@@ -5,6 +5,7 @@ import { ghostty } from './ghostty.ts'
 import { iterm2 } from './iterm2.ts'
 import { kitty } from './kitty.ts'
 import { konsole } from './konsole.ts'
+import { orca } from './orca.ts'
 import { rio } from './rio.ts'
 import { terminalApp } from './terminal-app.ts'
 import type { Wiring } from './types.ts'
@@ -24,6 +25,7 @@ export const WIRINGS: Record<Wired, Wiring> = {
   'terminal-app': terminalApp,
   rio,
   contour,
+  orca,
 }
 
 export function wirings(ids: readonly Wired[] = WIRED): Wiring[] {

@@ -18,6 +18,7 @@ export const TERMINALS = [
   { id: 'konsole', name: 'Konsole', url: 'https://apps.kde.org/konsole/' },
   { id: 'rio', name: 'Rio', url: 'https://rioterm.com' },
   { id: 'contour', name: 'Contour', url: 'https://contour-terminal.org' },
+  { id: 'orca', name: 'Orca', url: 'https://orca.dev' },
 ] as const
 
 function TerminalIcon({ src }: { src: string | undefined }) {

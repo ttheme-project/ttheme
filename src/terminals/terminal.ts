@@ -53,6 +53,10 @@ export function detectTerminal(env: Env): Terminal {
     return 'rex'
   }
 
+  if (env.TERM_PROGRAM === 'Orca') {
+    return 'orca'
+  }
+
   if (env.GHOSTTY_RESOURCES_DIR || env.TERM_PROGRAM === 'ghostty') {
     return 'ghostty'
   }
@@ -174,6 +178,7 @@ export const TRAITS: Record<Terminal, Traits> = {
     paints: true,
     appears: 'reports',
   },
+  orca: { links: true, pictures: false, bands: false, files: true, moves: true, layers: true, paints: true },
   'windows-terminal': {
     links: true,
     pictures: false,

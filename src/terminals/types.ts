@@ -81,5 +81,6 @@ export interface Wiring {
   notes(now: Now): string[]
   next(now: Now, pointed: Pointed | undefined): string[]
   unwire(at: At, state: Installed | undefined): Unwired
+  release?(moment: Moment): string[]
   defaults?: Defaults
 }

@@ -45,6 +45,7 @@ const ENVS: Record<string, string>[] = [
   { TERM_PROGRAM: 'rio', GHOSTTY_RESOURCES_DIR: '/x' },
   { TERM_PROGRAM: 'contour', GHOSTTY_RESOURCES_DIR: '/x' },
   { TERM_PROGRAM: 'rex', GHOSTTY_RESOURCES_DIR: '/x', KITTY_WINDOW_ID: '1' },
+  { TERM_PROGRAM: 'Orca', GHOSTTY_RESOURCES_DIR: '/x', KITTY_WINDOW_ID: '0' },
   { ITERM_SESSION_ID: 'w0', TERM_PROGRAM: 'tmux', TERM: 'foot' },
   { KONSOLE_VERSION: '230805' },
   { KONSOLE_VERSION: '230805', WT_SESSION: 'a-b' },
@@ -114,7 +115,12 @@ test('the shell adapters open find and repaint in part exactly where TRAITS says
     having((t) => TRAITS[t].schemes === true),
   )
   assert.deepEqual(
-    adapters.filter((a) => /^__tt_reports_appearance\(\)/m.test(code(a))).sort(),
+    adapters
+      .filter(
+        (a) =>
+          /^__tt_reports_appearance\(\)/m.test(code(a)) && !/^__tt_appearance_of\(\) \{ return 1 \}$/m.test(code(a)),
+      )
+      .sort(),
     having((t) => TRAITS[t].appears === 'reports'),
   )
 })

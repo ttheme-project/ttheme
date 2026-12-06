@@ -8,7 +8,7 @@ interface Meta {
 }
 
 const TERMINALS =
-  'Ghostty, iTerm2, WezTerm, kitty, Alacritty, Rio, Contour, Windows Terminal, Warp, Konsole and Terminal.app'
+  'Ghostty, iTerm2, WezTerm, kitty, Alacritty, Rio, Contour, Orca, Windows Terminal, Warp, Konsole and Terminal.app'
 
 export function siteMeta(): Meta {
   return {

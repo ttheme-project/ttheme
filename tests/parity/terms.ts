@@ -14,6 +14,7 @@ export const TERMS = [
   'rio',
   'contour',
   'rex',
+  'orca',
 ] as const
 
 export type Term = (typeof TERMS)[number]
@@ -142,6 +143,23 @@ export const BEHAVIOR: Record<Term, Behavior> = {
     cells: ['pixels', 'points'],
     graphics: true,
     relative: true,
+    syncQuery: true,
+    pictures: 'none',
+    front: 'none',
+    promptTrap: true,
+    cache: 'none',
+    bookmarks: false,
+    appearance: 'system',
+  },
+  orca: {
+    draws: NO_SELECTION,
+    answers: NO_SELECTION,
+    resets: true,
+    baseline: false,
+    focus: 'answer',
+    cells: ['pixels'],
+    graphics: true,
+    relative: false,
     syncQuery: true,
     pictures: 'none',
     front: 'none',
@@ -301,6 +319,7 @@ export const WIRING: Record<Term, Wired | undefined> = {
   rio: 'rio',
   contour: 'contour',
   rex: undefined,
+  orca: 'orca',
 }
 
 export const CAPABILITIES = {
@@ -341,6 +360,8 @@ export function identity(term: Term, n: number, session: string) {
       return { TERM_PROGRAM: 'contour' }
     case 'rex':
       return { TERM_PROGRAM: 'rex' }
+    case 'orca':
+      return { TERM_PROGRAM: 'Orca' }
   }
 }
 

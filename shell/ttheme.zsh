@@ -305,6 +305,8 @@ __tt_detect() {
     typeset -g TTHEME_ADAPTER=contour
   elif [[ $TERM_PROGRAM == rex ]]; then
     typeset -g TTHEME_ADAPTER=rex
+  elif [[ $TERM_PROGRAM == Orca ]]; then
+    typeset -g TTHEME_ADAPTER=orca
   elif [[ -n $GHOSTTY_RESOURCES_DIR || $TERM_PROGRAM == ghostty ]]; then
     typeset -g TTHEME_ADAPTER=ghostty TTHEME_GHOSTTY_EMBEDDED=${CMUX_SURFACE_ID:+1}
   elif [[ -n $KITTY_WINDOW_ID ]]; then

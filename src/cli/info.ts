@@ -19,6 +19,7 @@ const PROGRAM: Partial<Record<Terminal, string>> = {
   rio: 'rio',
   contour: 'contour',
   rex: 'rex',
+  orca: 'Orca',
 }
 
 function terminalVersion(terminal: Terminal, env: Env): string | undefined {

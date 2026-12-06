@@ -398,6 +398,18 @@ function giveBack(
   return pointDefaults(homes, { ...state, terminals: [...terminals], off: true, palettes: [] }, false, host, home)
 }
 
+export function release(
+  homes: Homes,
+  state: Installed,
+  terminals: readonly Wired[],
+  host: Host,
+  home = homedir(),
+): string[] {
+  const at = moment(homes, state, host, home)
+
+  return wirings(terminals).flatMap((wiring) => wiring.release?.(at) ?? [])
+}
+
 function only(state: Installed, terminals: readonly Wired[] | undefined): Installed {
   return terminals ? { ...state, terminals: state.terminals.filter((id) => terminals.includes(id)) } : state
 }
@@ -421,6 +433,7 @@ export function commit(
 
   if (before && dropped.length > 0) {
     giveBack(homes, before, dropped, host, home)
+    release(homes, before, dropped, host, home)
     applyUnwire(planUnwire(homes, dropped, before, home))
   }
 

@@ -10,6 +10,7 @@ export const WIRED = [
   'terminal-app',
   'rio',
   'contour',
+  'orca',
 ] as const
 
 export type Wired = (typeof WIRED)[number]

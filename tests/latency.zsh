@@ -28,6 +28,7 @@ typeset -gA IDENTITY=(
   rio 'TERM_PROGRAM=rio'
   contour 'TERM_PROGRAM=contour'
   rex 'TERM_PROGRAM=rex'
+  orca 'TERM_PROGRAM=Orca'
 )
 trap 'stop; rm -rf $WORK' EXIT
 

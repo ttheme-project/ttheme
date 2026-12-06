@@ -1,6 +1,6 @@
 # Terminal Support
 
-ttheme shows a palette per tab in twelve terminals and wires eleven of them. Nothing
+ttheme shows a palette per tab in thirteen terminals and wires twelve of them. Nothing
 is emulated: a terminal that cannot express something does not get it.
 
 | | Set up by `init` | A palette per tab | Pictures | Follows the system's appearance |
@@ -17,14 +17,15 @@ is emulated: a terminal that cannot express something does not get it.
 | Rio | ✓ | ✓ | – | – |
 | Contour | ✓ | ✓ | – | ✓ |
 | Rex | – | ✓ | – | ✓ |
+| Orca | ✓ | ✓ | – | – |
 
-`init` offers iTerm2 and Terminal.app on macOS, Konsole on Linux, and Windows
-Terminal from WSL. "Follows the system's appearance" means the terminal tells
-ttheme when the system switches between light and dark, for `auto`; once one
-wired terminal does, every terminal you wired switches with it. Any other
-terminal that speaks the OSC color sequences, such as foot or a VTE-based one,
-gets `ttheme use` and nothing else; run in foot, `init` installs without asking
-for a terminal to wire.
+`init` offers iTerm2 and Terminal.app on macOS, Konsole on Linux, Orca on both,
+and Windows Terminal from WSL. "Follows the system's appearance" means the
+terminal tells ttheme when the system switches between light and dark, for
+`auto`; once one wired terminal does, every terminal you wired switches with it.
+Any other terminal that speaks the OSC color sequences, such as foot or a
+VTE-based one, gets `ttheme use` and nothing else; run in foot, `init` installs
+without asking for a terminal to wire.
 
 Every terminal shares three things: ttheme sets **colors only** (no font, font
 size or shader), a change made in one terminal reaches **every terminal you
@@ -98,6 +99,23 @@ restart each once after `init`.
   another; `uninstall` leaves a theme you imported. Rex tells ttheme its
   appearance for `auto`, which ttheme offers once it wired a terminal that does
   too. No pictures.
+- **Orca** gets a plugin of ttheme's own, `~/.local/share/ttheme/terminals/orca`,
+  whose terminal theme `ttheme` is the default palette in the mode worn, and
+  `init` adds it to Orca's development folders through Orca's CLI, so Orca reads
+  it again whenever it changes. Pick `ttheme` as the Dark theme in Orca's
+  Settings › Terminal, and as the Light theme if it shows one: new tabs open on
+  the default palette from then on, and `ttheme default` and a switch between
+  light and dark reach every tab within about half a second. When Orca changes
+  its terminal theme it drops the colors of every tab, and ttheme puts a tab's
+  own palette back after it. A tab that was hidden then can come back on the
+  default palette until its next command: Orca may redraw it from a snapshot
+  that leaves out the colors ttheme put back, and tells the shell nothing.
+  Picking `ttheme` for both themes keeps Orca's own switch between light and
+  dark from changing the theme at all. Orca was not running during `init`, or the theme is
+  not in the list? Add the folder in Settings › Plugins › Development folders.
+  While ttheme is off, and after `uninstall`, Orca keeps the last default until
+  you pick another theme. Orca raises any color below its Color contrast
+  setting, so set that to Off to see a palette as it is. No pictures.
 
 ## Editors and tmux
 
@@ -112,7 +130,7 @@ restart each once after `init`.
 - **Color resets**: Neovim and some plugins put the terminal's colors back as
   they exit, and `reset` puts back the 16 ANSI colors in Ghostty and Alacritty.
   A tab showing a palette shows it again after the command in Ghostty, kitty,
-  Alacritty, WezTerm, Windows Terminal, Rio, Contour and Rex; iTerm2 lands on the
+  Alacritty, WezTerm, Windows Terminal, Rio, Contour, Rex and Orca; iTerm2 lands on the
   palette's profile; Terminal.app and Konsole ignore resets. The 256-color extension stays
   as every terminal ships it.
 - **tmux**: the colors belong to the terminal tab, not the pane, so a pane shows

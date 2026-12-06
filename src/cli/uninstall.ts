@@ -18,7 +18,7 @@ import { wirings } from '../terminals/index.ts'
 import { bashCandidates, fishFunction, ownsFish, zdotdirOf } from '../terminals/shells.ts'
 import { interactive } from '../tui/terminal.ts'
 import * as p from './ask.ts'
-import { pointDefaults } from './sync.ts'
+import { pointDefaults, release } from './sync.ts'
 
 export interface UninstallPaths extends Homes {
   home: string
@@ -148,6 +148,8 @@ export function applyUninstall(plan: UninstallPlan, paths: UninstallPaths, host:
         done.push(`Gave ${wiring.name} its own default profile back — it takes it at its next start`)
       }
     }
+
+    done.push(...release(paths, plan.state, plan.state.terminals, host, paths.home))
   }
 
   for (const path of plan.removals) {

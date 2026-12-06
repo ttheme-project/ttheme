@@ -113,7 +113,7 @@ jobs:
         include:
           - terminals: warp
             slots: 6
-          - terminals: windows-terminal,ghostty,iterm2
+          - terminals: windows-terminal,ghostty,iterm2,orca
             slots: 4
           - terminals: kitty,alacritty,wezterm,contour
             slots: 4

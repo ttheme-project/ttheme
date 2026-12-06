@@ -585,6 +585,45 @@ export function contourProfile(configHome: string): string {
   )
 }
 
+export function orcaFile(data: DataHome): string {
+  return join(ttTerminals(data), 'orca', 'themes', 'ttheme.json')
+}
+
+export function orcaColors(data: DataHome): Colors | undefined {
+  let terminal: Record<string, string> | undefined
+
+  try {
+    terminal = (JSON.parse(read(orcaFile(data))) as { terminal?: Record<string, string> }).terminal
+  } catch {
+    return undefined
+  }
+
+  if (!terminal) {
+    return undefined
+  }
+
+  const picked: [string, string | undefined][] = [
+    ['11', terminal.background],
+    ['10', terminal.foreground],
+    ['12', terminal.cursor],
+    ['17', terminal.selectionBackground],
+    ...ALACRITTY_NAMES.flatMap((name, i): [string, string | undefined][] => [
+      [`4;${i}`, terminal[name]],
+      [`4;${i + 8}`, terminal[`bright${name.charAt(0).toUpperCase()}${name.slice(1)}`]],
+    ]),
+  ]
+
+  return filled(
+    new Map(
+      picked.flatMap(([code, value]) => {
+        const color = hex(value)
+
+        return color ? [[code, color] as const] : []
+      }),
+    ),
+  )
+}
+
 export function contourColors(configHome: string, appearance: Mode, profile = contourProfile(configHome)): Colors {
   const dir = join(configHome, 'contour')
   const body = yamlOf(join(dir, 'profiles', `${profile}.yml`))

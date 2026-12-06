@@ -1,57 +1,57 @@
-case	ghostty	iterm2	wezterm	kitty	alacritty	warp	terminal-app	konsole	rio	contour	rex
-detect	pass	pass	pass	pass	pass	pass	pass	pass	?	?	pass
-layer	pass	pass	pass	pass	pass	pass	pass	pass	?	?	pass
-osc-query	pass	pass	pass	pass	pass	pass	pass	pass	?	?	pass
-osc-bg	pass	pass	pass	pass	pass	pass	pass	pass	?	?	pass
-osc-fg	pass	pass	pass	pass	pass	pass	pass	pass	?	?	pass
-osc-cursor	pass	pass	pass	pass	pass	pass	pass	fail	?	?	pass
-osc-selection	fail	pass	pass	pass	fail	fail	pass	fail	?	?	fail
-osc-ansi	pass	pass	pass	pass	pass	fail	pass	pass	?	?	pass
-osc-reset	pass	pass	pass	pass	pass	pass	fail	fail	?	?	pass
-drawn	pass	pass	pass	pass	skip	pass	pass	pass	?	?	pass
-painted	pass	pass	pass	pass	pass	fail	pass	pass	?	?	pass
-fg-painted	pass	pass	pass	pass	pass	pass	pass	pass	?	?	pass
-ansi-painted	pass	pass	pass	pass	pass	pass	pass	fail	?	?	pass
-focus-answer	pass	fail	fail	fail	fail	fail	fail	fail	?	?	fail
-appearance-report	pass	fail	fail	fail	fail	fail	fail	fail	?	?	pass
-follow-default	pass	pass	pass	pass	pass	skip	pass	pass	?	?	fail
-follow-belief	pass	pass	pass	pass	pass	skip	pass	pass	?	?	pass
-keep-painted	pass	pass	pass	pass	pass	skip	pass	pass	?	?	pass
-on-follow	pass	pass	pass	pass	pass	skip	pass	pass	?	?	fail
-on-belief	pass	pass	pass	pass	pass	skip	pass	pass	?	?	pass
-system-theme	skip	skip	skip	skip	skip	skip	skip	skip	?	?	skip
-wear	pass	pass	pass	pass	pass	skip	pass	pass	?	?	pass
-wear-painted	pass	pass	pass	pass	pass	skip	pass	pass	?	?	pass
-wear-ansi	pass	pass	pass	pass	pass	skip	pass	pass	?	?	pass
-reset-worn	pass	pass	pass	pass	pass	skip	pass	pass	?	?	pass
-ris-worn	pass	pass	?	pass	?	skip	pass	?	?	?	pass
-reset-baseline	fail	pass	fail	fail	fail	fail	fail	fail	?	?	fail
-restore	pass	pass	pass	pass	pass	pass	pass	pass	?	?	pass
-layer-query	pass	pass	pass	pass	pass	pass	pass	pass	?	?	pass
-layer-cells	pass	pass	pass	pass	skip	pass	pass	pass	?	?	skip
-layer-base	skip	skip	skip	skip	skip	skip	pass	skip	?	?	skip
-cell-size	pass	pass	pass	pass	fail	fail	fail	pass	?	?	pass
-cell-points	pass	pass	pass	pass	pass	pass	pass	pass	?	?	pass
-kitty-graphics	pass	pass	pass	pass	fail	pass	fail	pass	?	?	pass
-kitty-shown	pass	pass	pass	pass	skip	pass	skip	pass	?	?	pass
-kitty-under-bg	pass	pass	fail	pass	skip	fail	skip	pass	?	?	pass
-kitty-el	pass	pass	fail	pass	skip	pass	skip	pass	?	?	pass
-kitty-crop	pass	fail	pass	pass	skip	fail	skip	pass	?	?	pass
-logo-over	fail	fail	fail	fail	fail	fail	fail	fail	?	?	fail
-scheme-picture	fail	fail	fail	fail	fail	fail	fail	pass	?	?	fail
-scheme-held	fail	fail	fail	fail	fail	fail	fail	pass	?	?	fail
-scheme-released	fail	fail	fail	fail	fail	fail	fail	pass	?	?	fail
-scheme-fresh	fail	fail	fail	fail	fail	fail	fail	pass	?	?	fail
-profile-picture	fail	fail	fail	fail	fail	fail	pass	fail	?	?	fail
-picture-held	fail	fail	fail	fail	fail	fail	pass	fail	?	?	fail
-picture-renamed	fail	fail	fail	fail	fail	fail	pass	fail	?	?	fail
-picture-gone	fail	fail	fail	fail	fail	fail	pass	fail	?	?	fail
-sync-output	pass	pass	pass	pass	pass	pass	skip	skip	?	?	pass
-sync-query	pass	pass	fail	pass	pass	pass	pass	pass	?	?	pass
-keyboard-query	pass	pass	fail	pass	pass	pass	fail	fail	?	?	pass
-keyboard-stack	pass	pass	skip	pass	pass	pass	skip	skip	?	?	pass
-focus-report	pass	pass	pass	pass	pass	fail	skip	skip	?	?	pass
-focus-event	skip	skip	skip	skip	skip	skip	pass	pass	?	?	skip
-front-tty	pass	fail	fail	fail	fail	fail	fail	fail	?	?	fail
-prompt-trap	pass	pass	pass	pass	pass	pass	pass	pass	?	?	pass
-linked-settings	skip	skip	?	skip	?	skip	skip	?	?	?	skip
+case	ghostty	iterm2	wezterm	kitty	alacritty	warp	terminal-app	konsole	rio	contour	rex	orca
+detect	pass	pass	pass	pass	pass	pass	pass	pass	?	?	pass	?
+layer	pass	pass	pass	pass	pass	pass	pass	pass	?	?	pass	?
+osc-query	pass	pass	pass	pass	pass	pass	pass	pass	?	?	pass	?
+osc-bg	pass	pass	pass	pass	pass	pass	pass	pass	?	?	pass	?
+osc-fg	pass	pass	pass	pass	pass	pass	pass	pass	?	?	pass	?
+osc-cursor	pass	pass	pass	pass	pass	pass	pass	fail	?	?	pass	?
+osc-selection	fail	pass	pass	pass	fail	fail	pass	fail	?	?	fail	?
+osc-ansi	pass	pass	pass	pass	pass	fail	pass	pass	?	?	pass	?
+osc-reset	pass	pass	pass	pass	pass	pass	fail	fail	?	?	pass	?
+drawn	pass	pass	pass	pass	skip	pass	pass	pass	?	?	pass	?
+painted	pass	pass	pass	pass	pass	fail	pass	pass	?	?	pass	?
+fg-painted	pass	pass	pass	pass	pass	pass	pass	pass	?	?	pass	?
+ansi-painted	pass	pass	pass	pass	pass	pass	pass	fail	?	?	pass	?
+focus-answer	pass	fail	fail	fail	fail	fail	fail	fail	?	?	fail	?
+appearance-report	pass	fail	fail	fail	fail	fail	fail	fail	?	?	pass	?
+follow-default	pass	pass	pass	pass	pass	skip	pass	pass	?	?	fail	?
+follow-belief	pass	pass	pass	pass	pass	skip	pass	pass	?	?	pass	?
+keep-painted	pass	pass	pass	pass	pass	skip	pass	pass	?	?	pass	?
+on-follow	pass	pass	pass	pass	pass	skip	pass	pass	?	?	fail	?
+on-belief	pass	pass	pass	pass	pass	skip	pass	pass	?	?	pass	?
+system-theme	skip	skip	skip	skip	skip	skip	skip	skip	?	?	skip	?
+wear	pass	pass	pass	pass	pass	skip	pass	pass	?	?	pass	?
+wear-painted	pass	pass	pass	pass	pass	skip	pass	pass	?	?	pass	?
+wear-ansi	pass	pass	pass	pass	pass	skip	pass	pass	?	?	pass	?
+reset-worn	pass	pass	pass	pass	pass	skip	pass	pass	?	?	pass	?
+ris-worn	pass	pass	?	pass	?	skip	pass	?	?	?	pass	?
+reset-baseline	fail	pass	fail	fail	fail	fail	fail	fail	?	?	fail	?
+restore	pass	pass	pass	pass	pass	pass	pass	pass	?	?	pass	?
+layer-query	pass	pass	pass	pass	pass	pass	pass	pass	?	?	pass	?
+layer-cells	pass	pass	pass	pass	skip	pass	pass	pass	?	?	skip	?
+layer-base	skip	skip	skip	skip	skip	skip	pass	skip	?	?	skip	?
+cell-size	pass	pass	pass	pass	fail	fail	fail	pass	?	?	pass	?
+cell-points	pass	pass	pass	pass	pass	pass	pass	pass	?	?	pass	?
+kitty-graphics	pass	pass	pass	pass	fail	pass	fail	pass	?	?	pass	?
+kitty-shown	pass	pass	pass	pass	skip	pass	skip	pass	?	?	pass	?
+kitty-under-bg	pass	pass	fail	pass	skip	fail	skip	pass	?	?	pass	?
+kitty-el	pass	pass	fail	pass	skip	pass	skip	pass	?	?	pass	?
+kitty-crop	pass	fail	pass	pass	skip	fail	skip	pass	?	?	pass	?
+logo-over	fail	fail	fail	fail	fail	fail	fail	fail	?	?	fail	?
+scheme-picture	fail	fail	fail	fail	fail	fail	fail	pass	?	?	fail	?
+scheme-held	fail	fail	fail	fail	fail	fail	fail	pass	?	?	fail	?
+scheme-released	fail	fail	fail	fail	fail	fail	fail	pass	?	?	fail	?
+scheme-fresh	fail	fail	fail	fail	fail	fail	fail	pass	?	?	fail	?
+profile-picture	fail	fail	fail	fail	fail	fail	pass	fail	?	?	fail	?
+picture-held	fail	fail	fail	fail	fail	fail	pass	fail	?	?	fail	?
+picture-renamed	fail	fail	fail	fail	fail	fail	pass	fail	?	?	fail	?
+picture-gone	fail	fail	fail	fail	fail	fail	pass	fail	?	?	fail	?
+sync-output	pass	pass	pass	pass	pass	pass	skip	skip	?	?	pass	?
+sync-query	pass	pass	fail	pass	pass	pass	pass	pass	?	?	pass	?
+keyboard-query	pass	pass	fail	pass	pass	pass	fail	fail	?	?	pass	?
+keyboard-stack	pass	pass	skip	pass	pass	pass	skip	skip	?	?	pass	?
+focus-report	pass	pass	pass	pass	pass	fail	skip	skip	?	?	pass	?
+focus-event	skip	skip	skip	skip	skip	skip	pass	pass	?	?	skip	?
+front-tty	pass	fail	fail	fail	fail	fail	fail	fail	?	?	fail	?
+prompt-trap	pass	pass	pass	pass	pass	pass	pass	pass	?	?	pass	?
+linked-settings	skip	skip	?	skip	?	skip	skip	?	?	?	skip	?

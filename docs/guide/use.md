@@ -291,7 +291,8 @@ bunx ttheme@latest uninstall
 
 Uninstall lists what it will do, then takes every ttheme block out of your
 configs and startup files, gives Warp, iTerm2, Konsole and Terminal.app their own
-themes and default profiles back, and deletes ttheme's four folders
+themes and default profiles back, takes ttheme's plugin out of Orca, and deletes
+ttheme's four folders
 (`~/.config/ttheme`, `~/.local/share/ttheme`, `~/.local/state/ttheme` and
 `~/.cache/ttheme`) and the `ttheme-*` theme files. A config you did not touch since `init`
 comes back byte for byte; one you edited keeps its backup.
@@ -305,7 +306,8 @@ comes back byte for byte; one you edited keeps its backup.
 - **The `ttheme` command is not found.** Tabs opened before `init` started their
   shell without it. Start the shell again, as in [Get Started](quickstart.md).
 - **A terminal shows no palette.** Quit and reopen iTerm2, Konsole, Terminal.app
-  or Contour once. If ttheme never wired that terminal, run `init` again from
+  or Contour once; in Orca, pick `ttheme` as the terminal theme in Settings ›
+  Terminal. If ttheme never wired that terminal, run `init` again from
   inside it, answer **No, set it up again**, and mark it where it says
   `detected`. A terminal you unmark there has ttheme taken out of its config.
 - **`init` stops without asking anything.** It asks in a terminal and stops where

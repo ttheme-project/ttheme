@@ -107,9 +107,11 @@ restart each once after `init`.
   the default palette from then on, and `ttheme default` and a switch between
   light and dark reach every tab within about half a second. When Orca changes
   its terminal theme it drops the colors of every tab, and ttheme puts a tab's
-  own palette back after it. A tab that was hidden then can come back on the
-  default palette until its next command: Orca may redraw it from a snapshot
-  that leaves out the colors ttheme put back, and tells the shell nothing.
+  own palette back after it. A tab that was hidden then and printed more than
+  64 KB meanwhile comes back on the default palette until its next command:
+  Orca shows it again without the colors written while it was hidden, and
+  tells the shell nothing. Before Orca 1.4.291 this happens to every hidden
+  tab.
   Picking `ttheme` for both themes keeps Orca's own switch between light and
   dark from changing the theme at all. Orca was not running during `init`, or the theme is
   not in the list? Add the folder in Settings › Plugins › Development folders.

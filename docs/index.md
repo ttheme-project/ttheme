@@ -21,8 +21,8 @@ picking your first palette.
 
 ## Featured Docs
 
-- [Use ttheme](guide/use.md): Try palettes on, pin one to a folder, switch light
-  and dark
+- [How to Use ttheme](guide/use.md): Try palettes on, pin them to folders, switch
+  light and dark
 - [Make a Palette](guide/make.md): Tune twenty colors and share them as a link
 - [Commands](cli/commands.md): Every command, its arguments and its options
 - [Terminal Support](reference/terminals.md): What each terminal shows, and what

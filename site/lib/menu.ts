@@ -32,7 +32,7 @@ export interface MenuWork {
 
 export type GroupSlug = 'guide' | 'cli' | 'reference'
 
-export type DocIcon = 'use' | 'make' | 'terminals' | 'commands' | 'settings' | 'environment'
+export type DocIcon = 'use' | 'marketplaces' | 'make' | 'terminals' | 'commands' | 'settings' | 'environment'
 
 export interface MenuDoc {
   label: string

@@ -1,9 +1,10 @@
-import { type IconNode, Monitor, Paintbrush, Palette, SlidersHorizontal, Terminal, Variable } from 'lucide'
+import { type IconNode, Monitor, Paintbrush, Palette, SlidersHorizontal, Store, Terminal, Variable } from 'lucide'
 import { Icon } from '@/lib/icons'
 import type { DocIcon } from '@/lib/menu'
 
 const DOC_ICONS: Record<DocIcon, { icon: IconNode; tone: string }> = {
   use: { icon: Palette, tone: 'bg-(--a6)/14 text-(--a6)' },
+  marketplaces: { icon: Store, tone: 'bg-(--a7)/14 text-(--a7)' },
   make: { icon: Paintbrush, tone: 'bg-(--a5)/14 text-(--a5)' },
   terminals: { icon: Monitor, tone: 'bg-(--a4)/16 text-(--a4)' },
   commands: { icon: Terminal, tone: 'bg-(--a2)/14 text-(--a2)' },

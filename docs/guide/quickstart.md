@@ -50,5 +50,5 @@ changes until you confirm.
    becomes the default for new tabs or stays in this tab, and `esc` leaves the
    tab as it was.
 
-For everything else, see [Use ttheme](use.md), [Make a Palette](make.md) and
-[Commands](../cli/commands.md).
+For everything else, see [How to Use ttheme](use.md), [Marketplaces](marketplaces.md),
+[Make a Palette](make.md) and [Commands](../cli/commands.md).

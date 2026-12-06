@@ -8,6 +8,7 @@ import commands from '../../docs/cli/commands.md' with { type: 'text' }
 import configuration from '../../docs/cli/configuration.md' with { type: 'text' }
 import environment from '../../docs/cli/environment.md' with { type: 'text' }
 import make from '../../docs/guide/make.md' with { type: 'text' }
+import marketplaces from '../../docs/guide/marketplaces.md' with { type: 'text' }
 import quickstart from '../../docs/guide/quickstart.md' with { type: 'text' }
 import use from '../../docs/guide/use.md' with { type: 'text' }
 import indexText from '../../docs/index.md' with { type: 'text' }
@@ -65,9 +66,15 @@ const NAV: Group[] = [
       { slug: 'quickstart', label: 'Get Started', text: quickstart },
       {
         slug: 'use',
-        label: 'Use ttheme',
+        label: 'How to Use ttheme',
         text: use,
-        menu: { blurb: 'Try palettes on, pin one to a folder, switch light and dark', icon: 'use' },
+        menu: { blurb: 'Try palettes on, pin them to folders, switch light and dark', icon: 'use' },
+      },
+      {
+        slug: 'marketplaces',
+        label: 'Marketplaces',
+        text: marketplaces,
+        menu: { blurb: 'Add palettes from anyone and keep them up to date', icon: 'marketplaces' },
       },
       {
         slug: 'make',

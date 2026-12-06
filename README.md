@@ -53,7 +53,7 @@ ttheme     # the tab shows each palette the cursor lands on; enter keeps one
 
 ttheme adds one block to each config it wires and sets colors only.
 `npx ttheme@latest uninstall` takes it all back out
-([what changed](https://ttheme.dev/docs/guide/use#what-init-changes)).
+([what changed](https://ttheme.dev/docs/cli/configuration#files)).
 
 ## What You Can Do
 
@@ -74,9 +74,10 @@ ttheme adds one block to each config it wires and sets colors only.
 
 - [Get Started](https://ttheme.dev/docs/guide/quickstart): install, load the
   command and pick a palette.
-- [Use ttheme](https://ttheme.dev/docs/guide/use): tabs, pins, light and dark,
-  marketplaces and pictures, what `init` changes and how to undo it, and fixes
-  when something goes wrong.
+- [How to Use ttheme](https://ttheme.dev/docs/guide/use): tabs, pins, light and dark
+  and pictures.
+- [Marketplaces](https://ttheme.dev/docs/guide/marketplaces): add palettes from
+  anyone and keep them up to date.
 - [Make a Palette](https://ttheme.dev/docs/guide/make): the editor, the contrast
   checks every built-in palette passes, share links and publishing a
   marketplace.

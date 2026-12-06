@@ -1,7 +1,6 @@
-# Use ttheme
+# How to Use ttheme
 
-Try palettes on, use one in a tab or as the default, pin one to a folder, switch
-between light and dark, add palettes and pictures, and take it all back out.
+Try palettes on, pin them to folders, switch light and dark and add pictures.
 
 ## Try Palettes On
 
@@ -79,6 +78,29 @@ ttheme default hatsune-miku      # the default for new tabs
 - A change made in one tab reaches every other tab that sits idle at its prompt
   at once. A tab busy with a program catches up at its next prompt.
 
+## Light, Dark and Auto
+
+Every palette comes in a light and a dark mode, and one setting picks the mode
+all of them show in.
+
+```sh
+ttheme light   # dark text on a light background
+ttheme dark    # light text on a dark background
+ttheme auto    # the system's appearance, followed as it changes
+```
+
+A switch changes every open tab in every terminal you wired, and moves each
+palette's pictures to the new mode. `alt+c` in `ttheme` has the same setting as
+its **Mode** row. `auto` is offered where a wired terminal tells ttheme about the
+system's appearance: Ghostty, iTerm2, kitty, WezTerm and Contour. Once one of
+them hears a change, every terminal you wired switches with it. A first `init`
+in one of them starts on `auto`, with `--yes` too.
+
+The built-in palettes carry both modes. A marketplace palette made in one mode
+gets the other by the same rules: each color keeps its hue, its lightness moves
+to the other side, and the colors that identify the character are kept apart.
+Your tuning belongs to the mode it was made in.
+
 ## Pin a Folder or an ssh Host
 
 A pin gives a folder, or an ssh host, its own palette. A tab shows it while it
@@ -131,100 +153,6 @@ ttheme unpin ssh:teal
 Pins live in `~/.config/ttheme/pins`, one per line, and the file is yours to edit
 (`~/work/**  ttheme/izumi-konata`, where `path/**` covers everything below the path).
 
-## Light, Dark and Auto
-
-Every palette comes in a light and a dark mode, and one setting picks the mode
-all of them show in.
-
-```sh
-ttheme light   # dark text on a light background
-ttheme dark    # light text on a dark background
-ttheme auto    # the system's appearance, followed as it changes
-```
-
-A switch changes every open tab in every terminal you wired, and moves each
-palette's pictures to the new mode. `alt+c` in `ttheme` has the same setting as
-its **Mode** row. `auto` is offered where a wired terminal tells ttheme about the
-system's appearance: Ghostty, iTerm2, kitty, WezTerm and Contour. Once one of
-them hears a change, every terminal you wired switches with it. A first `init`
-in one of them starts on `auto`, with `--yes` too.
-
-The built-in palettes carry both modes. A marketplace palette made in one mode
-gets the other by the same rules: each color keeps its hue, its lightness moves
-to the other side, and the colors that identify the character are kept apart.
-Your tuning belongs to the mode it was made in.
-
-## Add and Update Palettes
-
-Palettes come from marketplaces. The built-in one ships with ttheme, and anyone
-can publish another from a GitHub repository. A palette is someone's take on a
-character, or on a whole work, in colors; Preview and Browse show every palette
-under its work, whichever marketplace it comes from. A palette of no work is an
-original, on a shelf per marketplace. `alt+g` in Preview groups the list by work
-or by marketplace and sorts a work's characters by name (`abc`) or by cast.
-
-Every palette has a full name: `ttheme/ayanami-rei` for a built-in one,
-`alice@pastel/ayanami-rei` for the ayanami-rei in alice's `pastel` marketplace. A name typed
-alone works when only one palette has it, and `tab` completes full names.
-
-`ttheme`, then `shift+tab`, opens Browse: a card per marketplace you added and
-the palettes of the one under the cursor, by work.
-
-- Typing filters every marketplace at once.
-- `space` marks a palette, a work or a whole marketplace to install; marking one
-  you have removes it.
-- `enter` reviews everything you marked, and `enter` again applies it. Nothing is
-  written before that.
-
-```sh
-ttheme add gojo-satoru geto-suguru          # install palettes by name
-ttheme add alice@pastel/dusk                # a palette from another marketplace
-ttheme add tt8:…                            # a share link or its code
-ttheme marketplace add alice/ttheme-pastel  # a GitHub repository; #v1 pins a tag, branch or commit
-ttheme marketplace add ./my-marketplace     # a folder, always up to date
-ttheme marketplace remove alice@pastel      # installed palettes keep working
-```
-
-In Browse, `+ Add marketplace` takes the same sources, and `⌕ Search marketplace`
-lists every public marketplace on GitHub. Type a work's title there, in any
-language you know it by, or a palette's whole name, and it lists the works it
-means, each with the marketplaces that have palettes of it; once you stop typing
-it asks names.ttheme.dev what the title means, which `TTHEME_NAME_LOOKUP=off`
-stops. The same setting stops `init` and `update` reading the list of works from
-there, and palettes are then listed without their works. A character is found on its work's page at ttheme.dev. When
-no marketplace has one yet, `Request a character` opens a request on GitHub. In
-Preview, a filter that finds nothing offers the same search, and `enter` takes
-it there. [ttheme.dev/browse](https://ttheme.dev/browse) searches the
-same way. A palette is colors in a TOML file,
-never code. Nobody reviews a marketplace, and only the built-in palettes must
-pass every contrast check before they ship; Browse shows the numbers of the
-rest.
-
-```sh
-ttheme update                  # ttheme itself, then every marketplace
-ttheme update alice@pastel     # ttheme itself, then one marketplace
-```
-
-ttheme updates itself. Once a day it asks for the newest release, and it
-installs that one once it has been out for a day and the registry holds a
-build provenance for it, in the background, through npx or bunx, whichever ran
-`init`. It never installs an older release in the meantime. An update replaces
-the command and nothing you set: your
-settings, palettes, pins and pictures stay as they are. A tab that is already
-open keeps the version it started with and says once that a newer one is
-installed; `exec zsh` or a new tab runs it, and `ttheme` in that tab asks for
-the same until then. The first `ttheme` after an update prints a link to its release
-notes as you quit it.
-
-`ttheme update` does the same at once, without the day's wait but never
-without the build provenance, then fetches the other marketplaces again. The built-in palettes change with a new ttheme release. An installed
-palette keeps the colors it was installed with until you take its update:
-`ttheme update` names the palettes that have one, and Browse marks them `⇡`,
-where `ctrl+r` stages one for `enter` to apply. Your tuning stays on top.
-`TTHEME_AUTO_UPDATE=off` in `ttheme config` stops the daily release check, the
-background install and the refetch of a marketplace you switched to update on
-its own.
-
 ## Pictures
 
 A palette can carry a picture of its character behind your text. ttheme ships
@@ -274,50 +202,5 @@ paste beside a screenshot.
 [Configuration](../cli/configuration.md) lists `TTHEME_BG_COLORS`, `TTHEME_BG_STICKER`, `TTHEME_BG_BLUR`
 and every `TTHEME_FIND_*` filter.
 
-## What init Changes
-
-`init` adds one guarded block to each config it wires and keeps everything else
-in ttheme's own folders, listed in [Configuration](../cli/configuration.md#files). ttheme sets colors only, never a font or a shader, and
-`init` keeps `<file>.ttheme.bak` before its first edit of a file. Everything
-outside the block stays yours.
-
-```sh tab="npx"
-npx ttheme@latest uninstall
-```
-
-```sh tab="bunx"
-bunx ttheme@latest uninstall
-```
-
-Uninstall lists what it will do, then takes every ttheme block out of your
-configs and startup files, gives Warp, iTerm2, Konsole and Terminal.app their own
-themes and default profiles back, takes ttheme's plugin out of Orca, and deletes
-ttheme's four folders
-(`~/.config/ttheme`, `~/.local/share/ttheme`, `~/.local/state/ttheme` and
-`~/.cache/ttheme`) and the `ttheme-*` theme files. A config you did not touch since `init`
-comes back byte for byte; one you edited keeps its backup.
-
-> [!WARNING]
-> Your own palettes live in `~/.config/ttheme/marketplace` and go with the rest.
-> [Publish them](make.md#publish-a-marketplace) or copy the folder first.
-
-## When Something Goes Wrong
-
-- **The `ttheme` command is not found.** Tabs opened before `init` started their
-  shell without it. Start the shell again, as in [Get Started](quickstart.md).
-- **A terminal shows no palette.** Quit and reopen iTerm2, Konsole, Terminal.app
-  or Contour once; in Orca, pick `ttheme` as the terminal theme in Settings ›
-  Terminal. If ttheme never wired that terminal, run `init` again from
-  inside it, answer **No, set it up again**, and mark it where it says
-  `detected`. A terminal you unmark there has ttheme taken out of its config.
-- **`init` stops without asking anything.** It asks in a terminal and stops where
-  there is none. Run it in a terminal tab, or add `--yes`.
-- **A command cannot reach the network behind a proxy.** Set `HTTPS_PROXY`, as
-  [Environment Variables](../cli/environment.md#network) says; it needs Node.js
-  22.21 or newer.
-
-When none of these fits, `ttheme info` prints what a bug report needs (before
-ttheme is set up, `npx ttheme@latest info`, or the same through
-`bunx`).
-[Report a bug](https://github.com/ttheme-project/ttheme/issues/new?template=bug.yml)
-with that output.
+To add palettes from other marketplaces and keep them up to date, see
+[Marketplaces](marketplaces.md).

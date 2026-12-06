@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The docs' How to Use ttheme page covers the basics (trying palettes on, tabs and the default, light and dark, pins and pictures), and adding and updating palettes has a page of its own, Marketplaces. The notes on what `init` changes, uninstalling and what to do when something goes wrong left the docs.
+
 ## 1.2.121
 
 - `ttheme update` installs a newer ttheme only when the registry holds a build provenance for it, as the daily background install already did, and ttheme no longer tells you to update to a release without one. Before, `ttheme update` installed it, and the notice asked for it every day.

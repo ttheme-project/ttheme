@@ -57,13 +57,18 @@ function overruns(file: string, text: string, budget: Budget): string[] {
   ]
 }
 
+const SHADOWS = ['CLAUDE.md', 'CLAUDE.local.md', '.claude/CLAUDE.md']
+
 export function problems(root: string = join(import.meta.dirname, '..')): string[] {
-  return filesOf(root).flatMap((file) => {
+  const files = filesOf(root)
+  const hidden = SHADOWS.filter((file) => !files.includes(file) && existsSync(join(root, file)))
+
+  return [...files, ...hidden].flatMap((file) => {
     const name = basename(file)
 
     if (name === 'CLAUDE.md' || name === 'CLAUDE.local.md') {
       return [
-        `${file} stops Claude Code reading AGENTS.md beside it and below it; the instructions live in AGENTS.md alone`,
+        `${file} stops Claude Code reading AGENTS.md beside it and below it, even where git ignores it; the instructions live in AGENTS.md alone, and private ones in a .claude/rules file git ignores`,
       ]
     }
 

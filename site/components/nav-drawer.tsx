@@ -1,5 +1,5 @@
 import type { Children } from '@kitajs/html'
-import { ChevronDown, Search, X } from 'lucide'
+import { ChevronDown, X } from 'lucide'
 import { Button, LinkButton } from '@/components/ui/button'
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Dialog, DialogClose } from '@/components/ui/dialog'
@@ -9,9 +9,10 @@ import type { MenuFacts } from '@/lib/menu'
 import { makePath } from '@/lib/names'
 import { capitalize, cn } from '@/lib/utils'
 import { GitHubLink } from './github-link'
-import { HeaderBar } from './header-bar'
 import { Mark } from './mark'
+import { ModeSwitch } from './mode-switch'
 import { BUILDER_DRAFTS, BUILDER_OPEN, BUILDER_START, MenuGo } from './site-menus'
+import { WornLabel } from './site-search'
 import { Wordmark } from './wordmark'
 
 export const NAV_DRAWER = 'nav-drawer'
@@ -112,14 +113,13 @@ export function NavDrawer({
         </div>
       </div>
       <div class="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto overscroll-contain px-5 pt-2 pb-5">
-        <div class="grid gap-4">
+        <div class="grid grid-cols-[minmax(0,1fr)] gap-4">
           <button
             type="button"
             data-drawer-search
-            class="flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-full border border-border bg-card px-4 text-base text-faint-foreground shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            class="@container flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-full border border-border bg-card pr-4 pl-3.5 text-left shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Icon node={Search} class="size-4 flex-none" />
-            Search your favorite work!
+            <WornLabel large />
           </button>
           <nav aria-label="site" class="grid">
             <Section label="Browse" href={BROWSE_PATH} current={current} go="Browse Works">
@@ -148,7 +148,7 @@ export function NavDrawer({
           </nav>
         </div>
         <div class="mt-auto flex items-center gap-1.5 border-t border-border pt-4">
-          <HeaderBar ids="drawer" large />
+          <ModeSwitch large />
           <GitHubLink stars={stars} large />
         </div>
       </div>

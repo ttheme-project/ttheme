@@ -219,12 +219,12 @@ function wear(vars: Vars, light: boolean, origin: Point | null) {
   )
 }
 
-export function show(theme: Theme) {
+export function show(theme: Theme, origin: Point | null = null) {
   const root = document.documentElement
   const worn = inMode(theme, mode())
 
   for (const [name, value] of wearOwn(worn)) root.style.setProperty(name, value)
-  wear(wearVars(worn), worn.mode === 'light', null)
+  wear(wearVars(worn), worn.mode === 'light', origin)
 }
 
 export function worn(): Vars {

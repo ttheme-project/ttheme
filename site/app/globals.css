@@ -660,31 +660,55 @@ facet-ground .t2 {
   color: var(--foreground);
 }
 
-@container site-header (width < 1008px) {
+[data-search-box][data-expanded] [data-search-open] {
+  visibility: hidden;
+}
+
+[data-search-box][data-expanded] [data-search-field] {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  width: calc(var(--spacing) * 130);
+  animation: search-open 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes search-open {
+  from {
+    width: 100%;
+  }
+}
+
+@container site-header (width < 1180px) {
+  [data-site-header]:has([data-search-box][data-expanded]) [data-glide] {
+    visibility: hidden;
+  }
+}
+
+@container site-header (width < 792px) {
   [data-search-box][data-expanded] {
     position: static;
+    width: 0;
   }
 
   [data-search-box][data-expanded] [data-search-field] {
-    position: absolute;
     inset-inline: 0;
     top: 50%;
-    z-index: 3;
-    display: flex;
-    height: calc(var(--spacing) * 10);
+    width: auto;
     translate: 0 -50%;
+    animation-name: fade-in;
+    animation-duration: 0.15s;
   }
 
-  [data-search-box][data-expanded] [data-search-close] {
-    display: grid;
-  }
-
-  [data-search-box][data-expanded] [data-search-kbd] {
-    display: none;
-  }
-
-  [data-site-header]:has([data-search-box][data-expanded]) :is([data-wordmark], [data-glide], [data-install], [commandfor='nav-drawer'], [data-site-toolbar]) {
+  [data-site-header]:has([data-search-box][data-expanded]) :is([data-wordmark], [data-install], [commandfor='nav-drawer']) {
     visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-search-box][data-expanded] [data-search-field] {
+    animation: none;
   }
 }
 
@@ -742,6 +766,14 @@ facet-ground .t2 {
 
   [data-glide] a > span {
     transition: anchor-name 0s calc(var(--glide-linger) + var(--glide-fade)) allow-discrete;
+  }
+
+  :root[data-settling] [data-glide]::before {
+    transition-property: opacity, top, right, left, scale !important;
+  }
+
+  :root[data-settling] [data-glide] a > span {
+    transition-property: anchor-name !important;
   }
 
   [data-glide] a[aria-current='page'] > span,
@@ -918,6 +950,10 @@ mark-mouth {
         opacity 0s linear 0.26s;
     }
 
+    :root[data-settling] [data-mouth-path] {
+      transition-property: d, stroke-width, opacity !important;
+    }
+
     :is([data-site-header], [data-lead-footer-body])[data-mouth]:has([data-glide] :is(a:focus-visible, [data-popup-open], a[data-glide-from])) [data-mouth-path] {
       stroke-width: 3.2;
       opacity: 0;
@@ -964,6 +1000,10 @@ mark-mouth {
       transition:
         translate 0s linear 0.26s,
         opacity 0s linear 0.26s;
+    }
+
+    :root[data-settling] [data-glide-home] {
+      transition-property: translate, opacity !important;
     }
 
     [data-footer-column] [data-glide] {
@@ -1203,10 +1243,23 @@ route-progress[data-state='done'],
   }
 }
 
-:root[data-settling] *,
-:root[data-settling] *::before,
-:root[data-settling] *::after {
-  transition: none !important;
+/* While a palette settles, script repaints every slot each frame and a color transition would trail behind it, so
+   only colors stop; what moves keeps its own timing. Each element keeps its own durations, matched to this list by
+   position, so a rule that moves anything else, or times its properties apart, restates its transition-property. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-settling] *,
+  :root[data-settling] *::before,
+  :root[data-settling] *::after {
+    transition-property: opacity, translate, scale, rotate, transform, width !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-settling] *,
+  :root[data-settling] *::before,
+  :root[data-settling] *::after {
+    transition: none !important;
+  }
 }
 
 [data-lead-name] {
@@ -2525,6 +2578,13 @@ pill-train {
     color 0.4s cubic-bezier(0.3, 0.7, 0.2, 1);
 }
 
+/* A card that wears its own palette never trails the page's, so its colors keep moving while the page settles. */
+:root[data-settling] [data-who-card],
+:root[data-settling] [data-who-card] :is(h3, p),
+:root[data-settling] [data-search-list] [data-slot='melt-card'] {
+  transition-property: background-color, color !important;
+}
+
 [data-who-art] {
   z-index: -9;
   transition: opacity 0.4s cubic-bezier(0.3, 0.7, 0.2, 1);
@@ -2559,17 +2619,17 @@ pill-train {
   [data-search-list]::before {
     content: '';
     position: absolute;
-    z-index: -1;
+    z-index: 1;
     position-anchor: --search-row;
     top: anchor(top);
     right: anchor(right);
     bottom: anchor(bottom);
     left: anchor(left);
-    border-radius: --theme(--radius-xl inline);
-    background: var(--muted);
+    border-radius: --theme(--radius-lg inline);
+    background: color-mix(in oklab, var(--foreground) 10%, transparent);
     opacity: 0;
     pointer-events: none;
-    transition-property: top, bottom, opacity;
+    transition-property: top, right, bottom, left, opacity;
     transition-duration: 0.18s;
     transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
@@ -2585,6 +2645,10 @@ pill-train {
   [data-slot='combobox']:not([data-pointed]):has([data-slot='combobox-input']:focus) [data-search-list]::before {
     outline: 2px solid var(--ring);
     outline-offset: -2px;
+  }
+
+  :root[data-settling] [data-search-list]::before {
+    transition-property: top, right, bottom, left, opacity !important;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -2667,6 +2731,10 @@ pill-train {
 [data-slot='collapsible-panel']:is([data-starting-style], [data-ending-style]) {
   height: 0;
   opacity: 0;
+}
+
+:root[data-settling] [data-slot='collapsible-panel'] {
+  transition-property: height, opacity !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

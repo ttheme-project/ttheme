@@ -6,8 +6,8 @@ import { BROWSE_PATH } from '@/lib/gallery'
 import { Icon } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import { GitHubLink } from './github-link'
-import { HeaderBar } from './header-bar'
 import { Mark, MouthSpot } from './mark'
+import { ModeSwitch } from './mode-switch'
 import { NAV_DRAWER, NavDrawer } from './nav-drawer'
 import { BrowseMenu, BuilderMenu, DocsMenu, MENUS, type MenuKey, NAV_ANCHOR } from './site-menus'
 import { SiteSearch } from './site-search'
@@ -95,7 +95,7 @@ export function SiteHeader({
             </nav>
           </site-menus>
         </div>
-        <div class="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1.5 header-search:flex-none header-menu:gap-2.5">
+        <div class="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1.5 header-menu:gap-2.5">
           <SiteSearch />
           <LinkButton
             href={facts.menu.quick.path}
@@ -125,7 +125,7 @@ export function SiteHeader({
           data-site-toolbar
           class="my-2.5 hidden flex-wrap items-center justify-end gap-2.5 self-center header-wide:flex"
         >
-          <HeaderBar />
+          <ModeSwitch />
           <GitHubLink stars={stars} />
         </div>
       </div>

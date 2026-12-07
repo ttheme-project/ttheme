@@ -2,8 +2,6 @@ import type { KeyArt } from '@/lib/art'
 
 export const SEARCH_PATH = '/browse/search.json'
 
-export const SHOWN = 8
-
 export const LOOK_SLOTS = [
   '--bg',
   '--fg',
@@ -92,25 +90,6 @@ export function searchWorks(works: readonly SearchWork[], query: string, named: 
     })
     .sort((a, b) => a.rank - b.rank || a.at - b.at)
     .map(({ hit }) => hit)
-}
-
-export interface Worn {
-  name: string
-  work: string | null
-}
-
-export function isWorn(hit: Hit, worn: Worn): boolean {
-  return hit.palette.slug === worn.name && (worn.work === null || hit.work.id === worn.work)
-}
-
-export function allWorks(works: readonly SearchWork[], worn: Worn): Hit[] {
-  const hits = works.map((work) => ({ work, palette: work.palettes[0] as SearchPalette }))
-
-  const mine = works
-    .flatMap((work) => work.palettes.map((palette) => ({ work, palette })))
-    .find((hit) => isWorn(hit, worn))
-
-  return mine ? [mine, ...hits.filter((hit) => hit.work !== mine.work)] : hits
 }
 
 export function marketsFor(markets: readonly SearchMarket[], query: string): SearchMarket[] {

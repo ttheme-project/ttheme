@@ -1,99 +1,29 @@
-import { SEARCH_POPUP, SearchFoot, SearchPreview, SearchRows, type SearchView } from '@/components/site-search'
-import type { KeyArt } from '@/lib/art'
-import { BROWSE_PATH } from '@/lib/gallery'
+import { type OtherWork, SEARCH_POPUP, SearchFoot, SearchShelves, type SearchView } from '@/components/site-search'
+import { BROWSE_PATH, palettesPath, searchText } from '@/lib/gallery'
 import { makePath } from '@/lib/names'
 import { html } from '@/lib/render'
-import { allWorks, type Hit, isWorn, marketsFor, type SearchIndex, SHOWN, searchWorks, type Worn } from '@/lib/search'
+import { marketsFor, type SearchWork, searchWorks } from '@/lib/search'
+import { BUILTIN, type Theme } from '@/lib/themes'
+import { byWork, tileLook, type WorkShelf, workPath } from '@/lib/works'
 import { paletteNameOf, requestUrl } from '../../src/core/names.ts'
-import { announce, fill, parsed, reducedMotion } from './dom'
+import { announce, fill, reducedMotion } from './dom'
 import { composing, letter, typing } from './keys'
 import { NameLookup } from './names'
-import { heldIndex, indexFailed, searchIndex } from './search-index'
-import type { ItemHighlighted, OpenChange } from './ui/change'
+import { palettes } from './palettes'
+import { heldIndex, searchIndex } from './search-index'
+import type { ItemHighlighted, OpenChange, ValueChange } from './ui/change'
 import { hide, show } from './ui/popover'
-import { current, fallback, recall } from './wear'
+import { choose, current, show as wearShow } from './wear'
+
+const TRY_MS = 150
 
 const SAY_MS = 600
 
-const CARD_MS = 260
+const FADE_MS = 260
 
-const ART_MS = 520
+const LATE_MARGIN = '320px 0px'
 
-const LEAVE_MS = 100
-
-const DECODE_MS = 160
-
-const SETTLE_MS = 60
-
-const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)'
-
-const PREVIEWS = '(min-width: 720px)'
-
-const warmed = new Set<string>()
-
-function wornNow(): Worn {
-  const name = current()
-  const kept = recall() ?? fallback()
-
-  return { name, work: kept?.name === name ? (kept.work?.id ?? null) : null }
-}
-
-function keyOf(hit: Hit | null, worn: Worn): string {
-  return hit ? `${hit.work.id}:${hit.palette.name}:${isWorn(hit, worn)}` : ''
-}
-
-function previewing(): boolean {
-  return matchMedia(PREVIEWS).matches
-}
-
-function decoded(card: Element | null | undefined): Promise<void> {
-  const image = card?.querySelector('img')
-
-  if (!image) return Promise.resolve()
-
-  return Promise.race([
-    image.decode().catch(() => {}),
-    new Promise<void>((settle) => {
-      window.setTimeout(settle, DECODE_MS)
-    }),
-  ])
-}
-
-function enter(card: HTMLElement, way: number) {
-  const still = reducedMotion()
-  const fade = card.animate({ opacity: [0, 1] }, { duration: still ? LEAVE_MS : CARD_MS, easing: 'ease-out' })
-
-  fade.finished.then(
-    () => {
-      while (card.previousElementSibling) card.previousElementSibling.remove()
-    },
-    () => {},
-  )
-
-  if (still) return
-  card.previousElementSibling
-    ?.querySelector('[data-preview-words]')
-    ?.animate({ opacity: [1, 0] }, { duration: LEAVE_MS, easing: 'ease-out', fill: 'forwards' })
-  card
-    .querySelector('[data-slot="work-art"] > :is(img, svg)')
-    ?.animate({ scale: ['1.08', '1'], translate: [`0 ${way * 6}px`, '0 0'] }, { duration: ART_MS, easing: EASE })
-  card
-    .querySelector('[data-preview-words]')
-    ?.animate(
-      { opacity: [0, 1], translate: [`0 ${way * 6}px`, '0 0'] },
-      { duration: CARD_MS, delay: 40, easing: EASE, fill: 'backwards' },
-    )
-}
-
-function warm(art: KeyArt | null) {
-  if (!art || warmed.has(art.src) || !previewing()) return
-  warmed.add(art.src)
-  const image = new Image()
-  image.sizes = '320px'
-
-  if (art.srcset) image.srcset = art.srcset
-  image.src = art.src
-}
+type Loaded = { state: 'idle' | 'loading' | 'failed' } | { state: 'ready'; themes: Theme[]; shelves: WorkShelf[] }
 
 function onBrowse(): boolean {
   return location.pathname === BROWSE_PATH || location.pathname.startsWith(`${BROWSE_PATH}/`)
@@ -105,76 +35,88 @@ function allPath(query: string): string {
   return `${path}?${new URLSearchParams({ q: query })}`
 }
 
-interface Card {
-  key: string
-  coming: HTMLElement | null
+function marketOf(work: SearchWork): string {
+  const name = work.palettes[0]?.name ?? ''
+
+  return name.includes('/') ? name.slice(0, name.lastIndexOf('/')) : ''
+}
+
+function reveal(image: HTMLImageElement) {
+  if (!reducedMotion()) {
+    image.addEventListener(
+      'load',
+      () => image.animate({ opacity: [0, 1] }, { duration: FADE_MS, easing: 'ease-out' }),
+      { once: true },
+    )
+  }
+
+  if (image.dataset.srcset) image.srcset = image.dataset.srcset
+
+  if (image.dataset.src) image.src = image.dataset.src
 }
 
 class SiteSearch extends HTMLElement {
   #input: HTMLInputElement | null = null
   #popup: HTMLElement | null = null
   #box: HTMLElement | null = null
-  #hits: Hit[] = []
-  #drawn = ''
-  #card: Card = { key: '', coming: null }
+  #button: HTMLElement | null = null
+  #loaded: Loaded = { state: 'idle' }
+  #before: Theme | null = null
+  #trying = 0
   #saying = 0
-  #settling = 0
-  #loading: Promise<unknown> | null = null
-  #wanted = false
+  #drawn = ''
+  #footed = ''
+  #lit: HTMLElement | null = null
+  #late: IntersectionObserver | null = null
   #names = new NameLookup((asked) => {
     if (asked === this.#query()) this.#render()
   })
 
+  #load = () => {
+    const was = this.#loaded.state
+
+    if (was === 'loading' || was === 'ready') return
+    this.#loaded = { state: 'loading' }
+    Promise.all([palettes(palettesPath(BUILTIN)), searchIndex().catch(() => null)]).then(
+      ([themes]) => {
+        this.#loaded = { state: 'ready', themes, shelves: byWork(themes) }
+
+        if (!this.#isOpen()) return
+        this.#before ??= this.#themed(current())
+        this.#render()
+      },
+      () => {
+        this.#loaded = { state: 'failed' }
+
+        if (this.#isOpen()) this.#render()
+      },
+    )
+  }
+
   #typed = () => {
-    const query = this.#query()
-
-    this.#names.later(query)
-
-    if (query || heldIndex()) {
-      this.#render()
-      this.#open()
-    } else this.#close()
+    this.#names.later(this.#query())
+    this.#render()
   }
-
-  #focused = () => {
-    this.#names.warm()
-    this.#load()
-
-    if (this.#query()) {
-      this.#render()
-      this.#open()
-    }
-  }
-
-  #near = () => this.#load()
 
   #key = (event: KeyboardEvent) => {
     if (composing(event)) return
 
-    if (event.key === 'ArrowDown' && !this.#isOpen()) {
-      event.preventDefault()
-      this.#begin()
-
-      return
-    }
-
     if (event.key === 'Escape') {
       event.preventDefault()
-      this.#wanted = false
-
-      if (this.#isOpen()) this.#close()
-      else if (this.#input?.value) this.#input.value = ''
-      else this.#collapse()
+      this.#close(true)
 
       return
     }
 
-    if (event.key === 'Enter' && !this.querySelector('[data-slot="combobox-item"]')) {
-      event.preventDefault()
-      const query = this.#query()
+    if (event.key !== 'Enter' || !event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) return
+    const lit = this.querySelector<HTMLElement>('[data-slot="combobox-item"][data-highlighted]')
+    const work = lit?.closest<HTMLElement>('[data-shelf]')?.dataset.work
 
-      if (query) location.assign(allPath(query))
-    }
+    if (!work) return
+    event.preventDefault()
+    event.stopPropagation()
+    this.#close(false)
+    location.assign(workPath(work))
   }
 
   #find = (event: KeyboardEvent) => {
@@ -182,92 +124,122 @@ class SiteSearch extends HTMLElement {
 
     if (event.defaultPrevented || composing(event) || (typing(event.target) && event.target !== this.#input)) return
     event.preventDefault()
-    this.#expand()
+    this.#open()
   }
 
   #outside = (event: PointerEvent) => {
     const target = event.target as Node
 
-    if (this.#box?.contains(target) || this.#popup?.contains(target)) return
-    this.#close()
-    this.#collapse()
+    if (!this.#isOpen() || this.#box?.contains(target) || this.#popup?.contains(target)) return
+    this.#close(false)
   }
 
   #left = (event: FocusEvent) => {
     const next = event.relatedTarget
 
-    if (next instanceof Node && (this.#box?.contains(next) || this.#popup?.contains(next))) return
-    this.#close()
-
-    if (next instanceof Node) this.#collapse()
+    if (!(next instanceof Node) || this.#box?.contains(next) || this.#popup?.contains(next)) return
+    this.#close(false)
   }
 
   #toggled = (event: CustomEvent<OpenChange>) => {
-    if (event.target === this.#popup) this.#input?.setAttribute('aria-expanded', String(event.detail.open))
+    if (event.target !== this.#popup || event.detail.open) return
+    const inside = this.contains(document.activeElement)
+    this.#settle()
+
+    if (inside) this.#button?.focus({ preventScroll: true })
   }
 
   #press = (event: MouseEvent) => {
     const target = event.target as Element
 
-    if (target.closest('[data-search-open]')) this.#expand()
-    else if (target.closest('[data-search-close]')) {
-      this.#close()
-      this.#collapse()
-    } else if (target.closest('[data-search-field]')) this.#begin()
+    if (target.closest('[data-search-open]')) this.#open()
+    else if (target.closest('[data-search-close]')) this.#close(true)
+    else if (target.closest('[data-open-work]')) this.#close(false)
   }
-
-  #lit = (event: CustomEvent<ItemHighlighted>) => {
-    const { value, reason } = event.detail
-    const hit = this.#hits.find((one) => one.work.id === value)
-
-    if (!hit && value !== null) return
-    window.clearTimeout(this.#settling)
-
-    if (reason === 'none') this.#preview(hit ?? null)
-    else this.#settling = window.setTimeout(() => this.#preview(hit ?? null), SETTLE_MS)
-  }
-
-  #picked = () => this.#close()
 
   #keep = (event: MouseEvent) => {
-    if (this.#popup?.contains(event.target as Node)) event.preventDefault()
+    if (this.#popup?.contains(event.target as Node) && !(event.target as Element).closest('input'))
+      event.preventDefault()
+  }
+
+  #lighted = (event: CustomEvent<ItemHighlighted>) => {
+    const lit = this.querySelector<HTMLElement>('[data-slot="combobox-item"][data-highlighted]')
+    const shelf = lit?.closest<HTMLElement>('[data-shelf]') ?? null
+    const theme = this.#themed(event.detail.value)
+
+    if (this.#lit && this.#lit !== shelf) this.#rest(this.#lit)
+    this.#lit = shelf
+
+    if (shelf && theme) shelf.querySelector('[data-slot="melt-card"]')?.setAttribute('style', tileLook(theme))
+    window.clearTimeout(this.#trying)
+
+    if (!this.#isOpen()) return
+
+    if (!theme) {
+      this.#putBack()
+
+      return
+    }
+
+    this.#trying = window.setTimeout(() => this.#tryOn(theme, lit), TRY_MS)
+  }
+
+  #picked = (event: CustomEvent<ValueChange>) => {
+    const theme = this.#themed(event.detail.value)
+
+    if (!theme) {
+      event.preventDefault()
+
+      return
+    }
+
+    window.clearTimeout(this.#trying)
+    this.#before = theme
+    choose(theme)
+    this.#close(true)
+  }
+
+  #back = (event: PageTransitionEvent) => {
+    if (event.persisted && this.#isOpen()) this.#close(false)
   }
 
   connectedCallback() {
     this.#input = this.querySelector<HTMLInputElement>('[data-slot="combobox-input"]')
     this.#popup = document.getElementById(SEARCH_POPUP)
     this.#box = this.querySelector<HTMLElement>('[data-search-box]')
-
-    if (this.#input && onBrowse()) this.#input.value = new URLSearchParams(location.search).get('q') ?? ''
+    this.#button = this.querySelector<HTMLElement>('[data-search-open]')
     this.#input?.addEventListener('input', this.#typed)
-    this.#input?.addEventListener('focus', this.#focused)
     this.#input?.addEventListener('keydown', this.#key)
     this.#box?.addEventListener('focusout', this.#left)
-    this.#box?.addEventListener('pointerenter', this.#near)
+    this.#box?.addEventListener('pointerenter', this.#load)
+    this.#box?.addEventListener('focusin', this.#load)
     this.#popup?.addEventListener('openchange', this.#toggled)
     this.addEventListener('click', this.#press)
     this.addEventListener('mousedown', this.#keep)
-    this.addEventListener('itemhighlighted', this.#lit)
+    this.addEventListener('itemhighlighted', this.#lighted)
     this.addEventListener('valuechange', this.#picked)
     window.addEventListener('keydown', this.#find)
+    window.addEventListener('pageshow', this.#back)
     document.addEventListener('pointerdown', this.#outside, true)
   }
 
   disconnectedCallback() {
     this.#input?.removeEventListener('input', this.#typed)
-    this.#input?.removeEventListener('focus', this.#focused)
     this.#input?.removeEventListener('keydown', this.#key)
     this.#box?.removeEventListener('focusout', this.#left)
-    this.#box?.removeEventListener('pointerenter', this.#near)
+    this.#box?.removeEventListener('pointerenter', this.#load)
+    this.#box?.removeEventListener('focusin', this.#load)
     this.#popup?.removeEventListener('openchange', this.#toggled)
     this.removeEventListener('click', this.#press)
     this.removeEventListener('mousedown', this.#keep)
-    this.removeEventListener('itemhighlighted', this.#lit)
+    this.removeEventListener('itemhighlighted', this.#lighted)
     this.removeEventListener('valuechange', this.#picked)
     window.removeEventListener('keydown', this.#find)
+    window.removeEventListener('pageshow', this.#back)
     document.removeEventListener('pointerdown', this.#outside, true)
+    window.clearTimeout(this.#trying)
     window.clearTimeout(this.#saying)
-    window.clearTimeout(this.#settling)
+    this.#late?.disconnect()
     this.#names.stop()
   }
 
@@ -275,190 +247,228 @@ class SiteSearch extends HTMLElement {
     return this.#input?.value.trim() ?? ''
   }
 
-  #load() {
-    if (heldIndex()) return
-    const load = searchIndex()
-
-    if (load === this.#loading) return
-    this.#loading = load
-    load.then(
-      () => {
-        if (this.#isOpen()) this.#render()
-        else if (this.#wanted) this.#reveal()
-      },
-      () => {
-        if (!this.#isOpen() && !this.#wanted) return
-        this.#render()
-        this.#open()
-      },
-    )
-  }
-
-  #begin() {
-    if (this.#isOpen() || this.#wanted) return
-    this.#wanted = true
-    this.#load()
-
-    if (heldIndex()) this.#reveal()
-  }
-
-  #reveal() {
-    const list = this.querySelector('[data-search-list]')
-
-    this.#drawn = ''
-    this.#input?.removeAttribute('aria-activedescendant')
-    fill(list, '')
-    this.#render()
-    this.#preview(this.#hits[0] ?? null)
-    decoded(document.querySelector('[data-search-preview]')?.lastElementChild).then(() => {
-      if (!this.#wanted) return
-      this.#open()
-      list?.scrollTo(0, 0)
-    })
-  }
-
-  #expand() {
-    this.#box?.setAttribute('data-expanded', '')
-    this.#input?.focus()
-    this.#input?.select()
-    this.#begin()
-  }
-
-  #collapse() {
-    this.#box?.removeAttribute('data-expanded')
-  }
-
   #isOpen(): boolean {
     return this.#popup?.matches(':popover-open') ?? false
   }
 
+  #themed(name: string | null | undefined): Theme | null {
+    return this.#loaded.state === 'ready' ? (this.#loaded.themes.find((theme) => theme.name === name) ?? null) : null
+  }
+
   #open() {
-    const popup = this.#popup
+    if (this.#isOpen()) {
+      this.#input?.focus({ preventScroll: true })
 
-    this.#wanted = false
+      return
+    }
 
-    if (popup) show(popup, 'none')
+    this.#load()
+    this.#names.warm()
+    this.#before = this.#themed(current())
+    const combo = this.querySelector<HTMLElement>('[data-slot="combobox"]')
+
+    if (combo) combo.dataset.value = current()
+    this.#box?.setAttribute('data-expanded', '')
+    this.#button?.setAttribute('aria-expanded', 'true')
+    this.#drawn = ''
+    this.#render()
+
+    if (this.#popup) show(this.#popup, 'none')
+    this.#input?.focus({ preventScroll: true })
   }
 
-  #close() {
-    this.#wanted = false
+  #close(refocus: boolean) {
+    if (this.#isOpen() && this.#popup) hide(this.#popup, 'none')
+    this.#settle()
 
-    if (this.#popup) hide(this.#popup, 'none')
+    if (refocus) this.#button?.focus({ preventScroll: true })
   }
 
-  #view(index: SearchIndex | null): SearchView {
+  #settle() {
+    window.clearTimeout(this.#trying)
+    this.#putBack()
+    this.#box?.removeAttribute('data-expanded')
+    this.#button?.setAttribute('aria-expanded', 'false')
+
+    if (this.#input) this.#input.value = ''
+    this.#input?.removeAttribute('aria-activedescendant')
+
+    for (const item of this.querySelectorAll('[data-highlighted]')) item.removeAttribute('data-highlighted')
+    this.#names.later('')
+  }
+
+  #putBack() {
+    window.clearTimeout(this.#trying)
+    const before = this.#before
+
+    if (before && current() !== before.name) wearShow(before)
+    this.#foot()
+  }
+
+  #tryOn(theme: Theme, lit: HTMLElement | null) {
+    if (!this.#isOpen() || current() === theme.name) return
+    const spot = lit?.getBoundingClientRect()
+
+    wearShow(theme, spot ? { x: spot.left + spot.width / 2, y: spot.top + spot.height / 2 } : null)
+    this.#foot()
+  }
+
+  #rest(shelf: HTMLElement) {
+    const worn = this.#before?.name ?? current()
+
+    const here = [...shelf.querySelectorAll<HTMLElement>('[data-slot="combobox-item"]')].some(
+      (item) => item.dataset.value === worn,
+    )
+
+    const theme = this.#themed(here ? worn : shelf.dataset.lead)
+
+    if (theme) shelf.querySelector('[data-slot="melt-card"]')?.setAttribute('style', tileLook(theme))
+  }
+
+  #view(): SearchView {
     const query = this.#query()
+    const asked = query.toLowerCase()
+    const index = heldIndex()
     const answer = this.#names.answers.get(query)
-    const naming = this.#names.naming === query && query !== ''
+    const named = this.#names.named(query)
+    const worn = this.#before?.name ?? current()
 
-    const all = !index
-      ? []
-      : query
-        ? searchWorks(index.works, query, this.#names.named(query))
-        : allWorks(index.works, wornNow())
-
-    const known = new Set(all.map((hit) => hit.work.id))
-
-    this.#hits = !query && previewing() ? all : all.slice(0, SHOWN)
-
-    return {
+    const base = {
       query,
-      hits: this.#hits,
-      more: all.length - this.#hits.length,
-      found: all.length === 0 ? (answer?.found ?? []).filter((work) => !known.has(work.id)) : [],
-      markets: index ? marketsFor(index.markets, query) : [],
-      state: !index
-        ? indexFailed()
-          ? 'unloaded'
-          : 'loading'
-        : naming && this.#names.stalled
-          ? 'naming'
-          : query !== '' && this.#names.failed === query
-            ? 'failed'
-            : 'done',
+      worn,
+      arts: new Map((index?.works ?? []).map((work) => [work.id, work])),
       label: answer?.label ?? query,
       make: makePath(answer?.name ?? paletteNameOf(query) ?? null),
       request: answer?.request ?? requestUrl(query),
+    }
+
+    const loaded = this.#loaded
+
+    if (loaded.state !== 'ready') {
+      const state = loaded.state === 'failed' ? 'unloaded' : 'loading'
+
+      return { ...base, state, shelves: [], others: [], found: [], markets: [] }
+    }
+
+    const hits = asked && index ? searchWorks(index.works, query, named) : []
+    let shelves = loaded.shelves
+
+    if (asked) {
+      const order = new Map(hits.map((hit, at) => [hit.work.id, at]))
+
+      shelves = shelves
+        .map((shelf) => {
+          const called = shelf.work !== null && named.includes(shelf.work.id)
+
+          return { ...shelf, themes: shelf.themes.filter((theme) => called || searchText(theme).includes(asked)) }
+        })
+        .filter((shelf) => shelf.themes.length > 0)
+        .map((shelf, at) => ({ shelf, at, rank: (shelf.work && order.get(shelf.work.id)) ?? hits.length }))
+        .sort((a, b) => a.rank - b.rank || a.at - b.at)
+        .map(({ shelf }) => shelf)
+    } else {
+      const mine = shelves.findIndex((shelf) => shelf.themes.some((theme) => theme.name === worn))
+
+      if (mine > 0) shelves = [shelves[mine] as WorkShelf, ...shelves.slice(0, mine), ...shelves.slice(mine + 1)]
+    }
+
+    const builtin = new Set(loaded.shelves.flatMap((shelf) => (shelf.work ? [shelf.work.id] : [])))
+
+    const others: OtherWork[] = hits
+      .filter((hit) => !builtin.has(hit.work.id))
+      .map((hit) => ({ work: hit.work, marketplace: marketOf(hit.work) }))
+
+    const known = new Set([...builtin, ...(index?.works ?? []).map((work) => work.id)])
+
+    const found =
+      asked && shelves.length === 0 && others.length === 0
+        ? (answer?.found ?? []).filter((work) => !known.has(work.id))
+        : []
+
+    const naming = this.#names.naming === query && query !== ''
+
+    return {
+      ...base,
+      state: naming && this.#names.stalled ? 'naming' : asked && this.#names.failed === query ? 'failed' : 'done',
+      shelves,
+      others,
+      found,
+      markets: index ? marketsFor(index.markets, query) : [],
     }
   }
 
   #render() {
     const list = this.querySelector('[data-search-list]')
-    const foot = document.querySelector('[data-search-foot]')
-    const view = this.#view(heldIndex())
+    const view = this.#view()
 
     const drawn = JSON.stringify([
       view.state,
       view.query,
-      view.hits.map((hit) => `${hit.work.id}:${hit.palette.name}`),
+      view.worn,
+      view.shelves.map((shelf) => [shelf.key, ...shelf.themes.map((theme) => theme.name)]),
+      view.others.map((other) => other.work.id),
       view.found.map((work) => work.id),
       view.markets.map((market) => market.id),
     ])
 
     if (drawn !== this.#drawn) {
       this.#drawn = drawn
-      const lit = list?.querySelector<HTMLElement>('[data-highlighted]')?.dataset.value
-      list?.toggleAttribute('data-long', view.hits.length > SHOWN)
-      fill(list, html(SearchRows({ view })))
-      this.#preview(this.#hits.find((hit) => hit.work.id === lit) ?? this.#hits[0] ?? null)
-
-      if (view.query) for (const hit of this.#hits) warm(hit.work.art)
+      this.#lit = null
+      fill(list, html(SearchShelves({ view })))
+      this.#watch(list)
     }
 
-    const count = view.state === 'unloaded' ? null : view.hits.length + view.more
-    const bare = count === 0 || (!view.query && location.pathname === BROWSE_PATH)
-    fill(
-      foot,
-      bare ? '' : html(SearchFoot({ href: view.query ? allPath(view.query) : BROWSE_PATH, query: view.query })),
+    this.#foot()
+    this.#say(view)
+  }
+
+  #foot() {
+    const foot = this.querySelector('[data-search-foot]')
+    const query = this.#query()
+    const shown = current()
+    const trying = this.#isOpen() && this.#before && shown !== this.#before.name ? this.#themed(shown) : null
+    const href = query ? allPath(query) : onBrowse() ? null : BROWSE_PATH
+    const footed = JSON.stringify([href, query, trying?.name ?? ''])
+
+    if (footed === this.#footed) return
+    this.#footed = footed
+    fill(foot, html(SearchFoot({ href, query, trying })))
+  }
+
+  #watch(list: Element | null) {
+    this.#late?.disconnect()
+
+    const late = new IntersectionObserver(
+      (entries) => {
+        for (const { isIntersecting, target } of entries) {
+          if (!isIntersecting) continue
+          late.unobserve(target)
+          reveal(target as HTMLImageElement)
+        }
+      },
+      { root: list, rootMargin: LATE_MARGIN },
     )
-    this.#say(view, count)
+
+    for (const image of list?.querySelectorAll('img[data-src]') ?? []) late.observe(image)
+    this.#late = late
   }
 
-  #preview(hit: Hit | null) {
-    window.clearTimeout(this.#settling)
-    const worn = wornNow()
-    const key = keyOf(hit, worn)
-    const host = document.querySelector('[data-search-preview]')
-
-    if (key === this.#card.key || !host || !previewing()) return
-    const from = this.#hits.findIndex((one) => keyOf(one, worn) === this.#card.key)
-    const to = hit ? this.#hits.indexOf(hit) : -1
-    const way = from >= 0 && to >= 0 && to < from ? -1 : 1
-    const card = parsed(html(SearchPreview({ hit, inUse: hit !== null && isWorn(hit, worn) })))
-
-    if (!this.#isOpen()) {
-      this.#card = { key, coming: null }
-      host.replaceChildren(card)
-
-      return
-    }
-
-    this.#card = { key, coming: card }
-    card.style.opacity = '0'
-    host.append(card)
-    decoded(card).then(() => {
-      if (this.#card.coming !== card) {
-        card.remove()
-
-        return
-      }
-
-      card.style.removeProperty('opacity')
-      enter(card, way)
-    })
-  }
-
-  #say(view: SearchView, count: number | null) {
+  #say(view: SearchView) {
     window.clearTimeout(this.#saying)
 
-    if (view.state === 'loading' || view.state === 'naming' || !view.query) return
+    if (view.state !== 'done' || !view.query) return
+    const palettes = view.shelves.reduce((sum, shelf) => sum + shelf.themes.length, 0)
+    const works = view.others.length + view.found.length
 
     const said =
-      count === null
-        ? 'the works did not load'
-        : count === 0
-          ? `no work matches “${view.query}”`
-          : `${count} ${count === 1 ? 'work' : 'works'}`
+      palettes + works === 0
+        ? `no work or palette matches “${view.query}”`
+        : [
+            palettes ? `${palettes} ${palettes === 1 ? 'palette' : 'palettes'}` : '',
+            works ? `${works} more ${works === 1 ? 'work' : 'works'}` : '',
+          ]
+            .filter(Boolean)
+            .join(', ')
 
     this.#saying = window.setTimeout(() => announce(said), SAY_MS)
   }

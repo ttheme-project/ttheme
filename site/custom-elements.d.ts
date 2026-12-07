@@ -22,7 +22,6 @@ declare namespace JSX {
     'marketplace-workspace': HtmlTag
     'mode-switch': HtmlTag
     'palette-builder': HtmlTag
-    'palette-picker': HtmlTag
     'pill-train': HtmlTag
     'pins-player': HtmlTag
     'route-progress': HtmlTag

@@ -1,17 +1,26 @@
-import { ArrowRight, Compass, Search, Store, X } from 'lucide'
+import { ArrowRight, Check, Compass, Search, Store, X } from 'lucide'
 import { Badge } from '@/components/ui/badge'
 import { LinkButton } from '@/components/ui/button'
-import { Combobox, ComboboxInput, ComboboxLink, ComboboxList } from '@/components/ui/combobox'
+import {
+  Combobox,
+  ComboboxGroup,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxLink,
+  ComboboxList,
+} from '@/components/ui/combobox'
 import { Kbd } from '@/components/ui/kbd'
 import { MeltCard } from '@/components/ui/melt-card'
 import { Popover } from '@/components/ui/popover'
 import type { FoundWork } from '@/lib/found'
-import { MARKETPLACES_PATH, marketplacePath } from '@/lib/gallery'
+import { MARKETPLACES_PATH, marketplacePath, searchText } from '@/lib/gallery'
 import { Icon, NewTab } from '@/lib/icons'
-import { type Hit, lookStyle, type SearchMarket } from '@/lib/search'
-import { focusOf, WORN_FACETS, workPath } from '@/lib/works'
+import type { SearchMarket, SearchWork } from '@/lib/search'
+import type { Theme } from '@/lib/themes'
+import { cn } from '@/lib/utils'
+import { leadOf, shelfFocusOf, tileLook, type WorkShelf, workPath } from '@/lib/works'
 import { CommandRow } from './command-row'
-import { Dots } from './dots'
+import { Dots, dotColors } from './dots'
 import { Mark } from './mark'
 import { WorkArt } from './work-art'
 
@@ -21,21 +30,118 @@ export const SEARCH_BOX = 'site-search-box'
 
 export const SEARCH_LIST = 'site-search-list'
 
-const PREVIEW_ART = 'absolute inset-x-0 top-0 -z-10 h-[62%]'
+export const SEARCH_FIELD = 'site-search-field'
 
 const ROW =
-  'flex min-w-0 items-center gap-3 rounded-xl px-2.5 py-2 text-sm outline-none transition-colors duration-150 data-highlighted:bg-muted max-[720px]:py-1.5'
+  'group/row flex min-h-10 min-w-0 items-center gap-3 rounded-xl px-2.5 py-1.5 text-sm outline-none transition-colors duration-150 data-highlighted:bg-muted'
 
 const NOTE = 'grid justify-items-center gap-2 px-4 py-8 text-center text-sm text-muted-foreground'
 
-function Thumb({ hit }: { hit: { art: Hit['work']['art']; facets: string } }) {
+export type Arts = ReadonlyMap<string, Pick<SearchWork, 'art' | 'facets'>>
+
+export interface OtherWork {
+  work: SearchWork
+  marketplace: string
+}
+
+export interface SearchView {
+  query: string
+  state: 'loading' | 'unloaded' | 'naming' | 'done' | 'failed'
+  shelves: WorkShelf[]
+  worn: string
+  arts: Arts
+  others: OtherWork[]
+  found: FoundWork[]
+  markets: SearchMarket[]
+  label: string
+  make: string
+  request: string
+}
+
+export function WornLabel({ large = false }: { large?: boolean }) {
   return (
-    <WorkArt
-      art={hit.art}
-      facets={hit.facets}
-      sizes="64px"
-      class="relative hidden aspect-video w-16 flex-none rounded-md max-[720px]:block"
-    />
+    <>
+      <Dots />
+      <span class="sr-only">palette in use</span>
+      <span class="flex min-w-0 flex-1 items-baseline gap-2.5">
+        <span
+          data-wear-label
+          translate="no"
+          class={cn(
+            'relative min-w-0 truncate font-display font-extrabold after:content-(--wear-name)',
+            large ? 'text-base' : 'text-sm',
+          )}
+        />
+        <span class="min-w-0 flex-1 truncate text-sm text-faint-foreground header-search:sr-only @max-sm:sr-only">
+          Search your favorite work!
+        </span>
+      </span>
+      <Icon node={Search} class="size-4 flex-none text-muted-foreground" />
+    </>
+  )
+}
+
+function Shelf({ shelf, worn, arts }: { shelf: WorkShelf; worn: string; arts: Arts }) {
+  const lead = leadOf(shelf)
+  const wearing = shelf.themes.find((theme) => theme.name === worn)
+  const pictured = shelf.work ? arts.get(shelf.work.id) : undefined
+
+  return (
+    <ComboboxGroup label={shelf.work?.name ?? 'Originals'} data-shelf data-lead={lead.name} data-work={shelf.work?.id}>
+      <MeltCard size="shelf" style={tileLook(wearing ?? lead)}>
+        {pictured ? (
+          <WorkArt
+            art={pictured.art}
+            facets={pictured.facets}
+            focus={shelf.work ? shelfFocusOf(shelf.work.id) : null}
+            sizes="320px"
+            late
+            data-melt-side
+            class="absolute inset-y-0 right-0 -z-10 w-52 max-[440px]:w-32"
+          />
+        ) : null}
+        <span class="absolute top-2 right-2 z-1 flex items-center gap-1.5">
+          <Badge variant="glass" data-shelf-use>
+            In use
+          </Badge>
+          {shelf.work ? (
+            <LinkButton href={workPath(shelf.work.id)} variant="glass" size="xs" data-open-work>
+              Open
+              <Icon node={ArrowRight} class="size-3.5" />
+            </LinkButton>
+          ) : null}
+        </span>
+        <p aria-hidden="true" translate="no" class="relative mb-1 grid min-w-0 justify-items-start gap-px px-1.5">
+          <span class="max-w-full truncate font-display text-base leading-tight font-black" safe>
+            {shelf.work?.name ?? 'Originals'}
+          </span>
+          {shelf.work?.native ? (
+            <span
+              lang={shelf.work.lang ?? undefined}
+              class="max-w-44 truncate font-display text-2xs font-extrabold text-soft-foreground transition-colors duration-200 motion-reduce:transition-none"
+              safe
+            >
+              {shelf.work.native}
+            </span>
+          ) : null}
+        </p>
+        {shelf.themes.map((theme) => (
+          <ComboboxItem
+            id={`site-search-${shelf.key}-${theme.name}`}
+            value={theme.name}
+            text={searchText(theme)}
+            selected={theme.name === worn}
+            class="group/option relative flex w-full items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-left text-sm transition-[background-color] duration-150 data-highlighted:bg-foreground/10"
+          >
+            <Dots colors={dotColors(theme)} />
+            <span class="min-w-0 truncate font-display font-extrabold" translate="no" safe>
+              {theme.name}
+            </span>
+            <Icon node={Check} class="hidden size-3.5 flex-none text-primary group-data-selected/option:block" />
+          </ComboboxItem>
+        ))}
+      </MeltCard>
+    </ComboboxGroup>
   )
 }
 
@@ -52,33 +158,32 @@ function Native({ native, lang }: { native: string | null; lang: string | null }
   ) : null
 }
 
-function HitRow({ hit, lead }: { hit: Hit; lead: boolean }) {
-  const { work, palette } = hit
+function OtherRow({ other }: { other: OtherWork }) {
+  const { work, marketplace } = other
+  const lead = work.palettes[0]
 
   return (
     <ComboboxLink
-      id={`site-search-${work.id}`}
+      id={`site-search-work-${work.id}`}
       href={work.path}
-      value={work.id}
+      value={`work:${work.id}`}
       text={work.name}
-      data-palette={palette.name}
       class={ROW}
     >
-      <Thumb hit={work} />
-      <span class="contents max-[720px]:hidden">
-        <Dots colors={[0, 2, 3, 1].map((at) => palette.look[at] ?? '')} />
-      </span>
+      <Dots colors={lead ? [0, 2, 3, 1].map((at) => lead.look[at] ?? '') : undefined} />
       <span class="flex min-w-0 flex-1 items-baseline gap-2">
         <span class="max-w-full shrink-0 truncate font-display text-base font-extrabold" translate="no" safe>
           {work.name}
         </span>
         <Native native={work.native} lang={work.lang} />
       </span>
-      {lead ? null : (
-        <span class="flex-none font-mono text-xs text-soft-foreground" translate="no" safe>
-          {palette.slug}
-        </span>
-      )}
+      <span class="flex-none font-mono text-xs text-muted-foreground" translate="no" safe>
+        {marketplace}
+      </span>
+      <Icon
+        node={ArrowRight}
+        class="size-4 flex-none text-muted-foreground transition-transform duration-150 group-hover/row:translate-x-0.5"
+      />
     </ComboboxLink>
   )
 }
@@ -92,7 +197,7 @@ function FoundRow({ work }: { work: FoundWork }) {
       text={work.name}
       class={ROW}
     >
-      <Thumb hit={{ art: work.art, facets: WORN_FACETS }} />
+      <span aria-hidden="true" class="h-5 w-11 flex-none rounded-full border border-dashed border-border" />
       <span class="flex min-w-0 flex-1 items-baseline gap-2">
         <span class="max-w-full shrink-0 truncate font-display text-base font-extrabold" translate="no" safe>
           {work.name}
@@ -130,38 +235,35 @@ function MarketRow({ markets, query }: { markets: SearchMarket[]; query: string 
   )
 }
 
-export interface SearchView {
-  query: string
-  hits: Hit[]
-  more: number
-  found: FoundWork[]
-  markets: SearchMarket[]
-  state: 'loading' | 'unloaded' | 'naming' | 'done' | 'failed'
-  label: string
-  make: string
-  request: string
-}
-
-export function SearchRows({ view }: { view: SearchView }) {
+export function SearchShelves({ view }: { view: SearchView }) {
   if (view.state === 'loading') {
-    return <p class={NOTE}>Loading the works…</p>
+    return <p class="px-2.5 py-2 text-xs text-muted-foreground">Loading the palettes…</p>
   }
 
   if (view.state === 'unloaded') {
-    return <p class={NOTE}>The works did not load</p>
+    return <p class="px-2.5 py-2 text-xs text-muted-foreground">Couldn't load the palettes</p>
   }
 
-  const empty = view.hits.length === 0 && view.found.length === 0
+  const more = view.others.length > 0 || view.found.length > 0 || view.markets.length > 0
+  const empty = view.shelves.length === 0 && !more
 
   return (
     <>
-      {view.hits.map((hit) => (
-        <HitRow hit={hit} lead={hit.palette === hit.work.palettes[0]} />
+      {view.shelves.map((shelf) => (
+        <Shelf shelf={shelf} worn={view.worn} arts={view.arts} />
       ))}
-      {view.found.map((work) => (
-        <FoundRow work={work} />
-      ))}
-      {view.markets.length > 0 ? <MarketRow markets={view.markets} query={view.query} /> : null}
+      {more ? (
+        <div class="grid gap-0.5">
+          <p class="mt-1.5 mb-1 px-2.5 text-2xs font-bold tracking-caps text-muted-foreground uppercase">More works</p>
+          {view.others.map((other) => (
+            <OtherRow other={other} />
+          ))}
+          {view.found.map((work) => (
+            <FoundRow work={work} />
+          ))}
+          {view.markets.length > 0 ? <MarketRow markets={view.markets} query={view.query} /> : null}
+        </div>
+      ) : null}
       {view.state === 'naming' ? (
         <p class="px-2.5 py-2 text-xs text-muted-foreground" safe>{`Looking up “${view.query}”…`}</p>
       ) : null}
@@ -193,138 +295,105 @@ export function SearchRows({ view }: { view: SearchView }) {
   )
 }
 
-export function SearchPreview({ hit, inUse = false }: { hit: Hit | null; inUse?: boolean }) {
-  if (!hit) {
-    return (
-      <MeltCard size="preview">
-        <WorkArt art={null} facets={WORN_FACETS} sizes="320px" melt class={`${PREVIEW_ART} opacity-55`} />
-      </MeltCard>
-    )
-  }
-
-  const { work, palette } = hit
-  const others = work.palettes.filter((one) => one !== palette).map((one) => one.slug)
-
+export function SearchFoot({ href, query, trying }: { href: string | null; query: string; trying: Theme | null }) {
   return (
-    <MeltCard size="preview" style={lookStyle(palette.look)}>
-      <WorkArt
-        art={work.art}
-        facets={work.facets}
-        focus={focusOf(work.id)}
-        sizes="320px"
-        eager
-        sync
-        melt
-        class={PREVIEW_ART}
-      />
-      {inUse ? (
-        <Badge variant="glass" class="absolute top-3.5 left-3.5">
-          In use
-        </Badge>
-      ) : null}
-      <div class="relative grid min-w-0 gap-1 px-4 pb-4">
-        <div data-preview-words class="grid min-w-0 gap-1">
-          <span class="truncate font-display text-display-sm font-black" translate="no" safe>
-            {work.name}
+    <div class="@container flex h-15 items-center justify-between gap-3 border-t border-border px-5 text-sm">
+      {trying ? (
+        <CommandRow command={`ttheme use ${trying.name}`} class="h-10 flex-1" />
+      ) : (
+        <span class="flex min-w-0 items-center gap-2 font-semibold text-foreground [&_[data-slot=mark]]:h-4">
+          <Mark />
+          <span class="truncate">Search your favorite work or character!</span>
+          <span aria-hidden="true" class="flex-none font-normal text-muted-foreground">
+            (・ω・)
           </span>
-          <span class="truncate text-xs text-soft-foreground" translate="no" safe>
-            {[palette.slug, ...others].join(', ')}
-          </span>
-        </div>
-        <CommandRow command={`ttheme use ${palette.slug}`} class="mt-2" />
-      </div>
-    </MeltCard>
-  )
-}
-
-export function SearchFoot({ href, query }: { href: string; query: string }) {
-  return (
-    <div class="flex items-center justify-between gap-3 border-t border-border px-5 py-3 text-sm">
-      <span class="flex min-w-0 items-center gap-2 font-semibold text-foreground [&_[data-slot=mark]]:h-4">
-        <Mark />
-        <span class="truncate">Search your favorite work or character!</span>
-        <span aria-hidden="true" class="flex-none font-normal text-muted-foreground">
-          (・ω・)
         </span>
-      </span>
-      <a
-        href={href}
-        class="group/go inline-flex flex-none items-center gap-1.5 rounded-sm font-semibold text-foreground outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        {query ? (
-          <>
-            See All Results
-            <Icon node={ArrowRight} class="size-4 transition-transform duration-150 group-hover/go:translate-x-0.5" />
-          </>
-        ) : (
-          <>
-            <Icon node={Compass} class="size-4" />
-            Browse Works
-          </>
-        )}
-      </a>
+      )}
+      {href ? (
+        <a
+          href={href}
+          class="group/go inline-flex flex-none items-center gap-1.5 rounded-sm font-semibold text-foreground outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {query ? (
+            <>
+              <span class={cn(trying && '@max-md:sr-only')}>See All Results</span>
+              <Icon node={ArrowRight} class="size-4 transition-transform duration-150 group-hover/go:translate-x-0.5" />
+            </>
+          ) : (
+            <>
+              <Icon node={Compass} class="size-4" />
+              <span class={cn(trying && '@max-md:sr-only')}>Browse Works</span>
+            </>
+          )}
+        </a>
+      ) : null}
     </div>
   )
 }
 
 export function SiteSearch() {
   return (
-    <site-search class="flex min-w-0 max-w-128 flex-1 items-center justify-end header-search:flex-none">
+    <site-search class="flex min-w-0 flex-1 items-center justify-end">
       <Combobox filter={false}>
-        <search id={SEARCH_BOX} data-search-box class="relative flex w-full min-w-0 items-center self-center">
+        <search
+          id={SEARCH_BOX}
+          data-search-box
+          class="relative flex h-10 w-130 min-w-0 shrink items-center self-center header-menu:not-data-expanded:hidden"
+        >
           <button
             type="button"
             data-search-open
-            aria-label="search works"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            aria-controls={SEARCH_POPUP}
             aria-keyshortcuts="Meta+K Control+K"
-            class="hidden size-10 flex-none place-items-center rounded-full border border-border bg-card text-soft-foreground shadow-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring header-search:grid header-menu:hidden"
+            class="flex h-10 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-full border border-border bg-card pr-2 pl-3.5 text-left shadow-sm transition-colors outline-none hover:bg-muted/65 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
-            <Icon node={Search} class="size-4" />
+            <WornLabel />
+            <Kbd class="flex-none header-search:hidden">
+              <span data-key="apple">⌘</span>
+              <span data-key="other">ctrl</span>k
+            </Kbd>
           </button>
           <label
+            id={SEARCH_FIELD}
             data-search-field
-            class="flex h-10 w-full min-w-0 items-center gap-2.5 rounded-full border border-border bg-card pr-2 pl-4 text-soft-foreground shadow-sm transition-colors has-focus-visible:border-ring header-search:hidden"
+            class="hidden h-10 min-w-0 items-center gap-2.5 rounded-full border border-border bg-card pr-1.5 pl-3.5 text-soft-foreground shadow-md transition-colors has-focus-visible:border-ring"
           >
-            <Icon node={Search} class="size-4 flex-none text-muted-foreground" />
+            <Dots />
             <ComboboxInput
               list={SEARCH_LIST}
-              label="search works and characters"
+              label="search works, characters and palettes"
               placeholder="Search your favorite work!"
               name="q"
               enterkeyhint="search"
               aria-keyshortcuts="Meta+K Control+K"
-              aria-expanded="false"
               class="h-full min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-faint-foreground [&::-webkit-search-cancel-button]:hidden"
             />
-            <Kbd data-search-kbd class="flex-none">
-              <span data-key="apple">⌘</span>
-              <span data-key="other">ctrl</span>k
-            </Kbd>
             <button
               type="button"
               data-search-close
               aria-label="close search"
-              class="hidden size-6 flex-none place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+              class="grid size-7 flex-none cursor-pointer place-items-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Icon node={X} class="size-3.5" />
             </button>
           </label>
         </search>
-        <Popover id={SEARCH_POPUP} manual variant="search" align="end" anchor={SEARCH_BOX} label="search results">
-          <div class="grid min-h-0 flex-1 grid-cols-[320px_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-2.5 p-2.5 max-[720px]:grid-cols-[minmax(0,1fr)]">
-            <div
-              data-search-preview
-              class="grid min-h-64 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] [&>*]:[grid-area:1/1] max-[720px]:hidden"
-            >
-              <SearchPreview hit={null} />
-            </div>
-            <ComboboxList
-              id={SEARCH_LIST}
-              label="works"
-              data-search-list
-              class="grid min-h-0 content-start gap-0.5 overflow-y-auto overscroll-contain data-long:max-h-88"
-            />
-          </div>
+        <Popover
+          id={SEARCH_POPUP}
+          manual
+          variant="search"
+          align="end"
+          anchor={SEARCH_FIELD}
+          label="search works and palettes"
+        >
+          <ComboboxList
+            id={SEARCH_LIST}
+            label="palettes by work"
+            data-search-list
+            class="grid min-h-0 flex-1 auto-rows-max grid-cols-[minmax(0,1fr)] gap-1.5 overflow-y-auto overscroll-contain p-2"
+          />
           <div data-search-foot />
         </Popover>
       </Combobox>

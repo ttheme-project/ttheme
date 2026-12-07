@@ -1,10 +1,13 @@
 import { LeadUse } from '@/components/home'
+import { SEARCH_POPUP } from '@/components/site-search'
 import { isCast } from '@/lib/lead-cast'
 import { html } from '@/lib/render'
 import { inMode, type Theme } from '@/lib/themes'
+import { LABEL, SHOW_EVENT, type Shown } from '@/lib/wear'
 import { announce, fadeThrough, fill, readJson, reducedMotion } from './dom'
 import { mode } from './mode'
 import { SparkleBurst } from './sparkle-burst'
+import type { OpenChange } from './ui/change'
 import { choose, onMode, onWear, recall, show } from './wear'
 
 const CYCLE_MS = 7000
@@ -27,9 +30,13 @@ function wake(sticker: HTMLImageElement) {
 
 type Cycle = { stage: 'off' } | { stage: 'held'; frozen: Animation | null } | { stage: 'running'; run: Animation }
 
+type Search = { before: string | null; chose: boolean }
+
 class LeadShowcase extends HTMLElement {
   #leads: Theme[] = []
   #worn: Theme | null = null
+  #looking: string | null = null
+  #search: Search | null = null
   #cycle: Cycle = { stage: 'off' }
   #holds = new Set<string>()
   #view: IntersectionObserver | null = null
@@ -51,6 +58,24 @@ class LeadShowcase extends HTMLElement {
   }
 
   #hidden = () => this.#hold('hidden', document.hidden)
+
+  #searched = (event: Event) => {
+    const { open } = (event as CustomEvent<OpenChange>).detail
+
+    if ((event.target as Element).id !== SEARCH_POPUP || (open && event.defaultPrevented)) return
+    const was = this.#search
+    this.#search = open ? { before: this.#looking, chose: false } : null
+    this.#hold('search', open)
+
+    if (!open && was && !was.chose) this.#look(was.before)
+  }
+
+  #shown = (event: Event) => {
+    if (!this.#search) return
+    const label = (event as CustomEvent<Shown>).detail.vars.find(([name]) => name === LABEL)?.[1]
+
+    this.#look(this.#leads.find((lead) => JSON.stringify(lead.name) === label)?.name ?? null)
+  }
 
   #enter = () => {
     this.#hold('pointer', true)
@@ -128,7 +153,10 @@ class LeadShowcase extends HTMLElement {
   connectedCallback() {
     this.#leads = readJson<Theme[]>(this, 'script[data-cast]')
     this.#worn = this.#leads[0] ?? null
+    this.#looking = this.#worn?.name ?? null
     this.addEventListener('click', this.#click)
+    document.addEventListener('openchange', this.#searched)
+    document.addEventListener(SHOW_EVENT, this.#shown)
     this.#solid?.addEventListener('animationend', this.#wiped)
     this.#solid?.addEventListener('animationcancel', this.#wiped)
     this.#off = onWear((theme) => this.#pick(theme))
@@ -169,6 +197,8 @@ class LeadShowcase extends HTMLElement {
 
   disconnectedCallback() {
     this.removeEventListener('click', this.#click)
+    document.removeEventListener('openchange', this.#searched)
+    document.removeEventListener(SHOW_EVENT, this.#shown)
     this.removeEventListener('pointermove', this.#point)
     this.removeEventListener('pointerleave', this.#unpoint)
     this.#solid?.removeEventListener('animationend', this.#wiped)
@@ -282,6 +312,7 @@ class LeadShowcase extends HTMLElement {
   }
 
   #pick(theme: Theme) {
+    if (this.#search) this.#search.chose = true
     this.#rest()
 
     if (theme.name !== this.#worn?.name) fadeThrough(() => this.#draw(theme))
@@ -300,28 +331,33 @@ class LeadShowcase extends HTMLElement {
   }
 
   #dress(theme: Theme, still: boolean) {
-    for (const input of this.querySelectorAll<HTMLInputElement>(PICKS)) input.checked = input.value === theme.name
+    if (still) {
+      for (const sticker of this.#stickers) sticker.dataset.on = 'false'
+      this.#credit(null)
+    }
+
+    this.#look(theme.name)
+  }
+
+  #look(name: string | null) {
+    for (const input of this.querySelectorAll<HTMLInputElement>(PICKS)) input.checked = input.value === name
 
     const stickers = this.#stickers
-    const shown = stickers.find((sticker) => sticker.dataset.leadSticker === theme.name)
+    const shown = stickers.find((sticker) => sticker.dataset.leadSticker === name)
+    this.#looking = name
 
-    const wear = () => {
-      if (this.#worn !== theme) return
+    const on = () => {
+      if (this.#looking !== name) return
 
       for (const sticker of stickers) sticker.dataset.on = String(sticker === shown)
 
-      this.#credit(shown ? theme.name : null)
-    }
-
-    if (still) {
-      for (const sticker of stickers) sticker.dataset.on = 'false'
-      this.#credit(null)
+      this.#credit(shown ? name : null)
     }
 
     if (shown) {
       wake(shown)
-      shown.decode().then(wear, wear)
-    } else wear()
+      shown.decode().then(on, on)
+    } else on()
   }
 
   #draw(theme: Theme, still = false) {

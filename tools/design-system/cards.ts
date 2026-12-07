@@ -863,7 +863,7 @@ const cards: Card[] = [
   {
     name: 'SiteSearch',
     group: TTHEME,
-    height: 760,
+    height: 800,
     body: async () => {
       const search = await parts.SiteSearch({})
       const popup = cut(search, 'id="site-search"')

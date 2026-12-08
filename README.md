@@ -83,7 +83,7 @@ ttheme adds one block to each config it wires and sets colors only.
   marketplace.
 - [Terminal Support](https://ttheme.dev/docs/reference/terminals): Ghostty,
   iTerm2, kitty, Alacritty, WezTerm, Windows Terminal, Warp, Konsole,
-  Terminal.app, Rio, Contour, Rex and Orca, and what each can show.
+  Terminal.app, Rio, Contour, Rex, Orca and foot, and what each can show.
 
 ## Contributing
 

@@ -61,6 +61,8 @@ const SOURCES: Source[] = [
   },
 ]
 
+const FOOT_LOGO = 'https://codeberg.org/dnkl/foot/src/branch/master/icons/hicolor/scalable/apps/foot.svg'
+
 function StickerLink({ href, children }: PropsWithChildren<{ href: string }>) {
   return (
     <a
@@ -85,7 +87,7 @@ export function Credits({ facts }: { facts: Facts }) {
       >
         <PageHead
           title="Credits"
-          safeLede="Where the pictures on this site come from. Each one is shown from its source's own servers, and ttheme keeps none of them but the landing's stickers."
+          safeLede="Where the pictures on this site come from. Each one is shown from its source's own servers, and ttheme keeps none of them but the landing's stickers and foot's logo."
         />
         <ul class="grid max-w-[68ch] gap-6">
           {SOURCES.map((source) => (
@@ -157,6 +159,26 @@ export function Credits({ facts }: { facts: Facts }) {
                 </li>
               ))}
             </ul>
+          </li>
+          <li class="grid gap-2 border-t pt-6">
+            <h2 class="font-display text-display-sm font-black">foot's logo</h2>
+            <p class="text-pretty text-soft-foreground">
+              In the list of terminals, kept with the site as it was drawn.
+            </p>
+            <p class="text-sm text-muted-foreground">
+              <span>By </span>
+              <span class="font-medium text-foreground" translate="no">
+                Lennard Hofmann
+              </span>
+              <span>, after a footprint drawing on freesvg.org, from </span>
+              <StickerLink href={FOOT_LOGO}>
+                <span>foot's repository</span>
+              </StickerLink>
+              {', '}
+              <StickerLink href="https://creativecommons.org/licenses/by-sa/4.0/">
+                <span>CC BY-SA 4.0</span>
+              </StickerLink>
+            </p>
           </li>
         </ul>
       </main>

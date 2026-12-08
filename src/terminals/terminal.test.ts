@@ -235,6 +235,20 @@ test('iTerm2 is put back on the profile the tab wore when the shell switches pro
   }
 })
 
+test('a tab that never painted is given back by resets, never by the colors it answers, which foot gives as #000000 for a cursor or selection its theme leaves out', async () => {
+  for (const env of [{ TERM: 'foot' }, { ITERM_SESSION_ID: 'w0' }, { GHOSTTY_RESOURCES_DIR: '/x' }]) {
+    const live = livePaint(env, true, () => {})
+    assert.ok(live)
+    const saved = await live.saved()
+    assert.equal(saved.size, 0)
+    live.paint(orla)
+    const restore = live.restore(saved)
+    assert.ok(restore.includes('\x1b]111\x1b\\'))
+    assert.ok(!restore.includes('\x1b]12;') && !restore.includes('\x1b]17;'))
+    live.stop?.()
+  }
+})
+
 test('a restore puts back every color a repaint sent, resetting the ones the terminal never reported', () => {
   const live = livePaint({ GHOSTTY_RESOURCES_DIR: '/x' }, true)
   assert.ok(live)

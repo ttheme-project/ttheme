@@ -154,6 +154,7 @@ __tt_prompt() {
   (( TTHEME_FRONT < 0 || ! TTHEME_RAN )) || TTHEME_FRONT=0
   [[ -n $TTHEME_SSH_SPEC ]] && __tt_ssh_back
   __tt_fresh
+  __tt_portal_follow
   __tt_release
 }
 
@@ -323,7 +324,7 @@ __tt_detect() {
     typeset -g TTHEME_ADAPTER=terminal-app
   elif [[ -n $WT_SESSION && -z $TERM_PROGRAM ]]; then
     typeset -g TTHEME_ADAPTER=windows-terminal
-  elif [[ $TERM == foot* ]]; then
+  elif [[ ${TTHEME_OUTER_TERM:-$TERM} == foot* ]]; then
     typeset -g TTHEME_ADAPTER=foot
   else
     typeset -g TTHEME_ADAPTER=unknown
@@ -337,6 +338,9 @@ __tt_detect() {
   local outer
   outer=$(tmux show-environment -g TERM_PROGRAM 2>/dev/null) && [[ $outer == TERM_PROGRAM=* ]] || outer=TERM_PROGRAM=
   TERM_PROGRAM=${outer#TERM_PROGRAM=} __tt_detect
+  [[ $TTHEME_ADAPTER == unknown ]] || return 0
+  outer=$(tmux display -p '#{client_termname}' 2>/dev/null) && [[ -n $outer ]] || return 0
+  TTHEME_OUTER_TERM=$outer TERM_PROGRAM= __tt_detect
 }
 
 typeset -g TTHEME_TMUX=0 TTHEME_MUXED=0
@@ -745,8 +749,11 @@ __tt_appearance_heard() {
   emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
   local REPLY seen=light
   [[ $KEYS == *1n ]] && seen=dark
-  (( TTHEME_MODE_AUTO )) || __tt_appearance_put_back $seen
-  __tt_appearance_of $seen && __tt_appearance $REPLY
+  if (( TTHEME_MODE_AUTO )) && __tt_appearance_of $seen; then
+    __tt_appearance $REPLY
+  elif (( ! TTHEME_MODE_AUTO || TTHEME_APPEARANCE_RESETS )); then
+    __tt_appearance_put_back $seen
+  fi
   return 0
 }
 
@@ -779,6 +786,54 @@ __tt_appeared() {
   [[ $at[1] == "$TTHEME_APPEARANCE_AT" ]] && return 0
   TTHEME_APPEARANCE_AT=$at[1]
   [[ -n $at[1] ]] && __tt_appearance "$(<$f)"
+  return 0
+}
+
+__tt_portal_follow() {
+  local fd lock=$TTHEME_STATE_DIR/portal.lock
+  (( TTHEME_MODE_AUTO && $+commands[gdbus] )) && [[ $OSTYPE != darwin* && ( -n $DBUS_SESSION_BUS_ADDRESS || -S ${XDG_RUNTIME_DIR:-/nonexistent}/bus ) && -o interactive && -n $TTY && -d $TTHEME_STATE_DIR ]] || return 0
+  [[ -e $lock ]] || : >>| $lock 2>/dev/null || return 0
+  zsystem flock -t 0 -f fd $lock 2>/dev/null || return 0
+  zsystem flock -u $fd
+  zsh -fc 'source $1; __tt_portal_follower' zsh $TTHEME_HOME/ttheme.zsh </dev/null >/dev/null 2>&1 &!
+}
+
+__tt_portal_heard() {
+  local f=$TTHEME_STATE_DIR/appearance mode=light
+  [[ $1 == 1 ]] && mode=dark
+  [[ -r $f && "$(<$f)" == $mode ]] && return 0
+  __tt_put $f $mode 2>/dev/null
+  __tt_wake
+}
+
+__tt_portal_read() {
+  local method out
+  for method in ReadOne Read; do
+    out=$(gdbus call --session --timeout 2 --dest org.freedesktop.portal.Desktop --object-path /org/freedesktop/portal/desktop \
+      --method org.freedesktop.portal.Settings.$method org.freedesktop.appearance color-scheme 2>/dev/null) || continue
+    [[ $out == *'uint32 '[0-9]* ]] && __tt_portal_heard ${${out##*uint32 }[1]}
+    return 0
+  done
+}
+
+__tt_portal_follower() {
+  emulate -L zsh
+  local fd line start=$TTHEME_HOME/shell/start.zsh
+  integer in watcher
+  cd /
+  zmodload -F zsh/zselect b:zselect 2>/dev/null
+  zsystem flock -t 1 -f fd $TTHEME_STATE_DIR/portal.lock 2>/dev/null || return 0
+  trap '' HUP
+  coproc gdbus monitor --session --dest org.freedesktop.portal.Desktop --object-path /org/freedesktop/portal/desktop 2>/dev/null
+  watcher=$!
+  exec {in}<&p
+  __tt_portal_read
+  while [[ -r $start && "$(<$start)" == *'TTHEME_MODE_AUTO=1'* ]]; do
+    zselect -t 6000 -r $in || continue
+    read -r -u $in line || break
+    [[ $line == *"'org.freedesktop.appearance', 'color-scheme', <uint32 "[0-9]'>'* ]] && __tt_portal_heard ${${line##*<uint32 }[1]}
+  done
+  kill $watcher 2>/dev/null
   return 0
 }
 
@@ -2028,7 +2083,7 @@ __tt_mode() {
   local want=$1
   local -a lines=()
   if (( ! ${TTHEME_MODE_SETTINGS[(Ie)$want]} )); then
-    print -u2 -r -- "ttheme: $want needs a wired terminal that reports the system's appearance — here: ${(j:, :)TTHEME_MODE_SETTINGS}"
+    print -u2 -r -- "ttheme: $want needs a wired terminal that reports the system's appearance, or on Linux the desktop portal — here: ${(j:, :)TTHEME_MODE_SETTINGS}"
     return 1
   fi
   [[ -r $TTHEME_CONFIG ]] && lines=("${(@f)$(<$TTHEME_CONFIG)}")

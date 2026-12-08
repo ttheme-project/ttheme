@@ -11,6 +11,7 @@ export const WIRED = [
   'rio',
   'contour',
   'orca',
+  'foot',
 ] as const
 
 export type Wired = (typeof WIRED)[number]

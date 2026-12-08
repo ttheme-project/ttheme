@@ -7,14 +7,16 @@ import { need } from '../core/need.ts'
 import { owned } from '../core/theme.ts'
 import { mark } from '../core/trace.ts'
 import type { Wired } from '../core/wired.ts'
+import { portalAppearance } from '../store/appearance.ts'
 import { writeAtomic } from '../store/edits.ts'
+import type { Host } from '../store/host.ts'
 import { configHome, dataHome } from '../store/paths.ts'
 import { type SchemeColors, schemeLines } from './emit/konsole.ts'
 import { colorless, paletteOsc, queryTerminalColors, restoreOsc, SLOT_CODES, schemeOsc, specColors } from './osc.ts'
 
 type Env = Record<string, string | undefined>
 
-export type Terminal = Wired | 'terminal-app' | 'rex' | 'foot' | 'editor' | 'unknown'
+export type Terminal = Wired | 'terminal-app' | 'rex' | 'editor' | 'unknown'
 
 export function editorOf(env: Env): string | undefined {
   if (env.NVIM) {
@@ -212,7 +214,7 @@ export function isTerminal(name: string): name is Terminal {
 }
 
 export function tabsOnlyName(terminal: Terminal): string | undefined {
-  return terminal === 'rex' ? 'Rex' : terminal === 'foot' ? 'foot' : undefined
+  return terminal === 'rex' ? 'Rex' : undefined
 }
 
 function iniValue(text: string, group: string, key: string): string | undefined {
@@ -362,7 +364,8 @@ function itermLive(env: Env, write: (text: string) => void): Live {
       return paletteOsc(entry, slots)
     },
     wear: (entry) => paletteOsc(entry),
-    saved: async (look) => (look === undefined ? queryTerminalColors() : specColors(look)),
+    saved: async (look) =>
+      look !== undefined ? specColors(look) : env.TTHEME_PAINTED ? queryTerminalColors() : new Map(),
     restore(saved) {
       stop()
       const codes = SLOT_CODES.filter((_, slot) => sent.has(slot))
@@ -483,11 +486,15 @@ export function livePaint(env: Env, tty: boolean, write: (text: string) => void 
         : wired.includes(terminal)
           ? schemeOsc(owned(entry.name), entry.cursor)
           : undefined,
-    saved: async (look) => (look === undefined ? queryTerminalColors(codes) : specColors(look)),
+    saved: async (look) =>
+      look !== undefined ? specColors(look) : env.TTHEME_PAINTED ? queryTerminalColors(codes) : new Map(),
     restore: (saved) => restoreOsc(saved, codes, traits.hex === true),
   }
 }
 
-export function settingsFor(terminals: readonly Wired[]): readonly Setting[] {
-  return terminals.some((terminal) => TRAITS[terminal].appears !== undefined) ? SETTINGS : MODES
+export function settingsFor(terminals: readonly Wired[], host?: Host): readonly Setting[] {
+  return terminals.some((terminal) => TRAITS[terminal].appears !== undefined) ||
+    (host !== undefined && portalAppearance(host) !== undefined)
+    ? SETTINGS
+    : MODES
 }

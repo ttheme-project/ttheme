@@ -89,10 +89,11 @@ ttheme auto    # the system's appearance, followed as it changes
 
 A switch changes every open tab in every terminal you wired, and moves each
 palette's pictures to the new mode. `alt+c` in `ttheme` has the same setting as
-its **Mode** row. `auto` is offered where a wired terminal tells ttheme about the
-system's appearance: Ghostty, iTerm2, kitty, WezTerm and Contour. Once one of
-them hears a change, every terminal you wired switches with it. A first `init`
-in one of them starts on `auto`.
+its **Mode** row. `auto` is offered where something tells ttheme about the
+system's appearance: a wired Ghostty, iTerm2, kitty, WezTerm or Contour, or on
+Linux the desktop's portal, which GNOME, KDE and darkman provide, whatever the
+terminal. Once one of them hears a change, every terminal you wired switches
+with it. A first `init` where one of them is there starts on `auto`.
 
 The built-in palettes carry both modes, and a marketplace palette made in one
 mode gets the other made for it. Your tuning belongs to the mode it was made in.

@@ -578,8 +578,8 @@ export function startingMode(offered: readonly Setting[], was: Setting, again: b
   return offered.includes(fresh) ? fresh : offered.includes(was) ? was : undefined
 }
 
-async function askMode(terminals: readonly Wired[], initialValue: Setting): Promise<Setting> {
-  const offered = settingsFor(terminals)
+async function askMode(terminals: readonly Wired[], initialValue: Setting, host: Host): Promise<Setting> {
+  const offered = settingsFor(terminals, host)
 
   const hints: Record<Setting, string> = {
     auto: "the system's, followed as it changes",
@@ -901,9 +901,9 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
 
   const mode = await step(
     yes,
-    startingMode(settingsFor(terminals), modeSetting(homes.configHome), existing !== undefined) ??
+    startingMode(settingsFor(terminals, host), modeSetting(homes.configHome), existing !== undefined) ??
       modeFor(homes.configHome),
-    (initial) => askMode(terminals, initial),
+    (initial) => askMode(terminals, initial, host),
   )
 
   const worn: Mode = mode === 'auto' ? (readAppearance() ?? systemAppearance(host) ?? 'dark') : mode

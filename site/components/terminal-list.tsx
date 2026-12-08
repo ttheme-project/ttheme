@@ -20,6 +20,7 @@ export const TERMINALS = [
   { id: 'contour', name: 'Contour', url: 'https://contour-terminal.org' },
   { id: 'rex', name: 'Rex', url: 'https://www.superlogical.com/rex' },
   { id: 'orca', name: 'Orca', url: 'https://orca.dev' },
+  { id: 'foot', name: 'foot', url: 'https://codeberg.org/dnkl/foot' },
 ] as const
 
 function TerminalIcon({ src }: { src: string | undefined }) {

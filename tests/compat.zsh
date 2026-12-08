@@ -7,17 +7,18 @@ typeset -g SANDBOX=${${TMPDIR:-/tmp}%/}/ttheme-sandbox
 typeset -g OUT=${TTHEME_COMPAT_OUT:-${${TMPDIR:-/tmp}%/}/ttheme-compat}
 typeset -g EXPECT=$ROOT/tests/compat/expect.tsv
 typeset -g XVFB=${TTHEME_XVFB_DISPLAY:-:77}
+typeset -g SWAY_RUN=${TTHEME_SWAY_RUN:-${${TMPDIR:-/tmp}%/}/ttheme-sway}
 typeset -g TIP=${TTHEME_GHOSTTY_TIP:-/opt/ghostty-tip/bin}
 typeset -g REX_APP=${TTHEME_REX_APP:-/Applications/Rex.app}
 typeset -g REX_CLI="${commands[rex]:-$REX_APP/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex}"
 typeset -ga TERMINALS=(ghostty iterm2 wezterm kitty alacritty warp terminal-app konsole rio contour rex)
-typeset -ga LINUX_TERMINALS=(ghostty ghostty-tip kitty alacritty wezterm warp rio contour)
-typeset -gA FLAG=(ghostty '' ghostty-tip '' iterm2 '--iterm --trust' wezterm --wezterm kitty --kitty alacritty --alacritty warp --warp terminal-app '--terminal-app --pictured' konsole --konsole rio --rio contour --contour rex --rex)
-typeset -gA ADAPTER=(ghostty ghostty ghostty-tip ghostty iterm2 iterm2 wezterm wezterm kitty kitty alacritty alacritty warp warp terminal-app terminal-app konsole konsole rio rio contour contour rex rex)
+typeset -ga LINUX_TERMINALS=(ghostty ghostty-tip kitty alacritty wezterm warp rio contour foot)
+typeset -gA FLAG=(ghostty '' ghostty-tip '' iterm2 '--iterm --trust' wezterm --wezterm kitty --kitty alacritty --alacritty warp --warp terminal-app '--terminal-app --pictured' konsole --konsole rio --rio contour --contour rex --rex foot --foot)
+typeset -gA ADAPTER=(ghostty ghostty ghostty-tip ghostty iterm2 iterm2 wezterm wezterm kitty kitty alacritty alacritty warp warp terminal-app terminal-app konsole konsole rio rio contour contour rex rex foot foot)
 typeset -gA PATTERN=(ghostty "--config-file=$SANDBOX/" ghostty-tip "--config-file=$SANDBOX/" iterm2 "iTerm2 -suite ttheme-sandbox"
   wezterm "wezterm-gui --config-file $SANDBOX/" kitty "kitty --config $SANDBOX/" alacritty "alacritty --config-file $SANDBOX/"
   warp /Applications/Warp.app/Contents/MacOS/ konsole "konsole --separate --workdir $SANDBOX" rio "rio --working-dir $SANDBOX" contour "contour working-directory $SANDBOX"
-  rex $REX_APP/Contents/MacOS/Rex)
+  rex $REX_APP/Contents/MacOS/Rex foot "foot --app-id=ttheme-sandbox")
 typeset -gi LINUX=0
 typeset -ga MEASURING=()
 if [[ $OSTYPE == linux* ]]; then
@@ -37,6 +38,7 @@ trap 'abandon 143' TERM
 
 installed() {
   if (( LINUX )); then
+    [[ $1 == foot ]] && { (( $+commands[foot] && $+commands[sway] && $+commands[swaymsg] && $+commands[grim] && $+commands[jq] )); return }
     (( $+commands[Xvfb] && $+commands[xdotool] && $+commands[import] )) || return 1
     case $1 in
       ghostty|kitty|alacritty|rio|contour) (( $+commands[$1] )) ;;
@@ -114,8 +116,33 @@ sample() {
   fi
 }
 
+sway_of() { SWAYSOCK=$SWAY_RUN/sway.sock swaymsg "$@" }
+
+wayland_of() {
+  local -a socket=($SWAY_RUN/wayland-<->(N))
+  REPLY=${socket[1]:t}
+  [[ -n $REPLY ]]
+}
+
+sway_rect() {
+  local pid
+  REPLY=""
+  for pid in ${=$(pids_of $1)}; do
+    REPLY=$(sway_of -t get_tree 2>/dev/null | jq -r --argjson pid $pid '.. | objects | select(.pid? == $pid) | .rect | "\(.x),\(.y) \(.width)x\(.height)"' 2>/dev/null | head -1)
+    [[ -n $REPLY ]] && return 0
+  done
+  return 1
+}
+
 shoot() {
-  local term=$1 title=$2 old=$3 shot=$4 wid REPLY
+  local term=$1 title=$2 old=$3 shot=$4 wid REPLY rect
+  if (( LINUX )) && [[ $term == foot ]]; then
+    sway_rect $term || return 1
+    rect=$REPLY
+    wayland_of || return 1
+    XDG_RUNTIME_DIR=$SWAY_RUN WAYLAND_DISPLAY=$REPLY grim -g $rect $shot 2>/dev/null
+    return
+  fi
   if (( LINUX )); then
     x_window $term || return 1
     DISPLAY=$XVFB import -window $REPLY $shot 2>/dev/null
@@ -127,6 +154,21 @@ shoot() {
 
 nudge() {
   local pid wid other REPLY
+  if (( LINUX )) && [[ $1 == foot ]]; then
+    wayland_of || return 1
+    XDG_RUNTIME_DIR=$SWAY_RUN WAYLAND_DISPLAY=$REPLY foot --app-id=ttheme-nudge sleep 5 > /dev/null 2>&1 &!
+    pid=$!
+    for wid in {1..30}; do
+      sway_of -t get_tree 2>/dev/null | jq -e '.. | objects | select(.app_id? == "ttheme-nudge")' > /dev/null 2>&1 && break
+      sleep 0.1
+    done
+    sway_of '[app_id="ttheme-nudge"] focus' > /dev/null 2>&1 || { kill $pid 2>/dev/null; return 1 }
+    sleep 0.3
+    sway_of '[app_id="ttheme-sandbox"] focus' > /dev/null 2>&1
+    sleep 0.3
+    kill $pid 2>/dev/null
+    return 0
+  fi
   (( LINUX && $+commands[xmessage] )) || return 1
   x_window $1 || return 1
   wid=$REPLY
@@ -190,6 +232,7 @@ quit() {
     *) pkill -f -- $PATTERN[$1] 2>/dev/null || : ;;
   esac
   (( LINUX )) && { pkill -f -- "Xvfb $XVFB " 2>/dev/null || : }
+  (( LINUX )) && { pkill -f -- "sway -c $SWAY_RUN/config" 2>/dev/null || : }
   return 0
 }
 
@@ -308,6 +351,7 @@ version_of() {
       warp) REPLY=$(dpkg-query -W -f '${Version}' warp-terminal 2>/dev/null) ;;
       rio) REPLY=$(rio --version 2>/dev/null) ;;
       contour) REPLY=$(contour version 2>/dev/null | head -1) ;;
+      foot) REPLY=$(foot --version 2>/dev/null | head -1) && REPLY="foot ${${REPLY#foot version: }%% *}" ;;
       konsole) REPLY=$(konsole --version 2>/dev/null | head -1) ;;
     esac
   else
@@ -388,10 +432,15 @@ main() {
   done
   mkdir -p $OUT
   [[ -n $TTHEME_COMPAT_IMAGE ]] || rm -rf -- $OUT/*(N)
-  if (( $#linux )) && [[ $TTHEME_COMPAT_IMAGE != linux && $TTHEME_COMPAT_IMAGE != contour ]]; then
+  if (( $#linux )) && [[ $TTHEME_COMPAT_IMAGE != (linux|contour|foot) ]]; then
     if (( ${terms[(Ie)contour]} )); then
       terms=(${terms:#contour})
       in_container contour $upd --linux contour || contained=1
+      (( ${#terms} )) || return $contained
+    fi
+    if (( ${terms[(Ie)foot]} )); then
+      terms=(${terms:#foot})
+      in_container foot $upd --linux foot || contained=1
       (( ${#terms} )) || return $contained
     fi
     in_container linux $upd --linux $terms && (( ! contained ))

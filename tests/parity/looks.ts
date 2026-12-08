@@ -633,6 +633,73 @@ export function contourColors(configHome: string, appearance: Mode, profile = co
   return filled(scheme ? contourPick(yamlOf(join(dir, 'colorschemes', `${scheme}.yml`))) : new Map())
 }
 
+const FOOT_MODES = new Map<string, Mode>([
+  ['colors-dark', 'dark'],
+  ['colors-light', 'light'],
+])
+
+const FOOT_CODES = new Map([
+  ['background', '11'],
+  ['foreground', '10'],
+  ['cursor', '12'],
+  ['selection-background', '17'],
+])
+
+export interface FootLook {
+  modes: Record<Mode, Colors>
+  first: Mode
+}
+
+function footInto(
+  file: string,
+  home: string,
+  look: { modes: Record<Mode, Map<string, string>>; first: Mode },
+  depth: number,
+): void {
+  let section = 'main'
+
+  for (const raw of read(file).split('\n')) {
+    const line = raw.replace(/[ \t]#.*$/, '').trim()
+
+    if (line === '' || line.startsWith('#')) {
+      continue
+    }
+
+    if (line.startsWith('[')) {
+      section = line.slice(1, -1)
+      continue
+    }
+
+    const at = line.indexOf('=')
+    const key = line.slice(0, at).trim()
+    const value = line.slice(at + 1).trim()
+    const mode = FOOT_MODES.get(section)
+
+    if (section === 'main' && key === 'include' && depth < 8) {
+      footInto(value.startsWith('~/') ? join(home, value.slice(2)) : value, home, look, depth + 1)
+    } else if (section === 'main' && key === 'initial-color-theme') {
+      look.first = value === 'light' ? 'light' : 'dark'
+    } else if (mode) {
+      const slot = /^(regular|bright)([0-7])$/.exec(key)
+
+      const code = slot ? `4;${Number(slot[2]) + (slot[1] === 'bright' ? 8 : 0)}` : FOOT_CODES.get(key)
+
+      const color = hex(`#${key === 'cursor' ? (value.split(/\s+/)[1] ?? '') : value}`)
+
+      if (code && color) {
+        look.modes[mode].set(code, color)
+      }
+    }
+  }
+}
+
+export function footLook(configHome: string, home: string): FootLook {
+  const look = { modes: { dark: new Map<string, string>(), light: new Map<string, string>() }, first: 'dark' as Mode }
+  footInto(join(configHome, 'foot', 'foot.ini'), home, look, 0)
+
+  return { modes: { dark: filled(look.modes.dark), light: filled(look.modes.light) }, first: look.first }
+}
+
 export function weztermColors(configHome: string, data: DataHome): Colors {
   const module = read(join(ttTerminals(data), 'wezterm.lua'))
 

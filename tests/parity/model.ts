@@ -13,6 +13,7 @@ import {
   alacrittyColors,
   alacrittyFiles,
   contourColors,
+  footLook,
   type GhosttyLoad,
   ghosttyLoad,
   hex,
@@ -230,6 +231,7 @@ interface Kind {
   colored?(app: App, tab: Tab, code: string): void
   focused?(app: App, tab: Tab): void
   appeared?(app: App): void
+  appearance?(app: App, tab: Tab): Mode | undefined
   owes?(app: App): boolean
   picture(app: App, tab: Tab): string
   opacity?(app: App, tab: Tab): string
@@ -552,6 +554,30 @@ const contour = (): Kind => {
         app.report(tab)
       }
     },
+    picture: () => 'none',
+  }
+}
+
+export function footTerminfo(place: Place): string {
+  return join(place.home, '.parity', 'terminfo')
+}
+
+const foot = (): Kind => {
+  const themes = new Map<Tab, Mode>()
+  let first: Mode = 'dark'
+
+  return {
+    launch() {},
+    opening(app) {
+      const look = footLook(app.place.configHome, app.place.home)
+      first = look.first
+
+      return { argv: login(app), env: { TERMINFO: footTerminfo(app.place) }, colors: look.modes[look.first] }
+    },
+    opened(_, tab) {
+      themes.set(tab, first)
+    },
+    appearance: (_, tab) => themes.get(tab),
     picture: () => 'none',
   }
 }
@@ -995,6 +1021,7 @@ const KINDS: Record<Term, () => Kind> = {
   contour,
   rex,
   orca,
+  foot,
 }
 
 export interface Look {
@@ -1119,7 +1146,14 @@ export class App {
   }
 
   private appearanceReport(tab: Tab): string {
-    const dark = this.behavior.appearance === 'system' ? this.appearance === 'dark' : darkOf(this.shown(tab, '11'))
+    const own = this.kind.appearance?.(this, tab)
+
+    const dark =
+      own !== undefined
+        ? own === 'dark'
+        : this.behavior.appearance === 'system'
+          ? this.appearance === 'dark'
+          : darkOf(this.shown(tab, '11'))
 
     return `\x1b[?997;${dark ? 1 : 2}n`
   }

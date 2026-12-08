@@ -152,7 +152,7 @@ function layer(ctx: Ctx, host: Host): Record<string, string> {
 
 export function settle(configHome: string, state: Installed, host: Host): void {
   if (modeSetting(configHome) === 'auto') {
-    knowAppearance(host, !settingsFor(state.terminals).includes('auto'))
+    knowAppearance(host, !settingsFor(state.terminals, host).includes('auto'))
   } else {
     forgetAppearance()
   }
@@ -205,7 +205,7 @@ function writeTables(
     mode: {
       worn: modeFor(ctx.configHome),
       auto: modeSetting(ctx.configHome) === 'auto',
-      settings: settingsFor(ctx.state.terminals),
+      settings: settingsFor(ctx.state.terminals, host),
     },
   })
 
@@ -269,10 +269,10 @@ export function wiringPlan(homes: Homes, state: Installed, home = homedir()): st
   ])
 }
 
-export function wiringNotes(homes: Homes, state: Installed, home = homedir()): string[] {
-  const at = now(homes, state, home)
+export function wiringNotes(homes: Homes, state: Installed, home = homedir(), host: Host = systemHost()): string[] {
+  const moment = { ...now(homes, state, home), host }
 
-  return wirings(state.terminals).flatMap((wiring) => wiring.notes(at))
+  return wirings(state.terminals).flatMap((wiring) => wiring.notes(moment))
 }
 
 export function wiringNext(

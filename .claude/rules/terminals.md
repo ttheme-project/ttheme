@@ -43,7 +43,9 @@ paths:
 - Every paint exports `TTHEME_PAINTED` and a reset unsets it; only a tab's own colors are kept.
 - Preview's key loop never waits on a process for a picture: ask `_bg.zsh`'s runner (`__tt_bg_ask`).
 - A zle widget's own processes never reach the fork ratchet's trace.
-- `auto` is offered only beside a terminal that passes the appearance on (`TRAITS.appears`).
+- `auto` is offered only beside a terminal that passes the appearance on (`TRAITS.appears`), or on Linux where the desktop portal answers (`portalAppearance`).
+- One portal follower per login, kept single by a `zsystem flock` on `portal.lock`, runs only under `auto` with a session bus; it writes `appearance` and wakes the shells, which remode as for any other report.
+- A report an adapter refuses as the appearance still puts back a tab whose terminal resets its colors on its own switch (`__tt_appearance_resets`).
 - `__tt_appearance_heard` always returns 0.
 
 ## Traps
@@ -185,3 +187,13 @@ paths:
 - Orca drops every OSC color of every tab whenever its terminal theme changes, about half a second after the plugin's file does: `__tt_reloaded` waits for that drop before it paints a painted tab again.
 - While off the plugin keeps the palette it holds: ttheme never knew the theme the user picked before it.
 - Orca keeps the OSC colors written to a hidden tab from 1.4.295, whatever the output meanwhile, resets included. Before, it dropped them when the tab showed again from a snapshot, keeping the colors from before the hide: from 1.4.291 only after more than 64 KB of output while hidden, before 1.4.291 always. Showing a tab sends the shell no focus report and no SIGWINCH, so on those versions only the next prompt's `__tt_mend` paints it again.
+
+## foot
+
+- foot reads its config once, when a window opens, and never again; a `foot --server` keeps the one it started with for every window it opens. The adapter paints the startup palette over a window that opened on an older one (`__tt_heard`) and follows a new default the same way (`__tt_takes_default`, `__tt_osc_reset`).
+- The wiring includes `terminals/foot.ini` from a block at the end of `foot.ini` that opens `[main]` first: foot reads `include` only there, and the last value set wins. Only a `foot.ini` that includes it sets `TTHEME_FOOT_WIRED`.
+- Where foot read no `foot.ini` of the user's, the one it read from `$XDG_CONFIG_DIRS` is included first in the block that makes it, and every later write keeps that line.
+- Never wire foot older than 1.26, and never leave an include whose file is gone: foot prints the error into every new window. Unwiring takes the block out before the file.
+- A color in a foot config is six hex digits without `#`, and `cursor=` goes into both color sections: OSC 112 takes the custom cursor flag from `[colors-dark]`, whatever theme is on.
+- A switch of foot's color theme (SIGUSR1, SIGUSR2, its key bindings) overwrites every OSC color: the adapter listens to mode 2031 in every mode and never takes the report as the appearance, since a server answers from the theme it started with.
+- `off` paints the user's own colors (`TTHEME_FOOT_OWN_*`, read from `foot.ini` and its includes) only over a window whose reset came back to the palette going off.

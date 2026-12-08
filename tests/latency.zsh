@@ -29,6 +29,7 @@ typeset -gA IDENTITY=(
   contour 'TERM_PROGRAM=contour'
   rex 'TERM_PROGRAM=rex'
   orca 'TERM_PROGRAM=Orca'
+  foot 'TERM=foot'
 )
 trap 'stop; rm -rf $WORK' EXIT
 

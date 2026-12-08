@@ -1,4 +1,5 @@
 import { Database } from 'bun:sqlite'
+import { execFileSync } from 'node:child_process'
 import { chmodSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -9,7 +10,7 @@ import { homesOf, ttCache, ttData } from '../../src/store/paths.ts'
 import { withSetting } from '../../src/store/wiring.ts'
 import { TERMINAL_DOMAIN } from '../../src/terminals/terminal-app.ts'
 import { installTestPicture } from '../picture.ts'
-import { COLS, ITERM_SUITE, lingering, type Place, ROWS, warpPaths } from './model.ts'
+import { COLS, footTerminfo, ITERM_SUITE, lingering, type Place, ROWS, warpPaths } from './model.ts'
 import { BEHAVIOR, OWN, type Term, WIRING, WT_PROFILE } from './terms.ts'
 
 export const PALETTES = ['ttheme/izumi-konata', 'ttheme/kita-ikuyo', 'ttheme/hatsune-miku', 'ttheme/ayanami-rei']
@@ -255,6 +256,23 @@ const OWN_SCHEME = [
   })
   .join('\n')
 
+const bare = (code: string) => (OWN.get(code) as string).slice(1)
+
+const OWN_FOOT = ['colors-dark', 'colors-light']
+  .map((section) =>
+    [
+      `[${section}]`,
+      `background=${bare('11')}`,
+      `foreground=${bare('10')}`,
+      `cursor=${bare('11')} ${bare('12')}`,
+      `selection-background=${bare('17')}`,
+      ...Array.from({ length: 8 }, (_, i) => `regular${i}=${bare(`4;${i}`)}`),
+      ...Array.from({ length: 8 }, (_, i) => `bright${i}=${bare(`4;${i + 8}`)}`),
+      '',
+    ].join('\n'),
+  )
+  .join('\n')
+
 function prepare(place: Place, term: Term): void {
   write(join(place.home, '.zshenv'), 'unsetopt global_rcs\n')
   mkdirSync(join(place.home, '.parity'), { recursive: true })
@@ -275,6 +293,15 @@ function prepare(place: Place, term: Term): void {
     write(join(place.dataHome, 'konsole', 'Own.colorscheme'), OWN_SCHEME)
     write(join(place.dataHome, 'konsole', 'Own.profile'), '[Appearance]\nColorScheme=Own\n\n[General]\nName=Own\n')
     write(join(place.configHome, 'konsolerc'), '[Desktop Entry]\nDefaultProfile=Own.profile\n')
+  }
+
+  if (term === 'foot') {
+    write(join(place.configHome, 'foot', 'foot.ini'), OWN_FOOT)
+    const source = execFileSync('infocmp', ['-x', 'xterm-256color'], { encoding: 'utf8' })
+    mkdirSync(footTerminfo(place), { recursive: true })
+    execFileSync('tic', ['-x', '-o', footTerminfo(place), '-'], {
+      input: source.replace(/^xterm-256color\|[^,\n]*,/m, 'foot|foot in the parity harness,'),
+    })
   }
 
   if (term === 'warp') {

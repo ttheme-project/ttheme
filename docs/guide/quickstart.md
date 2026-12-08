@@ -37,8 +37,9 @@ changes until you confirm.
    ```
 
    iTerm2, Konsole, Terminal.app and Contour read their profiles only when they
-   start, so quit and reopen them once. In Orca, pick `ttheme` as the terminal
-   theme in Settings › Terminal.
+   start, so quit and reopen them once, and a `foot --server` reads its config
+   once, so restart it. In Orca, pick `ttheme` as the terminal theme in
+   Settings › Terminal.
 
 3. **Pick a palette.**
 

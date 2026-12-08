@@ -17,3 +17,4 @@ What each terminal shows, and what it cannot.
 | Rio | ✓ | ✗ |
 | Windows Terminal | ✓ | ✗ |
 | Contour | △ A tab on another palette keeps the background of the palette Contour started with. | ✗ |
+| foot | △ New windows open on it from foot 1.26, and a `foot --server` opens them on the palette it started with until it restarts. | ✗ |

@@ -78,7 +78,7 @@ export interface Wiring {
   pictures?(ctx: Ctx, out: Out): void
   layer?(ctx: Ctx, host: Host): Record<string, string>
   plan(now: Now): string[]
-  notes(now: Now): string[]
+  notes(moment: Moment): string[]
   next(now: Now, pointed: Pointed | undefined): string[]
   unwire(at: At, state: Installed | undefined): Unwired
   release?(moment: Moment): string[]

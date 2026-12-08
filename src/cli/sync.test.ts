@@ -446,6 +446,65 @@ test('sync gives Orca one plugin whose terminal theme is the startup palette, lo
   assert.ok(!existsSync(plugin))
 })
 
+test('sync wires foot from the end of foot.ini, keeps the one foot read from XDG_CONFIG_DIRS, hands the shell the colors foot would show without ttheme, skips a foot before 1.26, and unwiring takes it all out', () => {
+  const configHome = fixture()
+  const home = fixture()
+  const system = fixture()
+  const homes = homesAt(configHome, home)
+  const config = join(configHome, 'foot', 'foot.ini')
+  const own = join(ttTerminals(homes.dataHome), 'foot.ini')
+  const start = join(ttShell(homes.dataHome), 'start.zsh')
+  mkdirSync(join(system, 'foot'), { recursive: true })
+  writeFileSync(join(system, 'foot', 'theme.ini'), '[colors-light]\nforeground = eeeeee\n')
+  writeFileSync(
+    join(system, 'foot', 'foot.ini'),
+    `font=monospace:size=11\ninclude=${join(system, 'foot', 'theme.ini')}\n[colors-dark]\nbackground=102030\ncursor=000000 ff0000 # red\n`,
+  )
+
+  const at = (version: string): Host => ({
+    platform: 'linux',
+    env: { XDG_CONFIG_DIRS: `/nowhere:${system}` },
+    run: (command) => (command === 'foot' ? `foot version: ${version} +pgo +ime` : undefined),
+  })
+
+  const state: Installed = { terminals: ['foot'], palettes: ['ttheme/orla'], startup: 'ttheme/orla' }
+
+  sync(homes, manifest, state, home, at('1.28.0'))
+  const wired = readFileSync(config, 'utf8')
+  assert.match(
+    wired,
+    new RegExp(
+      `^# ttheme begin\n.*\n\\[main\\]\ninclude=${join(system, 'foot', 'foot.ini')}\ninclude=~/${relative(home, own)}\n# ttheme end\n$`,
+    ),
+  )
+  assert.equal(readFileSync(own, 'utf8').match(/^background=11191c$/gm)?.length, 2)
+  assert.equal(readFileSync(own, 'utf8').match(/^cursor=11191c 7cc1d6$/gm)?.length, 2)
+  assert.match(readFileSync(own, 'utf8'), /^\[colors-dark\]$[\s\S]*^\[colors-light\]$/m)
+  assert.ok(existsSync(join(configHome, 'foot', 'themes', 'ttheme-ttheme--orla.ini')))
+  assert.match(readFileSync(start, 'utf8'), /^typeset -g TTHEME_FOOT_WIRED='1'$/m)
+  assert.match(readFileSync(start, 'utf8'), /^typeset -g TTHEME_FOOT_OWN_DARK='#102030 #ffffff #ff0000 - #242424 /m)
+  assert.match(readFileSync(start, 'utf8'), /^typeset -g TTHEME_FOOT_OWN_LIGHT='#242424 #eeeeee - - /m)
+
+  sync(homes, manifest, { terminals: ['foot'], palettes: ['ttheme/orla'], off: true }, home, at('1.28.0'))
+  assert.equal(readFileSync(config, 'utf8'), wired)
+  assert.equal(readFileSync(own, 'utf8').trim().split('\n').length, 1)
+
+  const old = fixture()
+  const oldHome = fixture()
+  const oldHomes = homesAt(old, oldHome)
+  sync(oldHomes, manifest, state, oldHome, at('1.25.0'))
+  assert.ok(!existsSync(join(old, 'foot', 'foot.ini')))
+  assert.match(wiringNotes(oldHomes, state, oldHome, at('1.25.0')).join('\n'), /foot 1\.25 reads no \[colors-dark\]/)
+  assert.match(
+    readFileSync(join(ttShell(oldHomes.dataHome), 'start.zsh'), 'utf8'),
+    /^typeset -g TTHEME_FOOT_WIRED=''$/m,
+  )
+
+  commit(homes, manifest, state, { ...state, terminals: [] }, false, at('1.28.0'), home)
+  assert.ok(!existsSync(config))
+  assert.ok(!existsSync(own))
+})
+
 test('sync drops an alacritty.toml that held only the ttheme block and hid the config Alacritty would read without it', () => {
   const home = fixture()
   const homes = homesOf({}, home)

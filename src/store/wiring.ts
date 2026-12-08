@@ -54,7 +54,7 @@ const CONFIG_HEADER = '# ttheme settings — uncomment a line to change it; expo
 
 export const CONFIG_SETTINGS = {
   TTHEME_MODE: {
-    doc: '# the mode every palette shows in: auto, which follows the appearance of the system where a wired Ghostty, iTerm2, kitty, WezTerm or Contour reports it, or light or dark, which each palette carries both of — changing it reaches every open tab (default dark)',
+    doc: '# the mode every palette shows in: auto, which follows the appearance of the system where a wired Ghostty, iTerm2, kitty, WezTerm or Contour reports it or, on Linux, the desktop portal does, or light or dark, which each palette carries both of — changing it reaches every open tab (default dark)',
     default: 'dark',
     fresh: 'auto',
   },

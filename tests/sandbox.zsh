@@ -26,7 +26,9 @@ typeset -g REX_APP=${TTHEME_REX_APP:-/Applications/Rex.app}
 typeset -g REX_CLI="${commands[rex]:-$REX_APP/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex}"
 typeset -g WARP_LAUNCH=$HOME/.warp/launch_configurations/ttheme-sandbox.yaml
 typeset -g KONSOLE_GUI="konsole --separate --workdir $SANDBOX"
+typeset -g FOOT_GUI="foot --app-id=ttheme-sandbox"
 typeset -g XVFB=${TTHEME_XVFB_DISPLAY:-:77}
+typeset -g SWAY_RUN=${TTHEME_SWAY_RUN:-${${TMPDIR:-/tmp}%/}/ttheme-sway}
 typeset -gi PICTURED=0 BRING=0 LINUX=0
 typeset -ga GHOSTTY_SIZE=()
 [[ $OSTYPE == linux* ]] && LINUX=1
@@ -59,7 +61,9 @@ fresh() {
   pkill -f -- $KITTY_GUI 2>/dev/null || :
   pkill -f -- $ALACRITTY_GUI 2>/dev/null || :
   pkill -f -- $KONSOLE_GUI 2>/dev/null || :
+  pkill -f -- $FOOT_GUI 2>/dev/null || :
   pkill -f -- "Xvfb $XVFB " 2>/dev/null || :
+  pkill -f -- "sway -c $SWAY_RUN/config" 2>/dev/null || :
   quit_iterm
   quit_rex
   defaults delete $SUITE 2>/dev/null || :
@@ -162,6 +166,39 @@ xvfb_up() {
   done
   [[ $1 == composited ]] && (( $+commands[xcompmgr] )) && DISPLAY=$XVFB xcompmgr > /dev/null 2>&1 &!
   return 0
+}
+
+sway_up() {
+  local i
+  local -a socket
+  [[ -S $SWAY_RUN/sway.sock ]] && SWAYSOCK=$SWAY_RUN/sway.sock swaymsg -t get_version > /dev/null 2>&1 && return 0
+  (( $+commands[sway] && $+commands[swaymsg] )) || return 1
+  rm -rf -- $SWAY_RUN
+  mkdir -p -m 700 $SWAY_RUN
+  print -rl -- 'output * mode 1400x900' 'default_border none' 'xwayland disable' \
+    'for_window [app_id="ttheme-nudge"] floating enable' > $SWAY_RUN/config
+  XDG_RUNTIME_DIR=$SWAY_RUN SWAYSOCK=$SWAY_RUN/sway.sock WLR_BACKENDS=headless WLR_RENDERER=pixman \
+    WLR_LIBINPUT_NO_DEVICES=1 sway -c $SWAY_RUN/config > $SWAY_RUN/log 2>&1 &!
+  for i in {1..50}; do
+    socket=($SWAY_RUN/wayland-<->(N))
+    [[ -S $SWAY_RUN/sway.sock && -n $socket ]] && break
+    sleep 0.1
+  done
+  [[ -n $socket ]] || return 1
+  (( $+commands[wtype] )) && XDG_RUNTIME_DIR=$SWAY_RUN WAYLAND_DISPLAY=${socket[1]:t} wtype -s 86400000 > /dev/null 2>&1 &!
+  return 0
+}
+
+open_foot() {
+  local behind=$1
+  local -a env=(${FOREIGN/#/-u}) set=(SHELL=${commands[zsh]:-/bin/zsh}) socket
+  (( LINUX && $+commands[foot] )) || return 1
+  if [[ -n $behind ]]; then
+    sway_up || return 1
+    socket=($SWAY_RUN/wayland-<->(N))
+    env+=(-u DISPLAY) set+=(XDG_RUNTIME_DIR=$SWAY_RUN WAYLAND_DISPLAY=${socket[1]:t})
+  fi
+  env $env $set foot --app-id=ttheme-sandbox --working-directory=$SANDBOX ${commands[zsh]:-/bin/zsh} -il > /dev/null 2>&1 &!
 }
 
 open_linux() {
@@ -373,13 +410,13 @@ told() {
   fi
 }
 
-usage() { print -u2 "usage: sandbox [--here | --behind] [--iterm [--legacy] [--trust] | --wezterm | --kitty | --alacritty | --warp | --terminal-app | --konsole | --rio | --contour | --rex] [--pictured] [--size COLSxROWS] [--zshenv FILE] [--empty | --mine | palette…]" }
+usage() { print -u2 "usage: sandbox [--here | --behind] [--iterm [--legacy] [--trust] | --wezterm | --kitty | --alacritty | --warp | --terminal-app | --konsole | --rio | --contour | --rex | --foot] [--pictured] [--size COLSxROWS] [--zshenv FILE] [--empty | --mine | palette…]" }
 
 main() {
-  local -a here behind iterm wezterm kitty alacritty warp tapp konsole rio contour rex legacy trust empty mine pictured zshenv size
+  local -a here behind iterm wezterm kitty alacritty warp tapp konsole rio contour rex foot legacy trust empty mine pictured zshenv size
   zparseopts -D -E -F -- -here=here -behind=behind -iterm=iterm -wezterm=wezterm -kitty=kitty -alacritty=alacritty -warp=warp -terminal-app=tapp \
-    -konsole=konsole -rio=rio -contour=contour -rex=rex -legacy=legacy -trust=trust -empty=empty -mine=mine -pictured=pictured -zshenv:=zshenv -size:=size || { usage; return 1 }
-  local -i other=$(( $#iterm + $#wezterm + $#kitty + $#alacritty + $#warp + $#tapp + $#konsole + $#rio + $#contour + $#rex ))
+    -konsole=konsole -rio=rio -contour=contour -rex=rex -foot=foot -legacy=legacy -trust=trust -empty=empty -mine=mine -pictured=pictured -zshenv:=zshenv -size:=size || { usage; return 1 }
+  local -i other=$(( $#iterm + $#wezterm + $#kitty + $#alacritty + $#warp + $#tapp + $#konsole + $#rio + $#contour + $#rex + $#foot ))
   (( other > 1 || $#here && ($#behind || other) || ($#legacy || $#trust) && ! $#iterm || ($#empty || $#mine) && $# || $#empty && $#mine )) && { usage; return 1 }
   if (( $#mine )); then
     (( $#warp || $#tapp )) && { print -u2 -r -- "--mine stays out of --warp and --terminal-app, which wire the user's own app settings"; return 1 }
@@ -457,6 +494,12 @@ main() {
     open_rex || { absent rex "no Rex at $REX_APP — TTHEME_REX_APP names another Rex.app"; return 1 }
     (( $#behind )) && hand_back "$front" "rex server run"
     print -r -- "opened a Rex session, $SUITE, on it — closing its tab ends it; files stay until the next run"
+    return
+  fi
+  if (( $#foot )); then
+    ( unset $FOREIGN; TERM=foot wire $label $palettes )
+    open_foot "${behind:+1}" || { print -u2 "no foot to open — it runs on Linux, has to be on PATH, and --behind needs sway"; return 1 }
+    print -r -- "opened a separate foot on it${behind:+ on a private headless sway} — closing it quits only that one; files stay until the next run"
     return
   fi
   if (( $#rio )); then

@@ -31,8 +31,8 @@ description = "oxlint alone: the vendored anti-slop rules and the rules that rea
 run = "oxlint"
 
 [tasks."shell:check"]
-description = "syntax-check and exercise the zsh layer, and validate the emitted Ghostty files when ghostty is installed: shell/check.zsh, latency.zsh check, the fork ratchet and the Ghostty files, side by side"
-depends = ["shell:layer", "shell:latency", "forks", "shell:ghostty"]
+description = "syntax-check and exercise the zsh layer, and validate the emitted Ghostty and foot files where those terminals are installed: shell/check.zsh, latency.zsh check, the fork ratchet and the Ghostty and foot files, side by side"
+depends = ["shell:layer", "shell:latency", "forks", "shell:ghostty", "shell:foot"]
 
 [tasks."shell:layer"]
 description = "syntax-check every file of the zsh layer and run shell/check.zsh on a layer assembled in a temp dir"
@@ -62,6 +62,20 @@ if command -v ghostty >/dev/null 2>&1; then
     xargs -P 8 -I{} sh -c 'ghostty +validate-config --config-file="$1" > /dev/null || { echo "shell:check failed: $1"; exit 255; }' _ {}
 else
   echo "shell:check skipped the Ghostty files — no ghostty binary on this machine"
+fi
+'''
+
+[tasks."shell:foot"]
+description = "foot --check-config on every emitted foot theme, where a foot binary exists"
+hide = true
+depends = ["build"]
+run = '''
+if command -v foot >/dev/null 2>&1; then
+  for f in "$PWD"/dist/foot/themes/*; do
+    foot --check-config --config="$f" > /dev/null 2>&1 || { echo "shell:check failed: $f"; exit 1; }
+  done
+else
+  echo "shell:check skipped the foot files — no foot binary on this machine"
 fi
 '''
 

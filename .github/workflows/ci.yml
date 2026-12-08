@@ -58,7 +58,7 @@ jobs:
             slots: 6
           - terminals: windows-terminal,ghostty,iterm2,orca
             slots: 4
-          - terminals: kitty,alacritty,wezterm,contour
+          - terminals: kitty,alacritty,wezterm,contour,foot
             slots: 4
           - terminals: konsole,terminal-app,rio,rex
             slots: 4

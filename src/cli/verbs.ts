@@ -90,7 +90,7 @@ export const VERB_SPECS: VerbSpec[] = [
     name: 'auto',
     args: [],
     about:
-      'Show every palette in the mode the system is in — following it as it changes, where a wired Ghostty, iTerm2, kitty, WezTerm or Contour reports it',
+      'Show every palette in the mode the system is in — following it as it changes, where a wired Ghostty, iTerm2, kitty, WezTerm or Contour reports it, or on Linux the desktop portal',
     section: 'startup',
     shell: true,
   },

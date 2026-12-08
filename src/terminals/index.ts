@@ -1,6 +1,7 @@
 import { WIRED, type Wired } from '../core/wired.ts'
 import { alacritty } from './alacritty.ts'
 import { contour } from './contour.ts'
+import { foot } from './foot.ts'
 import { ghostty } from './ghostty.ts'
 import { iterm2 } from './iterm2.ts'
 import { kitty } from './kitty.ts'
@@ -26,6 +27,7 @@ export const WIRINGS: Record<Wired, Wiring> = {
   rio,
   contour,
   orca,
+  foot,
 }
 
 export function wirings(ids: readonly Wired[] = WIRED): Wiring[] {

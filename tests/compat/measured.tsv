@@ -10,6 +10,7 @@ expect	warp	0.2026.10.21.08.25.02	2026-11-02	2d8d8127da+
 expect	wezterm	20261010-083911-e2a98e1b	2026-10-17	a17e5423
 expect-linux	alacritty	alacritty 0.16.1	2026-10-29	6dac5851af+
 expect-linux	contour	Contour Terminal Emulator 0.8.0.9335	2026-10-29	6dac5851af+
+expect-linux	foot	foot 1.28.0	2026-12-08	4bb7188dab+
 expect-linux	ghostty	Ghostty 1.4.0-dev+0000000	2026-10-29	6dac5851af+
 expect-linux	ghostty-tip	Ghostty 1.4.1-HEAD+b2c78c9	2026-10-29	6dac5851af+
 expect-linux	kitty	kitty 0.49.2 created by Kovid Goyal	2026-10-29	6dac5851af+

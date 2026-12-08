@@ -2,8 +2,9 @@ import { isHex } from '../core/color.ts'
 import type { Sort } from '../core/commons.ts'
 import { inMode, type Manifest, type PaletteEntry, remeasured } from '../core/manifest.ts'
 import { type Mode, modeOf } from '../core/mode.ts'
-import { counted } from '../core/text.ts'
 import { BUILTIN, marketplaceId, publisherOf } from '../core/theme.ts'
+import * as msg from '../messages/browse.ts'
+import * as shared from '../messages/marketplaces.ts'
 import {
   available,
   idOf,
@@ -43,7 +44,7 @@ import { into, say } from '../tui/pending.ts'
 import { interactive } from '../tui/terminal.ts'
 import { EXIT } from './answer.ts'
 import { reload, takeUpdates } from './installs.ts'
-import { dropCache, keptNote, lastUpdate, withMarketplaces } from './marketplaces.ts'
+import { dropCache, lastUpdate, withMarketplaces } from './marketplaces.ts'
 import { bringPictures } from './pictures.ts'
 import {
   AUTO_TIMEOUT,
@@ -137,7 +138,7 @@ function browseIo(
           entries: inWear(modeFor(homes.configHome), entries),
           works,
           auto: false,
-          status: 'always up to date',
+          status: shared.alwaysUpToDate(),
         }
       }
 
@@ -152,7 +153,7 @@ function browseIo(
         entries: inWear(modeFor(homes.configHome), got.entries),
         works: got.works,
         auto: autoUpdates(source, {}),
-        status: 'not added yet',
+        status: msg.notAddedYet(),
       }
     },
     index: () => readIndex(lookups),
@@ -167,16 +168,16 @@ function marketplaceChanges(result: BrowseResult, marketplaces: Marketplace[], w
 
   for (const m of result.adds) {
     const auto = m.source !== BUILTIN && (result.auto[m.source] ?? m.auto)
-    lines.push(`Added ${m.id}  ${m.shown} — ${counted(m.entries.length)}${auto ? ', updating on its own' : ''}`)
+    lines.push(shared.added(m.id, m.shown, m.entries.length, auto))
   }
 
   for (const source of result.removes) {
     const id = marketplaces.find((m) => m.source === source)?.id ?? source
-    lines.push(`Removed ${id}  ${shownSource(source)}`)
+    lines.push(shared.removed(id, shownSource(source)))
     const kept = wanted.filter((name) => publisherOf(name) === id)
 
     if (kept.length > 0) {
-      lines.push(keptNote(kept))
+      lines.push(shared.keptNote(kept))
     }
   }
 
@@ -184,7 +185,7 @@ function marketplaceChanges(result: BrowseResult, marketplaces: Marketplace[], w
     const marketplace = marketplaces.find((m) => m.source === source)
 
     if (marketplace && !result.removes.includes(source)) {
-      lines.push(`${marketplace.id} ${on ? 'updates on its own now' : 'no longer updates on its own'}`)
+      lines.push(msg.autoChanged(marketplace.id, on))
     }
   }
 
@@ -230,7 +231,7 @@ async function applyBrowse(
   const renew = result.renew.filter((n) => wanted.includes(n))
 
   if (!moved && added.length === 0 && dropped.length === 0 && renew.length === 0) {
-    say('Nothing changed')
+    say(msg.nothingChanged())
 
     return
   }
@@ -248,11 +249,11 @@ async function applyBrowse(
   }
 
   for (const name of added) {
-    say(`  + ${name}`)
+    say(msg.addedPalette(name))
   }
 
   for (const name of dropped) {
-    say(`  - ${name}`)
+    say(msg.droppedPalette(name))
   }
 
   await bringPictures(
@@ -265,7 +266,7 @@ async function applyBrowse(
     const notes = await takeUpdates(homes, renew)
 
     for (const name of renew) {
-      say(`  ↑ ${name}`)
+      say(msg.updatedPalette(name))
     }
 
     for (const note of notes) {
@@ -385,7 +386,7 @@ export async function runBrowse(): Promise<number> {
     return hub ? HUB_CLOSED : EXIT.done
   }
 
-  console.log('Nothing changed')
+  console.log(msg.nothingChanged())
 
   return hub ? HUB_CLOSED : EXIT.unchanged
 }

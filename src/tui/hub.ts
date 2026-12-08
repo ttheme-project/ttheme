@@ -1,12 +1,13 @@
 import type { Hex } from '../core/color.ts'
+import { hubTitle } from '../messages/tui/hub.ts'
 import { cap } from './keycaps.ts'
 import { markOf, tabOf } from './parts.ts'
 import { LOOKS, painter } from './style.ts'
 import { keyZone, zone } from './zones.ts'
 
 export const HUB_TABS = [
-  { name: 'preview', title: 'Preview' },
-  { name: 'browse', title: 'Browse' },
+  { name: 'preview', title: hubTitle('preview') },
+  { name: 'browse', title: hubTitle('browse') },
 ] as const
 
 export type HubTab = (typeof HUB_TABS)[number]['name']

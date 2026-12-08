@@ -1,5 +1,6 @@
 import { existsSync, utimesSync } from 'node:fs'
 import { join } from 'node:path'
+import { editBlock, leftAlone, writeFile } from '../messages/terminals.ts'
 import { BLOCK, BLOCK_BEGIN, BLOCK_END, GENERATED, MANAGED, removeBlock } from '../store/wiring.ts'
 import { pruneThemes, readText, stripped, tilde } from './common.ts'
 import { rio as emitter, rioTheme } from './emit/rio.ts'
@@ -90,8 +91,8 @@ export const rio: Wiring = {
   plan(now) {
     return upsertRioTheme(readText(rioConfig(now))) !== undefined
       ? [
-          `Edit ${tilde(rioConfig(now), now.home)} — a ttheme block: theme`,
-          `Write ${tilde(rioOwn(now), now.home)} — the theme it names`,
+          editBlock(tilde(rioConfig(now), now.home), 'theme'),
+          writeFile(tilde(rioOwn(now), now.home), 'the theme it names'),
         ]
       : []
   },
@@ -102,17 +103,21 @@ export const rio: Wiring = {
     return [
       ...(existsSync(config) && upsertRioTheme(content) === undefined
         ? [
-            `${tilde(config, now.home)} names its own theme — ttheme left it alone; set \`theme = "${NAME}"\` there to open with ttheme's`,
+            leftAlone(
+              tilde(config, now.home),
+              'names its own theme',
+              `set \`theme = "${NAME}"\` there to open with ttheme's`,
+            ),
           ]
         : []),
       ...(TOML_ADAPTIVE.test(content.replace(BLOCK, ''))
         ? [
-            `${tilde(config, now.home)} sets an [adaptive-theme], whose colors win over the theme — remove it to open with ttheme's`,
+            `${tilde(config, now.home)} sets an [adaptive-theme], whose colors win over the theme; remove it to open with ttheme's`,
           ]
         : []),
     ]
   },
-  next: () => ['Rio               Reloads its config by itself'],
+  reload: { how: 'self', what: 'config' },
   unwire: (at) => ({
     edits: stripped(rioConfig(at), removeBlock),
     removals: existsSync(rioOwn(at)) ? [rioOwn(at)] : [],

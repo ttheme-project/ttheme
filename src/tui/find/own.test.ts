@@ -44,7 +44,7 @@ test('text from the clipboard opens the tag field on the grid only, never under 
   assert.deepEqual(grid.did.slice(0, 1), ['edit'])
   const trying = desk({ on: 'try' })
   await trying.own.clipped({ text: 'tamsin_(tidewater)' })
-  assert.deepEqual(trying.did, ['Nothing to use in that — drop a picture, or paste one or its link'])
+  assert.deepEqual(trying.did, ['Nothing to use in that, drop a picture or paste one or its link'])
 })
 
 test('a picture dropped while the settings panel is open is dropped like a paste', () => {

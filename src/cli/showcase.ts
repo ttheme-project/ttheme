@@ -4,6 +4,7 @@ import type { PaletteEntry } from '../core/manifest.ts'
 import { FACE } from '../core/slots.ts'
 import { inert } from '../core/text.ts'
 import { slugOf } from '../core/theme.ts'
+import { skippedTooLarge, skippedTooMany, skippedUnread } from '../messages/showcase.ts'
 import { reach } from '../store/available.ts'
 import type { Listed, ListedPalette, ListedWork, Shown } from '../store/marketplace-index.ts'
 import { TOPIC } from '../store/sources.ts'
@@ -81,7 +82,7 @@ async function shown(r: Found): Promise<Shown[]> {
           },
         ]
   } catch (error) {
-    process.stderr.write(`showcase: skipping ${source} — ${messageOf(error)}\n`)
+    process.stderr.write(`${skippedUnread(source, messageOf(error))}\n`)
 
     return []
   }
@@ -112,7 +113,7 @@ export function listable(
     const size = m.palettes.length + m.works.length
 
     if (size > ONE_LISTED_MOST || size > room) {
-      say(`showcase: skipping ${m.add} — its ${size} palettes and works do not fit the listing\n`)
+      say(`${skippedTooMany(m.add, size)}\n`)
 
       return false
     }
@@ -120,7 +121,7 @@ export function listable(
     const weight = Buffer.byteLength(JSON.stringify(listed(m)))
 
     if (weight > ONE_LISTED_BYTES || weight > space) {
-      say(`showcase: skipping ${m.add} — its ${Math.ceil(weight / 1024)} KB do not fit the listing\n`)
+      say(`${skippedTooLarge(m.add, Math.ceil(weight / 1024))}\n`)
 
       return false
     }

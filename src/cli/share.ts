@@ -10,6 +10,7 @@ import { shareCode } from '../core/own.ts'
 import { readmeOf, repoFor } from '../core/scaffold.ts'
 import { MARKETPLACE_FILE, publisherOf, slugOf, slugProblem } from '../core/theme.ts'
 import { upstreamFrom } from '../core/upstream.ts'
+import * as msg from '../messages/share.ts'
 import { available, find, readBundled, readMarketplaces, shown, untuned } from '../store/available.ts'
 import { writeAtomic } from '../store/edits.ts'
 import { readInstalled } from '../store/installed.ts'
@@ -54,15 +55,11 @@ interface Toned {
 
 function asked<T>(answer: T | typeof p.CANCEL_SYMBOL): T {
   if (p.isCancel(answer)) {
-    p.cancel('Nothing changed')
+    p.cancel(msg.nothingChanged())
     throw new Cancelled()
   }
 
   return answer
-}
-
-function listed(names: readonly string[]): string {
-  return names.length <= 3 ? names.join(', ') : `${names.slice(0, 2).join(', ')} and ${names.length - 2} more`
 }
 
 function tunedName(name: string): string {
@@ -85,14 +82,14 @@ async function askTone(names: string[], renamed: boolean): Promise<Tone> {
 
   return asked(
     await p.select({
-      message: single ? `Share ${single} as…` : `${listed(names)} carry your tuning — share them as…`,
+      message: msg.tonePrompt(single, names),
       options: [
         {
           value: 'tuned' as const,
-          label: 'Your tuning',
-          ...(renamed ? { hint: `named ${single ? tunedName(single) : '<palette>-tuned'}` } : {}),
+          label: msg.tuningLabel(),
+          ...(renamed ? { hint: msg.tuningHint(single ? tunedName(single) : undefined) } : {}),
         },
-        { value: 'original' as const, label: single ? 'The original' : 'The originals' },
+        { value: 'original' as const, label: msg.originalLabel(single !== undefined) },
       ],
     }),
   )
@@ -135,7 +132,7 @@ function cellOf(env: NodeJS.ProcessEnv): { w: number; h: number } | undefined {
   return size && !colorless(env) && !env.TMUX ? { w: Number(size[1]), h: Number(size[2]) } : undefined
 }
 
-function showLink(link: string, note: (scanned: boolean) => string, smaller: string): void {
+function showLink(link: string, note: (scanned: boolean) => string, shorter: boolean): void {
   console.log(link)
 
   if (!process.stdout.isTTY) {
@@ -157,11 +154,9 @@ function showLink(link: string, note: (scanned: boolean) => string, smaller: str
   console.error(`\n${note(fits)}`)
 
   if (!qr) {
-    console.error(`The link is too long for a QR code${smaller}`)
+    console.error(msg.qrTooLong(shorter))
   } else if (!fits) {
-    console.error(
-      `The QR code needs ${qr.cols}×${qr.rows} cells and this window has ${cols}×${rows} — zoom out and share again${smaller}`,
-    )
+    console.error(msg.qrTooBig(`${qr.cols}×${qr.rows}`, `${cols}×${rows}`, shorter))
   }
 }
 
@@ -177,7 +172,7 @@ export async function runShare(names: readonly string[], tone?: Tone): Promise<v
     const problem = tuned ? slugProblem(name) : undefined
 
     if (problem) {
-      throw new Error(`${name} ${problem} — share the original, or tune a palette with a shorter name`)
+      throw new Error(msg.tooLongName(name, problem))
     }
 
     used.add(name)
@@ -191,9 +186,7 @@ export async function runShare(names: readonly string[], tone?: Tone): Promise<v
     try {
       readOwnText(name, paletteToml(copy), true)
     } catch (error) {
-      throw new Error(`${entry.name} cannot be shared with your tuning — ${messageOf(error)} — share the original`, {
-        cause: error,
-      })
+      throw new Error(msg.cannotShareTuned(entry.name, messageOf(error)), { cause: error })
     }
 
     return copy
@@ -203,35 +196,24 @@ export async function runShare(names: readonly string[], tone?: Tone): Promise<v
   const many = drafts.length > 1
   const tuned = shared.flatMap((s, i) => (s.tuned ? [{ from: s.entry.name, as: drafts[i]?.name }] : []))
   const [tunedOne] = tuned
-  showLink(
-    shareLink(shareCode(drafts)),
-    (scanned) =>
-      `Anyone can open the link${scanned ? ' or scan the code' : ''} to see ${many ? `these ${drafts.length} palettes` : first?.name}, and ttheme add <link> installs ${many ? 'them' : 'it'}${
-        tuned.length === 0
-          ? ''
-          : !many && tunedOne
-            ? `\nIt carries your tuning as ${tunedOne.as}, made from ${tunedOne.from} — ttheme add puts it in the receiver's own marketplace`
-            : "\nThe ones you tuned travel as <palette>-tuned — ttheme add puts them in the receiver's own marketplace"
-      }`,
-    many ? ', or share them as a marketplace, whose link stays short' : '',
-  )
+
+  const tuning: msg.Tuning =
+    tuned.length === 0
+      ? 'none'
+      : !many && tunedOne?.as !== undefined
+        ? { as: tunedOne.as, from: tunedOne.from }
+        : 'several'
+
+  showLink(shareLink(shareCode(drafts)), (scanned) => msg.linkNote(scanned, drafts.length, first?.name, tuning), many)
 }
 
 export async function runShareAsked(tone?: Tone): Promise<void> {
   const how = asked(
     await p.select({
-      message: 'Share how?',
+      message: msg.howPrompt(),
       options: [
-        {
-          value: 'link' as const,
-          label: 'A link',
-          hint: 'the palettes travel inside it, and ttheme add <link> installs them',
-        },
-        {
-          value: 'marketplace' as const,
-          label: 'A marketplace on GitHub',
-          hint: 'a repository anyone adds with ttheme marketplace add, updated each time you share it',
-        },
+        { value: 'link' as const, label: msg.linkLabel(), hint: msg.linkHint() },
+        { value: 'marketplace' as const, label: msg.marketplaceLabel(), hint: msg.marketplaceHint() },
       ],
     }),
   )
@@ -264,7 +246,7 @@ async function pickMarketplace(homes: Homes): Promise<LocalMarketplace> {
 
   const choice = asked(
     await p.select({
-      message: 'Which marketplace?',
+      message: msg.whichMarketplace(),
       options: [
         ...locals.map((m, i) => {
           const remote = remotes[i]
@@ -272,10 +254,10 @@ async function pickMarketplace(homes: Homes): Promise<LocalMarketplace> {
           return {
             value: m.id,
             label: m.id,
-            hint: remote && remote !== 'elsewhere' ? repoUrl(remote) : `${shownSource(m.dir)}, not on GitHub yet`,
+            hint: remote && remote !== 'elsewhere' ? repoUrl(remote) : msg.notOnGithub(shownSource(m.dir)),
           }
         }),
-        { value: '', label: 'A new marketplace' },
+        { value: '', label: msg.newMarketplace() },
       ],
     }),
   )
@@ -298,11 +280,11 @@ async function settle(
 ): Promise<string | 'replace' | undefined> {
   const answer = asked(
     await p.select({
-      message: `${marketplace.id} already has ${slug}`,
+      message: msg.alreadyHas(marketplace.id, slug),
       options: [
-        ...(replaceable ? [{ value: 'replace', label: `Replace ${slug}` }] : []),
-        { value: 'rename', label: 'Give this copy another name' },
-        { value: 'skip', label: 'Leave it out' },
+        ...(replaceable ? [{ value: 'replace', label: msg.replaceLabel(slug) }] : []),
+        { value: 'rename', label: msg.renameLabel() },
+        { value: 'skip', label: msg.skipLabel() },
       ],
     }),
   )
@@ -317,10 +299,10 @@ async function settle(
 
   return asked(
     await p.text({
-      message: `Name the copy of ${slug}`,
+      message: msg.nameCopy(slug),
       initialValue: `${slug}-2`,
       validate: (value) =>
-        slugProblem(value ?? '') ?? (taken(value ?? '') ? `${marketplace.id} already has ${value}` : undefined),
+        slugProblem(value ?? '') ?? (taken(value ?? '') ? msg.alreadyHas(marketplace.id, value ?? '') : undefined),
     }),
   )
 }
@@ -389,17 +371,15 @@ async function askRepo(marketplace: LocalMarketplace): Promise<Repo> {
   for (;;) {
     const name = asked(
       await p.text({
-        message: `Repository name — github.com/${marketplace.owner}/…`,
+        message: msg.repoPrompt(marketplace.owner),
         initialValue: repoFor(marketplace),
         validate: (value) =>
-          REPO_NAME.test(value ?? '') && value !== '.' && value !== '..'
-            ? undefined
-            : 'takes letters, digits, hyphens, dots and underscores, 100 at most',
+          REPO_NAME.test(value ?? '') && value !== '.' && value !== '..' ? undefined : msg.repoRule(),
       }),
     )
 
     const repo = { owner: marketplace.owner, name }
-    const looking = pending(`Looking for ${repoText(repo)} on GitHub`)
+    const looking = pending(msg.lookingFor(repoText(repo)))
     const exists = await repoExists(repo)
     looking.done()
 
@@ -407,20 +387,18 @@ async function askRepo(marketplace: LocalMarketplace): Promise<Repo> {
       return repo
     }
 
-    p.log.warn(`${repoUrl(repo)} already exists — pick another name`)
+    p.log.warn(msg.repoTaken(repoUrl(repo)))
   }
 }
 
 async function askDescription(current: string | undefined): Promise<string | undefined> {
   const typed = asked(
     await p.text({
-      message: 'Description — one line Browse and the site show, optional',
+      message: msg.descriptionPrompt(),
       ...(current ? { initialValue: current } : {}),
-      placeholder: 'Leave it empty for none',
+      placeholder: msg.descriptionPlaceholder(),
       validate: (value) =>
-        /\p{Cc}/u.test(value ?? '') || (value ?? '').length > 200
-          ? 'one line of text, 200 characters at most'
-          : undefined,
+        /\p{Cc}/u.test(value ?? '') || (value ?? '').length > 200 ? msg.descriptionRule() : undefined,
     }),
   )
 
@@ -441,7 +419,7 @@ async function shareMarketplace(tone?: Tone): Promise<void> {
   const remote = await remoteOf(marketplace.dir)
 
   if (remote === 'elsewhere') {
-    throw new Error(`${shownSource(marketplace.dir)} pushes to a remote that is not on GitHub — sharing needs GitHub`)
+    throw new Error(msg.notGithub(shownSource(marketplace.dir)))
   }
 
   const manifest = readMarketplaces(homes)
@@ -486,10 +464,10 @@ async function shareMarketplace(tone?: Tone): Promise<void> {
     ? await isPublic(remote)
     : asked(
         await p.select({
-          message: 'Who can see it?',
+          message: msg.whoCanSee(),
           options: [
-            { value: true, label: 'Anyone', hint: "anyone can add it, and Browse's search lists it" },
-            { value: false, label: 'Only you', hint: 'a private repository nobody else can add' },
+            { value: true, label: msg.anyoneLabel(), hint: msg.anyoneHint() },
+            { value: false, label: msg.onlyYouLabel(), hint: msg.onlyYouHint() },
           ],
         }),
       )
@@ -512,12 +490,8 @@ async function shareMarketplace(tone?: Tone): Promise<void> {
   const one = risk.changed.length === 1
 
   const lost = [
-    ...(risk.fresh.length > 0 ? [`git has no copy of ${slugsIn(risk.fresh)}`] : []),
-    ...(risk.changed.length > 0
-      ? [
-          `the ${one ? 'set file' : 'set files'} holding ${slugsIn(risk.changed)} changed since ${one ? 'it was' : 'they were'} last committed`,
-        ]
-      : []),
+    ...(risk.fresh.length > 0 ? [msg.noGitCopy(slugsIn(risk.fresh))] : []),
+    ...(risk.changed.length > 0 ? [msg.changedSince(slugsIn(risk.changed), one)] : []),
   ]
 
   const named = (kind: Copy['kind']) =>
@@ -532,18 +506,14 @@ async function shareMarketplace(tone?: Tone): Promise<void> {
   const works = proposals.map((proposal) => proposal.work.id)
 
   const lines = [
-    `Repository   ${repoUrl(repo)}  ${open ? 'public' : 'private'}${remote ? '' : '  new'}`,
-    `Description  ${description ?? 'none'}`,
-    ...(open ? ["Search       Browse's search lists it (topic ttheme-marketplace)"] : []),
-    ...(added.length > 0 ? [`Add          ${added.join(', ')}`] : []),
-    ...(updated.length > 0 ? [`Update       ${updated.join(', ')}`] : []),
-    ...(replaced.length > 0 ? [`Replace      ${replaced.join(', ')}`] : []),
-    ...(works.length > 0 ? [`Propose      ${works.join(', ')} — what the commons lacks of them, in works/`] : []),
-    ...(removed.length > 0
-      ? [
-          `Remove       ${removed.join(', ')} — deleted from ${shownSource(marketplace.dir)}${lost.map((l) => `, and ${l}`).join('')}`,
-        ]
-      : []),
+    msg.repositoryRow(repoUrl(repo), open, !remote),
+    msg.descriptionRow(description),
+    ...(open ? [msg.searchRow()] : []),
+    ...(added.length > 0 ? [msg.addRow(added)] : []),
+    ...(updated.length > 0 ? [msg.updateRow(updated)] : []),
+    ...(replaced.length > 0 ? [msg.replaceRow(replaced)] : []),
+    ...(works.length > 0 ? [msg.proposeRow(works)] : []),
+    ...(removed.length > 0 ? [msg.removeRow(removed, shownSource(marketplace.dir), lost)] : []),
   ]
 
   const changes = copies.length + drops.length + proposals.length > 0 || description !== was
@@ -554,17 +524,17 @@ async function shareMarketplace(tone?: Tone): Promise<void> {
     ((await unpushed(marketplace.dir)) || !(await described(remote, description, open)))
 
   if (changes || !remote || behind) {
-    p.note(lines.join('\n'), `Share ${marketplace.id}`)
+    p.note(lines.join('\n'), msg.noteTitle(marketplace.id))
 
     const go = asked(
       await p.confirm({
-        message: remote ? 'Push to GitHub?' : 'Create it on GitHub?',
+        message: msg.pushPrompt(remote !== undefined),
         initialValue: drops.length === 0,
       }),
     )
 
     if (!go) {
-      p.cancel('Nothing changed')
+      p.cancel(msg.nothingChanged())
       throw new Cancelled()
     }
   }
@@ -597,18 +567,18 @@ async function shareMarketplace(tone?: Tone): Promise<void> {
   }
 
   if (changes || !remote || behind) {
-    const step = pending(`Pushing ${repoText(repo)}`)
+    const step = pending(msg.pushing(repoText(repo)))
 
     try {
       const slugs = (kind: Copy['kind']) => copies.filter((c) => c.kind === kind).map((c) => c.slug)
 
       const message = [
-        slugs('add').length > 0 ? `Add ${listed(slugs('add'))}` : '',
+        slugs('add').length > 0 ? `Add ${msg.listed(slugs('add'))}` : '',
         [...slugs('update'), ...slugs('replace')].length > 0
-          ? `Update ${listed([...slugs('update'), ...slugs('replace')])}`
+          ? `Update ${msg.listed([...slugs('update'), ...slugs('replace')])}`
           : '',
-        removed.length > 0 ? `Remove ${listed(removed)}` : '',
-        works.length > 0 ? `Propose ${listed(works)}` : '',
+        removed.length > 0 ? `Remove ${msg.listed(removed)}` : '',
+        works.length > 0 ? `Propose ${msg.listed(works)}` : '',
       ]
         .filter(Boolean)
         .join('; ')
@@ -626,13 +596,8 @@ async function shareMarketplace(tone?: Tone): Promise<void> {
       step.done()
     }
 
-    say(`Shared ${marketplace.id}  ${repoUrl(repo)}`)
+    say(msg.shared(marketplace.id, repoUrl(repo)))
   }
 
-  showLink(
-    repoUrl(repo),
-    (scanned) =>
-      `Anyone can open the link${scanned ? ' or scan the code' : ''}, and ttheme marketplace add ${repoText(repo)} adds it${open ? " — Browse's search lists it within the hour" : '\nIt is private, so only you can add it'}`,
-    '',
-  )
+  showLink(repoUrl(repo), (scanned) => msg.marketplaceNote(scanned, repoText(repo), open), false)
 }

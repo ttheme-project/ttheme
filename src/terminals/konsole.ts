@@ -4,6 +4,7 @@ import { basename, isAbsolute, join } from 'node:path'
 import { type Hex, isHex, rgb } from '../core/color.ts'
 import type { Theme } from '../core/theme.ts'
 import { owned } from '../core/theme.ts'
+import { editFile, profileDefault, profileList, writeFile } from '../messages/terminals.ts'
 import { editUserFile, spareBackup } from '../store/edits.ts'
 import type { Host } from '../store/host.ts'
 import { dataHome } from '../store/paths.ts'
@@ -326,22 +327,21 @@ export const konsole: Wiring = {
   }),
   plan(ctx) {
     return [
-      `Write ${tilde(konsoleData(ctx.home), ctx.home)}/${owned('*')}.profile — a "ttheme: <palette>" profile per palette and "${profileName(OWN)}", on top of your own`,
+      writeFile(
+        `${tilde(konsoleData(ctx.home), ctx.home)}/${owned('*')}.profile`,
+        `a "ttheme: <palette>" profile per palette and "${profileName(OWN)}", on top of your own`,
+      ),
       ...(ctx.startup
-        ? [`Edit ${tilde(konsolerc(ctx.configHome), ctx.home)} — DefaultProfile; \`ttheme off\` puts yours back`]
+        ? [editFile(tilde(konsolerc(ctx.configHome), ctx.home), 'DefaultProfile; `ttheme off` puts yours back')]
         : []),
     ]
   },
   notes: () => [],
   next(ctx, pointed) {
-    const lines = ['Konsole profiles  A "ttheme: <palette>" per palette in its profile list']
+    const lines = [profileList('Konsole', 'ttheme: <palette>', 'its profile list')]
 
     if (ctx.startup) {
-      lines.push(
-        pointed?.restart
-          ? `Restart Konsole   New tabs open on "${profileName(ctx.startup)}"`
-          : `Konsole default   "${profileName(ctx.startup)}", which follows \`ttheme default\``,
-      )
+      lines.push(profileDefault('Konsole', profileName(ctx.startup), { restart: pointed?.restart === true }))
     }
 
     return lines

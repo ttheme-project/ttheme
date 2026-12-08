@@ -2,6 +2,7 @@ import { existsSync, utimesSync } from 'node:fs'
 import { join } from 'node:path'
 import { type Mode, modeOf } from '../core/mode.ts'
 import { inOther } from '../core/theme.ts'
+import { editBlock, leftAlone, writeFile } from '../messages/terminals.ts'
 import { BLOCK, BLOCK_BEGIN, BLOCK_END, GENERATED, MANAGED, modeSetting } from '../store/wiring.ts'
 import { pruneThemes, readText, stripped, tilde } from './common.ts'
 import { contourScheme, contour as emitter } from './emit/contour.ts'
@@ -130,8 +131,8 @@ export const contour: Wiring = {
   plan(now) {
     return upsertContourDefault(readText(contourSettings(now))) !== undefined
       ? [
-          `Edit ${tilde(contourSettings(now), now.home)} — a ttheme block: default_profile`,
-          `Write ${tilde(profile(now), now.home)} — colors, over your default profile`,
+          editBlock(tilde(contourSettings(now), now.home), 'default_profile'),
+          writeFile(tilde(profile(now), now.home), 'colors, over your default profile'),
         ]
       : []
   },
@@ -140,11 +141,15 @@ export const contour: Wiring = {
 
     return existsSync(settings) && upsertContourDefault(readText(settings)) === undefined
       ? [
-          `${tilde(settings, now.home)} is not a plain YAML map — ttheme left it alone; set \`default_profile: ${NAME}\` there to open with ttheme's`,
+          leftAlone(
+            tilde(settings, now.home),
+            'is not a plain YAML map',
+            `set \`default_profile: ${NAME}\` there to open with ttheme's`,
+          ),
         ]
       : []
   },
-  next: () => ['Restart Contour   New tabs pick up its profile'],
+  reload: { how: 'restart', what: 'profile' },
   unwire: (at) => ({
     edits: stripped(contourSettings(at), removeContourDefault),
     removals: [profile(at), scheme(at, 'dark'), scheme(at, 'light')].filter((file) => existsSync(file)),

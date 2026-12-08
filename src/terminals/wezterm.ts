@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { editBlock, leftAlone, reloads } from '../messages/terminals.ts'
 import { backgroundsDir } from '../pictures/backdrop.ts'
 import { appearancePath } from '../store/appearance.ts'
 import { backupPath } from '../store/edits.ts'
@@ -116,24 +117,22 @@ export const wezterm: Wiring = {
   plan(ctx) {
     return configs(ctx)
       .filter((config) => upsertLuaBlock(readText(config), '') !== undefined)
-      .map(
-        (config) =>
-          `Edit ${tilde(config, ctx.home)} — a ttheme block before \`return config\`: color_scheme_dirs, color_scheme, pictures`,
+      .map((config) =>
+        editBlock(tilde(config, ctx.home), 'color_scheme_dirs, color_scheme, pictures', 'before `return config`'),
       )
   },
   notes(ctx) {
     return configs(ctx)
       .filter((config) => existsSync(config) && upsertLuaBlock(readText(config), '') === undefined)
-      .map(
-        (config) =>
-          `${config} has no \`return config\` line — ttheme left it alone; call \`dofile("${module(ctx)}")(config)\` from it yourself`,
+      .map((config) =>
+        leftAlone(config, 'has no `return config` line', `call \`dofile("${module(ctx)}")(config)\` from it yourself`),
       )
   },
   next: (now) => [
     ...(configs(now).includes(weztermConfig(now.configHome, now.home))
-      ? ['WezTerm           Reloads its config by itself']
+      ? [reloads('WezTerm', { how: 'self', what: 'config' })]
       : []),
-    ...(existsSync(kakuConfig(now.configHome)) ? ['Kaku              Reloads its config by itself'] : []),
+    ...(existsSync(kakuConfig(now.configHome)) ? [reloads('Kaku', { how: 'self', what: 'config' })] : []),
   ],
   unwire: (at) => ({
     edits: [

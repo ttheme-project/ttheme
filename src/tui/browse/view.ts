@@ -1,6 +1,7 @@
 import type { PaletteEntry } from '../../core/manifest.ts'
 import { cells } from '../../core/text.ts'
 import { BUILTIN } from '../../core/theme.ts'
+import * as say from '../../messages/tui/browse.ts'
 import { isRemote, TOPIC } from '../../store/sources.ts'
 import { clip, fit, pieces, spread, wrapText } from '../ansi.ts'
 import { type Bar, barLine, type Hint, toned } from '../bar.ts'
@@ -10,7 +11,7 @@ import { capped } from '../keycaps.ts'
 import type { Card, Scrolled } from '../palette-prompt.ts'
 import { framed, SEP } from '../parts.ts'
 import { MARKS } from '../style.ts'
-import { button, cap, EMPTY, FAILED, MIN_ITEMS, more, whereOf } from './draw.ts'
+import { button, cap, EMPTY, MIN_ITEMS, more, whereOf } from './draw.ts'
 import type { Laid, Modal, Shown } from './model.ts'
 import { browseTopics } from './topics.ts'
 import type { Detail, Found, Row } from './types.ts'
@@ -49,17 +50,17 @@ export function about(b: Shown, top: string, members: PaletteEntry[], matching?:
   const dropping = members.filter((e) => b.staged.installed.has(e.name) && !b.staged.picked.has(e.name)).length
 
   const counts = [
-    ...(m && matching !== undefined ? [`${matching} of ${m.entries.length} match`] : []),
-    ...(m && matching === undefined ? [`${m.entries.length} available`] : []),
-    ...(installed > 0 || !m ? [`${installed} installed`] : []),
-    ...(adding > 0 ? [`${adding} to install`] : []),
-    ...(dropping > 0 ? [`${dropping} to remove`] : []),
+    ...(m && matching !== undefined ? [say.matchCount(matching, m.entries.length)] : []),
+    ...(m && matching === undefined ? [say.availableCount(m.entries.length)] : []),
+    ...(installed > 0 || !m ? [say.installedCount(installed)] : []),
+    ...(adding > 0 ? [say.toInstallCount(adding)] : []),
+    ...(dropping > 0 ? [say.toRemoveCount(dropping)] : []),
     ...(m && m.source !== BUILTIN && !(b.staged.adds.has(m.source) && isRemote(m.source)) ? [cap(m.status)] : []),
   ]
 
   return {
     added: m !== undefined,
-    lines: [b.p.dim(m ? whereOf(m.source) : 'Not added'), b.p.dim(counts.join(SEP))],
+    lines: [b.p.dim(m ? whereOf(m.source) : say.notAdded()), b.p.dim(counts.join(SEP))],
   }
 }
 
@@ -70,10 +71,10 @@ export function badge(b: Shown, id: string): string {
     return ''
   }
 
-  const auto = isRemote(m.source) && b.staged.auto(m) ? `${MARKS.auto} auto-update` : ''
-  const busy = b.staged.adds.has(m.source) ? 'Will add' : b.network.busy(m.source)
+  const auto = isRemote(m.source) && b.staged.auto(m) ? `${MARKS.auto} ${say.autoUpdateBadge()}` : ''
+  const busy = b.staged.adds.has(m.source) ? say.willAdd() : b.network.busy(m.source)
   const failed = busy === undefined && b.network.failure(m.source) !== undefined
-  const state = failed ? `  ${b.p.error(FAILED)}` : busy ? `  ${b.p.dim(busy)}` : ''
+  const state = failed ? `  ${b.p.error(say.updateFailed())}` : busy ? `  ${b.p.dim(busy)}` : ''
 
   return `${auto ? `  ${b.p.dim(auto)}` : ''}${state}`
 }
@@ -81,9 +82,15 @@ export function badge(b: Shown, id: string): string {
 export function foundLine(b: Shown, found: Found, focused: boolean, at: number, held: boolean): string {
   const after = (text: string) => `  ${b.p.dim(text)}`
 
-  return found.kind === 'new'
-    ? button(b.p, at, focused, '+', 'Add marketplace', after('owner/repo or a folder'), { held })
-    : button(b.p, at, focused, MARKS.search, 'Search marketplace', after('find one on GitHub'), { held })
+  if (found.kind === 'new') {
+    const [label, note] = say.addCard()
+
+    return button(b.p, at, focused, '+', label, after(note), { held })
+  }
+
+  const [label, note] = say.searchCard()
+
+  return button(b.p, at, focused, MARKS.search, label, after(note), { held })
 }
 
 export function mark(b: Shown, entry: PaletteEntry): string {
@@ -93,7 +100,7 @@ export function mark(b: Shown, entry: PaletteEntry): string {
     return tuned
   }
 
-  return `${tuned}${b.staged.renew.has(entry.name) ? `  ${b.p.bold(`${MARKS.update} update`)}` : `  ${b.p.dim(MARKS.update)}`}`
+  return `${tuned}${b.staged.renew.has(entry.name) ? `  ${b.p.bold(`${MARKS.update} ${say.updateBadge()}`)}` : `  ${b.p.dim(MARKS.update)}`}`
 }
 
 export function counts(b: Shown): string {
@@ -101,12 +108,12 @@ export function counts(b: Shown): string {
     return b.search.counts()
   }
 
-  const updating = b.network.updating() ? `Updating…${SEP}` : ''
+  const updating = b.network.updating() ? `${say.updating()}${SEP}` : ''
   const list = b.list
   const dropped = b.staged.removes.size
-  const removing = dropped > 0 ? `${SEP}${dropped} marketplace${dropped === 1 ? '' : 's'} to remove` : ''
+  const removing = dropped > 0 ? `${SEP}${say.marketplacesToRemove(dropped)}` : ''
 
-  return `${updating}${list.matched()}/${list.total()}${SEP}${list.pickedCount()} picked${removing}`
+  return `${updating}${list.matched()}/${list.total()}${SEP}${say.pickedCount(list.pickedCount())}${removing}`
 }
 
 export function searchText(b: Shown): string {
@@ -117,16 +124,14 @@ export function searchText(b: Shown): string {
   }
 
   if (b.place === 'search') {
-    return b.p.dim('Search… a work or a marketplace')
+    return b.p.dim(say.searchPlaceholder())
   }
 
-  const example = b.hint.text()
-
-  return b.p.dim(`Search…${example ? ` e.g. ${example}` : ''}`)
+  return b.p.dim(say.filterPlaceholder(b.hint.text()))
 }
 
 export function heading(b: Shown): string {
-  const title = b.place === 'search' ? 'Search marketplace' : 'Browse'
+  const title = say.heading(b.place === 'search')
 
   return `${b.p.bold(title)} ${b.p.dim(`(${counts(b)})`)}`
 }
@@ -156,7 +161,7 @@ export function detail(b: Shown, width: number): Detail {
     return b.panel.marketplace(marketplace, width)
   }
 
-  const note = 'In no marketplace you added — its installed palettes stay'
+  const note = say.strayMarketplace()
 
   return { title: b.p.bold(row.name), lines: wrapText(note, width), brief: note }
 }
@@ -164,18 +169,16 @@ export function detail(b: Shown, width: number): Detail {
 export function foundDetail(b: Shown, row: Found, width: number): Detail {
   if (row.kind === 'new') {
     return {
-      title: b.p.bold('Add marketplace'),
+      title: b.p.bold(say.addCard()[0]),
       lines: b.form.lines(width, b.place === 'form', b.beat),
-      brief: capped('enter adds a repository or a folder'),
+      brief: capped(say.addBrief()),
     }
   }
 
-  const what = `Marketplaces people publish on GitHub, under the ${TOPIC} topic`
-
   return {
-    title: b.p.bold('Search marketplace'),
-    lines: [...wrapText(what, width), '', ...wrapText(capped('enter opens the search'), width)],
-    brief: capped('enter searches the marketplaces on GitHub'),
+    title: b.p.bold(say.searchCard()[0]),
+    lines: [...wrapText(say.searchAbout(TOPIC), width), '', ...wrapText(capped(say.searchOpens()), width)],
+    brief: capped(say.searchBrief()),
   }
 }
 
@@ -183,8 +186,8 @@ function question(b: Shown, modal: Exclude<Modal, { kind: 'help' }>): Bar {
   if (modal.kind === 'remove') {
     return {
       badge: 'BROWSE',
-      lead: `Remove ${modal.marketplace.id}? Its installed palettes stay installed`,
-      short: `Remove ${modal.marketplace.id}?`,
+      lead: say.removeLead(modal.marketplace.id),
+      short: say.removeShort(modal.marketplace.id),
       keys: [
         ['y', 'remove'],
         ['n', 'keep'],
@@ -198,8 +201,8 @@ function question(b: Shown, modal: Exclude<Modal, { kind: 'help' }>): Bar {
 
   return {
     badge: 'BROWSE',
-    lead: `Apply ${count} ${count === 1 ? 'change' : 'changes'} before you leave?`,
-    short: `Apply ${count}?`,
+    lead: say.leaveLead(count),
+    short: say.leaveShort(count),
     keys: [
       ['y', 'apply'],
       ['n', 'discard'],
@@ -262,9 +265,9 @@ export function cardKeys(b: Shown, apply: Hint[]): Hint[] {
 }
 
 export function small(b: Shown, cols: number, rows: number, need: number): string {
-  return [`Needs ${MIN_COLS}×${need} — now ${cols}×${rows}`, b.p.dim('esc cancel')]
-    .map((line) => clip(line, cols))
-    .join('\n')
+  const [needs, cancel] = say.tooSmall(need, MIN_COLS, cols, rows)
+
+  return [needs, b.p.dim(cancel)].map((line) => clip(line, cols)).join('\n')
 }
 
 export function drawBrowse(b: Shown, cols: number, rows: number): Drawn {
@@ -340,7 +343,7 @@ export function cards(
 ): Scrolled {
   const typed = b.field.value.trim()
   const none = b.place !== 'search' && typed !== '' && b.list.matched() === 0
-  const empty = none && lines.length + 2 <= items ? ['', b.p.dim(`   No palettes match '${typed}'`)] : []
+  const empty = none && lines.length + 2 <= items ? ['', b.p.dim(`   ${say.noMatch(typed)}`)] : []
   const body = [...lines, ...empty].map((line) => ` ${line}`)
 
   while (body.length < items) {

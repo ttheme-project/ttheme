@@ -396,9 +396,9 @@ test('init offers Konsole where it runs, preselects it once it has run, and says
   assert.equal(konsole.present({ ...homes, home }), true)
   const state: Installed = { terminals: ['konsole'], palettes: ['orla'] }
   assert.deepEqual(wiringPlan(homes, state, home), [
-    `Write ${konsoleData(home).replace(home, '~')}/ttheme-* — the palettes' theme files`,
-    `Write ${konsoleData(home).replace(home, '~')}/ttheme-*.profile — a "ttheme: <palette>" profile per palette and "ttheme: own", on top of your own`,
-    'Edit ~/.config/konsolerc — DefaultProfile; `ttheme off` puts yours back',
+    `Write ${konsoleData(home).replace(home, '~')}/ttheme-*, the palettes' theme files`,
+    `Write ${konsoleData(home).replace(home, '~')}/ttheme-*.profile, a "ttheme: <palette>" profile per palette and "ttheme: own", on top of your own`,
+    'Edit ~/.config/konsolerc, DefaultProfile; `ttheme off` puts yours back',
   ])
   assert.deepEqual(wiringNext(homes, state, new Map([['konsole', { restart: true }]]), home), [
     'Konsole profiles  A "ttheme: <palette>" per palette in its profile list',

@@ -22,6 +22,8 @@ import {
 import { SCENES, sceneAt, sceneParts, WIDE } from '../../core/scenes.ts'
 import { cells as columns } from '../../core/text.ts'
 import { POSITIONS } from '../../core/theme.ts'
+import * as does from '../../messages/tui/find-help.ts'
+import * as say from '../../messages/tui/find-screen.ts'
 import type { Framing } from '../../pictures/backdrop.ts'
 import { graphic } from '../../terminals/graphics.ts'
 import { linked } from '../ansi.ts'
@@ -381,7 +383,7 @@ interface Frame {
 const SAMPLE_REACH = 68
 export const TILE = { pitch: 25, cols: 22, rows: 9, height: 13 }
 
-const NO_PREVIEW = 'No preview'
+const NO_PREVIEW = say.noPreview()
 export const MIN = { cols: 25, rows: 21 }
 export const HELD = { cols: 10, rows: 3, pitch: 12, top: 4 }
 const GRID_TOP = HELD.top + HELD.rows + 1
@@ -395,14 +397,7 @@ const FADE = 4
 const SWEEP = 20
 const TIP_BEATS = 50
 
-const TIPS: [string, string][] = [
-  ['space', 'unfolds a set of ×N'],
-  ['o', 'opens the artwork page in a browser'],
-  ['c', 'switches between cutouts and every post'],
-  ['a', 'opens the advanced filters'],
-  ['1-9', 'turn a tag of the tags row on or off'],
-  ['ctrl+v', 'tries on a picture from the clipboard'],
-]
+const TIPS = ['space', 'o', 'c', 'a', '1-9', 'ctrl+v']
 
 export function heldFit(cols: number): number {
   return Math.max(0, Math.floor((cols - 1) / HELD.pitch))
@@ -1253,10 +1248,10 @@ function installState(view: Seen, key: number): Part[] {
   const at = view.queue.indexOf(key)
 
   if (at === 0) {
-    return [[`${SEP}${spin(view)} Installing`, WARN]]
+    return [[`${SEP}${spin(view)} ${say.installing()}`, WARN]]
   }
 
-  return at > 0 ? [[`${SEP}${MARKS.queued} Queued`, WARN]] : []
+  return at > 0 ? [[`${SEP}${MARKS.queued} ${say.queued()}`, WARN]] : []
 }
 
 function badge(view: Seen, label = view.site, ansi = view.siteAnsi): Part {
@@ -1385,12 +1380,10 @@ function query(line: Line, cols: number, view: Seen, accent: string): void {
       ['█', accent],
     ])
 
-    const hint = capped(view.query.suggest ? '  ↑↓ pick  enter searches' : '  enter searches')
+    const hint = capped(`${SEP}${say.queryKeys(Boolean(view.query.suggest))}`)
     line.put(
       c,
-      view.query.text
-        ? hint
-        : `${capped('  A tag, a post URL or an id, or drop a picture or ctrl+v — ')}${view.tag || capped('esc back')}`,
+      view.query.text ? hint : `${capped(`${SEP}${say.queryAsk()}${SEP}`)}${view.tag || capped('esc back')}`,
       D,
     )
 
@@ -1399,12 +1392,7 @@ function query(line: Line, cols: number, view: Seen, accent: string): void {
 
   const c = line.run(0, [
     ['⌕ ', accent, undefined, { kind: 'query' }],
-    [
-      view.tag || capped('Nothing yet — / searches, ctrl+v pastes a picture'),
-      view.tag ? '' : D,
-      undefined,
-      { kind: 'query' },
-    ],
+    [view.tag || capped(say.noTagYet()), view.tag ? '' : D, undefined, { kind: 'query' }],
   ])
 
   const allowed = BLOCKS.filter((block) => !view.block.includes(block))
@@ -1412,15 +1400,17 @@ function query(line: Line, cols: number, view: Seen, accent: string): void {
 
   const state = [
     view.preset,
-    ...(view.solo ? ['solo'] : []),
+    ...(view.solo ? [say.stateSolo()] : []),
     view.order,
     ...(view.rating.join('+') === 'safe' ? [] : [view.rating.join('+')]),
-    ...(allowed.length > 0 ? [`allows ${allowed.join('+')}`] : []),
-    ...(view.narrow.size > 0 ? [`≥${view.narrow.size}px`] : []),
-    ...(view.narrow.score > 0 ? [`score≥${view.narrow.score}`] : []),
-    ...(view.narrow.png ? ['png'] : []),
-    ...(view.hide.length + view.hideTags.length > 0 ? [`hides ${[...view.hide, ...view.hideTags].join('+')}`] : []),
-    ...(skipped.length > 0 ? [`all skips ${skipped.join('+')}`] : []),
+    ...(allowed.length > 0 ? [say.stateAllows(allowed.join('+'))] : []),
+    ...(view.narrow.size > 0 ? [say.stateMinSize(view.narrow.size)] : []),
+    ...(view.narrow.score > 0 ? [say.stateMinScore(view.narrow.score)] : []),
+    ...(view.narrow.png ? [say.statePng()] : []),
+    ...(view.hide.length + view.hideTags.length > 0
+      ? [say.stateHides([...view.hide, ...view.hideTags].join('+'))]
+      : []),
+    ...(skipped.length > 0 ? [say.stateAllSkips(skipped.join('+'))] : []),
   ]
 
   line.put(c, `  ${state.join('  ')}`, D)
@@ -1429,7 +1419,7 @@ function query(line: Line, cols: number, view: Seen, accent: string): void {
     const counter: Part[] = [[`${view.tiles.length}/${view.checked}`, '']]
 
     if (view.checked < view.total) {
-      counter.push([` of ${view.total}`, D])
+      counter.push([say.ofTotal(view.total), D])
     }
 
     line.right(cols, counter)
@@ -1438,26 +1428,26 @@ function query(line: Line, cols: number, view: Seen, accent: string): void {
 
 function transparent(shown: Shown): Part[] {
   if (shown.cut === 'on') {
-    return [[`Cut out${SEP}${shown.clear}% transparent`, OK]]
+    return [[`${say.cutOut()}${SEP}${say.percentTransparent(shown.clear)}`, OK]]
   }
 
   if (shown.cut === 'off') {
-    return [['Opaque — x cuts it out', WARN]]
+    return [[say.opaqueCutsWithX(), WARN]]
   }
 
   if (shown.cut === 'failed') {
-    return [[`Opaque${SEP}no cut-out`, WARN]]
+    return [[`${say.opaque()}${SEP}${say.noCutOut()}`, WARN]]
   }
 
-  return [shown.clear > 0 ? [`${shown.clear}% transparent`, OK] : ['Opaque', WARN]]
+  return [shown.clear > 0 ? [say.percentTransparent(shown.clear), OK] : [say.opaque(), WARN]]
 }
 
 function where(view: Seen): string {
-  return view.site === 'all' ? 'any site' : view.site
+  return view.site === 'all' ? say.anySite() : view.site
 }
 
 function queuedCount(view: Seen): string {
-  return view.queue.length > 1 ? `${SEP}${view.queue.length - 1} queued` : ''
+  return view.queue.length > 1 ? `${SEP}${say.queuedCount(view.queue.length - 1)}` : ''
 }
 
 function failedOn(view: Seen, key: number): boolean {
@@ -1477,36 +1467,36 @@ function status(view: Seen, loading?: Part): Part[] | undefined {
   }
 
   if (work?.step === 'failed') {
-    return [[`${work.reason} — ${cap('enter')} tries again`, TONED.error]]
+    return [[say.failedRetry(work.reason, cap('enter')), TONED.error]]
   }
 
-  const behind = installing === undefined ? '' : `${SEP}Installing${queuedCount(view)}`
+  const behind = installing === undefined ? '' : `${SEP}${say.installing()}${queuedCount(view)}`
 
   if (view.waiting !== undefined) {
-    return [[`${view.slow ?? view.site} asked to slow down${SEP}${view.waiting}s${behind}`, WARN]]
+    return [[`${say.slowDown(view.slow ?? view.site)}${SEP}${say.waitSeconds(view.waiting)}${behind}`, WARN]]
   }
 
   if (work?.step === 'fetch') {
     return mention(
-      `${spin(view)} Fetching ${named(work.key)}${SEP}${progress(work.got, work.size)}${behind}`,
+      `${spin(view)} ${say.fetching(named(work.key))}${SEP}${progress(work.got, work.size)}${behind}`,
       work.key,
       WARN,
     )
   }
 
   if (work?.step === 'cut') {
-    return mention(`${spin(view)} Cutting out ${named(work.key)}${behind}`, work.key, WARN)
+    return mention(`${spin(view)} ${say.cuttingOut(named(work.key))}${behind}`, work.key, WARN)
   }
 
   if (work?.step === 'prepare') {
-    return mention(`${spin(view)} Preparing ${named(work.key)}${behind}`, work.key, WARN)
+    return mention(`${spin(view)} ${say.preparing(named(work.key))}${behind}`, work.key, WARN)
   }
 
   if (installing !== undefined) {
-    const closing = layerOf(view).on === 'closing' ? ' — closes when done' : ''
+    const closing = layerOf(view).on === 'closing' ? `${SEP}${say.closesWhenDone()}` : ''
 
     return mention(
-      `${spin(view)} Installing ${view.palette} ← ${named(installing)}${queuedCount(view)}${closing}`,
+      `${spin(view)} ${say.installingTo(view.palette, named(installing))}${queuedCount(view)}${closing}`,
       installing,
       WARN,
     )
@@ -1529,14 +1519,14 @@ function status(view: Seen, loading?: Part): Part[] | undefined {
 
 function stageLabel(view: Seen): string {
   if (view.hunt?.step === 'rank') {
-    return 'Ranking previews by palette colors'
+    return say.ranking()
   }
 
   if (view.hunt?.step === 'check') {
-    return view.preset === 'cutouts' ? 'Checking PNG headers' : 'Loading previews'
+    return view.preset === 'cutouts' ? say.checkingPng() : say.loadingPreviews()
   }
 
-  return 'Fetching posts'
+  return say.fetchingPosts()
 }
 
 function stageCount(view: Seen, gap: string): string {
@@ -1633,7 +1623,7 @@ function loading(view: Seen, waiting: boolean, shown: Tile[]): Part | undefined 
   const due = shown.filter((tile) => !tile.missing)
   const ready = due.filter((tile) => tile.thumb).length
 
-  return ready < due.length ? [`${spin(view)} Loading thumbnails${SEP}${ready}/${due.length}`, D] : undefined
+  return ready < due.length ? [`${spin(view)} ${say.loadingThumbnails()}${SEP}${ready}/${due.length}`, D] : undefined
 }
 
 function gridKeys(line: Line, cols: number, used: number, view: Seen): void {
@@ -1800,11 +1790,11 @@ function grid(
   const quiet = view.hunt !== undefined && view.tiles.length === 0
 
   if (quiet && !view.notice) {
-    const [key, label] = need(TIPS[Math.floor(beat(view) / TIP_BEATS) % TIPS.length], 'a tip')
+    const key = need(TIPS[Math.floor(beat(view) / TIP_BEATS) % TIPS.length], 'a tip')
     lines[rows - 2]?.run(0, [
-      ['Tip  ', D],
+      [say.tipLead(), D],
       [cap(key), B],
-      [` ${label}`, D],
+      [` ${say.tip(key)}`, D],
     ])
   }
 
@@ -1824,8 +1814,8 @@ function grid(
     lines[GRID_TOP + 1]?.put(
       0,
       view.preset === 'cutouts'
-        ? `No transparent cutouts of ${view.tag} on ${where(view)} — c searches every post, ${cap('tab')} tries ${view.nextSite}`
-        : `No posts of ${view.tag} on ${where(view)} — ${cap('tab')} tries ${view.nextSite}`,
+        ? say.noCutouts(view.tag, where(view), cap('tab'), view.nextSite)
+        : say.noPosts(view.tag, where(view), cap('tab'), view.nextSite),
       D,
     )
   }
@@ -1884,7 +1874,7 @@ function trial(lines: Line[], images: Placement[], cols: number, rows: number, v
     meta.push(['  ', ''], ...transparent(shown))
 
     if (view.coloring === 'original') {
-      meta.push([`${SEP}original colors`, D])
+      meta.push([`${SEP}${say.originalColors()}`, D])
     }
   }
 
@@ -1986,128 +1976,128 @@ interface Key {
 const OPEN: Key = {
   group: 'Picture',
   keys: 'o',
-  does: 'Open the artwork page',
-  more: 'O opens the post page.',
+  does: does.openPage(),
+  more: does.openPageMore(),
   press: 'o',
 }
 
 const TUNE_KEYS: Key[] = [
-  { group: 'Tune', keys: '↑↓', does: 'Choose colors, size, position or opacity' },
-  { group: 'Tune', keys: '←→', does: 'Change it' },
-  { group: 'Tune', keys: ', .', does: 'Choose a picture', onBar: true },
-  { group: 'Tune', keys: 'shift+←→', does: 'Change it by 10' },
-  { group: 'Tune', keys: '1-9', does: 'Place it in one of nine spots' },
-  { group: 'Tune', keys: '=', does: 'Reset this one', press: '=' },
-  { group: 'Tune', keys: '+', does: 'Reset all three' },
+  { group: 'Tune', keys: '↑↓', does: does.chooseTuning() },
+  { group: 'Tune', keys: '←→', does: does.change() },
+  { group: 'Tune', keys: ', .', does: does.choosePicture(), onBar: true },
+  { group: 'Tune', keys: 'shift+←→', does: does.changeBy10() },
+  { group: 'Tune', keys: '1-9', does: does.placeIt() },
+  { group: 'Tune', keys: '=', does: does.resetThis(), press: '=' },
+  { group: 'Tune', keys: '+', does: does.resetAll() },
   {
     group: 'Tune',
     keys: 'c',
-    does: 'Original or tinted',
-    more: 'An opacity you changed keeps the same multiple of the default.',
+    does: does.originalOrTinted(),
+    more: does.opacityMore(),
     press: 'c',
   },
-  { group: 'Tune', keys: 'x', does: 'Cut the background out or put it back', press: 'x', onBar: true },
+  { group: 'Tune', keys: 'x', does: does.cutOutOrBack(), press: 'x', onBar: true },
   {
     group: 'Finish',
     keys: 'enter',
-    does: 'Install it',
-    more: 'The tuning installs with the picture.',
+    does: does.installIt(),
+    more: does.tuningInstallsMore(),
     press: 'enter',
   },
-  { group: 'Finish', keys: 'esc', does: 'Back to the pictures', press: 'esc' },
+  { group: 'Finish', keys: 'esc', does: does.backToPictures(), press: 'esc' },
 ]
 
 const KEYS: Record<Mode['on'], Key[]> = {
   tune: TUNE_KEYS,
   grid: [
-    { group: 'Move', keys: '←↑↓→ / h j k l', does: 'Move between pictures' },
-    { group: 'Move', keys: 'pgup  pgdn  home  end', does: 'Move a page, or to either end' },
-    { group: 'Picture', keys: 'enter', does: 'Try it on', press: 'enter' },
-    { group: 'Picture', keys: 'space', does: 'Unfold a set of ×N', press: ' ' },
+    { group: 'Move', keys: '←↑↓→ / h j k l', does: does.moveBetween() },
+    { group: 'Move', keys: 'pgup  pgdn  home  end', does: does.movePage() },
+    { group: 'Picture', keys: 'enter', does: does.tryItOn(), press: 'enter' },
+    { group: 'Picture', keys: 'space', does: does.unfoldSet(), press: ' ' },
     OPEN,
     {
       group: 'Picture',
       keys: 'ctrl+v / v',
-      does: 'Try on a picture of your own',
-      more: 'From the clipboard. Dropping one on the window or pasting its link works too.',
+      does: does.ownPicture(),
+      more: does.ownPictureGridMore(),
       press: 'v',
     },
     {
       group: 'Search',
       keys: 'tab  shift+tab',
-      does: 'Switch the site',
-      more: `all, ${SITES.map((site) => site.name).join(', ')}`,
+      does: does.switchSite(),
+      more: does.siteNames(SITES.map((site) => site.name).join(', ')),
       press: 'tab',
     },
-    { group: 'Search', keys: '/', does: 'Search a tag, a post link or an id', press: '/' },
+    { group: 'Search', keys: '/', does: does.searchTag(), press: '/' },
     {
       group: 'Search',
       keys: '1-9',
-      does: 'Turn a tag on or off',
-      more: "The tags row holds the character's own tags, then danbooru's related characters.",
+      does: does.turnTag(),
+      more: does.tagsRowMore(),
     },
-    { group: 'Search', keys: 'c', does: 'Cutouts or every post', press: 'c' },
+    { group: 'Search', keys: 'c', does: does.cutoutsOrAll(), press: 'c' },
     {
       group: 'Search',
       keys: 's',
-      does: 'Open the settings',
-      more: 'Rating, block, posts, solo, order, sets and remove bg.',
+      does: does.openSettings(),
+      more: does.settingsMore(),
       press: 's',
     },
     {
       group: 'Search',
       keys: 'a',
-      does: 'Open the advanced filters',
-      more: 'Min score, min size, sites, hide, hide tags and PNG only. Advanced › in the settings opens them too.',
+      does: does.openAdvanced(),
+      more: does.advancedMore(),
       press: 'a',
     },
-    { group: 'Finish', keys: 'esc', does: 'Back to preview', press: 'esc' },
+    { group: 'Finish', keys: 'esc', does: does.backToPreview(), press: 'esc' },
   ],
   try: [
-    { group: 'Move', keys: '←→ / h l / , .', does: 'Choose a picture', onBar: true },
+    { group: 'Move', keys: '←→ / h l / , .', does: does.choosePicture(), onBar: true },
     {
       group: 'Picture',
       keys: 'enter',
-      does: 'Install it',
-      more: 'Pictures install one after another in the order you pick them, and you can keep browsing. After a picture fails to arrive, enter fetches it again.',
+      does: does.installIt(),
+      more: does.installQueueMore(),
       press: 'enter',
       onBar: true,
     },
     {
       group: 'Picture',
       keys: '↑↓',
-      does: 'Move to colors, size, position and opacity',
-      more: 'The tuning installs with the picture.',
+      does: does.moveToTuning(),
+      more: does.tuningInstallsMore(),
       onBar: true,
     },
     {
       group: 'Picture',
       keys: 'c',
-      does: 'Original or tinted',
-      more: 'The picture installs in the colors shown.',
+      does: does.originalOrTinted(),
+      more: does.pictureInColorsMore(),
       press: 'c',
       onBar: true,
     },
     {
       group: 'Picture',
       keys: 'x',
-      does: 'Cut the background out or put it back',
-      more: 'On an opaque picture.',
+      does: does.cutOutOrBack(),
+      more: does.cutOutMore(),
       press: 'x',
       onBar: true,
     },
     {
       group: 'Picture',
       keys: 'i',
-      does: 'Show the details',
-      more: 'Characters, works, tags, rating and file, under Post, Source and Artist.',
+      does: does.showDetails(),
+      more: does.detailsMore(),
       press: 'i',
       onBar: true,
     },
     {
       group: 'Picture',
       keys: 'shift+←→',
-      does: 'Switch the sample',
+      does: does.switchSample(),
       more: SCENES.map((scene) => scene.name).join(', '),
       onBar: true,
     },
@@ -2115,19 +2105,19 @@ const KEYS: Record<Mode['on'], Key[]> = {
     {
       group: 'Picture',
       keys: 'ctrl+v / v',
-      does: 'Try on a picture of your own',
-      more: 'From the clipboard, or drop one on the window.',
+      does: does.ownPicture(),
+      more: does.ownPictureTryMore(),
       press: 'v',
     },
-    { group: 'Finish', keys: 'esc', does: 'Back to the grid', press: 'esc', onBar: true },
+    { group: 'Finish', keys: 'esc', does: does.backToGrid(), press: 'esc', onBar: true },
   ],
 }
 
 export const FIND_MARKS: Legend = [
-  [MARKS.link, 'opens in a browser'],
-  [MARKS.on, 'a picture of your own'],
-  [MARKS.gutter, 'the picture on show'],
-  [MARKS.queued, 'waiting to install'],
+  [MARKS.link, does.legendLink()],
+  [MARKS.on, does.legendOwn()],
+  [MARKS.gutter, does.legendOnShow()],
+  [MARKS.queued, does.legendQueued()],
 ]
 
 export function findTopics(view: FindView, press: (key: string) => void): Topic[] {
@@ -2145,7 +2135,7 @@ export function findTopics(view: FindView, press: (key: string) => void): Topic[
 
       return { ...topic, ...(runs ? { run } : {}) }
     }),
-    { group: 'Help', keys: '? / esc', does: 'Close help', run: () => {} },
+    { group: 'Help', keys: '? / esc', does: does.closeHelp(), run: () => {} },
   ]
 }
 
@@ -2163,7 +2153,7 @@ function lowered(label: string): string {
 function pageAbout(settings: readonly Row[], advanced: boolean): string {
   const names = settings.flatMap((row) => (Boolean(row.advanced) === advanced ? [] : [lowered(row.label)]))
 
-  return `${advanced ? 'Back to' : 'More filters:'} ${names.join(', ')} — enter opens the page, or a from any row`
+  return say.pageAbout(advanced, names.join(', '))
 }
 
 export function stepped(choices: readonly string[], value: string, step: 1 | -1): string {
@@ -2280,10 +2270,10 @@ function pack(list: Chip[], room: number): Chip[][] {
 
 function standard(row: Row): string {
   if (row.multi && row.choices.every((choice) => row.default.split(' ').includes(choice))) {
-    return 'Default all'
+    return say.defaultAll()
   }
 
-  return `Default ${row.default && row.default !== row.multi?.none ? row.default : 'none'}`
+  return say.defaultValue(row.default && row.default !== row.multi?.none ? row.default : 'none')
 }
 
 function tally(view: Seen, counts: readonly Count[] | undefined): string {
@@ -2292,14 +2282,14 @@ function tally(view: Seen, counts: readonly Count[] | undefined): string {
   }
 
   if (!counts) {
-    return `${view.tag}: counting…`
+    return say.counting(view.tag)
   }
 
-  const each = counts.map(
-    ({ site, count }) => `${site} ${count === undefined ? 'no count' : count.toLocaleString('en-US')}`,
+  const each = counts.map(({ site, count }) =>
+    say.siteCount(site, count === undefined ? say.noCount() : count.toLocaleString('en-US')),
   )
 
-  return `${view.tag}: ${each.join(SEP)}`
+  return say.counts(view.tag, each.join(SEP))
 }
 
 function panelKeys(shown: Panel, row: Row | undefined): Foot {
@@ -2378,7 +2368,7 @@ function panel(lines: Line[], cols: number, rows: number, view: Seen, shown: Pan
     ...view.settings.map((row) => wrapped(row.about, text).length),
   )
 
-  const worst = `${view.tag}: ${SITES.map((site) => `${site.name} 0,000,000`).join(SEP)}`
+  const worst = `${view.tag}: ${SITES.map((site) => say.siteCount(site.name, '0,000,000')).join(SEP)}`
 
   const countRoom = view.tag
     ? Math.max(wrapped(worst, text).length, wrapped(tally(view, shown.counts), text).length)
@@ -2564,7 +2554,7 @@ export function renderFind(told: FindView, cols: number, rows: number): Frame {
 
   if (cols < MIN.cols || rows < MIN.rows) {
     lines[0]?.put(0, 'ttheme find', B + accent)
-    lines[1]?.put(0, `Needs ${MIN.cols}×${MIN.rows} — now ${cols}×${rows}`)
+    lines[1]?.put(0, say.tooSmall(MIN.cols, MIN.rows, cols, rows))
     lines[2]?.put(0, capped('esc back'), D, undefined, { kind: 'key', key: 'esc' })
 
     return { lines: lines.map((l) => l.render()), images, zones: zonesOf(lines), loader: false, tick: false }

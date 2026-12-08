@@ -232,7 +232,7 @@ test('a picture that cannot be drawn again says so once, then once more only whe
   const said = () => lines.splice(0)
   const left = () => said().filter((line) => line.includes('left as it was'))
   assert.equal(await again(), 0)
-  assert.deepEqual(left(), [`  ▢ ttheme/orla ${bare.key} — no original to draw it from, left as it was`])
+  assert.deepEqual(left(), [`  ▢ ttheme/orla ${bare.key}, no original to draw it from, left as it was`])
   assert.equal(rackOf(at.dataHome, 'ttheme/orla')[0]?.stem, bare.stem)
   assert.equal(await again(), 0)
   assert.equal(await again(), 0)
@@ -313,7 +313,7 @@ test('a listed picture whose fetch failed is owed until it arrives, and one the 
 
   const dir = backgroundsDir(at.dataHome)
   assert.equal(said.length, 1)
-  assert.match(said[0] ?? '', /^ {2}▢ ttheme\/orla {2}konachan 7 — /)
+  assert.match(said[0] ?? '', /^ {2}▢ ttheme\/orla {2}konachan 7, /)
   assert.deepEqual(owedOf(readStore(dir), 'ttheme/orla'), ['konachan_7'])
   assert.deepEqual(owedPictures(at.dataHome, listed).pictures, [{ site: 'konachan', id: 7 }])
   dropImage(at.dataHome, 'ttheme/orla', 'konachan_8')

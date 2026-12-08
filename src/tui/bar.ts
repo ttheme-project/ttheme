@@ -1,4 +1,5 @@
 import { cells } from '../core/text.ts'
+import { updateHint } from '../messages/tui/bar.ts'
 import { fit, spread } from './ansi.ts'
 import type { ReleaseLine } from './notice.ts'
 import { hintOf, pillOf } from './parts.ts'
@@ -21,7 +22,7 @@ export interface Bar {
 
 const KEPT = ['?', 'enter']
 
-const UPDATE_KEY: Hint = ['alt+u', 'update']
+const UPDATE_KEY: Hint = ['alt+u', updateHint()]
 
 export function keyed(standing: ReleaseLine | undefined): boolean {
   return standing?.standing === 'newer'

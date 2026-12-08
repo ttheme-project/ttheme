@@ -3,6 +3,7 @@ import { aboutOf } from '../../core/commons.ts'
 import type { PaletteEntry } from '../../core/manifest.ts'
 import { counted, inert } from '../../core/text.ts'
 import { BUILTIN } from '../../core/theme.ts'
+import * as say from '../../messages/tui/browse.ts'
 import { shownSource } from '../../store/sources.ts'
 import { fit, wrapText } from '../ansi.ts'
 import { type Bar, barLine, type Hint } from '../bar.ts'
@@ -111,12 +112,12 @@ export class Review {
 
     const title =
       this.phase === 'review'
-        ? `${p.bold('Review changes')}`
+        ? p.bold(say.reviewTitle())
         : this.phase === 'applying'
-          ? p.bold('Applying changes')
+          ? p.bold(say.applyingTitle())
           : this.stopped
-            ? `${p.error(MARKS.miss)} ${p.bold('Stopped')}`
-            : `${p.bold(`${MARKS.ok} Applied`)} ${p.dim(this.summary() ? `(${this.summary()})` : '')}`
+            ? `${p.error(MARKS.miss)} ${p.bold(say.stoppedTitle())}`
+            : `${p.bold(`${MARKS.ok} ${say.appliedTitle()}`)} ${p.dim(this.summary() ? `(${this.summary()})` : '')}`
 
     const room = this.host.span()
     const most = Math.max(0, lines.length - room)
@@ -137,7 +138,7 @@ export class Review {
       (review
         ? { badge: 'BROWSE (APPLY)', keys: [...scroll, ['enter', 'apply']], right: ['esc', 'back'] }
         : this.phase === 'applying'
-          ? { badge: 'BROWSE (APPLY)', note: 'Keys wait until it ends', keys: [] }
+          ? { badge: 'BROWSE (APPLY)', note: say.applyingNote(), keys: [] }
           : { badge: 'BROWSE (APPLY)', keys: scroll, right: ['enter', 'close'] })
 
     const text = [
@@ -166,9 +167,9 @@ export class Review {
     const rows: string[] = []
 
     for (const m of staged.adds.values()) {
-      const auto = m.source !== BUILTIN && staged.auto(m) ? 'updates on its own' : ''
+      const auto = m.source !== BUILTIN && staged.auto(m) ? say.updatesOnItsOwn() : ''
       rows.push(
-        `+ ${m.id}  ${p.dim([m.source === BUILTIN ? 'Built in' : m.shown, counted(m.entries.length), auto].filter(Boolean).join(SEP))}`,
+        `+ ${m.id}  ${p.dim([m.source === BUILTIN ? say.builtIn() : m.shown, counted(m.entries.length), auto].filter(Boolean).join(SEP))}`,
       )
     }
 
@@ -176,7 +177,7 @@ export class Review {
       const m = staged.marketplaces.find((x) => x.source === source)
       const stay = (m?.entries ?? []).filter((e) => installed.has(e.name) && picked.has(e.name))
       rows.push(
-        `- ${m?.id ?? source}  ${p.dim([m?.shown ?? shownSource(source), stay.length > 0 ? `its ${counted(stay.length)} installed keep working` : ''].filter(Boolean).join(SEP))}`,
+        `- ${m?.id ?? source}  ${p.dim([m?.shown ?? shownSource(source), stay.length > 0 ? say.keepWorking(counted(stay.length)) : ''].filter(Boolean).join(SEP))}`,
       )
     }
 
@@ -184,7 +185,7 @@ export class Review {
       const m = staged.marketplaces.find((x) => x.source === source)
 
       if (m) {
-        rows.push(`${MARKS.auto} ${m.id}  ${p.dim(on ? 'updates on its own from now' : 'stops updating on its own')}`)
+        rows.push(`${MARKS.auto} ${m.id}  ${p.dim(say.autoOnNow(on))}`)
       }
     }
 
@@ -204,18 +205,22 @@ export class Review {
       `   ${sign} ${e.name.padEnd(width)}  ${p.dim(aboutOf(works, e.subject)?.work.name ?? '')}`
 
     const counts = [
-      names.length > 0 ? `${names.length} to install` : '',
-      dropped.length > 0 ? `${dropped.length} to remove` : '',
-      renewed.length > 0 ? `${renewed.length} to update` : '',
+      names.length > 0 ? say.toInstallCount(names.length) : '',
+      dropped.length > 0 ? say.toRemoveCount(dropped.length) : '',
+      renewed.length > 0 ? say.toUpdateCount(renewed.length) : '',
     ].filter(Boolean)
 
     return [
       ...(marketplaces.length > 0
-        ? [` ${p.bold('Marketplaces')} ${p.dim(`(${marketplaces.length})`)}`, ...marketplaces.map((r) => `   ${r}`), '']
+        ? [
+            ` ${p.bold(say.marketplacesHead())} ${p.dim(`(${marketplaces.length})`)}`,
+            ...marketplaces.map((r) => `   ${r}`),
+            '',
+          ]
         : []),
       ...(counts.length > 0
         ? [
-            ` ${p.bold('Palettes')} ${p.dim(`(${counts.join(SEP)})`)}`,
+            ` ${p.bold(say.palettesHead())} ${p.dim(`(${counts.join(SEP)})`)}`,
             ...names.map((e) => palette('+', e)),
             ...dropped.map((e) => palette('-', e)),
             ...renewed.map((e) => palette(MARKS.update, e)),
@@ -231,11 +236,11 @@ export class Review {
     const renewed = staged.result().renew.length
 
     return [
-      added > 0 ? `${added} marketplace${added === 1 ? '' : 's'} added` : '',
-      staged.removes.size > 0 ? `${staged.removes.size} removed` : '',
-      names.length > 0 ? `${names.length} installed` : '',
-      dropped.length > 0 ? `${dropped.length} removed` : '',
-      renewed > 0 ? `${renewed} updated` : '',
+      added > 0 ? say.addedSummary(added) : '',
+      staged.removes.size > 0 ? say.removedSummary(staged.removes.size) : '',
+      names.length > 0 ? say.installedCount(names.length) : '',
+      dropped.length > 0 ? say.removedSummary(dropped.length) : '',
+      renewed > 0 ? say.updatedSummary(renewed) : '',
     ]
       .filter(Boolean)
       .join(SEP)
@@ -247,7 +252,7 @@ export class Review {
 
     if (this.phase === 'applying') {
       const frame = SPINNER[this.host.beat() % SPINNER.length]
-      lines.push(` ${p.dim(`${frame} ${this.working || 'Working…'}`)}`)
+      lines.push(` ${p.dim(`${frame} ${this.working || say.working()}`)}`)
     } else if (this.stopped) {
       lines.push(
         '',

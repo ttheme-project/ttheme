@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Mode, Setting } from '../core/mode.ts'
 import { owned } from '../core/theme.ts'
+import { editBlock, ownColors, writeFile } from '../messages/terminals.ts'
 import { type DataHome, ttData, ttTerminals } from '../store/paths.ts'
 import {
   fromHome,
@@ -105,8 +106,8 @@ export const ghostty: Wiring = {
   },
   plan(now) {
     return [
-      `Edit ${tilde(ghosttyConfig(now.configHome), now.home)} — a ttheme block: config-file`,
-      `Write ${tilde(ghosttyOwn(now.dataHome), now.home)} — ${blockKeys(ownText(now))}`,
+      editBlock(tilde(ghosttyConfig(now.configHome), now.home), 'config-file'),
+      writeFile(tilde(ghosttyOwn(now.dataHome), now.home), blockKeys(ownText(now))),
     ]
   },
   notes(now) {
@@ -116,14 +117,12 @@ export const ghostty: Wiring = {
     return [
       ...(command && rotates(now)
         ? [
-            `${tilde(command, now.home)} sets its own command — ttheme leaves it, so a new tab takes its palette once zsh starts`,
+            `${tilde(command, now.home)} sets its own command, which ttheme leaves, so a new tab takes its palette once zsh starts`,
           ]
         : []),
-      ...(colors
-        ? [`${tilde(colors, now.home)} sets its own colors, which win over a theme — remove them to open with ttheme's`]
-        : []),
+      ...(colors ? [ownColors(tilde(colors, now.home), 'a theme')] : []),
     ]
   },
-  next: () => ['Restart Ghostty   New tabs pick up its config'],
+  reload: { how: 'restart', what: 'config' },
   unwire: (at) => ({ edits: stripped(ghosttyConfig(at.configHome), removeBlock), removals: [], touches: [] }),
 }

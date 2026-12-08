@@ -74,7 +74,7 @@ __tt_behind() {
   [[ -n $TTHEME_LAYER ]] || return 1
   __tt_current
   [[ -n $REPLY && $REPLY != $TTHEME_LAYER ]] || return 1
-  print -ru2 -- "ttheme: $REPLY is installed — \`exec zsh\` or a new tab runs it"
+  print -ru2 -- "ttheme: $REPLY is installed, \`exec zsh\` or a new tab runs it"
 }
 
 __tt_palettes_load() {

@@ -1,5 +1,6 @@
 import { cells } from '../../core/text.ts'
 import { BUILTIN } from '../../core/theme.ts'
+import * as say from '../../messages/tui/browse.ts'
 import { isRemote, parseSource, shownSource } from '../../store/sources.ts'
 import { fit } from '../ansi.ts'
 import { rowSpot } from '../palette-prompt.ts'
@@ -11,8 +12,6 @@ import type { Detail, Spot } from './types.ts'
 export const EMPTY: Detail = { title: '', lines: [], brief: '' }
 
 export const MIN_ITEMS = 3
-
-export const FAILED = 'Update failed'
 
 export function more(p: Paint, step: number, count: number, pane?: string): string {
   return zone({ kind: 'page', step, ...(pane ? { pane } : {}) } satisfies Spot, p.dim(moreOf(step, count)), LOOKS.flat)
@@ -33,7 +32,7 @@ export function typedSource(text: string): string | undefined {
 }
 
 export function whereOf(source: string): string {
-  return source === BUILTIN ? 'Built in' : isRemote(source) ? source : shownSource(source)
+  return source === BUILTIN ? say.builtIn() : isRemote(source) ? source : shownSource(source)
 }
 
 export function cap(text: string): string {

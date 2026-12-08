@@ -23,6 +23,7 @@ import { type Block, setBlocks, setText } from '../core/sets.ts'
 import { listOf } from '../core/slots.ts'
 import { isBuiltin, nameProblem, publisherOf, type SharedPicture, slugOf, type Theme } from '../core/theme.ts'
 import { upstreamFrom } from '../core/upstream.ts'
+import * as msg from '../messages/craft.ts'
 import { dropImage, imageKey, rackOf, showImage } from '../pictures/backdrop.ts'
 import {
   available,
@@ -62,7 +63,7 @@ export async function thisTab(): Promise<string | undefined> {
     return undefined
   }
 
-  const yes = await p.confirm({ message: `Use ${worn}, the palette this tab shows?` })
+  const yes = await p.confirm({ message: msg.useWorn(worn) })
 
   if (p.isCancel(yes) || !yes) {
     throw new Cancelled()
@@ -92,17 +93,20 @@ function nameIn(view: Manifest, name: string, home: string, installed: readonly 
 function sayProposed(id: string, proposals: readonly Proposal[]): void {
   if (proposals.length > 0) {
     console.log(
-      `  ${id} proposes ${proposals.map((p) => p.work.id).join(', ')} in its works/ — the commons does not hold ${proposals.length === 1 ? 'it' : 'them'} whole`,
+      msg.proposes(
+        id,
+        proposals.map((p) => p.work.id),
+      ),
     )
   }
 }
 
 function publisherText(name: string): string {
-  return isBuiltin(name) ? 'the built-in marketplace' : publisherOf(name)
+  return isBuiltin(name) ? msg.builtinMarketplace() : publisherOf(name)
 }
 
 function whereOf(entry: PaletteEntry, works: readonly Work[]): string {
-  return aboutOf(works, entry.subject)?.work.name ?? 'an original'
+  return aboutOf(works, entry.subject)?.work.name ?? msg.anOriginal()
 }
 
 export function install(homes: Homes, manifest: Manifest, names: string[]) {
@@ -121,7 +125,7 @@ export function install(homes: Homes, manifest: Manifest, names: string[]) {
 function movesText(moves: Move[]): string[] {
   const pad = Math.max(0, ...moves.map((m) => m.slot.length))
 
-  return moves.map((m) => `  ${m.slot.padEnd(pad)}  ${m.from} → ${m.to}  ${m.rule}`)
+  return moves.map((m) => msg.move(m.slot.padEnd(pad), m.from, m.to, m.rule))
 }
 
 function wears(p: PaletteEntry): string {
@@ -150,7 +154,7 @@ async function fileInto(
   const problem = nameProblem(full)
 
   if (problem) {
-    throw new Error(`${full} ${problem}`)
+    throw new Error(msg.badName(full, problem))
   }
 
   let subject: string | undefined
@@ -158,20 +162,18 @@ async function fileInto(
   try {
     subject = readOwnText(full, text).subject
   } catch (error) {
-    throw new Error(`${what} cannot be added — ${messageOf(error)}`, { cause: error })
+    throw new Error(msg.cannotAdd(what, messageOf(error)), { cause: error })
   }
 
   const own = ownFile(homes.configHome, full)
 
   if (own && own.text !== text) {
     if (!interactive()) {
-      throw new Error(
-        `${full} already exists — run this in a terminal to replace it, or \`ttheme edit ${full}\` changes it`,
-      )
+      throw new Error(msg.existsHere(full))
     }
 
     const replace = await p.confirm({
-      message: `${full} already exists — replace it with ${what}?`,
+      message: msg.replacePrompt(full, what),
       initialValue: false,
     })
 
@@ -195,7 +197,7 @@ export async function adopt(homes: Homes, code: string, manifest: Manifest, into
   for (const entry of readCodes(code)) {
     if (publisherOf(entry.name) === '') {
       const text = paletteToml(draftOf(entry))
-      const name = await fileInto(homes, entry.name, text, into, `the ${entry.name} in the link`)
+      const name = await fileInto(homes, entry.name, text, into, msg.inLink(entry.name))
       entries.push({ ...entry, name })
       continue
     }
@@ -205,7 +207,7 @@ export async function adopt(homes: Homes, code: string, manifest: Manifest, into
     if (twin && wears(twin) !== wears(entry)) {
       refused.push({
         name: entry.name,
-        why: `is already in ${publisherText(entry.name)} and differs — \`ttheme add ${entry.name}\` installs that one`,
+        why: msg.differs(publisherText(entry.name), entry.name),
       })
     } else {
       entries.push(entry)
@@ -233,7 +235,7 @@ export async function takeFile(homes: Homes, file: string, into: string | undefi
   try {
     text = readFileSync(path, 'utf8')
   } catch {
-    throw new Error(`${file} cannot be read`)
+    throw new Error(msg.cannotRead(file))
   }
 
   let blocks: Block[]
@@ -241,13 +243,13 @@ export async function takeFile(homes: Homes, file: string, into: string | undefi
   try {
     blocks = setBlocks(basename(path), text).blocks
   } catch (error) {
-    throw new Error(`${file} cannot be added — ${messageOf(error)}`, { cause: error })
+    throw new Error(msg.cannotAdd(file, messageOf(error)), { cause: error })
   }
 
   const names: string[] = []
 
   for (const block of blocks) {
-    names.push(await fileInto(homes, block.slug, block.text, into, `${block.slug} in ${file}`))
+    names.push(await fileInto(homes, block.slug, block.text, into, msg.inFile(block.slug, file)))
   }
 
   return names
@@ -356,21 +358,21 @@ export async function runNew(name: string, from: string | undefined, into: strin
   const problem = nameProblem(full)
 
   if (problem) {
-    throw new InputError(`${full} ${problem}`)
+    throw new InputError(msg.badName(full, problem))
   }
 
   if (publisherOf(full) !== marketplace.id) {
-    throw new Error(`palettes in ${marketplace.dir} are named ${marketplace.id}/<palette> — ${full} belongs elsewhere`)
+    throw new Error(msg.belongsElsewhere(marketplace.dir, marketplace.id, full))
   }
 
   if (ownFile(homes.configHome, full)) {
-    throw new Error(`${full} already exists — \`ttheme edit ${full}\` changes it`)
+    throw new Error(msg.existsEdit(full))
   }
 
   const source = from ? find(available(homes, manifest).palettes, from, readInstalled(homes).palettes) : undefined
 
   if (!interactive()) {
-    throw new Error('new opens the palette editor — run it in a terminal')
+    throw new Error(msg.needsEditor('new'))
   }
 
   const plain = source
@@ -392,7 +394,7 @@ export async function runNew(name: string, from: string | undefined, into: strin
   }
 
   const edited = await editColors({
-    title: 'New palette',
+    title: msg.newTitle(),
     name: full,
     ...(kept ? { colors: kept } : {}),
     palettes: choicesOf(homes, manifest, full),
@@ -405,7 +407,7 @@ export async function runNew(name: string, from: string | undefined, into: strin
 
   if (!edited) {
     shelf.discard()
-    console.log('Nothing made')
+    console.log(msg.nothingMade())
 
     return EXIT.unchanged
   }
@@ -413,14 +415,14 @@ export async function runNew(name: string, from: string | undefined, into: strin
   const path = writeOwn(homes.configHome, full, toml(edited))
   const proposed = writeProposals(homes, marketplace.dir, [rest.subject])
   const { state: now } = install(homes, manifest, [full])
-  console.log(`  + ${full}${source ? `  from ${source.name}` : ''}\n    ${path}`)
+  console.log(msg.made(full, source?.name, path))
   sayProposed(marketplace.id, proposed)
   await bringPictures(
     homes,
     available(homes, manifest).palettes.filter((e) => e.name === full),
     now.terminals,
   )
-  console.log(`\n\`ttheme use ${full}\` uses it   \`ttheme edit ${full}\` opens it again`)
+  console.log(msg.madeHint(full))
 
   return EXIT.done
 }
@@ -439,17 +441,17 @@ export async function runEdit(name: string): Promise<number> {
   const own = mineAt(homes.configHome, full)
 
   if (!interactive()) {
-    throw new Error('edit opens the palette editor — run it in a terminal')
+    throw new Error(msg.needsEditor('edit'))
   }
 
   if (!own) {
     const count = await editTone(homes, full, false)
     console.log(
       count === undefined
-        ? 'Nothing changed'
+        ? msg.nothingChanged()
         : count === 0
-          ? `${full} is back to its own colors`
-          : `Saved ${full}  ${tunedText(count)} — R then s in \`ttheme edit ${full}\` puts its own colors back`,
+          ? msg.backToOriginal(full)
+          : msg.savedTuning(full, count),
     )
 
     return count === undefined ? EXIT.unchanged : EXIT.done
@@ -461,7 +463,7 @@ export async function runEdit(name: string): Promise<number> {
   try {
     theme = readOwnText(full, before)
   } catch (error) {
-    throw new Error(`${full} in ${own.path} cannot be read — ${messageOf(error)}`, { cause: error })
+    throw new Error(msg.unreadable(full, own.path, messageOf(error)), { cause: error })
   }
 
   const shelf = shelfFor(homes, full)
@@ -485,7 +487,7 @@ export async function runEdit(name: string): Promise<number> {
   }
 
   const edited = await editColors({
-    title: 'Edit palette',
+    title: msg.editTitle(),
     name: full,
     colors: colorsOfTheme(shade),
     ...(clash ? { original: clash.original, against: clash.against, notice: clashNote(clash) } : {}),
@@ -499,7 +501,7 @@ export async function runEdit(name: string): Promise<number> {
 
   if (!edited) {
     shelf.discard()
-    console.log('Nothing changed')
+    console.log(msg.nothingChanged())
 
     return EXIT.unchanged
   }
@@ -508,7 +510,7 @@ export async function runEdit(name: string): Promise<number> {
 
   if (after === before) {
     const kept = shelf.added() > 0
-    console.log(kept ? `Kept the pictures you added to ${full}` : 'Nothing changed')
+    console.log(kept ? msg.keptPictures(full) : msg.nothingChanged())
 
     return kept ? EXIT.done : EXIT.unchanged
   }
@@ -519,15 +521,11 @@ export async function runEdit(name: string): Promise<number> {
     sync(homes, manifest, state)
   }
 
-  console.log(
-    `Saved ${full}${state.palettes.includes(full) ? ' — new tabs and `ttheme use` use it' : ` — \`ttheme add ${full}\` installs it`}`,
-  )
+  console.log(msg.savedOwn(full, state.palettes.includes(full)))
   const failing = failuresOf(full, after, mode)
 
   if (failing.length > 0) {
-    console.log(
-      `\nIt fails these contrast checks:\n${failing.join('\n')}\n\`ttheme check --fix ${full}\` suggests colors that pass`,
-    )
+    console.log(msg.failsChecks(full, failing))
   }
 
   return EXIT.done
@@ -550,13 +548,13 @@ export async function runTone(name: string, action: string): Promise<number> {
 
     writeTone(homes.configHome, withTone(tone, base.name, modeOf(base), {}))
     sync(homes, readMarketplaces(homes), readInstalled(homes))
-    process.stderr.write('Back to the original colors')
+    process.stderr.write(msg.backToOriginalColors())
 
     return 0
   }
 
   if (action !== 'edit') {
-    throw new InputError(`tone takes edit or reset, not ${action}`)
+    throw new InputError(msg.toneTakes(action))
   }
 
   if (!interactive()) {
@@ -569,13 +567,9 @@ export async function runTone(name: string, action: string): Promise<number> {
     return EXIT.unchanged
   }
 
-  process.stderr.write(count === 0 ? 'Back to the original colors' : `Saved  ${tunedText(count)}`)
+  process.stderr.write(count === 0 ? msg.backToOriginalColors() : msg.toneSaved(count))
 
   return 0
-}
-
-function tunedText(count: number): string {
-  return `${count} ${count === 1 ? 'color' : 'colors'} tuned`
 }
 
 async function editTone(homes: Homes, name: string, hosted: boolean): Promise<number | undefined> {
@@ -584,7 +578,7 @@ async function editTone(homes: Homes, name: string, hosted: boolean): Promise<nu
 
   const edited = await editColors(
     {
-      title: 'Edit palette',
+      title: msg.editTitle(),
       name: base.name,
       colors: colorsOfTheme(toTheme(worn)),
       original: colorsOfTheme(toTheme(base)),
@@ -618,12 +612,12 @@ export function runCheck(name: string, fix = false): number {
   const state = readInstalled(homes)
   const view = available(homes, manifest)
   const entry = find(view.palettes, name, state.palettes)
-  console.log(`${entry.name}  ${whereOf(entry, view.works)}\n`)
+  console.log(msg.checkHeader(entry.name, whereOf(entry, view.works)))
   console.log(gateLines(entry).join('\n'))
   const failures = gateFailures(entry)
 
   if (failures.length === 0) {
-    console.log('\nPasses every contrast check')
+    console.log(msg.passesChecks())
 
     return 0
   }
@@ -631,19 +625,17 @@ export function runCheck(name: string, fix = false): number {
   const { theme, moves, left } = fixGate(toTheme(entry))
 
   if (moves.length === 0) {
-    console.log('\nNo color change fixes it — pick other colors')
+    console.log(msg.noFix())
 
     return 1
   }
 
-  console.log(
-    `\n${left.length === 0 ? 'These colors pass' : 'These colors come closer'}:\n${movesText(moves).join('\n')}`,
-  )
+  console.log(msg.fixes(left.length === 0, movesText(moves)))
   const own = mineAt(homes.configHome, entry.name)
   const theirs = !own
 
   if (!fix) {
-    console.log(`\n\`ttheme check --fix ${entry.name}\` writes them${theirs ? ' as your tuning of it' : ''}`)
+    console.log(msg.fixHint(entry.name, theirs))
 
     return 1
   }
@@ -655,9 +647,7 @@ export function runCheck(name: string, fix = false): number {
       withTone(readTone(homes.configHome), entry.name, modeOf(base), overrideOf(base, listOf(colorsOfTheme(theme)))),
     )
     sync(homes, manifest, state)
-    console.log(
-      `\nSaved as your tuning of ${entry.name} — R then s in \`ttheme edit ${entry.name}\` puts its own colors back`,
-    )
+    console.log(msg.savedFixTuning(entry.name))
 
     return left.length === 0 ? 0 : 1
   }
@@ -670,7 +660,7 @@ export function runCheck(name: string, fix = false): number {
     sync(homes, manifest, state)
   }
 
-  console.log(`\nWrote ${path}`)
+  console.log(msg.wrote(path))
 
   return left.length === 0 ? 0 : 1
 }

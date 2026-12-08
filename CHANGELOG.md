@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- What `init`, `update`, `uninstall` and the other commands print, and the lines on every screen, now read the same way: a label and one short sentence, with a comma where a dash used to join two clauses, and one word for each thing. Every terminal tells you what to do after an install in the same words, `Restart Ghostty` or `Reloads its config by itself`, in one label column. What the lines say is unchanged.
+
 ## 1.2.123
 
 - Konsole 26.08.3 and later change a tab's palette again. That release stopped taking a color scheme from the shell, so `ttheme use`, `default`, `off`, pins and pictures left the tab as it was; now ttheme switches the tab to the palette's `ttheme:` profile over D-Bus and paints its background, text and cursor. `init` adds one more profile, `ttheme: own`, which `ttheme off` switches to. Konsole reads its profiles only when it starts, so a palette added, a mode switched or a picture changed while it runs gets its ANSI colors and picture once it restarts, and a hover in preview shows only the background, text and cursor. Older Konsole works as before.

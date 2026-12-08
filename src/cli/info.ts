@@ -4,6 +4,24 @@ import { arch, platform, release } from 'node:os'
 import pkg from '../../package.json' with { type: 'json' }
 import { SITES, unsigned } from '../core/booru.ts'
 import { detectTerminal, editorOf, isTerminal, type Terminal } from '../core/terminals.ts'
+import {
+  editorTerminal,
+  infoRow,
+  linuxLine,
+  macosLine,
+  missingSetting,
+  noneWired,
+  otherSystemLine,
+  settingSecret,
+  settingValue,
+  terminalInHost,
+  terminalLine,
+  terminalVersioned,
+  unknownShell,
+  unknownTerminal,
+  wiredUnreadable,
+  zshLine,
+} from '../messages/info.ts'
 import { readInstalled } from '../store/installed.ts'
 import { type Homes, homesOf } from '../store/paths.ts'
 import { SETTING_NAMES, settingDefault, settingPrivate } from '../store/wiring.ts'
@@ -50,9 +68,7 @@ function named(terminal: Terminal, env: Env): string {
   const version = terminalVersion(terminal, env)
   const host = hostOf(terminal, env)
 
-  return host
-    ? `${terminal}${version ? ` ${version}` : ''} in ${host}`
-    : `${terminal} ${version ?? '(version unknown)'}`
+  return host ? terminalInHost(terminal, version, host) : terminalVersioned(terminal, version)
 }
 
 export function describeTerminal(env: Env): string {
@@ -62,18 +78,17 @@ export function describeTerminal(env: Env): string {
 
   const name =
     terminal === 'unknown'
-      ? `unknown${program ? ` (TERM_PROGRAM=${program})` : ''}`
+      ? unknownTerminal(program)
       : terminal === 'editor'
-        ? `editor (${editorOf(env)})`
+        ? editorTerminal(editorOf(env))
         : named(terminal, env)
 
   const tmuxVersion = env.TERM_PROGRAM === 'tmux' ? env.TERM_PROGRAM_VERSION : undefined
 
-  return [
-    name,
-    env.TMUX ? `tmux ${tmuxVersion ?? 'yes'}` : 'tmux no',
-    env.SSH_CONNECTION || env.SSH_TTY ? 'ssh yes' : 'ssh no',
-  ].join('  ')
+  const tmux = env.TMUX ? { version: tmuxVersion } : undefined
+  const ssh = Boolean(env.SSH_CONNECTION || env.SSH_TTY)
+
+  return terminalLine(name, tmux, ssh)
 }
 
 function run(command: string, args: string[]): string | undefined {
@@ -88,7 +103,7 @@ function osLine(): string {
   const cpu = arch()
 
   if (platform() === 'darwin') {
-    return `macOS ${run('sw_vers', ['-productVersion']) ?? `(Darwin ${release()})`}  ${cpu}`
+    return macosLine(run('sw_vers', ['-productVersion']), release(), cpu)
   }
 
   if (platform() === 'linux') {
@@ -98,33 +113,33 @@ function osLine(): string {
       text = readFileSync('/etc/os-release', 'utf8')
     } catch {}
 
-    return `${/^PRETTY_NAME="?([^"\n]*)"?$/m.exec(text)?.[1] ?? 'Linux'}  linux ${release()}  ${cpu}`
+    return linuxLine(/^PRETTY_NAME="?([^"\n]*)"?$/m.exec(text)?.[1], release(), cpu)
   }
 
-  return `${platform() === 'win32' ? 'Windows' : platform()} ${release()}  ${cpu}`
+  return otherSystemLine(platform() === 'win32' ? 'Windows' : platform(), release(), cpu)
 }
 
 function shellLine(env: Env): string {
   if (env.TTHEME_ZSH) {
-    return `zsh ${env.TTHEME_ZSH}`
+    return zshLine(env.TTHEME_ZSH)
   }
 
-  return (env.SHELL ? run(env.SHELL, ['--version'])?.split('\n')[0] : undefined) ?? env.SHELL ?? 'unknown'
+  return (env.SHELL ? run(env.SHELL, ['--version'])?.split('\n')[0] : undefined) ?? env.SHELL ?? unknownShell()
 }
 
 function wiredLine(homes: Homes): string {
   try {
     const { terminals } = readInstalled(homes)
 
-    return terminals.length > 0 ? terminals.join(', ') : 'none'
+    return terminals.length > 0 ? terminals.join(', ') : noneWired()
   } catch {
-    return 'installed.json missing or unreadable'
+    return wiredUnreadable()
   }
 }
 
 function neededLine(): string | undefined {
   const missing = SITES.flatMap((site) =>
-    site.account && unsigned(site) ? [`${site.account.setting} (${site.name})`] : [],
+    site.account && unsigned(site) ? [missingSetting(site.account.setting, site.name)] : [],
   )
 
   return missing.length > 0 ? missing.join('  ') : undefined
@@ -138,7 +153,9 @@ function settingsLine(env: Env): string | undefined {
       return []
     }
 
-    return [settingPrivate(name) ? `${name}=set` : `${name}=${/\s/.test(value) ? JSON.stringify(value) : value}`]
+    return [
+      settingPrivate(name) ? settingSecret(name) : settingValue(name, /\s/.test(value) ? JSON.stringify(value) : value),
+    ]
   })
 
   return changed.length > 0 ? changed.join(' ') : undefined
@@ -158,9 +175,8 @@ export function runInfo(): void {
   ]
 
   const shown = rows.filter((row): row is [string, string] => row[1] !== undefined)
-  const width = Math.max(...shown.map(([label]) => label.length))
 
   for (const [label, value] of shown) {
-    console.log(`${label.padEnd(width)}  ${value}`)
+    console.log(infoRow(label, value))
   }
 }

@@ -24,6 +24,7 @@ import { TUNE } from '../../core/picture-panel.ts'
 import { SCENES } from '../../core/scenes.ts'
 import { characters } from '../../core/text.ts'
 import { POSITIONS } from '../../core/theme.ts'
+import * as say from '../../messages/tui/find.ts'
 import type { Pick } from '../../pictures/fit.ts'
 import { Renderer } from '../../pictures/render.ts'
 import type { Homes } from '../../store/paths.ts'
@@ -426,7 +427,7 @@ export class Finder {
         } else {
           this.boards.still()
           this.view.notice = {
-            text: 'This terminal does not report its cell size — find needs kitty graphics',
+            text: say.noCellSize(),
             tone: 'warn',
           }
         }
@@ -537,8 +538,7 @@ export class Finder {
 
     this.slowed.add(key)
     const name = SITES.find((site) => site.key === key)?.name ?? key
-    const unranked = this.view.order === 'fit' ? ', so its pictures are not ranked by color' : ''
-    this.notice(`${name} is slow to send previews${unranked}`)
+    this.notice(say.slowToSend(name, this.view.order === 'fit'))
   }
 
   private unhint(): void {
@@ -990,7 +990,7 @@ export class Finder {
       key: site.key,
       site: site.name,
       siteAnsi: site.ansi,
-      title: `${site.name} wants ${account.wants}`,
+      title: say.accountTitle(site.name, account.wants),
       about: account.ask,
       field: account.field,
       link: account.profile(site.origin),

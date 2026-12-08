@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, utimesSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { writeFile } from '../messages/terminals.ts'
 import type { Host } from '../store/host.ts'
 import { windowsTerminal as emitter, wtFragment } from './emit/windows-terminal.ts'
 import type { Wiring } from './types.ts'
@@ -68,15 +69,15 @@ export const windowsTerminal: Wiring = {
   },
   plan: (ctx) =>
     ctx.state.wtHome
-      ? [`Write ${wtFragmentPath(ctx.state.wtHome)} — its schemes, and touch settings.json so it reloads`]
+      ? [writeFile(wtFragmentPath(ctx.state.wtHome), 'its schemes, and touch settings.json so it reloads')]
       : [],
   notes: (ctx) =>
     ctx.state.wtHome
       ? []
       : [
-          'Windows Terminal: %LOCALAPPDATA% was not found — drop the release fragment into its Fragments folder yourself',
+          'Windows Terminal: %LOCALAPPDATA% was not found, so drop the release fragment into its Fragments folder yourself',
         ],
-  next: () => ['Windows Terminal  Reloads its settings by itself'],
+  reload: { how: 'self', what: 'settings' },
   unwire(_, state) {
     const wtHome = state?.wtHome
     const dir = wtHome ? dirname(wtFragmentPath(wtHome)) : undefined

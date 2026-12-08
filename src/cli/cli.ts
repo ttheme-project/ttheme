@@ -3,6 +3,21 @@ import pkg from '../../package.json' with { type: 'json' }
 import { Cancelled, Signalled } from '../core/cancelled.ts'
 import { need } from '../core/need.ts'
 import { inertLines } from '../core/text.ts'
+import {
+  choiceNotTaken,
+  connectionStopped,
+  failed,
+  missingArgument,
+  namePalette,
+  problemLine,
+  runsInShell,
+  sharingWorn,
+  tooManyArguments,
+  unknownCommand,
+  unknownOption,
+  usageOfCli,
+  usageOfVerb,
+} from '../messages/cli.ts'
 import { colorless } from '../terminals/osc.ts'
 import { interactive } from '../tui/terminal.ts'
 import { cutOff, EXIT, emit, failureOf, InputError } from './answer.ts'
@@ -67,10 +82,10 @@ const RUNS = new Map<string, Verb['run']>([
       const worn = process.env.TTHEME_WORN
 
       if (!worn) {
-        throw new UsageError('name a palette', verbNamed('share'))
+        throw new UsageError(namePalette(undefined), verbNamed('share'))
       }
 
-      console.error(`Sharing ${worn}, the palette this tab shows`)
+      console.error(sharingWorn(worn))
 
       return runShare([worn], asked)
     },
@@ -132,7 +147,7 @@ function verbNamed(name: string): Verb {
   const verb = VERBS.find((v) => v.name === name)
 
   if (!verb) {
-    throw new UsageError(name.startsWith('-') ? `unknown option '${name}'` : `unknown command '${name}'`)
+    throw new UsageError(name.startsWith('-') ? unknownOption(name) : unknownCommand(name))
   }
 
   return verb
@@ -143,7 +158,7 @@ async function paletteOf([name]: string[], verb: string): Promise<string> {
 
   if (chosen === undefined) {
     const worn = process.env.TTHEME_WORN
-    throw new UsageError(`name a palette${worn ? ` — this tab shows ${worn}` : ''}`, verbNamed(verb))
+    throw new UsageError(namePalette(worn), verbNamed(verb))
   }
 
   return chosen
@@ -204,7 +219,7 @@ export function parse(argv: readonly string[]): Invocation {
   for (const [name, { choices }] of Object.entries(verb.flags ?? {})) {
     for (const value of [parsed.values[name] ?? []].flat()) {
       if (choices && !choices.includes(String(value))) {
-        throw new UsageError(`--${name} takes ${choices.join(', ')} — not ${value}`, verb)
+        throw new UsageError(choiceNotTaken(name, choices, String(value)), verb)
       }
     }
   }
@@ -214,11 +229,11 @@ export function parse(argv: readonly string[]): Invocation {
   const most = verb.args.some((a) => a.includes('...')) ? Number.POSITIVE_INFINITY : verb.args.length
 
   if (args.length < least) {
-    throw new UsageError(`missing ${verb.args[args.length]}`, verb)
+    throw new UsageError(missingArgument(verb.args[args.length]), verb)
   }
 
   if (args.length > most) {
-    throw new UsageError(`too many arguments: ${args.slice(most).join(' ')}`, verb)
+    throw new UsageError(tooManyArguments(args.slice(most)), verb)
   }
 
   const { help: _, ...given } = parsed.values
@@ -266,7 +281,7 @@ export async function runCli(argv: readonly string[]): Promise<number> {
     running = call.verb
 
     if (!call.verb.run) {
-      throw new Error(`runs in the shell layer — open a new tab once \`${initCommand()}\` has wired it`)
+      throw new Error(runsInShell(initCommand()))
     }
 
     if (REFRESHES.has(call.verb.name)) {
@@ -294,9 +309,7 @@ export async function runCli(argv: readonly string[]): Promise<number> {
 
     const thrown = error instanceof Error ? error : new Error(String(error))
 
-    const message = inertLines(
-      cutOff(thrown) ? 'the connection stopped before the answer ended — try again' : thrown.message,
-    )
+    const message = inertLines(cutOff(thrown) ? connectionStopped() : thrown.message)
 
     const { code, reason } = failureOf(thrown, thrown instanceof UsageError)
     const problems = thrown instanceof InputError ? thrown.problems : []
@@ -307,19 +320,15 @@ export async function runCli(argv: readonly string[]): Promise<number> {
 
     if (thrown instanceof UsageError) {
       console.error(
-        thrown.verb
-          ? `ttheme ${thrown.verb.name}: ${message}\n\n${commandHelp(thrown.verb)}`
-          : `ttheme: ${message} — see \`ttheme help\``,
+        thrown.verb ? usageOfVerb(thrown.verb.name, message, commandHelp(thrown.verb)) : usageOfCli(message),
       )
 
       return code
     }
 
     const detail = process.env.TTHEME_DEBUG ? thrown.stack : undefined
-    const listed = problems.map((p) => `  ${p.path ? `${inertLines(p.path)}: ` : ''}${inertLines(p.problem)}`)
-    console.error(
-      `\nttheme${running ? ` ${running.name}` : ''}: ${detail ? inertLines(detail) : message}${listed.length > 0 ? `\n${listed.join('\n')}` : ''}${isCrash(thrown) ? '\nReport a bug with the output of `ttheme info`' : ''}`,
-    )
+    const listed = problems.map((p) => problemLine(p.path ? inertLines(p.path) : undefined, inertLines(p.problem)))
+    console.error(failed(running?.name, detail ? inertLines(detail) : message, listed, isCrash(thrown)))
 
     return code
   }

@@ -1,6 +1,8 @@
 import { accessSync, constants, existsSync, realpathSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import type { Mode } from '../core/mode.ts'
+import { row } from '../messages/row.ts'
+import { editBlock, leftAlone, writeFile } from '../messages/terminals.ts'
 import type { Host } from '../store/host.ts'
 import { ttTerminals } from '../store/paths.ts'
 import { BLOCK, fromHome, GENERATED, MANAGED, modeFor, modeSetting, removeBlock, upsertBlock } from '../store/wiring.ts'
@@ -296,8 +298,8 @@ export const foot: Wiring = {
   plan(moment: Moment) {
     return !tooOld(moment.host) && editable(footConfig(moment))
       ? [
-          `Edit ${tilde(footConfig(moment), moment.home)} — a ttheme block at its end: include`,
-          `Write ${tilde(footOwnFile(moment), moment.home)} — the startup palette as [colors-dark] and [colors-light]`,
+          editBlock(tilde(footConfig(moment), moment.home), 'include', 'at its end'),
+          writeFile(tilde(footOwnFile(moment), moment.home), 'the startup palette as [colors-dark] and [colors-light]'),
         ]
       : []
   },
@@ -307,17 +309,21 @@ export const foot: Wiring = {
 
     if (old) {
       return [
-        `foot ${old.join('.')} reads no [colors-dark] or [colors-light], which came in 1.26 — ttheme left ${tilde(config, moment.home)} alone, and tabs still change through the shell`,
+        `foot ${old.join('.')} reads no [colors-dark] or [colors-light], which came in 1.26, so ttheme left ${tilde(config, moment.home)} alone and tabs still change through the shell`,
       ]
     }
 
     return editable(config)
       ? []
       : [
-          `${tilde(config, moment.home)} cannot be written, such as by a config manager — ttheme left it alone; add \`include=${pointer(moment)}\` under [main] at its end to open with ttheme's`,
+          leftAlone(
+            tilde(config, moment.home),
+            'cannot be written, such as by a config manager',
+            `add \`include=${pointer(moment)}\` under [main] at its end to open with ttheme's`,
+          ),
         ]
   },
-  next: () => ['foot              New windows read it as they open; a foot --server once it restarts'],
+  next: () => [row('foot', 'New windows read it as they open, and a `foot --server` once it restarts')],
   unwire: (at) => ({
     edits: stripped(footConfig(at), removeBlock),
     removals: existsSync(footOwnFile(at)) ? [footOwnFile(at)] : [],

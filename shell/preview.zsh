@@ -1685,7 +1685,7 @@ __tt_pv_draw() {
   [[ $1 == hint ]] && (( ! wiped )) || pvz=()
   if (( pw < 40 || ph < 12 )); then
     __tt_capped "esc cancel"
-    local -a small=(ttheme "Needs 40×12 — now ${pw}×${ph}" "$REPLY") paint=("" "" "")
+    local -a small=(ttheme "Needs 40×12, now ${pw}×${ph}" "$REPLY") paint=("" "" "")
     (( color )) && paint=($TTHEME_SGR[bold]$ac "" $TTHEME_SGR[dim])
     for (( k = 1; k <= 3 && k <= ph; k++ )); do
       line=${small[k]}

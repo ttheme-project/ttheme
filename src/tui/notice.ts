@@ -1,3 +1,4 @@
+import { installed, keptOnUpdate, outdatedBadge, outdatedHead, updated } from '../messages/update.ts'
 import { markOf } from './parts.ts'
 import { MARKS, type Paint } from './style.ts'
 
@@ -7,41 +8,29 @@ export function advise(lines: readonly string[]): void {
   }
 }
 
-export const UPDATE_HERE = '`ttheme update` updates it'
-
-export function outdated(latest: string, running: string, how: string): string {
-  return `ttheme ${latest} is out, you have ${running} — ${how}`
-}
-
-const KEPT_ON_UPDATE = 'keeps your palettes, pins and settings'
-
 export function outdatedLines(p: Paint, latest: string, running: string, command: string): string[] {
   if (!p.color) {
-    return ['', `UPDATE  ttheme ${latest} is out, you have ${running}`, `        \`${command}\` ${KEPT_ON_UPDATE}`, '']
+    return ['', `${outdatedBadge()}  ${outdatedHead(latest, running)}`, `        \`${command}\` ${keptOnUpdate()}`, '']
   }
 
   return [
     '',
-    `${markOf(p)}  ${p.alert(' UPDATE ')}  ttheme ${p.bold(p.warn(latest))} is out, you have ${running}`,
-    `${' '.repeat(14)}${p.bold(command)} ${p.dim(KEPT_ON_UPDATE)}`,
+    `${markOf(p)}  ${p.alert(` ${outdatedBadge()} `)}  ${outdatedHead(p.bold(p.warn(latest)), running)}`,
+    `${' '.repeat(14)}${p.bold(command)} ${p.dim(keptOnUpdate())}`,
     '',
   ]
 }
 
 export function installedLines(p: Paint, version: string): string[] {
   if (!p.color) {
-    return ['', `ttheme ${version} is installed — new tabs run it, \`exec zsh\` runs it here`, '']
+    return ['', installed(version, '`exec zsh`'), '']
   }
 
-  return [
-    '',
-    `${markOf(p)}  ${p.good(MARKS.ok)} ttheme ${p.bold(p.good(version))} is installed — new tabs run it, ${p.bold('exec zsh')} runs it here`,
-    '',
-  ]
+  return ['', `${markOf(p)}  ${p.good(MARKS.ok)} ${installed(p.bold(p.good(version)), p.bold('exec zsh'))}`, '']
 }
 
 export function updatedLine(p: Paint, version: string, url: string): string {
-  return p.color ? `Updated to ${p.bold(p.good(version))}  ${url}` : `Updated to ${version}  ${url}`
+  return updated(p.color ? p.bold(p.good(version)) : version, url)
 }
 
 export type Standing = 'unknown' | 'checking' | 'current' | 'newer' | 'failed'

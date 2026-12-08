@@ -3,6 +3,7 @@ import type { Hex } from '../../core/color.ts'
 import type { PaletteEntry } from '../../core/manifest.ts'
 import { marksOf } from '../../core/mark.ts'
 import { inert } from '../../core/text.ts'
+import * as say from '../../messages/tui/browse.ts'
 import type { Tone } from '../bar.ts'
 import { Field } from '../field.ts'
 import { Help } from '../help.ts'
@@ -858,7 +859,7 @@ export class Browse {
     const clash = this.staged.named(marketplace.id)
 
     if (clash) {
-      this.network.fail(source, `${marketplace.id} already names the marketplace at ${clash.shown}`)
+      this.network.fail(source, say.nameClash(marketplace.id, clash.shown))
       this.search.landing = undefined
     } else {
       this.stage(marketplace)
@@ -879,7 +880,7 @@ export class Browse {
     if (yes) {
       this.remove(marketplace)
     } else {
-      this.notice = { text: inert(`${marketplace.id} kept`), tone: 'ok' }
+      this.notice = { text: inert(say.kept(marketplace.id)), tone: 'ok' }
     }
   }
 

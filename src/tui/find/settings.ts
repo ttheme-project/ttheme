@@ -15,6 +15,8 @@ import {
   tagList,
 } from '../../core/booru.ts'
 import { need } from '../../core/need.ts'
+import * as say from '../../messages/tui/find.ts'
+import * as about from '../../messages/tui/find-settings.ts'
 import { canRemoveBackground } from '../../pictures/cutout.ts'
 import { edit } from '../field.ts'
 import { lineStep } from '../keys.ts'
@@ -40,40 +42,39 @@ export const SETTINGS: Setting[] = [
   {
     name: 'TTHEME_FIND_RATING',
     label: 'Rating',
-    about: 'The ratings to list, each site read in its own words — space ticks one, and one stays ticked',
+    about: about.ratingAbout(),
     choices: RATINGS,
     multi: { read: ratingSet },
   },
   {
     name: 'TTHEME_FIND_BLOCK',
     label: 'Block',
-    about: 'Posts tagged with nudity or underwear are left out — space unticks one',
+    about: about.blockAbout(),
     choices: BLOCKS,
     multi: { read: blockSet, none: 'none' },
   },
   {
     name: 'TTHEME_FIND_POSTS',
     label: 'Posts',
-    about: 'Every post of the character, or only the transparent cutouts',
+    about: about.postsAbout(),
     choices: ['all', 'cutouts'],
   },
   {
     name: 'TTHEME_FIND_SOLO',
     label: 'Solo',
-    about:
-      'When on, only the posts known to show the character alone — checked as posts arrive, so the counts below leave it out',
+    about: about.soloAbout(),
     choices: ['on', 'off'],
   },
   {
     name: 'TTHEME_FIND_ORDER',
     label: 'Order',
-    about: 'How posts are ranked: fit, by how well each makes a backdrop; newest; or score',
+    about: about.orderAbout(),
     choices: ['fit', 'newest', 'score'],
   },
   {
     name: 'TTHEME_FIND_SETS',
     label: 'Sets',
-    about: 'One picture posted over and over, or held by another site too: fold it into one tile, or show each',
+    about: about.setsAbout(),
     choices: ['fold', 'show'],
   },
   ...(canRemoveBackground()
@@ -81,7 +82,7 @@ export const SETTINGS: Setting[] = [
         {
           name: 'TTHEME_FIND_REMOVE_BG',
           label: 'Remove bg',
-          about: 'Cut the character out of an opaque picture you try on, with macOS Vision',
+          about: about.removeBgAbout(),
           choices: ['on', 'off'],
         },
       ]
@@ -89,8 +90,7 @@ export const SETTINGS: Setting[] = [
   {
     name: 'TTHEME_FIND_MIN_SCORE',
     label: 'Min score',
-    about:
-      'Posts scored at least this — danbooru, konachan and yande.re; zerochan keeps no score. ←→ steps, or type any number',
+    about: about.minScoreAbout(),
     choices: SCORES,
     entry: 'number',
     advanced: true,
@@ -98,7 +98,7 @@ export const SETTINGS: Setting[] = [
   {
     name: 'TTHEME_FIND_MIN_SIZE',
     label: 'Min size',
-    about: 'The shorter side of a picture, in px — every site filters it. ←→ steps, or type any number',
+    about: about.minSizeAbout(),
     choices: SIZES,
     entry: 'number',
     advanced: true,
@@ -106,7 +106,7 @@ export const SETTINGS: Setting[] = [
   {
     name: 'TTHEME_FIND_SITES',
     label: 'Sites',
-    about: 'The sites the all tab mixes — each keeps its own tab. Space ticks one, and one stays ticked',
+    about: about.sitesAbout(),
     choices: SITES.map((site) => site.name),
     multi: { read: siteSet },
     advanced: true,
@@ -114,7 +114,7 @@ export const SETTINGS: Setting[] = [
   {
     name: 'TTHEME_FIND_HIDE',
     label: 'Hide',
-    about: "Comics, monochrome, sketches or chibi, told by tag in every site's spelling — checked as posts arrive",
+    about: about.hideAbout(),
     choices: KINDS,
     multi: { read: kindSet, none: 'none' },
     advanced: true,
@@ -122,7 +122,7 @@ export const SETTINGS: Setting[] = [
   {
     name: 'TTHEME_FIND_HIDE_TAGS',
     label: 'Hide tags',
-    about: 'Posts with any of these tags are left out, spaced like cosplay multiple_girls — checked as posts arrive',
+    about: about.hideTagsAbout(),
     choices: [],
     entry: 'text',
     advanced: true,
@@ -130,8 +130,7 @@ export const SETTINGS: Setting[] = [
   {
     name: 'TTHEME_FIND_PNG',
     label: 'PNG only',
-    about:
-      'PNG originals only — danbooru counts it, the others are told by the file; zerochan only where danbooru holds it',
+    about: about.pngAbout(),
     choices: ['off', 'on'],
     advanced: true,
   },
@@ -432,7 +431,7 @@ export class Settings {
       const value = committed(row, typed)
 
       if (row.read && typed.trim() && !value) {
-        this.tell({ text: row.unread ?? `Not a value ${row.label} takes`, tone: 'warn' })
+        this.tell({ text: row.unread ?? say.notAValue(row.label), tone: 'warn' })
       } else {
         row.value = value
       }

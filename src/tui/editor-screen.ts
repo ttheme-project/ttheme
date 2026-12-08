@@ -6,6 +6,33 @@ import type { Colors } from '../core/seeds.ts'
 import { grow, SEED_FIELDS, type Seeds } from '../core/seeds.ts'
 import { BASE, colorsOf, gatedOf, lchTight, PAIRS, slotLabel } from '../core/slots.ts'
 import { cells } from '../core/text.ts'
+import {
+  ANSI_SHORT,
+  beforeFoot,
+  confusionNote,
+  driftNote,
+  inspectFoot,
+  listFoot,
+  listView,
+  lookalikeNote,
+  menuBadge,
+  menuFoot,
+  noMatch,
+  openFoot,
+  outsideNote,
+  pictureCount,
+  quitFoot,
+  scopeNote,
+  seedsAbout,
+  seedsFoot,
+  smallWords,
+  tooSmall,
+  tuneFoot,
+  tuneJump,
+  tuneRatio,
+  typeFoot,
+  editorWords as words,
+} from '../messages/tui/editor-screen.ts'
 import { WIPE } from '../terminals/graphics.ts'
 import { colorQuery, SLOT_CODES, slotColors } from '../terminals/osc.ts'
 import { CLEAR } from '../terminals/terminal.ts'
@@ -91,12 +118,7 @@ function scopeLines(p: Paint, e: Editing): string[] {
 
   const n = e.scoped().length
 
-  return [
-    `${p.dim('Scope')}  ${items.join('  ')}`,
-    p.dim(
-      n > 1 ? `${n} colors move by the same step, each keeping its own color` : 'This color moves alone — a adds more',
-    ),
-  ]
+  return [`${p.dim(words.scope)}  ${items.join('  ')}`, p.dim(scopeNote(n))]
 }
 
 const SEED_SHOWS: Record<keyof Seeds, (c: Colors) => Hex> = {
@@ -144,7 +166,7 @@ function slotPane(p: Paint, e: Editing, height: number, wide = LEFT): string[] {
     here ? (p.color ? `${p.fg(c.cursor)}${MARKS.gutter}${FG_RESET} ` : `${MARKS.gutter} `) : '  '
 
   const lines = [
-    p.dim(boxEdge(wide, 'top', [[2, ' Base ']])),
+    p.dim(boxEdge(wide, 'top', [[2, ` ${words.base} `]])),
     ...BASE.map((name, row) => {
       const here = row === e.row
       const label = name.padEnd(10)
@@ -157,9 +179,9 @@ function slotPane(p: Paint, e: Editing, height: number, wide = LEFT): string[] {
     }),
     p.dim(
       boxEdge(wide, 'mid', [
-        [2, ' ANSI '],
-        [13, ' Normal 0–7 '],
-        [30, ' Bright 8–15 '],
+        [2, ` ${words.ansi} `],
+        [13, ` ${words.normal} `],
+        [30, ` ${words.bright} `],
       ]),
     ),
     ...PAIRS.map((name, k) => {
@@ -187,7 +209,7 @@ function seedPane(p: Paint, e: Editing, height: number): string[] {
   const c = colorsOf(e.list)
 
   const lines = [
-    `  ${p.dim('Seeds')}`,
+    `  ${p.dim(words.seeds)}`,
     ...SEED_FIELDS.map((field, i) => {
       const here = i === e.field
       const value = e.seeds[field.key]
@@ -208,12 +230,9 @@ function seedPane(p: Paint, e: Editing, height: number): string[] {
       return `${spot(grip, `${gutter}${here ? p.bold(label) : label}`)}${spot({ kind: 'seed', field: i }, bar)}${spot(grip, ` ${shown}  ${p.color ? `${p.fg(hex)}${MARKS.swatch}${FG_RESET} ` : ''}${p.dim(hex)}`)}`
     }),
     '',
-    ...wrapText(
-      capped(
-        'Seven seeds grow all twenty colors, each accent on the hue its ANSI role reads as. Whatever the seeds, they pass every contrast check. enter moves on to tune each color, and the seeds stay behind.',
-      ),
-      LEFT - 4,
-    ).map((line) => `  ${p.dim(line)}`),
+    ...seedsAbout()
+      .flatMap((line) => wrapText(capped(line), LEFT - 4))
+      .map((line) => `  ${p.dim(line)}`),
     '',
   ]
 
@@ -245,8 +264,6 @@ function sample(p: Paint, c: Colors, width: number, room: number, scene: number,
       }),
   ]
 }
-
-const SHORT = ['Bk', 'Rd', 'Gr', 'Ye', 'Bl', 'Ma', 'Cy', 'Wh']
 
 const PLOT = 6
 const SPAN = 40
@@ -309,7 +326,7 @@ function litColumns(e: Editing): Set<number> {
 function axisLabels(p: Paint, e: Editing): string {
   const lit = litColumns(e)
 
-  return `      ${SHORT.map((name, k) => (lit.has(k) ? p.bold(` ${name}  `) : p.dim(` ${name}  `))).join('')}`
+  return `      ${ANSI_SHORT.map((name, k) => (lit.has(k) ? p.bold(` ${name}  `) : p.dim(` ${name}  `))).join('')}`
 }
 
 function bandAt(angle: number): number {
@@ -330,10 +347,10 @@ function bandAt(angle: number): number {
 
 function hueLines(p: Paint, shown: Hex[], pictured: boolean): string[] {
   const c = colorsOf(shown)
-  const head = `${p.bold('Hue')}   ${p.dim('0°        90°       180°      270°      360°')}`
+  const head = `${p.bold(words.hue)}   ${p.dim('0°        90°       180°      270°      360°')}`
 
   if (pictured) {
-    return [head, `${p.dim('bands')} ${' '.repeat(SPAN)}`, '', '']
+    return [head, `${p.dim(words.bands)} ${' '.repeat(SPAN)}`, '', '']
   }
 
   const band = Array.from({ length: SPAN }, (_, cell) => {
@@ -354,7 +371,7 @@ function hueLines(p: Paint, shown: Hex[], pictured: boolean): string[] {
     return `      ${cells.join('')}`
   }
 
-  return [head, `${p.dim('bands')} ${band}${p.color ? FG_RESET : ''}`, dots(0, MARKS.on), dots(8, MARKS.off)]
+  return [head, `${p.dim(words.bands)} ${band}${p.color ? FG_RESET : ''}`, dots(0, MARKS.on), dots(8, MARKS.off)]
 }
 
 function levelChart(
@@ -461,22 +478,19 @@ function relationNotes(p: Paint, shown: Hex[]): string[] {
   const notes = [
     ...brightDrift(theme)
       .filter(({ gap }) => gap > 25)
-      .map(
-        ({ normal, gap }) =>
-          `${name(normal)} ${hue(normal)}° → bright ${hue(normal + 8)}°${SEP}${gap.toFixed(0)}° apart${SEP}≤ 25°`,
-      ),
+      .map(({ normal, gap }) => driftNote(name(normal), hue(normal), hue(normal + 8), gap.toFixed(0), SEP)),
     ...offRole(theme).map(({ slot, over }) => {
       const band = need(ROLE_HUES.get(roleOf(slot)), 'the hue band of a role')
 
-      return `${name(slot)} ${hue(slot)}°${SEP}${over.toFixed(0)}° outside ${band.name} ${band.center}±${band.width}°`
+      return outsideNote(name(slot), hue(slot), over.toFixed(0), `${band.name} ${band.center}±${band.width}°`, SEP)
     }),
-    ...lookalikes(theme).map(([a, b]) => `${name(a)} and ${name(b).toLowerCase()} read as one color`),
-    ...confusions(theme).map(([a, b]) => `${name(a)} and ${name(b).toLowerCase()} read as one to a deuteranope`),
+    ...lookalikes(theme).map(([a, b]) => lookalikeNote(name(a), name(b))),
+    ...confusions(theme).map(([a, b]) => confusionNote(name(a), name(b))),
   ]
 
   return notes.length > 0
     ? notes.map((note) => `${p.bold(MARKS.miss)} ${note}`)
-    : [p.dim(`${MARKS.ok} Every accent keeps its role and its bright`)]
+    : [p.dim(`${MARKS.ok} ${words.allGood}`)]
 }
 
 interface Plotted {
@@ -488,7 +502,7 @@ function relations(p: Paint, e: Editing, width: number, height: number, full: bo
   const shown = e.shown()
   const maxC = Math.max(...shown.slice(BASE.length).map((hex) => oklch(hex).c))
   const topC = Math.max(0.2, Math.ceil(maxC / 0.05) * 0.05)
-  const lines = [spread(p.bold('Lightness'), p.dim('● normal  ○ bright'), width)]
+  const lines = [spread(p.bold(words.lightness), p.dim(words.levels), width)]
   const charts: Chart[] = []
   const pictures = (rows: number) => (width >= PLOT + SPAN && lines.length + rows <= height ? ink : undefined)
 
@@ -512,7 +526,7 @@ function relations(p: Paint, e: Editing, width: number, height: number, full: bo
   lines.push(axisLabels(p, e))
 
   if (full) {
-    lines.push('', p.bold('Chroma'))
+    lines.push('', p.bold(words.chroma))
     level('chroma', (o) => o.c, topC, 0, 5)
     lines.push('')
     const drawn = pictures(4)
@@ -539,8 +553,8 @@ function viewTabs(p: Paint, e: Editing, width: number): string {
     spot({ kind: 'view', view }, e.view !== view ? p.dim(` ${name} `) : pillOf(p, name))
 
   return spread(
-    `${tab('Color', 'slot')}${tab('Relations', 'relations')}`,
-    keyZone('g', `${p.bold('g')} ${p.dim('switch')}`),
+    `${tab(words.color, 'slot')}${tab(words.relations, 'relations')}`,
+    keyZone('g', `${p.bold('g')} ${p.dim(words.switch)}`),
     width,
   )
 }
@@ -559,7 +573,7 @@ function detailPane(p: Paint, e: Editing, width: number, height: number, ink: He
     return { lines: [viewTabs(p, e, width), '', ...plotted.lines], charts: moved(plotted.charts, 2, 0) }
   }
 
-  const right = slot >= BASE.length ? p.dim('Uses underlined below') : ''
+  const right = slot >= BASE.length ? p.dim(words.usesBelow) : ''
   const lines = [spread(`${p.bold(name)}  ${p.dim(about)}`, e.view === 'relations' ? '' : right, width), '']
   const block = p.color ? `${p.fg(hex)}${'█'.repeat(8)}${FG_RESET}  ` : ''
   const typed = e.modal?.kind === 'type' ? `${p.bold(`${e.modal.text}▏`)}` : undefined
@@ -608,7 +622,7 @@ function detailPane(p: Paint, e: Editing, width: number, height: number, ink: He
 
 function seedSide(p: Paint, e: Editing, width: number, height: number): string[] {
   return [
-    spread(`${p.bold('Sample')}  ${p.dim('what the seeds grow')}`, '', width),
+    spread(`${p.bold(words.sample)}  ${p.dim(words.sampleOf)}`, '', width),
     '',
     ...sample(p, colorsOf(e.list), width, height - 2, e.scene, -1),
   ]
@@ -623,7 +637,7 @@ function openPane(
 ): string[] {
   const choices = e.choices()
   const all = e.options.palettes?.length ?? 0
-  const filter = typed ? `${p.bold(typed)}▏` : p.dim('Type to filter')
+  const filter = typed ? `${p.bold(typed)}▏` : p.dim(words.filter)
   const room = height - 2
   const span = choices.length <= room ? room : room - 1
   const top = Math.max(0, Math.min(pick - Math.floor(span / 2), choices.length - span))
@@ -631,7 +645,7 @@ function openPane(
   const nameWidth = Math.min(40, Math.max(12, ...choices.map((c) => cells(c.name))))
 
   return [
-    spread(`  ${p.bold('Take colors from')}  ${filter}`, p.dim(`${choices.length}/${all}`), width),
+    spread(`  ${p.bold(words.takeFrom)}  ${filter}`, p.dim(`${choices.length}/${all}`), width),
     top > 0 ? `  ${p.dim(moreOf(-1, top))}` : '',
     ...choices.slice(top, top + span).map((choice, k) => {
       const here = top + k === pick
@@ -647,7 +661,7 @@ function openPane(
       return spot({ kind: 'choice', index: top + k }, `${gutter}${here ? p.bold(label) : label}  ${swatches}`)
     }),
     ...(below > 0 ? [`  ${p.dim(moreOf(1, below))}`] : []),
-    ...(choices.length === 0 ? [`  ${p.dim(`No palettes match '${typed}'`)}`] : []),
+    ...(choices.length === 0 ? [`  ${p.dim(noMatch(typed))}`] : []),
   ]
 }
 
@@ -665,44 +679,44 @@ function askFoot(p: Paint, modal: Exclude<Modal, { kind: 'help' }>): Foot {
   switch (modal.kind) {
     case 'quit':
       return {
-        badge: 'EDIT (QUIT)',
-        lead: 'Save changes?',
+        badge: quitFoot.badge,
+        lead: quitFoot.lead,
         keys: [
-          ['←→', 'choose'],
-          ['enter', 'confirm'],
-          ['y', 'save'],
-          ['n', 'discard'],
+          ['←→', quitFoot.choose],
+          ['enter', quitFoot.confirm],
+          ['y', quitFoot.save],
+          ['n', quitFoot.discard],
         ],
-        right: ['esc', 'keep editing'],
+        right: ['esc', quitFoot.keep],
       }
     case 'type':
       return {
-        badge: 'EDIT (TYPE)',
-        lead: p.dim('#rrggbb, rgb(r g b) or oklch(l c h)'),
+        badge: typeFoot.badge,
+        lead: p.dim(typeFoot.lead),
         keys: [
-          ['enter', 'set'],
-          ['ctrl+u', 'clear'],
+          ['enter', typeFoot.set],
+          ['ctrl+u', typeFoot.clear],
         ],
-        right: ['esc', 'back'],
+        right: ['esc', typeFoot.back],
       }
     case 'open':
       return {
-        badge: 'EDIT (OPEN)',
+        badge: openFoot.badge,
         keys: [
-          ['↑↓', 'palette'],
-          ['a-z', 'filter'],
-          ['enter', 'take its colors'],
+          ['↑↓', openFoot.palette],
+          ['a-z', openFoot.filter],
+          ['enter', openFoot.take],
         ],
-        right: ['esc', 'close'],
+        right: ['esc', openFoot.close],
       }
     case 'menu':
       return {
-        badge: modal.menu === 'export' ? 'EDIT (EXPORT)' : 'EDIT (IMPORT)',
+        badge: menuBadge(modal.menu === 'export'),
         keys: [
-          ['↑↓', 'move'],
-          ['enter', 'choose'],
+          ['↑↓', menuFoot.move],
+          ['enter', menuFoot.choose],
         ],
-        right: ['esc', 'close'],
+        right: ['esc', menuFoot.close],
       }
   }
 }
@@ -711,67 +725,67 @@ function groundFoot(e: Editing): Foot {
   switch (e.under()) {
     case 'before':
       return {
-        badge: 'EDIT (BEFORE)',
-        lead: 'The colors you started from',
-        keys: [['space', 'back to yours']],
-        right: ['esc', 'back'],
+        badge: beforeFoot.badge,
+        lead: beforeFoot.lead,
+        keys: [['space', beforeFoot.yours]],
+        right: ['esc', beforeFoot.back],
       }
     case 'seeds':
       return {
-        badge: 'EDIT (SEEDS)',
+        badge: seedsFoot.badge,
         keys: [
-          ['↑↓', 'move'],
-          ['←→', 'change'],
-          ['shift+←→', 'by 5'],
-          ['enter', 'tune colors'],
-          ['o', 'open a palette'],
-          ['p', 'find picture'],
-          ['?', 'keys'],
+          ['↑↓', seedsFoot.move],
+          ['←→', seedsFoot.change],
+          ['shift+←→', seedsFoot.five],
+          ['enter', seedsFoot.tune],
+          ['o', seedsFoot.open],
+          ['p', seedsFoot.find],
+          ['?', seedsFoot.keys],
         ],
-        right: ['esc', 'cancel'],
+        right: ['esc', seedsFoot.cancel],
       }
     case 'tune':
       return {
-        badge: 'EDIT (TUNE)',
+        badge: tuneFoot.badge,
         keys: [
           ['↑↓', 'L'],
-          ['←→', e.channel === CONTRAST ? 'ratio' : 'C'],
+          ['←→', tuneRatio(e.channel === CONTRAST)],
           ['shift+←→', 'H'],
-          ['u', 'undo'],
-          ['r', 'reset'],
+          ['u', tuneFoot.undo],
+          ['r', tuneFoot.reset],
           ['tab', MARKS.contrast],
-          ...(e.slot() >= BASE.length ? ([['a', 'scope']] as Hint[]) : []),
-          [e.channel === CONTRAST ? '1-9' : '0-9', e.channel === CONTRAST ? 'ratio' : 'jump'],
-          ['#', 'type'],
-          ['enter', 'keep'],
+          ...(e.slot() >= BASE.length ? ([['a', tuneFoot.scope]] as Hint[]) : []),
+          [e.channel === CONTRAST ? '1-9' : '0-9', tuneJump(e.channel === CONTRAST)],
+          ['#', tuneFoot.type],
+          ['enter', tuneFoot.keep],
         ],
-        right: ['esc', 'cancel'],
+        right: ['esc', tuneFoot.cancel],
       }
     case 'inspect':
       return {
-        badge: 'EDIT (INSPECT)',
+        badge: inspectFoot.badge,
         keys: [
-          ['←→↑↓', 'move'],
-          ['shift+←→', 'tab'],
-          ['enter', 'go to color'],
-          ['i', 'back'],
+          ['←→↑↓', inspectFoot.move],
+          ['shift+←→', inspectFoot.tab],
+          ['enter', inspectFoot.go],
+          ['i', inspectFoot.back],
         ],
-        right: ['esc', 'back'],
+        right: ['esc', inspectFoot.back],
       }
     case 'list':
       return {
-        badge: 'EDIT',
+        badge: listFoot.badge,
         keys: [
-          ['↑↓', 'move'],
-          ['←→', 'normal or bright'],
-          ['enter', 'tune'],
-          ['#', 'type'],
-          ['g', e.view === 'slot' ? 'relations' : 'colors'],
-          ['p', 'find picture'],
-          ['s', 'save'],
-          ['?', 'keys'],
+          ['↑↓', listFoot.move],
+          ['←→', listFoot.side],
+          ['enter', listFoot.tune],
+          ['#', listFoot.type],
+          ['g', listView(e.view === 'slot')],
+          ['p', listFoot.find],
+          ['s', listFoot.save],
+          ['?', listFoot.keys],
         ],
-        right: ['esc', 'cancel'],
+        right: ['esc', listFoot.cancel],
       }
   }
 }
@@ -841,11 +855,11 @@ function drawFrame(e: Editing, cols: number, rows: number, color: boolean, look:
 
   if (cols < MIN_COLS || rows < MIN_ROWS) {
     const small = [
-      p.bold('ttheme palette editor'),
-      `Needs ${MIN_COLS}×${MIN_ROWS} — now ${cols}×${rows}`,
+      p.bold(words.title),
+      tooSmall(MIN_COLS, MIN_ROWS, cols, rows),
       e.modal?.kind === 'quit'
-        ? `Save changes?   ${[hintOf(p, 'y', 'save'), hintOf(p, 'n', 'discard'), hintOf(p, 'esc', 'keep editing')].join('   ')}`
-        : p.dim(capped('esc cancel')),
+        ? `${smallWords.question}   ${[hintOf(p, 'y', smallWords.save), hintOf(p, 'n', smallWords.discard), hintOf(p, 'esc', smallWords.keep)].join('   ')}`
+        : p.dim(capped(smallWords.cancel)),
     ]
 
     return { lines: Array.from({ length: rows }, (_, i) => fit(small[i] ?? '', cols)), art: undefined }
@@ -863,10 +877,10 @@ function drawFrame(e: Editing, cols: number, rows: number, color: boolean, look:
 
   const failing = gateMisses(e)
   const gate = `${failing === 0 ? MARKS.ok : MARKS.miss} ${contrastOf(failing)}`
-  const shown = `${MARKS.pictures} ${e.pictures} ${e.pictures === 1 ? 'picture' : 'pictures'}`
+  const shown = pictureCount(MARKS.pictures, e.pictures)
   const shelf = e.pictures > 0 ? p.dim(`${shown}   `) : ''
-  const reset = e.resettable() ? `${keyZone('R', p.dim('Reset'))}   ` : ''
-  const state = `${e.dirty() ? `${p.warn(MARKS.on)} unsaved   ` : ''}${reset}${shelf}${failing === 0 ? p.ok(gate) : p.dim(gate)}`
+  const reset = e.resettable() ? `${keyZone('R', p.dim(words.reset))}   ` : ''
+  const state = `${e.dirty() ? `${p.warn(MARKS.on)} ${words.unsaved}   ` : ''}${reset}${shelf}${failing === 0 ? p.ok(gate) : p.dim(gate)}`
   const title = `${p.accent(MARKS.current)} ${p.bold(e.options.title)}  ${p.dim(e.options.name)}`
   const height = rows - 4
   const ink = color && look.art === true ? look.chrome?.[1] : undefined

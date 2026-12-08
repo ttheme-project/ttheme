@@ -252,7 +252,7 @@ test('a tuning that turns a palette into its other mode is not sent as a link th
 
   await assert.rejects(
     sharedLink(sender, ['juno']),
-    /ttheme\/juno cannot be shared with your tuning — .*share the original/,
+    /ttheme\/juno cannot be shared with your tuning \(.*\), share the original/,
   )
 })
 
@@ -379,6 +379,6 @@ test('the note after an add counts one palette in the singular', () => {
     log.mockRestore()
   }
 
-  assert.match(said[0] ?? '', /^\n1 palette installed — /)
-  assert.match(said[1] ?? '', /^\n2 palettes installed — /)
+  assert.match(said[0] ?? '', /^\n1 palette installed, /)
+  assert.match(said[1] ?? '', /^\n2 palettes installed, /)
 })

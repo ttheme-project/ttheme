@@ -21,6 +21,17 @@ import type { Wired } from '../core/terminals.ts'
 import { inert } from '../core/text.ts'
 import { MAX_STRENGTH, type SharedPicture } from '../core/theme.ts'
 import {
+  type BringStage,
+  pictureBringing,
+  pictureBrought,
+  pictureFailed,
+  pictureFiltered,
+  pictureGone,
+  pictureLabel,
+  pictureNoSite,
+  pictureTooLarge,
+} from '../messages/pictures.ts'
+import {
   backgroundsDir,
   colorsOf,
   DEFAULT_POSITION,
@@ -143,19 +154,19 @@ async function install(
   aligns: boolean,
   renders: Renderer,
   signal: AbortSignal,
-  step: (stage: string, detail?: string) => void,
+  step: (stage: BringStage, detail?: string) => void,
 ): Promise<void> {
   const site = SITES.find((s) => s.key === shared.site)
 
   if (!site) {
-    throw new Error(`no site called ${shared.site}`)
+    throw new Error(pictureNoSite(shared.site))
   }
 
-  step('Fetching')
+  step('fetching')
   const post = await fetchPost(site, shared.id, signal)
 
   if (!post) {
-    throw new Error('the post is gone')
+    throw new Error(pictureGone())
   }
 
   if (site !== LENDER && post.md5) {
@@ -190,18 +201,18 @@ async function install(
     !rated(site, post, ratingSet(process.env.TTHEME_FIND_RATING)) ||
     exposed(post, blockSet(process.env.TTHEME_FIND_BLOCK)).length > 0
   ) {
-    throw new Error('outside your find filters — TTHEME_FIND_RATING and TTHEME_FIND_BLOCK')
+    throw new Error(pictureFiltered())
   }
 
   const version = rendition(post)
 
   if (!version) {
-    throw new Error('too large to use')
+    throw new Error(pictureTooLarge())
   }
 
-  step('Downloading')
+  step('downloading')
   const from = fileOf(site, post, version)
-  const bytes = await fetchBytes(from.site, from.url, signal, (got, size) => step('Downloading', progress(got, size)))
+  const bytes = await fetchBytes(from.site, from.url, signal, (got, size) => step('downloading', progress(got, size)))
   const scratch = mkdtempSync(join(tmpdir(), 'ttheme-picture-'))
 
   try {
@@ -216,7 +227,7 @@ async function install(
     ) {
       try {
         const cut = join(scratch, 'cut.png')
-        step('Cutting out')
+        step('cutting')
         await removeBackground(orig, cut, signal)
 
         if (keepable(await renders.run({ job: 'clear', from: cut }))) {
@@ -227,7 +238,7 @@ async function install(
 
     await credited
     const colors = colorsOf(entry)
-    step('Drawing')
+    step('drawing')
     await renders.run({
       job: 'backdrop',
       from: picked,
@@ -286,18 +297,17 @@ export async function bringPictures(homes: Homes, entries: PaletteEntry[], termi
   const renders = new Renderer()
 
   for (const [at, { entry, shared }] of due.entries()) {
-    const label = `${entry.name}  ${postRef(shared, links)}`
-    const count = due.length > 1 ? `  ${at + 1}/${due.length}` : ''
+    const label = pictureLabel(entry.name, postRef(shared, links))
+    const place = due.length > 1 ? { at: at + 1, of: due.length } : undefined
 
-    const step = (stage: string, detail?: string): void =>
-      line.set(`${stage} ${label}${detail ? `  ${detail}` : ''}${count}`)
+    const step = (stage: BringStage, detail?: string): void => line.set(pictureBringing(stage, label, detail, place))
 
     try {
       await install(homes, entry, shared, aligns, renders, AbortSignal.timeout(TIMEOUT), step)
-      line.say(`  ▣ ${label}`)
+      line.say(pictureBrought(label))
       got.add(entry)
     } catch (error) {
-      line.say(`  ▢ ${label} — ${inert(error instanceof Error ? error.message : String(error))}`)
+      line.say(pictureFailed(label, inert(error instanceof Error ? error.message : String(error))))
       failed.set(entry.name, [...(failed.get(entry.name) ?? []), imageKey(shared)])
     }
   }

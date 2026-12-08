@@ -277,12 +277,12 @@ test('a marketplace opens in the panel beside the cards from 94 columns, and ove
 
 test('a window too narrow for the size it needs still fits that message to its width', async () => {
   const { last } = await drive([PLAIN_TAB], { hub: 'browse', columns: 20, rows: 6 })
-  assert.match(last, /^Needs 40×10 — now 20$/m)
+  assert.match(last, /^Needs 40×10, now 20×$/m)
 })
 
 test('a window too short for the search, the marketplace strip and three rows says how tall it needs to be', async () => {
   const { last } = await drive([PLAIN_TAB], { hub: 'browse', columns: 40, rows: 9 })
-  assert.match(last, /Needs 40×10 — now 40×9/)
+  assert.match(last, /Needs 40×10, now 40×9/)
 })
 
 test('the Remove marketplace row asks first, and on yes takes the marketplace off the list while its installed palettes stay picked', async () => {

@@ -5,6 +5,7 @@ import { recolor } from '../core/own.ts'
 import type { Colors } from '../core/seeds.ts'
 import { listOf, SLOT_NAMES } from '../core/slots.ts'
 import { type Following, following, moves, type Sides, sidesOf } from '../core/upstream.ts'
+import { bothChanged, changedToo } from '../messages/upstreams.ts'
 import { readInstalled } from '../store/installed.ts'
 import { ownFile, readLocal, writeOwn } from '../store/local.ts'
 import type { Homes } from '../store/paths.ts'
@@ -54,7 +55,7 @@ export function conflictLine({ entry, done }: Behind): string | undefined {
 
   const both = done.conflicts.map(({ mode, slots }) => `${slots.map((slot) => SLOT_NAMES[slot]).join(', ')} (${mode})`)
 
-  return `${entry.name} and ${entry.upstream?.palette} both changed ${both.join('; ')} — \`ttheme edit ${entry.name}\` picks between them`
+  return bothChanged(entry.name, entry.upstream?.palette, both)
 }
 
 const inMode = (sides: Partial<Sides>, mode: Mode) => [sides.colors, sides.other].find((c) => c && modeOf(c) === mode)
@@ -98,7 +99,10 @@ function colorsFrom([background, foreground, cursor, selection, ...ansi]: string
 }
 
 export function clashNote(clash: Clash): string {
-  return `${clash.against} changed ${clash.slots.map((slot) => SLOT_NAMES[slot]).join(', ')} too — r takes its color, s saves what you pick`
+  return changedToo(
+    clash.against,
+    clash.slots.map((slot) => SLOT_NAMES[slot]),
+  )
 }
 
 export function settled(text: string, clash: Clash): string {

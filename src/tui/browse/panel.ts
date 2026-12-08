@@ -1,6 +1,7 @@
 import { GATE_RULES } from '../../core/contrast.ts'
 import type { PaletteEntry } from '../../core/manifest.ts'
 import { counted } from '../../core/text.ts'
+import * as say from '../../messages/tui/browse.ts'
 import { gateFailures } from '../../store/available.ts'
 import { isRemote } from '../../store/sources.ts'
 import { fit, wrapText } from '../ansi.ts'
@@ -8,7 +9,7 @@ import type { Hint } from '../bar.ts'
 import { PaletteList, type Scrolled } from '../palette-prompt.ts'
 import { SEP } from '../parts.ts'
 import { ansiFg, FG_RESET, MARKS, type Paint } from '../style.ts'
-import { button, cap, edge, FAILED, MIN_ITEMS, more, whereOf } from './draw.ts'
+import { button, cap, edge, MIN_ITEMS, more, whereOf } from './draw.ts'
 import type { Network } from './network.ts'
 import type { Staged } from './staged.ts'
 import type { Action, Detail, Marketplace, Row } from './types.ts'
@@ -87,13 +88,13 @@ export class Panel {
 
   marketplace(m: Marketplace, width: number): Detail {
     const { p, staged } = this.host
-    const auto = isRemote(m.source) ? `Auto-update ${staged.auto(m) ? 'on' : 'off'}` : cap(m.status)
+    const auto = isRemote(m.source) ? say.autoUpdateState(staged.auto(m)) : cap(m.status)
     const failure = this.host.network.failure(m.source)
 
     const pending = staged.adds.has(m.source)
-      ? ['Will add']
+      ? [say.willAdd()]
       : staged.want.has(m.source)
-        ? [`Auto-update turns ${staged.want.get(m.source) ? 'on' : 'off'}`]
+        ? [say.autoUpdateWill(staged.want.get(m.source) === true)]
         : []
 
     return {
@@ -137,7 +138,7 @@ export class Panel {
     const head = detail.lines.slice(0, Math.max(0, body - 1 - reserved - MIN_ITEMS))
     const room = Math.max(1, body - head.length - 1 - reserved)
     const { lines, above, below, scroll } = this.inside.window(room)
-    const tree = lines.length > 0 ? lines : [p.dim('   No palettes yet')]
+    const tree = lines.length > 0 ? lines : [p.dim(`   ${say.noPalettes()}`)]
 
     while (tree.length < room) {
       tree.push('')
@@ -187,7 +188,8 @@ export class Panel {
 
   private line(action: Action, source: string, focused: boolean, at: number): string {
     const { p, staged } = this.host
-    const [label, note] = this.text(action, source)
+    const label = say.actionLabel(action, staged.adds.has(source))
+    const note = this.note(action, source)
 
     const failed = action === 'update' && this.host.network.failure(source) !== undefined
     const said = failed ? p.error(note) : p.dim(note)
@@ -211,51 +213,28 @@ export class Panel {
     return this.host.staged.adds.has(source) ? MARKS.undo : MARKS.remove
   }
 
-  private text(action: Action, source: string): [string, string] {
+  private note(action: Action, source: string): string {
     const { staged, network } = this.host
     const m = staged.known(source)
 
     if (action === 'update') {
-      const note = network.busy(source) ?? (network.failure(source) !== undefined ? FAILED : m ? cap(m.status) : '')
-
-      return ['Update now', note]
+      return (
+        network.busy(source) ?? (network.failure(source) !== undefined ? say.updateFailed() : m ? cap(m.status) : '')
+      )
     }
 
     if (action === 'auto') {
-      return ['Auto-update', m && staged.auto(m) ? 'on' : 'off']
+      return say.onOff(m !== undefined && staged.auto(m))
     }
 
-    return [staged.adds.has(source) ? 'Undo add' : 'Remove marketplace', '']
-  }
-
-  private about(action: Action, source: string): [string, string] {
-    if (action === 'update') {
-      return ['Update now', `Fetch ${whereOf(source)} again now`]
-    }
-
-    if (action === 'auto') {
-      return ['Auto-update', 'Fetch it on its own once a day and say what changed']
-    }
-
-    return this.host.staged.adds.has(source)
-      ? ['Undo add', 'Drop it before it is added']
-      : ['Remove marketplace', 'Take it off your list — its installed palettes stay']
+    return ''
   }
 
   private verb(action: Action, source: string): string {
     const { staged } = this.host
+    const m = staged.known(source)
 
-    if (action === 'update') {
-      return 'update'
-    }
-
-    if (action === 'auto') {
-      const m = staged.known(source)
-
-      return m && staged.auto(m) ? 'turn off' : 'turn on'
-    }
-
-    return staged.adds.has(source) ? 'undo add' : 'remove'
+    return say.actionVerb(action, m !== undefined && staged.auto(m), staged.adds.has(source))
   }
 
   private foot(width: number): string[] {
@@ -268,15 +247,17 @@ export class Panel {
 
       return [
         `${p.bold(row.title)}${row.native ? ` ${p.dim(row.native)}` : ''}`,
-        p.dim(`${counted(members.length)}${SEP}${installed} installed`),
+        p.dim(`${counted(members.length)}${SEP}${say.installedCount(installed)}`),
         '',
       ]
     }
 
     if (row?.kind === 'extra' && row.extra.action) {
-      const [title, about] = this.about(row.extra.action, this.host.source())
+      const action = row.extra.action
+      const source = this.host.source()
+      const undoAdd = staged.adds.has(source)
 
-      return [p.bold(title), p.dim(about), '']
+      return [p.bold(say.actionLabel(action, undoAdd)), p.dim(say.actionAbout(action, undoAdd, whereOf(source))), '']
     }
 
     if (row?.kind !== 'palette') {
@@ -285,19 +266,21 @@ export class Panel {
 
     const e = row.entry
     const fails = gateFailures(e)
-    const gate = `Contrast ${GATE_RULES.length - fails.length}/${GATE_RULES.length}`
+    const gate = say.contrast(GATE_RULES.length - fails.length, GATE_RULES.length)
     const pictures = e.pictures?.length ?? 0
 
     const extras = [
-      ...(pictures > 0 ? [`${pictures} picture${pictures === 1 ? '' : 's'}`] : []),
-      ...(e.upstream ? [`From ${e.upstream.palette}`] : []),
+      ...(pictures > 0 ? [say.pictureCount(pictures)] : []),
+      ...(e.upstream ? [say.upstream(e.upstream.palette)] : []),
     ].join(SEP)
 
     const others = fails.length > 1 ? `${SEP}+${fails.length - 1}` : ''
 
     return [
       `${this.host.color ? p.bold(`${ansiFg(e.cursor)}${e.name}${FG_RESET}`) : e.name}  ${p.dim(this.state(e))}`,
-      fails[0] === undefined ? p.dim(`${gate}${SEP}passes`) : `${gate}${SEP}${p.bold(MARKS.miss)} ${fails[0]}${others}`,
+      fails[0] === undefined
+        ? p.dim(`${gate}${SEP}${say.contrastPasses()}`)
+        : `${gate}${SEP}${p.bold(MARKS.miss)} ${fails[0]}${others}`,
       fit(p.dim(extras), width),
     ]
   }
@@ -306,15 +289,9 @@ export class Panel {
     const { staged } = this.host
     const now = staged.picked.has(entry.name)
     const was = staged.installed.has(entry.name)
-    const state = now && was ? 'Installed' : now ? 'Will install' : was ? 'Will remove' : 'Not installed'
+    const state = say.paletteState(now, was)
+    const update = now && staged.outdated(entry.name) ? `${SEP}${say.updateState(staged.renew.has(entry.name))}` : ''
 
-    const update =
-      now && staged.outdated(entry.name)
-        ? staged.renew.has(entry.name)
-          ? `${SEP}Will update`
-          : `${SEP}Update ready`
-        : ''
-
-    return `${state}${update}${this.host.startup === entry.name ? `${SEP}Default` : ''}`
+    return `${state}${update}${this.host.startup === entry.name ? `${SEP}${say.defaultMark()}` : ''}`
   }
 }

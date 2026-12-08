@@ -5,6 +5,20 @@ import { need } from '../core/need.ts'
 import type { Colors } from '../core/seeds.ts'
 import { BASE, type Check, type Format, ruleSlots, slotChecks, slotLabel } from '../core/slots.ts'
 import { cells } from '../core/text.ts'
+import {
+  answerNo,
+  answerYes,
+  fixHintFollow,
+  fixHintMove,
+  gateTitle,
+  heldChroma,
+  quitChanges,
+  quitDiscard,
+  quitKeep,
+  quitSave,
+  quitTitle,
+  quitUnsaved,
+} from '../messages/tui/palette-editor.ts'
 import { fit, spread } from './ansi.ts'
 import { type Channel, CONTRAST, type Editing, gateRows, type Scope } from './palette-editor.ts'
 import { boxEdge, boxed, boxTitle, buttonOf, checkOf, hintOf, moreOf, SEP } from './parts.ts'
@@ -114,10 +128,10 @@ export function fixHint(e: Editing, slot: number): string | undefined {
   }
 
   if (ruleSlots(e.list, 'bright-follows').includes(slot)) {
-    return slot - BASE.length < 8 ? '= makes the bright follow its normal' : '= on the normal makes this follow it'
+    return fixHintFollow(slot - BASE.length < 8)
   }
 
-  return 'f moves the colors that fail'
+  return fixHintMove()
 }
 
 export function detailChecks(e: Editing, slot: number, at: Oklch): Check[] {
@@ -127,7 +141,7 @@ export function detailChecks(e: Editing, slot: number, at: Oklch): Check[] {
   if (held !== undefined) {
     checks.push({
       ok: undefined,
-      text: `Chroma ○ ${held.toFixed(3)} is held while you tune — ${at.c.toFixed(3)} fits this lightness and hue`,
+      text: heldChroma(held.toFixed(3), at.c.toFixed(3)),
     })
   }
 
@@ -255,7 +269,7 @@ export function gateBox(p: Paint, e: Editing, room: number, width: number): stri
   }
 
   const failing = gateMisses(e)
-  const title = failing === 0 ? ` Contrast ${MARKS.ok} passes ` : ` Contrast ${MARKS.miss} ${failing}  n next `
+  const title = gateTitle(failing, MARKS.ok, MARKS.miss)
 
   return [
     boxTitle(width, title, p.dim, failing === 0 ? p.ok : p.dim),
@@ -268,21 +282,17 @@ export function quitDialog(p: Paint, e: Editing, focus: 'yes' | 'no', cols: numb
   const width = Math.min(46, cols - 4)
   const edits = e.unsaved()
 
-  const parts = [
-    ...(edits > 0 ? [`${edits} ${edits === 1 ? 'color' : 'colors'} changed`] : []),
-    ...(e.added > 0 ? [`${e.added} ${e.added === 1 ? 'picture' : 'pictures'} added`] : []),
-  ]
-
-  const yes = keyZone('y', buttonOf(p, 'Yes', focus === 'yes' ? 'focus' : 'idle'))
-  const no = keyZone('n', buttonOf(p, 'No', focus === 'no' ? 'focus' : 'idle', true))
+  const parts = quitChanges(edits, e.added)
+  const yes = keyZone('y', buttonOf(p, answerYes(), focus === 'yes' ? 'focus' : 'idle'))
+  const no = keyZone('n', buttonOf(p, answerNo(), focus === 'no' ? 'focus' : 'idle', true))
   const buttons = `${yes}  ${no}`
-  const hints = [hintOf(p, 'y', 'save'), hintOf(p, 'n', 'discard'), hintOf(p, 'esc', 'keep editing')].join('   ')
+  const hints = [hintOf(p, 'y', quitSave()), hintOf(p, 'n', quitDiscard()), hintOf(p, 'esc', quitKeep())].join('   ')
   const row = (content: string) => boxed(p, content, width)
 
   return [
-    boxTitle(width, ' Save changes? ', p.dim, p.bold),
+    boxTitle(width, quitTitle(), p.dim, p.bold),
     row(''),
-    row(`  ${parts.length > 0 ? parts.join(SEP) : 'Unsaved changes'}`),
+    row(`  ${parts.length > 0 ? parts.join(SEP) : quitUnsaved()}`),
     row(''),
     row(`${' '.repeat(Math.max(0, Math.floor((width - 2 - cells(buttons)) / 2)))}${buttons}`),
     row(''),

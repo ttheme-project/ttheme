@@ -19,6 +19,41 @@ import { PLANE_BOTTOM, PLANE_TOP, reach, shareOf } from '../core/plane.ts'
 import type { Colors } from '../core/seeds.ts'
 import { BASE, colorsOf, colorText, FACE, type Format, PAIRS, SLOT_NAMES, slotLabel, slotUse } from '../core/slots.ts'
 import { cells, printable } from '../core/text.ts'
+import {
+  ansiTitle,
+  baseTitle,
+  brightTitle,
+  changedCount,
+  changedFilter,
+  contrastMissed,
+  contrastOk,
+  exportButton,
+  hueLabel,
+  linkChoices,
+  linkVerb,
+  markLifted,
+  markStroke,
+  markTitle,
+  markWhere,
+  menuItems,
+  menuTitle,
+  normalTitle,
+  pickerHints,
+  pictureButton,
+  placeGround,
+  placesKeys,
+  placesTitle,
+  placeText,
+  planeLabel,
+  readsNear,
+  resetButton,
+  saveButton,
+  shownIn,
+  shownNowhere,
+  sidebarTitle,
+  unsavedLabel,
+  whereToggle,
+} from '../messages/tui/builder.ts'
 import { fit, spread, wrapText } from './ansi.ts'
 import type { Area } from './editor-backdrop.ts'
 import {
@@ -52,7 +87,7 @@ const PICKER_COL = 2
 const PLANE_MOST = 6
 const PLANE_LEAST = 3
 const ART_MOST = 7
-const HINTS = '↑↓ L  ←→ C  shift+←→ H  tab ◐'
+const HINTS = pickerHints()
 
 interface Part {
   row: number
@@ -246,13 +281,11 @@ function ansiLabels(side: number): [number, string][] {
   const roomy = cellWidth(side) >= 16
 
   return [
-    [2, ' ANSI '],
-    [2 + NAME, roomy ? ' Normal 0–7 ' : ' Normal '],
-    [4 + NAME + cellWidth(side), roomy ? ' Bright 8–15 ' : ' Bright '],
+    [2, ansiTitle()],
+    [2 + NAME, normalTitle(roomy)],
+    [4 + NAME + cellWidth(side), brightTitle(roomy)],
   ]
 }
-
-const STROKE_NAMES = ['mouth', 'upper arm', 'lower arm']
 
 const FADED = 0.28
 
@@ -297,10 +330,10 @@ function markLines(e: Editing, p: Paint, c: Colors, slot: number): string[] {
   }
 
   const notes = [
-    p.bold(`Mark color ${at + 1} of 3`),
-    p.dim(`The mark's ${STROKE_NAMES[at]}`),
-    p.dim('Tab icon, share card'),
-    inks[at] === own[at] ? '' : p.dim('Lifted to 3:1 there'),
+    p.bold(markTitle(at)),
+    p.dim(markStroke(at)),
+    p.dim(markWhere()),
+    inks[at] === own[at] ? '' : p.dim(markLifted()),
   ]
 
   return [
@@ -323,9 +356,9 @@ function aboutBox(e: Editing, p: Paint, c: Colors, layout: Layout, side: number)
 
   if (slot >= 2) {
     const uses = usesOf(layout, slot).filter((use) => use.count > 0)
-    const here = uses.length > 0 ? uses.map((use) => `${use.name} ${use.count}`).join(SEP) : 'none'
-    const toggle = keyZone('w', e.where ? pillOf(p, 'w where') : p.dim('w where'))
-    lines.push(spread(` ${p.dim('Shown in')} ${here}`, `${toggle} `, inner))
+    const here = uses.length > 0 ? uses.map((use) => `${use.name} ${use.count}`).join(SEP) : shownNowhere()
+    const toggle = keyZone('w', e.where ? pillOf(p, whereToggle()) : p.dim(whereToggle()))
+    lines.push(spread(` ${p.dim(shownIn())} ${here}`, `${toggle} `, inner))
   }
 
   const ansi = slot - BASE.length
@@ -334,8 +367,7 @@ function aboutBox(e: Editing, p: Paint, c: Colors, layout: Layout, side: number)
     const at = e.lchAt(slot).l
     const ground = e.lchAt(0).l
     const ink = e.lchAt(1).l
-    const near = Math.abs(at - ground) <= Math.abs(at - ink) ? 'the background' : 'the text'
-    lines.push(` ${p.dim(`L ${at.toFixed(2)} reads near ${near}`)}`)
+    lines.push(` ${p.dim(readsNear(at.toFixed(2), Math.abs(at - ground) <= Math.abs(at - ink)))}`)
   }
 
   lines.push(...markLines(e, p, c, slot))
@@ -464,17 +496,10 @@ function linkLine(e: Editing, p: Paint, width: number): string | undefined {
   const lift = `${pair.lift >= 0 ? '+' : ''}${pair.lift.toFixed(2)}`
   const room = width - 9
 
-  const choices = bright
-    ? pair.on
-      ? [`⇠ Linked to ${other}${SEP}L ${lift}`, `⇠ ${other}${SEP}L ${lift}`, `⇠ ${other}`]
-      : [`Not linked to ${other}`, `Not linked`]
-    : pair.on
-      ? [`Bright follows${SEP}L ${lift}`, `Bright follows`]
-      : ['Its bright moves on its own', 'Moves on its own']
-
+  const choices = linkChoices(bright, pair.on, other, lift, SEP)
   const text = choices.find((choice) => cells(choice) <= room) ?? choices.at(-1) ?? ''
 
-  return spread(p.dim(text), keyZone('l', `${p.bold('l')} ${p.dim(pair.on ? 'unlink' : 'link')}`), width)
+  return spread(p.dim(text), keyZone('l', `${p.bold('l')} ${p.dim(linkVerb(pair.on))}`), width)
 }
 
 function valueLine(e: Editing, p: Paint, width: number): string {
@@ -499,8 +524,8 @@ function pickerLines(e: Editing, p: Paint, outer: number, room: number): Popup {
   const fixed = 6 + (link ? 1 : 0)
   const extra = notes(e, p, width).slice(0, Math.max(0, room - fixed - PLANE_LEAST))
   const rows = Math.max(PLANE_LEAST, Math.min(PLANE_MOST, room - fixed - extra.length))
-  const left = ' L × C '
-  const right = ` H ${at.h.toFixed(0)}° `
+  const left = ` ${planeLabel()} `
+  const right = ` ${hueLabel(at.h.toFixed(0))} `
   const dashes = Math.max(0, outer - 4 - cells(left) - cells(right))
   const origin = e.origin()
   const hue = CHANNELS[2]
@@ -552,7 +577,7 @@ function artLines(e: Editing, p: Paint, outer: number, room: number): Popup {
   const padded = (content: string) => ` ${fit(content, width)} `
 
   const lines = [
-    padded(spread(p.dim('L × C'), p.dim(`H ${at.h.toFixed(0)}°`), width)),
+    padded(spread(p.dim(planeLabel()), p.dim(hueLabel(at.h.toFixed(0))), width)),
     ...Array.from({ length: rows }, (_, row) => padded(spot({ kind: 'plane', row, rows }, ' '.repeat(width)))),
   ]
 
@@ -680,10 +705,10 @@ function sidebar(e: Editing, p: Paint, c: Colors, layout: Layout, height: number
   const side = layout.side
   const failing = gateMisses(e)
   const dot = e.changedOnly ? p.warn(MARKS.on) : ' '
-  const gate = failing === 0 ? p.ok(`Contrast ${MARKS.ok}`) : p.bold(`Contrast ${MARKS.miss} ${failing}`)
+  const gate = failing === 0 ? p.ok(contrastOk(MARKS.ok)) : p.bold(contrastMissed(MARKS.miss, failing))
 
-  const head = ` ${p.bold('Colors')}  ${gate}`
-  const toggle = `${e.changedOnly ? p.bold('⧩ changed') : p.dim('⧩ changed')}${dot}`
+  const head = ` ${p.bold(sidebarTitle())}  ${gate}`
+  const toggle = `${e.changedOnly ? p.bold(changedFilter()) : p.dim(changedFilter())}${dot}`
   const keyed = keyZone('m', `${keyAfter(p, toggle, 'm')} `)
   const tabs = spread(head, cells(head) + cells(keyed) + 1 <= side ? keyed : keyZone('m', `${toggle} `), side)
 
@@ -695,7 +720,7 @@ function sidebar(e: Editing, p: Paint, c: Colors, layout: Layout, height: number
   const bases = [...BASE.keys()].filter((slot) => e.visible(slot))
 
   if (bases.length > 0) {
-    rows.push(p.dim(boxEdge(width, 'top', [[2, ' Base ']])))
+    rows.push(p.dim(boxEdge(width, 'top', [[2, baseTitle()]])))
 
     for (const slot of bases) {
       if (slot === e.slot()) {
@@ -745,8 +770,8 @@ function topBar(e: Editing, p: Paint, width: number): string {
   const dirty = e.dirty()
   const changes = e.changes()
   const dot = p.warn(MARKS.on)
-  const unsaved = `${dot} ${p.dim('unsaved')}`
-  const counted = changes > 0 ? `${dot} ${p.dim(`unsaved${SEP}${changes} changed`)}` : unsaved
+  const unsaved = `${dot} ${p.dim(unsavedLabel())}`
+  const counted = changes > 0 ? `${dot} ${p.dim(`${unsavedLabel()}${SEP}${changedCount(changes)}`)}` : unsaved
   const states = dirty ? [counted, unsaved, dot] : ['']
   const pictures = e.options.find || e.pictures > 0
 
@@ -757,22 +782,15 @@ function topBar(e: Editing, p: Paint, width: number): string {
   }
 
   const sideOf = (keyed: boolean): Side => [
-    [e.resettable() ? button('R', 'Reset', false, keyed) : '', dirty ? keyZone('s', pillOf(p, 'Save')) : '']
+    [e.resettable() ? button('R', resetButton(), false, keyed) : '', dirty ? keyZone('s', pillOf(p, saveButton())) : '']
       .filter(Boolean)
       .join('  '),
     [
       ...(pictures
-        ? [
-            button(
-              'b',
-              `${MARKS.pictures} ${e.pictures > 0 ? `${e.pictures} ` : ''}Picture`,
-              e.pic && (e.pictures > 0 || !!e.options.find),
-              keyed,
-            ),
-          ]
+        ? [button('b', pictureButton(MARKS.pictures, e.pictures), e.pic && (e.pictures > 0 || !!e.options.find), keyed)]
         : []),
       ...(e.options.exports
-        ? [button('x', 'Export ▾', e.modal?.kind === 'menu' && e.modal.menu === 'export', keyed)]
+        ? [button('x', exportButton(), e.modal?.kind === 'menu' && e.modal.menu === 'export', keyed)]
         : []),
     ].join('  '),
   ]
@@ -858,12 +876,12 @@ function popoverRows(e: Editing, p: Paint, c: Colors): Cellrow[] | undefined {
   const base = p.color ? `${p.bg(c.background)}${p.fg(c.foreground)}` : ''
   const dim = p.color ? `${base}${open('dim')}` : ''
   const edge = (text: string): Piece => ({ text, sgr: dim })
-  const top = '┌ Colors here '
-  const foot = `└ ${capped('enter go to color   esc close')} `
-  const slots: [string, number][] = [['text', here.text]]
+  const top = `┌ ${placesTitle()} `
+  const foot = `└ ${capped(placesKeys())} `
+  const slots: [string, number][] = [[placeText(), here.text]]
 
   if (here.ground !== here.text) {
-    slots.push(['ground', here.ground])
+    slots.push([placeGround(), here.ground])
   }
 
   const rows: Cellrow[] = [
@@ -896,12 +914,12 @@ function popoverRows(e: Editing, p: Paint, c: Colors): Cellrow[] | undefined {
 }
 
 function menuRows({ menu, entry }: Modal & { kind: 'menu' }, p: Paint, c: Colors): Cellrow[] {
-  const items = menu === 'export' ? ['Share code', 'Add command', 'Set file'] : ['Another palette', 'A share code']
+  const items = menuItems(menu)
 
   const width = 24
   const base = p.color ? `${p.bg(c.background)}${p.fg(c.foreground)}` : ''
   const dim = p.color ? `${base}${open('dim')}` : ''
-  const title = menu === 'export' ? 'Copy ' : 'Take from '
+  const title = `${menuTitle(menu)} `
 
   return [
     [{ text: `┌ ${title}${'─'.repeat(Math.max(0, width - 3 - title.length))}┐`, sgr: dim }],

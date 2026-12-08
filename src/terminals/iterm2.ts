@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { profileDefault, profileList, writeFile } from '../messages/terminals.ts'
 import type { Host } from '../store/host.ts'
 import type { Installed } from '../store/installed.ts'
 import { modeSetting } from '../store/wiring.ts'
@@ -89,16 +90,14 @@ export const iterm2: Wiring = {
     TTHEME_ITERM_SWITCH: switches(host) ? '1' : '',
     TTHEME_ITERM_PROFILES: itermProfilesPath(now.home),
   }),
-  plan: (ctx) => [`Write ${tilde(itermProfilesPath(ctx.home), ctx.home)} — a "ttheme: <palette>" profile per palette`],
+  plan: (ctx) => [writeFile(tilde(itermProfilesPath(ctx.home), ctx.home), 'a "ttheme: <palette>" profile per palette')],
   notes: () => [],
   next(ctx, pointed) {
-    const lines = ['iTerm2 profiles   A "ttheme: <palette>" per palette in Settings › Profiles']
+    const lines = [profileList('iTerm2', 'ttheme: <palette>', 'Settings › Profiles')]
 
     if (ctx.startup) {
       lines.push(
-        pointed?.restart
-          ? `Restart iTerm2    New tabs open on "ttheme: default", which shows ${ctx.startup}`
-          : `iTerm2 default    "ttheme: default" shows ${ctx.startup} and follows \`ttheme default\``,
+        profileDefault('iTerm2', 'ttheme: default', { restart: pointed?.restart === true, shows: ctx.startup }),
       )
     }
 

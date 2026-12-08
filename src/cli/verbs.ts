@@ -2,6 +2,7 @@ import pkg from '../../package.json' with { type: 'json' }
 import { CODE, SHARE_URL } from '../core/draft.ts'
 import { need } from '../core/need.ts'
 import { WIRED } from '../core/terminals.ts'
+import { brief } from '../messages/cli.ts'
 import { SKILL_FORMAT } from '../store/agent-skills.ts'
 import { logoOf } from '../tui/parts.ts'
 import { type Paint, painter } from '../tui/style.ts'
@@ -471,7 +472,7 @@ const EXAMPLES: [string, string][] = [
 ]
 
 export function briefText(color = false): string {
-  return [...bannerOf(color), '', 'Use --help to list every command, or init to set ttheme up'].join('\n')
+  return [...bannerOf(color), '', brief()].join('\n')
 }
 
 export const DOCS_URL = 'https://ttheme.dev/docs'

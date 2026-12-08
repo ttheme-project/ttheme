@@ -6,6 +6,7 @@ import type { PaletteEntry } from '../../core/manifest.ts'
 import { need } from '../../core/need.ts'
 import { resized, TUNE, TUNE_SIZE_LEAST } from '../../core/picture-panel.ts'
 import { pngHead } from '../../core/png.ts'
+import * as say from '../../messages/tui/find.ts'
 import { fillSize, rescaled } from '../../pictures/backdrop.ts'
 import { canRemoveBackground, keepable, removeBackground } from '../../pictures/cutout.ts'
 import type { Pick } from '../../pictures/fit.ts'
@@ -943,7 +944,7 @@ export class Trial {
       return undefined
     }
 
-    this.hint(`Trying ${twin.site.name} ${twin.post.id}, the same picture with a transparent background`)
+    this.hint(say.tryingTwin(twin.site.name, twin.post.id))
 
     return tile
   }

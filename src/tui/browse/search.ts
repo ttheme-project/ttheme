@@ -3,6 +3,8 @@ import { swatch } from '../../core/manifest.ts'
 import { MAKE_URL, type NameHit, namedWorks, requestUrl } from '../../core/names.ts'
 import { cells, containsText, counted, inert } from '../../core/text.ts'
 import { slugOf } from '../../core/theme.ts'
+import { searchAbout, willAdd } from '../../messages/tui/browse.ts'
+import * as say from '../../messages/tui/browse-search.ts'
 import { type Listed, type Listing, listedMatches, namesPalette } from '../../store/marketplace-index.ts'
 import { sameMarketplace, TOPIC } from '../../store/sources.ts'
 import { fit, wrapText } from '../ansi.ts'
@@ -42,10 +44,6 @@ type Lookup =
   | { status: 'waiting'; timer: ReturnType<typeof setTimeout> }
   | { status: 'asking'; query: string; asking: AbortController }
   | { status: 'failed'; why: string }
-
-function plural(n: number, one: string): string {
-  return `${n} ${one}${n === 1 ? '' : 's'}`
-}
 
 export class Search {
   readonly query = new Field()
@@ -144,16 +142,16 @@ export class Search {
     const { works, markets } = this.tally()
 
     const parts = [
-      ...(this.loading.status === 'loading' ? ['Loading…'] : []),
-      ...(this.lookup.status === 'asking' ? ['Looking up names…'] : []),
+      ...(this.loading.status === 'loading' ? [say.loading()] : []),
+      ...(this.lookup.status === 'asking' ? [say.lookingUpNames()] : []),
       ...(works > 0
-        ? [plural(works, 'work'), plural(markets, 'marketplace')]
+        ? [say.workCount(works), say.marketplaceCount(markets)]
         : this.listing
-          ? [`${markets} found`]
+          ? [say.foundCount(markets)]
           : []),
     ]
 
-    return parts.length > 0 ? parts.join(SEP) : 'on GitHub'
+    return parts.length > 0 ? parts.join(SEP) : say.onGitHub()
   }
 
   bar(): Bar {
@@ -426,15 +424,19 @@ export class Search {
     const after = (text: string) => (text ? `  ${p.dim(text)}` : '')
 
     if (found.kind === 'back') {
-      return `   ${rowSpot(at, 'box', tabOf(p, '← Back', focused))}\n`
+      return `   ${rowSpot(at, 'box', tabOf(p, say.backLabel(), focused))}\n`
     }
 
     if (found.kind === 'request') {
-      return button(p, at, focused, MARKS.link, 'Request a character', after('ask for one on GitHub'))
+      const [label, note] = say.requestCard()
+
+      return button(p, at, focused, MARKS.link, label, after(note))
     }
 
     if (found.kind === 'make') {
-      return button(p, at, focused, MARKS.link, 'Make one', after('make it and publish it yourself'))
+      const [label, note] = say.makeCard()
+
+      return button(p, at, focused, MARKS.link, label, after(note))
     }
 
     if (found.kind === 'work') {
@@ -443,7 +445,7 @@ export class Search {
 
       return lit(
         focused,
-        `${rowSpot(at, 'box', p.bold(found.work.name))}${native}${after([plural(found.offers.length, 'marketplace'), counted(count)].join(SEP))}`,
+        `${rowSpot(at, 'box', p.bold(found.work.name))}${native}${after([say.marketplaceCount(found.offers.length), counted(count)].join(SEP))}`,
       )
     }
 
@@ -458,7 +460,7 @@ export class Search {
         ...(known && !offer.known
           ? [this.addedNote(known)]
           : offer.known && staged.adds.has(offer.source)
-            ? ['Will add']
+            ? [willAdd()]
             : []),
         network.busy(offer.source) ?? '',
       ].filter(Boolean)
@@ -495,19 +497,21 @@ export class Search {
     const { p, staged } = this.host
 
     if (found.kind === 'back') {
-      return { title: p.bold('Back'), lines: ['Back to your marketplaces'], brief: capped('enter goes back') }
+      return { title: p.bold(say.back()), lines: [say.backAbout()], brief: capped(say.backBrief()) }
     }
 
     if (found.kind === 'request') {
-      const what = `Asks for a built-in palette of ${found.asked} on GitHub, in a form your browser opens`
-
-      return this.opening('Request a character', what, requestUrl(found.asked), 'enter opens the form', width)
+      return this.opening(
+        say.requestCard()[0],
+        say.requestAbout(found.asked),
+        requestUrl(found.asked),
+        say.requestHint(),
+        width,
+      )
     }
 
     if (found.kind === 'make') {
-      const what = 'How to make a palette from official art and publish it in a marketplace of your own'
-
-      return this.opening('Make one', what, MAKE_URL, 'enter opens the guide', width)
+      return this.opening(say.makeCard()[0], say.makeAbout(), MAKE_URL, say.makeHint(), width)
     }
 
     if (found.kind === 'work') {
@@ -517,14 +521,14 @@ export class Search {
         title: p.bold(found.work.name),
         lines: [
           ...(found.work.native && found.work.native !== found.work.name ? [p.dim(found.work.native)] : []),
-          p.dim([plural(found.offers.length, 'marketplace'), counted(count)].join(SEP)),
+          p.dim([say.marketplaceCount(found.offers.length), counted(count)].join(SEP)),
           '',
           ...found.offers.flatMap((offer) => [
             `${staged.known(offer.source) ? MARKS.on : MARKS.off} ${offer.id}  ${p.dim(whereOf(offer.source))}`,
             ...this.swatched(offer.palettes, width),
           ]),
         ],
-        brief: [plural(found.offers.length, 'marketplace'), counted(count)].join(SEP),
+        brief: [say.marketplaceCount(found.offers.length), counted(count)].join(SEP),
       }
     }
 
@@ -542,7 +546,7 @@ export class Search {
           p.dim(whereOf(offer.source)),
           ...(known?.description ? wrapText(known.description, width).map((l) => p.dim(l)) : []),
           '',
-          ...wrapText(capped(known ? 'enter goes to it' : 'space adds it, enter adds it and goes back'), width),
+          ...wrapText(capped(known ? say.goesToIt() : say.addsIt()), width),
           '',
           ...this.swatched(offer.palettes, width),
         ],
@@ -552,21 +556,20 @@ export class Search {
 
     if (found.kind !== 'listed') {
       const [text, note] = this.stateOf()
-      const what = `Marketplaces people publish on GitHub, under the ${TOPIC} topic`
 
       return {
-        title: p.bold('Marketplaces'),
+        title: p.bold(say.marketplacesTitle()),
         lines: [
-          ...wrapText(what, width),
+          ...wrapText(searchAbout(TOPIC), width),
           '',
-          ...wrapText([text, note].filter(Boolean).join(' — '), width),
+          ...wrapText([text, note].filter(Boolean).join(', '), width),
           ...[this.loading, this.lookup].flatMap((work) =>
             work.status === 'failed' ? wrapText(work.why, width).map((l) => p.error(l)) : [],
           ),
           '',
-          ...wrapText('Not listed yet? + Add marketplace adds one by its owner/repo', width),
+          ...wrapText(say.noneListed(), width),
         ],
-        brief: [text, note].filter(Boolean).join(' — '),
+        brief: [text, note].filter(Boolean).join(', '),
       }
     }
 
@@ -579,16 +582,14 @@ export class Search {
 
     const failure = known ? undefined : network.failure(m.source)
 
-    const note = known
-      ? this.addedNote(known)
-      : (network.busy(m.source) ?? failure ?? capped('space adds it, enter adds it and goes back'))
+    const note = known ? this.addedNote(known) : (network.busy(m.source) ?? failure ?? capped(say.addsIt()))
 
     return {
       title: p.bold(m.id),
       lines: [
         p.dim(m.source),
         ...wrapText(m.about, width).map((l) => p.dim(l)),
-        p.dim([`${MARKS.star} ${m.stars}`, ...(m.updated ? [`updated ${m.updated}`] : [])].join(SEP)),
+        p.dim([`${MARKS.star} ${m.stars}`, ...(m.updated ? [say.updatedOn(m.updated)] : [])].join(SEP)),
         '',
         ...wrapText(note, width).map((l) => (failure ? p.error(l) : l)),
         '',
@@ -603,21 +604,24 @@ export class Search {
   private stateOf(): [string, string] {
     const query = this.query.value.trim()
 
-    return this.loading.status === 'loading'
-      ? ['Loading the marketplace list…', '']
-      : this.loading.status === 'failed'
-        ? ['The marketplace list did not load', 'space retries']
-        : !this.listing
-          ? ['Load the marketplace list', 'space loads it']
-          : this.looking(query)
-            ? [`Looking up '${query}'…`, '']
-            : query
-              ? [`No marketplaces match '${query}'`, '']
-              : ['No marketplaces yet', '']
+    return say.listState(
+      this.loading.status === 'loading'
+        ? 'loading'
+        : this.loading.status === 'failed'
+          ? 'failed'
+          : !this.listing
+            ? 'unloaded'
+            : this.looking(query)
+              ? 'looking'
+              : query
+                ? 'nomatch'
+                : 'empty',
+      query,
+    )
   }
 
   private addedNote(known: Marketplace): string {
-    return this.host.staged.adds.has(known.source) ? 'Will add' : 'Added'
+    return this.host.staged.adds.has(known.source) ? willAdd() : say.added()
   }
 
   private swatched(palettes: Offer['palettes'], width: number): string[] {

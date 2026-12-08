@@ -203,7 +203,7 @@ test('a picture that failed to arrive keeps its reason on the foot after another
   view.notice = { text: 'Already in the queue', tone: 'info' }
   view.notice = undefined
   const foot = renderFind(view, 100, 30).lines.at(-1) ?? ''
-  assert.match(foot, /local: connection reset — enter tries again/)
+  assert.match(foot, /local: connection reset, enter tries again/)
 })
 
 test('a tuning changed while a picture is drawn for the first time is drawn again', async () => {

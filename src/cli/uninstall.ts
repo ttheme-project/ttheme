@@ -5,6 +5,24 @@ import { join } from 'node:path'
 import { Cancelled } from '../core/cancelled.ts'
 import { terminalName, WIRED } from '../core/terminals.ts'
 import { owned } from '../core/theme.ts'
+import {
+  uninstallCancelled,
+  uninstallConfirm,
+  uninstallDelete,
+  uninstallDeleteConfig,
+  uninstallDeleteData,
+  uninstallDeleted,
+  uninstallIntro,
+  uninstallKeptBackup,
+  uninstallNeedsTerminal,
+  uninstallNothing,
+  uninstallProfileBack,
+  uninstallRemoved,
+  uninstallRestart,
+  uninstallTakeOut,
+  uninstallTitle,
+  uninstallTookOut,
+} from '../messages/uninstall.ts'
 import { agentHomes, placedSkills } from '../store/agent-skills.ts'
 import { relink, restoreUserFile, symlinked } from '../store/edits.ts'
 import { type Host, systemHost } from '../store/host.ts'
@@ -133,10 +151,10 @@ export function applyUninstall(plan: UninstallPlan, paths: UninstallPaths, host:
     const result = restoreUserFile(file, content)
     done.push(
       result === 'removed'
-        ? `Removed ${file} — ttheme had created it`
+        ? uninstallRemoved(file)
         : result === 'restored'
-          ? `Took ttheme out of ${file}`
-          : `Took ttheme out of ${file} — kept ${file}.ttheme.bak, since the file changed after ttheme's first edit`,
+          ? uninstallTookOut(file)
+          : uninstallKeptBackup(file),
     )
   }
 
@@ -145,7 +163,7 @@ export function applyUninstall(plan: UninstallPlan, paths: UninstallPaths, host:
 
     for (const wiring of wirings(plan.state.terminals)) {
       if (pointed.has(wiring.id)) {
-        done.push(`Gave ${terminalName(wiring.id)} its own default profile back — it takes it at its next start`)
+        done.push(uninstallProfileBack(terminalName(wiring.id)))
       }
     }
 
@@ -157,7 +175,7 @@ export function applyUninstall(plan: UninstallPlan, paths: UninstallPaths, host:
   }
 
   if (plan.removals.length > 0) {
-    done.push(`Deleted ${plan.removals.length} files and folders ttheme wrote`)
+    done.push(uninstallDeleted(plan.removals.length))
   }
 
   const now = new Date()
@@ -189,36 +207,40 @@ export async function runUninstall(yes = false): Promise<void> {
   const plan = planUninstall(paths)
 
   if (plan.edits.length === 0 && plan.removals.length === 0) {
-    console.log('Nothing of ttheme is installed')
+    console.log(uninstallNothing())
 
     return
   }
 
   if (!yes) {
     if (!interactive()) {
-      throw new Error('uninstall asks before it deletes anything — run it in a terminal, or pass --yes')
+      throw new Error(uninstallNeedsTerminal())
     }
 
     const tthemeDir = join(paths.configHome, 'ttheme')
     const dataDir = ttData(paths.dataHome)
-    p.intro('ttheme uninstall')
+    p.intro(uninstallIntro())
     p.note(
       [
-        ...plan.edits.map((e) => `Take ttheme out of ${e.file}`),
+        ...plan.edits.map((e) => uninstallTakeOut(e.file)),
         ...plan.removals.map((r) =>
           r === tthemeDir
-            ? `Delete ${r} — settings, pins${r === dataDir ? ', every installed picture' : ''}${existsSync(localRoot(paths.configHome)) ? `, and your marketplaces under ${localRoot(paths.configHome)} (push them to GitHub first to keep them)` : ''}`
+            ? uninstallDeleteConfig(
+                r,
+                r === dataDir,
+                existsSync(localRoot(paths.configHome)) ? localRoot(paths.configHome) : undefined,
+              )
             : r === dataDir
-              ? `Delete ${r} — every installed picture`
-              : `Delete ${r}`,
+              ? uninstallDeleteData(r)
+              : uninstallDelete(r),
         ),
       ].join('\n'),
-      'Uninstall',
+      uninstallTitle(),
     )
-    const ok = await p.confirm({ message: 'Remove ttheme?' })
+    const ok = await p.confirm({ message: uninstallConfirm() })
 
     if (p.isCancel(ok) || !ok) {
-      p.cancel('Nothing changed')
+      p.cancel(uninstallCancelled())
       throw new Cancelled()
     }
   }
@@ -227,5 +249,5 @@ export async function runUninstall(yes = false): Promise<void> {
     console.log(line)
   }
 
-  console.log('Open tabs keep their colors until they close — restart your terminal to drop ttheme everywhere')
+  console.log(uninstallRestart())
 }

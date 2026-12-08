@@ -10,7 +10,7 @@ import { gateLines } from '../core/own.ts'
 import { isRecord } from '../core/record.ts'
 import { marketplaceNameProblem, marketplaceToml, readmeOf } from '../core/scaffold.ts'
 import { SETS_DIR, unknownKeys } from '../core/sets.ts'
-import { ago, counted, escaped, inertLines, quoted } from '../core/text.ts'
+import { ago, escaped, inertLines, quoted } from '../core/text.ts'
 import {
   BUILTIN,
   type Identity,
@@ -20,6 +20,7 @@ import {
   slugOf,
   workIdOf,
 } from '../core/theme.ts'
+import * as msg from '../messages/marketplaces.ts'
 import { nameOf, readCommons, readMarketplaces, refreshCommons } from '../store/available.ts'
 import { writeAtomic } from '../store/edits.ts'
 import { type Installed, readInstalled, writeInstalled } from '../store/installed.ts'
@@ -82,35 +83,31 @@ async function handle(homes: Homes, state: Installed, owner?: string): Promise<s
   }
 
   if (owner !== undefined && !(HANDLE.test(owner.toLowerCase()) && owner.length <= 39)) {
-    throw new InputError(`--owner ${owner} is not a GitHub handle`)
+    throw new InputError(msg.notHandle(owner))
   }
 
   let author = owner?.toLowerCase() ?? fromGh()
 
   if (!author) {
     if (!interactive()) {
-      throw new Error(
-        'your palettes are named after your GitHub handle — log in with `gh auth login`, pass --owner <handle>, or run this in a terminal',
-      )
+      throw new Error(msg.handleNeeded())
     }
 
     const typed = await p.text({
-      message: 'Your GitHub handle — your palettes are named <handle>@<marketplace>/<palette>',
+      message: msg.handlePrompt(),
       validate: (value) =>
-        HANDLE.test((value ?? '').toLowerCase()) && (value ?? '').length <= 39
-          ? undefined
-          : 'that is not a GitHub handle',
+        HANDLE.test((value ?? '').toLowerCase()) && (value ?? '').length <= 39 ? undefined : msg.handleInvalid(),
     })
 
     if (p.isCancel(typed)) {
-      throw new Error('no handle given')
+      throw new Error(msg.noHandle())
     }
 
     author = typed.toLowerCase()
   }
 
   writeInstalled(homes, { ...state, author })
-  console.log(`Your palettes are named ${author}@<marketplace>/<palette>`)
+  console.log(msg.authorNamed(author))
 
   return author
 }
@@ -142,9 +139,7 @@ function unclaimed(homes: Homes, state: Installed, source: string, name: string)
   const taken = nameTaken(homes, sources, source, name)
 
   if (taken) {
-    throw new Error(
-      `${name} already names the marketplace at ${shownSource(taken)} — \`ttheme marketplace remove ${name}\` first`,
-    )
+    throw new Error(msg.nameTaken(name, shownSource(taken)))
   }
 
   return sources
@@ -163,19 +158,19 @@ async function askAuto(id: string): Promise<boolean> {
   }
 
   const yes = await p.confirm({
-    message: `Update ${id} on its own when its author changes it? ttheme checks once a day, when you run it`,
+    message: msg.autoPrompt(id),
     initialValue: false,
   })
 
   if (p.isCancel(yes)) {
-    throw new Error('no answer given — nothing was added')
+    throw new Error(msg.noAnswer())
   }
 
   return yes
 }
 
 async function fetching(homes: Homes, source: string): Promise<Fetched> {
-  const line = pending(`Fetching ${shownSource(source)}`)
+  const line = pending(msg.fetching(shownSource(source)))
 
   try {
     return await fetchMarketplace(homes, source)
@@ -208,7 +203,7 @@ async function addSource(homes: Homes, arg: string): Promise<{ source: string; i
   const sources = marketplacesOf(readInstalled(homes).marketplaces)
 
   if (sources.includes(source)) {
-    console.log(`${shownSource(source)} is already added`)
+    console.log(msg.alreadyAdded(shownSource(source)))
 
     return { source, id: nameOf(homes, source) ?? source, fresh: false }
   }
@@ -217,9 +212,7 @@ async function addSource(homes: Homes, arg: string): Promise<{ source: string; i
 
   if (was) {
     const fetched = await repin(homes, was, source)
-    console.log(
-      `Moved ${fetched.id} to ${refOf(source) ?? 'its default branch'}  ${shownSource(source)} — ${counted(fetched.entries.length)}`,
-    )
+    console.log(msg.moved(fetched.id, refOf(source), shownSource(source), fetched.entries.length))
 
     return { source, id: fetched.id, fresh: false }
   }
@@ -228,7 +221,7 @@ async function addSource(homes: Homes, arg: string): Promise<{ source: string; i
     const id = marketplaceId(localIdentity(source))
     register(homes, source, id)
     const count = readMarketplaceDir(source, id).entries.length
-    console.log(`Added ${id}  ${shownSource(source)} — ${counted(count)}, always up to date`)
+    console.log(msg.addedLocal(id, shownSource(source), count))
 
     return { source, id, fresh: true }
   }
@@ -238,11 +231,9 @@ async function addSource(homes: Homes, arg: string): Promise<{ source: string; i
   unclaimed(homes, readInstalled(homes), source, fetched.id)
   storeMarketplace(homes.cacheHome, fetched)
   register(homes, source, fetched.id, auto)
-  const count = counted(fetched.entries.length)
+  const count = fetched.entries.length
   console.log(
-    source === BUILTIN
-      ? `Added the built-in marketplace — ${count}`
-      : `Added ${fetched.id}  ${shownSource(source)} — ${count}${auto ? ', updating on its own' : ''}`,
+    source === BUILTIN ? msg.addedBuiltin(count) : msg.added(fetched.id, shownSource(source), count, auto === true),
   )
 
   return { source, id: fetched.id, fresh: true }
@@ -257,13 +248,11 @@ async function addMarketplace(arg: string): Promise<void> {
   }
 
   if (isLocal(source)) {
-    console.log(
-      '\nThe Browse tab of `ttheme` picks them, `ttheme share` puts the folder on GitHub, where `ttheme marketplace add <owner>/<repo>` adds it anywhere',
-    )
+    console.log(msg.pickLocal())
   } else if (source === BUILTIN) {
-    console.log('\nThe Browse tab of `ttheme` picks them')
+    console.log(msg.pickBuiltin())
   } else {
-    console.log(`\nThe Browse tab of \`ttheme\` picks them, or \`ttheme add ${id}/<palette>\``)
+    console.log(msg.pickRemote(id))
   }
 }
 
@@ -273,10 +262,6 @@ export function dropCache(cacheHome: CacheHome, source: string): void {
   }
 }
 
-export function keptNote(kept: string[]): string {
-  return `${counted(kept.length)} installed from it keep${kept.length === 1 ? 's' : ''} working: ${kept.join(', ')} — the Browse tab of \`ttheme\` drops ${kept.length === 1 ? 'it' : 'them'}`
-}
-
 function removeMarketplace(name: string): void {
   const homes = homesOf()
   const state = readInstalled(homes)
@@ -284,7 +269,7 @@ function removeMarketplace(name: string): void {
   const source = sources.find((s) => nameOf(homes, s) === name) ?? sources.find((s) => s === parseSourceOrNot(name))
 
   if (!source) {
-    throw new Error(`no marketplace named ${name} — the Browse tab of \`ttheme\` lists them`)
+    throw new Error(msg.noMarketplace(name))
   }
 
   const id = nameOf(homes, source)
@@ -294,10 +279,10 @@ function removeMarketplace(name: string): void {
   writeInstalled(homes, next)
   commit(homes, readMarketplaces(homes), state, next)
   dropCache(homes.cacheHome, source)
-  console.log(`Removed ${id ?? name}  ${shownSource(source)}`)
+  console.log(msg.removed(id ?? name, shownSource(source)))
 
   if (kept.length > 0) {
-    console.log(keptNote(kept))
+    console.log(msg.keptNote(kept))
   }
 }
 
@@ -311,22 +296,22 @@ function parseSourceOrNot(arg: string): string | undefined {
 
 export function lastUpdate(homes: Homes, source: string, tries = readTries(), now = Date.now()): string {
   if (isLocal(source)) {
-    return 'always up to date'
+    return msg.alwaysUpToDate()
   }
 
   if (source === BUILTIN) {
-    return 'updates with ttheme'
+    return msg.updatesWithTtheme()
   }
 
   const fresh = freshness(homes.cacheHome, source, tries, now)
 
   switch (fresh.last) {
     case 'failed':
-      return `update failed ${ago(fresh.at, now)}`
+      return msg.updateFailed(ago(fresh.at, now))
     case 'never':
-      return 'never updated'
+      return msg.neverUpdated()
     case 'fetched':
-      return `updated ${ago(fresh.at, now)}`
+      return msg.updated(ago(fresh.at, now))
   }
 }
 
@@ -338,16 +323,16 @@ function scaffold(dir: string, identity: Identity): void {
 
 async function askName(): Promise<string> {
   if (!interactive()) {
-    throw new Error('you have no marketplace of your own yet — `ttheme marketplace init <name>` makes one')
+    throw new Error(msg.noOwnMarketplace())
   }
 
   const typed = await p.text({
-    message: "Your marketplace's name — its palettes are <you>@<name>/<palette>",
+    message: msg.namePrompt(),
     validate: (value) => marketplaceNameProblem((value ?? '').toLowerCase()),
   })
 
   if (p.isCancel(typed)) {
-    throw new Error('no marketplace name given')
+    throw new Error(msg.noMarketplaceName())
   }
 
   return typed.toLowerCase()
@@ -360,9 +345,7 @@ export async function ensureLocal(homes: Homes, into?: string): Promise<LocalMar
     const hit = locals.find((m) => m.name === into || m.id === into || m.dir === parseSourceOrNot(into))
 
     if (!hit) {
-      throw new Error(
-        `${into} is not one of your local marketplaces — \`ttheme marketplace init ${into}\` makes it one`,
-      )
+      throw new Error(msg.notLocal(into))
     }
 
     return hit
@@ -376,7 +359,10 @@ export async function ensureLocal(homes: Homes, into?: string): Promise<LocalMar
 
   if (only) {
     throw new Error(
-      `you have ${locals.length} local marketplaces — --in names one: ${locals.map((m) => m.name).join(', ')}`,
+      msg.severalLocal(
+        locals.length,
+        locals.map((m) => m.name),
+      ),
     )
   }
 
@@ -397,11 +383,11 @@ async function initLocal(homes: Homes, dir: string, name: string, owner?: string
     const problem = marketplaceNameProblem(name)
 
     if (problem) {
-      throw new InputError(`the marketplace name ${name} ${problem}`)
+      throw new InputError(msg.badMarketplaceName(name, problem))
     }
 
     if (existsSync(dir) && !(statSync(dir).isDirectory() && readdirSync(dir).length === 0)) {
-      throw new Error(`${dir} is not empty — pick a new folder for the marketplace`)
+      throw new Error(msg.notEmpty(dir))
     }
 
     identity = { owner: await handle(homes, readInstalled(homes), owner), name }
@@ -412,7 +398,7 @@ async function initLocal(homes: Homes, dir: string, name: string, owner?: string
 
   const id = marketplaceId(identity)
   register(homes, dir, id)
-  console.log(`${fresh ? 'Made' : 'Added'} your marketplace ${id}  ${shownSource(dir)}`)
+  console.log(msg.madeLocal(fresh, id, shownSource(dir)))
 
   return { dir, ...identity, id }
 }
@@ -429,9 +415,7 @@ async function initMarketplace(arg: string | undefined, owner?: string): Promise
 
   const dir = arg && pathLike(arg) ? parseSource(arg) : defaultLocal(homes.configHome, name)
   await initLocal(homes, dir, name, owner)
-  console.log(
-    '\n`ttheme new <palette> --from <palette>` puts palettes in it — `ttheme share` puts it on GitHub, where others add it',
-  )
+  console.log(msg.initHint())
 }
 
 interface Findings {
@@ -449,7 +433,7 @@ function unknownIn(dir: string, files: readonly { path: string }[], keysOf: (fil
       keys = []
     }
 
-    return keys.map((key) => `${escaped(relative(dir, path))}: unknown key ${escaped(key)} — ttheme ignores it`)
+    return keys.map((key) => msg.unknownKey(escaped(relative(dir, path)), escaped(key)))
   })
 }
 
@@ -465,7 +449,7 @@ function folded(dir: string): string[] {
   return paths
     .filter((path) => path.includes('/') && path.endsWith('.toml'))
     .sort()
-    .map((path) => `${SETS_DIR}/${escaped(path)}: ttheme reads ${SETS_DIR}/ alone, not the folders in it — move it up`)
+    .map((path) => msg.foldedSet(`${SETS_DIR}/${escaped(path)}`, SETS_DIR))
 }
 
 function fileIn(dir: string, name: string): boolean {
@@ -478,10 +462,8 @@ function fileIn(dir: string, name: string): boolean {
 
 function notFolders(dir: string): string[] {
   return [
-    ...(fileIn(dir, SETS_DIR) ? [`${SETS_DIR}: is a file — ttheme reads the set files in a folder of that name`] : []),
-    ...(fileIn(dir, WORKS_DIR)
-      ? [`${WORKS_DIR}: is a file — ttheme reads the work files in a folder of that name`]
-      : []),
+    ...(fileIn(dir, SETS_DIR) ? [msg.notFolder(SETS_DIR, 'set')] : []),
+    ...(fileIn(dir, WORKS_DIR) ? [msg.notFolder(WORKS_DIR, 'work')] : []),
   ]
 }
 
@@ -493,7 +475,7 @@ function againstCommons(
 ): Findings {
   const known = mergeWorks(commons.works, works)
   const findings: Findings = { errors: [], warnings: [] }
-  const sets = new Map([...ownIn(dir)].map(([slug, own]) => [slug, `${escaped(relative(dir, own.path))}: ${slug}`]))
+  const sets = new Map([...ownIn(dir)].map(([slug, own]) => [slug, msg.at(escaped(relative(dir, own.path)), slug)]))
 
   for (const entry of entries) {
     if (entry.subject === undefined) {
@@ -505,14 +487,12 @@ function againstCommons(
     const { subject } = entry
 
     if (commons.works.length > 0 && !aboutOf(known, subject)?.known) {
-      findings.errors.push(
-        `${file}: ${subject} is in neither the list of works nor works/ — propose it in works/${workIdOf(subject)}.toml`,
-      )
+      findings.errors.push(msg.unknownSubject(file, subject, `works/${workIdOf(subject)}.toml`))
     }
   }
 
   if (commons.works.length === 0) {
-    findings.warnings.push('the list of works did not load — subjects were not checked against it')
+    findings.warnings.push(msg.worksNotLoaded())
   }
 
   const owners = new Map(
@@ -528,23 +508,19 @@ function againstCommons(
     const fresh = work.characters.filter((c) => !held?.characters.some((h) => h.id === c.id))
 
     if (held && fresh.length === 0) {
-      findings.warnings.push(
-        `${file}: the commons holds ${work.id} and each character it lists — ttheme reads nothing from it`,
-      )
+      findings.warnings.push(msg.commonsHoldsWork(file, work.id))
     } else if (held) {
       findings.warnings.push(
         ...work.characters
           .filter((c) => !fresh.includes(c))
-          .map((c) => `${file}: the commons holds ${work.id}/${c.id} — its entry there wins`),
+          .map((c) => msg.commonsHoldsCharacter(file, `${work.id}/${c.id}`)),
       )
     }
 
     const owner = work.danbooru === undefined ? undefined : owners.get(work.danbooru)
 
     if (!held && work.danbooru !== undefined && owner !== undefined) {
-      findings.errors.push(
-        `${file}: ${work.id} is ${quoted(work.danbooru)} on danbooru, which is ${owner} already — name ${owner} instead`,
-      )
+      findings.errors.push(msg.tagTaken(file, work.id, quoted(work.danbooru), owner))
     } else if (!held && work.danbooru !== undefined) {
       owners.set(work.danbooru, work.id)
     }
@@ -554,16 +530,14 @@ function againstCommons(
       const owner = c.danbooru === undefined ? undefined : owners.get(c.danbooru)
 
       if (c.danbooru !== undefined && owner !== undefined && owner !== subject) {
-        findings.errors.push(
-          `${file}: ${subject} is ${quoted(c.danbooru)} on danbooru, which is ${owner} already — name ${owner} instead`,
-        )
+        findings.errors.push(msg.tagTaken(file, subject, quoted(c.danbooru), owner))
       } else if (c.danbooru !== undefined) {
         owners.set(c.danbooru, subject)
       }
 
       for (const other of c.also ?? []) {
         if (other === work.id || !workOf(known, other)) {
-          findings.errors.push(`${file}: ${subject} lists ${quoted(other)} in also, which is not another work`)
+          findings.errors.push(msg.alsoNotWork(file, subject, quoted(other)))
         }
       }
     }
@@ -577,9 +551,7 @@ export function checkMarketplace(arg: string | undefined, commons = commonsFor(c
   const path = join(dir, MARKETPLACE_FILE)
 
   if (!existsSync(path)) {
-    throw new Error(
-      `${shownSource(dir)} has no ${MARKETPLACE_FILE} — \`ttheme marketplace init ${shownSource(dir)}\` makes one`,
-    )
+    throw new Error(msg.noMarketplaceFile(shownSource(dir), MARKETPLACE_FILE))
   }
 
   const errors: string[] = []
@@ -597,25 +569,28 @@ export function checkMarketplace(arg: string | undefined, commons = commonsFor(c
   }
 
   const doc = parse(text) as Record<string, unknown>
-  const owner = need(isRecord(doc.owner) ? doc.owner : undefined, 'the owner table')
+  const owner = need(isRecord(doc.owner) ? doc.owner : undefined, msg.ownerTable())
 
   for (const key of Object.keys(doc).filter((k) => !MARKETPLACE_KEYS.includes(k))) {
-    warnings.push(`${MARKETPLACE_FILE}: unknown key ${escaped(key)} — ttheme ignores it`)
+    warnings.push(msg.unknownKey(MARKETPLACE_FILE, escaped(key)))
   }
 
   for (const key of Object.keys(owner).filter((k) => !OWNER_KEYS.includes(k))) {
-    warnings.push(`${MARKETPLACE_FILE}: unknown key owner.${escaped(key)} — ttheme ignores it`)
+    warnings.push(msg.unknownKey(MARKETPLACE_FILE, `owner.${escaped(key)}`))
   }
 
   if (!info.description) {
-    warnings.push(`${MARKETPLACE_FILE}: no description — Browse and the marketplace page show one`)
+    warnings.push(msg.noDescription(MARKETPLACE_FILE))
   }
 
   const id = marketplaceId(info)
 
   const { entries, works } = readMarketplaceDir(dir, id, (where, message) =>
     errors.push(
-      `${escaped(relative(dir, where))}: ${message.replace(`${escaped(where)}: `, '').replace(`${escaped(basename(where))}: `, '')}`,
+      msg.at(
+        escaped(relative(dir, where)),
+        message.replace(`${escaped(where)}: `, '').replace(`${escaped(basename(where))}: `, ''),
+      ),
     ),
   )
 
@@ -629,7 +604,7 @@ export function checkMarketplace(arg: string | undefined, commons = commonsFor(c
   for (const entry of entries) {
     const failing = gateLines(entry).filter((l) => l.startsWith('  ✗'))
     const shown = `${slugOf(entry.name)}${entry.subject ? `  ${entry.subject}` : ''}`
-    console.log(`  ${shown}${failing.length > 0 ? `\n${failing.join('\n')}` : '  passes every contrast check'}`)
+    console.log(msg.checkedEntry(shown, failing))
   }
 
   for (const line of errors) {
@@ -640,10 +615,7 @@ export function checkMarketplace(arg: string | undefined, commons = commonsFor(c
     console.log(`  ! ${inertLines(line)}`)
   }
 
-  const tally = (n: number, what: string) => `${n} ${what}${n === 1 ? '' : 's'}`
-  console.log(
-    `\n${id}  ${counted(entries.length)}${works.length > 0 ? `  ${tally(works.length, 'work')} proposed` : ''}  ${tally(errors.length, 'error')}  ${tally(warnings.length, 'warning')}`,
-  )
+  console.log(msg.checkSummary(id, entries.length, works.length, errors.length, warnings.length))
 
   return errors.length > 0 ? 1 : 0
 }
@@ -671,17 +643,13 @@ export async function runMarketplace(
 
       return checkMarketplace(arg)
     default:
-      throw new InputError(`unknown marketplace action ${action} — ${ACTIONS.join(', ')}`)
+      throw new InputError(msg.unknownAction(action, ACTIONS))
   }
 }
 
 function required(action: string, arg: string | undefined): string {
   if (!arg) {
-    throw new InputError(
-      action === 'add'
-        ? 'marketplace add takes a repository or a folder: ttheme marketplace add alice/ttheme-dust'
-        : 'marketplace remove takes a marketplace name: ttheme marketplace remove alice@pastel',
-    )
+    throw new InputError(action === 'add' ? msg.addNeedsArg() : msg.removeNeedsArg())
   }
 
   return arg

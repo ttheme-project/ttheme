@@ -14,6 +14,15 @@ import {
   type Rgba,
   toneOf,
 } from '../core/png.ts'
+import {
+  imageCanvasUsage,
+  imageColored,
+  imageDropped,
+  imageFlattenUsage,
+  imageShowNeedsKey,
+  imageShown,
+  imageUnknownAction,
+} from '../messages/images.ts'
 import { dropImage, showImage } from '../pictures/backdrop.ts'
 import { find, readAvailable } from '../store/available.ts'
 import { rewrite, writeAtomic } from '../store/edits.ts'
@@ -29,12 +38,12 @@ export async function runImage(asked: string, action: string, key?: string): Pro
 
   if (action === 'show') {
     if (!key) {
-      throw new InputError('image show needs the picture to show')
+      throw new InputError(imageShowNeedsKey())
     }
 
     const { at, of } = showImage(homes.dataHome, name, key)
     refreshPictures(homes)
-    process.stderr.write(`Background  ${name} ${at}/${of} ${key}\n`)
+    process.stderr.write(`${imageShown(name, at, of, key)}\n`)
 
     return 0
   }
@@ -42,14 +51,14 @@ export async function runImage(asked: string, action: string, key?: string): Pro
   if (action === 'drop') {
     const { key: gone, left } = dropImage(homes.dataHome, name, key)
     refreshPictures(homes)
-    process.stderr.write(`Background  ${name} removed ${gone}  ${left} left\n`)
+    process.stderr.write(`${imageDropped(name, gone, left)}\n`)
 
     return 0
   }
 
   if (action === 'tone' || action === 'original') {
     const drawn = await redrawColoring(homes, name, action, key)
-    process.stderr.write(`Background  ${name} ${drawn.key} ${action === 'tone' ? 'tinted' : 'in its own colors'}\n`)
+    process.stderr.write(`${imageColored(name, drawn.key, action)}\n`)
 
     return 0
   }
@@ -60,7 +69,7 @@ export async function runImage(asked: string, action: string, key?: string): Pro
     return 0
   }
 
-  throw new InputError(`unknown image action ${action} — show, drop, original, tone or tuned`)
+  throw new InputError(imageUnknownAction(action))
 }
 
 function geometry(canvas: string, place: string): Canvas {
@@ -68,7 +77,7 @@ function geometry(canvas: string, place: string): Canvas {
   const at = /^(\d+)x(\d+)([+-]\d+)([+-]\d+)$/.exec(place)
 
   if (!size || !at) {
-    throw new InputError('a canvas is <width>x<height> and a place <width>x<height>+<x>+<y>')
+    throw new InputError(imageCanvasUsage())
   }
 
   const number = (text: string | undefined) => Number(need(text, 'a number of the canvas'))
@@ -119,7 +128,7 @@ export function runFlatten(
   const level = Number(opacity)
 
   if (!isHex(background) || !Number.isFinite(level)) {
-    throw new InputError('flatten needs a #rrggbb background and an opacity from 0 to 1')
+    throw new InputError(imageFlattenUsage())
   }
 
   const image = decodePng(new Uint8Array(readFileSync(source)))

@@ -1,3 +1,4 @@
+import * as say from '../../messages/tui/browse-help.ts'
 import type { Legend, Topic } from '../help.ts'
 import { type HubTab, hubNext } from '../hub.ts'
 import type { PaletteList } from '../palette-prompt.ts'
@@ -29,58 +30,58 @@ export function browseTopics(host: TopicsHost): Topic[] {
         {
           group: 'Help',
           keys: 'tab  shift+tab',
-          does: `Switch to ${hubNext(host.hub)}`,
+          does: say.switchTo(hubNext(host.hub)),
           run: () => host.key('tab'),
           onBar: true,
         },
       ]
     : []
 
-  const close: Topic = { group: 'Help', keys: '? / esc', does: 'Close help', run: () => {}, onBar: true }
+  const close: Topic = { group: 'Help', keys: '? / esc', does: say.closeHelp(), run: () => {}, onBar: true }
 
   const moving: Topic[] = [
-    { group: 'Move', keys: '↑↓ / ctrl+j  ctrl+k', does: 'Move up or down' },
-    { group: 'Move', keys: 'pgup  pgdn  home  end', does: 'Move a page, or to either end' },
+    { group: 'Move', keys: '↑↓ / ctrl+j  ctrl+k', does: say.moveUpDown() },
+    { group: 'Move', keys: 'pgup  pgdn  home  end', does: say.movePage() },
   ]
 
   const filtering: [Topic, Topic] = [
-    { group: 'Filter', keys: 'type', does: 'Filter the list' },
-    { group: 'Filter', keys: 'ctrl+u', does: 'Clear the filter' },
+    { group: 'Filter', keys: 'type', does: say.filterList() },
+    { group: 'Filter', keys: 'ctrl+u', does: say.clearFilter() },
   ]
 
   if (host.place() === 'search') {
     return [
       ...moving,
-      { group: 'Move', keys: '← / esc', does: 'Back to Browse', run: () => host.closeSearch(), onBar: true },
+      { group: 'Move', keys: '← / esc', does: say.backToBrowse(), run: () => host.closeSearch(), onBar: true },
       {
         group: 'Filter',
         keys: 'type',
-        does: 'Find a work or a marketplace',
-        more: "Once you stop typing, the title is looked up in any language, unless TTHEME_NAME_LOOKUP is off. A palette's whole name finds its work too.",
+        does: say.findWork(),
+        more: say.findWorkMore(),
       },
       filtering[1],
       {
         group: 'Add',
         keys: 'space',
-        does: 'Add it, or undo the add',
-        more: 'An added marketplace is fetched at once and kept when you apply.',
+        does: say.addOrUndo(),
+        more: say.addOrUndoMore(),
         run: () => host.take(false),
         onBar: true,
       },
-      { group: 'Add', keys: 'enter', does: 'Add it and go to its card', run: () => host.take(true), onBar: true },
+      { group: 'Add', keys: 'enter', does: say.addAndGo(), run: () => host.take(true), onBar: true },
       {
         group: 'Add',
         keys: 'enter on ⧉',
-        does: 'Ask for a palette or read how to make one',
-        more: 'Request a character and Make one show when no marketplace has what you typed.',
+        does: say.askOrMake(),
+        more: say.askOrMakeMore(),
         run: () => host.take(true),
         onBar: true,
       },
       {
         group: 'Add',
         keys: 'ctrl+r',
-        does: 'Load the list again',
-        more: 'The list is gathered from GitHub every half hour.',
+        does: say.reloadList(),
+        more: say.reloadListMore(),
         run: () => host.search.load(),
       },
       ...screens,
@@ -97,30 +98,30 @@ export function browseTopics(host: TopicsHost): Topic[] {
     {
       group: 'Move',
       keys: '→ / enter',
-      does: 'Open a marketplace or a work',
+      does: say.openOne(),
       ...when(!form, () => host.key('right')),
       onBar: true,
     },
     {
       group: 'Move',
       keys: '← / esc',
-      does: 'Back to the marketplaces',
+      does: say.backToMarketplaces(),
       ...when(panel || form, () => host.back()),
       onBar: true,
     },
     {
       group: 'Palettes',
       keys: 'space',
-      does: 'Pick or unpick',
-      more: 'Apply installs what is picked and removes what is not. Picking a work or a marketplace picks every palette in it.',
+      does: say.pickOrUnpick(),
+      more: say.pickOrUnpickMore(),
       ...when(!form, () => host.key(' ')),
       onBar: true,
     },
     {
       group: 'Palettes',
       keys: 'ctrl+r',
-      does: `Take an update (${MARKS.update})`,
-      more: `On a palette or a work marked ${MARKS.update}. The update is installed when you apply.`,
+      does: say.takeUpdate(MARKS.update),
+      more: say.takeUpdateMore(MARKS.update),
       ...when(panel, () => host.key('ctrl-r')),
       onBar: true,
     },
@@ -128,8 +129,8 @@ export function browseTopics(host: TopicsHost): Topic[] {
     {
       group: 'Marketplaces',
       keys: 'enter on + Add',
-      does: 'Add one from GitHub or a folder',
-      more: 'Type owner/repo, owner/repo#v1 for a tag or a branch, or the path of a folder.',
+      does: say.addOne(),
+      more: say.addOneMore(),
       ...when(!form, () => {
         host.back()
         host.list.select('extra new')
@@ -140,7 +141,7 @@ export function browseTopics(host: TopicsHost): Topic[] {
     {
       group: 'Marketplaces',
       keys: 'enter on ⌕ Search',
-      does: 'Find one on GitHub',
+      does: say.findOne(),
       ...when(!form, () => {
         host.back()
         host.list.select('extra search')
@@ -151,17 +152,17 @@ export function browseTopics(host: TopicsHost): Topic[] {
     {
       group: 'Marketplaces',
       keys: '↓  past the palettes',
-      does: 'Update, auto-update or remove it',
-      more: 'A marketplace keeps its own actions under its palettes in the panel.',
+      does: say.marketplaceActions(),
+      more: say.marketplaceActionsMore(),
     },
     {
       group: 'Finish',
       keys: 'enter',
-      does: 'Review and apply',
+      does: say.reviewAndApply(),
       ...when(host.staged.dirty(), () => host.review.open()),
       onBar: true,
     },
-    { group: 'Finish', keys: 'esc', does: 'Leave, asking first about changes not applied', onBar: true },
+    { group: 'Finish', keys: 'esc', does: say.leaveBrowse(), onBar: true },
     ...screens,
     close,
   ]
@@ -169,12 +170,12 @@ export function browseTopics(host: TopicsHost): Topic[] {
 
 export function browseLegend(): Legend {
   return [
-    [MARKS.on, 'picked'],
-    [MARKS.off, 'not picked'],
-    [`${MARKS.closed} ${MARKS.opened}`, 'a work, closed or open'],
-    [MARKS.update, 'has an update'],
-    [MARKS.auto, 'updates on its own'],
-    [MARKS.miss, 'fails a contrast check'],
-    [MARKS.star, 'stars on GitHub'],
+    [MARKS.on, say.legendPicked()],
+    [MARKS.off, say.legendNotPicked()],
+    [`${MARKS.closed} ${MARKS.opened}`, say.legendWork()],
+    [MARKS.update, say.legendUpdate()],
+    [MARKS.auto, say.legendAuto()],
+    [MARKS.miss, say.legendContrast()],
+    [MARKS.star, say.legendStars()],
   ]
 }

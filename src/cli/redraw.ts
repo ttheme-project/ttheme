@@ -1,5 +1,6 @@
 import { availableParallelism, homedir } from 'node:os'
 import type { Coloring } from '../core/backdrop-tone.ts'
+import { redrawing, redrawLeft, redrawNoOriginal, redrawNoPalette, redrawNoPicture } from '../messages/redraw.ts'
 import {
   type Attempt,
   applyRedraw,
@@ -38,10 +39,6 @@ interface Redrawing {
   view?: View
   step?: (done: number, of: number) => void
   ownColors?: boolean
-}
-
-function plural(n: number): string {
-  return `${n} background picture${n === 1 ? '' : 's'}`
 }
 
 export async function redrawPictures(
@@ -106,9 +103,7 @@ export async function redrawPictures(
   }
 
   if (draws.length > 0) {
-    const how = ownColors ? `in ${draws.length === 1 ? 'its' : 'their'} own colors` : 'again'
-
-    say(`Drawing ${plural(draws.length)} ${how}${blurring ? `  blur ${blurring}px` : ''}`)
+    say(redrawing(draws.length, ownColors, blurring))
 
     const pool = new Pool(Math.min(WORKERS, availableParallelism() - 1, draws.length))
 
@@ -134,9 +129,7 @@ export async function redrawPictures(
       const result = results[at]
 
       if (result instanceof Error || !result) {
-        say(
-          `  ▢ ${name} ${picture.key} — ${result instanceof Error ? result.message : 'no original to draw it from'}, left as it was`,
-        )
+        say(redrawLeft(name, picture.key, result instanceof Error ? result.message : undefined))
         tried.push({ name, picture: triedAs(picture, attempt) })
 
         return
@@ -183,7 +176,7 @@ export async function redrawColoring(
   const picture = rack?.pictures.find((held) => held.key === (key ?? rack.active))
 
   if (!rack || !picture) {
-    throw new Error(`${name} has no picture ${key ?? 'shown'}`)
+    throw new Error(redrawNoPicture(name, key))
   }
 
   if (coloringOf(picture) === coloring) {
@@ -194,7 +187,7 @@ export async function redrawColoring(
   const entry = view.available.palettes.find((held) => held.name === name)
 
   if (!entry) {
-    throw new Error(`no palette called ${name}`)
+    throw new Error(redrawNoPalette(name))
   }
 
   const aligns = alignsFor(readInstalled(homes).terminals)
@@ -212,7 +205,7 @@ export async function redrawColoring(
   )
 
   if (!drawn) {
-    throw new Error(`${name} ${picture.key} has no original to draw it from`)
+    throw new Error(redrawNoOriginal(name, picture.key))
   }
 
   applyRedraw(homes.dataHome, [{ name, picture: drawn }])

@@ -1,4 +1,5 @@
 import { messageOf } from '../../core/caught.ts'
+import * as say from '../../messages/tui/browse.ts'
 import { parseSource, sameMarketplace } from '../../store/sources.ts'
 import { wrapText } from '../ansi.ts'
 import type { Hint } from '../bar.ts'
@@ -37,7 +38,7 @@ export class AddForm {
     const typed = this.address.value.trim()
 
     if (!typed) {
-      this.error = 'type a repository or a folder'
+      this.error = say.typeSource()
 
       return undefined
     }
@@ -78,22 +79,22 @@ export class AddForm {
   lines(width: number, focused: boolean, beat: number): string[] {
     const { p } = this
     const value = this.address.value
-    const text = value ? `${value}${focused ? '_' : ''}` : focused ? '_' : p.dim('owner/repo or a folder')
+    const text = value ? `${value}${focused ? '_' : ''}` : focused ? '_' : p.dim(say.sourcePlaceholder())
     const problem = this.error ?? (this.adding === undefined ? undefined : this.network.failure(this.adding))
 
     const status =
       this.adding !== undefined && this.fetching()
-        ? [p.dim(`${SPINNER[beat % SPINNER.length]} Fetching ${whereOf(this.adding)}…`)]
+        ? [p.dim(`${SPINNER[beat % SPINNER.length]} ${say.fetchingFrom(whereOf(this.adding))}`)]
         : problem
           ? wrapText(problem, width).map((l) => p.error(l))
           : []
 
+    const [ask, examples] = say.formHead()
+
     return [
-      'Enter marketplace source:',
-      p.dim('Examples:'),
-      ...['owner/repo (GitHub)', 'owner/repo#v1 (a tag or branch)', '~/path/to/marketplace (a folder)'].map((l) =>
-        p.dim(`  ${l}`),
-      ),
+      ask,
+      p.dim(examples),
+      ...say.formExamples().map((l) => p.dim(`  ${l}`)),
       '',
       ...framed(p, width, text).map((line) => zone({ kind: 'form' } satisfies Spot, line, LOOKS.soft)),
       ...(status.length > 0 ? ['', ...status] : []),

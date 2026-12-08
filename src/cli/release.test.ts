@@ -123,7 +123,7 @@ test('ttheme update finding the latest release clears a background check that fa
     process.env.XDG_STATE_HOME = join(dir, 'state')
     delete process.env.TTHEME_UPDATED
     assert.equal(releaseLine(Date.now(), {}).standing, 'failed')
-    assert.equal((await newerRelease()).note, `  ttheme ${pkg.version} — up to date`)
+    assert.equal((await newerRelease()).note, `  ttheme ${pkg.version} is up to date`)
     assert.equal(JSON.parse(readFileSync(stamp, 'utf8')).failed, undefined)
     assert.equal(releaseLine(Date.now(), {}).standing, 'current')
   } finally {
@@ -237,7 +237,7 @@ test('npm asks its registry from a folder of its own, never from the shared temp
     process.env.XDG_STATE_HOME = join(dir, 'state')
     process.env.TMPDIR = shared
     delete process.env.TTHEME_UPDATED
-    assert.equal((await newerRelease()).note, `  ttheme ${pkg.version} — up to date`)
+    assert.equal((await newerRelease()).note, `  ttheme ${pkg.version} is up to date`)
     const [cwd, ...held] = readFileSync(ran, 'utf8').trim().split('\n')
     assert.deepEqual(held, ['node_modules'])
     assert.equal(existsSync(cwd as string), false)

@@ -1,4 +1,16 @@
 import { cells, characters } from '../core/text.ts'
+import {
+  helpBadge,
+  helpChoose,
+  helpClear,
+  helpClose,
+  helpMarks,
+  helpNoMatch,
+  helpPrompt,
+  helpRun,
+  helpTitle,
+  helpToFilter,
+} from '../messages/tui/help.ts'
 import { fit, pieces } from './ansi.ts'
 import type { Bar, Hint } from './bar.ts'
 import { Field } from './field.ts'
@@ -62,7 +74,7 @@ export function keysBox(p: Paint, topics: readonly Topic[], width: number): stri
   }
 
   return [
-    boxTitle(width, ' Help ', p.dim, p.bold),
+    boxTitle(width, helpTitle(), p.dim, p.bold),
     ...rows.map(([keys, does]) => boxed(p, ` ${p.bold(fit(keys, kw))}  ${fit(does, room, false)}`, width)),
     p.dim(boxEdge(width, 'bottom')),
   ]
@@ -151,14 +163,14 @@ export class Help {
 
   bar(): Bar {
     const keys: Hint[] = [
-      ...(this.shown().length > 1 ? [['↑↓', 'choose'] as Hint] : []),
-      ...(this.chosen() ? [['enter', 'run'] as Hint] : []),
+      ...(this.shown().length > 1 ? [['↑↓', helpChoose()] as Hint] : []),
+      ...(this.chosen() ? [['enter', helpRun()] as Hint] : []),
     ]
 
     return {
-      badge: 'HELP',
-      keys: [...keys, ['type', 'to filter']],
-      right: this.filter.value ? ['esc', 'clear'] : ['? / esc', 'close'],
+      badge: helpBadge(),
+      keys: [...keys, ['type', helpToFilter()]],
+      right: this.filter.value ? ['esc', helpClear()] : ['? / esc', helpClose()],
     }
   }
 
@@ -233,21 +245,21 @@ export class Help {
     }
 
     const typed = this.filter.value
-    const filter = `${p.dim(MARKS.search)} ${typed ? typed : p.dim('Type to filter')}`
+    const filter = `${p.dim(MARKS.search)} ${typed ? typed : p.dim(helpPrompt())}`
     const told = mores[this.at] ?? []
 
     const out = [
-      edge(boxTitle(w, ' Help ', p.dim, p.bold)),
+      edge(boxTitle(w, helpTitle(), p.dim, p.bold)),
       side(filter),
       side(''),
       ...(fits ? [] : [side(top > 0 ? p.dim(moreOf(-1, top)) : '')]),
-      ...(shown.length > 0 ? body.slice(0, span) : [side(p.dim(`  No keys match '${typed}'`))]),
+      ...(shown.length > 0 ? body.slice(0, span) : [side(p.dim(helpNoMatch(typed)))]),
       ...(fits ? [] : [side(end < shown.length ? p.dim(moreOf(1, shown.length - end)) : '')]),
       ...(more ? [side(''), ...Array.from({ length: most }, (_, i) => side(`${indent}${p.dim(told[i] ?? '')}`))] : []),
       ...(marks.length > 0
         ? [
             side(''),
-            ...marks.map((line, i) => side(`  ${i === 0 ? p.bold('Marks'.padEnd(gw)) : ' '.repeat(gw)}  ${line}`)),
+            ...marks.map((line, i) => side(`  ${i === 0 ? p.bold(helpMarks().padEnd(gw)) : ' '.repeat(gw)}  ${line}`)),
           ]
         : []),
       side(''),

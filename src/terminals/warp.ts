@@ -19,6 +19,7 @@ import { need } from '../core/need.ts'
 import { decodePng, encodeRgb, flatIndexed, flatten } from '../core/png.ts'
 import type { Theme } from '../core/theme.ts'
 import { inOther, owned, stem } from '../core/theme.ts'
+import { editFile } from '../messages/terminals.ts'
 import type { ProfileBackground } from '../pictures/conf.ts'
 import { backupOnce, editUserFile, listing, relink, spareBackup, symlinked, writeAtomic } from '../store/edits.ts'
 import { dataHome, type StateHome, ttState } from '../store/paths.ts'
@@ -650,13 +651,16 @@ export const warp: Wiring = {
           .filter((file) => existsSync(file))
           .map((file) =>
             warpKeyOf(readText(file), WARP_CONTRAST, WARP_TEXT) === undefined
-              ? `Edit ${tilde(file, ctx.home)} — [appearance.themes] theme and [appearance.text] ${WARP_CONTRAST}, so Warp shows the palettes’ own colors; \`ttheme off\` puts yours back`
-              : `Edit ${tilde(file, ctx.home)} — [appearance.themes] theme; \`ttheme off\` puts yours back`,
+              ? editFile(
+                  tilde(file, ctx.home),
+                  `[appearance.themes] theme and [appearance.text] ${WARP_CONTRAST}, so Warp shows the palettes’ own colors; \`ttheme off\` puts yours back`,
+                )
+              : editFile(tilde(file, ctx.home), '[appearance.themes] theme; `ttheme off` puts yours back'),
           )
       : []
   },
   notes: (now) => [
-    'Warp shows one theme for the whole app, set through its settings.toml — a tab that takes a palette (`ttheme use`, a pin, preview) switches it, and switching tabs puts on the palette of the tab in front, read from Warp’s session database with sqlite3',
+    'Warp shows one theme for the whole app, set through its settings.toml: a tab that takes a palette (`ttheme use`, a pin, preview) switches it, and switching tabs puts on the palette of the tab in front, read from Warp’s session database with sqlite3',
     ...WARP_CHANNELS.flatMap((channel) => {
       const file = warpSettings(now.home, now.configHome, channel)
 

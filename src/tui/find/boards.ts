@@ -18,6 +18,7 @@ import {
 import type { PaletteEntry } from '../../core/manifest.ts'
 import { need } from '../../core/need.ts'
 import { FACE } from '../../core/slots.ts'
+import * as say from '../../messages/tui/find.ts'
 import { type Frame, fitOrder, interleave, type Pick } from '../../pictures/fit.ts'
 import type { Look, Renderer } from '../../pictures/render.ts'
 import { kinKeys, near, type Size, sameKeys, sameSet } from '../../pictures/works.ts'
@@ -77,7 +78,7 @@ interface Vetting {
 }
 
 function asking(site: Site): string | undefined {
-  return site.account ? `${site.name} wants ${site.account.wants} — a sets it` : undefined
+  return site.account ? say.wantsAccount(site.name, site.account.wants) : undefined
 }
 
 function blank(key: string, state: Board['state']): Board {
@@ -346,7 +347,7 @@ export class Boards {
 
       if (!post) {
         board.state = 'resting'
-        board.error = `${site.name} has no post ${id}`
+        board.error = say.noPost(site.name, id)
         this.tell({ text: board.error, tone: 'error' })
         this.show()
         this.paint.draw()
@@ -425,9 +426,7 @@ export class Boards {
     const notes = [
       ...shut.flatMap((site) => asking(site) ?? []),
       ...plans.flatMap(({ notes }) => notes),
-      ...(missing.length > 0
-        ? [`${this.entry.name} has no tag on ${missing.map((site) => site.name).join(', ')}`]
-        : []),
+      ...(missing.length > 0 ? [say.noTagOn(this.entry.name, missing.map((site) => site.name).join(', '))] : []),
     ]
 
     board.note = notes.length > 0 ? notes.join('  ') : undefined

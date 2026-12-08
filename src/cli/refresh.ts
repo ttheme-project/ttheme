@@ -7,6 +7,17 @@ import { SETS_DIR } from '../core/sets.ts'
 import { untar } from '../core/tarball.ts'
 import { BUILTIN, MARKETPLACE_FILE, marketplaceId } from '../core/theme.ts'
 import {
+  answeredUnchanged,
+  archiveTooLarge,
+  builtinMissing,
+  checking,
+  sourceFailed,
+  sourceMissing,
+  textTooLarge,
+  updatesNotice,
+  worksList,
+} from '../messages/refresh.ts'
+import {
   type Archive,
   bodyWithin,
   builtinPath,
@@ -83,7 +94,7 @@ function archiveOf(tarball: Uint8Array, etag: string | null): Archive {
   const kept = [...untar(tarball)].filter(([path]) => path === MARKETPLACE_FILE || MARKETPLACE_PATH.test(path))
 
   if (kept.reduce((size, [, data]) => size + data.length, 0) > TEXT_MOST) {
-    throw new Error(`its palette and work files are more than ${TEXT_MOST / 1024 / 1024} MB`)
+    throw new Error(textTooLarge(TEXT_MOST / 1024 / 1024))
   }
 
   const files = Object.fromEntries(kept.map(([path, data]) => [path, text.decode(data)]))
@@ -104,9 +115,7 @@ export async function fetchArchive(
   } catch (error) {
     if (error instanceof Missing) {
       const ref = refOf(source)
-      throw new Error(`${shownSource(source)}${ref ? ` has no ${ref}` : ' is not there'} — is the repository public?`, {
-        cause: error,
-      })
+      throw new Error(sourceMissing(shownSource(source), ref), { cause: error })
     }
 
     throw error
@@ -116,7 +125,7 @@ export async function fetchArchive(
     return undefined
   }
 
-  const bytes = await bodyWithin(response, ARCHIVE_MOST, `the archive is more than ${ARCHIVE_MOST / 1024 / 1024} MB`)
+  const bytes = await bodyWithin(response, ARCHIVE_MOST, archiveTooLarge(ARCHIVE_MOST / 1024 / 1024))
 
   return archiveOf(bytes, response.headers.get('etag'))
 }
@@ -135,7 +144,7 @@ export async function fetchMarketplace(
 ): Promise<Fetched> {
   if (source === BUILTIN) {
     if (!existsSync(builtinPath(homes.dataHome))) {
-      throw new Error(`the built-in palettes are not on this machine — \`${initCommand()}\` puts them back`)
+      throw new Error(builtinMissing(initCommand()))
     }
 
     return { source, id: BUILTIN, entries: cachedEntries(homes, BUILTIN), works: [] }
@@ -144,7 +153,7 @@ export async function fetchMarketplace(
   const archive = await fetchArchive(source, timeout, signal)
 
   if (!archive) {
-    throw new Error(`${shownSource(source)} answered as if nothing had changed`)
+    throw new Error(answeredUnchanged(shownSource(source)))
   }
 
   return fromArchive(source, archive)
@@ -225,7 +234,7 @@ export async function attempt(homes: Homes, source: string, timeout?: number): P
 }
 
 export function failureLine(source: string, failure: Error): string {
-  return `${shownSource(source)}: ${failure.message}`
+  return sourceFailed(shownSource(source), failure.message)
 }
 
 export function cachedMarketplace(homes: Homes, source: string): ReadMarketplace | undefined {
@@ -250,11 +259,7 @@ export function updatesLine(homes: Homes): string | undefined {
   const names = [...updatesOf(homes.dataHome, manifest).map((e) => e.name), ...updatable(homes, manifest)]
 
   const lines = [
-    ...(names.length > 0
-      ? [
-          `${names.join(', ')} ${names.length === 1 ? 'has an update' : 'have updates'} — ${cap('ctrl+r')} on a palette marked ${MARKS.update} in Browse (\`ttheme\`) takes it`,
-        ]
-      : []),
+    ...(names.length > 0 ? [updatesNotice(names, cap('ctrl+r'), MARKS.update)] : []),
     ...behindOf(homes.configHome, manifest).flatMap((behind) => conflictLine(behind) ?? []),
   ]
 
@@ -274,8 +279,8 @@ export async function autoRefresh(homes = homesOf()): Promise<void> {
       return
     }
 
-    const named = [...due.map(shownSource), ...(works ? ['the list of works'] : [])]
-    const line = pending(`Checking ${named.join(', ')} for updates`)
+    const named = [...due.map(shownSource), ...(works ? [worksList()] : [])]
+    const line = pending(checking(named))
 
     await Promise.all([
       ...due.map((source) => attempt(homes, source, AUTO_TIMEOUT)),

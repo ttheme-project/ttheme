@@ -41,6 +41,37 @@ import {
   room,
   solveLightness,
 } from '../core/tune.ts'
+import {
+  alreadyPasses,
+  backToBuilder,
+  based,
+  baseMovesAlone,
+  chromaStops,
+  copiedColor,
+  copiedExport,
+  fixMoved,
+  followNeedsAnsi,
+  follows,
+  greyNeedsChroma,
+  linkMoved,
+  linkNeedsAnsi,
+  noColorFixes,
+  noOtherPalettes,
+  notAColor,
+  nothingChanged,
+  nothingCopied,
+  nothingToRedo,
+  nothingToUndo,
+  passesEveryCheck,
+  pasteShareCode,
+  picturesNeed,
+  ratioStops,
+  scopeMoves,
+  shareCodesUnread,
+  tookPalette,
+  tookShareCode,
+  unbuilt,
+} from '../messages/tui/palette-editor.ts'
 import type { Tone } from './bar.ts'
 import { editorLegend, editorTopics } from './editor-topics.ts'
 import { edit } from './field.ts'
@@ -50,7 +81,7 @@ import { lineStep } from './keys.ts'
 
 const ROWS = BASE.length + PAIRS.length
 
-const UNBUILT = `The builder needs a window of at least ${TABS_COLS}×${TABS_ROWS}`
+const UNBUILT = unbuilt(TABS_COLS, TABS_ROWS)
 
 export interface Channel {
   key: keyof Oklch
@@ -353,11 +384,7 @@ export class PaletteEditor {
   }
 
   based(): string {
-    return this.tone
-      ? 'as the marketplace gives it'
-      : this.options.against
-        ? `as ${this.options.against} has it`
-        : 'as it opened'
+    return based(this.tone, this.options.against)
   }
 
   visible(slot: number): boolean {
@@ -484,7 +511,7 @@ export class PaletteEditor {
       this.list = listOf(drawn)
       this.lch = this.lchs()
       this.links = brightLinks(this.list)
-      this.say('Took the colors of the share code', 'ok')
+      this.say(tookShareCode(), 'ok')
 
       return
     }
@@ -492,7 +519,7 @@ export class PaletteEditor {
     const color = parseColor(text)
 
     if (!color) {
-      this.say('Not a color — #rrggbb, rgb(r g b) or oklch(l c h)', 'error')
+      this.say(notAColor(), 'error')
 
       return
     }
@@ -802,7 +829,7 @@ export class PaletteEditor {
 
   private findPictures(start?: Start): void {
     if (!this.options.find) {
-      this.say('Pictures need Ghostty, iTerm2 or kitty, outside tmux', 'warn')
+      this.say(picturesNeed(), 'warn')
 
       return
     }
@@ -814,7 +841,7 @@ export class PaletteEditor {
     if ((this.options.palettes ?? []).length > 0) {
       this.modal = { kind: 'open', filter: '', pick: 0 }
     } else {
-      this.say('No other palettes to take colors from')
+      this.say(noOtherPalettes())
     }
   }
 
@@ -846,12 +873,12 @@ export class PaletteEditor {
       this.modal = { kind: 'type', text: '' }
     } else if (key === 'c') {
       this.clip = this.list[this.slot()]
-      this.say(`Copied ${this.clip}`, 'ok')
+      this.say(copiedColor(this.clip ?? ''), 'ok')
     } else if (key === 'v') {
       if (this.clip) {
         this.set(this.slot(), this.clip, 'paste')
       } else {
-        this.say('Nothing copied yet — c copies a color')
+        this.say(nothingCopied())
       }
     } else if (key === 'r') {
       this.set(this.slot(), this.originalAt(this.slot()), 'reset')
@@ -916,7 +943,7 @@ export class PaletteEditor {
 
   private builderKey(key: string): boolean {
     if (['i', 'm', 'w', 'x', 'I'].includes(key) && !this.roomy) {
-      this.say(this.view === 'relations' ? 'g goes back to the builder' : UNBUILT, 'warn')
+      this.say(this.view === 'relations' ? backToBuilder() : UNBUILT, 'warn')
 
       return true
     }
@@ -928,7 +955,7 @@ export class PaletteEditor {
     } else if (key === 'm') {
       this.changedOnly = !this.changedOnly
       this.reseat()
-      this.say(this.changedOnly && this.changes() === 0 ? 'Nothing changed yet' : undefined)
+      this.say(this.changedOnly && this.changes() === 0 ? nothingChanged() : undefined)
     } else if (key === 'b') {
       this.pic = !this.pic
     } else if (key === 'w') {
@@ -969,12 +996,7 @@ export class PaletteEditor {
       if (entry === 0) {
         this.openPalettes()
       } else {
-        this.say(
-          this.options.decode
-            ? `Paste a share link or a ${CODE} code into this window`
-            : 'Share codes are not read here',
-          this.options.decode ? 'info' : 'warn',
-        )
+        this.say(this.options.decode ? pasteShareCode(CODE) : shareCodesUnread(), this.options.decode ? 'info' : 'warn')
       }
 
       return
@@ -990,10 +1012,7 @@ export class PaletteEditor {
       const edited = this.edited()
       const code = exports.code(edited)
       this.copied = entry === 0 ? code : entry === 1 ? `${exports.command} ${code}` : exports.toml(edited)
-      this.say(
-        `Copied ${entry === 0 ? 'the share code' : entry === 1 ? 'the add command' : 'the set file'} — paste it where you need it`,
-        'ok',
-      )
+      this.say(copiedExport(entry === 0 ? 'code' : entry === 1 ? 'command' : 'file'), 'ok')
     } catch (error) {
       this.say(error instanceof Error ? error.message : String(error), 'error')
     }
@@ -1129,14 +1148,14 @@ export class PaletteEditor {
     const slot = this.slot()
 
     if (slot < BASE.length) {
-      this.say('l links a bright to its normal — pick an ANSI row', 'warn')
+      this.say(linkNeedsAnsi(), 'warn')
 
       return
     }
 
     const normal = BASE.length + ((slot - BASE.length) % 8)
     const bright = normal + 8
-    const names = `${slotLabel(bright).name} and ${slotLabel(normal).name.toLowerCase()}`
+    const names = [slotLabel(bright).name, slotLabel(normal).name] as const
 
     if (!this.tuning) {
       this.remember('link')
@@ -1144,13 +1163,13 @@ export class PaletteEditor {
 
     if (this.links.has(bright)) {
       this.unlink(bright)
-      this.say(`${names} move apart`)
+      this.say(linkMoved(...names, false))
 
       return
     }
 
     this.link(normal, bright)
-    this.say(`${names} move together`)
+    this.say(linkMoved(...names, true))
   }
 
   private link(normal: number, bright: number): void {
@@ -1166,7 +1185,7 @@ export class PaletteEditor {
     const bad = this.misses()
 
     if (bad.size === 0) {
-      this.say('Passes every contrast check', 'ok')
+      this.say(passesEveryCheck(), 'ok')
 
       return
     }
@@ -1277,7 +1296,7 @@ export class PaletteEditor {
     const last = tuning.steps.pop()
 
     if (!last) {
-      this.say('Nothing to undo')
+      this.say(nothingToUndo())
 
       return
     }
@@ -1290,7 +1309,7 @@ export class PaletteEditor {
     const next = tuning.redos.pop()
 
     if (!next) {
-      this.say('Nothing to redo')
+      this.say(nothingToRedo())
 
       return
     }
@@ -1355,7 +1374,7 @@ export class PaletteEditor {
 
   private rescope(): void {
     if (this.slot() < BASE.length) {
-      this.say('A base color moves alone', 'warn')
+      this.say(baseMovesAlone(), 'warn')
 
       return
     }
@@ -1387,7 +1406,7 @@ export class PaletteEditor {
     this.scope = scope
     this.hold(tuning)
     const n = this.scoped().length
-    this.say(n > 1 ? `${n} colors move together` : 'This color moves alone')
+    this.say(scopeMoves(n))
   }
 
   entryTo(entry: number): void {
@@ -1470,7 +1489,7 @@ export class PaletteEditor {
     const solved = solveLightness(this.hexAt(slot), at, tuning.holds.get(slot) ?? at.c, against, target)
 
     if (solved.stops !== undefined) {
-      this.say(`The ratio stops at ${solved.stops.toFixed(2)}:1 on this side of the color it is read against`, 'warn')
+      this.say(ratioStops(solved.stops.toFixed(2)), 'warn')
     }
 
     this.lch = this.lch.with(slot, solved.lch)
@@ -1500,7 +1519,7 @@ export class PaletteEditor {
       const most = room(at.l, at.h)
 
       if (rounded > most) {
-        this.say(`Chroma stops at ${most.toFixed(3)}, the sRGB edge for this lightness and hue`, 'warn')
+        this.say(chromaStops(most.toFixed(3)), 'warn')
       }
 
       const next = Math.min(rounded, most)
@@ -1529,7 +1548,7 @@ export class PaletteEditor {
     )
 
     if (channel.key === 'h' && grey(this.hexAt(slot))) {
-      this.say('A grey shows no hue — raise its chroma first', 'warn')
+      this.say(greyNeedsChroma(), 'warn')
     }
 
     for (const s of others) {
@@ -1592,7 +1611,7 @@ export class PaletteEditor {
       const color = parseColor(typed)
 
       if (!color) {
-        this.say('Not a color — #rrggbb, rgb(r g b) or oklch(l c h)', 'error')
+        this.say(notAColor(), 'error')
 
         return
       }
@@ -1631,7 +1650,7 @@ export class PaletteEditor {
       this.lch = this.lchs()
       this.links = brightLinks(this.list)
       this.modal = undefined
-      this.say(`Took the colors of ${choice.name}`, 'ok')
+      this.say(tookPalette(choice.name), 'ok')
 
       if (this.mode === 'seeds') {
         this.leaveSeeds()
@@ -1678,7 +1697,7 @@ export class PaletteEditor {
 
   private follow(): void {
     if (this.row < BASE.length) {
-      this.say('= works on an ANSI row — the bright takes its normal', 'warn')
+      this.say(followNeedsAnsi(), 'warn')
 
       return
     }
@@ -1690,7 +1709,7 @@ export class PaletteEditor {
     this.place(bright, clamp(from.l + 0.06, 0, 1), from.c, from.h)
     this.link(normal, bright)
     this.seat(bright)
-    this.say(`${slotLabel(bright).name} follows ${slotLabel(normal).name.toLowerCase()}`, 'ok')
+    this.say(follows(slotLabel(bright).name, slotLabel(normal).name), 'ok')
   }
 
   private fix(): void {
@@ -1704,7 +1723,7 @@ export class PaletteEditor {
 
     if (moves.length === 0) {
       const passes = check(theme).length === 0
-      this.say(passes ? 'Already passes every contrast check' : 'No color change fixes it', passes ? 'ok' : 'warn')
+      this.say(passes ? alreadyPasses() : noColorFixes(), passes ? 'ok' : 'warn')
 
       return
     }
@@ -1721,10 +1740,7 @@ export class PaletteEditor {
     const was = this.list
     this.list = next
     this.lch = next.map((c, i) => (c === was[i] ? this.lchAt(i) : this.lchOf(c)))
-    this.say(
-      `Moved ${moves.length} ${moves.length === 1 ? 'color' : 'colors'}${left.length === 0 ? ', and every check passes' : ', closer to passing'}`,
-      left.length === 0 ? 'ok' : 'info',
-    )
+    this.say(fixMoved(moves.length, left.length === 0), left.length === 0 ? 'ok' : 'info')
   }
 
   private save(): void {
@@ -1743,7 +1759,7 @@ export class PaletteEditor {
     const last = this.history.pop()
 
     if (!last) {
-      this.say('Nothing to undo')
+      this.say(nothingToUndo())
 
       return
     }
@@ -1756,7 +1772,7 @@ export class PaletteEditor {
     const next = this.future.pop()
 
     if (!next) {
-      this.say('Nothing to redo')
+      this.say(nothingToRedo())
 
       return
     }

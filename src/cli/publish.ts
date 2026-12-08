@@ -7,6 +7,7 @@ import { messageOf } from '../core/caught.ts'
 import { aboutOf, type Character, type Work, workOf, workToml } from '../core/commons.ts'
 import { readWorkFiles } from '../core/own.ts'
 import { isRecord } from '../core/record.ts'
+import { commandFailed, ghLoggedOut, needsGh, needsGit } from '../messages/publish.ts'
 import { available, readBundled, readMarketplaces } from '../store/available.ts'
 import { writeAtomic } from '../store/edits.ts'
 import { warning, workFiles, worksDir } from '../store/local.ts'
@@ -53,21 +54,21 @@ async function run(command: string, args: string[], cwd?: string): Promise<strin
       .map((line) => line.trim())
       .find(Boolean)
 
-    throw new Error(`${command} ${args[0]} failed — ${said ?? messageOf(error).split('\n')[0]}`, { cause: error })
+    throw new Error(commandFailed(command, args[0], said ?? messageOf(error).split('\n')[0] ?? ''), { cause: error })
   }
 }
 
 export async function toolsProblem(): Promise<string | undefined> {
   if (!(await works('git', ['--version']))) {
-    return 'sharing a marketplace needs git'
+    return needsGit()
   }
 
   if (!(await works('gh', ['--version']))) {
-    return 'sharing a marketplace needs the GitHub CLI — install gh, then run `gh auth login`'
+    return needsGh()
   }
 
   if (!(await works('gh', ['auth', 'status']))) {
-    return 'gh is not logged in to GitHub — run `gh auth login` first'
+    return ghLoggedOut()
   }
 
   return undefined

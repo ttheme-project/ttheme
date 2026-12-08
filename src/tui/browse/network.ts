@@ -1,4 +1,5 @@
 import { inert } from '../../core/text.ts'
+import * as say from '../../messages/tui/browse.ts'
 import type { BrowseIo, Marketplace } from './types.ts'
 
 interface Fresh {
@@ -35,7 +36,7 @@ export class Network {
   busy(source: string): string | undefined {
     const status = this.sources.get(source)
 
-    return status?.kind === 'fetching' ? 'Fetching…' : status?.kind === 'updating' ? 'Updating…' : undefined
+    return status?.kind === 'fetching' ? say.fetching() : status?.kind === 'updating' ? say.updating() : undefined
   }
 
   failure(source: string): string | undefined {
@@ -102,7 +103,7 @@ export class Network {
         this.redraw()
       },
       (error: Error) => {
-        this.fail(source, `Update failed: ${inert(error.message)}`)
+        this.fail(source, say.failedWith(inert(error.message)))
         this.redraw()
       },
     )

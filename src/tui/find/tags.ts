@@ -2,6 +2,7 @@ import { pickedNames, type Site, tagsOf } from '../../core/booru.ts'
 import { type About, aboutIn, aboutOf, shelvesOf, siteTags, type Work } from '../../core/commons.ts'
 import type { Manifest, PaletteEntry } from '../../core/manifest.ts'
 import { need } from '../../core/need.ts'
+import * as say from '../../messages/tui/find.ts'
 import { booruTags } from '../../store/available.ts'
 import { edit } from '../field.ts'
 import { lineStep } from '../keys.ts'
@@ -350,15 +351,11 @@ export class Tags {
     return {
       tags: kept.join(' '),
       notes: [
-        ...(dropped.length > 0 ? [`${site.name} takes ${site.tagBudget} tags — ${dropped.join(' ')} left out`] : []),
-        ...(left.length > 0
-          ? [`${site.name} takes ${names.length} tag${names.length === 1 ? '' : 's'} — ${left.join(' ')} left out`]
-          : []),
-        ...(clash ? [`${site.name} ORs the names, so cutouts are told by the file`] : []),
-        ...(view.narrow.score > 0 && !site.scored ? [`${site.name} keeps no score`] : []),
-        ...(view.narrow.png && site.guesses
-          ? [`${site.name} names a file type only where danbooru holds the file`]
-          : []),
+        ...(dropped.length > 0 ? [say.tagBudget(site.name, site.tagBudget, dropped.join(' '))] : []),
+        ...(left.length > 0 ? [say.tagCount(site.name, names.length, left.join(' '))] : []),
+        ...(clash ? [say.orsNames(site.name)] : []),
+        ...(view.narrow.score > 0 && !site.scored ? [say.keepsNoScore(site.name)] : []),
+        ...(view.narrow.png && site.guesses ? [say.fileTypeOnlyWhereHeld(site.name)] : []),
       ],
     }
   }

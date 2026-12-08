@@ -5,6 +5,7 @@ import { type Post, sourcePage } from '../../core/booru.ts'
 import type { PaletteEntry } from '../../core/manifest.ts'
 import { need } from '../../core/need.ts'
 import { POSITIONS } from '../../core/theme.ts'
+import * as say from '../../messages/tui/find.ts'
 import type { Tune } from '../../pictures/backdrop.ts'
 import type { Renderer } from '../../pictures/render.ts'
 import type { Homes } from '../../store/paths.ts'
@@ -164,7 +165,7 @@ export class Installs {
     }
 
     if (this.queue.some((queued) => queued.current.key === tile.key)) {
-      this.notice('Already in the queue', 'info')
+      this.notice(say.alreadyQueued(), 'info')
 
       return
     }
@@ -259,7 +260,7 @@ export class Installs {
       this.thumbs.holds()
       const by = post?.named.artist.length ? `${post.named.artist.join(', ')}  ` : ''
       view.saved = {
-        text: `Background  ${this.entry.name} ← ${by}${current.site.name} ${current.id}${framing}`,
+        text: say.savedBackground(this.entry.name, by, current.site.name, current.id, framing),
         key: current.key,
       }
       view.installed.push(current.key)
@@ -270,7 +271,7 @@ export class Installs {
     } catch (error) {
       if (!this.signal.aborted) {
         this.notice(
-          `${shown.site.name} ${shown.id} — ${error instanceof Error ? error.message : String(error)}`,
+          say.installFailed(shown.site.name, shown.id, error instanceof Error ? error.message : String(error)),
           'error',
         )
       }

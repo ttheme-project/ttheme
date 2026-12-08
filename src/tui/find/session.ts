@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { extension, previewOf, type Site } from '../../core/booru.ts'
+import { noAnswerInTime } from '../../messages/tui/find.ts'
 import type * as booru from '../../pictures/booru-net.ts'
 import type { Pick } from '../../pictures/fit.ts'
 
@@ -43,7 +44,7 @@ export function describe(error: Error | string): string {
   }
 
   if (error.name === 'TimeoutError') {
-    return 'no answer in time'
+    return noAnswerInTime()
   }
 
   const code = 'code' in error ? error.code : undefined

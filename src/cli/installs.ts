@@ -4,8 +4,9 @@ import { type Sort, worldOrder } from '../core/commons.ts'
 import { CODE, codeOf, SHARE_URL } from '../core/draft.ts'
 import type { Manifest, PaletteEntry } from '../core/manifest.ts'
 import { terminalName, type Wired } from '../core/terminals.ts'
-import { counted } from '../core/text.ts'
 import { BUILTIN, nameProblem } from '../core/theme.ts'
+import * as msg from '../messages/installs.ts'
+import { noMarketplace } from '../messages/marketplaces.ts'
 import {
   available,
   find,
@@ -40,14 +41,14 @@ import { commit, pointDefaults, settle, sync } from './sync.ts'
 import { behindOf, conflictLine, takes, takeUpstream } from './upstreams.ts'
 
 export function reload(count: number): void {
-  say(`\n${counted(count)} installed — open a new tab, or reload your terminal config`)
+  say(msg.installedNote(count))
 }
 
 export async function runAdd(asked: string[], into?: string): Promise<void> {
   const link = asked.find((n) => /^https?:\/\//i.test(n.trim()) && !codeOf(n))
 
   if (link) {
-    throw new InputError(`${link} is not a share link — one reads ${SHARE_URL}${CODE}…`)
+    throw new InputError(msg.notShareLink(link, `${SHARE_URL}${CODE}`))
   }
 
   const homes = homesOf()
@@ -80,11 +81,11 @@ export async function runAdd(asked: string[], into?: string): Promise<void> {
   const names = [...new Set(listed)]
 
   if (names.length === 0 && refused.length > 0) {
-    throw new Error(refused.map((r) => `${r.name} ${r.why}`).join('\n'))
+    throw new Error(refused.map((r) => msg.refusedLine(r.name, r.why)).join('\n'))
   }
 
   for (const r of refused) {
-    console.error(`ttheme: left ${r.name} out, since it ${r.why}`)
+    console.error(msg.leftOut(r.name, r.why))
   }
 
   const state = readInstalled(homes)
@@ -93,7 +94,7 @@ export async function runAdd(asked: string[], into?: string): Promise<void> {
 
   if (fresh.length === 0) {
     sync(homes, manifest, state)
-    console.log(`Already installed: ${already.join(', ')}`)
+    console.log(msg.alreadyInstalled(already))
     await bringPictures(
       homes,
       available(homes, manifest, false)
@@ -109,7 +110,7 @@ export async function runAdd(asked: string[], into?: string): Promise<void> {
   commit(homes, manifest, state, next)
 
   for (const name of fresh) {
-    console.log(`  + ${name}`)
+    console.log(msg.addedPalette(name))
   }
 
   await bringPictures(
@@ -136,7 +137,7 @@ export function runDefault(asked: string): void {
     : find(untuned(homes, manifest, false).palettes, asked, state.palettes).name
 
   if (!state.palettes.includes(name)) {
-    throw new Error(`${name} is not installed — \`ttheme add ${name}\` first`)
+    throw new Error(msg.notInstalled(name))
   }
 
   const { off: _, ...rest } = state
@@ -150,13 +151,13 @@ export async function runSync(): Promise<void> {
   const host = systemHost()
   settle(homes.configHome, state, host)
   const view = viewOf(homes)
-  const wait = pending('Drawing the background pictures')
+  const wait = pending(msg.drawing())
 
   try {
     await redrawPictures(homes, wait.say, undefined, {
       emit: false,
       view,
-      step: (done, of) => wait.set(`Drawing the background pictures  ${done}/${of}`),
+      step: (done, of) => wait.set(msg.drawingStep(done, of)),
     })
   } finally {
     wait.done()
@@ -171,10 +172,10 @@ export function runOn(host: Host = systemHost()): void {
 
   switch (standing.is) {
     case 'empty':
-      throw new Error('no palettes installed — `ttheme` picks some')
+      throw new Error(msg.noneInstalled())
     case 'on':
       pointDefaults(homes, state, false, host)
-      console.log(`Already on  ${standing.startup}`)
+      console.log(msg.alreadyOn(standing.startup))
 
       return
     case 'off': {
@@ -187,9 +188,7 @@ export function runOn(host: Host = systemHost()): void {
 
 function restarts(state: Installed, pointed: ReadonlyMap<Wired, Pointed>): string[] {
   return wirings(state.terminals).flatMap((wiring) =>
-    pointed.get(wiring.id)?.restart
-      ? [`${terminalName(wiring.id)} new tabs open on your own profile once ${terminalName(wiring.id)} restarts`]
-      : [],
+    pointed.get(wiring.id)?.restart ? [msg.ownProfile(terminalName(wiring.id))] : [],
   )
 }
 
@@ -199,19 +198,14 @@ export function runOff(host: Host = systemHost()): void {
   const standing = standingOf(state)
 
   if (state.off) {
-    console.log(['Already off', ...restarts(state, pointDefaults(homes, state, false, host))].join('\n'))
+    console.log([msg.alreadyOff(), ...restarts(state, pointDefaults(homes, state, false, host))].join('\n'))
 
     return
   }
 
   const pointed = commit(homes, readMarketplaces(homes), state, { ...state, off: true }, false, host)
 
-  console.log(
-    [
-      `Off  new tabs open in the terminal's own colors${standing.is === 'empty' ? '' : ` — \`ttheme on\` uses ${standing.startup} again`}`,
-      ...restarts(state, pointed),
-    ].join('\n'),
-  )
+  console.log([msg.off(standing.is === 'empty' ? undefined : standing.startup), ...restarts(state, pointed)].join('\n'))
 }
 
 function defaultNote(name: string, terminals: Wired[], pointed: ReadonlyMap<Wired, Pointed>): string[] {
@@ -220,7 +214,10 @@ function defaultNote(name: string, terminals: Wired[], pointed: ReadonlyMap<Wire
   const lines =
     wearing.length > 0
       ? [
-          `Default ${name}  ${wearing.map((wiring) => terminalName(wiring.id)).join(', ')} open new tabs with it once their config reloads`,
+          msg.defaultReloads(
+            name,
+            wearing.map((wiring) => terminalName(wiring.id)),
+          ),
         ]
       : []
 
@@ -228,24 +225,18 @@ function defaultNote(name: string, terminals: Wired[], pointed: ReadonlyMap<Wire
     const profile = wiring.defaults?.profile(name)
 
     if (profile) {
-      lines.push(
-        pointed.get(wiring.id)?.restart
-          ? `${terminalName(wiring.id)} new tabs open with it once ${terminalName(wiring.id)} restarts — "${profile}" is now its default profile`
-          : `${terminalName(wiring.id)} new tabs open with it — "${profile}" is its default profile`,
-      )
+      lines.push(msg.defaultProfile(terminalName(wiring.id), profile, pointed.get(wiring.id)?.restart === true))
     }
   }
 
-  return lines.length > 0
-    ? lines
-    : [`Default ${name}  no terminal is wired to open with it — \`${initCommand()}\` wires one`]
+  return lines.length > 0 ? lines : [msg.defaultNowhere(name, initCommand())]
 }
 
 function marketplaceNamed(homes: Homes, sources: string[], name: string): string {
   const hit = sources.find((s) => s === name || shownSource(s) === name || nameOf(homes, s) === name)
 
   if (!hit) {
-    throw new Error(`no marketplace named ${name} — the Browse tab of \`ttheme\` lists them`)
+    throw new Error(noMarketplace(name))
   }
 
   return hit
@@ -263,7 +254,7 @@ export async function runUpdate(asked: string[] = []): Promise<number> {
       return upgradeTo(release.latest, asked)
     } catch (error) {
       failures.push(EXIT.failed)
-      console.log(`  ttheme could not update to ${release.latest}: ${messageOf(error)}`)
+      console.log(msg.updateFailed(release.latest, messageOf(error)))
 
       if (error instanceof Replaced) {
         return EXIT.failed
@@ -276,21 +267,20 @@ export async function runUpdate(asked: string[] = []): Promise<number> {
   const marketplaces = (named.length > 0 ? named : all).filter((source) => source !== BUILTIN)
 
   if (named.length === 0 && marketplaces.length === 0) {
-    console.log('No marketplaces to update — `ttheme marketplace add <owner>/<repo>` adds one')
+    console.log(msg.noneToUpdate())
   }
 
-  const kept = (source: string, failure: Error): string =>
-    `${failureLine(source, failure)} — kept the copy from the last update`
+  const kept = (source: string, failure: Error): string => msg.keptCopy(failureLine(source, failure))
 
   const works = await refreshCommons(homes.cacheHome).catch((failure: Error) => {
-    console.log(`  the list of works: ${failure.message} — kept the copy from the last update`)
+    console.log(msg.worksKept(failure.message))
 
     return false
   })
 
   if (hasCorpus(homes.cacheHome)) {
     await fetchCorpus(homes.cacheHome).catch((failure: Error) => {
-      console.log(`  the base schemes: ${failure.message} — kept the copy from the last update`)
+      console.log(msg.schemesKept(failure.message))
     })
   }
 
@@ -299,9 +289,7 @@ export async function runUpdate(asked: string[] = []): Promise<number> {
   const line = pending()
 
   const show = (): void =>
-    line.set(
-      `Updating ${[...waiting].map(shownSource).join(', ')}${remote.length > 1 ? `  ${remote.length - waiting.size}/${remote.length}` : ''}`,
-    )
+    line.set(msg.updating([...waiting].map(shownSource), remote.length - waiting.size, remote.length))
 
   show()
   await Promise.all(

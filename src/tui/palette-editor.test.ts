@@ -219,7 +219,7 @@ test('a window too small for the editor still asks whether to save when esc leav
   const e = press(editor(), 'tab', '9', 'enter', 'esc')
   assert.equal(e.modal?.kind, 'quit')
   const small = renderEditor(e, 120, 20, false).join('\n')
-  assert.match(small, /Needs 80×24 — now 120×20/)
+  assert.match(small, /Needs 80×24, now 120×20/)
   assert.match(small, /Save changes\? {3}y save {3}n discard {3}esc keep editing/)
   assert.doesNotMatch(small, /esc cancels/)
   press(e, 'n')
@@ -259,7 +259,7 @@ test('while compare is on, the help offers no esc to leave or to undo a tune, si
 test('the screen fits 80×24 and says what it needs below that', () => {
   const lines = renderEditor(press(editor(), ...RED), 80, 24, true)
   assert.equal(lines.length, 24)
-  assert.match(renderEditor(editor(), 70, 20, false).join('\n'), /Needs 80×24 — now 70×20/)
+  assert.match(renderEditor(editor(), 70, 20, false).join('\n'), /Needs 80×24, now 70×20/)
   const red = screen(press(editor(), ...RED))
   assert.match(red, /Red {2}ANSI 1/)
 })

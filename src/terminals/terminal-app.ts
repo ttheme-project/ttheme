@@ -6,6 +6,7 @@ import { need } from '../core/need.ts'
 import { type Canvas, decodePng, encodeRgb, flatten, pngHead, type Rgba } from '../core/png.ts'
 import type { Theme } from '../core/theme.ts'
 import { owned, POSITIONS, stem } from '../core/theme.ts'
+import { profileDefault, profileList } from '../messages/terminals.ts'
 import { frameAt } from '../pictures/backdrop.ts'
 import type { ProfileBackground } from '../pictures/conf.ts'
 import { rewrite, writeAtomic } from '../store/edits.ts'
@@ -482,20 +483,21 @@ export const terminalApp: Wiring = {
     TTHEME_TERMINAL_VERSIONS: versions(ctx),
   }),
   plan: (ctx) => [
-    `Add a "${terminalProfile('<palette>')}" profile per palette to Terminal.app's settings — a copy of your own profile in the palette's colors, with its picture`,
+    `Add a "${terminalProfile('<palette>')}" profile per palette to Terminal.app's settings, a copy of your own profile in the palette's colors with its picture`,
     ...(ctx.startup
-      ? [`Make "${terminalProfile(ctx.startup)}" Terminal.app's default — \`ttheme off\` puts yours back`]
+      ? [`Make "${terminalProfile(ctx.startup)}" Terminal.app's default; \`ttheme off\` puts yours back`]
       : []),
   ],
   notes: () => [],
   next(ctx, pointed) {
-    const lines = [`Terminal.app      A "${terminalProfile('<palette>')}" profile per palette in Settings › Profiles`]
+    const lines = [profileList('Terminal.app', terminalProfile('<palette>'), 'Settings › Profiles')]
 
     if (ctx.startup) {
       lines.push(
-        pointed?.restart
-          ? `Restart Terminal  New windows and tabs open on "${terminalProfile(ctx.startup)}"`
-          : `Terminal default  "${terminalProfile(ctx.startup)}", which follows \`ttheme default\``,
+        profileDefault('Terminal.app', terminalProfile(ctx.startup), {
+          restart: pointed?.restart === true,
+          opens: 'windows and tabs',
+        }),
       )
     }
 

@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { type Post, postRef, SITES, type Site } from '../../core/booru.ts'
 import { need } from '../../core/need.ts'
+import * as say from '../../messages/tui/find-own.ts'
 import { writeAtomic } from '../../store/edits.ts'
 import type { Tone as NoticeTone } from '../bar.ts'
 import { plain } from '../field.ts'
@@ -31,7 +32,7 @@ import type { Tags } from './tags.ts'
 const PEEK = 8000
 const PICTURE = /\.(png|jpe?g|gif|webp|heic|tiff?|bmp)$/i
 const PASTE_KEY = process.platform === 'win32' ? 'alt+v' : 'ctrl+v'
-const SCREENSHOT = process.platform === 'darwin' ? 'ctrl+shift+cmd+4 copies a screenshot' : 'copy a picture first'
+const SCREENSHOT = say.screenshotTip(process.platform === 'darwin')
 
 interface Host {
   view: Readonly<FindView>
@@ -53,7 +54,7 @@ interface Host {
 
 type Said = { text: string } | { note: string }
 
-const NO_TEXT = 'No text on the clipboard'
+const NO_TEXT = say.noTextOnClipboard()
 
 export class Own {
   readonly grabber: Grabber
@@ -176,7 +177,7 @@ export class Own {
 
     if (got.kind === 'text') {
       if (got.text.trim() === '') {
-        this.notice(`No picture on the clipboard — ${capped(SCREENSHOT)}`)
+        this.notice(say.noPictureOnClipboard(capped(SCREENSHOT)))
 
         return
       }
@@ -214,7 +215,7 @@ export class Own {
       return
     }
 
-    this.hint(capped(`Picture on the clipboard — ${PASTE_KEY} uses it`), PEEK)
+    this.hint(capped(say.pictureOnClipboard(PASTE_KEY)), PEEK)
   }
 
   async fromClipboard(): Promise<void> {
@@ -225,8 +226,8 @@ export class Own {
         return
       }
 
-      if (!this.filled({ note: 'Over SSH the clipboard is not here — paste with your terminal' })) {
-        this.notice('Over SSH the clipboard is not here — drop the file')
+      if (!this.filled({ note: say.sshPaste() })) {
+        this.notice(say.sshDrop())
       }
 
       return
@@ -237,7 +238,7 @@ export class Own {
     try {
       clip = await readClipboard(join(this.scratch, `clipboard-${Date.now()}.png`))
     } catch (error) {
-      const why = `Could not read the clipboard: ${describe(error instanceof Error ? error : String(error))}`
+      const why = say.couldNotRead(describe(error instanceof Error ? error : String(error)))
 
       if (!this.filled({ note: why })) {
         this.notice(why, 'error')
@@ -269,7 +270,7 @@ export class Own {
     const text = clip.text.trim()
 
     if (!text) {
-      this.notice(`No picture on the clipboard — ${capped(SCREENSHOT)}`)
+      this.notice(say.noPictureOnClipboard(capped(SCREENSHOT)))
 
       return
     }
@@ -303,7 +304,7 @@ export class Own {
     const [first, ...more] = pastedRefs(trimmed).sort((a, b) => Number(!PICTURE.test(a)) - Number(!PICTURE.test(b)))
 
     if (!first) {
-      this.notice('Nothing to use in that — drop a picture, or paste one or its link')
+      this.notice(say.nothingToUse())
 
       return
     }
@@ -317,7 +318,7 @@ export class Own {
     this.attaching = control
     this.tell()
     this.unsave()
-    this.boards.noted('Reading the picture…')
+    this.boards.noted(say.readingPicture())
     this.paint.draw()
     let image: Loaded
 
@@ -336,9 +337,7 @@ export class Own {
       return
     }
 
-    this.boards.noted(
-      skipped > 0 ? `The first picture of ${skipped + 1} — drop one at a time to try the others` : undefined,
-    )
+    this.boards.noted(skipped > 0 ? say.firstOf(skipped + 1) : undefined)
     this.tags.shut()
     const id = localId(image.bytes)
     remember(id, image.source)

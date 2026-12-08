@@ -8,21 +8,29 @@ import { freshnessOf } from '../core/freshness.ts'
 import { need } from '../core/need.ts'
 import { isRecord } from '../core/record.ts'
 import { type Runner, runnerOf } from '../core/runner.ts'
+import {
+  cannotRunRunner,
+  cannotRunTool,
+  checkFailed,
+  noProvenance,
+  noVersion,
+  outdated,
+  registryFailed,
+  stoppedLeft,
+  stoppedStill,
+  toolSilent,
+  updatedNote,
+  updating,
+  upToDate,
+  wrongVersion,
+} from '../messages/update.ts'
 import { writeAtomic } from '../store/edits.ts'
 import { readInstalled } from '../store/installed.ts'
 import { configHome, dataHome, homesOf, stateRoot, ttData } from '../store/paths.ts'
 import { currentVersion } from '../store/versions.ts'
 import { settingValue } from '../store/wiring.ts'
 import { colorless } from '../terminals/osc.ts'
-import {
-  advise,
-  outdated,
-  outdatedLines,
-  type ReleaseLine,
-  type Standing,
-  standingLine,
-  UPDATE_HERE,
-} from '../tui/notice.ts'
+import { advise, outdatedLines, type ReleaseLine, type Standing, standingLine } from '../tui/notice.ts'
 import { painter } from '../tui/style.ts'
 
 interface Tool {
@@ -151,10 +159,10 @@ function asked(spec: string, fields: readonly string[], timeout = TIMEOUT): Prom
           reject(
             new Error(
               codeOf(error) === 'ENOENT'
-                ? `cannot run ${tool}`
+                ? cannotRunTool(tool)
                 : error.killed
-                  ? `${tool} did not answer within ${timeout / 1000} s`
-                  : `${tool} could not ask its registry — ${said ?? 'it gave no reason'}`,
+                  ? toolSilent(tool, timeout / 1000)
+                  : registryFailed(tool, said),
             ),
           )
 
@@ -171,7 +179,7 @@ async function fetchLatest(timeout = TIMEOUT): Promise<string> {
   const version = await asked(`${pkg.name}@latest`, ['version'], timeout)
 
   if (!RELEASE.test(version)) {
-    throw new Error('the npm registry named no version')
+    throw new Error(noVersion())
   }
 
   return version
@@ -375,16 +383,12 @@ export function initCommand(): string {
   return launch(runner(), 'init')
 }
 
-function howToUpdate(): string {
-  return runsInstalled() ? UPDATE_HERE : `\`${initCommand()}\` updates it`
-}
-
 function updateCommand(): string {
   return runsInstalled() ? 'ttheme update' : initCommand()
 }
 
 function outdatedLine(latest: string, running: string = pkg.version): string {
-  return outdated(latest, running, howToUpdate())
+  return outdated(latest, running, `\`${updateCommand()}\``)
 }
 
 export function tellRelease(now = Date.now()): void {
@@ -412,7 +416,7 @@ export function tellRelease(now = Date.now()): void {
 export class Replaced extends Error {}
 
 export function upgradeTo(latest: string, args: readonly string[]): number {
-  console.log(`Updating ttheme ${pkg.version} → ${latest}`)
+  console.log(updating(pkg.version, latest))
 
   const by = runner()
   const again = launch(by, 'init')
@@ -427,28 +431,22 @@ export function upgradeTo(latest: string, args: readonly string[]): number {
   rmSync(cwd, { recursive: true, force: true })
 
   if (ran.error) {
-    throw new Error(
-      `cannot run ${by} — ${ran.error.message}; \`${again}\` updates ttheme once ${TOOLS[by].name} is there`,
-    )
+    throw new Error(cannotRunRunner(by, ran.error.message, again, TOOLS[by].name))
   }
 
   const cli = installedCli()
   const now = currentVersion(dataHome())
 
   if (ran.status !== 0 && now === pkg.version) {
-    throw new Error(`${by} stopped with status ${ran.status} — ttheme ${pkg.version} is still installed`)
+    throw new Error(stoppedStill(by, ran.status, pkg.version))
   }
 
   if (ran.status !== 0) {
-    throw new Replaced(
-      `${by} stopped with status ${ran.status} and left ${cli} at ${now || 'a version that does not read'} — \`${again}\` finishes the update`,
-    )
+    throw new Replaced(stoppedLeft(by, ran.status, cli, now, again))
   }
 
   if (now !== latest) {
-    throw new (now === pkg.version ? Error : Replaced)(
-      `${cli} is ${now || 'unreadable'} after the update, not ${latest} — \`${again}\` tries again`,
-    )
+    throw new (now === pkg.version ? Error : Replaced)(wrongVersion(cli, now, latest, again))
   }
 
   const seen = readSeen()
@@ -464,7 +462,7 @@ export function upgradeTo(latest: string, args: readonly string[]): number {
 
 export async function newerRelease(): Promise<{ latest?: string; note: string; failed?: true }> {
   if (process.env.TTHEME_UPDATED) {
-    return { note: `  ttheme ${pkg.version} — updated` }
+    return { note: `  ${updatedNote(pkg.version)}` }
   }
 
   let found: { latest: string; taken: string }
@@ -473,7 +471,7 @@ export async function newerRelease(): Promise<{ latest?: string; note: string; f
     found = await fetchTaken()
   } catch (error) {
     return {
-      note: `  ttheme ${pkg.version} — could not check for a newer one: ${messageOf(error)}`,
+      note: `  ${checkFailed(pkg.version, messageOf(error))}`,
       failed: true,
     }
   }
@@ -482,14 +480,14 @@ export async function newerRelease(): Promise<{ latest?: string; note: string; f
   writeSeen(answered(readSeen(), Date.now(), taken))
 
   if (!isNewer(latest, pkg.version)) {
-    return { note: `  ttheme ${pkg.version} — up to date` }
+    return { note: `  ${upToDate(pkg.version)}` }
   }
 
   const installs = runsInstalled()
 
   if (taken !== latest) {
     return {
-      note: `  ttheme ${pkg.version} — ${latest} names no provenance, so ttheme does not install it`,
+      note: `  ${noProvenance(pkg.version, latest)}`,
       ...(installs ? { failed: true as const } : {}),
     }
   }

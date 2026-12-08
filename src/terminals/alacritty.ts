@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { need } from '../core/need.ts'
 import { owned } from '../core/theme.ts'
+import { editBlock, leftAlone, ownColors, writeFile } from '../messages/terminals.ts'
 import { backupPath } from '../store/edits.ts'
 import { type DataHome, ttTerminals } from '../store/paths.ts'
 import {
@@ -163,8 +164,8 @@ export const alacritty: Wiring = {
 
     return !config.yaml && upsertAlacrittyImport(readText(config.file), pointer(now)) !== undefined
       ? [
-          `Edit ${tilde(config.file, now.home)} — a ttheme block: general.import`,
-          `Write ${tilde(alacrittyOwn(now.dataHome), now.home)} — general.import`,
+          editBlock(tilde(config.file, now.home), 'general.import'),
+          writeFile(tilde(alacrittyOwn(now.dataHome), now.home), 'general.import'),
         ]
       : []
   },
@@ -173,13 +174,13 @@ export const alacritty: Wiring = {
 
     const freed = (config.leftover ?? []).map(
       (file) =>
-        `${tilde(file, now.home)} held only ttheme's import and hid ${tilde(config.yaml ?? config.file, now.home)} from Alacritty — ttheme removed it`,
+        `${tilde(file, now.home)} held only ttheme's import and hid ${tilde(config.yaml ?? config.file, now.home)} from Alacritty, so ttheme removed it`,
     )
 
     if (config.yaml) {
       return [
         ...freed,
-        `${tilde(config.yaml, now.home)} is the config Alacritty reads, and ttheme edits TOML only — \`alacritty migrate\` converts it, and ttheme wires the TOML at its next add, remove or default`,
+        `${tilde(config.yaml, now.home)} is the config Alacritty reads, and ttheme edits TOML only; \`alacritty migrate\` converts it, and ttheme wires the TOML at its next add, remove or default`,
       ]
     }
 
@@ -189,17 +190,19 @@ export const alacritty: Wiring = {
       ...freed,
       ...(existsSync(config.file) && upsertAlacrittyImport(content, pointer(now)) === undefined
         ? [
-            `${tilde(config.file, now.home)} already imports files under [general] — ttheme left it alone; add ${pointer(now)} to that import list yourself`,
+            leftAlone(
+              tilde(config.file, now.home),
+              'already imports files under [general]',
+              `add ${pointer(now)} to that import list yourself`,
+            ),
           ]
         : []),
       ...(now.startup && alacrittyColors(content)
-        ? [
-            `${tilde(config.file, now.home)} sets its own colors, which win over an imported palette — remove them to open with ttheme's`,
-          ]
+        ? [ownColors(tilde(config.file, now.home), 'an imported palette')]
         : []),
     ]
   },
-  next: () => ['Alacritty         Reloads its config by itself'],
+  reload: { how: 'self', what: 'config' },
   unwire: (at) => ({
     edits: alacrittyCandidates(at).flatMap((file) => stripped(file, removeBlock)),
     removals: [],

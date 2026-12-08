@@ -6,6 +6,23 @@ import { mirror } from '../core/mirror.ts'
 import { readSet, SETS_DIR, setNameOf } from '../core/sets.ts'
 import { WIRED } from '../core/terminals.ts'
 import { BUILTIN, fail, inOther, MARKETPLACE_FILE, type Shade, type Theme, themeOf, toml } from '../core/theme.ts'
+import {
+  built,
+  builtinName,
+  characterSlug,
+  emitted,
+  filesLabel,
+  inOtherMode,
+  needsBun,
+  noFilesLabel,
+  notMirrored,
+  onlyTomlFiles,
+  palettesLabel,
+  setOfWork,
+  slugHeldTwice,
+  violation,
+  violationCount,
+} from '../messages/build.ts'
 import { ROOT } from '../root.ts'
 import type { Emitter } from '../terminals/emit/types.ts'
 import { WIRINGS } from '../terminals/index.ts'
@@ -30,7 +47,7 @@ function tomlFiles(dir: string, at: string): string[] {
     .filter((item) => !item.name.startsWith('.'))
     .map((item) => {
       if (item.isDirectory() || !item.name.endsWith('.toml')) {
-        fail(`${at}/${item.name}`, `${at}/ holds only <name>.toml files, no folders`)
+        fail(`${at}/${item.name}`, onlyTomlFiles(at))
       }
 
       return item.name
@@ -46,7 +63,7 @@ export function loadBuiltin(dir: string, commons: Commons): Theme[] {
   const doc = toml(MARKETPLACE_FILE, readFileSync(join(dir, MARKETPLACE_FILE), 'utf8'))
 
   if (doc.name !== BUILTIN) {
-    fail(MARKETPLACE_FILE, `name must be "${BUILTIN}", the built-in marketplace's name`)
+    fail(MARKETPLACE_FILE, builtinName(BUILTIN))
   }
 
   const seen = new Map<string, string>()
@@ -58,7 +75,7 @@ export function loadBuiltin(dir: string, commons: Commons): Theme[] {
       const first = seen.get(slug)
 
       if (first !== undefined) {
-        fail(at, `holds ${slug}, which ${first} holds too — a slug is used once in a marketplace`)
+        fail(at, slugHeldTwice(slug, first))
       }
 
       seen.set(slug, at)
@@ -67,21 +84,15 @@ export function loadBuiltin(dir: string, commons: Commons): Theme[] {
       const about = aboutOf(commons.works, theme.subject)
 
       if (about?.character && about.character.id !== slug) {
-        fail(`${at}: ${slug}`, `a palette of a character takes its id for a slug: ${about.character.id}`)
+        fail(`${at}: ${slug}`, characterSlug(about.character.id))
       }
 
       if (theme.other && !sameShade(theme.other, mirror(theme))) {
-        fail(
-          `${at}: ${slug}`,
-          `its other mode is not the mirror of its colors — bun tools/palette/light.ts --write ${relative(ROOT, join(dir, SETS_DIR, file))}`,
-        )
+        fail(`${at}: ${slug}`, notMirrored(relative(ROOT, join(dir, SETS_DIR, file))))
       }
 
       if (basename(file, '.toml') !== setNameOf(theme.subject)) {
-        fail(
-          `${at}: ${slug}`,
-          `a built-in palette sits in ${SETS_DIR}/${setNameOf(theme.subject)}.toml, its work's set`,
-        )
+        fail(`${at}: ${slug}`, setOfWork(SETS_DIR, setNameOf(theme.subject)))
       }
 
       return theme
@@ -93,7 +104,7 @@ export function loadBuiltin(dir: string, commons: Commons): Theme[] {
 
 export async function build({ only }: { only?: string[] } = {}): Promise<void> {
   if (typeof Bun === 'undefined') {
-    throw new Error('needs bun — run it from a checkout: bun src/bin.ts build')
+    throw new Error(needsBun())
   }
 
   const terminals = only && only.length > 0 ? TERMINAL_EMITTERS.filter((e) => only.includes(e.id)) : TERMINAL_EMITTERS
@@ -102,15 +113,15 @@ export async function build({ only }: { only?: string[] } = {}): Promise<void> {
 
   const violations = [
     ...checkAll(themes),
-    ...checkAll(themes.flatMap(inOther)).map((v) => ({ ...v, theme: `${v.theme} in its other mode` })),
+    ...checkAll(themes.flatMap(inOther)).map((v) => ({ ...v, theme: inOtherMode(v.theme) })),
   ]
 
   if (violations.length > 0) {
     for (const v of violations) {
-      console.error(`  ✗ ${v.theme} [${v.rule}] ${v.detail}`)
+      console.error(violation(v.theme, v.rule, v.detail))
     }
 
-    throw new Error(`${violations.length} contrast violation(s). Fix the palette.`)
+    throw new Error(violationCount(violations.length))
   }
 
   if (terminals.length === TERMINAL_EMITTERS.length) {
@@ -134,12 +145,12 @@ export async function build({ only }: { only?: string[] } = {}): Promise<void> {
 
     const label =
       perTheme.length > 0
-        ? `${themes.length} themes${emitter.limits ? `  (${emitter.limits})` : ''}`
+        ? palettesLabel(themes.length, emitter.limits)
         : sharedOutputs.length > 0
-          ? sharedOutputs.map((out) => basename(out.path)).join(' ')
-          : `no files  (${emitter.limits ?? 'nothing to write'})`
+          ? filesLabel(sharedOutputs.map((out) => basename(out.path)))
+          : noFilesLabel(emitter.limits)
 
-    console.log(`  ${emitter.id.padEnd(16)} ${label}`)
+    console.log(emitted(emitter.id, label))
   }
 
   const bundle = bundleOf(themes)
@@ -158,7 +169,7 @@ export async function build({ only }: { only?: string[] } = {}): Promise<void> {
 
   writeFileSync(join(ROOT, 'site', 'commons.json'), readFileSync(AUTHORITY_PATH))
 
-  console.log(`  ${'shared'.padEnd(16)} ${shared.map((out) => out.path).join(' ')}`)
+  console.log(emitted('shared', filesLabel(shared.map((out) => out.path))))
 
-  console.log(`\n${themes.length} themes, ${commons.works.length} works -> ${count} files in dist/`)
+  console.log(`\n${built(themes.length, commons.works.length, count)}`)
 }

@@ -2,6 +2,8 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { modeOf } from '../core/mode.ts'
 import type { Shade } from '../core/theme.ts'
+import { row } from '../messages/row.ts'
+import { writeFile } from '../messages/terminals.ts'
 import type { Host } from '../store/host.ts'
 import { ttTerminals } from '../store/paths.ts'
 import { tilde } from './common.ts'
@@ -108,15 +110,21 @@ export const orca: Wiring = {
     }
   },
   plan: (now) => [
-    `Write ${tilde(orcaPlugin(now), now.home)} — a plugin whose terminal theme "ttheme" is the startup palette`,
+    writeFile(tilde(orcaPlugin(now), now.home), 'a plugin whose terminal theme "ttheme" is the startup palette'),
     "Add it to Orca's development folders, which Orca reads again whenever a file in them changes",
   ],
   notes: () => [],
   next: (now) =>
     now.startup
       ? [
-          'Orca theme        Pick "ttheme" as the Dark theme in Settings › Terminal, and as the Light theme if it shows one',
-          `Orca plugin       Not in that list? Add ${tilde(orcaPlugin(now), now.home)} in Settings › Plugins › Development folders`,
+          row(
+            'Orca theme',
+            'Pick "ttheme" as the Dark theme in Settings › Terminal, and as the Light theme if it shows one',
+          ),
+          row(
+            'Orca plugin',
+            `Not in that list? Add ${tilde(orcaPlugin(now), now.home)} in Settings › Plugins › Development folders`,
+          ),
         ]
       : [],
   unwire: (at) => ({

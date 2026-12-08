@@ -4,6 +4,7 @@ import { type PaletteEntry, swatch } from '../core/manifest.ts'
 import { need } from '../core/need.ts'
 import { cells, characters, containsText } from '../core/text.ts'
 import { BUILTIN, isBuiltin, publisherOf, slugOf } from '../core/theme.ts'
+import * as wording from '../messages/tui/palette-prompt.ts'
 import { Field } from './field.ts'
 import { capped } from './keycaps.ts'
 import { type Inbound, lineStep } from './keys.ts'
@@ -884,9 +885,7 @@ export class PaletteList<X extends Extra = Extra> {
 
   private renderRow(row: Row<X>, index: number): string[] {
     if (row.kind === 'rule') {
-      const line = '── Originals ─────────────'
-
-      return [`   ${this.p.dim(line)}`]
+      return [`   ${this.p.dim(wording.originalsRule())}`]
     }
 
     const text =
@@ -928,7 +927,7 @@ export class PaletteList<X extends Extra = Extra> {
 
     if (row.kind === 'all') {
       return bar(
-        `${box(this.everyone(this.rows).every((e) => this.picked.has(e.name)))}Select all ${dim(`(${row.count})`)}`,
+        `${box(this.everyone(this.rows).every((e) => this.picked.has(e.name)))}${wording.selectAll(dim(`(${row.count})`))}`,
       )
     }
 
@@ -1187,7 +1186,7 @@ export class PalettePrompt {
       this.state = 'cancel'
     } else if (key === 'enter') {
       if (this.required && this.picked.size === 0) {
-        this.error = `Pick at least one ${this.scope}`
+        this.error = wording.pickAtLeastOne(this.scope)
         this.state = 'error'
       } else {
         this.state = 'submit'
@@ -1218,26 +1217,26 @@ export class PalettePrompt {
 
   private draw(): Scrolled {
     const { dim, accent: bar, warn } = painter(this.color)
-    const title = this.scope === 'work' ? 'Works' : 'Palettes'
+    const title = wording.title(this.scope)
 
     if (this.state === 'submit') {
-      return { lines: [`${dim('◇')} ${title}  ${dim(`${this.list.pickedCount()} picked`)}`] }
+      return { lines: [`${dim('◇')} ${title}  ${dim(wording.picked(this.list.pickedCount()))}`] }
     }
 
     if (this.state === 'cancel') {
-      return { lines: [`${dim(`◇ ${title}${SEP}cancelled`)}`] }
+      return { lines: [`${dim(`◇ ${title}${SEP}${wording.cancelled()}`)}`] }
     }
 
     const typed = this.field.value
-    const head = `${bar(MARKS.current)} ${title} ${dim(`(${this.list.matched()}/${this.list.total()}${SEP}${this.list.pickedCount()} picked)`)}`
+    const head = `${bar(MARKS.current)} ${title} ${dim(`(${this.list.matched()}/${this.list.total()}${SEP}${wording.picked(this.list.pickedCount())})`)}`
     const example = this.hint.text()
-    const search = `${bar('│')}    ${typed ? `${typed}_` : dim(`Search…${example ? ` e.g. ${example}` : ''}`)}`
+    const search = `${bar('│')}    ${typed ? `${typed}_` : dim(wording.search(example))}`
     const { lines, above, below, scroll } = this.list.window()
 
     const body =
       lines.length > 0
         ? lines.map((line) => `${bar('│')} ${line}`)
-        : [`${bar('│')} ${dim(`No ${this.scope === 'work' ? 'works' : 'palettes'} match '${typed}'`)}`]
+        : [`${bar('│')} ${dim(wording.noMatch(this.scope, typed))}`]
 
     while (body.length < this.list.maxItems) {
       body.push(bar('│'))
@@ -1245,13 +1244,11 @@ export class PalettePrompt {
 
     const out = [above > 0 ? moreOf(-1, above) : '', below > 0 ? moreOf(1, below) : ''].filter(Boolean).join('  ')
     const more = out ? `${bar('│')} ${dim(out)}` : bar('│')
-    const fold = this.scope === 'work' ? '' : '   ←→ fold'
-    const go = this.go ?? (this.scope === 'work' ? 'continue' : 'install')
 
     const hint =
       this.state === 'error'
         ? `${bar('└')} ${warn(this.error)}`
-        : `${bar('└')} ${dim(capped(`↑↓ move${fold}   space pick   type to filter   enter ${go}   esc cancel`))}`
+        : `${bar('└')} ${dim(capped(wording.keys(this.scope, this.go)))}`
 
     return { lines: [head, search, ...body, more, hint], scroll }
   }

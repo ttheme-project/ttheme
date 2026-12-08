@@ -2,6 +2,8 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Mode } from '../core/mode.ts'
 import { owned } from '../core/theme.ts'
+import { row } from '../messages/row.ts'
+import { editBlock, writeFile } from '../messages/terminals.ts'
 import { backgroundsDir } from '../pictures/backdrop.ts'
 import { appearancePath } from '../store/appearance.ts'
 import { type DataHome, ttTerminals } from '../store/paths.ts'
@@ -95,17 +97,18 @@ export const kitty: Wiring = {
   },
   plan(now) {
     return [
-      `Edit ${tilde(kittyConfig(now.configHome), now.home)} — a ttheme block: include`,
-      `Write ${tilde(kittyOwn(now.dataHome), now.home)} — ${blockKeys(ownText(now))}`,
+      editBlock(tilde(kittyConfig(now.configHome), now.home), 'include'),
+      writeFile(tilde(kittyOwn(now.dataHome), now.home), blockKeys(ownText(now))),
     ]
   },
   notes(now) {
     const user = readText(kittyConfig(now.configHome))
 
     return userSets(user, 'window_logo_scale') || userSets(user, 'window_logo_alpha')
-      ? ['kitty.conf sets its own window_logo_scale or window_logo_alpha — pictures are drawn with them']
+      ? ['kitty.conf sets its own window_logo_scale or window_logo_alpha, which pictures are drawn with']
       : []
   },
-  next: () => ['New kitty window  Pictures follow it — kitty reloads its colors by itself'],
+  reload: { how: 'self', what: 'colors' },
+  next: () => [row('New kitty window', 'Pictures follow it')],
   unwire: (at) => ({ edits: stripped(kittyConfig(at.configHome), removeBlock), removals: [], touches: [] }),
 }

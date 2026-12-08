@@ -4,8 +4,9 @@ import { join } from 'node:path'
 import type { Work } from '../core/commons.ts'
 import { type Manifest, type PaletteEntry, toTheme } from '../core/manifest.ts'
 import { SETTINGS } from '../core/mode.ts'
-import type { Wired } from '../core/terminals.ts'
+import { terminalName, type Wired } from '../core/terminals.ts'
 import { owned, publisherOf, stem, type Theme } from '../core/theme.ts'
+import { reloads, writeFile } from '../messages/terminals.ts'
 import { backgroundsDir, freshenConfs, paintFor, retint } from '../pictures/backdrop.ts'
 import { type ProfileBackground, readBackdrop } from '../pictures/conf.ts'
 import { forgetAppearance, knowAppearance } from '../store/appearance.ts'
@@ -269,7 +270,7 @@ export function wiringPlan(homes: Homes, state: Installed, home = homedir(), hos
 
   return wirings(state.terminals).flatMap((wiring) => [
     ...(wiring.shelf && wiring.shelf.when?.(moment) !== false
-      ? [`Write ${tilde(wiring.shelf.dir(moment), home)}/${owned('*')} — the palettes' theme files`]
+      ? [writeFile(`${tilde(wiring.shelf.dir(moment), home)}/${owned('*')}`, "the palettes' theme files")]
       : []),
     ...wiring.plan(moment),
   ])
@@ -289,7 +290,10 @@ export function wiringNext(
 ): string[] {
   const at = now(homes, state, home)
 
-  return wirings(state.terminals).flatMap((wiring) => wiring.next(at, pointed.get(wiring.id)))
+  return wirings(state.terminals).flatMap((wiring) => [
+    ...(wiring.reload ? [reloads(terminalName(wiring.id), wiring.reload)] : []),
+    ...(wiring.next?.(at, pointed.get(wiring.id)) ?? []),
+  ])
 }
 
 export function forget(

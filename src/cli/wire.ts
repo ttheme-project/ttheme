@@ -1,6 +1,18 @@
 import { homedir } from 'node:os'
 import { Cancelled } from '../core/cancelled.ts'
 import { isWired, terminalName, WIRED } from '../core/terminals.ts'
+import {
+  wireAlready,
+  wireBackup,
+  wireCancelled,
+  wireConfirm,
+  wireDone,
+  wireNeedsTerminal,
+  wireNextTitle,
+  wireTitle,
+  wireUnavailable,
+  wireUnknown,
+} from '../messages/wire.ts'
 import { readMarketplaces } from '../store/available.ts'
 import { systemHost } from '../store/host.ts'
 import { readInstalled } from '../store/installed.ts'
@@ -14,7 +26,7 @@ import { commit, wiringNext, wiringNotes, wiringPlan } from './sync.ts'
 
 export async function runWire(name: string): Promise<number> {
   if (!isWired(name)) {
-    throw new InputError(`no terminal ${name} — one of ${WIRED.join(', ')}`)
+    throw new InputError(wireUnknown(name, WIRED))
   }
 
   const id = name
@@ -26,7 +38,7 @@ export async function runWire(name: string): Promise<number> {
   const state = readInstalled(homes)
 
   if (state.terminals.includes(id)) {
-    console.log(`${shown} is wired already`)
+    console.log(wireAlready(shown))
 
     return 0
   }
@@ -34,11 +46,11 @@ export async function runWire(name: string): Promise<number> {
   const setup = { ...homes, home }
 
   if (!wiring.offered(setup, host)) {
-    throw new Error(`${shown} cannot be wired on this system`)
+    throw new Error(wireUnavailable(shown))
   }
 
   if (!interactive()) {
-    throw new Error('wire asks before it edits your configs — run it in a terminal')
+    throw new Error(wireNeedsTerminal())
   }
 
   const alone = { ...state, ...(wiring.installs?.(setup) ?? {}), terminals: [id] }
@@ -46,14 +58,14 @@ export async function runWire(name: string): Promise<number> {
     [
       ...wiringPlan(homes, alone, home),
       ...wiringNotes(homes, alone, home),
-      `Each config is backed up once to <file>.ttheme.bak before the first edit — \`${launch(state.runner ?? 'npx', 'uninstall')}\` takes it all out`,
+      wireBackup(launch(state.runner ?? 'npx', 'uninstall')),
     ].join('\n'),
-    `Wiring ${shown}`,
+    wireTitle(shown),
   )
-  const ok = await p.confirm({ message: `Wire ${shown} now?`, initialValue: false })
+  const ok = await p.confirm({ message: wireConfirm(shown), initialValue: false })
 
   if (p.isCancel(ok) || !ok) {
-    p.cancel('Nothing changed')
+    p.cancel(wireCancelled())
     throw new Cancelled()
   }
 
@@ -62,10 +74,10 @@ export async function runWire(name: string): Promise<number> {
   const next = wiringNext(homes, { ...readInstalled(homes), terminals: [id] }, pointed, home)
 
   if (next.length > 0) {
-    p.note(next.join('\n'), 'Next')
+    p.note(next.join('\n'), wireNextTitle())
   }
 
-  p.outro(`Wired ${shown}`)
+  p.outro(wireDone(shown))
 
   return 0
 }

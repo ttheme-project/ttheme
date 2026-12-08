@@ -46,8 +46,8 @@ test('marketplace check spells out the control characters and direction marks of
   }
 
   assert.ok(said.every((line) => !/[\p{Cc}\p{Bidi_Control}]/u.test(line.replaceAll('\n', ''))))
-  assert.ok(said.includes(`  ! ttheme-marketplace.toml: unknown key ${escaped(odd)} — ttheme ignores it`))
-  assert.ok(said.includes(`  ! sets/${escaped(odd)}.toml: unknown key x.colors.${escaped(odd)} — ttheme ignores it`))
+  assert.ok(said.includes(`  ! ttheme-marketplace.toml: unknown key ${escaped(odd)}, ttheme ignores it`))
+  assert.ok(said.includes(`  ! sets/${escaped(odd)}.toml: unknown key x.colors.${escaped(odd)}, ttheme ignores it`))
   assert.ok(
     said.includes(`  ✗ sets/original.toml: the slug ${quoted(odd)} takes lowercase letters, digits and single hyphens`),
   )
@@ -112,13 +112,13 @@ test('marketplace check holds the palettes and the works they propose to the com
   assert.deepEqual(
     said.filter((line) => line.startsWith('  ✗') || line.startsWith('  !')),
     [
-      '  ✗ sets/Lantern Row!/wren.toml: ttheme reads sets/ alone, not the folders in it — move it up',
-      '  ✗ sets/nowhere.toml: dawn: nowhere/dawn is in neither the list of works nor works/ — propose it in works/nowhere.toml',
-      '  ✗ works/lantern-row.toml: lantern-row is "starfall" on danbooru, which is starfall already — name starfall instead',
-      '  ✗ works/starfall.toml: starfall/orla2 is "orla_(starfall)" on danbooru, which is starfall/orla already — name starfall/orla instead',
+      '  ✗ sets/Lantern Row!/wren.toml: ttheme reads sets/ alone, not the folders in it, move it up',
+      '  ✗ sets/nowhere.toml: dawn: nowhere/dawn is in neither the list of works nor works/, propose it in works/nowhere.toml',
+      '  ✗ works/lantern-row.toml: lantern-row is "starfall" on danbooru, which is starfall already, name starfall instead',
+      '  ✗ works/starfall.toml: starfall/orla2 is "orla_(starfall)" on danbooru, which is starfall/orla already, name starfall/orla instead',
       '  ✗ works/starfall.toml: starfall/orla2 lists "lost" in also, which is not another work',
-      '  ! works/starfall.toml: unknown key logo — ttheme ignores it',
-      '  ! works/starfall.toml: the commons holds starfall/orla — its entry there wins',
+      '  ! works/starfall.toml: unknown key logo, ttheme ignores it',
+      '  ! works/starfall.toml: the commons holds starfall/orla, its entry there wins',
     ],
   )
 })
@@ -136,8 +136,8 @@ test('marketplace check reports a folder it cannot read as an error of the marke
   assert.deepEqual(
     files.said.filter((line) => line.startsWith('  ✗')),
     [
-      '  ✗ sets: is a file — ttheme reads the set files in a folder of that name',
-      '  ✗ works: is a file — ttheme reads the work files in a folder of that name',
+      '  ✗ sets: is a file, ttheme reads the set files in a folder of that name',
+      '  ✗ works: is a file, ttheme reads the work files in a folder of that name',
     ],
   )
 
@@ -188,7 +188,7 @@ test('marketplace init over a file says to pick a new folder', async () => {
   const restore = pointXdg(home)
 
   try {
-    await assert.rejects(runMarketplace('init', join(home, 'pastel')), /is not empty — pick a new folder/)
+    await assert.rejects(runMarketplace('init', join(home, 'pastel')), /is not empty, pick a new folder/)
   } finally {
     restore()
   }

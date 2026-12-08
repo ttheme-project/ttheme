@@ -1,6 +1,7 @@
 import type { Hex } from '../core/color.ts'
 import { PIXELS } from '../core/mark.ts'
 import { characters } from '../core/text.ts'
+import { contrastCheck, moreCount } from '../messages/tui/parts.ts'
 import { fit } from './ansi.ts'
 import { cap } from './keycaps.ts'
 import { FG_RESET, MARKS, type Paint } from './style.ts'
@@ -94,13 +95,11 @@ export function keyAfter(p: Paint, label: string, key: string): string {
 export const SEP = '  '
 
 export function contrastOf(failing: number): string {
-  return failing === 0
-    ? 'Passes every contrast check'
-    : `Fails ${failing} contrast ${failing === 1 ? 'check' : 'checks'}`
+  return contrastCheck(failing)
 }
 
 export function moreOf(step: number, count: number): string {
-  return `${step < 0 ? MARKS.above : MARKS.below} ${count} more`
+  return `${step < 0 ? MARKS.above : MARKS.below} ${moreCount(count)}`
 }
 
 export function checkOf(p: Paint, ok: boolean | undefined): string {

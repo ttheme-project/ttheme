@@ -1,4 +1,5 @@
 import { isRecord } from '../core/record.ts'
+import { noRepositoryFacts } from '../messages/pages.ts'
 
 export interface Found {
   full_name: string
@@ -52,7 +53,7 @@ export function foundIn(answer: unknown): Found[] {
 
 export function factsIn(answer: unknown): RepoFacts {
   if (!isRecord(answer) || typeof answer.stargazers_count !== 'number' || typeof answer.pushed_at !== 'string') {
-    throw new Error("GitHub answered without the repository's stars or last push")
+    throw new Error(noRepositoryFacts())
   }
 
   return { stars: answer.stargazers_count, pushedAt: answer.pushed_at.slice(0, 10) }

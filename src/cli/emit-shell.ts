@@ -20,6 +20,7 @@ import type { Colors } from '../core/seeds.ts'
 import { BASE, PAIRS } from '../core/slots.ts'
 import { TERMINAL_KINDS, type Traits, traitsOf, WIRED, type Wired } from '../core/terminals.ts'
 import { publisherOf, slugOf } from '../core/theme.ts'
+import { unquotable } from '../messages/build.ts'
 import { configTemplate, SETTING_NAMES } from '../store/wiring.ts'
 import { detectZsh } from '../terminals/emit/detect.ts'
 import { WARP_AFTER, WARP_PICTURED, warpPictureLines } from '../terminals/emit/warp.ts'
@@ -120,7 +121,7 @@ export function shellTables(palettes: PaletteEntry[], works: readonly Work[], co
       ...(about?.character?.native ?? []),
     ]) {
       if (UNQUOTABLE.test(field)) {
-        throw new Error(`${p.name}: "${field}" contains a character that breaks zsh quoting`)
+        throw new Error(unquotable(p.name, field))
       }
     }
   }

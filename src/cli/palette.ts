@@ -39,6 +39,79 @@ import {
   toml,
   workIdOf,
 } from '../core/theme.ts'
+import {
+  actionsAre,
+  anchorsFile,
+  anchorsNotJson,
+  anchorsProblems,
+  baseUnavailable,
+  bucketsLine,
+  builtinNeedsWork,
+  cannotMake,
+  contrastClean,
+  contrastLine,
+  cropBox,
+  cropForm,
+  cropNotBox,
+  cropOffPicture,
+  cropOffPreview,
+  exactLine,
+  flatLine,
+  gateFailure,
+  indexSilent,
+  indexUnknownCharacter,
+  indexUnknownWork,
+  installedLine,
+  jsonFile,
+  localMarketplace,
+  lookalikeLine,
+  madeHeader,
+  medianLine,
+  namePicture,
+  namesAWork,
+  nameTag,
+  needsUserId,
+  newWork,
+  nextLine,
+  noBaseScheme,
+  noBaseSchemes,
+  noTags,
+  notAnAction,
+  noteLine,
+  notInAnchors,
+  oneOf,
+  opaqueLine,
+  optionsUnfit,
+  optionsUnfitBuiltin,
+  passAnchors,
+  pictureFormat,
+  pictureLine,
+  pictureNotDecoded,
+  pictureSource,
+  pictureUnreadable,
+  previewLine,
+  quantOutOfRange,
+  quantRange,
+  recordedHeader,
+  replacesLine,
+  safebooruUnreadable,
+  signatureLine,
+  tagForm,
+  tagsHeader,
+  tagsRow,
+  titleFromAninames,
+  turnedLine,
+  userIdAt,
+  verdictAchromatic,
+  verdictEyes,
+  verdictItem,
+  verdictNone,
+  verdictRow,
+  verdictThin,
+  worksFileUnreadable,
+  worksHold,
+  writeLine,
+} from '../messages/palette.ts'
 import { artDir, artKey, fetchArt } from '../pictures/art.ts'
 import { reach, readMarketplaces } from '../store/available.ts'
 import { writeAtomic } from '../store/edits.ts'
@@ -123,9 +196,7 @@ export async function runPalette(action: string, arg: string | undefined, flags:
 
   if (action === 'make') return make(arg, flags)
 
-  throw new InputError(`${action} is not an action — measure, consensus or make`, [
-    { path: 'action', problem: 'one of measure, consensus, make' },
-  ])
+  throw new InputError(notAnAction(action), [{ path: 'action', problem: actionsAre() }])
 }
 
 function cropOf(text: string | undefined): Crop | undefined {
@@ -142,9 +213,7 @@ function cropOf(text: string | undefined): Crop | undefined {
     !width ||
     !height
   ) {
-    throw new InputError(`--crop ${text} is not a box`, [
-      { path: 'crop', problem: 'four whole numbers x,y,w,h, w and h above 0' },
-    ])
+    throw new InputError(cropNotBox(text), [{ path: 'crop', problem: cropForm() }])
   }
 
   return { x, y, width, height }
@@ -156,9 +225,7 @@ function quantOf(text: string | undefined): number | undefined {
   const quant = Number(text)
 
   if (!Number.isInteger(quant) || quant < QUANT.min || quant > QUANT.max) {
-    throw new InputError(`--quant ${text} is out of range`, [
-      { path: 'quant', problem: `a whole number from ${QUANT.min} to ${QUANT.max}` },
-    ])
+    throw new InputError(quantOutOfRange(text), [{ path: 'quant', problem: quantRange(QUANT.min, QUANT.max) }])
   }
 
   return quant
@@ -171,7 +238,7 @@ async function picture(ref: string): Promise<{ path: string; key: string; image:
 
   if (isUrl(ref)) {
     if (!URL.canParse(ref)) {
-      throw new InputError(`${ref} cannot be read`, [{ path: 'image', problem: 'a file or an http(s) address' }])
+      throw new InputError(pictureUnreadable(ref), [{ path: 'image', problem: pictureSource() }])
     }
 
     ;({ bytes, path } = await fetchArt(ref))
@@ -181,7 +248,7 @@ async function picture(ref: string): Promise<{ path: string; key: string; image:
     const file = statSync(path, { throwIfNoEntry: false })
 
     if (!file?.isFile()) {
-      throw new InputError(`${ref} cannot be read`, [{ path: 'image', problem: 'a file or an http(s) address' }])
+      throw new InputError(pictureUnreadable(ref), [{ path: 'image', problem: pictureSource() }])
     }
 
     bytes = new Uint8Array(readFileSync(path))
@@ -189,9 +256,7 @@ async function picture(ref: string): Promise<{ path: string; key: string; image:
   }
 
   const loaded = await normalize(bytes, ref).catch((error: Error) => {
-    throw new InputError(`${ref}: ${error.message} — PNG and JPEG work everywhere; turn anything else into a PNG`, [
-      { path: 'image', problem: 'a PNG or JPEG picture' },
-    ])
+    throw new InputError(pictureNotDecoded(ref, error.message), [{ path: 'image', problem: pictureFormat() }])
   })
 
   return { path, key, image: decodeImage(loaded.bytes, MAX_PIXELS) }
@@ -210,7 +275,7 @@ function previewOf(key: string, image: Rgba): Preview {
 function onImage(box: Crop, preview: { width: number; height: number }, image: Rgba): Crop {
   const problem = cropProblem(preview, box)
 
-  if (problem !== undefined) throw new InputError('--crop does not fit the preview', [{ path: 'crop', problem }])
+  if (problem !== undefined) throw new InputError(cropOffPreview(), [{ path: 'crop', problem }])
 
   const fx = image.width / preview.width
   const fy = image.height / preview.height
@@ -227,7 +292,7 @@ function onImage(box: Crop, preview: { width: number; height: number }, image: R
 
 async function measure(ref: string | undefined, flags: PaletteFlags): Promise<number> {
   if (ref === undefined) {
-    throw new InputError('name a picture to measure', [{ path: 'image', problem: 'a file or an http(s) address' }])
+    throw new InputError(namePicture(), [{ path: 'image', problem: pictureSource() }])
   }
 
   const box = cropOf(flags.crop)
@@ -237,7 +302,7 @@ async function measure(ref: string | undefined, flags: PaletteFlags): Promise<nu
   const crop = box && preview ? onImage(box, preview, image) : box
   const problem = crop && cropProblem(image, crop)
 
-  if (problem) throw new InputError('--crop does not fit the picture', [{ path: 'crop', problem }])
+  if (problem) throw new InputError(cropOffPicture(), [{ path: 'crop', problem }])
 
   const counted = flatsOf(image, { ...(crop ? { crop } : {}), ...(quant ? { quant } : {}) })
 
@@ -274,46 +339,42 @@ function hctText(h: { hue: number; chroma: number; tone: number }): string {
 function measuredLines(m: Measured): string[] {
   const pct = (share: number) => `${(share * 100).toFixed(1)}%`.padStart(6)
   const size = `${m.image.width}×${m.image.height}`
-  const where = m.crop ? `${size}, a ${m.crop.width}×${m.crop.height} box at ${m.crop.x},${m.crop.y}` : size
+  const where = m.crop ? cropBox(size, m.crop.width, m.crop.height, m.crop.x, m.crop.y) : size
 
   return [
-    `picture  ${m.image.path}  ${where}`,
-    ...(m.preview
-      ? [`preview  ${m.preview.path}  ${m.preview.width}×${m.preview.height}, crop boxes in its pixels`]
-      : []),
-    `opaque   ${m.opaque} of ${m.pixels} px`,
-    m.quant ? `colors   ${m.distinct} buckets at ${m.quant} levels` : `colors   ${m.distinct} exact`,
+    pictureLine(m.image.path, where),
+    ...(m.preview ? [previewLine(m.preview.path, `${m.preview.width}×${m.preview.height}`)] : []),
+    opaqueLine(m.opaque, m.pixels),
+    m.quant ? bucketsLine(m.distinct, m.quant) : exactLine(m.distinct),
     '',
-    ...m.flats.map((f) =>
-      `${f.hex}  ${pct(f.share)}  ${hctText(f)}  ${f.shadowOf ? `shadow of ${f.shadowOf}` : f.lit ? 'lit' : ''}`.trimEnd(),
-    ),
+    ...m.flats.map((f) => flatLine(f.hex, pct(f.share), hctText(f), f.shadowOf, f.lit)),
     '',
-    `median   ${m.median}  ${hctText(hctOf(m.median))}`,
+    medianLine(m.median, hctText(hctOf(m.median))),
   ]
 }
 
 function verdictText(verdict: Verdict): string {
-  if (verdict.kind === 'thin') return `too few posts to tell (${verdict.posts}) — your own reading decides`
+  if (verdict.kind === 'thin') return verdictThin(verdict.posts)
 
-  if (verdict.kind === 'eyes') return `the eyes — ${verdict.tag.name} ${verdict.tag.frequency.toFixed(2)}`
+  if (verdict.kind === 'eyes') return verdictEyes(verdict.tag.name, verdict.tag.frequency.toFixed(2))
 
-  if (verdict.kind === 'item') return `an item — ${verdict.tag.name} ${verdict.tag.frequency.toFixed(2)}`
+  if (verdict.kind === 'item') return verdictItem(verdict.tag.name, verdict.tag.frequency.toFixed(2))
 
-  if (verdict.kind === 'achromatic') return 'an achromatic identity — keep it near-neutral'
+  if (verdict.kind === 'achromatic') return verdictAchromatic()
 
-  return 'no consensus — your own reading decides'
+  return verdictNone()
 }
 
 async function consensus(tag: string | undefined, flags: PaletteFlags): Promise<number> {
   if (tag === undefined || !/^\S+$/.test(tag)) {
-    throw new InputError('name a danbooru tag', [{ path: 'tag', problem: 'a danbooru tag, such as gotoh_hitori' }])
+    throw new InputError(nameTag(), [{ path: 'tag', problem: tagForm() }])
   }
 
   if (unsigned(LENDER) && LENDER.account) {
     const { account } = LENDER
 
-    throw new InputError(`danbooru wants your user id — set ${account.setting} in \`ttheme config\``, [
-      { path: account.setting, problem: `the number on ${account.profile(LENDER.origin)}` },
+    throw new InputError(needsUserId(account.setting), [
+      { path: account.setting, problem: userIdAt(account.profile(LENDER.origin)) },
     ])
   }
 
@@ -321,7 +382,7 @@ async function consensus(tag: string | undefined, flags: PaletteFlags): Promise<
   const response = await reach(`${RELATED}?${query}`, RELATED_TIMEOUT, undefined, { 'User-Agent': agentFor(LENDER) })
   const related = readRelated(await response.json().catch(() => undefined))
 
-  if (!related) throw new Error('safebooru answered something ttheme cannot read')
+  if (!related) throw new Error(safebooruUnreadable())
 
   const current = related.searched
   const found = worn(related.tags)
@@ -346,15 +407,15 @@ async function consensus(tag: string | undefined, flags: PaletteFlags): Promise<
     return EXIT.done
   }
 
-  const list = (tags: Tagged[]) => tags.map((t) => `${t.name} ${t.frequency.toFixed(2)}`).join('  ') || '—'
+  const list = (tags: Tagged[]) => tags.map((t) => `${t.name} ${t.frequency.toFixed(2)}`).join('  ') || noTags()
 
   console.log(
     [
-      `${tag}  ${related.posts} posts${current && current !== tag ? `  danbooru calls it ${current}` : ''}`,
-      `  hair     ${list(answer.hair)}`,
-      `  eyes     ${list(answer.eyes)}`,
-      `  items    ${list(answer.items)}`,
-      `  verdict  ${verdictText(verdict)}${hair ? `  the hair is ${hair.chromatic ? 'chromatic' : 'achromatic'}` : ''}`,
+      tagsHeader(tag, related.posts, current && current !== tag ? current : undefined),
+      tagsRow('Hair', list(answer.hair)),
+      tagsRow('Eyes', list(answer.eyes)),
+      tagsRow('Items', list(answer.items)),
+      verdictRow(verdictText(verdict), hair?.chromatic),
     ].join('\n'),
   )
 
@@ -363,9 +424,7 @@ async function consensus(tag: string | undefined, flags: PaletteFlags): Promise<
 
 function readAnchorsFile(path: string | undefined): Anchors[] {
   if (path === undefined) {
-    throw new InputError('pass --anchors <file>', [
-      { path: 'anchors', problem: 'a JSON file — see `ttheme help palette`' },
-    ])
+    throw new InputError(passAnchors(), [{ path: 'anchors', problem: anchorsFile() }])
   }
 
   let doc: unknown
@@ -373,14 +432,12 @@ function readAnchorsFile(path: string | undefined): Anchors[] {
   try {
     doc = JSON.parse(readFileSync(expand(path), 'utf8'))
   } catch (error) {
-    throw new InputError(`${path} is not a JSON file ttheme can read — ${messageOf(error)}`, [
-      { path: 'anchors', problem: 'a JSON file' },
-    ])
+    throw new InputError(anchorsNotJson(path, messageOf(error)), [{ path: 'anchors', problem: jsonFile() }])
   }
 
   const { anchors, problems } = readAnchors(doc)
 
-  if (problems.length > 0) throw new InputError(`${path} has ${problems.length} problem(s)`, problems)
+  if (problems.length > 0) throw new InputError(anchorsProblems(path, problems.length), problems)
 
   return anchors
 }
@@ -448,7 +505,7 @@ async function targetOf(into: string | undefined, dry: boolean): Promise<Target 
   } catch (error) {
     if (dry) return undefined
 
-    throw new InputError(messageOf(error), [{ path: 'in', problem: 'one of your local marketplaces' }])
+    throw new InputError(messageOf(error), [{ path: 'in', problem: localMarketplace() }])
   }
 }
 
@@ -495,7 +552,7 @@ function baseFor(
     problems: [
       {
         path: `${anchors.name}.slots`,
-        problem: `no base scheme passes the contrast checks with these anchors${gate ? ` — ${gate.slice(6).split('; ')[0]}` : ''}`,
+        problem: noBaseScheme(gate ? gate.slice(6).split('; ')[0] : undefined),
       },
     ],
   }
@@ -513,10 +570,10 @@ async function corpus(homes: Homes, notes: string[]): Promise<(readonly [string,
       return [...held.map(([name, text]) => [name, parseScheme(text)] as const), [ROLE_BASE, roleBase()] as const]
     }
   } catch (error) {
-    notes.push(`base schemes unavailable (${messageOf(error)})`)
+    notes.push(baseUnavailable(messageOf(error)))
   }
 
-  notes.push(`no base schemes to rank — the ANSI colors start from the centers of their roles`)
+  notes.push(noBaseSchemes())
 
   return [[ROLE_BASE, roleBase()]]
 }
@@ -539,7 +596,7 @@ function workProblems(flags: PaletteFlags): Problem[] {
     }
 
     if (value !== undefined && work === undefined) {
-      problems.push({ path: key, problem: `--${key} names a work — pass --work too` })
+      problems.push({ path: key, problem: namesAWork(key) })
     }
   }
 
@@ -548,9 +605,7 @@ function workProblems(flags: PaletteFlags): Problem[] {
 
 function builtinProblems(flags: PaletteFlags): Problem[] {
   return (['work-name', 'work-native'] as const).flatMap((key) =>
-    flags[key] === undefined
-      ? []
-      : [{ path: key, problem: `a built-in work's title comes from aninames — leave --${key} out` }],
+    flags[key] === undefined ? [] : [{ path: key, problem: titleFromAninames(key) }],
   )
 }
 
@@ -575,17 +630,17 @@ async function indexNotes(outside: readonly Outside[]): Promise<string[]> {
         const [held, cast] = await Promise.all([index.tagged(work, signal), index.cast(work, signal, CAST_MOST)])
 
         if (held.length === 0) {
-          return [`${work}: neither aninames' authority nor its index holds that id — check the spelling`]
+          return [indexUnknownWork(work)]
         }
 
         return outside.flatMap((o) =>
           workIdOf(o.subject) === work &&
           !cast.some((m) => m.tags.some((tag) => tag === o.booru || slugOfTag(tag) === characterIdOf(o.subject)))
-            ? [`${o.subject}: no character in aninames' index has that id — check the spelling`]
+            ? [indexUnknownCharacter(o.subject)]
             : [],
         )
       } catch {
-        return [`${work}: aninames' index did not answer — check the spelling yourself`]
+        return [indexSilent(work)]
       }
     }),
   )
@@ -599,19 +654,17 @@ async function make(only: string | undefined, flags: PaletteFlags): Promise<numb
   const chosen = only === undefined ? all : all.filter((a) => a.name === only)
 
   if (chosen.length === 0) {
-    throw new InputError(`${only} is not in ${flags.anchors}`, [
-      { path: 'name', problem: `one of ${all.map((a) => a.name).join(', ')}` },
-    ])
+    throw new InputError(notInAnchors(only, flags.anchors), [{ path: 'name', problem: oneOf(all.map((a) => a.name)) }])
   }
 
   const problems = workProblems(flags)
 
-  if (problems.length > 0) throw new InputError('the options do not fit together', problems)
+  if (problems.length > 0) throw new InputError(optionsUnfit(), problems)
 
   const target = await targetOf(flags.in, dry)
   const unfit = target?.builtin ? builtinProblems(flags) : []
 
-  if (unfit.length > 0) throw new InputError('the options do not fit a built-in palette', unfit)
+  if (unfit.length > 0) throw new InputError(optionsUnfitBuiltin(), unfit)
 
   const commons = target?.commons ?? commonsFor(cacheHome())
   const known = mergeWorks(commons.works, target?.proposals ?? [])
@@ -637,11 +690,11 @@ async function make(only: string | undefined, flags: PaletteFlags): Promise<numb
     const subject = tagged ?? (flags.work ? `${flags.work}/${anchors.name}` : undefined)
 
     if (tagged && flags.work && workIdOf(tagged) !== flags.work) {
-      notes.push(`${anchors.name}: the list of works holds ${booru} as ${tagged} — the palette names that`)
+      notes.push(worksHold(anchors.name, booru, tagged))
     }
 
     if (target?.builtin && subject === undefined) {
-      failed.push({ path: anchors.name, problem: 'a built-in palette names its work — pass --work' })
+      failed.push({ path: anchors.name, problem: builtinNeedsWork() })
       continue
     }
 
@@ -660,15 +713,12 @@ async function make(only: string | undefined, flags: PaletteFlags): Promise<numb
       const native = commonsWork?.native ?? flags['work-native']
 
       if (target && !was && !held(id) && existsSync(join(target.records, `${id}.toml`))) {
-        failed.push({
-          path: 'work',
-          problem: `${WORKS_DIR}/${id}.toml does not read — fix it first, or its cast is lost`,
-        })
+        failed.push({ path: 'work', problem: worksFileUnreadable(`${WORKS_DIR}/${id}.toml`) })
         continue
       }
 
       if (!was && !held(id) && title === undefined) {
-        failed.push({ path: 'work-name', problem: `${id} is a new work — name it with --work-name` })
+        failed.push({ path: 'work-name', problem: newWork(id) })
         continue
       }
 
@@ -721,12 +771,12 @@ async function make(only: string | undefined, flags: PaletteFlags): Promise<numb
       })),
       turned: ranked.moves,
       lookalikes: lookalikes(slots, ranked.shade).map(([a, b]) => `${a}/${b}`),
-      gate: check(theme).map((v) => `${v.rule} — ${v.detail}`),
+      gate: check(theme).map((v) => gateFailure(v.rule, v.detail)),
       text,
     })
   }
 
-  if (failed.length > 0) throw new InputError(`${failed.length} palette(s) cannot be made`, failed)
+  if (failed.length > 0) throw new InputError(cannotMake(failed.length), failed)
 
   notes.push(...(await indexNotes(outside)))
 
@@ -786,10 +836,6 @@ async function make(only: string | undefined, flags: PaletteFlags): Promise<numb
   return status === 'unchanged' ? EXIT.unchanged : EXIT.done
 }
 
-function wrote(item: { changed: boolean; written: boolean; file: string }): string {
-  return `${item.changed ? (item.written ? 'wrote' : 'would write') : 'unchanged'}  ${item.file || '(no marketplace yet)'}`
-}
-
 function madeLines(
   made: Made[],
   recorded: Recorded[],
@@ -799,26 +845,23 @@ function madeLines(
     const part = Math.max(0, ...m.signature.map((d) => d.part.length))
 
     return [
-      `${m.name}${m.subject ? `  ${m.subject}` : ''}  base ${m.base}`,
-      ...m.signature.map(
-        (d) =>
-          `  ${d.slot.padEnd(10)} ${d.part.padEnd(part)}  ${d.measured} → ${d.final}  ΔE ${d.delta.toFixed(1)}${d.far ? '  far from its anchor' : ''}${d.turned ? '  its hue turned' : ''}`,
+      madeHeader(m.name, m.subject, m.base),
+      ...m.signature.map((d) =>
+        signatureLine(d.slot.padEnd(10), d.part.padEnd(part), d.measured, d.final, d.delta.toFixed(1), d.far, d.turned),
       ),
-      ...m.turned.map((t) => `  turned     ${t.slot} ${t.from} → ${t.to}  ${t.rule}`),
-      ...m.lookalikes.map((pair) => `  reads as one  ${pair}`),
-      ...(m.gate.length > 0 ? m.gate.map((g) => `  contrast   ${g}`) : ['  contrast   clean']),
-      ...(m.replaces ? ['  replaces   the palette of that name the marketplace holds — make writes over it'] : []),
-      `  ${wrote(m)}`,
+      ...m.turned.map((t) => turnedLine(t.slot, t.from, t.to, t.rule)),
+      ...m.lookalikes.map(lookalikeLine),
+      ...(m.gate.length > 0 ? m.gate.map(contrastLine) : [contrastClean()]),
+      ...(m.replaces ? [replacesLine()] : []),
+      writeLine(m.changed, m.written, m.file),
     ]
   })
 
   return [
-    ...notes.map((n) => `note: ${n}`),
+    ...notes.map(noteLine),
     ...lines,
-    ...recorded.flatMap((r) => [`${r.work}  ${r.characters.join(', ')}`, `  ${wrote(r)}`]),
-    ...(installed.length > 0
-      ? ['', `Installed ${installed.join(', ')} — \`ttheme use <name>\` uses one in a tab`]
-      : []),
-    ...(builtin && !dry ? ['', 'Next: mise run build, then mise run ci'] : []),
+    ...recorded.flatMap((r) => [recordedHeader(r.work, r.characters), writeLine(r.changed, r.written, r.file)]),
+    ...(installed.length > 0 ? ['', installedLine(installed)] : []),
+    ...(builtin && !dry ? ['', nextLine()] : []),
   ]
 }

@@ -11,6 +11,7 @@ import { type Runner, runnerOf } from '../core/runner.ts'
 import type { Shell } from '../core/shell.ts'
 import { detectTerminal, type Terminal, terminalName, traitsOf, WIRED, type Wired } from '../core/terminals.ts'
 import { BUILTIN, isBuiltin, publisherOf } from '../core/theme.ts'
+import * as msg from '../messages/install.ts'
 import { backgroundsDir, coloringOf, decodable, readStore } from '../pictures/backdrop.ts'
 import { ROOT } from '../root.ts'
 import {
@@ -152,12 +153,12 @@ export function planInit(opts: InitOptions, paths: InitPaths): InitPlan {
   const shells = paths.shells ?? ['zsh']
 
   const edits: InitPlan['edits'] = [
-    { file: join(paths.zdotdir, '.zshrc'), block: zshrcBlock(), about: 'source ttheme.zsh' },
+    { file: join(paths.zdotdir, '.zshrc'), block: zshrcBlock(), about: msg.aboutSource() },
     ...(shells.includes('bash')
       ? bashFiles(paths.home, paths.platform ?? process.platform).map((file) => ({
           file,
           block: bashBlock(),
-          about: 'the ttheme command, run through zsh',
+          about: msg.aboutCommand(),
         }))
       : []),
   ]
@@ -166,9 +167,7 @@ export function planInit(opts: InitOptions, paths: InitPaths): InitPlan {
   const ours = !existsSync(fish) || ownsFish(readFileSync(fish, 'utf8'))
 
   const writes: InitPlan['writes'] =
-    shells.includes('fish') && ours
-      ? [{ file: fish, content: fishText(), about: 'the ttheme command, run through zsh' }]
-      : []
+    shells.includes('fish') && ours ? [{ file: fish, content: fishText(), about: msg.aboutCommand() }] : []
 
   const configPath = join(paths.configHome, 'ttheme', 'config.zsh')
   const seeded = configFile(existsSync(configPath) ? readFileSync(configPath, 'utf8') : '')
@@ -193,14 +192,8 @@ export function planInit(opts: InitOptions, paths: InitPaths): InitPlan {
 
   const notes = [
     ...wiringNotes(paths, installed, paths.home),
-    ...(shells.includes('fish') && !ours
-      ? [`${tilde(fish, paths.home)} is a function of your own — ttheme left it, so fish has no ttheme command`]
-      : []),
-    ...(shells.some((shell) => shell !== 'zsh')
-      ? [
-          `${shells.filter((shell) => shell !== 'zsh').join(' and ')} run ttheme through zsh — a pin taking effect on cd, the picture following the tab in front and the palette coming back after a program resets the colors stay with zsh tabs`,
-        ]
-      : []),
+    ...(shells.includes('fish') && !ours ? [msg.fishOwn(tilde(fish, paths.home))] : []),
+    ...(shells.some((shell) => shell !== 'zsh') ? [msg.otherShells(shells.filter((shell) => shell !== 'zsh'))] : []),
   ]
 
   const forget = [join(ttState(paths.stateHome), 'ghostty', '.blind')]
@@ -303,8 +296,7 @@ export function planUpgrade(state: Installed, paths: InitPaths): InitPlan {
     ...(paths.runner ? { runner: paths.runner } : {}),
   }
 
-  const notes =
-    gone.length > 0 ? [`Dropped ${gone.join(', ')} — no longer in any marketplace`, ...plan.notes] : plan.notes
+  const notes = gone.length > 0 ? [msg.droppedPalettes(gone), ...plan.notes] : plan.notes
 
   const settings = {
     file: plan.settings.file,
@@ -330,10 +322,10 @@ function stale(file: string, block: string): boolean {
 function staleEdits(paths: InitPaths): InitPlan['edits'] {
   return [
     ...[join(paths.zdotdir, '.zshrc')].flatMap((file) =>
-      stale(file, zshrcBlock()) ? [{ file, block: zshrcBlock(), about: 'source ttheme.zsh' }] : [],
+      stale(file, zshrcBlock()) ? [{ file, block: zshrcBlock(), about: msg.aboutSource() }] : [],
     ),
     ...bashCandidates(paths.home).flatMap((file) =>
-      stale(file, bashBlock()) ? [{ file, block: bashBlock(), about: 'the ttheme command, run through zsh' }] : [],
+      stale(file, bashBlock()) ? [{ file, block: bashBlock(), about: msg.aboutCommand() }] : [],
     ),
   ]
 }
@@ -343,22 +335,18 @@ function staleWrites(paths: InitPaths): InitPlan['writes'] {
   const content = existsSync(fish) ? readFileSync(fish, 'utf8') : ''
 
   return ownsFish(content) && content !== fishText()
-    ? [{ file: fish, content: fishText(), about: 'the ttheme command, run through zsh' }]
+    ? [{ file: fish, content: fishText(), about: msg.aboutCommand() }]
     : []
 }
 
 function summary(state: Installed): string {
   const startup = worn(state)
 
-  return [
-    state.terminals.length > 0
-      ? wirings(state.terminals)
-          .map((wiring) => terminalName(wiring.id))
-          .join(', ')
-      : 'no terminal wired',
-    `${state.palettes.length} palettes`,
-    startup ? `default ${startup}` : 'no default — ttheme is off',
-  ].join('  ')
+  return msg.summaryOf(
+    wirings(state.terminals).map((wiring) => terminalName(wiring.id)),
+    state.palettes.length,
+    startup,
+  )
 }
 
 function placeCode(plan: InitPlan, homes: Homes, host: Host): void {
@@ -459,10 +447,7 @@ export function applyInit(plan: InitPlan, host: Host = systemHost()): Map<Wired,
   const { placed, failed } = placeSkill(plan.root, asked, plan.agents)
 
   plan.notes.push(
-    ...failed.map(
-      (where) =>
-        `Could not write the ${SKILL} skill to ${where} — run \`${launch(plan.installed.runner ?? 'npx', 'init')}\` in your own terminal to add it`,
-    ),
+    ...failed.map((where) => msg.skillNotWritten(SKILL, where, launch(plan.installed.runner ?? 'npx', 'init'))),
   )
 
   writeCommons(homes.cacheHome, plan.bundled.commons)
@@ -506,21 +491,15 @@ function unwiringPlan(
     const { edits, removals } = planUnwire(homes, [wiring.id], existing, home)
 
     return [
-      ...edits.map(
-        (edit) => `Take ttheme out of ${tilde(edit.file, home)} — ${terminalName(wiring.id)} is no longer wired`,
-      ),
-      ...(removals.length > 0
-        ? [
-            `Delete ${removals.length} ${removals.length === 1 ? 'file' : 'files'} ttheme wrote for ${terminalName(wiring.id)}`,
-          ]
-        : []),
+      ...edits.map((edit) => msg.planUnwireEdit(tilde(edit.file, home), terminalName(wiring.id))),
+      ...(removals.length > 0 ? [msg.planUnwireDelete(removals.length, terminalName(wiring.id))] : []),
     ]
   })
 }
 
 function accepted<T>(value: T | typeof p.CANCEL_SYMBOL): T {
   if (p.isCancel(value)) {
-    p.cancel('Nothing changed')
+    p.cancel(msg.nothingChanged())
     throw new Cancelled()
   }
 
@@ -536,13 +515,11 @@ async function askTerminals(detected: Terminal, preselected: Wired[], paths: Ini
 
   return accepted(
     await p.multiselect({
-      message: own
-        ? `Wire which terminals?\n${own} keeps its theme in its own settings, so its tabs change without wiring it`
-        : 'Wire which terminals?',
+      message: msg.wireWhich(own),
       options: offered(paths, host).map((t) => ({
         value: t,
         label: terminalName(t),
-        hint: t === detected ? 'detected' : undefined,
+        hint: t === detected ? msg.detectedHint() : undefined,
       })),
       initialValues: preselected,
       required: own === undefined,
@@ -560,7 +537,7 @@ async function askSkills(agents: AgentHomes, ours: readonly SkillTarget[]): Prom
 
   return accepted(
     await p.multiselect<SkillTarget>({
-      message: `Add the ${SKILL} skill for your coding agents?\nAsk one to make a palette for a character and it measures the colors on the character's art`,
+      message: msg.addSkill(SKILL),
       options: offered.map((target) => ({
         value: target,
         label: SKILL_LABELS[target],
@@ -590,19 +567,10 @@ export function startingMode(
 async function askMode(terminals: readonly Wired[], initialValue: Setting, host: Host): Promise<Setting> {
   const offered = settingsFor(terminals, host)
 
-  const hints: Record<Setting, string> = {
-    auto: "the system's, followed as it changes",
-    light: 'dark text on a light background',
-    dark: 'light text on a dark background',
-  }
-
-  const modes = offered.includes('auto') ? 'auto, light or dark' : 'light or dark'
-  const picks = offered.map((setting) => `\`ttheme ${setting}\``)
-
   return accepted(
     await p.select<Setting>({
-      message: `Show the palettes in ${modes} mode?\nEvery palette comes in both — ${picks.join(', ')} or ${cap('alt+c')} in \`ttheme\` switches it later`,
-      options: offered.map((value) => ({ value, label: value, hint: hints[value] })),
+      message: msg.modeQuestion(offered, cap('alt+c')),
+      options: offered.map((value) => ({ value, label: value, hint: msg.modeHint(value) })),
       initialValue,
     }),
   )
@@ -620,7 +588,7 @@ function verify(plan: InitPlan): void {
   ]
 
   if (missing.length > 0) {
-    throw new Error(`init left gaps:\n${missing.join('\n')}`)
+    throw new Error(msg.gaps(missing))
   }
 }
 
@@ -651,16 +619,10 @@ function startupLines(installed: Installed, painted: boolean): string[] {
   const startup = worn(installed)
 
   if (!startup) {
-    return [
-      'Default    none — new tabs keep the terminal colors',
-      `Turn on    \`ttheme on\` uses ${startupPalette(installed)}`,
-    ]
+    return [msg.defaultNone(), msg.turnOn(startupPalette(installed))]
   }
 
-  return [
-    `Default    ${startup}${painted ? ' — this tab shows it already' : ''}`,
-    'Change it  `ttheme`, enter on a palette, then default',
-  ]
+  return [msg.defaultIs(startup, painted), msg.changeDefault()]
 }
 
 function pickDefault(dataHome: DataHome): void {
@@ -683,20 +645,18 @@ function receipt(
 ): void {
   const shelves = shelvesOf(manifest, opts.palettes)
   p.note(
-    [`${shelves.join(', ')} (${opts.palettes.length})`, ...startupLines(plan.installed, painted)].join('\n'),
-    `Installed ${opts.palettes.length} palettes`,
+    [msg.shelfLine(shelves.join(', '), opts.palettes.length), ...startupLines(plan.installed, painted)].join('\n'),
+    msg.installedTitle(opts.palettes.length),
   )
   p.note(
     [
-      `${reopen(here).padEnd(18)}The ttheme command in this tab`,
-      ...(plan.installed.skills
-        ? [`Ask your coding agent to make a ttheme palette for a character — ${SKILL} knows how`]
-        : []),
+      msg.reopenRow(reopen(here)),
+      ...(plan.installed.skills ? [msg.agentRow(SKILL)] : []),
       ...nextLines(plan, pointed),
     ].join('\n'),
-    'Next',
+    msg.nextTitle(),
   )
-  p.outro('Done')
+  p.outro(msg.done())
 }
 
 function nextLines(plan: InitPlan, pointed: ReadonlyMap<Wired, Pointed>): string[] {
@@ -745,12 +705,8 @@ async function upgrade(
   await moveColors(paths, say(interactive), paths.home)
   await redrawPictures(paths, say(interactive), paths.home)
 
-  const lines = [
-    `${reopen(here).padEnd(18)}Open tabs run the new layer — new tabs already do`,
-    ...nextLines(plan, pointed),
-  ]
-
-  const title = `Updated to ${pkg.version} — kept ${summary(plan.installed)}`
+  const lines = [msg.upgradedRow(reopen(here)), ...nextLines(plan, pointed)]
+  const title = msg.upgradedTitle(pkg.version, summary(plan.installed))
 
   if (!interactive) {
     console.log([title, ...lines].join('\n'))
@@ -759,25 +715,23 @@ async function upgrade(
   }
 
   p.note(lines.join('\n'), title)
-  p.outro('Done')
+  p.outro(msg.done())
 }
 
 function tabsOnlyLines(detected: Terminal): string[] {
   const own = tabsOnlyName(detected)
 
-  return own
-    ? [`Leave ${own}'s settings alone — its tabs change through the shell, and new tabs open in its own theme`]
-    : []
+  return own ? [msg.tabsOnly(own)] : []
 }
 
 function report(plan: InitPlan, pointed: ReadonlyMap<Wired, Pointed>, here: Shell, detected: Terminal): void {
   const lines = [
-    `Placed ${plan.copies.length} files`,
-    `Settings in ${plan.settings.file} — edit later with \`ttheme config\``,
-    ...[...plan.edits, ...plan.writes].map((e) => `Wired ${e.file}`),
+    msg.placedFiles(plan.copies.length),
+    msg.settingsRow(plan.settings.file),
+    ...[...plan.edits, ...plan.writes].map((e) => msg.wiredFile(e.file)),
     ...tabsOnlyLines(detected),
     ...nextLines(plan, pointed),
-    `No palettes yet — open a new shell (\`${reopen(here)}\`), then \`ttheme\` picks them from your marketplaces`,
+    msg.noPalettesYet(reopen(here)),
   ]
 
   console.log(lines.join('\n'))
@@ -800,9 +754,7 @@ export function layerNode(host: Host, versions: { node: string; bun?: string } =
 
 export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
   if (!flags.yes && !interactive()) {
-    throw new Error(
-      'init asks before it edits your configs — run it in a terminal, or pass --yes to accept the defaults',
-    )
+    throw new Error(msg.needsTerminal())
   }
 
   const paint = painter(process.stdout.isTTY === true && !colorless())
@@ -810,13 +762,13 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
 
   for (const file of ['ttheme.js', 'package.json']) {
     if (!existsSync(join(ROOT, 'bin', file))) {
-      throw new Error(`bin/${file} is missing — run \`mise run bin:build\` first`)
+      throw new Error(msg.missingBin(file))
     }
   }
 
   if (!existsSync(join(ROOT, 'dist'))) {
     if (typeof Bun === 'undefined') {
-      throw new Error('this package is missing dist/ — reinstall ttheme')
+      throw new Error(msg.missingDist())
     }
 
     await build()
@@ -827,22 +779,22 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
   const host = systemHost()
 
   if (!hasZsh(host)) {
-    throw new Error('ttheme runs its tab layer in zsh, even for bash and fish — install zsh first')
+    throw new Error(msg.needsZsh())
   }
 
   const node = layerNode(host)
 
   if (!node) {
-    throw new Error(`ttheme runs on Node.js ${LEAST_NODE} or newer, even through bunx — install Node.js first`)
+    throw new Error(msg.needsNode(LEAST_NODE))
   }
 
   if (Number.parseInt(node, 10) < LEAST_NODE) {
-    throw new Error(`ttheme runs on Node.js ${LEAST_NODE} or newer, not ${node} — update Node.js first`)
+    throw new Error(msg.oldNode(LEAST_NODE, node))
   }
 
   await refreshCommons(homes.cacheHome, AUTO_TIMEOUT).catch(() => {
     if (readCommons(homes.cacheHome).works.length === 0) {
-      console.log('The list of works did not load: palettes are listed without their works until `ttheme update`\n')
+      console.log(`${msg.worksNotLoaded()}\n`)
     }
   })
 
@@ -871,7 +823,7 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
   const yes = flags.yes === true
 
   if (!yes) {
-    p.intro(`Setting up ttheme ${paint.accent(pkg.version)}`)
+    p.intro(msg.settingUp(paint.accent(pkg.version)))
   }
 
   if (existing) {
@@ -880,9 +832,9 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
     const keep = await step(yes, true, async (initialValue) =>
       accepted(
         await p.confirm({
-          message: `ttheme${from ? ` ${from}` : ''} is installed — ${summary(existing)}\n${from === pkg.version ? 'Reinstall' : 'Update to'} ${pkg.version} and keep all of it?`,
-          active: 'Yes',
-          inactive: 'No, set it up again',
+          message: msg.keepQuestion(from, pkg.version, summary(existing)),
+          active: msg.keepYes(),
+          inactive: msg.keepNo(),
           initialValue,
         }),
       ),
@@ -901,10 +853,12 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
 
   if (terminals.length === 0 && !tabsOnlyName(detected)) {
     throw new Error(
-      `no supported terminal detected — run this inside ${wirings(offered(paths, host))
-        .map((wiring) => terminalName(wiring.id).toLowerCase())
-        .join(', ')
-        .replace(/, ([^,]*)$/, ' or $1')}`,
+      msg.noTerminal(
+        wirings(offered(paths, host))
+          .map((wiring) => terminalName(wiring.id).toLowerCase())
+          .join(', ')
+          .replace(/, ([^,]*)$/, ' or $1'),
+      ),
     )
   }
 
@@ -928,7 +882,7 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
   )
 
   if (!palettes) {
-    p.cancel('Nothing changed')
+    p.cancel(msg.nothingChanged())
     throw new Cancelled()
   }
 
@@ -944,7 +898,7 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
   const wear = await step(yes, existing ? !existing.off : true, async (initialValue) =>
     accepted(
       await p.confirm({
-        message: choose ? 'Pick a default palette in ttheme once installed?' : `Use ${first} in every tab?`,
+        message: msg.defaultQuestion(choose, first),
         initialValue,
       }),
     ),
@@ -957,49 +911,40 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
   if (!yes) {
     p.note(
       [
-        `Install ${palettes.length} palettes — ${shelvesOf(manifest, palettes).join(', ')}`,
-        mode === 'auto'
-          ? 'Show every palette in the mode the system is in, following it as it changes'
-          : `Show every palette in its ${mode} mode`,
-        `Copy ${plan.copies.length} files under ${ttData(homes.dataHome)}`,
-        `Write ${plan.settings.file}`,
-        ...plan.edits.map((e) => `Edit ${e.file} — a ttheme block: ${e.about}`),
-        ...plan.writes.map((w) => `Write ${w.file} — ${w.about}`),
+        msg.planInstall(palettes.length, shelvesOf(manifest, palettes).join(', ')),
+        msg.planMode(mode),
+        msg.planCopy(plan.copies.length, ttData(homes.dataHome)),
+        msg.planWrite(plan.settings.file),
+        ...plan.edits.map((e) => msg.planEdit(e.file, e.about)),
+        ...plan.writes.map((w) => msg.planWriteAbout(w.file, w.about)),
         ...wiringPlan(homes, plan.installed, home),
         ...unwiringPlan(homes, existing, terminals, home),
         ...tabsOnlyLines(detected),
         ...(skills.length > 0
           ? [
-              `Add the ${SKILL} skill — ${skills.map((target) => tilde(skillPath(target, plan.agents), home)).join(', ')}`,
+              msg.planSkill(
+                SKILL,
+                skills.map((target) => tilde(skillPath(target, plan.agents), home)),
+              ),
             ]
           : []),
         ...placedSkills(
           (existing?.skills ?? []).filter((target) => !skills.includes(target)),
           plan.agents,
-        ).map((path) => `Delete ${tilde(path, home)} — the ${SKILL} skill ttheme added`),
-        `Each config is backed up once to <file>.ttheme.bak before the first edit — \`${launch(runner, 'uninstall')}\` takes it all out`,
-        wear
-          ? choose
-            ? `Open ttheme — every tab uses the palette picked there, ${first} until then`
-            : `Use ${first} in every tab, this one now`
-          : 'Leave the terminal colors as they are — `ttheme on` uses a palette later',
+        ).map((path) => msg.planSkillDelete(tilde(path, home), SKILL)),
+        msg.planBackup(launch(runner, 'uninstall')),
+        msg.planDefault(wear, choose, first),
         ...(wear && first
           ? wirings(terminals).flatMap((wiring) =>
-              wiring.defaults
-                ? [`Make "${wiring.defaults.profile(first)}" the ${terminalName(wiring.id)} default profile`]
-                : [],
+              wiring.defaults ? [msg.planProfile(wiring.defaults.profile(first), terminalName(wiring.id))] : [],
             )
           : []),
       ].join('\n'),
-      terminals.length > 0
-        ? `Wiring ${wirings(terminals)
-            .map((wiring) => terminalName(wiring.id))
-            .join(', ')}`
-        : 'Wiring no terminal',
+      msg.planTitle(wirings(terminals).map((wiring) => terminalName(wiring.id))),
     )
 
-    if (!accepted(await p.confirm({ message: 'Apply these changes?' }))) {
-      p.cancel('Nothing changed')
+    if (!accepted(await p.confirm({ message: msg.applyQuestion() }))) {
+      p.cancel(msg.nothingChanged())
       throw new Cancelled()
     }
   }

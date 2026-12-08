@@ -9,6 +9,7 @@ import { inflateSync } from 'node:zlib'
 import { AGENT, KEY_SPAN, MAX_PIXELS, type Site } from '../../core/booru.ts'
 import { jpegSize } from '../../core/jpeg.ts'
 import { isPng, pngHead } from '../../core/png.ts'
+import * as say from '../../messages/tui/find-own.ts'
 import { bodyWithin } from '../../store/available.ts'
 import type { Inbound } from '../keys.ts'
 
@@ -219,11 +220,7 @@ export async function normalize(bytes: Uint8Array, source: string): Promise<Load
   }
 
   if (!darwin) {
-    throw new Error(
-      known
-        ? `${known.width}×${known.height} is over ${MAX_PIXELS / 1e6} megapixels`
-        : 'only PNG and JPEG pictures work here',
-    )
+    throw new Error(known ? say.overPixels(known.width, known.height, MAX_PIXELS / 1e6) : say.onlyPngJpeg())
   }
 
   const dir = mkdtempSync(join(tmpdir(), 'ttheme-attach-'))
@@ -235,13 +232,13 @@ export async function normalize(bytes: Uint8Array, source: string): Promise<Load
     const size = known ?? (await measured(from))
     const fit = size && size.width * size.height > MAX_PIXELS ? ['--resampleHeightWidthMax', String(SIDE)] : []
     await run('sips', ['-s', 'format', 'png', '--matchTo', SRGB, ...fit, from, '--out', to]).catch(() => {
-      throw new Error('that is not a picture macOS can read')
+      throw new Error(say.notReadable())
     })
     const png = new Uint8Array(readFileSync(to))
     const head = sniff(png)
 
     if (!head) {
-      throw new Error('that is not a picture macOS can read')
+      throw new Error(say.notReadable())
     }
 
     return { bytes: png, ...head, source }
@@ -255,20 +252,20 @@ export async function loadRef(ref: string, signal: AbortSignal): Promise<Loaded>
     const response = await fetch(ref, { headers: { 'User-Agent': AGENT }, signal })
 
     if (!response.ok) {
-      throw new Error(`${new URL(ref).host} answered ${response.status}`)
+      throw new Error(say.answered(new URL(ref).host, response.status))
     }
 
-    const bytes = await bodyWithin(response, LIMIT, 'that picture is over 64 MB')
+    const bytes = await bodyWithin(response, LIMIT, say.overLimit())
 
     if (/^text\/html/i.test(response.headers.get('content-type') ?? '')) {
-      throw new Error(`${new URL(ref).host} sent a web page, not a picture — copy the image address instead`)
+      throw new Error(say.sentWebPage(new URL(ref).host))
     }
 
     return normalize(bytes, ref)
   }
 
   if (statSync(ref).size > LIMIT) {
-    throw new Error('that picture is over 64 MB')
+    throw new Error(say.overLimit())
   }
 
   return normalize(new Uint8Array(readFileSync(ref)), ref)
@@ -430,7 +427,7 @@ export async function readClipboard(out: string): Promise<Clip> {
     return unix(out)
   }
 
-  throw new Error(`reading the clipboard is not supported on ${process.platform}`)
+  throw new Error(say.clipboardUnsupported(process.platform))
 }
 
 const MAC_PEEK = `ObjC.import('AppKit')
@@ -558,7 +555,7 @@ export class Grabber {
     if (status !== 'DONE') {
       this.deliver({
         kind: 'error',
-        message: status === 'EPERM' ? 'The clipboard read was not allowed' : `The terminal answered ${status}`,
+        message: status === 'EPERM' ? say.clipboardDenied() : say.terminalAnswered(status),
       })
 
       return
@@ -635,7 +632,7 @@ export class Grabber {
     if (type === 'R') {
       this.dropping = undefined
       this.send('\x1b]72;t=r:o=0\x1b\\')
-      this.deliver({ kind: 'error', message: `The drop failed: ${payload.split(':')[0] || 'unknown error'}` })
+      this.deliver({ kind: 'error', message: say.dropFailed(payload.split(':')[0]) })
 
       return
     }

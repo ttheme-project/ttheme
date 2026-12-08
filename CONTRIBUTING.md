@@ -175,9 +175,9 @@ harmonized, if you want to build one the same way.
 
 ## Setting Up
 
-ttheme's tasks run through [mise](https://mise.jdx.dev), which also installs
-the bun and node versions `mise.toml` names. The checks need zsh, tmux and
-sqlite3 on your `PATH`.
+ttheme's tasks run through [mise](https://mise.jdx.dev) 2026.11.3 or later,
+which also installs the bun and node versions `mise.toml` names. The checks
+need zsh, tmux and sqlite3 on your `PATH`.
 
 ```sh
 git clone https://github.com/ttheme-project/ttheme
@@ -208,6 +208,10 @@ task that fails. A task that lists `sources` in `mise.toml` is skipped, there an
 when you run it alone, while those files are as they were when it last passed on
 your machine: after a fix, `mise run ci` runs only what failed and what the fix
 touches. `mise run --force <task>` runs a task anyway.
+
+Each task that passes prints one line and each that fails prints all it
+wrote, once it ends. `mise tasks log <task>` prints a task's whole output from
+its last run.
 
 ```sh
 mise run build                # regenerates dist/ for every terminal — fails on bad contrast

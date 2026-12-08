@@ -494,23 +494,6 @@ function report(fresh: Table, old: Table): boolean {
     }
   }
 
-  section(
-    'changed facts — mise run parity --update records them once they are right',
-    TINT.changed,
-    changed.map(({ column, id, before, cell }) => [column, id, `${before} → ${cell}`]),
-  )
-  section(
-    'unexplained — fix each, or give it a reason in tests/parity/gaps.tsv',
-    TINT.broken,
-    unexplained.map(({ term, id, value, spec }) => [term, id, `${value}, spec ${spec}`]),
-  )
-  section('loose gaps — narrow each in tests/parity/gaps.tsv to the facts it explains', TINT.changed, wide)
-  section(
-    'stale gaps — remove them from tests/parity/gaps.tsv, they explain nothing now',
-    TINT.changed,
-    stale.map((gap) => [gap.term, gap.fact]),
-  )
-
   for (const { column, id } of [...changed, ...unexplained.map(({ term, id }) => ({ column: term, id }))]) {
     const match = /^([\w-]+)\.([\w-]+)\.text$/.exec(id)
 
@@ -538,6 +521,23 @@ function report(fresh: Table, old: Table): boolean {
       }
     }
   }
+
+  section(
+    'changed facts — mise run parity --update records them once they are right',
+    TINT.changed,
+    changed.map(({ column, id, before, cell }) => [column, id, `${before} → ${cell}`]),
+  )
+  section(
+    'unexplained — fix each, or give it a reason in tests/parity/gaps.tsv',
+    TINT.broken,
+    unexplained.map(({ term, id, value, spec }) => [term, id, `${value}, spec ${spec}`]),
+  )
+  section('loose gaps — narrow each in tests/parity/gaps.tsv to the facts it explains', TINT.changed, wide)
+  section(
+    'stale gaps — remove them from tests/parity/gaps.tsv, they explain nothing now',
+    TINT.changed,
+    stale.map((gap) => [gap.term, gap.fact]),
+  )
 
   return ok
 }

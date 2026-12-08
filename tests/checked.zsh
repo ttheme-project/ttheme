@@ -21,7 +21,7 @@ listed() {
 }
 
 push() {
-  local checked="" ref sha remote base tree now log
+  local checked="" ref sha remote base tree now
   local -a lane=(${(f)"$(<tests/lane)"}) changed outside differ rest
   [[ -r $stamp ]] && checked=$(<$stamp)
   while read -r ref sha remote base; do
@@ -66,13 +66,9 @@ push() {
       return 1
     fi
     print -u2 "pre-push: this push changes only site/, docs/, Markdown and the instruction files, so mise run ci:site checks it in place of ci…"
-    log=$(mktemp)
-    if mise run ci:site > $log 2>&1; then
-      rm -f -- $log
+    if mise run --output summary ci:site >&2; then
       print -u2 "pre-push: mise run ci:site passed"
     else
-      cat -- $log >&2
-      rm -f -- $log
       print -u2 "pre-push: refused — mise run ci:site failed above: fix what it names, commit and push again"
       return 1
     fi
@@ -81,8 +77,8 @@ push() {
 
 gate() {
   local before=$(snapshot)
-  if ! mise run ci:build || ! mise run --continue-on-error ci:all; then
-    print -u2 "ci failed: fix the tasks named above and run mise run ci again; only what failed and what the fix touches runs"
+  if ! mise run --output summary ci:build || ! mise run --output summary --continue-on-error ci:all; then
+    print -u2 "ci failed: fix the tasks named above and run mise run ci again; only what failed and what the fix touches runs. mise tasks log <task> prints a task's whole output"
     return 1
   fi
   if [[ $(snapshot) == $before ]]; then

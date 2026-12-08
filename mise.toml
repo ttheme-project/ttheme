@@ -1,3 +1,5 @@
+min_version = "2026.11.3"
+
 [tools]
 bun = "1.4"
 node = "22"
@@ -7,6 +9,7 @@ _.path = ["{{config_root}}/node_modules/.bin"]
 
 [settings.task]
 source_freshness_hash_contents = true
+logs = true
 
 [task_templates.runtime]
 sources = ["**/*", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!tests/screens/**", "!tests/parity/**", "!tests/compat/**"]
@@ -386,5 +389,5 @@ hide = true
 depends = ["ci:checks", "ci:shells", "parity"]
 
 [tasks.ci]
-description = "everything the ci workflow runs, the parity walk after the rest: ci:build, then ci:all on past a failure, skipping each task whose sources are unchanged since it passed — and, once it passes, marks the tree it checked, which `mise run release` then does not check again"
+description = "everything the ci workflow runs, the parity walk after the rest: ci:build, then ci:all on past a failure, skipping each task whose sources are unchanged since it passed and printing one line for each task that passes and all of one that fails, its whole output kept for `mise tasks log <task>` — and, once it passes, marks the tree it checked, which `mise run release` then does not check again"
 run = "zsh tests/checked.zsh ci"

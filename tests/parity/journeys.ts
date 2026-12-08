@@ -175,6 +175,16 @@ export const JOURNEYS: Journey[] = [
     },
   },
   {
+    id: 'off-twice',
+    about: 'ttheme off typed again while off keeps the terminal’s own colors in the tab',
+    async run(p) {
+      const a = await p.open()
+      await p.type(a, 'ttheme off')
+      await p.type(a, 'ttheme off')
+      await p.look('again', { want: 'own' })
+    },
+  },
+  {
     id: 'off-use',
     about:
       'a palette used while ttheme is off stays in its tab, and a tab opened after it opens in the terminal’s own colors, with no picture',

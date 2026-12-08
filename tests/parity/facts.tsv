@@ -71,6 +71,10 @@ off-seq.new.colors	own	=	=	=	=	=	=	=	=	=	=	ttheme/izumi-konata	=	ttheme/izumi-ko
 off-seq.new.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 off-seq.new.wears	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 off-seq.new.issue	-	=	=	=	=	=	=	=	=	=	=	wears	=	wears	=
+off-twice.again.colors	own	=	=	=	=	=	=	=	=	=	=	ttheme/izumi-konata	=	ttheme/izumi-konata	=
+off-twice.again.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+off-twice.again.wears	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+off-twice.again.issue	-	=	=	=	=	=	=	=	=	=	=	wears	=	wears	=
 off-use.used.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
 off-use.used.picture	ttheme/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 off-use.used.wears	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=

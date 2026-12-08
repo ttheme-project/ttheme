@@ -22,7 +22,7 @@ __tt_reset_reloaded() {
   local -a p
   integer i
   __tt_osc_reset
-  [[ -n $1 && -z $TTHEME_STARTUP ]] && __tt_foot_wired && (( ! TTHEME_TMUX )) || return 0
+  [[ -z $TTHEME_STARTUP ]] && __tt_foot_wired && (( ! TTHEME_TMUX )) || return 0
   __tt_query_bg || return 0
   bg=${(L)REPLY}
   (( TTHEME_PALETTES_IN )) || __tt_palettes

@@ -232,8 +232,14 @@ const ROWS = {
       schemes: true,
       resetless: true,
     },
-    palette: { mark: '✓' },
-    picture: { mark: '✓' },
+    palette: {
+      mark: '✓',
+      note: 'From Konsole 26.08.3 a tab changes palette by switching profile over D-Bus: a hover in preview shows only the background, text and cursor, and a palette added or a mode switched while Konsole runs gets its ANSI colors once it restarts.',
+    },
+    picture: {
+      mark: '✓',
+      note: 'From Konsole 26.08.3 a changed picture shows once no tab wears its palette or Konsole restarts.',
+    },
   },
   rio: {
     name: 'Rio',

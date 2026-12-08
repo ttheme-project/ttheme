@@ -166,6 +166,12 @@ export function konsoleProfile(theme: Theme, parent: string): string {
   ].join('\n')
 }
 
+export const OWN = 'own'
+
+export function ownProfile(parent: string): string {
+  return ['[General]', `Name=${profileName(OWN)}`, `Parent=${parent}`, ''].join('\n')
+}
+
 const VERSIONED = /^ttheme-(.+)\.([0-9a-f]{8})\.colorscheme$/
 const VIEWED = /^ttheme-view\.(\d+)\.\d+\.colorscheme$/
 
@@ -303,6 +309,10 @@ export const konsole: Wiring = {
       out.write(file, konsoleProfile(theme, parent))
     }
 
+    const own = join(dir, `${owned(OWN)}.profile`)
+    keep.add(own)
+    out.write(own, ownProfile(parent))
+
     for (const file of ownedIn(dir)) {
       if (file.endsWith('.profile') && !keep.has(file)) {
         out.remove(file)
@@ -316,7 +326,7 @@ export const konsole: Wiring = {
   }),
   plan(ctx) {
     return [
-      `Write ${tilde(konsoleData(ctx.home), ctx.home)}/${owned('*')}.profile — a "ttheme: <palette>" profile per palette, on top of your own`,
+      `Write ${tilde(konsoleData(ctx.home), ctx.home)}/${owned('*')}.profile — a "ttheme: <palette>" profile per palette and "${profileName(OWN)}", on top of your own`,
       ...(ctx.startup
         ? [`Edit ${tilde(konsolerc(ctx.configHome), ctx.home)} — DefaultProfile; \`ttheme off\` puts yours back`]
         : []),

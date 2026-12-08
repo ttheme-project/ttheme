@@ -31,7 +31,7 @@ export type Colors = Map<string, string>
 export interface Behavior {
   draws: readonly string[]
   answers: readonly string[]
-  resets: boolean
+  resets: boolean | 'answers'
   baseline: boolean
   focus: 'answer' | 'change' | 'none'
   cells: readonly ('pixels' | 'points' | 'iterm')[]
@@ -240,7 +240,7 @@ export const BEHAVIOR: Record<Term, Behavior> = {
   konsole: {
     draws: ['11', '10'],
     answers: ['11', '10', ...ANSI],
-    resets: false,
+    resets: 'answers',
     baseline: false,
     focus: 'change',
     cells: ['pixels', 'points'],
@@ -301,7 +301,7 @@ export const MEASURED: { id: string; holds: (b: Behavior) => boolean }[] = [
   { id: 'osc-cursor', holds: (b) => b.answers.includes('12') },
   { id: 'osc-selection', holds: (b) => b.answers.includes('17') },
   { id: 'osc-ansi', holds: (b) => b.answers.includes('4;1') },
-  { id: 'osc-reset', holds: (b) => b.resets },
+  { id: 'osc-reset', holds: (b) => b.resets !== false },
   { id: 'reset-baseline', holds: (b) => b.baseline },
   { id: 'cell-size', holds: (b) => b.cells.includes('pixels') || b.cells.includes('iterm') },
   { id: 'cell-points', holds: (b) => b.cells.includes('points') },
@@ -366,7 +366,7 @@ export function identity(term: Term, n: number, session: string) {
       return { TERM_PROGRAM: 'WarpTerminal', WARP_TERMINAL_SESSION_UUID: session.replaceAll('-', '') }
     case 'konsole':
       return {
-        KONSOLE_VERSION: '230805',
+        KONSOLE_VERSION: '260803',
         KONSOLE_DBUS_SERVICE: ':1.7',
         KONSOLE_DBUS_SESSION: `/Sessions/${n + 1}`,
         KONSOLE_DBUS_WINDOW: '/Windows/1',

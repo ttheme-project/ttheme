@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
@@ -191,6 +192,97 @@ function itermLive(env: Env, write: (text: string) => void): Live {
 
 const KONSOLE_VIEWS = 3
 
+export function konsoleBus(env: Env): boolean {
+  return /^\d+$/.test(env.KONSOLE_VERSION ?? '') && Number(env.KONSOLE_VERSION) >= 260803
+}
+
+function konsoleColors(background: string, foreground: string, cursor: string): string {
+  return `${background === '-' ? '' : `\x1b]11;${background}\x1b\\`}\x1b]10;${foreground}\x1b\\\x1b]50;CustomCursorColor=${cursor}\x07`
+}
+
+function konsoleBusLive(env: Env, look: string): Live {
+  const call = (method: string, ...args: string[]): string | undefined => {
+    const service = env.KONSOLE_DBUS_SERVICE
+    const session = env.KONSOLE_DBUS_SESSION
+
+    if (!service || !session || !/^\/Sessions\/\d+$/.test(session)) {
+      return undefined
+    }
+
+    const done = spawnSync(
+      'dbus-send',
+      [
+        '--session',
+        '--print-reply',
+        '--reply-timeout=1000',
+        `--dest=${service}`,
+        session,
+        `org.kde.konsole.Session.${method}`,
+        ...args,
+      ],
+      { encoding: 'utf8' },
+    )
+
+    return done.stdout ?? undefined
+  }
+
+  const profile = (name: string) => {
+    const named = name || /string "(.*)"/.exec(call('profile') ?? '')?.[1]
+
+    if (named) {
+      call('setProfile', `string:${named}`)
+    }
+  }
+
+  const shown = (text: string) => {
+    const fields = new Map(
+      text.split(';').flatMap((part): [string, string][] => {
+        const at = part.indexOf('=')
+
+        return at > 0 ? [[part.slice(0, at), part.slice(at + 1)]] : []
+      }),
+    )
+
+    const name = fields.get('Profile')
+
+    if (name !== undefined) {
+      profile(name)
+    }
+
+    const hex = (key: string) => {
+      const value = fields.get(key)
+
+      return value && /^#[0-9a-f]{6}$/i.test(value) ? value : undefined
+    }
+
+    const background = hex('Background')
+    const foreground = hex('Foreground')
+    const cursor = hex('CustomCursorColor')
+
+    return [
+      background ? `\x1b]11;${background}\x1b\\` : '',
+      foreground ? `\x1b]10;${foreground}\x1b\\` : '',
+      cursor ? `\x1b]50;CustomCursorColor=${cursor}\x07` : '',
+    ].join('')
+  }
+
+  return {
+    slots: [],
+    paint: (entry) => konsoleColors(entry.background, entry.foreground, entry.cursor),
+    wear: (entry, wired) => {
+      if (!wired.includes('konsole')) {
+        return undefined
+      }
+
+      profile(`ttheme: ${entry.name}`)
+
+      return konsoleColors(entry.background, entry.foreground, entry.cursor)
+    },
+    saved: async () => new Map(),
+    restore: () => shown(look),
+  }
+}
+
 const WALLPAPER = /^(Wallpaper|FillStyle|Anchor|WallpaperOpacity|WallpaperFlipType)=/
 
 function konsoleDirs(env: Env): string[] {
@@ -282,7 +374,7 @@ export function livePaint(env: Env, tty: boolean, write: (text: string) => void 
   }
 
   if (terminal === 'konsole' && env.TTHEME_KONSOLE_LOOK) {
-    return konsoleLive(env, env.TTHEME_KONSOLE_LOOK)
+    return konsoleBus(env) ? konsoleBusLive(env, env.TTHEME_KONSOLE_LOOK) : konsoleLive(env, env.TTHEME_KONSOLE_LOOK)
   }
 
   const slots = traits.repaint ?? [...SLOT_CODES.keys()]

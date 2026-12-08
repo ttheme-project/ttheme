@@ -160,10 +160,10 @@ paths:
 
 ## Konsole
 
-- Konsole never draws an OSC 4, 12 or 17, and its bare OSC resets do nothing: a palette reaches a tab only through a color scheme.
+- Konsole never draws an OSC 4, 12 or 17, and its bare OSC resets change at most what it answers, never what it draws: a palette's ANSI colors and picture reach a tab only through a color scheme.
 - An OSC 10/11 color is restored in `#rrggbb`, never `rgb:`.
-- Each palette's scheme is written twice: under the stable name its profile names, and under a versioned name that changes with its content.
-- A palette is worn with one `OSC 50 ColorScheme=…` and never an OSC 11 in the same burst, with `customCursorColor` spelled lowercase.
+- Each palette's scheme is written twice: under the stable name its profile names, and under a versioned name that changes with its content, which before 26.08.3 a palette is worn with in one `OSC 50 ColorScheme=…`, never beside an OSC 11 in the same burst, with `customCursorColor` spelled lowercase.
+- From 26.08.3 (`KONSOLE_VERSION` 260803 on, `TTHEME_KONSOLE_BUS`) OSC 50 takes cursor items alone: a paint is OSC 11, OSC 10 and `OSC 50 CustomCursorColor=…`, and a tab reaches a palette's scheme only through its `ttheme:` profile, switched with `Session.setProfile` over D-Bus, which answers AccessDenied and applies the colors anyway; off switches to `ttheme: own`, which inherits the user's profile, since the built-in one's name is translated. Only `__tt_shown`, a reset and a reload switch profiles, never a paint or inside tmux. Konsole reads profiles once at start and keeps a scheme while a tab shows it, so a later profile or rewritten scheme needs a restart.
 - ttheme never sets `AllowEscapedLinks`: a post is a link only where the default profile allows escaped links.
 
 ## Rio

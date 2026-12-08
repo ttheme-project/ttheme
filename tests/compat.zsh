@@ -352,7 +352,7 @@ version_of() {
       rio) REPLY=$(rio --version 2>/dev/null) ;;
       contour) REPLY=$(contour version 2>/dev/null | head -1) ;;
       foot) REPLY=$(foot --version 2>/dev/null | head -1) && REPLY="foot ${${REPLY#foot version: }%% *}" ;;
-      konsole) REPLY=$(konsole --version 2>/dev/null | head -1) ;;
+      konsole) REPLY=$(QT_QPA_PLATFORM=offscreen konsole --version 2>/dev/null | head -1) ;;
     esac
   else
     case $1 in

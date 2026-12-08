@@ -156,6 +156,7 @@ test('sync gives every installed palette a profile on top of the user’s own, a
       'ttheme-neutral.profile',
       'ttheme-orla.colorscheme',
       'ttheme-orla.profile',
+      'ttheme-own.profile',
     ],
   )
 
@@ -396,7 +397,7 @@ test('init offers Konsole where it runs, preselects it once it has run, and says
   const state: Installed = { terminals: ['konsole'], palettes: ['orla'] }
   assert.deepEqual(wiringPlan(homes, state, home), [
     `Write ${konsoleData(home).replace(home, '~')}/ttheme-* — the palettes' theme files`,
-    `Write ${konsoleData(home).replace(home, '~')}/ttheme-*.profile — a "ttheme: <palette>" profile per palette, on top of your own`,
+    `Write ${konsoleData(home).replace(home, '~')}/ttheme-*.profile — a "ttheme: <palette>" profile per palette and "ttheme: own", on top of your own`,
     'Edit ~/.config/konsolerc — DefaultProfile; `ttheme off` puts yours back',
   ])
   assert.deepEqual(wiringNext(homes, state, new Map([['konsole', { restart: true }]]), home), [

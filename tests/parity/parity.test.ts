@@ -147,9 +147,9 @@ test('a terminal says once why it lacks a capability, and only one the model say
   }
 })
 
-test('the TUI gives a tab that never painted its colors back by asking first only in the terminals whose bare resets compat measured doing nothing', () => {
+test('the TUI gives a tab that never painted its colors back by asking first only in the terminals whose bare resets leave the drawn colors as they were', () => {
   assert.deepEqual(
     TERMS.filter((term) => traitsOf(term).resetless === true),
-    TERMS.filter((term) => !BEHAVIOR[term].resets),
+    TERMS.filter((term) => BEHAVIOR[term].resets !== true),
   )
 })

@@ -133,6 +133,7 @@ interface Slot {
   base: string
   over?: string
   kept?: string
+  drawn?: string
 }
 
 export class Tab {
@@ -804,6 +805,14 @@ const konsole = (): Kind => {
   const held = new Map<Tab, { name: string; look: KonsoleLook }>()
   const builtin: KonsoleLook = { colors: OWN, picture: 'none', opacity: '-' }
   const wanted = (app: App) => join(app.place.home, '.parity', 'konsole.default')
+  const asked = (app: App) => join(app.place.home, '.parity', 'konsole.set')
+  const current = (app: App, tab: Tab) => join(app.place.home, '.parity', `konsole.profile.${tab.n + 1}`)
+  const loaded = new Map<string, { scheme: string; cursor?: string }>()
+  let answered = 0
+  let defaulted = '-'
+
+  const nameOf = (app: App, file: string) =>
+    /^Name=(.*)$/m.exec(read(join(app.place.dataHome, 'konsole', file)))?.[1]?.trim() ?? ''
 
   const lookup = (app: App, name: string): KonsoleLook => {
     for (const [tab, worn] of held) {
@@ -821,6 +830,20 @@ const konsole = (): Kind => {
       profile = /^DefaultProfile=(.*)$/m.exec(rc)?.[1]?.trim() || 'Own.profile'
       writeFileSync(join(app.place.home, '.parity', 'konsole.running'), 'org.kde.konsole-4242\n')
       rmSync(wanted(app), { force: true })
+      rmSync(asked(app), { force: true })
+      answered = 0
+      defaulted = '-'
+      loaded.clear()
+      const dir = join(app.place.dataHome, 'konsole')
+
+      for (const file of existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.profile')) : []) {
+        const found = konsoleProfile(app.place.dataHome, file)
+        const name = nameOf(app, file)
+
+        if (found && name) {
+          loaded.set(name, found)
+        }
+      }
     },
     opening(app) {
       const found = konsoleProfile(app.place.dataHome, profile)
@@ -835,14 +858,51 @@ const konsole = (): Kind => {
 
       return { argv: login(app), env: {}, colors, profile }
     },
-    opened(_, tab) {
+    opened(app, tab) {
+      writeFileSync(current(app, tab), `${nameOf(app, profile)}\n`)
+
       if (opening) {
         held.set(tab, opening)
         opening = undefined
       }
     },
-    watched: (app) => [wanted(app)],
+    watched: (app) => [wanted(app), asked(app)],
     changed(app) {
+      const lines = read(asked(app)).split('\n').filter(Boolean)
+
+      for (const line of lines.slice(answered)) {
+        const at = line.indexOf(' ')
+        const tab = app.tabs.find((t) => String(t.n + 1) === line.slice(0, at))
+        const name = line.slice(at + 1)
+        const found = loaded.get(name)
+
+        if (!tab || tab.exited || !found) {
+          continue
+        }
+
+        const look = lookup(app, found.scheme)
+        held.set(tab, { name: found.scheme, look })
+
+        for (const [code, slot] of tab.slots) {
+          slot.base = code === '12' && found.cursor ? found.cursor : (look.colors.get(code) ?? slot.base)
+          delete slot.drawn
+
+          if (!code.startsWith('4;')) {
+            delete slot.over
+          }
+        }
+
+        writeFileSync(current(app, tab), `${name}\n`)
+        app.log(`profile ${name}`)
+      }
+
+      answered = lines.length
+
+      if (stamp(wanted(app)) === defaulted) {
+        return
+      }
+
+      defaulted = stamp(wanted(app))
       const name = read(wanted(app)).trim()
 
       if (!name) {
@@ -859,33 +919,17 @@ const konsole = (): Kind => {
         return
       }
 
-      const fields = new Map(
-        data.split(';').flatMap((part): [string, string][] => {
-          const at = part.indexOf('=')
+      const cursor = hex(/(?:^|;)CustomCursorColor=([^;]*)/.exec(data)?.[1])
+      const slot = tab.slots.get('12')
 
-          return at > 0 ? [[part.slice(0, at), part.slice(at + 1)]] : []
-        }),
-      )
-
-      const name = fields.get('ColorScheme')
-
-      if (!name) {
+      if (!cursor || !slot) {
         return
       }
 
-      const look = lookup(app, name)
-      held.set(tab, { name, look })
-      const cursor = fields.get('UseCustomCursorColor') === 'true' ? hex(fields.get('customCursorColor')) : undefined
-
-      for (const [code, slot] of tab.slots) {
-        slot.base = code === '12' && cursor ? cursor : (look.colors.get(code) ?? slot.base)
-
-        if (!code.startsWith('4;')) {
-          delete slot.over
-        }
-      }
-
-      app.log(`scheme ${name}`)
+      slot.base = cursor
+      delete slot.over
+      delete slot.drawn
+      app.log(`cursor ${cursor}`)
     },
     picture: (_, tab) => held.get(tab)?.look.picture ?? 'none',
     opacity: (_, tab) => held.get(tab)?.look.opacity ?? '-',
@@ -1132,7 +1176,7 @@ export class App {
 
     const slot = tab.slots.get(code) as Slot
 
-    return this.behavior.draws.includes(code) ? (slot.over ?? slot.base) : slot.base
+    return this.behavior.draws.includes(code) ? (slot.over ?? slot.drawn ?? slot.base) : slot.base
   }
 
   private told(tab: Tab, code: string): string {
@@ -1223,6 +1267,7 @@ export class App {
     }
 
     slot.over = color
+    delete slot.drawn
     this.kind.colored?.(this, tab, code)
     this.painted(tab)
   }
@@ -1237,6 +1282,10 @@ export class App {
 
       if (!slot) {
         continue
+      }
+
+      if (this.behavior.resets === 'answers' && this.behavior.draws.includes(code) && slot.over !== undefined) {
+        slot.drawn = slot.over
       }
 
       if (this.behavior.baseline && slot.kept !== undefined) {

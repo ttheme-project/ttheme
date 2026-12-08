@@ -262,7 +262,7 @@ depends = ["build", "bin:build"]
 run = "bun tests/parity/walk.ts"
 
 [tasks.compat]
-description = "run the terminal compatibility cases in each installed terminal and compare them with tests/compat/expect.tsv; konsole named on a machine without it runs in a container (Ubuntu 24.04, Konsole 23.08 on Xvfb), and --linux runs the Linux builds in one (Ubuntu 26.04 on Xvfb, versions pinned) against tests/compat/expect-linux.tsv — `mise run compat [--update] [--linux] [ghostty iterm2 wezterm kitty alacritty warp terminal-app konsole rio contour rex… | ghostty ghostty-tip kitty alacritty wezterm warp rio contour…]`"
+description = "run the terminal compatibility cases in each installed terminal and compare them with tests/compat/expect.tsv; konsole named on a machine without it runs in a container (Arch Linux on a dated snapshot, Konsole 26.08 on Xvfb), and --linux runs the Linux builds in one (Ubuntu 26.04 on Xvfb, versions pinned) against tests/compat/expect-linux.tsv — `mise run compat [--update] [--linux] [ghostty iterm2 wezterm kitty alacritty warp terminal-app konsole rio contour rex… | ghostty ghostty-tip kitty alacritty wezterm warp rio contour…]`"
 depends = ["build", "bin:build"]
 run = "zsh tests/compat.zsh"
 

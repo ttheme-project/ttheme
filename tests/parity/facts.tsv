@@ -19,7 +19,7 @@ use-plain.used.colors	ttheme/hatsune-miku	=	=	=	=	=	=	=	=	=	=	bg:ttheme/izumi-ko
 use-plain.used.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 use-plain.used.wears	ttheme/hatsune-miku	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 use-plain.used.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-hub.preview.colors	ttheme/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+hub.preview.colors	ttheme/izumi-konata	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/izumi-konata cursor:ttheme/izumi-konata ansi:ttheme/kita-ikuyo	=	=	=	=	=	=
 hub.preview.picture	ttheme/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 hub.preview.text	txt:f1eda74006	=	=	=	txt:19d325c53a	=	txt:19d325c53a	=	=	=	txt:19d325c53a	txt:19d325c53a	txt:2abd261222	txt:19d325c53a	txt:19d325c53a
 hub.preview.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
@@ -27,7 +27,7 @@ hub.browse.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme/izumi-konata f
 hub.browse.picture	ttheme/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 hub.browse.text	txt:0c5712bfed	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 hub.browse.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-hub.back.colors	ttheme/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+hub.back.colors	ttheme/izumi-konata	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/izumi-konata cursor:ttheme/izumi-konata ansi:ttheme/kita-ikuyo	=	=	=	=	=	=
 hub.back.picture	ttheme/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 hub.back.text	txt:f1eda74006	=	=	=	txt:19d325c53a	=	txt:19d325c53a	=	=	=	txt:19d325c53a	txt:19d325c53a	txt:2abd261222	txt:19d325c53a	txt:19d325c53a
 hub.back.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
@@ -169,23 +169,23 @@ editor-terminal.after.picture	ttheme/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	non
 editor-terminal.after.wears	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 editor-terminal.after.text	txt:1b7974a0e0	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 editor-terminal.after.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-tmux.in.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
-tmux.in.picture	ttheme/kita-ikuyo	=	=	=	none	=	none	=	=	none	none	none	none	none	none
+tmux.in.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	bg:ttheme/kita-ikuyo fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/hatsune-miku	=	=	bg:ttheme/izumi-konata fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
+tmux.in.picture	ttheme/kita-ikuyo	=	=	=	none	=	none	=	none	none	none	none	none	none	none
 tmux.in.wears	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 tmux.in.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 tmux.out.colors	ttheme/hatsune-miku	=	=	=	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/hatsune-miku cursor:ttheme/hatsune-miku ansi:ttheme/hatsune-miku	=	=	=
 tmux.out.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 tmux.out.wears	ttheme/hatsune-miku	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 tmux.out.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-tmux-behind.behind.colors	ttheme/hatsune-miku	=	=	=	=	=	=	ttheme/ayanami-rei	=	bg:ttheme/izumi-konata fg:ttheme/hatsune-miku cursor:ttheme/hatsune-miku ansi:ttheme/hatsune-miku	=	bg:ttheme/izumi-konata fg:ttheme/hatsune-miku cursor:ttheme/hatsune-miku ansi:ttheme/hatsune-miku	=	=	=
-tmux-behind.behind.picture	none	=	=	=	=	=	=	=	=	ttheme/izumi-konata	=	=	=	=	=
+tmux-behind.behind.colors	ttheme/hatsune-miku	=	=	=	=	=	=	ttheme/ayanami-rei	bg:ttheme/hatsune-miku fg:ttheme/hatsune-miku cursor:ttheme/hatsune-miku ansi:ttheme/izumi-konata	bg:ttheme/izumi-konata fg:ttheme/hatsune-miku cursor:ttheme/hatsune-miku ansi:ttheme/hatsune-miku	=	bg:ttheme/izumi-konata fg:ttheme/hatsune-miku cursor:ttheme/hatsune-miku ansi:ttheme/hatsune-miku	=	=	=
+tmux-behind.behind.picture	none	=	=	=	=	=	=	=	ttheme/izumi-konata	ttheme/izumi-konata	=	=	=	=	=
 tmux-behind.behind.wears	ttheme/hatsune-miku	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 tmux-behind.behind.issue	-	=	=	=	=	=	=	wears	=	=	=	=	=	=	=
-tmux-behind.pane.colors	ttheme/ayanami-rei	=	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/ayanami-rei cursor:ttheme/ayanami-rei ansi:ttheme/ayanami-rei	=	bg:ttheme/izumi-konata fg:ttheme/ayanami-rei cursor:ttheme/ayanami-rei ansi:ttheme/ayanami-rei	=	=	=
-tmux-behind.pane.picture	none	=	=	=	=	=	=	=	=	ttheme/izumi-konata	=	=	=	=	=
+tmux-behind.pane.colors	ttheme/ayanami-rei	=	=	=	=	=	=	=	bg:ttheme/ayanami-rei fg:ttheme/ayanami-rei cursor:ttheme/ayanami-rei ansi:ttheme/izumi-konata	bg:ttheme/izumi-konata fg:ttheme/ayanami-rei cursor:ttheme/ayanami-rei ansi:ttheme/ayanami-rei	=	bg:ttheme/izumi-konata fg:ttheme/ayanami-rei cursor:ttheme/ayanami-rei ansi:ttheme/ayanami-rei	=	=	=
+tmux-behind.pane.picture	none	=	=	=	=	=	=	=	ttheme/izumi-konata	ttheme/izumi-konata	=	=	=	=	=
 tmux-behind.pane.wears	ttheme/ayanami-rei	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 tmux-behind.pane.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-preview-hover.hover.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
+preview-hover.hover.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	bg:ttheme/kita-ikuyo fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/izumi-konata	=	=	bg:ttheme/izumi-konata fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
 preview-hover.hover.picture	ttheme/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 preview-hover.hover.text	txt:61e321929c	=	=	=	txt:3725e9da7e	=	txt:3725e9da7e	=	=	=	txt:3725e9da7e	txt:3725e9da7e	txt:bd5f6124f7	txt:3725e9da7e	txt:3725e9da7e
 preview-hover.hover.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
@@ -201,7 +201,7 @@ preview-default-same.followed.colors	ttheme/ayanami-rei	=	=	=	=	=	=	=	=	=	=	bg:t
 preview-default-same.followed.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 preview-default-same.followed.wears	ttheme/ayanami-rei	=	=	=	=	=	=	=	=	=	=	=	ttheme/izumi-konata	=	=
 preview-default-same.followed.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-preview-tab.pick.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
+preview-tab.pick.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	bg:ttheme/kita-ikuyo fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/izumi-konata	=	=	bg:ttheme/izumi-konata fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
 preview-tab.pick.picture	ttheme/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 preview-tab.pick.text	txt:5a1c4fb680	=	=	=	txt:33565f66d1	=	txt:33565f66d1	=	=	=	txt:33565f66d1	txt:33565f66d1	txt:765f1fba77	txt:33565f66d1	txt:33565f66d1
 preview-tab.pick.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
@@ -221,7 +221,7 @@ preview-default.new.colors	ttheme/hatsune-miku	=	=	=	=	=	=	=	=	=	=	bg:ttheme/izu
 preview-default.new.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 preview-default.new.wears	ttheme/hatsune-miku	=	=	=	=	=	=	=	=	=	=	=	none	=	=
 preview-default.new.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-preview-tune.tune.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
+preview-tune.tune.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	bg:ttheme/kita-ikuyo fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/izumi-konata	=	=	bg:ttheme/izumi-konata fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
 preview-tune.tune.picture	ttheme/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 preview-tune.tune.text	txt:4ed2ded268	=	=	=	txt:2a68351c59	=	txt:2a68351c59	=	txt:8c33328733	txt:7e7fe54b89	txt:2a68351c59	txt:2a68351c59	txt:d5f6262639	txt:2a68351c59	txt:2a68351c59
 preview-tune.tune.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
@@ -242,13 +242,13 @@ picture-drop.here.picture	ttheme/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	
 picture-drop.here.wears	ttheme/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	none	=	=
 picture-drop.here.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 picture-drop.other.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
-picture-drop.other.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+picture-drop.other.picture	none	=	=	=	=	=	=	=	ttheme/kita-ikuyo	=	=	=	=	=	=
 picture-drop.other.wears	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 picture-drop.other.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 picture-tune.other.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
 picture-tune.other.picture	ttheme/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 picture-tune.other.wears	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-picture-tune.other.opacity	0.22	=	=	=	-	=	-	=	=	=	-	-	-	-	-
+picture-tune.other.opacity	0.22	=	=	=	-	=	-	=	0.19	=	-	-	-	-	-
 picture-tune.other.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 pin.in.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
 pin.in.picture	ttheme/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	none	none	none
@@ -288,7 +288,7 @@ ssh.out.colors	ttheme/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	own	=	=
 ssh.out.picture	ttheme/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 ssh.out.wears	ttheme/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	none	=	=
 ssh.out.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-browse.hover.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
+browse.hover.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	bg:ttheme/kita-ikuyo fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/izumi-konata	=	=	bg:ttheme/izumi-konata fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
 browse.hover.picture	ttheme/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 browse.hover.text	txt:0c5712bfed	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 browse.hover.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
@@ -307,20 +307,20 @@ browse-reset.after.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 hub-back.browse.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
 hub-back.browse.picture	ttheme/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 hub-back.browse.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-hub-back.back.colors	ttheme/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+hub-back.back.colors	ttheme/izumi-konata	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/izumi-konata cursor:ttheme/izumi-konata ansi:ttheme/kita-ikuyo	=	=	=	=	=	=
 hub-back.back.picture	ttheme/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 hub-back.back.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-hub-back.row.colors	ttheme/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+hub-back.row.colors	ttheme/izumi-konata	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/izumi-konata cursor:ttheme/izumi-konata ansi:ttheme/kita-ikuyo	=	=	=	=	=	=
 hub-back.row.picture	ttheme/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 hub-back.row.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-hub-back.moved.colors	ttheme/ayanami-rei	=	=	=	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/ayanami-rei cursor:ttheme/ayanami-rei ansi:ttheme/ayanami-rei	=	=	=
+hub-back.moved.colors	ttheme/ayanami-rei	=	=	=	=	=	=	=	bg:ttheme/ayanami-rei fg:ttheme/ayanami-rei cursor:ttheme/ayanami-rei ansi:ttheme/kita-ikuyo	=	=	bg:ttheme/izumi-konata fg:ttheme/ayanami-rei cursor:ttheme/ayanami-rei ansi:ttheme/ayanami-rei	=	=	=
 hub-back.moved.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 hub-back.moved.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 hub-back.closed.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
 hub-back.closed.picture	ttheme/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 hub-back.closed.wears	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 hub-back.closed.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-hub-back.work.colors	ttheme/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+hub-back.work.colors	ttheme/izumi-konata	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/izumi-konata cursor:ttheme/izumi-konata ansi:ttheme/kita-ikuyo	=	=	=	=	=	=
 hub-back.work.picture	ttheme/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 hub-back.work.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 browse-back.back.colors	ttheme/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	own	=	=
@@ -334,7 +334,7 @@ unwired.open.colors	own	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 unwired.open.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 unwired.open.wears	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 unwired.open.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-unwired.used.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:own fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
+unwired.used.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	bg:ttheme/kita-ikuyo fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:own	=	=	bg:own fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
 unwired.used.picture	none	=	=	=	=	=	=	ttheme/kita-ikuyo	=	=	=	=	=	=	=
 unwired.used.wears	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 unwired.used.text	txt:2043b765d1	=	=	=	=	=	=	txt:905f1b92c0	=	=	=	=	=	=	=
@@ -358,24 +358,24 @@ tone-reach.tuned.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme/izumi-ko
 tone-reach.tuned.picture	ttheme/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 tone-reach.tuned.wears	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 tone-reach.tuned.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-mode.here.colors	ttheme/hatsune-miku	=	=	=	=	=	=	=	=	=	=	bg:other fg:ttheme/hatsune-miku cursor:ttheme/hatsune-miku ansi:ttheme/hatsune-miku	=	=	=
+mode.here.colors	ttheme/hatsune-miku	=	=	=	=	=	=	=	bg:ttheme/hatsune-miku fg:ttheme/hatsune-miku cursor:ttheme/hatsune-miku ansi:other	=	=	bg:other fg:ttheme/hatsune-miku cursor:ttheme/hatsune-miku ansi:ttheme/hatsune-miku	=	=	=
 mode.here.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 mode.here.wears	ttheme/hatsune-miku	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 mode.here.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-mode.painted.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:other fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
+mode.painted.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	bg:ttheme/kita-ikuyo fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:other	=	=	bg:other fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
 mode.painted.picture	ttheme/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 mode.painted.wears	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 mode.painted.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-mode.unpainted.colors	ttheme/izumi-konata	=	=	=	=	=	=	=	=	=	=	bg:other fg:ttheme/izumi-konata cursor:ttheme/izumi-konata ansi:ttheme/izumi-konata	own	=	=
+mode.unpainted.colors	ttheme/izumi-konata	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/izumi-konata cursor:ttheme/izumi-konata ansi:other	=	=	bg:other fg:ttheme/izumi-konata cursor:ttheme/izumi-konata ansi:ttheme/izumi-konata	own	=	=
 mode.unpainted.picture	ttheme/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 mode.unpainted.wears	ttheme/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	none	=	=
 mode.unpainted.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-mode.new.colors	ttheme/izumi-konata	=	=	=	=	=	=	=	=	=	=	bg:other fg:ttheme/izumi-konata cursor:ttheme/izumi-konata ansi:ttheme/izumi-konata	own	=	=
+mode.new.colors	ttheme/izumi-konata	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/izumi-konata cursor:ttheme/izumi-konata ansi:other	=	=	bg:other fg:ttheme/izumi-konata cursor:ttheme/izumi-konata ansi:ttheme/izumi-konata	own	=	=
 mode.new.picture	ttheme/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 mode.new.wears	ttheme/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	none	=	=
-mode.new.repaints	0	=	=	=	=	=	=	=	=	1	=	=	=	=	=
+mode.new.repaints	0	=	=	=	=	=	=	=	1	1	=	=	=	=	=
 mode.new.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-mode-verb.light.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:other fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
+mode-verb.light.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	bg:ttheme/kita-ikuyo fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:other	=	=	bg:other fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
 mode-verb.light.picture	ttheme/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 mode-verb.light.wears	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 mode-verb.light.mode	light	=	=	=	=	=	=	=	=	=	=	=	=	=	=
@@ -395,43 +395,43 @@ appear-fixed.dark.picture	ttheme/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	no
 appear-fixed.dark.wears	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 appear-fixed.dark.mode	dark	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 appear-fixed.dark.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-auto.painted.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:other fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
+auto.painted.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	bg:ttheme/kita-ikuyo fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:other	=	=	bg:other fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
 auto.painted.picture	ttheme/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 auto.painted.wears	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 auto.painted.mode	light	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 auto.painted.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-auto.unpainted.colors	ttheme/izumi-konata	=	=	=	=	=	=	=	=	=	=	bg:other fg:ttheme/izumi-konata cursor:ttheme/izumi-konata ansi:ttheme/izumi-konata	own	=	=
+auto.unpainted.colors	ttheme/izumi-konata	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/izumi-konata cursor:ttheme/izumi-konata ansi:other	=	=	bg:other fg:ttheme/izumi-konata cursor:ttheme/izumi-konata ansi:ttheme/izumi-konata	own	=	=
 auto.unpainted.picture	ttheme/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 auto.unpainted.wears	ttheme/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	none	=	=
 auto.unpainted.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-auto.new.colors	ttheme/izumi-konata	=	=	=	=	=	=	=	=	=	=	bg:other fg:ttheme/izumi-konata cursor:ttheme/izumi-konata ansi:ttheme/izumi-konata	own	=	=
+auto.new.colors	ttheme/izumi-konata	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/izumi-konata cursor:ttheme/izumi-konata ansi:other	=	=	bg:other fg:ttheme/izumi-konata cursor:ttheme/izumi-konata ansi:ttheme/izumi-konata	own	=	=
 auto.new.picture	ttheme/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 auto.new.wears	ttheme/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	none	=	=
-auto.new.repaints	0	=	=	=	=	=	=	=	=	1	=	=	=	=	=
+auto.new.repaints	0	=	=	=	=	=	=	=	1	1	=	=	=	=	=
 auto.new.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 auto.ghostty.colors	ttheme/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 auto.ghostty.picture	ttheme/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 auto.ghostty.wears	ttheme/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-auto.back.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:other fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
+auto.back.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	bg:ttheme/kita-ikuyo fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:other	=	=	bg:other fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
 auto.back.picture	ttheme/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 auto.back.wears	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 auto.back.mode	light	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 auto.back.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-auto-own.painted.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:other fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
+auto-own.painted.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	bg:ttheme/kita-ikuyo fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:other	=	=	bg:other fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
 auto-own.painted.picture	ttheme/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 auto-own.painted.wears	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 auto-own.painted.mode	light	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 auto-own.painted.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-auto-own.unpainted.colors	ttheme/izumi-konata	=	=	=	=	=	=	=	=	=	=	bg:other fg:ttheme/izumi-konata cursor:ttheme/izumi-konata ansi:ttheme/izumi-konata	own	=	=
+auto-own.unpainted.colors	ttheme/izumi-konata	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/izumi-konata cursor:ttheme/izumi-konata ansi:other	=	=	bg:other fg:ttheme/izumi-konata cursor:ttheme/izumi-konata ansi:ttheme/izumi-konata	own	=	=
 auto-own.unpainted.picture	ttheme/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 auto-own.unpainted.wears	ttheme/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	none	=	=
 auto-own.unpainted.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-auto-own.new.colors	ttheme/izumi-konata	=	=	=	=	=	=	=	=	=	=	bg:other fg:ttheme/izumi-konata cursor:ttheme/izumi-konata ansi:ttheme/izumi-konata	own	=	=
+auto-own.new.colors	ttheme/izumi-konata	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/izumi-konata cursor:ttheme/izumi-konata ansi:other	=	=	bg:other fg:ttheme/izumi-konata cursor:ttheme/izumi-konata ansi:ttheme/izumi-konata	own	=	=
 auto-own.new.picture	ttheme/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 auto-own.new.wears	ttheme/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	none	=	=
-auto-own.new.repaints	0	=	=	=	=	=	=	=	=	1	=	=	=	=	=
+auto-own.new.repaints	0	=	=	=	=	=	=	=	1	1	=	=	=	=	=
 auto-own.new.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-auto-own.back.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
+auto-own.back.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	bg:ttheme/kita-ikuyo fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:other	=	=	bg:ttheme/izumi-konata fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
 auto-own.back.picture	ttheme/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 auto-own.back.wears	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 auto-own.back.mode	dark	=	=	=	light	=	light	light	light	light	light	=	light	light	light
@@ -442,7 +442,7 @@ auto-behind.heard.wears	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 auto-behind.asked.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 auto-behind.asked.picture	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 auto-behind.asked.wears	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-palettes.added.colors	ttheme/souryuu-asuka-langley	=	=	=	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/souryuu-asuka-langley cursor:ttheme/souryuu-asuka-langley ansi:ttheme/souryuu-asuka-langley	=	=	=
-palettes.added.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+palettes.added.colors	ttheme/souryuu-asuka-langley	=	=	=	=	=	=	=	bg:ttheme/souryuu-asuka-langley fg:ttheme/souryuu-asuka-langley cursor:ttheme/souryuu-asuka-langley ansi:ttheme/izumi-konata	=	=	bg:ttheme/izumi-konata fg:ttheme/souryuu-asuka-langley cursor:ttheme/souryuu-asuka-langley ansi:ttheme/souryuu-asuka-langley	=	=	=
+palettes.added.picture	none	=	=	=	=	=	=	=	ttheme/izumi-konata	=	=	=	=	=	=
 palettes.added.wears	ttheme/souryuu-asuka-langley	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 palettes.added.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=

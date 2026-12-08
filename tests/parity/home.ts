@@ -80,6 +80,13 @@ const SHIMS = {
     '  *" org.freedesktop.DBus.Introspectable.Introspect "*) printf \'<node name="1"/>\\n\' ;;',
     '  *".setDefaultProfile "*) printf "setDefaultProfile\\n" >> "$HOME/.parity/signals"; for a; do case "$a" in string:*) printf "%s\\n" "${a#string:}" > "$HOME/.parity/konsole.default" ;; esac; done ;;',
     '  *".defaultProfile "*) printf \'   string "%s"\\n\' "$(cat "$HOME/.parity/konsole.default" 2>/dev/null)" ;;',
+    '  *" org.kde.konsole.Session.setProfile "*)',
+    '    for a; do case "$a" in /Sessions/*) s=${a#/Sessions/} ;; string:*) n=${a#string:} ;; esac; done',
+    '    printf "%s %s\\n" "$s" "$n" >> "$HOME/.parity/konsole.set"; printf "setProfile\\n" >> "$HOME/.parity/signals"',
+    '    echo "Error org.freedesktop.DBus.Error.AccessDenied: Security sensitive DBus API is disabled in the settings." >&2; exit 1 ;;',
+    '  *" org.kde.konsole.Session.profile "*)',
+    '    for a; do case "$a" in /Sessions/*) s=${a#/Sessions/} ;; esac; done',
+    '    printf \'   string "%s"\\n\' "$(cat "$HOME/.parity/konsole.profile.$s" 2>/dev/null)" ;;',
     'esac',
   ].join('\n'),
 } satisfies Record<string, string>

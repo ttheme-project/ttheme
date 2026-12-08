@@ -3,7 +3,7 @@ expect	alacritty	0.17.0	2026-10-17	a17e5423
 expect	ghostty	cf0ab14ae	2026-11-02	2d8d8127da+
 expect	iterm2	3.7.6	2026-11-02	2d8d8127da+
 expect	kitty	0.49.2	2026-11-02	2d8d8127da+
-expect	konsole	23.08	2026-10-25	ef29ab99
+expect	konsole	konsole 26.08.3	2026-12-08	b4ec86e992+
 expect	rex	1.0.1	2026-12-05	76292bd898+
 expect	terminal-app	2.15	2026-11-02	2d8d8127da+
 expect	warp	0.2026.10.21.08.25.02	2026-11-02	2d8d8127da+

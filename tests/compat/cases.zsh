@@ -290,6 +290,43 @@ __cc_scheme() {
     'Description=ttheme compat' 'Opacity=1' "Wallpaper=$2" 'FillStyle=Stretch' 'WallpaperOpacity=1' > $1
 }
 
+__cc_profiled() {
+  local dir=$1 green=$2 blue=$3 name
+  local -a names=(${TTHEME_ORDER[1,3]}) files=() kept=()
+  if (( ${#names} < 3 )) || ! __tt_konsole_profile 'ttheme: own'; then
+    for name in scheme-picture scheme-held scheme-released scheme-fresh; do
+      __cc_report $name skip "this Konsole takes a color scheme only with a profile, and no profile could be switched over D-Bus"
+    done
+    rm -f $green $blue
+    return
+  fi
+  for name in $names; do
+    files+=($dir/ttheme-${${name/@/--}/\//--}.colorscheme)
+    kept+=($CC_DIR/kept.${#files}.colorscheme)
+    cp $files[-1] $kept[-1]
+  done
+  __cc_scheme $files[1] $green
+  __tt_konsole_profile "ttheme: $names[1]"
+  __cc_seen scheme-picture '#40a040' '#a04040'
+  __cc_scheme $files[1] $blue
+  __tt_konsole_profile "ttheme: $names[1]"
+  __cc_seen scheme-held '#40a040' '#4040a0'
+  __cc_scheme $files[2] $green
+  __tt_konsole_profile "ttheme: $names[2]"
+  sleep 0.3
+  __tt_konsole_profile "ttheme: $names[1]"
+  __cc_seen scheme-released '#4040a0' '#40a040'
+  __cc_scheme $files[3] $green
+  __tt_konsole_profile "ttheme: $names[3]"
+  __cc_seen scheme-fresh '#40a040' '#4040a0'
+  __tt_konsole_profile 'ttheme: own'
+  for name in {1..3}; do mv -f $kept[name] $files[name]; done
+  rm -f $green $blue
+  __tt_osc_reset
+  sleep 0.3
+  printf '\e[H\e[2J'
+}
+
 __cc_schemes() {
   local dir=${XDG_DATA_HOME:-$HOME/.local/share}/konsole green blue
   if [[ $TTHEME_ADAPTER != konsole ]]; then
@@ -304,6 +341,10 @@ __cc_schemes() {
   print -rn -- iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4AWNwWOAAAAJEASFujDCPAAAAAElFTkSuQmCC | base64 -d > $green
   print -rn -- iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4AWNwcFgAAAHkASGcSLolAAAAAElFTkSuQmCC | base64 -d > $blue
   printf '\e[H\e[2J'
+  if (( TTHEME_KONSOLE_BUS )); then
+    __cc_profiled $dir $green $blue
+    return
+  fi
   __cc_scheme $dir/ttheme-compat-a.colorscheme $green
   printf '\e]50;ColorScheme=ttheme-compat-a\a'
   __cc_seen scheme-picture '#40a040' '#a04040'

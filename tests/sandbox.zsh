@@ -139,9 +139,16 @@ fs.writeFileSync(made, `${JSON.stringify(next, null, 2)}\n`)
 }
 
 wire() {
-  local label=$1 named
+  local label=$1 named config=${XDG_CONFIG_HOME:-$HOME/.config}/ttheme/config.zsh i
+  local -a lines
   shift
   node $ROOT/bin/ttheme.js init --yes > /dev/null
+  lines=("${(@f)$(<$config)}")
+  for i in {1..$#lines}; do
+    [[ $lines[i] == ': ${TTHEME_MODE:='*'}' ]] && lines[i]=': ${TTHEME_MODE:=dark}'
+  done
+  print -rl -- "${lines[@]}" > $config
+  node $ROOT/bin/ttheme.js sync > /dev/null
   (( $# == 0 )) || node $SANDBOX/.local/share/ttheme/current/ttheme.js add $@ > /dev/null
   if (( BRING )); then
     bring

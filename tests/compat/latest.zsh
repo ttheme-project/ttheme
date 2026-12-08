@@ -15,10 +15,11 @@ warp_newest() {
 }
 
 main() {
-  local ghostty tip kitty rio contour warp
+  local ghostty tip kitty alacritty rio contour warp
   ghostty=$(gh api 'repos/ghostty-org/ghostty/tags?per_page=100' --jq '.[].name' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
   tip=$(gh api repos/ghostty-org/ghostty/commits/main --jq .sha)
   kitty=$(release kovidgoyal/kitty)
+  alacritty=$(release alacritty/alacritty)
   rio=$(release raphamorim/rio)
   contour=$(release contour-terminal/contour)
   warp=$(warp_newest)
@@ -26,7 +27,7 @@ main() {
   local -a args=(
     GHOSTTY=${ghostty#v} ZIG=$(zig_of $ghostty)
     GHOSTTY_TIP=$tip ZIG_TIP=$(zig_of $tip)
-    KITTY=${kitty#v} RIO=${rio#v} WARP=$warp
+    KITTY=${kitty#v} ALACRITTY=${alacritty#v} RIO=${rio#v} WARP=$warp
   )
   if gh api repos/contour-terminal/contour/releases/latest --jq '.assets[].name' | grep -qx "contour-${contour#v}-ubuntu26.04-amd64.deb"; then
     args+=(CONTOUR=${contour#v})

@@ -16,7 +16,7 @@ RUN curl -fsSL --retry 5 --retry-all-errors -o /tmp/ghostty.tar.gz https://relea
   && /opt/zig-$(uname -m)-linux-$ZIG/zig build -Doptimize=ReleaseFast -Dcpu=baseline --prefix /opt/ghostty
 
 FROM ghostty AS ghostty-tip
-ARG GHOSTTY_TIP=b2c78c9bd9bc88a16d9c3769b0fb17ddde1b78b1
+ARG GHOSTTY_TIP=c459db3f53ab2d94309434c4a67bfd0287844f14
 ARG ZIG_TIP=0.17.0
 ARG BLUEPRINT=v0.20.4
 RUN git clone -q --depth 1 --branch $BLUEPRINT https://gitlab.gnome.org/GNOME/blueprint-compiler.git /tmp/blueprint \
@@ -28,14 +28,22 @@ RUN git init -q && git remote add origin https://github.com/ghostty-org/ghostty.
   && git fetch -q --depth 1 origin $GHOSTTY_TIP && git checkout -q FETCH_HEAD \
   && /opt/zig-$(uname -m)-linux-$ZIG_TIP/zig build -Doptimize=ReleaseFast -Dcpu=baseline --prefix /opt/ghostty-tip
 
+FROM ubuntu:26.04 AS alacritty
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates cargo rustc cmake g++ pkg-config libfontconfig1-dev libxcb-xfixes0-dev libxkbcommon-dev python3 \
+  && rm -rf /var/lib/apt/lists/*
+ARG ALACRITTY=0.17.0
+RUN cargo install --locked --root /opt/alacritty alacritty --version $ALACRITTY
+
 FROM ubuntu:26.04
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
     xvfb xdotool imagemagick x11-utils dbus zsh sqlite3 procps curl ca-certificates xz-utils unzip fonts-dejavu-core \
     libgl1-mesa-dri libegl1 libegl-mesa0 libglx-mesa0 mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0 libasound2t64 \
-    libgtk-4-1 libadwaita-1-0 libgtk4-layer-shell0 alacritty \
+    libgtk-4-1 libadwaita-1-0 libgtk4-layer-shell0 libfontconfig1 libxcursor1 libxi6 libxrandr2 ncurses-term \
   && rm -rf /var/lib/apt/lists/*
-ARG KITTY=0.49.2
+ARG KITTY=0.51.1
 RUN mkdir -p /opt/kitty \
   && curl -fsSL --retry 5 --retry-all-errors -o /tmp/kitty.txz https://github.com/kovidgoyal/kitty/releases/download/v$KITTY/kitty-$KITTY-$(uname -m | sed 's/aarch64/arm64/').txz \
   && tar -xJf /tmp/kitty.txz -C /opt/kitty && rm /tmp/kitty.txz \
@@ -44,12 +52,12 @@ RUN arch=$(dpkg --print-architecture) \
   && curl -fsSL --retry 5 --retry-all-errors -o /tmp/wezterm.deb https://github.com/wezterm/wezterm/releases/download/nightly/wezterm-nightly.Ubuntu24.04$([ "$arch" = amd64 ] || echo ".$arch").deb \
   && apt-get update && apt-get install -y --no-install-recommends /tmp/wezterm.deb \
   && rm -rf /var/lib/apt/lists/* /tmp/wezterm.deb
-ARG WARP=0.2026.10.21.08.25.stable.02
+ARG WARP=0.2026.12.02.08.21.stable.02
 RUN arch=$(dpkg --print-architecture) \
   && curl -fsSL --retry 5 --retry-all-errors -o /tmp/warp.deb https://releases.warp.dev/stable/v${WARP%.*}_${WARP##*.}/warp-terminal_${WARP}_$arch.deb \
   && apt-get update && apt-get install -y --no-install-recommends /tmp/warp.deb \
   && rm -rf /var/lib/apt/lists/* /tmp/warp.deb /etc/apt/sources.list.d/warpdotdev.sources /etc/apt/trusted.gpg.d/warpdotdev.gpg
-ARG RIO=0.5.28
+ARG RIO=0.5.32
 RUN arch=$(dpkg --print-architecture) \
   && curl -fsSL --retry 5 --retry-all-errors -o /tmp/rio.deb https://github.com/raphamorim/rio/releases/download/v$RIO/rioterm_${RIO}_${arch}_x11.deb \
   && apt-get update && apt-get install -y --no-install-recommends /tmp/rio.deb \
@@ -63,7 +71,8 @@ RUN arch=$(dpkg --print-architecture | sed 's/amd64/x64/') \
 RUN curl -fsSL --retry 5 --retry-all-errors -o /tmp/bun.sh https://bun.sh/install && bash /tmp/bun.sh "bun-v1.3.14" && rm /tmp/bun.sh
 COPY --from=ghostty /opt/ghostty /opt/ghostty
 COPY --from=ghostty-tip /opt/ghostty-tip /opt/ghostty-tip
+COPY --from=alacritty /opt/alacritty/bin/alacritty /usr/local/bin/alacritty
 RUN ln -s /opt/ghostty/bin/ghostty /usr/local/bin/ghostty \
-  && ! ldd /opt/ghostty/bin/ghostty /opt/ghostty-tip/bin/ghostty | grep 'not found'
+  && ! ldd /opt/ghostty/bin/ghostty /opt/ghostty-tip/bin/ghostty /usr/local/bin/alacritty | grep 'not found'
 ENV PATH=/root/.bun/bin:$PATH LANG=C.UTF-8 TMPDIR=/tmp TTHEME_COMPAT_IMAGE=linux
 WORKDIR /work

@@ -10,7 +10,7 @@ before ttheme loads wins over `config.zsh`.
 | Variable | Default | What ttheme keeps there |
 |---|---|---|
 | `XDG_CONFIG_HOME` | `~/.config` | `ttheme/`, your settings, pins and own palettes |
-| `XDG_DATA_HOME` | `~/.local/share` | `ttheme/`, your pictures, the command itself and the files it makes for your shell and terminals; on Linux, the themes it writes for Warp and Konsole |
+| `XDG_DATA_HOME` | `~/.local/share` | `ttheme/`, your pictures, the command itself and the files it makes for your shell and terminals |
 | `XDG_STATE_HOME` | `~/.local/state` | `ttheme/`, what this machine remembers between runs |
 | `XDG_CACHE_HOME` | `~/.cache` | `ttheme/`, what it fetches again when it is gone |
 

@@ -58,7 +58,7 @@ ttheme edit hatsune-miku   # a built-in palette: your changes are kept as its tu
 
 In `ttheme`, the same editor opens from a palette's panel: `→`, then `enter` on
 **Edit palette**. Tuning is just the colors you moved, laid over the colors the
-palette's marketplace gives, in `~/.config/ttheme/tone.json`.
+palette's marketplace gives.
 
 - Every terminal you wired, the shell and the pictures' tint follow it at once.
 - `ttheme update` leaves it in place; a new version of the palette shows through
@@ -108,10 +108,7 @@ npx skills add ttheme-project/ttheme   # the same skill, for Claude Code, Codex,
 ```
 
 In Claude Code, `/plugin install ttheme-palette --marketplace ttheme-project/ttheme`
-adds it as a plugin. A skill older than the ttheme it runs against asks you to
-update it first: run `init` again, `npx skills add ttheme-project/ttheme`, or update
-the plugin, whichever way you added it. A ttheme older than the skill asks you
-to run `npx ttheme@latest init`.
+adds it as a plugin.
 
 ## On the Web
 
@@ -141,9 +138,9 @@ ttheme add https://ttheme.dev/builder/tt8:…   # install a link; the bare code 
 
 `share` prints the link, and in a terminal its QR code under it. One link can
 carry several palettes, each with its twenty colors, its other mode, the work or
-character it is of and the posts of its pictures, checked by a hash so a
-mistyped link is refused. A tuned palette goes out as `hatsune-miku-tuned`, a palette of
-no marketplace, so whoever adds the link keeps it in their own marketplace. A
+character it is of and the posts of its pictures, and a mistyped link is
+refused. A tuned palette goes out as `hatsune-miku-tuned`, so whoever adds the
+link keeps it in their own marketplace. A
 link to a palette you already have installs yours when the colors match and
 leaves it out when they differ. In the editor, pasting a link takes its colors
 into the palette you are editing.

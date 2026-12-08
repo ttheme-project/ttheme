@@ -46,9 +46,9 @@ installed as the cursor lands on it, so you choose by looking.
   a process monitor. `⇧←` `⇧→` switch the scene, `↑` `↓` the palette, and `tab`
   or `esc` go back to the list.
 - `?` lists every key of the screen you are on, and the mouse works too: what a
-  click would act on lights up under the pointer. Where the window has room, a Help box keeps the keys no bar names on screen, in Preview,
-  Browse, the picture preview, the edit panel and the palette editor.
-  `TTHEME_HELP_BOX=off`, or **Help** in `alt+c`, turns it off.
+  click would act on lights up under the pointer. Where the window has room, a
+  Help box keeps the other keys on screen; `TTHEME_HELP_BOX=off`, or **Help** in
+  `alt+c`, turns it off.
 
 ## This Tab, New Tabs and the Default
 
@@ -63,8 +63,6 @@ ttheme use ttheme/hatsune-miku   # by its full name, when two marketplaces have 
 ttheme default hatsune-miku      # the default for new tabs
 ```
 
-- `ttheme use` needs a terminal: with its output in a pipe or a file it refuses,
-  since a tab takes its colors from what the command writes to it.
 - A tab only ever changes its own colors, so a palette you used there stays
   until you change it. A new default reaches open tabs where you never used a
   palette by hand at once.
@@ -94,12 +92,10 @@ palette's pictures to the new mode. `alt+c` in `ttheme` has the same setting as
 its **Mode** row. `auto` is offered where a wired terminal tells ttheme about the
 system's appearance: Ghostty, iTerm2, kitty, WezTerm and Contour. Once one of
 them hears a change, every terminal you wired switches with it. A first `init`
-in one of them starts on `auto`, with `--yes` too.
+in one of them starts on `auto`.
 
-The built-in palettes carry both modes. A marketplace palette made in one mode
-gets the other by the same rules: each color keeps its hue, its lightness moves
-to the other side, and the colors that identify the character are kept apart.
-Your tuning belongs to the mode it was made in.
+The built-in palettes carry both modes, and a marketplace palette made in one
+mode gets the other made for it. Your tuning belongs to the mode it was made in.
 
 ## Pin a Folder or an ssh Host
 
@@ -156,8 +152,8 @@ Pins live in `~/.config/ttheme/pins`, one per line, and the file is yours to edi
 ## Pictures
 
 A palette can carry a picture of its character behind your text. ttheme ships
-none: pictures are downloaded to your machine, into `~/.local/share/ttheme/backgrounds`,
-cut out and kept faint enough that your text still passes the contrast checks.
+none: you pick them, and they are kept faint enough that your text stays
+readable.
 [Terminal Support](../reference/terminals.md) says which terminals draw them.
 
 In `ttheme`, the panel beside the list belongs to the palette under the cursor, and
@@ -175,18 +171,16 @@ In `ttheme`, the panel beside the list belongs to the palette under the cursor, 
   username. **Danbooru id** and **Zerochan name** in the filters (`a`) hold
   both, and each site is sent only its own.
 - `enter` on a thumbnail shows the window the way the picture will look. `x`
-  switches between the cut-out and the whole picture (on macOS `>=14` the
-  system's own Vision framework does the cutting; nothing is uploaded), `c` draws
+  switches between the cut-out and the whole picture (on macOS `>=14`, cut on
+  your Mac with nothing uploaded), `c` draws
   it in its original colors or tinted in one color of the palette, and `t` opens the
   tuning. `enter` installs it with the artist and the artwork's page.
 - Drop a picture file on the window while find is open, or paste one: a file, its
   path, a link, or a screenshot with `ctrl+v`. PNG and JPEG work everywhere.
 
 A picture that stands on its own, cut out or already transparent, gets a white
-edge like a sticker. At the full size, a top, right or bottom side the picture
-itself cuts off runs off the window instead of showing a straight edge. **Sticker** in `alt+c` or
-`TTHEME_BG_STICKER=off` leaves the edge as it was cut, and either way every
-picture is drawn again once.
+edge like a sticker. **Sticker** in `alt+c` or `TTHEME_BG_STICKER=off` leaves the
+edge as it was cut.
 
 The panel tunes a picture row by row with `←` `→`: **Colors**, **Size** (up to
 **fill**), **Position** (nine anchors, `1`–`9`) and **Opacity**. `=` resets a row

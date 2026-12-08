@@ -63,23 +63,17 @@ ttheme update                  # ttheme itself, then every marketplace
 ttheme update alice@pastel     # ttheme itself, then one marketplace
 ```
 
-ttheme updates itself. Once a day it asks for the newest release, and it
-installs that one once it has been out for a day and the registry holds a
-build provenance for it, in the background, through npx or bunx, whichever ran
-`init`. It never installs an older release in the meantime. An update replaces
-the command and nothing you set: your settings, palettes, pins and pictures stay
-as they are. A tab that is already open keeps the version it started with and
-says once that a newer one is installed; `exec zsh` or a new tab runs it, and
-`ttheme` in that tab asks for the same until then. The first `ttheme` after an
-update prints a link to its release notes as you quit it.
+ttheme updates itself in the background, a day after a release comes out. An
+update replaces the command and nothing you set: your settings, palettes, pins
+and pictures stay as they are. A tab that is already open keeps its version
+until `exec zsh` or a new tab.
 
-`ttheme update` does the same at once, without the day's wait but never without
-the build provenance, then fetches the other marketplaces again.
+`ttheme update` does the same at once, without the day's wait, then fetches the
+other marketplaces again.
 
 The built-in palettes change with a new ttheme release. An installed palette
 keeps the colors it was installed with until you take its update: `ttheme update`
 names the palettes that have one, and Browse marks them `⇡`, where `ctrl+r`
 stages one for `enter` to apply. Your tuning stays on top.
-`TTHEME_AUTO_UPDATE=off` in `ttheme config` stops the daily release check, the
-background install and the refetch of a marketplace you switched to update on its
-own.
+`TTHEME_AUTO_UPDATE=off` in `ttheme config` turns the updates in the background
+off.

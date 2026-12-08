@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The docs' How to Use ttheme page covers the basics (trying palettes on, tabs and the default, light and dark, pins and pictures), and adding and updating palettes has a page of its own, Marketplaces. The notes on what `init` changes, uninstalling and what to do when something goes wrong left the docs.
+- The docs' Terminal Support page is one table of what each terminal shows, a palette and a picture, with a note on each one it shows only in part. The docs leave out how ttheme works inside: what you run, what it does and what a terminal cannot do stay.
 
 ## 1.2.121
 

@@ -16,6 +16,7 @@ import {
 import { siGithub } from 'simple-icons'
 import { Badge } from '@/components/ui/badge'
 import { Button, LinkButton } from '@/components/ui/button'
+import { Empty, EmptyActions, EmptyFace, EmptyTitle } from '@/components/ui/empty'
 import { MeltCard } from '@/components/ui/melt-card'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Toggle } from '@/components/ui/toggle'
@@ -214,17 +215,14 @@ function Hint({ href, label }: { href: string; label: string }) {
   )
 }
 
-function Empty({ everyWork = false }: { everyWork?: boolean }) {
+function NoneFound({ everyWork = false }: { everyWork?: boolean }) {
   return (
-    <div data-empty hidden class="grid justify-items-center gap-1 py-15 text-center text-muted-foreground">
-      <strong class="block font-semibold text-foreground">
-        <span data-empty-title>No palettes yet</span>{' '}
-        <span data-empty-face aria-hidden="true">
-          ( ˘ω˘ )
-        </span>
-      </strong>
+    <Empty size="block" data-empty hidden>
+      <EmptyTitle>
+        <span data-empty-title>No palettes yet</span> <EmptyFace data-empty-face />
+      </EmptyTitle>
       <span data-empty-text>Ask for one, or make it yourself.</span>
-      <span data-empty-ask hidden class="mt-3 flex flex-wrap justify-center gap-2">
+      <EmptyActions data-empty-ask hidden>
         <LinkButton variant="outline" size="sm" href={requestUrl('')} target="_blank" rel="noopener" data-request>
           Request a character
           <NewTab />
@@ -232,15 +230,15 @@ function Empty({ everyWork = false }: { everyWork?: boolean }) {
         <LinkButton size="sm" href={makePath(null)} data-make>
           Make one
         </LinkButton>
-      </span>
+      </EmptyActions>
       {everyWork ? (
-        <span data-empty-every hidden class="mt-3 flex justify-center">
+        <EmptyActions data-empty-every hidden>
           <LinkButton variant="outline" size="sm" href={BROWSE_PATH} data-keep-query>
             Search every work
           </LinkButton>
-        </span>
+        </EmptyActions>
       ) : null}
-    </div>
+    </Empty>
   )
 }
 
@@ -410,7 +408,7 @@ export function BrowseWorks({
           </section>
         ))}
         <ul data-found-tiles hidden aria-label="works without palettes" class={TILES}></ul>
-        <Empty everyWork={category !== undefined} />
+        <NoneFound everyWork={category !== undefined} />
         <script type="application/json" data-markets>
           {json(markets)}
         </script>
@@ -690,7 +688,7 @@ export function BrowseMarketplaces({ shelves, works, facts }: { shelves: Shelf[]
           ))}
           <PublishCover />
         </div>
-        <Empty />
+        <NoneFound />
         <Publish class="group-has-[[value=covers]:checked]/browse:hidden" />
       </browse-marketplaces>
     </MarketplaceFrame>

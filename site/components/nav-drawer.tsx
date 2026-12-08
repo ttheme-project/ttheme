@@ -112,7 +112,7 @@ export function NavDrawer({
           />
         </div>
       </div>
-      <div class="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto overscroll-contain px-5 pt-2 pb-5">
+      <div class="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto overscroll-contain scrollbar-gutter-stable px-5 pt-2 pb-5">
         <div class="grid grid-cols-[minmax(0,1fr)] gap-4">
           <button
             type="button"

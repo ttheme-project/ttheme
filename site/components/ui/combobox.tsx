@@ -1,4 +1,5 @@
 import type { PropsWithChildren } from '@kitajs/html'
+import { emptyVariants } from '@/components/ui/empty'
 import { cn } from '@/lib/utils'
 
 type PartProps = PropsWithChildren<Omit<JSX.HtmlTag, 'class'> & { class?: string }>
@@ -95,8 +96,8 @@ function ComboboxLink({
   )
 }
 
-function ComboboxEmpty(props: PartProps) {
-  return <p data-slot="combobox-empty" hidden {...props} />
+function ComboboxEmpty({ class: className, ...props }: PartProps) {
+  return <p data-slot="combobox-empty" hidden class={cn(emptyVariants(), className)} {...props} />
 }
 
 export { Combobox, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxLink, ComboboxList }

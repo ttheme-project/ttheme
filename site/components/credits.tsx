@@ -4,6 +4,7 @@ import { ANILIST_HOME, BANGUMI_HOME, CREDITS_PATH, IGDB_HOME, STEAM_HOME, TMDB_H
 import type { Facts } from '@/lib/facts'
 import { BrandIcon, NewTab } from '@/lib/icons'
 import { STICKER_CREDITS } from '@/lib/lead-cast'
+import { PageHead } from './page-head'
 import { SiteFooter } from './site-footer'
 import { SiteHeader } from './site-header'
 
@@ -82,13 +83,10 @@ export function Credits({ facts }: { facts: Facts }) {
         id="content"
         class="mx-auto grid w-[min(1280px,calc(100%-40px))] grid-cols-[minmax(0,1fr)] gap-6 pt-13 pb-24"
       >
-        <div class="grid gap-3">
-          <h1 class="font-display text-display-lg font-black">Credits</h1>
-          <p class="max-w-[68ch] text-pretty text-soft-foreground">
-            Where the pictures on this site come from. Each one is shown from its source's own servers, and ttheme keeps
-            none of them but the landing's stickers.
-          </p>
-        </div>
+        <PageHead
+          title="Credits"
+          safeLede="Where the pictures on this site come from. Each one is shown from its source's own servers, and ttheme keeps none of them but the landing's stickers."
+        />
         <ul class="grid max-w-[68ch] gap-6">
           {SOURCES.map((source) => (
             <li class="grid gap-2 border-t pt-6">

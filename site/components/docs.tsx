@@ -6,34 +6,21 @@ import { SETTING_GROUPS } from '@/lib/settings'
 import { DocGroupIcon } from './doc-group-icon'
 import { DocsFrame, TocDetails } from './docs-frame'
 import { HeadingAnchor } from './heading-anchor'
-
-function Crumbs({ group }: { group: DocPage['group'] }) {
-  return (
-    <p class="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-      <DocGroupIcon group={group.slug} class="size-3.25 flex-none" />
-      <span safe>{group.title}</span>
-    </p>
-  )
-}
+import { PageHead } from './page-head'
 
 function sectionsOf(page: DocPage): DocPage['toc'] {
   return page.toc.filter((heading) => heading.depth === 2)
 }
 
 function Head({ page }: { page: DocPage }) {
-  const safeLede = page.safeLede
-
   return (
-    <header class="grid gap-3">
-      <Crumbs group={page.group} />
-      <h1 class="font-display text-display-lg font-black text-balance" safe>
-        {page.title}
-      </h1>
-      <p data-lede class="max-w-[62ch] text-pretty text-soft-foreground">
-        {safeLede}
-      </p>
+    <PageHead
+      trail={[{ label: page.group.title, safeIcon: <DocGroupIcon group={page.group.slug} class="size-3.5" /> }]}
+      title={page.title}
+      safeLede={page.safeLede}
+    >
       <TocDetails toc={sectionsOf(page)} />
-    </header>
+    </PageHead>
   )
 }
 
@@ -181,21 +168,14 @@ export function DocsPage({
 
 export function DocsIndex({ facts, icons }: { facts: Facts; icons: Readonly<Record<string, string>> }) {
   const home = DOCS_HOME
-  const safeLede = home.safeLede
   const safeBody = homeBody(icons)
   const toc = home.toc.filter((heading) => heading.depth === 2)
 
   return (
     <DocsFrame facts={facts} path={home.path} toc={toc} next={home.next} source={home.file}>
-      <header class="grid gap-3">
-        <h1 class="font-display text-display-lg font-black text-balance" safe>
-          {home.title}
-        </h1>
-        <p data-lede class="max-w-[62ch] text-pretty text-soft-foreground">
-          {safeLede}
-        </p>
+      <PageHead title={home.title} safeLede={home.safeLede}>
         <TocDetails toc={toc} />
-      </header>
+      </PageHead>
       <div data-doc-body>{safeBody}</div>
     </DocsFrame>
   )

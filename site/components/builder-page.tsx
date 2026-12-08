@@ -103,7 +103,7 @@ export function BuilderPage({
         >
           <div
             data-side
-            class="app:min-h-0 app:flex-1 app:overflow-y-auto app:overscroll-contain app:[scrollbar-color:var(--border)_transparent] app:[scrollbar-width:thin]"
+            class="app:min-h-0 app:flex-1 app:overflow-y-auto app:overscroll-contain app:scrollbar-thin app:scrollbar-thumb-border app:scrollbar-track-transparent app:scrollbar-gutter-stable"
           >
             <TabsPanel id="builder-colors" aria-labelledby="builder-tab-colors" selected>
               <SeedsPanel seeds={seedRowsOf(SEEDS)} list={seeded} gate={gateOf(seeded)} />

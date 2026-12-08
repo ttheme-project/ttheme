@@ -1,13 +1,13 @@
 import { escapeHtml } from '@kitajs/html'
-import { ChevronRight, Search, Star } from 'lucide'
+import { ChevronRight, Star } from 'lucide'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
-import { Kbd } from '@/components/ui/kbd'
+import { Empty, EmptyFace } from '@/components/ui/empty'
 import { Popover, PopoverTrigger } from '@/components/ui/popover'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { RowLink } from '@/components/ui/row'
+import { SearchField } from '@/components/ui/search-field'
 import type { Facts, Repo } from '@/lib/facts'
 import { BROWSE_PATH, BUILTIN_URL, palettePath, REPO, repoUrl, searchText } from '@/lib/gallery'
 import { gatePassed } from '@/lib/gate'
@@ -182,7 +182,7 @@ function Tree({ palettes, current }: { palettes: Theme[]; current: Theme }) {
     <nav
       aria-label="works"
       data-tree
-      class="grid max-h-80 min-h-0 content-start overflow-y-auto overscroll-contain px-3 pt-3 pb-2 app:max-h-none app:flex-1"
+      class="grid max-h-80 min-h-0 content-start overflow-y-auto overscroll-contain scrollbar-gutter-stable px-3 pt-3 pb-2 app:max-h-none app:flex-1"
     >
       {byWork(palettes).map((shelf) => {
         const { work, themes } = shelf
@@ -243,9 +243,9 @@ function Tree({ palettes, current }: { palettes: Theme[]; current: Theme }) {
           </Collapsible>
         )
       })}
-      <p data-empty hidden class="px-2 py-3 text-sm text-muted-foreground">
-        No palette matches <span aria-hidden="true">( ˘ω˘ )</span>
-      </p>
+      <Empty data-empty hidden>
+        No palette matches <EmptyFace />
+      </Empty>
     </nav>
   )
 }
@@ -307,29 +307,13 @@ export function MarketplaceWorkspace({
           aria-label="works and palettes"
           head={
             <search class="w-full">
-              <InputGroup class="h-9">
-                <InputGroupAddon>
-                  <Icon node={Search} />
-                </InputGroupAddon>
-                <InputGroupInput
-                  type="search"
-                  name="query"
-                  placeholder="Search your favorite work or palette!"
-                  aria-label="search works and palettes"
-                  aria-keyshortcuts="Meta+K Control+K"
-                  spellcheck="false"
-                  autocomplete="off"
-                  autocapitalize="none"
-                  autocorrect="off"
-                  enterkeyhint="search"
-                />
-                <InputGroupAddon align="inline-end">
-                  <Kbd>
-                    <span data-key="apple">⌘</span>
-                    <span data-key="other">ctrl</span>k
-                  </Kbd>
-                </InputGroupAddon>
-              </InputGroup>
+              <SearchField
+                size="md"
+                name="query"
+                placeholder="Search your favorite work or palette!"
+                aria-label="search works and palettes"
+                shortcut="k"
+              />
             </search>
           }
         >

@@ -10,6 +10,7 @@ import {
   ComboboxItem,
   ComboboxList,
 } from '@/components/ui/combobox'
+import { EmptyFace } from '@/components/ui/empty'
 import { Popover } from '@/components/ui/popover'
 import type { StartList } from '@/lib/builder-view'
 import { Icon } from '@/lib/icons'
@@ -74,8 +75,8 @@ export function StartEntries({ list }: { list: StartList }) {
           ))}
         </ComboboxGroup>
       ))}
-      <ComboboxEmpty class="px-2 py-6 text-center text-sm text-muted-foreground">
-        No palette matches <span aria-hidden="true">( ˘ω˘ )</span>
+      <ComboboxEmpty>
+        No palette matches <EmptyFace />
       </ComboboxEmpty>
     </>
   )
@@ -137,7 +138,7 @@ export function StartPopover() {
           id="builder-start-list"
           label="palettes"
           data-start-list
-          class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2"
+          class="min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-gutter-stable px-2 pb-2"
         >
           <StartEntries list={{ state: 'loading' }} />
         </ComboboxList>

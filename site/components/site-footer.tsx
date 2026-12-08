@@ -4,11 +4,23 @@ import type { Facts } from '@/lib/facts'
 import { BROWSE_PATH, MARKETPLACES_PATH, marketplacePath, NPM_URL, REPO_URL, X_URL } from '@/lib/gallery'
 import { BrandIcon, NewTab } from '@/lib/icons'
 import { BUILTIN } from '@/lib/themes'
-import { cn } from '@/lib/utils'
 import { Mark, MouthSpot } from './mark'
 import { Wordmark } from './wordmark'
 
-const COLUMNS: { title: string; links: { label: string; href: string; brand?: SimpleIcon }[] }[] = [
+interface FooterLink {
+  label: string
+  href: string
+  brand?: SimpleIcon
+}
+
+export const PROJECT_LINKS: FooterLink[] = [
+  { label: 'GitHub', href: REPO_URL, brand: siGithub },
+  { label: 'npm', href: NPM_URL, brand: siNpm },
+  { label: 'X (Twitter)', href: X_URL, brand: siX },
+  { label: 'Report a Bug', href: `${REPO_URL}/issues/new/choose`, brand: siGithub },
+]
+
+const COLUMNS: { title: string; links: FooterLink[] }[] = [
   {
     title: 'Browse',
     links: [
@@ -27,14 +39,7 @@ const COLUMNS: { title: string; links: { label: string; href: string; brand?: Si
   },
   {
     title: 'Project',
-    links: [
-      { label: 'Docs', href: '/docs' },
-      { label: 'GitHub', href: REPO_URL, brand: siGithub },
-      { label: 'npm', href: NPM_URL, brand: siNpm },
-      { label: 'X (Twitter)', href: X_URL, brand: siX },
-      { label: 'Report a Bug', href: `${REPO_URL}/issues/new/choose`, brand: siGithub },
-      { label: 'Credits', href: CREDITS_PATH },
-    ],
+    links: [{ label: 'Docs', href: '/docs' }, ...PROJECT_LINKS, { label: 'Credits', href: CREDITS_PATH }],
   },
 ]
 
@@ -58,45 +63,15 @@ function OutLabel({ label }: { label: string }) {
 
 const SLOTS = Array.from({ length: 16 }, (_, index) => index)
 
-function Brand() {
-  return (
-    <div class="grid content-start justify-items-start gap-2.5 max-[640px]:col-span-2">
-      <a
-        href="/"
-        translate="no"
-        data-slot="lockup"
-        class="rounded-sm text-display-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <Mark />
-        <Wordmark />
-      </a>
-      <p class="text-xs font-medium tracking-wide text-muted-foreground">Use your favorite character</p>
-    </div>
-  )
-}
-
-function Columns({ current, plain = false }: { current: string; plain?: boolean }) {
+function Columns({ current }: { current: string }) {
   return (
     <nav
       aria-label="more"
-      class={cn(
-        'grid',
-        plain
-          ? 'grid-cols-[repeat(3,auto)] justify-start gap-14 lead-band:gap-8 max-[640px]:grid-cols-3 max-[640px]:gap-3'
-          : 'col-span-3 grid-cols-3 gap-8 max-[640px]:col-span-2 max-[640px]:grid-cols-2 max-[640px]:gap-6',
-      )}
+      class="grid grid-cols-[repeat(3,auto)] justify-start gap-14 lead-band:gap-8 max-[640px]:grid-cols-3 max-[640px]:gap-3"
     >
-      {COLUMNS.map((column, index) => (
-        <div
-          class={cn(
-            'grid content-start gap-3',
-            column.title === 'Your Own' && !plain && 'max-[640px]:order-3 max-[640px]:col-span-2',
-          )}
-          style={plain ? undefined : `--key:var(--sg${index})`}
-          data-footer-column={plain ? undefined : column.links.some((link) => link.href === current) ? 'held' : 'free'}
-        >
+      {COLUMNS.map((column) => (
+        <div class="grid content-start gap-3">
           <h2 class="flex items-center gap-2 text-2xs font-bold tracking-caps text-muted-foreground uppercase">
-            {plain ? null : <i aria-hidden="true" data-glide-home class="h-1 w-3 rounded-full bg-(--key)" />}
             <span safe>{column.title}</span>
           </h2>
           <ul data-glide class="grid gap-2">
@@ -123,18 +98,26 @@ function Columns({ current, plain = false }: { current: string; plain?: boolean 
   )
 }
 
-export function LandingFooter({ facts }: { facts: Facts }) {
+export function SiteFooter({
+  facts,
+  current = '',
+  class: className,
+}: {
+  facts: Facts
+  current?: string
+  class?: string
+}) {
   return (
-    <footer data-site-footer data-lead-footer>
-      <div data-lead-footer-top>
-        <div aria-hidden="true" data-lead-footer-field>
-          <i data-lead-footer-echo />
-          <i data-lead-footer-solid />
+    <footer data-site-footer data-footer class={className}>
+      <div data-footer-top>
+        <div aria-hidden="true" data-footer-field>
+          <i data-footer-echo />
+          <i data-footer-solid />
         </div>
-        <div aria-hidden="true" translate="no" data-lead-footer-mega class="text-mega select-none">
+        <div aria-hidden="true" translate="no" data-footer-mega class="text-mega select-none">
           <Wordmark leading={0.85} />
         </div>
-        <div data-lead-footer-body data-mouth>
+        <div data-footer-body data-mouth>
           <div class="grid content-start justify-items-start gap-3">
             <a
               href="/"
@@ -148,11 +131,11 @@ export function LandingFooter({ facts }: { facts: Facts }) {
             </a>
             <p class="text-base font-medium">Use your favorite character</p>
           </div>
-          <Columns current="/" plain />
+          <Columns current={current} />
         </div>
       </div>
       <pill-train>
-        <div aria-hidden="true" data-lead-footer-pills>
+        <div aria-hidden="true" data-footer-pills>
           {SLOTS.map((slot) => (
             <i
               class="block h-2.5 min-w-1.5 rounded-full inset-ring inset-ring-foreground/16 forced-color-adjust-none motion-safe:animate-dance"
@@ -161,35 +144,10 @@ export function LandingFooter({ facts }: { facts: Facts }) {
           ))}
         </div>
       </pill-train>
-      <div data-lead-footer-line class="text-xs text-muted-foreground">
+      <div data-footer-line class="text-xs text-muted-foreground">
         <span>MIT</span>
         <span translate="no" safe>{`v${facts.version}`}</span>
         <span>A palette is colors and post numbers, never code</span>
-      </div>
-    </footer>
-  )
-}
-
-export function SiteFooter({ facts, current = '', wide = false }: { facts: Facts; current?: string; wide?: boolean }) {
-  return (
-    <footer
-      data-site-footer
-      class="relative isolate mt-auto before:absolute before:inset-0 before:-z-1 before:border-t before:border-border before:bg-glass before:backdrop-blur-[14px] before:backdrop-saturate-130"
-    >
-      <div
-        class={cn(
-          'mx-auto grid grid-cols-[minmax(0,1fr)] gap-8 pt-9 pb-6',
-          wide ? 'w-[min(1600px,calc(100%-40px))]' : 'w-[min(1280px,calc(100%-40px))]',
-        )}
-      >
-        <div class="grid grid-cols-[1.5fr_1fr_1fr_1fr] gap-8 max-[640px]:grid-cols-2 max-[640px]:gap-6">
-          <Brand />
-          <Columns current={current} />
-        </div>
-        <div class="flex flex-wrap justify-between gap-x-4 gap-y-1.5 border-t pt-5 text-xs text-muted-foreground">
-          <span safe>{`Free and open, MIT, v${facts.version}`}</span>
-          <span>A palette is colors and post numbers, never code</span>
-        </div>
       </div>
     </footer>
   )

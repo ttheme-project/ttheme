@@ -14,4 +14,14 @@ function Kbd({ class: className, ...props }: PropsWithChildren<Omit<JSX.HtmlTag,
   )
 }
 
-export { Kbd }
+function ShortcutKbd({ letter, class: className }: { letter: string; class?: string }) {
+  return (
+    <Kbd class={className}>
+      <span data-key="apple">⌘</span>
+      <span data-key="other">ctrl</span>
+      <span safe>{letter}</span>
+    </Kbd>
+  )
+}
+
+export { Kbd, ShortcutKbd }

@@ -9,7 +9,8 @@ import {
   ComboboxLink,
   ComboboxList,
 } from '@/components/ui/combobox'
-import { Kbd } from '@/components/ui/kbd'
+import { Empty, EmptyActions, EmptyFace, EmptyTitle } from '@/components/ui/empty'
+import { ShortcutKbd } from '@/components/ui/kbd'
 import { MeltCard } from '@/components/ui/melt-card'
 import { Popover } from '@/components/ui/popover'
 import type { FoundWork } from '@/lib/found'
@@ -34,8 +35,6 @@ export const SEARCH_FIELD = 'site-search-field'
 
 const ROW =
   'group/row flex min-h-10 min-w-0 items-center gap-3 rounded-xl px-2.5 py-1.5 text-sm outline-none transition-colors duration-150 data-highlighted:bg-muted'
-
-const NOTE = 'grid justify-items-center gap-2 px-4 py-8 text-center text-sm text-muted-foreground'
 
 export type Arts = ReadonlyMap<string, Pick<SearchWork, 'art' | 'facets'>>
 
@@ -268,19 +267,19 @@ export function SearchShelves({ view }: { view: SearchView }) {
         <p class="px-2.5 py-2 text-xs text-muted-foreground" safe>{`Looking up “${view.query}”…`}</p>
       ) : null}
       {empty && view.state !== 'naming' ? (
-        <div class={NOTE}>
-          <strong class="font-semibold text-foreground">
+        <Empty size="block">
+          <EmptyTitle>
             <span safe>
               {view.state === 'failed' ? `No work matches “${view.query}”` : `No work called “${view.label}” yet`}
             </span>{' '}
-            <span aria-hidden="true">( ˘ω˘ )</span>
-          </strong>
-          <span>
+            <EmptyFace />
+          </EmptyTitle>
+          <span class="text-sm">
             {view.state === 'failed'
               ? 'The name lookup did not answer — ask for one, or make it yourself.'
               : 'Look for its work by title, ask for one, or make it yourself.'}
           </span>
-          <span class="mt-2 flex flex-wrap justify-center gap-2">
+          <EmptyActions>
             <LinkButton variant="outline" size="sm" href={view.request} target="_blank" rel="noopener">
               Request a character
               <NewTab />
@@ -288,8 +287,8 @@ export function SearchShelves({ view }: { view: SearchView }) {
             <LinkButton size="sm" href={view.make}>
               Make one
             </LinkButton>
-          </span>
-        </div>
+          </EmptyActions>
+        </Empty>
       ) : null}
     </>
   )
@@ -350,10 +349,7 @@ export function SiteSearch() {
             class="flex h-10 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-full border border-border bg-card pr-2 pl-3.5 text-left shadow-sm transition-colors outline-none hover:bg-muted/65 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <WornLabel />
-            <Kbd class="flex-none header-search:hidden">
-              <span data-key="apple">⌘</span>
-              <span data-key="other">ctrl</span>k
-            </Kbd>
+            <ShortcutKbd letter="k" class="flex-none header-search:hidden" />
           </button>
           <label
             id={SEARCH_FIELD}
@@ -392,7 +388,7 @@ export function SiteSearch() {
             id={SEARCH_LIST}
             label="palettes by work"
             data-search-list
-            class="grid min-h-0 flex-1 auto-rows-max grid-cols-[minmax(0,1fr)] gap-1.5 overflow-y-auto overscroll-contain p-2"
+            class="grid min-h-0 flex-1 auto-rows-max grid-cols-[minmax(0,1fr)] gap-1.5 overflow-y-auto overscroll-contain scrollbar-gutter-stable p-2"
           />
           <div data-search-foot />
         </Popover>

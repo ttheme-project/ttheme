@@ -1,6 +1,8 @@
 import { escapeHtml } from '@kitajs/html'
-import { Search, Trash2, Undo2 } from 'lucide'
+import { Trash2, Undo2 } from 'lucide'
 import { Button } from '@/components/ui/button'
+import { Empty, EmptyFace } from '@/components/ui/empty'
+import { SearchField } from '@/components/ui/search-field'
 import { TabsPanel } from '@/components/ui/tabs'
 import type { DraftList } from '@/lib/builder-view'
 import { Icon } from '@/lib/icons'
@@ -74,11 +76,11 @@ export function DraftEntries({ list }: { list: DraftList }) {
         </section>
       ))}
       {list.count === 0 ? (
-        <p class="px-2 py-6 text-center text-sm text-muted-foreground">No drafts in this browser</p>
+        <Empty>No drafts in this browser</Empty>
       ) : list.groups.length === 0 ? (
-        <p class="px-2 py-6 text-center text-sm text-muted-foreground">
-          {escapeHtml(`No draft matches '${list.query}'`)} <span aria-hidden="true">( ˘ω˘ )</span>
-        </p>
+        <Empty>
+          {escapeHtml(`No draft matches “${list.query}”`)} <EmptyFace />
+        </Empty>
       ) : null}
     </>
   )
@@ -100,21 +102,7 @@ export function DraftsPanel({ list }: { list: DraftList }) {
         </span>
       </div>
       <search class="px-2 pt-2" data-drafts-search hidden={list.count === 0}>
-        <label class="flex h-8 items-center gap-2 rounded-lg border border-border bg-card px-2.5 has-focus-visible:border-ring">
-          <Icon node={Search} class="size-3.5 flex-none text-muted-foreground" />
-          <input
-            type="search"
-            data-draft-search
-            aria-label="search the drafts"
-            placeholder="Search the drafts"
-            spellcheck="false"
-            autocomplete="off"
-            autocapitalize="none"
-            autocorrect="off"
-            enterkeyhint="search"
-            class="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-faint-foreground"
-          />
-        </label>
+        <SearchField size="sm" data-draft-search aria-label="search the drafts" placeholder="Search the drafts" />
       </search>
       <div data-drafts-list class="px-2">
         <DraftEntries list={list} />

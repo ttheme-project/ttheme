@@ -41,7 +41,7 @@ The design system is the Design System artifact https://claude.ai/artifact/D3Ttw
 - A list of palettes is fetched, never inlined, and no widget waits on it to show what the page drew.
 - A widget re-renders a fragment with the same KitaJS component the server used.
 - Every command a page offers to copy is a `CommandRow`.
-- A tip shows only after a copy (`flash()`), never on hover or focus; the docs' floating back-to-top button alone names itself on hover and focus.
+- A tip shows only after a copy (`flash()`), never on hover or focus; the docs' floating back-to-top button names itself on hover and focus, and a support table's mark opens its note on hover.
 - A keyboard shortcut goes through `client/keys.ts`, and a single key never fires with a modifier held, in a field or during an IME composition.
 - A search field is `autocapitalize="none"` and `autocorrect="off"`.
 - `Dialog`, `Popover`, `Tabs`, `Collapsible`, `Combobox`, `Toggle` and `ToggleGroup` are Base UI's parts on native elements, with Base UI's event and attribute names; a feature only composes them.
@@ -75,7 +75,6 @@ The design system is the Design System artifact https://claude.ai/artifact/D3Ttw
 - The header's fold never moves the page, and its hand-off between pages is CSS animations, not script.
 - Every terminal window the site draws goes through `TerminalFrame` (the builder's `MockWindow`), and nested corners share a center.
 - One stylesheet colors every terminal screen: never color a run with a class or an inline style.
-- The landing is the one page allowed a louder layer; every other page stays soft.
 - A kaomoji is always `aria-hidden`.
 - The landing's hero never moves under its visitor.
 - The CLI's scenes are computed inside the render, so the browser bundle holds none of them.

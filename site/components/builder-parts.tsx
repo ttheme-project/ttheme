@@ -23,6 +23,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { DialogTrigger } from '@/components/ui/dialog'
+import { Empty, EmptyFace } from '@/components/ui/empty'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverTrigger } from '@/components/ui/popover'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
@@ -468,9 +469,9 @@ export function ColorsPanel({ rows, format }: { rows: Rows; format: RowFormat })
           <PairRows pairs={rows.pairs} />
         </div>
       </Group>
-      <p data-rows-empty hidden={!rows.empty} class="px-4 py-6 text-center text-sm text-muted-foreground">
-        Nothing changed yet <span aria-hidden="true">( ˘ω˘ )</span>
-      </p>
+      <Empty data-rows-empty hidden={!rows.empty}>
+        Nothing changed yet <EmptyFace />
+      </Empty>
       <div data-picker hidden class="absolute inset-x-3 z-20" />
     </section>
   )

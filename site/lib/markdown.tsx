@@ -1,5 +1,16 @@
 import { escapeHtml } from '@kitajs/html'
-import { Check, ChevronRight, Copy, type IconNode, Info, Lightbulb, TriangleAlert } from 'lucide'
+import {
+  Check,
+  ChevronRight,
+  CircleCheck,
+  CircleX,
+  Contrast,
+  Copy,
+  type IconNode,
+  Info,
+  Lightbulb,
+  TriangleAlert,
+} from 'lucide'
 import { Marked, Renderer, type Token, type Tokens } from 'marked'
 import { type SimpleIcon, siGithub, siNpm, siX } from 'simple-icons'
 import { ChoiceRow, CommandRow, TABBED, type Tabbed } from '@/components/command-row'
@@ -10,6 +21,7 @@ import { TerminalScreen } from '@/components/terminal'
 import { TerminalFrame } from '@/components/terminal-frame'
 import { TerminalName } from '@/components/terminal-list'
 import { buttonVariants } from '@/components/ui/button'
+import { Popover, PopoverTrigger } from '@/components/ui/popover'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { highlightHtml } from '@/lib/highlight'
 import { BrandIcon, Icon } from '@/lib/icons'
@@ -18,6 +30,7 @@ import { idsOf, playPins, readPins, swatchOf } from '@/lib/pins-play'
 import { html } from '@/lib/render'
 import { textLines, widthOf } from '@/lib/terminal'
 import type { Theme } from '@/lib/themes'
+import { cn } from '@/lib/utils'
 
 export interface Heading {
   depth: 2 | 3
@@ -69,6 +82,69 @@ const TONES = {
 } satisfies Record<string, Tone>
 
 const CALLOUT_ICONS: Record<Tone, IconNode> = { note: Info, tip: Lightbulb, warning: TriangleAlert }
+
+interface Mark {
+  node: IconNode
+  label: string
+  tone: string
+}
+
+const MARK = /^([✓△✗])(?:\s+([\s\S]+))?$/
+
+const MARKS = {
+  '✓': { node: CircleCheck, label: 'Supported', tone: 'text-primary' },
+  '△': { node: Contrast, label: 'Partly supported', tone: 'text-soft-foreground' },
+  '✗': { node: CircleX, label: 'Not supported', tone: 'text-muted-foreground' },
+} as const satisfies Record<string, Mark>
+
+function markOf(symbol: string | undefined): Mark | undefined {
+  return symbol !== undefined && Object.hasOwn(MARKS, symbol) ? MARKS[symbol as keyof typeof MARKS] : undefined
+}
+
+function SupportMark({ mark }: { mark: Mark }) {
+  return (
+    <>
+      <Icon node={mark.node} class={cn('size-4', mark.tone)} />
+      <span class="sr-only" safe>
+        {mark.label}
+      </span>
+    </>
+  )
+}
+
+function supportCell(mark: Mark, id: string, safeNote: string | undefined): string {
+  if (!safeNote)
+    return html(
+      <span class="inline-flex h-5 items-center align-top">
+        <SupportMark mark={mark} />
+      </span>,
+    )
+
+  const trigger = (
+    <PopoverTrigger
+      popover={id}
+      openOnHover
+      delay={100}
+      render={(props) => (
+        <button
+          {...props}
+          class={cn(buttonVariants({ variant: 'ghost', size: 'chip' }), 'h-5 gap-1 -ml-1.5 px-1.5 align-top')}
+        >
+          <SupportMark mark={mark} />
+          <Icon node={Info} class="size-3 text-muted-foreground" />
+        </button>
+      )}
+    />
+  )
+
+  const note = (
+    <Popover id={id} variant="note" align="start" label={mark.label}>
+      {safeNote}
+    </Popover>
+  )
+
+  return html(trigger) + html(note)
+}
 
 const KEY =
   /^(?:(?:ctrl|alt|shift)\+|⇧)?(?:enter|esc|tab|space|bksp|del|home|end|pgup|pgdn|[↑↓←→]+|[a-zA-Z0-9?,.=+])$|^⇧$/
@@ -319,6 +395,7 @@ function markdown(doc: Doc, place: Place): Marked {
   const taken = new Map<string, number>()
   let folded = false
   let groups = 0
+  let notes = 0
 
   return new Marked({
     gfm: true,
@@ -446,10 +523,19 @@ function markdown(doc: Doc, place: Place): Marked {
       tablecell(token) {
         const name = plainOf(token.tokens)
         const terminal = place.terminal(name)
-
-        if (!terminal) return Renderer.prototype.tablecell.call(this, token)
+        const marked = token.header ? null : MARK.exec(token.text.trim())
+        const mark = markOf(marked?.[1])
         const tag = token.header ? 'th' : 'td'
         const align = token.align ? ` align="${token.align}"` : ''
+
+        if (mark) {
+          notes += 1
+          const safeNote = marked?.[2] ? renderInline(marked[2]) : undefined
+
+          return `<${tag}${align}>${supportCell(mark, `support-note-${notes}`, safeNote)}</${tag}>\n`
+        }
+
+        if (!terminal) return Renderer.prototype.tablecell.call(this, token)
 
         return `<${tag}${align}>${html(<TerminalName name={name} url={terminal.url} src={terminal.icon} />)}</${tag}>\n`
       },

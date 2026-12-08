@@ -18,7 +18,7 @@ const AHEAD: Point = { x: 22, y: 20 }
 const GROW = 0.5
 const SPACE = 5
 const HALF = Math.PI / 2
-const TEXT = '[data-lead-footer-body] > *, [data-lead-footer-line]'
+const TEXT = '[data-footer-body] > *, [data-footer-line]'
 
 class PillTrain extends HTMLElement {
   #footer: HTMLElement | null = null
@@ -108,7 +108,7 @@ class PillTrain extends HTMLElement {
   }
 
   connectedCallback() {
-    this.#footer = this.closest<HTMLElement>('[data-lead-footer]')
+    this.#footer = this.closest<HTMLElement>('[data-footer]')
     this.#pills = Array.from(this.querySelectorAll<HTMLElement>('i'), (node) => ({
       node,
       width: 0,

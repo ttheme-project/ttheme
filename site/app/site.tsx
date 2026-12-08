@@ -5,7 +5,6 @@ import { BuilderPage } from '@/components/builder-page'
 import { Credits } from '@/components/credits'
 import { DocsIndex, DocsPage } from '@/components/docs'
 import { Home } from '@/components/home'
-import { NoSuchMarketplace, NoSuchPalette } from '@/components/marketplace-frame'
 import { Missing } from '@/components/missing'
 import { FoundView, HERO_SIZES, WorkView } from '@/components/work-page'
 import { MarketplaceWorkspace } from '@/components/workspace'
@@ -296,7 +295,14 @@ function workspace(marketplace: Marketplace | null, palettes: Theme[], theme: Th
 function noMarketplace(id: string): Response {
   return page(
     { title: 'ttheme — no such marketplace', description: STORE, status: 404, cache: RETRY },
-    <NoSuchMarketplace id={id} facts={facts} />,
+    <Missing
+      title="No such marketplace"
+      text={`No repository with the ttheme-marketplace topic publishes ${id}. The list is refreshed from GitHub every hour.`}
+      facts={facts}
+      face
+      current={BROWSE_PATH}
+      back={{ href: MARKETPLACES_PATH, label: 'Back to Every Marketplace' }}
+    />,
   )
 }
 
@@ -352,7 +358,14 @@ async function foundWork(id: string): Promise<Response> {
 function noPalette(id: string, name: string): Response {
   return page(
     { title: 'ttheme — no such palette', description: STORE, status: 404, cache: RETRY },
-    <NoSuchPalette id={id} name={name} facts={facts} />,
+    <Missing
+      title="No such palette"
+      text={`${id} has no palette named ${name}. It may have been renamed or removed.`}
+      facts={facts}
+      face
+      current={BROWSE_PATH}
+      back={{ href: marketplacePath(id), label: 'Back to Its Marketplace' }}
+    />,
   )
 }
 

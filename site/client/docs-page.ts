@@ -48,8 +48,13 @@ class DocsPage extends HTMLElement {
       const still = page.scrollHeight <= page.clientHeight
       const top = nav ? Number.parseFloat(getComputedStyle(nav).top) || 0 : 0
       const bottom = main?.getBoundingClientRect().bottom
+      const footer = document.querySelector('[data-site-footer]')?.getBoundingClientRect().top
+      const lift = footer === undefined ? 0 : Math.max(0, Math.ceil(window.innerHeight - footer))
 
-      if (back) back.hidden = still
+      if (back) {
+        back.hidden = still
+        back.style.translate = lift > 0 ? `0 ${-lift}px` : ''
+      }
 
       if (!nav || bottom === undefined) return
       this.style.setProperty('--docs-room', `${Math.max(0, Math.floor(bottom - top))}px`)
@@ -74,6 +79,26 @@ class DocsPage extends HTMLElement {
     if (!first) return
     event.preventDefault()
     location.assign(first.href)
+  }
+
+  #opening = (event: Event) => {
+    const menu = event.target
+
+    if (!(menu instanceof HTMLElement) || menu.id !== 'docs-menu' || (event as ToggleEvent).newState !== 'open') return
+    requestAnimationFrame(() => this.#reveal(menu))
+  }
+
+  #reveal(menu: HTMLElement) {
+    const list = menu.querySelector<HTMLElement>('[data-docs-list]')
+    const current = list?.querySelector<HTMLElement>('a[aria-current="page"]')
+
+    if (!list || !current) return
+    const room = list.getBoundingClientRect()
+    const spot = current.getBoundingClientRect()
+
+    if (room.height === 0 || (spot.top >= room.top && spot.bottom <= room.bottom)) return
+    const unscaled = list.offsetHeight / room.height
+    list.scrollTop += (spot.top - room.top - (room.height - spot.height) / 2) * unscaled
   }
 
   #keydown = (event: KeyboardEvent) => {
@@ -215,6 +240,7 @@ class DocsPage extends HTMLElement {
     this.addEventListener('input', this.#input)
     this.addEventListener('keydown', this.#submit)
     this.addEventListener('click', this.#follow)
+    this.addEventListener('beforetoggle', this.#opening, true)
     document.addEventListener('keydown', this.#keydown)
     window.addEventListener('hashchange', this.#arrive)
 
@@ -235,6 +261,7 @@ class DocsPage extends HTMLElement {
     this.removeEventListener('input', this.#input)
     this.removeEventListener('keydown', this.#submit)
     this.removeEventListener('click', this.#follow)
+    this.removeEventListener('beforetoggle', this.#opening, true)
     document.removeEventListener('keydown', this.#keydown)
     window.removeEventListener('hashchange', this.#arrive)
 

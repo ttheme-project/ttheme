@@ -1,6 +1,7 @@
-import { Plus, Search } from 'lucide'
+import { Plus } from 'lucide'
 import { LinkButton } from '@/components/ui/button'
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
+import { Empty, EmptyActions, EmptyFace, EmptyTitle } from '@/components/ui/empty'
+import { SearchField } from '@/components/ui/search-field'
 import { type FoundCast, type FoundMember, nativeLang } from '@/lib/found'
 import { Icon, NewTab } from '@/lib/icons'
 import { makePath } from '@/lib/names'
@@ -99,22 +100,7 @@ export function CastSearch({ id, work, lang }: { id: string; work: string; lang:
   return (
     <cast-search data-work={id} data-name={work} data-lang={lang ?? ''} class="grid grid-cols-[minmax(0,1fr)] gap-4.5">
       <search class="max-w-[420px]">
-        <InputGroup class="h-11">
-          <InputGroupAddon>
-            <Icon node={Search} />
-          </InputGroupAddon>
-          <InputGroupInput
-            type="search"
-            name="cast"
-            placeholder="Find another character"
-            aria-label="find another character"
-            spellcheck="false"
-            autocomplete="off"
-            autocapitalize="none"
-            autocorrect="off"
-            enterkeyhint="search"
-          />
-        </InputGroup>
+        <SearchField size="lg" name="cast" placeholder="Find another character" aria-label="find another character" />
       </search>
       <div data-found class="grid grid-cols-[minmax(0,1fr)] gap-3.5" />
     </cast-search>
@@ -159,22 +145,24 @@ export function CastFound({
   }
 
   return (
-    <div class="grid justify-items-start gap-3.5">
-      <p class={NOTE}>
+    <Empty size="block">
+      <EmptyTitle>
         No{' '}
-        <span translate="no" class="font-semibold text-foreground" safe>
+        <span translate="no" safe>
           “{query}”
         </span>{' '}
         among the characters of{' '}
-        <span translate="no" class="font-semibold text-foreground" safe>
+        <span translate="no" safe>
           {work}
         </span>{' '}
-        <span aria-hidden="true">( ˘ω˘ )</span>
-      </p>
-      <LinkButton variant="outline" size="sm" href={requestUrl(`${query}, ${work}`)} target="_blank" rel="noopener">
-        Request a character
-        <NewTab />
-      </LinkButton>
-    </div>
+        <EmptyFace />
+      </EmptyTitle>
+      <EmptyActions>
+        <LinkButton variant="outline" size="sm" href={requestUrl(`${query}, ${work}`)} target="_blank" rel="noopener">
+          Request a character
+          <NewTab />
+        </LinkButton>
+      </EmptyActions>
+    </Empty>
   )
 }

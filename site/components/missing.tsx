@@ -1,3 +1,4 @@
+import { escapeHtml } from '@kitajs/html'
 import { BookOpen, ChevronDown, Compass, Paintbrush } from 'lucide'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverTrigger } from '@/components/ui/popover'
@@ -8,10 +9,13 @@ import { BROWSE_PATH } from '@/lib/gallery'
 import { Icon } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import { Eye } from './mark'
+import { PageHead } from './page-head'
 import { SiteFooter } from './site-footer'
 import { SiteHeader } from './site-header'
 
 const FACE = 'missing-face'
+
+const HOME = { href: '/', label: 'Back Home' }
 
 const WAYS = 'missing-ways'
 
@@ -73,28 +77,27 @@ export function Missing({
   text,
   facts,
   face = false,
+  current = '',
+  back = HOME,
 }: {
   title: string
   text: string
   facts: Facts
   face?: boolean
+  current?: string
+  back?: { href: string; label: string }
 }) {
   return (
     <div class="ground flex min-h-dvh flex-col">
-      <SiteHeader current="" facts={facts} />
+      <SiteHeader current={current} facts={facts} />
       <main id="content" class="mx-auto grid w-[min(1280px,calc(100%-40px))] grid-cols-[minmax(0,1fr)] gap-5 pt-5">
         <div
           class={cn('grid gap-3 pt-8 pb-16', face ? 'justify-items-center pt-40 text-center' : 'justify-items-start')}
         >
           {face ? <Face /> : null}
-          <h1 class="font-display text-display-lg font-black" safe>
-            {title}
-          </h1>
-          <p class="max-w-[68ch] text-soft-foreground" safe>
-            {text}
-          </p>
-          <a href="/" class="text-sm font-medium text-primary underline-offset-4 hover:underline">
-            Back home
+          <PageHead title={title} safeLede={escapeHtml(text)} class={face ? 'justify-items-center' : undefined} />
+          <a href={back.href} class="text-sm font-medium text-primary underline-offset-4 hover:underline" safe>
+            {back.label}
           </a>
         </div>
       </main>

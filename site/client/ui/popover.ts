@@ -17,6 +17,14 @@ let input = ''
 
 let following = 0
 
+const DELAY = 300
+
+const CLOSE_DELAY = 0
+
+const waits = new WeakMap<Element, number>()
+
+const hovered = new WeakSet<Element>()
+
 function isPopup(target: EventTarget | null): target is HTMLElement {
   return target instanceof HTMLElement && target.matches('[data-slot="popover"]')
 }
@@ -152,10 +160,58 @@ document.addEventListener(
 
     if (!trigger || !isPopup(popup)) return
     anchors.set(popup, trigger)
+    window.clearTimeout(waits.get(popup))
+
+    if (hovered.has(popup) && popup.matches(':popover-open')) {
+      hovered.delete(popup)
+      event.preventDefault()
+
+      return
+    }
+
     note('trigger-press', popup)
   },
   true,
 )
+
+function hoverTrigger(event: PointerEvent): HTMLElement | null {
+  if (event.pointerType === 'touch' || !(event.target instanceof Element)) return null
+  const trigger = event.target.closest<HTMLElement>('[data-slot="popover-trigger"][data-open-on-hover]')
+
+  return trigger && !trigger.contains(event.relatedTarget as Node | null) ? trigger : null
+}
+
+function hover(trigger: HTMLElement, open: boolean) {
+  const popup = document.getElementById(trigger.getAttribute('popovertarget') ?? '')
+
+  if (!isPopup(popup) || (!open && !hovered.has(popup))) return
+  window.clearTimeout(waits.get(popup))
+  const wait = Number((open ? trigger.dataset.delay : trigger.dataset.closeDelay) ?? (open ? DELAY : CLOSE_DELAY))
+
+  waits.set(
+    popup,
+    window.setTimeout(() => {
+      if (!open) return hide(popup, 'trigger-hover')
+
+      if (popup.matches(':popover-open')) return
+      anchors.set(popup, trigger)
+      hovered.add(popup)
+      show(popup, 'trigger-hover')
+    }, wait),
+  )
+}
+
+document.addEventListener('pointerover', (event) => {
+  const trigger = hoverTrigger(event)
+
+  if (trigger) hover(trigger, true)
+})
+
+document.addEventListener('pointerout', (event) => {
+  const trigger = hoverTrigger(event)
+
+  if (trigger) hover(trigger, false)
+})
 
 document.addEventListener(
   'beforetoggle',
@@ -168,6 +224,7 @@ document.addEventListener(
     const trigger = reason === 'trigger-press' ? (anchors.get(popup) ?? null) : null
 
     if (!opening) {
+      hovered.delete(popup)
       emit(popup, 'openchange', { open: false, reason, trigger }, false)
       mark(popup, false)
       rest(popup)

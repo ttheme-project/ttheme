@@ -5,6 +5,7 @@ import type { Facts } from '@/lib/facts'
 import { Icon } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import { AppBar } from './app-bar'
+import { SiteFooter } from './site-footer'
 import { SiteHeader } from './site-header'
 
 type Props = PropsWithChildren<Omit<JSX.HtmlTag, 'class'> & { class?: string }>
@@ -22,6 +23,7 @@ export function WorkspacePage({
       <SiteHeader current={current} facts={facts} fixed />
       {children}
       <AppBar facts={facts}>{status}</AppBar>
+      <SiteFooter facts={facts} current={current} class="app:hidden" />
     </div>
   )
 }

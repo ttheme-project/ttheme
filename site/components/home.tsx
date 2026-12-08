@@ -9,7 +9,7 @@ import { ArtCallDialog } from './art-call'
 import { CommandRow, InitRow } from './command-row'
 import { CharacterCard, CommunityCard, FreeCard, MakeCard, PictureCard } from './home-features'
 import { LeadCredits, LeadHero, LeadWorld } from './lead-stage'
-import { LandingFooter } from './site-footer'
+import { SiteFooter } from './site-footer'
 import { SiteHeader } from './site-header'
 import { FIRST_TABS, TabWindow } from './tab-window'
 import { TerminalList } from './terminal-list'
@@ -124,7 +124,7 @@ export function Home({
           </section>
         </div>
       </main>
-      <LandingFooter facts={facts} />
+      <SiteFooter facts={facts} />
       <ArtCallDialog lead={theme} stickers={stickers} />
       <kaomoji-rain>
         <div aria-hidden="true" class="pointer-events-none fixed inset-0 z-50 overflow-hidden" />

@@ -1,12 +1,12 @@
 import { escapeHtml, type PropsWithChildren } from '@kitajs/html'
-import { ArrowUp, ChevronDown, ChevronLeft, ChevronRight, Menu, Search, TableOfContents } from 'lucide'
+import { ArrowUp, ChevronDown, ChevronLeft, ChevronRight, Menu, TableOfContents } from 'lucide'
 import { siGithub } from 'simple-icons'
 import { Button, LinkButton } from '@/components/ui/button'
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
-import { Kbd } from '@/components/ui/kbd'
+import { Empty, EmptyFace } from '@/components/ui/empty'
 import { Popover, PopoverTrigger } from '@/components/ui/popover'
 import { RowLink } from '@/components/ui/row'
+import { SearchField } from '@/components/ui/search-field'
 import { DOCS, DOCS_HOME, DOCS_PATH, type DocLink, REPOSITORY } from '@/lib/docs'
 import type { Facts } from '@/lib/facts'
 import { BrandIcon, Icon } from '@/lib/icons'
@@ -28,70 +28,59 @@ function DocsNav({ path }: { path: string }) {
         <nav
           {...props}
           aria-label="docs"
-          class={`${GLASS} top-34 left-5 m-0 max-h-[calc(100dvh-10rem)] w-72 max-w-[calc(100vw-2.5rem)] content-start gap-1 overflow-y-auto rounded-xl p-3 text-foreground shadow-lg inset-auto open:grid docs-side:sticky docs-side:top-(--clearance) docs-side:grid docs-side:max-h-[min(100dvh_-_var(--clearance)_-_--spacing(3),var(--docs-room,100dvh))] docs-side:w-auto docs-side:self-start docs-side:shadow-none`}
+          class={`${GLASS} top-34 left-5 m-0 max-h-[calc(100dvh-10rem)] w-72 max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-xl text-foreground shadow-lg inset-auto open:flex docs-side:sticky docs-side:top-(--clearance) docs-side:flex docs-side:max-h-[min(100dvh_-_var(--clearance)_-_--spacing(3),var(--docs-room,100dvh))] docs-side:w-auto docs-side:self-start docs-side:shadow-none`}
         />
       )}
     >
       <search data-docs-search>
-        <InputGroup>
-          <InputGroupAddon>
-            <Icon node={Search} />
-          </InputGroupAddon>
-          <InputGroupInput
-            type="search"
-            name="docs-query"
-            placeholder="Search docs"
-            aria-label="Search docs"
-            aria-keyshortcuts="Meta+K Control+K"
-            spellcheck="false"
-            autocomplete="off"
-            autocapitalize="none"
-            autocorrect="off"
-            enterkeyhint="go"
-          />
-          <InputGroupAddon align="inline-end">
-            <Kbd>
-              <span data-key="apple">⌘</span>
-              <span data-key="other">ctrl</span>k
-            </Kbd>
-          </InputGroupAddon>
-        </InputGroup>
+        <SearchField
+          name="docs-query"
+          placeholder="Search docs"
+          aria-label="Search docs"
+          enterkeyhint="go"
+          shortcut="k"
+        />
       </search>
-      <ul data-group class="mt-2.5 grid">
-        <li data-terms={termsOf(DOCS_HOME.title, DOCS_HOME.title, DOCS_HOME.toc)}>
-          <RowLink
-            href={DOCS_PATH}
-            aria-current={path === DOCS_PATH ? 'page' : undefined}
-            class="h-auto py-1 font-medium"
-          >
-            {escapeHtml(DOCS_HOME.title)}
-          </RowLink>
-        </li>
-      </ul>
-      {DOCS.map((group) => (
-        <section data-group class="grid gap-0.5">
-          <p class="mt-2.5 mb-0.5 flex items-center gap-1.5 px-2.5 text-2xs font-bold tracking-caps text-muted-foreground uppercase">
-            <DocGroupIcon group={group.slug} class="size-3.25 flex-none" />
-            <span safe>{group.title}</span>
-          </p>
-          <ul class="grid">
-            {group.pages.map((page) => (
-              <li data-terms={termsOf(page.title, page.label, page.toc)}>
-                <RowLink
-                  href={page.path}
-                  aria-current={page.path === path ? 'page' : undefined}
-                  class="h-auto py-1 font-medium"
-                >
-                  {escapeHtml(page.label)}
-                </RowLink>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-      <p data-none hidden class="px-2.5 py-3 text-sm text-muted-foreground">
-        No page matches ( ˘ω˘ )
-      </p>
+      <div
+        data-docs-list
+        class="grid min-h-0 content-start gap-1 overflow-y-auto overscroll-contain scrollbar-gutter-stable px-3 pb-3"
+      >
+        <ul data-group class="mt-2.5 grid">
+          <li data-terms={termsOf(DOCS_HOME.title, DOCS_HOME.title, DOCS_HOME.toc)}>
+            <RowLink
+              href={DOCS_PATH}
+              aria-current={path === DOCS_PATH ? 'page' : undefined}
+              class="h-auto py-1 font-medium"
+            >
+              {escapeHtml(DOCS_HOME.title)}
+            </RowLink>
+          </li>
+        </ul>
+        {DOCS.map((group) => (
+          <section data-group class="grid gap-0.5">
+            <p class="mt-2.5 mb-0.5 flex items-center gap-1.5 px-2.5 text-2xs font-bold tracking-caps text-muted-foreground uppercase">
+              <DocGroupIcon group={group.slug} class="size-3.25 flex-none" />
+              <span safe>{group.title}</span>
+            </p>
+            <ul class="grid">
+              {group.pages.map((page) => (
+                <li data-terms={termsOf(page.title, page.label, page.toc)}>
+                  <RowLink
+                    href={page.path}
+                    aria-current={page.path === path ? 'page' : undefined}
+                    class="h-auto py-1 font-medium"
+                  >
+                    {escapeHtml(page.label)}
+                  </RowLink>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        <Empty data-none hidden>
+          No page matches <EmptyFace />
+        </Empty>
+      </div>
     </Popover>
   )
 }
@@ -123,7 +112,7 @@ function DocsToc({ toc }: { toc: Heading[] }) {
   return (
     <aside
       aria-labelledby="docs-toc"
-      class="sticky top-(--clearance) hidden max-h-[min(100dvh_-_var(--clearance)_-_--spacing(3),var(--docs-room,100dvh))] content-start gap-3 overflow-y-auto pt-3 docs-toc:grid"
+      class="sticky top-(--clearance) hidden max-h-[min(100dvh_-_var(--clearance)_-_--spacing(3),var(--docs-room,100dvh))] content-start gap-3 overflow-y-auto scrollbar-gutter-stable pt-3 docs-toc:grid"
     >
       <p
         id="docs-toc"
@@ -267,7 +256,7 @@ export function DocsFrame({
           </LinkButton>
         </docs-page>
       </div>
-      <SiteFooter facts={facts} wide />
+      <SiteFooter facts={facts} />
     </div>
   )
 }

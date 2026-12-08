@@ -28,6 +28,7 @@ const { sceneLines, useOf } = await imp('lib/sessions.ts')
 const { homeFeatures } = await imp('lib/home-features.ts')
 const { builderData } = await imp('lib/builder-page.ts')
 const { Icon } = await imp('lib/icons.tsx')
+const { renderDoc } = await imp('lib/markdown.tsx')
 const pkg = (await import(`${SITE}/../package.json`)).default
 const repo = (await import(`${SITE}/repo.json`)).default
 const castFile = (await import(`${SITE}/cast.json`)).default
@@ -42,6 +43,8 @@ const ui = {
   ...(await imp('components/ui/toggle.tsx')),
   ...(await imp('components/ui/toggle-group.tsx')),
   ...(await imp('components/ui/input-group.tsx')),
+  ...(await imp('components/ui/empty.tsx')),
+  ...(await imp('components/ui/search-field.tsx')),
 }
 const parts = {
   ...(await imp('components/browse.tsx')),
@@ -54,6 +57,7 @@ const parts = {
   ...(await imp('components/home-features.tsx')),
   ...(await imp('components/mode-switch.tsx')),
   ...(await imp('components/nav-drawer.tsx')),
+  ...(await imp('components/page-head.tsx')),
   ...(await imp('components/palette-parts.tsx')),
   ...(await imp('components/site-footer.tsx')),
   ...(await imp('components/site-header.tsx')),
@@ -418,28 +422,39 @@ const cards: Card[] = [
     },
   },
   {
-    name: 'InputGroup',
+    name: 'Empty',
+    group: PRIMITIVES,
+    body: async () =>
+      page(`<div style="display:grid;grid-template-columns:300px 420px;gap:32px;align-items:start">
+        ${cell('size="row" (a list that filters to nothing)', `<div class="rounded-xl border border-border">${await ui.Empty({ children: `No page matches ${await ui.EmptyFace({})}` })}</div>`)}
+        ${cell(
+          'size="block": EmptyTitle, a line, EmptyActions',
+          `<div class="rounded-xl border border-border">${await ui.Empty({
+            size: 'block',
+            children: `${await ui.EmptyTitle({ children: `No work matches “zzz” ${await ui.EmptyFace({})}` })}<span class="text-sm">Ask for one, or make it yourself.</span>${await ui.EmptyActions({ children: `${await LBtn({ variant: 'outline', size: 'sm', href: '#', children: 'Request a character' })}${await LBtn({ size: 'sm', href: '#', children: 'Make one' })}` })}`,
+          })}</div>`,
+        )}
+      </div>`),
+  },
+  {
+    name: 'SearchField',
     group: PRIMITIVES,
     body: async () => {
-      const side = cut(pages.workspace, 'data-slot="input-group"')
-      const cast = cut(await parts.CastSearch({ id: 'evangelion', work: 'Evangelion', lang: 'ja' }), '<search')
       const about = cut(pages.builder, 'data-panel-body="about"')
       const name = cut(about, '<label for="builder-about-name"')
-      const subject = cut(about, '<label for="builder-subject"')
+      const field = (size: string, label: string, shortcut?: string) =>
+        ui.SearchField({ size, placeholder: label, 'aria-label': label, shortcut })
 
-      return page(`<div style="display:grid;grid-template-columns:300px 420px;gap:32px;align-items:start">
+      return page(`<div style="display:grid;grid-template-columns:360px 360px;gap:32px;align-items:start">
         ${col(`
-          ${cell('InputGroup class="h-9" + Kbd (workspace sidebar)', side)}
-          ${cell('Input class="h-9 font-mono text-sm" (builder)', col(name + subject, 12))}
+          ${cell('size="sm" (the builder’s drafts)', await field('sm', 'Search the drafts'))}
+          ${cell('size="md" shortcut="k" (workspace sidebar)', await field('md', 'Search your favorite work or palette!', 'k'))}
+          ${cell('default, 40px, shortcut="k" (docs menu)', await field('default', 'Search docs', 'k'))}
+          ${cell('size="lg" (a work’s cast search)', await field('lg', 'Find another character'))}
         `)}
         ${col(`
-          ${cell('InputGroup class="h-11" (a work’s cast search)', cast)}
-          ${cell(
-            'InputGroup (40px default), addon inline-start',
-            await ui.InputGroup({
-              children: `${await ui.InputGroupAddon({ children: icon('Search') })}${await ui.InputGroupInput({ type: 'search', placeholder: 'Search docs', 'aria-label': 'search docs' })}`,
-            }),
-          )}
+          ${cell('InputGroup underneath: addon inline-start', await ui.InputGroup({ children: `${await ui.InputGroupAddon({ children: icon('Search') })}${await ui.InputGroupInput({ type: 'search', placeholder: 'Anything', 'aria-label': 'anything' })}` }))}
+          ${cell('Input class="h-9 font-mono text-sm" (builder)', name)}
         `)}
       </div>`)
     },
@@ -453,7 +468,7 @@ const cards: Card[] = [
       return page(
         row(
           `
-        ${cell('as written (ctrl k off Apple’s platforms)', await ui.Kbd({ children: '<span data-key="apple">⌘</span><span data-key="other">ctrl</span>k' }))}
+        ${cell('ShortcutKbd letter="k" (ctrl k off Apple’s platforms)', await ui.ShortcutKbd({ letter: 'k' }))}
         ${cell('on Apple’s platforms', await ui.Kbd({ children: '<span>⌘</span>k' }))}
         ${cell('at the end of the header’s search pill', `<div style="width:520px;display:flex">${pill}</div>`)}`,
           40,
@@ -473,10 +488,22 @@ const cards: Card[] = [
         cut(chips, 'popovertarget="workspace-gate"'),
       ]
       const pressed = (html: string) => retag(html, (tag) => tag.replace(/^<button/, '<button data-popup-open'))
+      const noteTable = renderDoc(
+        '# Support\n\nA lede.\n\n| | Palette | Picture |\n|---|---|---|\n| Ghostty | ✓ | △ One picture for the whole app, set by the tab in front. |\n| Alacritty | ✓ | ✗ |\n',
+        {
+          resolve: (href: string) => href,
+          verbs: [],
+          theme: () => undefined,
+          terminal: () => undefined,
+          docIcon: () => undefined,
+        },
+      ).safeBody
 
       return page(`<div style="display:grid;grid-template-columns:repeat(2,max-content);gap:32px;align-items:start">
         ${cell('variant="panel" inset="padded", align="start"', col(`${row(pressed(contrast))}${gatePanel}`, 8))}
         ${cell('the same, for the colors', col(`${row(pressed(colors))}${slotsPanel}`, 8))}
+        ${cell('variant="note", openOnHover: a support table’s △ and its note', col(`${row(pressed(cut(noteTable, 'data-open-on-hover')))}${opened(cut(noteTable, 'data-variant="note"'))}`, 8))}
+        ${cell('the table it sits in', `<div style="width:420px">${cut(noteTable, 'data-slot="table"')}</div>`)}
       </div>`)
     },
   },
@@ -715,18 +742,17 @@ const cards: Card[] = [
       const header = await parts.SiteHeader({ current: '/', facts })
       const fixed = await parts.SiteHeader({ current: '/', facts, fixed: true })
       const footer = await parts.SiteFooter({ facts })
-      const landing = await parts.LandingFooter({ facts })
       const mark = (await imp('components/mark.tsx')).Mark
       const lockup = (html: string) => cut(html, 'data-slot="lockup"')
 
       return page(
         col(`
         <div style="display:flex;gap:48px;align-items:end;flex-wrap:wrap">
-          ${cell('text-display-md (header, landing footer)', lockup(header))}
-          ${cell('text-display-sm (fixed header, footer)', row(lockup(fixed) + lockup(footer), 24))}
+          ${cell('text-display-md (header, footer)', row(lockup(header) + lockup(footer), 24))}
+          ${cell('text-display-sm (fixed header)', lockup(fixed))}
           ${cell('Mark alone, at 64px', `<span style="display:inline-flex;font-size:64px">${await mark()}</span>`)}
         </div>
-        ${cell('the landing footer’s mega Wordmark (leading 0.85), in --bg on --cu', `<div class="overflow-hidden rounded-xl" style="background:var(--cu);color:var(--bg);height:150px">${cut(landing, 'data-lead-footer-mega')}</div>`)}`),
+        ${cell('the footer’s mega Wordmark (leading 0.85), in --bg on --cu', `<div class="overflow-hidden rounded-xl" style="background:var(--cu);color:var(--bg);height:150px">${cut(footer, 'data-footer-mega')}</div>`)}`),
       )
     },
   },
@@ -809,6 +835,17 @@ const cards: Card[] = [
     },
   },
   {
+    name: 'PageHead',
+    group: TTHEME,
+    body: async () =>
+      page(
+        col(`
+        ${cell('PageHead with a trail (docs: the group, with its icon)', await parts.PageHead({ trail: [{ label: 'Reference', safeIcon: icon('Library', 'size-3.5') }], title: 'Terminal Support', safeLede: 'What each terminal shows, and what it cannot.' }))}
+        ${cell('PageHead alone (Credits, the 404s)', await parts.PageHead({ title: 'Credits', safeLede: 'Where the pictures on this site come from.' }))}
+        ${cell('Crumbs with links (a work’s page)', await parts.Crumbs({ trail: [{ label: 'Browse', href: '#' }, { label: 'Works' }] }))}`),
+      ),
+  },
+  {
     name: 'SectionLabel',
     group: TTHEME,
     body: async () => {
@@ -832,12 +869,7 @@ const cards: Card[] = [
     name: 'SiteFooter',
     group: TTHEME,
     body: async () =>
-      col(
-        `
-      ${bleed('SiteFooter current="/browse"', await parts.SiteFooter({ facts, current: '/browse' }))}
-      ${bleed('LandingFooter (the landing only)', await parts.LandingFooter({ facts }))}`,
-        8,
-      ),
+      col(`${bleed('SiteFooter current="/browse"', await parts.SiteFooter({ facts, current: '/browse' }))}`, 8),
   },
   {
     name: 'SiteHeader',

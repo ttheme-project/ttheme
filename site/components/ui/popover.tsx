@@ -10,6 +10,7 @@ const popoverVariants = cva('m-0 border border-border bg-popover text-popover-fo
       sheet:
         'hidden max-h-[min(640px,calc(100dvh-120px))] w-[min(400px,calc(100vw-32px))] flex-col overflow-hidden rounded-3xl open:flex',
       card: 'hidden w-[min(440px,calc(100vw-32px))] gap-2.5 rounded-3xl p-4 open:grid',
+      note: 'hidden w-max max-w-[min(280px,calc(100vw-32px))] rounded-xl px-3 py-2 text-sm text-pretty open:block',
       menu: 'hidden max-h-[calc(100dvh-96px)] max-w-[calc(100vw-32px)] flex-col overflow-y-auto overscroll-contain rounded-3xl bg-glass-panel backdrop-blur-[24px] backdrop-saturate-130 open:flex',
       search:
         'hidden max-h-[min(600px,calc(100dvh-96px))] w-[min(32.5rem,calc(100vw-32px))] flex-col overflow-hidden rounded-3xl bg-glass-panel backdrop-blur-[24px] backdrop-saturate-130 open:flex',
@@ -47,6 +48,9 @@ type TriggerAttrs = Omit<JSX.HtmlButtonTag, 'class'> & {
   children?: Children
   'data-slot': 'popover-trigger'
   'aria-haspopup'?: 'dialog'
+  'data-open-on-hover'?: true
+  'data-delay'?: string
+  'data-close-delay'?: string
 }
 
 type PopoverProps = PropsWithChildren<
@@ -107,6 +111,9 @@ function Popover({
 function PopoverTrigger({
   popover,
   dialog = true,
+  openOnHover = false,
+  delay,
+  closeDelay,
   render,
   ...props
 }: PropsWithChildren<
@@ -114,6 +121,9 @@ function PopoverTrigger({
     class?: string
     popover: string
     dialog?: boolean
+    openOnHover?: boolean
+    delay?: number
+    closeDelay?: number
     render: (props: TriggerAttrs) => JSX.Element
   }
 >) {
@@ -122,6 +132,9 @@ function PopoverTrigger({
     popovertarget: popover,
     'aria-haspopup': dialog ? 'dialog' : undefined,
     'data-slot': 'popover-trigger',
+    'data-open-on-hover': openOnHover ? true : undefined,
+    'data-delay': openOnHover && delay !== undefined ? String(delay) : undefined,
+    'data-close-delay': openOnHover && closeDelay !== undefined ? String(closeDelay) : undefined,
     ...props,
   })
 }

@@ -5,6 +5,7 @@ What no check catches. Lint, typecheck, the tests and the commit hooks hold the 
 ## Working here
 
 - Every dev command is a `mise` task (`mise tasks`). `mise run ci` is the gate: it runs once before a change reaches `main`, and a push to `main` deploys the site and Pages. Never push with `--no-verify`.
+- `mise run ci` skips a task while the files its `sources` in `mise.toml` match are as they were when it last passed. A task's sources name everything it reads, relative to its `dir`: a file they leave out, or a pattern that matches nothing, lets a change through unchecked.
 - While a change goes back and forth with the person you work for, run no check unless a round asks to see something.
 - `mise run sandbox`, `compat` and `trace` open windows on the user's screen: run them only when the person asks. Never run ttheme end to end against the real `~/.config` or `~/.zshrc`.
 - A report on a terminal-side change says whether real terminals were checked.

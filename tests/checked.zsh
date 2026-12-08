@@ -5,7 +5,6 @@ setopt err_return pipe_fail
 cd ${${(%):-%x}:A:h:h}
 
 local stamp=$(git rev-parse --git-path ttheme-checked)
-local begun=$stamp.begun
 
 snapshot() {
   local index=$(mktemp)
@@ -80,17 +79,22 @@ push() {
   done
 }
 
+gate() {
+  local before=$(snapshot)
+  if ! mise run ci:build || ! mise run --continue-on-error ci:all; then
+    print -u2 "ci failed: fix the tasks named above and run mise run ci again; only what failed and what the fix touches runs"
+    return 1
+  fi
+  if [[ $(snapshot) == $before ]]; then
+    print -r -- $before > $stamp
+  else
+    print "ci passed, but the tree changed while it ran, so mise run release checks it again"
+  fi
+}
+
 case $1 in
-  begin)
-    snapshot > $begun
-    ;;
-  end)
-    if [[ -r $begun && $(snapshot) == $(<$begun) ]]; then
-      mv -f -- $begun $stamp
-    else
-      rm -f -- $begun
-      print "ci passed, but the tree changed while it ran, so mise run release checks it again"
-    fi
+  ci)
+    gate
     ;;
   clean)
     [[ $(snapshot) == $(git rev-parse 'HEAD^{tree}') ]] && return 0
@@ -104,7 +108,7 @@ case $1 in
     push
     ;;
   *)
-    print -u2 "usage: checked.zsh begin|end|clean|fresh|push"
+    print -u2 "usage: checked.zsh ci|clean|fresh|push"
     return 1
     ;;
 esac

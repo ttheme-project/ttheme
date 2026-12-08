@@ -5,6 +5,12 @@ node = "22"
 [env]
 _.path = ["{{config_root}}/node_modules/.bin"]
 
+[settings.task]
+source_freshness_hash_contents = true
+
+[task_templates.runtime]
+sources = ["**/*", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!tests/screens/**", "!tests/parity/**", "!tests/compat/**"]
+
 [tasks.build]
 description = "emit themes for every terminal ttheme wires into dist/"
 run = "bun src/bin.ts build"
@@ -12,6 +18,7 @@ run = "bun src/bin.ts build"
 [tasks.test]
 description = "unit tests, including the contrast gate and the site's, whose packages site:install puts in first and whose built-in palettes and works build writes into dist/ first; each test has 60 s, a bound for a hang and never a speed check, which a busy CI runner would fail at random"
 depends = ["site:install", "build"]
+sources = ["**/*", "!**/node_modules/**", "!.git/**", "!.claude/worktrees/**", "!**/.DS_Store", "!tests/screens/**"]
 run = "zsh tests/temp.zsh bun test --timeout 60000"
 
 [tasks.check]
@@ -38,6 +45,7 @@ depends = ["shell:layer", "shell:latency", "forks", "shell:ghostty", "shell:foot
 description = "syntax-check every file of the zsh layer and run shell/check.zsh on a layer assembled in a temp dir"
 hide = true
 depends = ["build"]
+extends = "runtime"
 run = '''
 set -e
 for f in shell/*.zsh shell/adapters/*.zsh; do
@@ -50,6 +58,7 @@ zsh shell/check.zsh
 description = "latency.zsh check: the startup queries keep the keys typed ahead and stderr, preview never echoes keys, and the rest of its orders"
 hide = true
 depends = ["build"]
+extends = "runtime"
 run = "zsh tests/latency.zsh check"
 
 [tasks."shell:ghostty"]
@@ -82,6 +91,7 @@ fi
 [tasks.forks]
 description = "the fork ratchet: processes a shell with ttheme starts beyond a bare zsh, per journey and terminal, against tests/forks.tsv — `mise run forks [--update]`"
 depends = ["build"]
+extends = "runtime"
 run = "zsh tests/latency.zsh forks"
 
 [tasks."bin:build"]
@@ -96,6 +106,7 @@ bun -e 'const f = "bin/ttheme.js.map"; const m = await Bun.file(f).json(); delet
 [tasks."bin:check"]
 description = "smoke-test the node bundle: help, non-interactive init from the packed tarball, the installed CLI copy, keep surviving an add and an upgrade, idempotency, uninstall"
 depends = ["build", "bin:build"]
+extends = "runtime"
 run = '''
 {% raw %}
 set -e
@@ -205,6 +216,7 @@ echo "bin:check ok"
 [tasks.tui]
 description = "compare every TUI screen against tests/screens/, or only the scenarios named; --update rewrites them from what the TUIs draw now — `mise run tui [--update] theme-edit 'browse-*'`"
 depends = ["build", "bin:build"]
+sources = ["**/*", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!tests/parity/**", "!tests/compat/**"]
 run = "zsh tests/tui.zsh"
 
 [tasks.look]
@@ -232,11 +244,13 @@ run = "zsh tests/trace.zsh"
 description = "walk every journey in a model of each terminal, hold every terminal, Ghostty included, to the spec journeys.ts states, and the misses to tests/parity/facts.tsv and gaps.tsv — `mise run parity [--update] [--only <terminal,…>] [--journey <id,…>] [--show <journey.label>] [-v] [--slots N]`"
 depends = ["build", "bin:build"]
 wait_for = ["lint", "check", "test", "shell:check", "bin:check", "tui"]
+sources = ["**/*", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!tests/screens/**"]
 run = "bun tests/parity/run.ts"
 
 [tasks.costs]
 description = "the cost ratchet: what each action costs in the parity model of each terminal — the CLI runs it starts, the reload signals and profile switches it sends, the files it writes and the entries it makes in the folders the terminal watches — against tests/costs.tsv: more fails as a regression, fewer fails until --update locks it in — `mise run costs [--update] [--only <terminal,…>] [--show]`"
 depends = ["build", "bin:build"]
+sources = ["**/*", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!tests/screens/**"]
 run = "bun tests/costs.ts"
 
 [tasks.walk]
@@ -277,6 +291,7 @@ run = "bun install --frozen-lockfile"
 description = "typecheck the showcase site's server and browser code and run xss-scan over both as site:build does, without building it: the files its build writes, assets.json, marketplaces.json, commands.json, repo.json and art.json, are typed from stand-ins in a temp dir, so it needs no network and writes nothing into site/; it reads dist/builtin.json and dist/commons.json, so build writes them first"
 dir = "{{config_root}}/site"
 depends = ["site:install", "build"]
+sources = ["**/*", "!node_modules/**", "!**/.DS_Store", "../src/**", "!../src/**/*.test.ts", "../docs/**", "../dist/**", "../package.json", "../bun.lock", "../tsconfig.json"]
 run = "bun check.ts && ./node_modules/.bin/xss-scan && ./node_modules/.bin/xss-scan --cwd client -p tsconfig.json"
 
 [tasks.pages]
@@ -342,10 +357,6 @@ done
 echo "$tag is published, but npm does not serve it yet — it usually does within a few minutes"
 '''
 
-[tasks."ci:begin"]
-hide = true
-run = "zsh tests/checked.zsh begin"
-
 [tasks."ci:checks"]
 description = "the ci workflow's commit, lint, type, unit, bundle and site checks, the job that compiles; ci:shells and the parity walk run in jobs of their own"
 depends = ["commits", "lint", "check", "test", "bin:check", "site:check"]
@@ -366,7 +377,14 @@ run = "git log --invert-grep -E --grep='^(site|release): ' --grep='^Merge pull r
 description = "every commit origin/main lacks has a subject of `<area>: <summary>` in 72 characters at most, an area AGENTS.md (\"Commits\") lists and no full stop"
 run = "zsh tests/commits.zsh"
 
+[tasks."ci:build"]
+hide = true
+depends = ["build", "bin:build", "site:install"]
+
+[tasks."ci:all"]
+hide = true
+depends = ["ci:checks", "ci:shells", "parity"]
+
 [tasks.ci]
-description = "everything the ci workflow runs, the parity walk after the rest — and, once it passes, marks the tree it checked, which `mise run release` then does not check again"
-depends = ["ci:begin", "ci:checks", "ci:shells", "parity"]
-run = "zsh tests/checked.zsh end"
+description = "everything the ci workflow runs, the parity walk after the rest: ci:build, then ci:all on past a failure, skipping each task whose sources are unchanged since it passed — and, once it passes, marks the tree it checked, which `mise run release` then does not check again"
+run = "zsh tests/checked.zsh ci"

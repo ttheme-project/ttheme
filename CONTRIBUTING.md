@@ -203,6 +203,12 @@ installed, which it is not on CI), the node bundle check, the TUI screens, the
 site's typecheck and XSS scan, the cost ratchet and the parity walk — exactly
 what CI runs.
 
+It builds first, then runs every check on past a failure, so one run names each
+task that fails. A task that lists `sources` in `mise.toml` is skipped, there and
+when you run it alone, while those files are as they were when it last passed on
+your machine: after a fix, `mise run ci` runs only what failed and what the fix
+touches. `mise run --force <task>` runs a task anyway.
+
 ```sh
 mise run build                # regenerates dist/ for every terminal — fails on bad contrast
 mise run build --only kitty   # one terminal's subtree, plus the shared files, still gating every palette

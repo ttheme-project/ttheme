@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.2.123
+
 - Konsole 26.08.3 and later change a tab's palette again. That release stopped taking a color scheme from the shell, so `ttheme use`, `default`, `off`, pins and pictures left the tab as it was; now ttheme switches the tab to the palette's `ttheme:` profile over D-Bus and paints its background, text and cursor. `init` adds one more profile, `ttheme: own`, which `ttheme off` switches to. Konsole reads its profiles only when it starts, so a palette added, a mode switched or a picture changed while it runs gets its ANSI colors and picture once it restarts, and a hover in preview shows only the background, text and cursor. Older Konsole works as before.
 
 ## 1.2.122

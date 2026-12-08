@@ -31,9 +31,9 @@ paths:
 - A new terminal also needs a `TERMS` entry, a `BEHAVIOR` row, an `identity`, a `Kind`, a compat column, and its facts and gaps.
 - Every external command a wiring runs goes through `Host.run`.
 - A config ttheme cannot edit safely is left alone, and init says so.
-- Everything a terminal does differently is an adapter hook over `_osc.zsh`'s default.
+- Everything a terminal does differently is an adapter hook over `_osc.zsh`'s default, save a yes or no: that is a trait in its row (`focus`, `listens`, `appears`, `profiles`, `switchResets`), which the default hook reads from `start.zsh`. A terminal that opens windows on the palette its config held at start (Contour, foot) sources `_startup.zsh`.
 - `DETECTION` names Rio, Contour, Rex and Orca ahead of Ghostty.
-- No shared shell function names a terminal for what a picture change does there: `Wiring.pictures`, `bakes` and `covers` make `TTHEME_PROFILED`, `TTHEME_BAKED` and `TTHEME_COVERED`.
+- No shared shell function names a terminal for what a picture change does there: the `profiles` trait, `bakes` and `covers` make `TTHEME_PROFILES`, `TTHEME_BAKED` and `TTHEME_COVERED`, and a wiring has `pictures` exactly where its terminal profiles.
 - `livePaint` is the one way a TUI repaints the tab while it browses.
 
 ## What a tab shows
@@ -46,7 +46,7 @@ paths:
 - A zle widget's own processes never reach the fork ratchet's trace.
 - `auto` is offered only beside a terminal that passes the appearance on (the `appears` trait), or on Linux where the desktop portal answers (`portalAppearance`, asked once per run); a first init starts on it only where the portal names light or dark (`startsAuto`).
 - One portal follower per login, kept single by a `zsystem flock` on `portal.lock`, runs only under `auto` with a session bus; it writes `appearance` and wakes the shells, which remode as for any other report.
-- A report an adapter refuses as the appearance still puts back a tab whose terminal resets its colors on its own switch (`__tt_appearance_resets`).
+- A report an adapter refuses as the appearance still puts back a tab whose terminal resets its colors on its own switch (the `switchResets` trait).
 - `__tt_appearance_heard` always returns 0.
 
 ## Traps

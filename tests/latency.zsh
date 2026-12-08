@@ -691,7 +691,11 @@ traced() {
   reply=($counts)
 }
 
-focused() { grep -qxF '__tt_follows_focus() { return 0 }' $ROOT/shell/adapters/$1.zsh }
+focused() {
+  local line=${(M)${(f)"$(<$ROOT/dist/shell/start.zsh)"}:#typeset -ga TTHEME_FOCUSES=*}
+  local -a focus=(${=${${line#*\(}%\)}})
+  (( ${focus[(Ie)$1]} ))
+}
 
 heard() {
   local f=$WORK/$1/.state/ttheme/appearance

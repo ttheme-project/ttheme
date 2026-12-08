@@ -1,6 +1,6 @@
 type Env = Record<string, string | undefined>
 
-export interface Traits {
+interface Abilities {
   links: boolean
   previews: boolean
   bands: boolean
@@ -8,7 +8,9 @@ export interface Traits {
   moves: boolean
   layers: boolean
   paints: boolean
-  appears?: 'reports' | 'hooks'
+  focus: boolean
+  profiles?: true
+  switchResets?: true
   repaint?: readonly number[]
   hex?: true
   schemes?: true
@@ -16,6 +18,10 @@ export interface Traits {
   views?: true
   resetless?: true
 }
+
+type Appearance = { appears: 'reports'; listens: true } | { appears?: 'hooks'; listens?: true }
+
+export type Traits = Abilities & Appearance
 
 export type Support = { mark: '✓' | '✗'; note?: string } | { mark: '△'; note: string }
 
@@ -49,6 +55,8 @@ const ROWS = {
       moves: true,
       layers: true,
       paints: true,
+      focus: true,
+      listens: true,
       appears: 'reports',
     },
     palette: { mark: '✓' },
@@ -67,6 +75,9 @@ const ROWS = {
       moves: true,
       layers: true,
       paints: true,
+      focus: true,
+      listens: true,
+      profiles: true,
       appears: 'reports',
       repaint: [0, 1],
     },
@@ -86,6 +97,7 @@ const ROWS = {
       moves: true,
       layers: true,
       paints: true,
+      focus: true,
       appears: 'hooks',
     },
     palette: { mark: '✓' },
@@ -104,6 +116,7 @@ const ROWS = {
       moves: true,
       layers: false,
       paints: true,
+      focus: true,
       appears: 'hooks',
       wipes: true,
       views: true,
@@ -116,7 +129,16 @@ const ROWS = {
     url: 'https://alacritty.org',
     wired: true,
     clues: [[{ set: 'ALACRITTY_WINDOW_ID' }]],
-    traits: { links: true, previews: false, bands: false, files: true, moves: true, layers: true, paints: true },
+    traits: {
+      links: true,
+      previews: false,
+      bands: false,
+      files: true,
+      moves: true,
+      layers: true,
+      paints: true,
+      focus: true,
+    },
     palette: { mark: '✓' },
     picture: { mark: '✗' },
   },
@@ -125,7 +147,17 @@ const ROWS = {
     url: 'https://www.warp.dev',
     wired: true,
     clues: [[{ equals: ['TERM_PROGRAM', 'WarpTerminal'] }]],
-    traits: { links: true, previews: true, bands: true, files: false, moves: false, layers: false, paints: false },
+    traits: {
+      links: true,
+      previews: true,
+      bands: true,
+      files: false,
+      moves: false,
+      layers: false,
+      paints: false,
+      focus: false,
+      profiles: true,
+    },
     palette: {
       mark: '△',
       note: 'One theme for the whole app, set by the tab in front, and the split panes of a tab share it.',
@@ -145,6 +177,8 @@ const ROWS = {
       moves: true,
       layers: true,
       paints: true,
+      focus: true,
+      profiles: true,
       resetless: true,
     },
     palette: { mark: '✓' },
@@ -155,7 +189,16 @@ const ROWS = {
     url: 'https://learn.microsoft.com/windows/terminal/',
     wired: true,
     clues: [[{ set: 'WT_SESSION' }, { unset: 'TERM_PROGRAM' }]],
-    traits: { links: true, previews: false, bands: false, files: true, moves: true, layers: true, paints: true },
+    traits: {
+      links: true,
+      previews: false,
+      bands: false,
+      files: true,
+      moves: true,
+      layers: true,
+      paints: true,
+      focus: true,
+    },
     palette: { mark: '✓' },
     picture: { mark: '✗' },
   },
@@ -172,6 +215,8 @@ const ROWS = {
       moves: true,
       layers: true,
       paints: true,
+      focus: true,
+      profiles: true,
       repaint: [0, 1],
       hex: true,
       schemes: true,
@@ -185,7 +230,16 @@ const ROWS = {
     url: 'https://rioterm.com',
     wired: true,
     clues: [[{ equals: ['TERM_PROGRAM', 'rio'] }]],
-    traits: { links: true, previews: false, bands: false, files: true, moves: true, layers: true, paints: true },
+    traits: {
+      links: true,
+      previews: false,
+      bands: false,
+      files: true,
+      moves: true,
+      layers: true,
+      paints: true,
+      focus: true,
+    },
     palette: { mark: '✓' },
     picture: { mark: '✗' },
   },
@@ -202,6 +256,9 @@ const ROWS = {
       moves: true,
       layers: true,
       paints: true,
+      focus: true,
+      listens: true,
+      switchResets: true,
       appears: 'reports',
     },
     palette: {
@@ -223,6 +280,8 @@ const ROWS = {
       moves: true,
       layers: true,
       paints: true,
+      focus: true,
+      listens: true,
       appears: 'reports',
     },
     palette: { mark: '✓' },
@@ -233,7 +292,18 @@ const ROWS = {
     url: 'https://orca.dev',
     wired: true,
     clues: [[{ equals: ['TERM_PROGRAM', 'Orca'] }]],
-    traits: { links: true, previews: false, bands: false, files: true, moves: true, layers: true, paints: true },
+    traits: {
+      links: true,
+      previews: false,
+      bands: false,
+      files: true,
+      moves: true,
+      layers: true,
+      paints: true,
+      focus: true,
+      listens: true,
+      switchResets: true,
+    },
     palette: { mark: '✓' },
     picture: { mark: '✗' },
   },
@@ -242,7 +312,18 @@ const ROWS = {
     url: 'https://codeberg.org/dnkl/foot',
     wired: true,
     clues: [[{ starts: ['TERM', 'foot'] }]],
-    traits: { links: true, previews: false, bands: false, files: true, moves: true, layers: true, paints: true },
+    traits: {
+      links: true,
+      previews: false,
+      bands: false,
+      files: true,
+      moves: true,
+      layers: true,
+      paints: true,
+      focus: true,
+      listens: true,
+      switchResets: true,
+    },
     palette: {
       mark: '△',
       note: 'New windows open on it from foot 1.26, and a `foot --server` opens them on the palette it started with until it restarts.',
@@ -289,6 +370,7 @@ const EDITOR: Traits = {
   moves: true,
   layers: true,
   paints: false,
+  focus: false,
 }
 
 const UNKNOWN: Traits = {
@@ -299,6 +381,7 @@ const UNKNOWN: Traits = {
   moves: true,
   layers: true,
   paints: true,
+  focus: false,
 }
 
 export function traitsOf(terminal: Terminal): Traits {

@@ -18,7 +18,7 @@ import {
 import { SCENES } from '../core/scenes.ts'
 import type { Colors } from '../core/seeds.ts'
 import { BASE, PAIRS } from '../core/slots.ts'
-import { TERMINAL_KINDS, traitsOf, WIRED, type Wired } from '../core/terminals.ts'
+import { TERMINAL_KINDS, type Traits, traitsOf, WIRED, type Wired } from '../core/terminals.ts'
 import { publisherOf, slugOf } from '../core/theme.ts'
 import { configTemplate, SETTING_NAMES } from '../store/wiring.ts'
 import { detectZsh } from '../terminals/emit/detect.ts'
@@ -71,11 +71,23 @@ export function panelTables(): string[] {
   ]
 }
 
+export function traitTables(): string[] {
+  const having = (has: (traits: Traits) => boolean) =>
+    TERMINAL_KINDS.filter((terminal) => has(traitsOf(terminal))).join(' ')
+
+  return [
+    `typeset -ga TTHEME_FOCUSES=(${having((traits) => traits.focus)})`,
+    `typeset -ga TTHEME_LISTENS=(${having((traits) => traits.listens === true)})`,
+    `typeset -ga TTHEME_APPEARS=(${having((traits) => traits.appears === 'reports')})`,
+    `typeset -ga TTHEME_PROFILES=(${having((traits) => traits.profiles === true)})`,
+    `typeset -ga TTHEME_SWITCH_RESETS=(${having((traits) => traits.switchResets === true)})`,
+  ]
+}
+
 export function pictureTables(): string[] {
   const having = (has: (id: Wired) => boolean) => WIRED.filter(has).join(' ')
 
   return [
-    `typeset -ga TTHEME_PROFILED=(${having((id) => WIRINGS[id].pictures !== undefined)})`,
     `typeset -ga TTHEME_BAKED=(${having((id) => WIRINGS[id].bakes === true)})`,
     `typeset -ga TTHEME_COVERED=(${having((id) => WIRINGS[id].covers === true)})`,
   ]
@@ -171,6 +183,7 @@ export function shellTables(palettes: PaletteEntry[], works: readonly Work[], co
     `typeset -g TTHEME_STARTUP_LABEL="${first ? label(first) : ''}" TTHEME_STARTUP_SHELF="${first ? shelf(first) : ''}"`,
     `typeset -g TTHEME_MODE_WORN=${mode.worn} TTHEME_MODE_AUTO=${mode.auto ? 1 : 0}`,
     `typeset -ga TTHEME_TERMINALS=(${terminals.join(' ')})`,
+    ...traitTables(),
     ...pictureTables(),
     `typeset -g TTHEME_WARP_PICTURED=${quote(WARP_PICTURED)} TTHEME_WARP_AFTER=${WARP_AFTER}`,
     `typeset -g TTHEME_WARP_PICTURE=${quote(warpPictureLines('%s', '%s').join('\n'))}`,

@@ -12,12 +12,6 @@ zmodload -F zsh/datetime p:EPOCHREALTIME 2>/dev/null
 
 __tt_keepable() { return 0 }
 
-__tt_reverts() { return 1 }
-
-__tt_follows_focus() { return 0 }
-
-__tt_reports_appearance() { (( ! TTHEME_TMUX )) }
-
 __tt_iterm_dark() { (( 30 * 16#${1[2,3]} + 59 * 16#${1[4,5]} + 11 * 16#${1[6,7]} < 12750 )) }
 
 __tt_appearance_of() {

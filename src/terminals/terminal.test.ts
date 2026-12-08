@@ -115,15 +115,6 @@ test('the shell adapters open find and repaint in part exactly where the traits 
     adapters.filter((a) => code(a).includes(String.raw`$'\e]50;'$REPLY`)).sort(),
     having((t) => traitsOf(t).schemes === true),
   )
-  assert.deepEqual(
-    adapters
-      .filter(
-        (a) =>
-          /^__tt_reports_appearance\(\)/m.test(code(a)) && !/^__tt_appearance_of\(\) \{ return 1 \}$/m.test(code(a)),
-      )
-      .sort(),
-    having((t) => traitsOf(t).appears === 'reports'),
-  )
 })
 
 test('the shared layer names no terminal, and an adapter names only itself', () => {
@@ -131,7 +122,7 @@ test('the shared layer names no terminal, and an adapter names only itself', () 
   const named = (text: string) => terminals.filter((t) => new RegExp(String.raw`(?<![\w-])${t}(?![\w-])`).test(text))
   assert.deepEqual(named(read('shell', 'ttheme.zsh') + read('shell', 'preview.zsh')), [])
 
-  for (const shared of ['_osc.zsh', '_bg.zsh']) {
+  for (const shared of ['_osc.zsh', '_bg.zsh', '_startup.zsh']) {
     assert.deepEqual(named(read('shell', 'adapters', shared)), [], shared)
   }
 

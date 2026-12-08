@@ -15,7 +15,7 @@ __tt_pictured() {
   for wired in $TTHEME_TERMINALS; do
     (( $+functions[__tt_pictured_$wired] )) && __tt_pictured_$wired "$@"
   done
-  (( ! ${#${(@)TTHEME_TERMINALS:*TTHEME_PROFILED}} )) || __tt_cli image $1 tuned
+  (( ! ${#${(@)TTHEME_TERMINALS:*TTHEME_PROFILES}} )) || __tt_cli image $1 tuned
   return 0
 }
 

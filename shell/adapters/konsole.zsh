@@ -11,10 +11,6 @@ __tt_keepable() { __tt_konsole_wired }
 
 __tt_takes_default() { __tt_konsole_wired && __tt_osc_reset }
 
-__tt_reverts() { return 1 }
-
-__tt_follows_focus() { return 0 }
-
 __tt_scheme() {
   local -a p=(${=TTHEME_PALETTE[$1]})
   local -A v=(${=TTHEME_KONSOLE_SCHEMES})

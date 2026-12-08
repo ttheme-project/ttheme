@@ -9,8 +9,6 @@ __tt_terminal_wired() { (( ${TTHEME_TERMINALS[(Ie)terminal-app]} )) }
 
 __tt_keepable() { __tt_terminal_wired }
 
-__tt_follows_focus() { return 0 }
-
 __tt_pv_bg_findable() { return 1 }
 
 __tt_hear() {
@@ -58,8 +56,6 @@ __tt_prompted() {
 }
 
 __tt_takes_default() { __tt_terminal_wired && __tt_osc_reset }
-
-__tt_reverts() { return 1 }
 
 __tt_terminal_tell() {
   local out

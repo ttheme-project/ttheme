@@ -1,7 +1,5 @@
 __tt_keepable() { (( ${TTHEME_TERMINALS[(Ie)rio]} )) }
 
-__tt_follows_focus() { return 0 }
-
 __tt_rio_settle() {
   local -a at
   local -F late

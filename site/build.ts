@@ -18,6 +18,7 @@ import {
 import { themes } from './lib/builtin'
 import type { Commands } from './lib/commands'
 import { REPO } from './lib/gallery'
+import vercel from './vercel.json' with { type: 'json' }
 
 export const SITE = import.meta.dirname
 export const ASSETS = join(SITE, 'public', 'assets')
@@ -488,7 +489,7 @@ async function output(): Promise<void> {
   writeFileSync(
     join(lambda, '.vc-config.json'),
     JSON.stringify({
-      runtime: 'bun1.x',
+      runtime: `bun${vercel.bunVersion}`,
       handler: 'server.js',
       launcherType: 'Nodejs',
       shouldAddHelpers: true,

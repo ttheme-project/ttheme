@@ -40,8 +40,16 @@ export type WarpLook = Pick<Theme, 'name' | 'background' | 'foreground' | 'curso
 
 export const WARP_PART = ', '
 
+export const WARP_PICTURED = `${WARP_PART}picture`
+
+export const WARP_AFTER = 'details'
+
+export function warpPictureLines(path: string, opacity: string): string[] {
+  return ['background_image:', `  path: "${path}"`, `  opacity: ${opacity}`]
+}
+
 function warpThemeName(theme: WarpLook, picture?: WarpPicture): string {
-  return [theme.name, modeOf(theme), ...(picture ? ['picture'] : [])].join(WARP_PART)
+  return `${theme.name}${WARP_PART}${modeOf(theme)}${picture ? WARP_PICTURED : ''}`
 }
 
 export function warpTheme(theme: WarpLook, picture?: WarpPicture): string {
@@ -51,8 +59,8 @@ export function warpTheme(theme: WarpLook, picture?: WarpPicture): string {
     `foreground: "${theme.foreground}"`,
     `accent: "${theme.cursor}"`,
     `cursor: "${theme.cursor}"`,
-    `details: ${luminance(theme.background) < 0.18 ? 'darker' : 'lighter'}`,
-    ...(picture ? ['background_image:', `  path: "${picture.image}"`, `  opacity: ${warpOpacity(picture)}`] : []),
+    `${WARP_AFTER}: ${luminance(theme.background) < 0.18 ? 'darker' : 'lighter'}`,
+    ...(picture ? warpPictureLines(picture.image, String(warpOpacity(picture))) : []),
     'terminal_colors:',
     ...block('normal', theme.ansi.slice(0, 8)),
     ...block('bright', theme.ansi.slice(8, 16)),

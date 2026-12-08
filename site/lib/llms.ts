@@ -57,7 +57,7 @@ function settingsText(): string[] {
   ])
 }
 
-const MADE: Record<Made, () => string[]> = { commands: commandsText, settings: settingsText }
+const MADE: Record<Made, () => string[]> = { commands: commandsText, settings: settingsText, terminals: () => [] }
 
 export function pageMarkdown(page: DocPage): string {
   return `${[sourceOf(page, twin).trim(), ...(page.made ? MADE[page.made]() : [])].join('\n\n')}\n`

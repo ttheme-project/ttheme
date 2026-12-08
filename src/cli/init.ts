@@ -9,8 +9,8 @@ import { inMode, type Manifest } from '../core/manifest.ts'
 import type { Mode, Setting } from '../core/mode.ts'
 import { type Runner, runnerOf } from '../core/runner.ts'
 import type { Shell } from '../core/shell.ts'
+import { detectTerminal, type Terminal, terminalName, traitsOf, WIRED, type Wired } from '../core/terminals.ts'
 import { BUILTIN, isBuiltin, publisherOf } from '../core/theme.ts'
-import { WIRED, type Wired } from '../core/wired.ts'
 import { backgroundsDir, coloringOf, decodable, readStore } from '../pictures/backdrop.ts'
 import { ROOT } from '../root.ts'
 import {
@@ -71,15 +71,7 @@ import {
   shellsOf,
   zdotdirOf,
 } from '../terminals/shells.ts'
-import {
-  detectTerminal,
-  sendColors,
-  settingsFor,
-  startsAuto,
-  type Terminal,
-  TRAITS,
-  tabsOnlyName,
-} from '../terminals/terminal.ts'
+import { sendColors, settingsFor, startsAuto, tabsOnlyName } from '../terminals/terminal.ts'
 import type { Pointed, Setup } from '../terminals/types.ts'
 import { warpChannelOf, warpSettings } from '../terminals/warp.ts'
 import { windowsAppData } from '../terminals/windows-terminal.ts'
@@ -361,7 +353,7 @@ function summary(state: Installed): string {
   return [
     state.terminals.length > 0
       ? wirings(state.terminals)
-          .map((wiring) => wiring.name)
+          .map((wiring) => terminalName(wiring.id))
           .join(', ')
       : 'no terminal wired',
     `${state.palettes.length} palettes`,
@@ -514,9 +506,13 @@ function unwiringPlan(
     const { edits, removals } = planUnwire(homes, [wiring.id], existing, home)
 
     return [
-      ...edits.map((edit) => `Take ttheme out of ${tilde(edit.file, home)} — ${wiring.name} is no longer wired`),
+      ...edits.map(
+        (edit) => `Take ttheme out of ${tilde(edit.file, home)} — ${terminalName(wiring.id)} is no longer wired`,
+      ),
       ...(removals.length > 0
-        ? [`Delete ${removals.length} ${removals.length === 1 ? 'file' : 'files'} ttheme wrote for ${wiring.name}`]
+        ? [
+            `Delete ${removals.length} ${removals.length === 1 ? 'file' : 'files'} ttheme wrote for ${terminalName(wiring.id)}`,
+          ]
         : []),
     ]
   })
@@ -545,7 +541,7 @@ async function askTerminals(detected: Terminal, preselected: Wired[], paths: Ini
         : 'Wire which terminals?',
       options: offered(paths, host).map((t) => ({
         value: t,
-        label: WIRINGS[t].name,
+        label: terminalName(t),
         hint: t === detected ? 'detected' : undefined,
       })),
       initialValues: preselected,
@@ -906,7 +902,7 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
   if (terminals.length === 0 && !tabsOnlyName(detected)) {
     throw new Error(
       `no supported terminal detected — run this inside ${wirings(offered(paths, host))
-        .map((wiring) => wiring.name.toLowerCase())
+        .map((wiring) => terminalName(wiring.id).toLowerCase())
         .join(', ')
         .replace(/, ([^,]*)$/, ' or $1')}`,
     )
@@ -940,7 +936,7 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
 
   const choose =
     palettes.length > 1 &&
-    (TRAITS[detected].paints ||
+    (traitsOf(detected).paints ||
       (detected === 'warp' &&
         terminals.includes('warp') &&
         existsSync(warpSettings(home, homes.configHome, warpChannelOf(process.env)))))
@@ -989,13 +985,15 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
           : 'Leave the terminal colors as they are — `ttheme on` uses a palette later',
         ...(wear && first
           ? wirings(terminals).flatMap((wiring) =>
-              wiring.defaults ? [`Make "${wiring.defaults.profile(first)}" the ${wiring.name} default profile`] : [],
+              wiring.defaults
+                ? [`Make "${wiring.defaults.profile(first)}" the ${terminalName(wiring.id)} default profile`]
+                : [],
             )
           : []),
       ].join('\n'),
       terminals.length > 0
         ? `Wiring ${wirings(terminals)
-            .map((wiring) => wiring.name)
+            .map((wiring) => terminalName(wiring.id))
             .join(', ')}`
         : 'Wiring no terminal',
     )

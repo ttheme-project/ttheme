@@ -93,7 +93,6 @@ function profileText(ctx: Ctx): string {
 
 export const contour: Wiring = {
   id: 'contour',
-  name: 'Contour',
   emitter,
   shelf: { from: 'colorschemes', dir: schemes },
   offered: () => true,

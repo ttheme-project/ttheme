@@ -127,7 +127,6 @@ function themeOf(now: Now): string | undefined {
 
 export const alacritty: Wiring = {
   id: 'alacritty',
-  name: 'Alacritty',
   emitter,
   shelf: { from: 'themes', dir: themes },
   offered: () => true,

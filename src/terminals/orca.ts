@@ -86,7 +86,6 @@ export function orcaTheme(shade: Shade): string {
 
 export const orca: Wiring = {
   id: 'orca',
-  name: 'Orca',
   emitter,
   offered: (_, host) => host.platform === 'darwin' || (host.platform === 'linux' && !host.env.WSL_DISTRO_NAME),
   present: (setup) => existsSync(orcaSettings(setup, 'darwin')) || existsSync(orcaSettings(setup, 'linux')),

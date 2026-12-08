@@ -1,7 +1,7 @@
 import pkg from '../../package.json' with { type: 'json' }
 import { CODE, SHARE_URL } from '../core/draft.ts'
 import { need } from '../core/need.ts'
-import { WIRED } from '../core/wired.ts'
+import { WIRED } from '../core/terminals.ts'
 import { SKILL_FORMAT } from '../store/agent-skills.ts'
 import { logoOf } from '../tui/parts.ts'
 import { type Paint, painter } from '../tui/style.ts'

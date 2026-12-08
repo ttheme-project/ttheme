@@ -6,9 +6,11 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 
 import type { PaletteEntry } from '../core/manifest.ts'
+import { detectTerminal, TERMINAL_KINDS, type Terminal, traitsOf } from '../core/terminals.ts'
 import { ROOT } from '../root.ts'
+import { detectZsh } from './emit/detect.ts'
 import { paletteOsc } from './osc.ts'
-import { CLEAR, detectTerminal, linkable, livePaint, SETTLE_MS, type Terminal, TRAITS } from './terminal.ts'
+import { CLEAR, linkable, livePaint, SETTLE_MS } from './terminal.ts'
 
 const root = ROOT
 const read = (...path: string[]) => readFileSync(join(root, ...path), 'utf8')
@@ -59,11 +61,7 @@ const ENVS: Record<string, string>[] = [
 ]
 
 test('detectTerminal answers what the shell layer detects, for every terminal and their overlaps', () => {
-  const layer = read('shell', 'ttheme.zsh')
-  const from = layer.indexOf('if [[ -n $NVIM ')
-  const indent = layer.slice(layer.lastIndexOf('\n', from) + 1, from)
-  const block = layer.slice(from, layer.indexOf(`\n${indent}fi\n`, from) + indent.length + 3)
-  assert.ok(from >= 0 && block.endsWith(`\n${indent}fi`), 'the adapter detection block moved')
+  const block = `${detectZsh().join('\n')}\n__tt_detect`
 
   for (const env of ENVS) {
     const shell = spawnSync('zsh', ['-f', '-c', `${block}\nprint -rn -- $TTHEME_ADAPTER`], {
@@ -82,19 +80,22 @@ test('detectTerminal answers what the shell layer detects, for every terminal an
   )
 })
 
-test('the shell adapters open find and repaint in part exactly where TRAITS says', () => {
+test('the shell adapters open find and repaint in part exactly where the traits say', () => {
   const adapters = readdirSync(join(root, 'shell', 'adapters'))
     .filter((file) => !file.startsWith('_'))
     .map((file) => file.replace(/\.zsh$/, ''))
 
   for (const adapter of adapters) {
-    assert.ok(adapter in TRAITS, `shell/adapters/${adapter}.zsh has no TRAITS entry`)
+    assert.ok(
+      TERMINAL_KINDS.some((terminal) => terminal === adapter),
+      `shell/adapters/${adapter}.zsh has no terminal`,
+    )
   }
 
   const code = (adapter: string) => read('shell', 'adapters', `${adapter}.zsh`)
 
   const having = (trait: (terminal: Terminal) => boolean) =>
-    (Object.keys(TRAITS) as Terminal[]).filter((terminal) => adapters.includes(terminal) && trait(terminal)).sort()
+    TERMINAL_KINDS.filter((terminal) => adapters.includes(terminal) && trait(terminal)).toSorted()
 
   assert.deepEqual(
     adapters
@@ -104,15 +105,15 @@ test('the shell adapters open find and repaint in part exactly where TRAITS says
           !/^__tt_pv_bg_findable\(\) \{ return 1 \}$/m.test(code(a)),
       )
       .sort(),
-    having((t) => TRAITS[t].pictures),
+    having((t) => traitsOf(t).previews),
   )
   assert.deepEqual(
     adapters.filter((a) => /^__tt_pv_paint\(\)/m.test(code(a))).sort(),
-    having((t) => TRAITS[t].repaint !== undefined && !TRAITS[t].schemes),
+    having((t) => traitsOf(t).repaint !== undefined && !traitsOf(t).schemes),
   )
   assert.deepEqual(
     adapters.filter((a) => code(a).includes(String.raw`$'\e]50;'$REPLY`)).sort(),
-    having((t) => TRAITS[t].schemes === true),
+    having((t) => traitsOf(t).schemes === true),
   )
   assert.deepEqual(
     adapters
@@ -121,17 +122,14 @@ test('the shell adapters open find and repaint in part exactly where TRAITS says
           /^__tt_reports_appearance\(\)/m.test(code(a)) && !/^__tt_appearance_of\(\) \{ return 1 \}$/m.test(code(a)),
       )
       .sort(),
-    having((t) => TRAITS[t].appears === 'reports'),
+    having((t) => traitsOf(t).appears === 'reports'),
   )
 })
 
-test('the shared layer names a terminal only to detect it, and an adapter names only itself', () => {
-  const terminals = Object.keys(TRAITS).filter((t) => t !== 'unknown')
+test('the shared layer names no terminal, and an adapter names only itself', () => {
+  const terminals = TERMINAL_KINDS.filter((t) => t !== 'unknown')
   const named = (text: string) => terminals.filter((t) => new RegExp(String.raw`(?<![\w-])${t}(?![\w-])`).test(text))
-  const layer = read('shell', 'ttheme.zsh')
-  const from = layer.indexOf('if [[ -n $NVIM ')
-  const to = layer.indexOf('typeset -g TTHEME_ADAPTER=unknown')
-  assert.deepEqual(named(layer.slice(0, from) + layer.slice(to) + read('shell', 'preview.zsh')), [])
+  assert.deepEqual(named(read('shell', 'ttheme.zsh') + read('shell', 'preview.zsh')), [])
 
   for (const shared of ['_osc.zsh', '_bg.zsh']) {
     assert.deepEqual(named(read('shell', 'adapters', shared)), [], shared)
@@ -307,15 +305,15 @@ test('a terminal shows pictures only where mise run compat never saw kitty graph
 
   const measured = (terminal: Terminal, id: string) => rows.find((row) => row[0] === id)?.[head.indexOf(terminal)]
 
-  for (const terminal of Object.keys(TRAITS) as Terminal[]) {
-    const { pictures, bands, layers, wipes } = TRAITS[terminal]
+  for (const terminal of TERMINAL_KINDS) {
+    const { previews, bands, layers, wipes } = traitsOf(terminal)
     const el = measured(terminal, 'kitty-el')
 
     if (el === 'pass' || el === 'fail') {
       assert.equal(wipes === true, el === 'fail', `${terminal}: compat measured kitty-el ${el}`)
     }
 
-    if (!pictures) {
+    if (!previews) {
       continue
     }
 

@@ -14,8 +14,8 @@ import { colorless } from '../terminals/osc.ts'
 import {
   cropsInBands,
   layersUnderCells,
+  previewsPictures,
   readsFiles,
-  showsPictures,
   viewsInWindow,
   viewVar,
 } from '../terminals/terminal.ts'
@@ -138,7 +138,7 @@ export class Backdrop {
   private readonly files: boolean
 
   static of(env: Env, dataHome: DataHome, name: string, terminals: readonly string[]): Backdrop | undefined {
-    if (colorless(env) || !showsPictures(env, terminals) || !(layersUnderCells(env) || viewsInWindow(env))) {
+    if (colorless(env) || !previewsPictures(env, terminals) || !(layersUnderCells(env) || viewsInWindow(env))) {
       return undefined
     }
 

@@ -3,25 +3,9 @@ import { siGithub } from 'simple-icons'
 import { LinkButton } from '@/components/ui/button'
 import { REPO_URL } from '@/lib/gallery'
 import { BrandIcon, Icon, NewTab } from '@/lib/icons'
+import { TERMINALS } from '../../src/core/terminals.ts'
 
 const REQUEST_URL = `${REPO_URL}/issues/new?template=terminal.yml`
-
-export const TERMINALS = [
-  { id: 'ghostty', name: 'Ghostty', url: 'https://ghostty.org' },
-  { id: 'iterm2', name: 'iTerm2', url: 'https://iterm2.com' },
-  { id: 'kitty', name: 'kitty', url: 'https://sw.kovidgoyal.net/kitty/' },
-  { id: 'wezterm', name: 'WezTerm', url: 'https://wezterm.org' },
-  { id: 'alacritty', name: 'Alacritty', url: 'https://alacritty.org' },
-  { id: 'warp', name: 'Warp', url: 'https://www.warp.dev' },
-  { id: 'terminal-app', name: 'Terminal.app', url: 'https://support.apple.com/guide/terminal/welcome/mac' },
-  { id: 'windows-terminal', name: 'Windows Terminal', url: 'https://learn.microsoft.com/windows/terminal/' },
-  { id: 'konsole', name: 'Konsole', url: 'https://apps.kde.org/konsole/' },
-  { id: 'rio', name: 'Rio', url: 'https://rioterm.com' },
-  { id: 'contour', name: 'Contour', url: 'https://contour-terminal.org' },
-  { id: 'rex', name: 'Rex', url: 'https://www.superlogical.com/rex' },
-  { id: 'orca', name: 'Orca', url: 'https://orca.dev' },
-  { id: 'foot', name: 'foot', url: 'https://codeberg.org/dnkl/foot' },
-] as const
 
 function TerminalIcon({ src }: { src: string | undefined }) {
   return src ? (

@@ -15,6 +15,7 @@ __tt_pictured() {
   for wired in $TTHEME_TERMINALS; do
     (( $+functions[__tt_pictured_$wired] )) && __tt_pictured_$wired "$@"
   done
+  (( ! ${#${(@)TTHEME_TERMINALS:*TTHEME_PROFILED}} )) || __tt_cli image $1 tuned
   return 0
 }
 
@@ -81,14 +82,6 @@ __tt_pictured_ghostty() {
   return 0
 }
 
-__tt_pictured_iterm2() { __tt_cli image $1 tuned }
+__tt_bg_aligns() { (( ! ${#${(@)TTHEME_TERMINALS:*TTHEME_BAKED}} )) }
 
-__tt_pictured_warp() { (( ${TTHEME_TERMINALS[(Ie)iterm2]} )) || __tt_cli image $1 tuned }
-
-__tt_pictured_konsole() { (( ${TTHEME_TERMINALS[(Ie)iterm2]} || ${TTHEME_TERMINALS[(Ie)warp]} )) || __tt_cli image $1 tuned }
-
-__tt_pictured_terminal-app() { (( ${TTHEME_TERMINALS[(Ie)iterm2]} || ${TTHEME_TERMINALS[(Ie)warp]} || ${TTHEME_TERMINALS[(Ie)konsole]} )) || __tt_cli image $1 tuned }
-
-__tt_bg_aligns() { (( ! ${TTHEME_TERMINALS[(Ie)iterm2]} && ! ${TTHEME_TERMINALS[(Ie)warp]} )) }
-
-__tt_bg_covers() { (( ${TTHEME_TERMINALS[(Ie)warp]} )) }
+__tt_bg_covers() { (( ${#${(@)TTHEME_TERMINALS:*TTHEME_COVERED}} )) }

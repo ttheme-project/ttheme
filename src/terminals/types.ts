@@ -1,6 +1,6 @@
 import type { PaletteEntry } from '../core/manifest.ts'
+import type { Wired } from '../core/terminals.ts'
 import type { Theme } from '../core/theme.ts'
-import type { Wired } from '../core/wired.ts'
 import type { ProfileBackground } from '../pictures/conf.ts'
 import type { Host } from '../store/host.ts'
 import type { Installed } from '../store/installed.ts'
@@ -68,10 +68,10 @@ export interface Shelf {
 
 export interface Wiring {
   id: Wired
-  name: string
   emitter: Emitter
   shelf?: Shelf
   bakes?: true
+  covers?: true
   offered(setup: Setup, host: Host): boolean
   present(setup: Setup): boolean
   installs?(setup: Setup): Partial<Installed>

@@ -3,8 +3,8 @@ import { existsSync, readdirSync, readFileSync, rmSync, statSync, utimesSync } f
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { Cancelled } from '../core/cancelled.ts'
+import { terminalName, WIRED } from '../core/terminals.ts'
 import { owned } from '../core/theme.ts'
-import { WIRED } from '../core/wired.ts'
 import { agentHomes, placedSkills } from '../store/agent-skills.ts'
 import { relink, restoreUserFile, symlinked } from '../store/edits.ts'
 import { type Host, systemHost } from '../store/host.ts'
@@ -145,7 +145,7 @@ export function applyUninstall(plan: UninstallPlan, paths: UninstallPaths, host:
 
     for (const wiring of wirings(plan.state.terminals)) {
       if (pointed.has(wiring.id)) {
-        done.push(`Gave ${wiring.name} its own default profile back — it takes it at its next start`)
+        done.push(`Gave ${terminalName(wiring.id)} its own default profile back — it takes it at its next start`)
       }
     }
 

@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { Mode } from '../core/mode.ts'
+import { detectTerminal } from '../core/terminals.ts'
 import { owned } from '../core/theme.ts'
 import { mark } from '../core/trace.ts'
 import { writeAtomic } from '../store/edits.ts'
@@ -10,7 +11,7 @@ import type { Homes } from '../store/paths.ts'
 import { modeFor } from '../store/wiring.ts'
 import { type WarpLook, type WarpPicture, warpTheme, warpThemeFile } from './emit/warp.ts'
 import { colorless } from './osc.ts'
-import { detectTerminal, type Live } from './terminal.ts'
+import type { Live } from './terminal.ts'
 import {
   WARP_DEFAULT,
   warpChannelOf,

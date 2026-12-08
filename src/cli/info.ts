@@ -3,10 +3,10 @@ import { readFileSync } from 'node:fs'
 import { arch, platform, release } from 'node:os'
 import pkg from '../../package.json' with { type: 'json' }
 import { SITES, unsigned } from '../core/booru.ts'
+import { detectTerminal, editorOf, isTerminal, type Terminal } from '../core/terminals.ts'
 import { readInstalled } from '../store/installed.ts'
 import { type Homes, homesOf } from '../store/paths.ts'
 import { SETTING_NAMES, settingDefault, settingPrivate } from '../store/wiring.ts'
-import { detectTerminal, editorOf, isTerminal, type Terminal } from '../terminals/terminal.ts'
 
 type Env = Record<string, string | undefined>
 

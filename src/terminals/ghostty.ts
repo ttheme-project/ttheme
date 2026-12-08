@@ -91,7 +91,6 @@ function ownText(now: Now): string {
 
 export const ghostty: Wiring = {
   id: 'ghostty',
-  name: 'Ghostty',
   emitter,
   shelf: { from: 'themes', dir: (at) => join(at.configHome, 'ghostty', 'themes') },
   offered: () => true,

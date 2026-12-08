@@ -1,4 +1,4 @@
-import type { Wired } from '../../src/core/wired.ts'
+import type { Wired } from '../../src/core/terminals.ts'
 import { SLOT_CODES } from '../../src/terminals/osc.ts'
 
 export const TERMS = [

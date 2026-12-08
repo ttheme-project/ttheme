@@ -265,7 +265,6 @@ function ownSpec(own: FootOwn): string {
 
 export const foot: Wiring = {
   id: 'foot',
-  name: 'foot',
   emitter,
   shelf: { from: 'themes', dir: themes, when: (moment) => !tooOld(moment.host) },
   offered: (_, host) => host.platform !== 'darwin' && host.platform !== 'win32',

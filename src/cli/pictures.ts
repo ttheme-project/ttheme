@@ -17,9 +17,9 @@ import {
   uncredited,
 } from '../core/booru.ts'
 import type { PaletteEntry } from '../core/manifest.ts'
+import type { Wired } from '../core/terminals.ts'
 import { inert } from '../core/text.ts'
 import { MAX_STRENGTH, type SharedPicture } from '../core/theme.ts'
-import type { Wired } from '../core/wired.ts'
 import {
   backgroundsDir,
   colorsOf,

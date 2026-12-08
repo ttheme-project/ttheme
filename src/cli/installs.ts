@@ -3,9 +3,9 @@ import { messageOf } from '../core/caught.ts'
 import { type Sort, worldOrder } from '../core/commons.ts'
 import { CODE, codeOf, SHARE_URL } from '../core/draft.ts'
 import type { Manifest, PaletteEntry } from '../core/manifest.ts'
+import { terminalName, type Wired } from '../core/terminals.ts'
 import { counted } from '../core/text.ts'
 import { BUILTIN, nameProblem } from '../core/theme.ts'
-import type { Wired } from '../core/wired.ts'
 import {
   available,
   find,
@@ -188,7 +188,7 @@ export function runOn(host: Host = systemHost()): void {
 function restarts(state: Installed, pointed: ReadonlyMap<Wired, Pointed>): string[] {
   return wirings(state.terminals).flatMap((wiring) =>
     pointed.get(wiring.id)?.restart
-      ? [`${wiring.name} new tabs open on your own profile once ${wiring.name} restarts`]
+      ? [`${terminalName(wiring.id)} new tabs open on your own profile once ${terminalName(wiring.id)} restarts`]
       : [],
   )
 }
@@ -220,7 +220,7 @@ function defaultNote(name: string, terminals: Wired[], pointed: ReadonlyMap<Wire
   const lines =
     wearing.length > 0
       ? [
-          `Default ${name}  ${wearing.map((wiring) => wiring.name).join(', ')} open new tabs with it once their config reloads`,
+          `Default ${name}  ${wearing.map((wiring) => terminalName(wiring.id)).join(', ')} open new tabs with it once their config reloads`,
         ]
       : []
 
@@ -230,8 +230,8 @@ function defaultNote(name: string, terminals: Wired[], pointed: ReadonlyMap<Wire
     if (profile) {
       lines.push(
         pointed.get(wiring.id)?.restart
-          ? `${wiring.name} new tabs open with it once ${wiring.name} restarts — "${profile}" is now its default profile`
-          : `${wiring.name} new tabs open with it — "${profile}" is its default profile`,
+          ? `${terminalName(wiring.id)} new tabs open with it once ${terminalName(wiring.id)} restarts — "${profile}" is now its default profile`
+          : `${terminalName(wiring.id)} new tabs open with it — "${profile}" is its default profile`,
       )
     }
   }

@@ -4,9 +4,17 @@ import { join } from 'node:path'
 import type { PaletteEntry } from '../core/manifest.ts'
 import { MODES, SETTINGS, type Setting } from '../core/mode.ts'
 import { need } from '../core/need.ts'
+import {
+  detectTerminal,
+  isKnown,
+  isWired,
+  type Terminal,
+  terminalName,
+  traitsOf,
+  type Wired,
+} from '../core/terminals.ts'
 import { owned } from '../core/theme.ts'
 import { mark } from '../core/trace.ts'
-import type { Wired } from '../core/wired.ts'
 import { portalAppearance, portalStates } from '../store/appearance.ts'
 import { writeAtomic } from '../store/edits.ts'
 import type { Host } from '../store/host.ts'
@@ -16,216 +24,8 @@ import { colorless, paletteOsc, queryTerminalColors, restoreOsc, SLOT_CODES, sch
 
 type Env = Record<string, string | undefined>
 
-export type Terminal = Wired | 'terminal-app' | 'rex' | 'editor' | 'unknown'
-
-export function editorOf(env: Env): string | undefined {
-  if (env.NVIM) {
-    return 'nvim'
-  }
-
-  if (env.VIM_TERMINAL) {
-    return 'vim'
-  }
-
-  if (env.INSIDE_EMACS) {
-    return 'emacs'
-  }
-
-  return env.TERM_PROGRAM === 'vscode' ? 'vscode' : undefined
-}
-
-export function detectTerminal(env: Env): Terminal {
-  if (editorOf(env)) {
-    return 'editor'
-  }
-
-  if (env.TERM_PROGRAM === 'WarpTerminal') {
-    return 'warp'
-  }
-
-  if (env.TERM_PROGRAM === 'rio') {
-    return 'rio'
-  }
-
-  if (env.TERM_PROGRAM === 'contour') {
-    return 'contour'
-  }
-
-  if (env.TERM_PROGRAM === 'rex') {
-    return 'rex'
-  }
-
-  if (env.TERM_PROGRAM === 'Orca') {
-    return 'orca'
-  }
-
-  if (env.GHOSTTY_RESOURCES_DIR || env.TERM_PROGRAM === 'ghostty') {
-    return 'ghostty'
-  }
-
-  if (env.KITTY_WINDOW_ID) {
-    return 'kitty'
-  }
-
-  if (env.WEZTERM_PANE) {
-    return 'wezterm'
-  }
-
-  if (env.ALACRITTY_WINDOW_ID) {
-    return 'alacritty'
-  }
-
-  if (env.KONSOLE_VERSION) {
-    return 'konsole'
-  }
-
-  if (env.ITERM_SESSION_ID || env.TERM_PROGRAM === 'iTerm.app') {
-    return 'iterm2'
-  }
-
-  if (env.TERM_PROGRAM === 'Apple_Terminal') {
-    return 'terminal-app'
-  }
-
-  if (env.WT_SESSION && !env.TERM_PROGRAM) {
-    return 'windows-terminal'
-  }
-
-  if (env.TERM?.startsWith('foot')) {
-    return 'foot'
-  }
-
-  return 'unknown'
-}
-
-interface Traits {
-  links: boolean
-  pictures: boolean
-  bands: boolean
-  files: boolean
-  moves: boolean
-  layers: boolean
-  paints: boolean
-  appears?: 'reports' | 'hooks'
-  repaint?: readonly number[]
-  hex?: true
-  schemes?: true
-  wipes?: true
-  views?: true
-  resetless?: true
-}
-
-export const TRAITS: Record<Terminal, Traits> = {
-  ghostty: {
-    links: true,
-    pictures: true,
-    bands: false,
-    files: true,
-    moves: true,
-    layers: true,
-    paints: true,
-    appears: 'reports',
-  },
-  kitty: {
-    links: true,
-    pictures: true,
-    bands: false,
-    files: true,
-    moves: true,
-    layers: true,
-    paints: true,
-    appears: 'hooks',
-  },
-  iterm2: {
-    links: true,
-    pictures: true,
-    bands: true,
-    files: true,
-    moves: true,
-    layers: true,
-    paints: true,
-    appears: 'reports',
-    repaint: [0, 1],
-  },
-  wezterm: {
-    links: true,
-    pictures: true,
-    bands: false,
-    files: true,
-    moves: true,
-    layers: false,
-    paints: true,
-    appears: 'hooks',
-    wipes: true,
-    views: true,
-  },
-  alacritty: { links: true, pictures: false, bands: false, files: true, moves: true, layers: true, paints: true },
-  rio: { links: true, pictures: false, bands: false, files: true, moves: true, layers: true, paints: true },
-  contour: {
-    links: true,
-    pictures: false,
-    bands: false,
-    files: true,
-    moves: true,
-    layers: true,
-    paints: true,
-    appears: 'reports',
-  },
-  rex: {
-    links: true,
-    pictures: false,
-    bands: false,
-    files: true,
-    moves: true,
-    layers: true,
-    paints: true,
-    appears: 'reports',
-  },
-  orca: { links: true, pictures: false, bands: false, files: true, moves: true, layers: true, paints: true },
-  'windows-terminal': {
-    links: true,
-    pictures: false,
-    bands: false,
-    files: true,
-    moves: true,
-    layers: true,
-    paints: true,
-  },
-  konsole: {
-    links: false,
-    pictures: true,
-    bands: false,
-    files: true,
-    moves: true,
-    layers: true,
-    paints: true,
-    repaint: [0, 1],
-    hex: true,
-    schemes: true,
-    resetless: true,
-  },
-  foot: { links: true, pictures: false, bands: false, files: true, moves: true, layers: true, paints: true },
-  'terminal-app': {
-    links: false,
-    pictures: false,
-    bands: false,
-    files: true,
-    moves: true,
-    layers: true,
-    paints: true,
-    resetless: true,
-  },
-  warp: { links: true, pictures: true, bands: true, files: false, moves: false, layers: false, paints: false },
-  editor: { links: false, pictures: false, bands: false, files: true, moves: true, layers: true, paints: false },
-  unknown: { links: false, pictures: false, bands: false, files: true, moves: true, layers: true, paints: true },
-}
-
-export function isTerminal(name: string): name is Terminal {
-  return Object.hasOwn(TRAITS, name)
-}
-
 export function tabsOnlyName(terminal: Terminal): string | undefined {
-  return terminal === 'rex' ? 'Rex' : undefined
+  return isKnown(terminal) && !isWired(terminal) ? terminalName(terminal) : undefined
 }
 
 function iniValue(text: string, group: string, key: string): string | undefined {
@@ -275,38 +75,38 @@ function konsoleLinks(env: Env): boolean {
 export function linkable(env: Env): boolean {
   const terminal = detectTerminal(env)
 
-  return terminal === 'konsole' ? konsoleLinks(env) : TRAITS[terminal].links
+  return terminal === 'konsole' ? konsoleLinks(env) : traitsOf(terminal).links
 }
 
-export function showsPictures(env: Env, wired: readonly string[]): boolean {
+export function previewsPictures(env: Env, wired: readonly string[]): boolean {
   const terminal = detectTerminal(env)
-  const traits = TRAITS[terminal]
+  const traits = traitsOf(terminal)
 
-  return traits.pictures && !env.TMUX && (!traits.views || wired.includes(terminal))
+  return traits.previews && !env.TMUX && (!traits.views || wired.includes(terminal))
 }
 
 export function cropsInBands(env: Env): boolean {
-  return TRAITS[detectTerminal(env)].bands
+  return traitsOf(detectTerminal(env)).bands
 }
 
 export function readsFiles(env: Env): boolean {
-  return TRAITS[detectTerminal(env)].files
+  return traitsOf(detectTerminal(env)).files
 }
 
 export function layersUnderCells(env: Env): boolean {
-  return TRAITS[detectTerminal(env)].layers
+  return traitsOf(detectTerminal(env)).layers
 }
 
 export function movesPlacements(env: Env): boolean {
-  return TRAITS[detectTerminal(env)].moves
+  return traitsOf(detectTerminal(env)).moves
 }
 
 export function wipesPlacements(env: Env): boolean {
-  return TRAITS[detectTerminal(env)].wipes === true
+  return traitsOf(detectTerminal(env)).wipes === true
 }
 
 export function viewsInWindow(env: Env): boolean {
-  return TRAITS[detectTerminal(env)].views === true
+  return traitsOf(detectTerminal(env)).views === true
 }
 
 export function viewVar(view: string): string {
@@ -335,7 +135,7 @@ function itermProfileOf(env: Env): string | undefined {
 }
 
 function itermLive(env: Env, write: (text: string) => void): Live {
-  const slots = TRAITS.iterm2.repaint ?? []
+  const slots = traitsOf('iterm2').repaint ?? []
   const rest = [...SLOT_CODES.keys()].filter((slot) => !slots.includes(slot))
   const sent = new Set(slots)
   const profile = itermProfileOf(env)
@@ -471,7 +271,7 @@ export function sendColors(text: string): void {
 
 export function livePaint(env: Env, tty: boolean, write: (text: string) => void = sendColors): Live | undefined {
   const terminal = detectTerminal(env)
-  const traits = TRAITS[terminal]
+  const traits = traitsOf(terminal)
 
   if (!tty || colorless(env) || env.TMUX || !traits.paints) {
     return undefined
@@ -508,12 +308,12 @@ export function livePaint(env: Env, tty: boolean, write: (text: string) => void 
 }
 
 export function settingsFor(terminals: readonly Wired[], host?: Host): readonly Setting[] {
-  return terminals.some((terminal) => TRAITS[terminal].appears !== undefined) ||
+  return terminals.some((terminal) => traitsOf(terminal).appears !== undefined) ||
     (host !== undefined && portalAppearance(host) !== undefined)
     ? SETTINGS
     : MODES
 }
 
 export function startsAuto(terminals: readonly Wired[], host: Host): boolean {
-  return terminals.some((terminal) => TRAITS[terminal].appears !== undefined) || portalStates(host)
+  return terminals.some((terminal) => traitsOf(terminal).appears !== undefined) || portalStates(host)
 }

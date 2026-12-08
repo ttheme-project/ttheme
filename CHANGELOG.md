@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `init` and `ttheme wire` list the terminals in the order the site does. The site's description names them in that order too.
 - ttheme wires foot 1.26 and later: `init` adds a block that includes your default palette at the end of `foot.ini`, so a new window opens on it, in both of foot's color themes. `ttheme default` and a switch between light and dark reach every open window, and `ttheme off` gives a window that opened on ttheme's palette your own foot colors back. A `foot --server` reads its config once, so its new windows open on the palette it started with and the shell repaints them, until it restarts. Before, foot's tabs changed through the shell only, and new windows opened in foot's own colors.
 - On Linux, `auto` follows the desktop's light or dark setting through its portal, which GNOME, KDE and darkman provide, in every terminal: one small process per login listens for the change, and a first `init` starts on `auto` where the portal names light or dark. Before, `auto` was offered only beside a wired Ghostty, kitty, WezTerm or Contour.
 - The site lists foot among the terminals, with its logo, which the Credits page credits to Lennard Hofmann under CC BY-SA 4.0.

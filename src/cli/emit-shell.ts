@@ -18,9 +18,12 @@ import {
 import { SCENES } from '../core/scenes.ts'
 import type { Colors } from '../core/seeds.ts'
 import { BASE, PAIRS } from '../core/slots.ts'
+import { TERMINAL_KINDS, traitsOf, WIRED, type Wired } from '../core/terminals.ts'
 import { publisherOf, slugOf } from '../core/theme.ts'
 import { configTemplate, SETTING_NAMES } from '../store/wiring.ts'
-import { TRAITS } from '../terminals/terminal.ts'
+import { detectZsh } from '../terminals/emit/detect.ts'
+import { WARP_AFTER, WARP_PICTURED, warpPictureLines } from '../terminals/emit/warp.ts'
+import { WIRINGS } from '../terminals/index.ts'
 import { HUB_CLOSED, HUB_SWITCH, HUB_TABS, HUB_UPDATE } from '../tui/hub.ts'
 import { installedLines, outdatedLines, STANDING_LINES, updatedLine } from '../tui/notice.ts'
 import { PREVIEW_KEYS } from '../tui/preview-keys.ts'
@@ -65,6 +68,16 @@ export function panelTables(): string[] {
     `typeset -ga TTHEME_PANEL_ROWS=(${order.map((at) => TUNE_ROWS[at].row).join(' ')})`,
     `typeset -ga TTHEME_PANEL_COLORINGS=(${TUNE_COLORINGS.flat().join(' ')})`,
     `typeset -gA TTHEME_PANEL=(value ${TUNE_VALUE_AT} spare ${TUNE_SPARE} least ${TUNE_TRACK_LEAST} low ${TUNE_SIZE_LEAST} whole ${TUNE_SIZE_WHOLE} strip ${STRIP.rows} gap ${STRIP.gap} most ${STRIP.most} step ${STRIP.step})`,
+  ]
+}
+
+export function pictureTables(): string[] {
+  const having = (has: (id: Wired) => boolean) => WIRED.filter(has).join(' ')
+
+  return [
+    `typeset -ga TTHEME_PROFILED=(${having((id) => WIRINGS[id].pictures !== undefined)})`,
+    `typeset -ga TTHEME_BAKED=(${having((id) => WIRINGS[id].bakes === true)})`,
+    `typeset -ga TTHEME_COVERED=(${having((id) => WIRINGS[id].covers === true)})`,
   ]
 }
 
@@ -158,7 +171,14 @@ export function shellTables(palettes: PaletteEntry[], works: readonly Work[], co
     `typeset -g TTHEME_STARTUP_LABEL="${first ? label(first) : ''}" TTHEME_STARTUP_SHELF="${first ? shelf(first) : ''}"`,
     `typeset -g TTHEME_MODE_WORN=${mode.worn} TTHEME_MODE_AUTO=${mode.auto ? 1 : 0}`,
     `typeset -ga TTHEME_TERMINALS=(${terminals.join(' ')})`,
+    ...pictureTables(),
+    `typeset -g TTHEME_WARP_PICTURED=${quote(WARP_PICTURED)} TTHEME_WARP_AFTER=${WARP_AFTER}`,
+    `typeset -g TTHEME_WARP_PICTURE=${quote(warpPictureLines('%s', '%s').join('\n'))}`,
     ...layered,
+    '',
+    '# which terminal a tab runs in (src/core/terminals.ts), in the order detectTerminal asks',
+    ...detectZsh(),
+    '',
     ...table,
     order,
     '',
@@ -315,10 +335,8 @@ export function shellTables(palettes: PaletteEntry[], works: readonly Work[], co
     "# each booru's ANSI color, which marks a link to one of its posts",
     `typeset -gA TTHEME_SITE_ANSI=(${SITES.map((site) => `${site.name} ${site.ansi}`).join(' ')})`,
     '',
-    '# the terminals that open OSC 8 links (src/terminal.ts)',
-    `typeset -ga TTHEME_LINKS=(${Object.entries(TRAITS)
-      .flatMap(([terminal, traits]) => (traits.links ? [terminal] : []))
-      .join(' ')})`,
+    '# the terminals that open OSC 8 links (src/core/terminals.ts)',
+    `typeset -ga TTHEME_LINKS=(${TERMINAL_KINDS.filter((terminal) => traitsOf(terminal).links).join(' ')})`,
     '',
     '# the six colors a list row shows: foreground, cursor and selection, then red, green and blue',
     'typeset -gA TTHEME_SWATCH=(',

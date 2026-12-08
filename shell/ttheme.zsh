@@ -295,44 +295,9 @@ __tt_pins_load
 
 typeset -g TTHEME_STATE_DIR=${XDG_STATE_HOME:-$HOME/.local/state}/ttheme
 
-__tt_detect() {
-  if [[ -n $NVIM || -n $VIM_TERMINAL || -n $INSIDE_EMACS || $TERM_PROGRAM == vscode ]]; then
-    typeset -g TTHEME_ADAPTER=editor
-  elif [[ $TERM_PROGRAM == WarpTerminal ]]; then
-    typeset -g TTHEME_ADAPTER=warp
-  elif [[ $TERM_PROGRAM == rio ]]; then
-    typeset -g TTHEME_ADAPTER=rio
-  elif [[ $TERM_PROGRAM == contour ]]; then
-    typeset -g TTHEME_ADAPTER=contour
-  elif [[ $TERM_PROGRAM == rex ]]; then
-    typeset -g TTHEME_ADAPTER=rex
-  elif [[ $TERM_PROGRAM == Orca ]]; then
-    typeset -g TTHEME_ADAPTER=orca
-  elif [[ -n $GHOSTTY_RESOURCES_DIR || $TERM_PROGRAM == ghostty ]]; then
-    typeset -g TTHEME_ADAPTER=ghostty TTHEME_GHOSTTY_EMBEDDED=${CMUX_SURFACE_ID:+1}
-  elif [[ -n $KITTY_WINDOW_ID ]]; then
-    typeset -g TTHEME_ADAPTER=kitty
-  elif [[ -n $WEZTERM_PANE ]]; then
-    typeset -g TTHEME_ADAPTER=wezterm
-  elif [[ -n $ALACRITTY_WINDOW_ID ]]; then
-    typeset -g TTHEME_ADAPTER=alacritty
-  elif [[ -n $KONSOLE_VERSION ]]; then
-    typeset -g TTHEME_ADAPTER=konsole
-  elif [[ -n $ITERM_SESSION_ID || $TERM_PROGRAM == iTerm.app ]]; then
-    typeset -g TTHEME_ADAPTER=iterm2
-  elif [[ $TERM_PROGRAM == Apple_Terminal ]]; then
-    typeset -g TTHEME_ADAPTER=terminal-app
-  elif [[ -n $WT_SESSION && -z $TERM_PROGRAM ]]; then
-    typeset -g TTHEME_ADAPTER=windows-terminal
-  elif [[ ${TTHEME_OUTER_TERM:-$TERM} == foot* ]]; then
-    typeset -g TTHEME_ADAPTER=foot
-  else
-    typeset -g TTHEME_ADAPTER=unknown
-  fi
-}
-
 () {
   emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
+  (( $+functions[__tt_detect] )) || { typeset -g TTHEME_ADAPTER=unknown; return 0 }
   __tt_detect
   [[ $TTHEME_ADAPTER == unknown && -n $TMUX && $TERM_PROGRAM == tmux ]] || return 0
   local outer

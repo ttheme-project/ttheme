@@ -78,7 +78,6 @@ function ownText(now: Now): string {
 
 export const kitty: Wiring = {
   id: 'kitty',
-  name: 'kitty',
   emitter,
   shelf: { from: 'themes', dir: themes },
   offered: () => true,

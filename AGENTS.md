@@ -9,6 +9,6 @@ What no check catches. Lint, typecheck, the tests and the commit hooks hold the 
 - While a change goes back and forth with the person you work for, run no check unless a round asks to see something.
 - `mise run sandbox`, `compat` and `trace` open windows on the user's screen: run them only when the person asks. Never run ttheme end to end against the real `~/.config` or `~/.zshrc`.
 - A report on a terminal-side change says whether real terminals were checked.
-- A commit body says how things were, how they are now and why. A change a user would notice adds a line for that user under `## Unreleased` in `CHANGELOG.md`, and a change to a verb, a setting or a terminal's support updates its page in `docs/`, both in the same commit.
+- A commit body says how things were, how they are now and why. A change a user would notice adds a line for that user under `## Unreleased` in `CHANGELOG.md`, and a change to a verb or a setting updates its page in `docs/` and a change to a terminal's support its row's `palette` and `picture` in `src/core/terminals.ts`, all in the same commit.
 - Release only with `mise run release`; never tag, publish or edit a release by hand. A release that broke something: point npm's `latest` back at the last good version, then ship the fix with `--hotfix`.
 

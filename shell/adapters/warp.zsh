@@ -593,16 +593,19 @@ __tt_warp_ask() {
 }
 
 __tt_warp_job() {
-  local theme=$1 pal=$2 out=$3 op=$4 img=$5 canvas=$6 place=$7 base line REPLY
+  local theme=$1 pal=$2 out=$3 op=$4 img=$5 canvas=$6 place=$7 base line block REPLY
   local -a lines
   local -A plain=(${=TTHEME_WARP_PLAIN})
   if [[ ! -e $TTHEME_WARP_THEMES/$theme ]]; then
     base=$TTHEME_WARP_THEMES/${plain[${${pal/@/--}/\//--}]}
     [[ -f $base ]] || return 1
     for line in "${(@f)$(<$base)}"; do
-      [[ -n $out && $line == 'name: "'*'"' ]] && line="${line%\"}, picture\""
+      [[ -n $out && $line == 'name: "'*'"' ]] && line="${line%\"}$TTHEME_WARP_PICTURED\""
       lines+=("$line")
-      [[ -n $out && $line == details:* ]] && lines+=("background_image:" "  path: \"$out\"" "  opacity: $op")
+      if [[ -n $out && $line == $TTHEME_WARP_AFTER:* ]]; then
+        printf -v block -- $TTHEME_WARP_PICTURE "$out" "$op"
+        lines+=("${(@f)block}")
+      fi
     done
     __tt_put $TTHEME_WARP_THEMES/$theme "${lines[@]}" || return 1
   fi

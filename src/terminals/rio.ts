@@ -67,7 +67,6 @@ function ownText(ctx: Ctx): string {
 
 export const rio: Wiring = {
   id: 'rio',
-  name: 'Rio',
   emitter,
   shelf: { from: 'themes', dir: themes },
   offered: () => true,

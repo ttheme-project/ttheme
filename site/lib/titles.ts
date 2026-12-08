@@ -1,19 +1,21 @@
 import type { FoundWork } from '@/lib/found'
 import { type Marketplace, shortName, type Theme, type WorkRef } from '@/lib/themes'
 import { capitalize } from '@/lib/utils'
+import { TERMINALS } from '../../src/core/terminals.ts'
 
 interface Meta {
   title: string
   description: string
 }
 
-const TERMINALS =
-  'Ghostty, iTerm2, WezTerm, kitty, Alacritty, Rio, Contour, Rex, Orca, foot, Windows Terminal, Warp, Konsole and Terminal.app'
+const NAMES = TERMINALS.map((terminal) => terminal.name)
+
+const WORKS_IN = `${NAMES.slice(0, -1).join(', ')} and ${NAMES.at(-1) ?? ''}`
 
 export function siteMeta(): Meta {
   return {
     title: 'ttheme — character color themes for your terminal',
-    description: `Character color palettes for your terminal. Works in ${TERMINALS}.`,
+    description: `Character color palettes for your terminal. Works in ${WORKS_IN}.`,
   }
 }
 

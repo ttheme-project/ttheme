@@ -1,4 +1,4 @@
-import { WIRED, type Wired } from '../core/wired.ts'
+import { WIRED, type Wired } from '../core/terminals.ts'
 import { alacritty } from './alacritty.ts'
 import { contour } from './contour.ts'
 import { foot } from './foot.ts'

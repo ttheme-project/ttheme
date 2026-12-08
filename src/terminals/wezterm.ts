@@ -83,7 +83,6 @@ function module(at: At): string {
 
 export const wezterm: Wiring = {
   id: 'wezterm',
-  name: 'WezTerm',
   emitter,
   shelf: { from: 'colors', dir: colors },
   offered: () => true,

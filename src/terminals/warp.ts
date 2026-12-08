@@ -597,10 +597,10 @@ function wearWarp(
 
 export const warp: Wiring = {
   id: 'warp',
-  name: 'Warp',
   emitter,
   shelf: { from: 'themes', dir: (at) => need(shelvesOf(at.home)[0], 'a Warp theme folder').dir, addressed: true },
   bakes: true,
+  covers: true,
   offered: (_, host) => host.platform !== 'win32',
   present: (setup) => warpChannels(setup.home).length > 0,
   sync(ctx, out) {

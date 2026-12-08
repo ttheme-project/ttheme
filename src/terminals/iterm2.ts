@@ -75,7 +75,6 @@ const defaults: Defaults = {
 
 export const iterm2: Wiring = {
   id: 'iterm2',
-  name: 'iTerm2',
   emitter,
   bakes: true,
   offered: (_, host) => host.platform === 'darwin',

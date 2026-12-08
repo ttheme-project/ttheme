@@ -5,7 +5,7 @@ import { PLANE_BOTTOM, PLANE_TOP, RAINBOW_C, RAINBOW_L, reach, shareOf } from '.
 import { encodeRgba, type Rgba } from '../core/png.ts'
 import { graphic } from '../terminals/graphics.ts'
 import { colorless } from '../terminals/osc.ts'
-import { layersUnderCells, showsPictures } from '../terminals/terminal.ts'
+import { layersUnderCells, previewsPictures } from '../terminals/terminal.ts'
 
 const STAGE_Z = -1073741836
 const TABS_Z = -1073741835
@@ -1011,7 +1011,7 @@ export class PickerLayer {
   private layout: { key: string; masks: PanelMasks } | undefined
 
   static of(env: Env, terminals: readonly string[]): PickerLayer | undefined {
-    return colorless(env) || !showsPictures(env, terminals) || !layersUnderCells(env) ? undefined : new PickerLayer()
+    return colorless(env) || !previewsPictures(env, terminals) || !layersUnderCells(env) ? undefined : new PickerLayer()
   }
 
   get ready(): boolean {

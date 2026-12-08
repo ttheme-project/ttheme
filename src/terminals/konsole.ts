@@ -287,7 +287,6 @@ const defaults: Defaults = {
 
 export const konsole: Wiring = {
   id: 'konsole',
-  name: 'Konsole',
   emitter,
   shelf: { from: '', dir: (at) => konsoleData(at.home) },
   offered: (_, host) => host.platform !== 'darwin' && host.platform !== 'win32',

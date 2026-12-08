@@ -1,6 +1,6 @@
 import { homedir } from 'node:os'
 import { Cancelled } from '../core/cancelled.ts'
-import { WIRED } from '../core/wired.ts'
+import { isWired, terminalName, WIRED } from '../core/terminals.ts'
 import { readMarketplaces } from '../store/available.ts'
 import { systemHost } from '../store/host.ts'
 import { readInstalled } from '../store/installed.ts'
@@ -13,20 +13,20 @@ import { launch } from './release.ts'
 import { commit, wiringNext, wiringNotes, wiringPlan } from './sync.ts'
 
 export async function runWire(name: string): Promise<number> {
-  const id = WIRED.find((wired) => wired === name)
-
-  if (id === undefined) {
+  if (!isWired(name)) {
     throw new InputError(`no terminal ${name} — one of ${WIRED.join(', ')}`)
   }
 
+  const id = name
   const wiring = WIRINGS[id]
+  const shown = terminalName(id)
   const homes = homesOf()
   const home = homedir()
   const host = systemHost()
   const state = readInstalled(homes)
 
   if (state.terminals.includes(id)) {
-    console.log(`${wiring.name} is wired already`)
+    console.log(`${shown} is wired already`)
 
     return 0
   }
@@ -34,7 +34,7 @@ export async function runWire(name: string): Promise<number> {
   const setup = { ...homes, home }
 
   if (!wiring.offered(setup, host)) {
-    throw new Error(`${wiring.name} cannot be wired on this system`)
+    throw new Error(`${shown} cannot be wired on this system`)
   }
 
   if (!interactive()) {
@@ -48,9 +48,9 @@ export async function runWire(name: string): Promise<number> {
       ...wiringNotes(homes, alone, home),
       `Each config is backed up once to <file>.ttheme.bak before the first edit — \`${launch(state.runner ?? 'npx', 'uninstall')}\` takes it all out`,
     ].join('\n'),
-    `Wiring ${wiring.name}`,
+    `Wiring ${shown}`,
   )
-  const ok = await p.confirm({ message: `Wire ${wiring.name} now?`, initialValue: false })
+  const ok = await p.confirm({ message: `Wire ${shown} now?`, initialValue: false })
 
   if (p.isCancel(ok) || !ok) {
     p.cancel('Nothing changed')
@@ -65,7 +65,7 @@ export async function runWire(name: string): Promise<number> {
     p.note(next.join('\n'), 'Next')
   }
 
-  p.outro(`Wired ${wiring.name}`)
+  p.outro(`Wired ${shown}`)
 
   return 0
 }

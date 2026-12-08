@@ -466,7 +466,6 @@ const defaults: Defaults = {
 
 export const terminalApp: Wiring = {
   id: 'terminal-app',
-  name: 'Terminal.app',
   emitter,
   offered: (_, host) => host.platform === 'darwin',
   present: () => false,

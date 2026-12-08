@@ -40,7 +40,7 @@ import { type DataHome, type Homes, homesOf } from '../store/paths.ts'
 import { overrideOf, readTone, tonedEntry, toneOf, withTone, writeTone } from '../store/tone.ts'
 import { modeFor } from '../store/wiring.ts'
 import { colorless } from '../terminals/osc.ts'
-import { showsPictures } from '../terminals/terminal.ts'
+import { previewsPictures } from '../terminals/terminal.ts'
 import { Backdrop } from '../tui/editor-backdrop.ts'
 import { runEditor } from '../tui/editor-screen.ts'
 import type { Choice, Edited, EditorOptions } from '../tui/palette-editor.ts'
@@ -318,7 +318,7 @@ function merged(...lists: (readonly SharedPicture[] | undefined)[]): SharedPictu
 }
 
 function finder(homes: Homes, name: string, text: (edited: Edited) => string): EditorOptions['find'] {
-  if (!showsPictures(process.env, readInstalled(homes).terminals)) {
+  if (!previewsPictures(process.env, readInstalled(homes).terminals)) {
     return undefined
   }
 

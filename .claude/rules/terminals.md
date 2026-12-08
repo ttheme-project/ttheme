@@ -27,23 +27,24 @@ paths:
 
 ## Wirings and adapters
 
-- `src/cli/sync.ts` names no terminal: a new terminal is a module implementing `Wiring`, an emitter, a `TRAITS` row and an adapter.
+- `src/cli/sync.ts` names no terminal: a new terminal is a row in `src/core/terminals.ts`, a module implementing `Wiring`, an emitter and an adapter. The row is the one place for its name, link, traits, detection and support page line; the shell's `__tt_detect`, the site and the support page are made from it.
 - A new terminal also needs a `TERMS` entry, a `BEHAVIOR` row, an `identity`, a `Kind`, a compat column, and its facts and gaps.
 - Every external command a wiring runs goes through `Host.run`.
 - A config ttheme cannot edit safely is left alone, and init says so.
 - Everything a terminal does differently is an adapter hook over `_osc.zsh`'s default.
-- The detection block names Rio, Contour, Rex and Orca ahead of Ghostty.
+- `DETECTION` names Rio, Contour, Rex and Orca ahead of Ghostty.
+- No shared shell function names a terminal for what a picture change does there: `Wiring.pictures`, `bakes` and `covers` make `TTHEME_PROFILED`, `TTHEME_BAKED` and `TTHEME_COVERED`.
 - `livePaint` is the one way a TUI repaints the tab while it browses.
 
 ## What a tab shows
 
-- A tab that never painted stays that way when something only passes over it: give it back with the adapter's reset, never a paint, save in a terminal whose bare resets do nothing (`TRAITS.resetless`).
+- A tab that never painted stays that way when something only passes over it: give it back with the adapter's reset, never a paint, save in a terminal whose bare resets do nothing (the `resetless` trait).
 - Preview's `painted` and the layers' `bg*` say only what the terminal is believed to hold, and whatever deletes the layers forgets them (`__tt_pv_bg_lost`).
 - Every screen preview hands the terminal to goes through `__tt_pv_leave` and `__tt_pv_back`; the hub hands Browse its look as `TTHEME_HUB_LOOK`, and Browse's `restore` puts exactly that back.
 - Every paint exports `TTHEME_PAINTED` and a reset unsets it; only a tab's own colors are kept.
 - Preview's key loop never waits on a process for a picture: ask `_bg.zsh`'s runner (`__tt_bg_ask`).
 - A zle widget's own processes never reach the fork ratchet's trace.
-- `auto` is offered only beside a terminal that passes the appearance on (`TRAITS.appears`), or on Linux where the desktop portal answers (`portalAppearance`, asked once per run); a first init starts on it only where the portal names light or dark (`startsAuto`).
+- `auto` is offered only beside a terminal that passes the appearance on (the `appears` trait), or on Linux where the desktop portal answers (`portalAppearance`, asked once per run); a first init starts on it only where the portal names light or dark (`startsAuto`).
 - One portal follower per login, kept single by a `zsystem flock` on `portal.lock`, runs only under `auto` with a session bus; it writes `appearance` and wakes the shells, which remode as for any other report.
 - A report an adapter refuses as the appearance still puts back a tab whose terminal resets its colors on its own switch (`__tt_appearance_resets`).
 - `__tt_appearance_heard` always returns 0.

@@ -2,8 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { WIRED } from '../../src/core/wired.ts'
-import { TRAITS } from '../../src/terminals/terminal.ts'
+import { isTerminal, traitsOf, WIRED } from '../../src/core/terminals.ts'
 import {
   BRIDGES,
   COLUMNS,
@@ -30,7 +29,7 @@ test('every terminal ttheme knows runs the journeys, the reference first', () =>
   }
 
   for (const term of TERMS) {
-    assert.ok(term in TRAITS, `${term} has no TRAITS row`)
+    assert.ok(isTerminal(term), `${term} is no terminal`)
     assert.ok(WIRING[term] === undefined || WIRED.includes(WIRING[term]), term)
   }
 })
@@ -150,7 +149,7 @@ test('a terminal says once why it lacks a capability, and only one the model say
 
 test('the TUI gives a tab that never painted its colors back by asking first only in the terminals whose bare resets compat measured doing nothing', () => {
   assert.deepEqual(
-    TERMS.filter((term) => TRAITS[term].resetless === true),
+    TERMS.filter((term) => traitsOf(term).resetless === true),
     TERMS.filter((term) => !BEHAVIOR[term].resets),
   )
 })

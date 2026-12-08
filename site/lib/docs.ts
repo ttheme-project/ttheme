@@ -1,4 +1,3 @@
-import { TERMINALS } from '@/components/terminal-list'
 import { themes } from '@/lib/builtin'
 import { COMMANDS, commandsToc } from '@/lib/commands'
 import { type Doc, type Heading, renderDoc } from '@/lib/markdown'
@@ -14,8 +13,9 @@ import use from '../../docs/guide/use.md' with { type: 'text' }
 import indexText from '../../docs/index.md' with { type: 'text' }
 import terminals from '../../docs/reference/terminals.md' with { type: 'text' }
 import { GATE_RULES } from '../../src/core/contrast.ts'
+import { supportTable, TERMINALS } from '../../src/core/terminals.ts'
 
-export type Made = 'commands' | 'settings'
+export type Made = 'commands' | 'settings' | 'terminals'
 
 interface Entry {
   slug: string
@@ -117,7 +117,8 @@ const NAV: Group[] = [
       {
         slug: 'terminals',
         label: 'Terminal Support',
-        text: terminals,
+        text: `${terminals.trimEnd()}\n\n${supportTable()}\n`,
+        made: 'terminals',
         menu: { blurb: 'What each terminal shows, and what it cannot', icon: 'terminals' },
       },
     ],
@@ -127,6 +128,7 @@ const NAV: Group[] = [
 const MADE_FROM: Record<Made, string> = {
   commands: 'src/cli/verbs.ts',
   settings: 'src/store/wiring.ts',
+  terminals: 'src/core/terminals.ts',
 }
 
 const INDEX_FILE = 'docs/index.md'

@@ -39,7 +39,6 @@ export function windowsAppData(host: Host): string | undefined {
 
 export const windowsTerminal: Wiring = {
   id: 'windows-terminal',
-  name: 'Windows Terminal',
   emitter,
   offered: (setup) => setup.wtHome !== undefined,
   present: (setup) => setup.wtHome !== undefined,

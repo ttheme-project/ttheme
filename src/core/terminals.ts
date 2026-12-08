@@ -9,6 +9,7 @@ interface Abilities {
   layers: boolean
   paints: boolean
   focus: boolean
+  holds: boolean
   profiles?: true
   switchResets?: true
   repaint?: readonly number[]
@@ -56,6 +57,7 @@ const ROWS = {
       layers: true,
       paints: true,
       focus: true,
+      holds: true,
       listens: true,
       appears: 'reports',
     },
@@ -76,6 +78,7 @@ const ROWS = {
       layers: true,
       paints: true,
       focus: true,
+      holds: true,
       listens: true,
       profiles: true,
       appears: 'reports',
@@ -98,6 +101,7 @@ const ROWS = {
       layers: true,
       paints: true,
       focus: true,
+      holds: true,
       appears: 'hooks',
     },
     palette: { mark: '✓' },
@@ -117,6 +121,7 @@ const ROWS = {
       layers: false,
       paints: true,
       focus: true,
+      holds: true,
       appears: 'hooks',
       wipes: true,
       views: true,
@@ -138,6 +143,7 @@ const ROWS = {
       layers: true,
       paints: true,
       focus: true,
+      holds: true,
     },
     palette: { mark: '✓' },
     picture: { mark: '✗' },
@@ -156,6 +162,7 @@ const ROWS = {
       layers: false,
       paints: false,
       focus: false,
+      holds: true,
       profiles: true,
     },
     palette: {
@@ -178,6 +185,7 @@ const ROWS = {
       layers: true,
       paints: true,
       focus: true,
+      holds: true,
       profiles: true,
       resetless: true,
     },
@@ -198,6 +206,7 @@ const ROWS = {
       layers: true,
       paints: true,
       focus: true,
+      holds: false,
     },
     palette: { mark: '✓' },
     picture: { mark: '✗' },
@@ -216,6 +225,7 @@ const ROWS = {
       layers: true,
       paints: true,
       focus: true,
+      holds: true,
       profiles: true,
       repaint: [0, 1],
       hex: true,
@@ -239,6 +249,7 @@ const ROWS = {
       layers: true,
       paints: true,
       focus: true,
+      holds: true,
     },
     palette: { mark: '✓' },
     picture: { mark: '✗' },
@@ -257,6 +268,7 @@ const ROWS = {
       layers: true,
       paints: true,
       focus: true,
+      holds: true,
       listens: true,
       switchResets: true,
       appears: 'reports',
@@ -281,6 +293,7 @@ const ROWS = {
       layers: true,
       paints: true,
       focus: true,
+      holds: true,
       listens: true,
       appears: 'reports',
     },
@@ -301,6 +314,7 @@ const ROWS = {
       layers: true,
       paints: true,
       focus: true,
+      holds: true,
       listens: true,
       switchResets: true,
     },
@@ -321,6 +335,7 @@ const ROWS = {
       layers: true,
       paints: true,
       focus: true,
+      holds: true,
       listens: true,
       switchResets: true,
     },
@@ -371,6 +386,7 @@ const EDITOR: Traits = {
   layers: true,
   paints: false,
   focus: false,
+  holds: true,
 }
 
 const UNKNOWN: Traits = {
@@ -382,6 +398,7 @@ const UNKNOWN: Traits = {
   layers: true,
   paints: true,
   focus: false,
+  holds: true,
 }
 
 export function traitsOf(terminal: Terminal): Traits {

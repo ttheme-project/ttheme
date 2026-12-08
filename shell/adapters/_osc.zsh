@@ -79,7 +79,7 @@ __tt_reloaded() { : }
 __tt_await_reset() {
   local REPLY
   integer i
-  zmodload -F zsh/zselect b:zselect 2>/dev/null
+  zmodload -F zsh/zselect b:zselect 2>/dev/null || return 0
   for (( i = 0; i < $1; i++ )); do
     __tt_query_bg && [[ ${(L)REPLY} == ${(L)${TTHEME_SPEC%% *}} ]] || break
     zselect -t 5
@@ -98,18 +98,18 @@ __tt_paints() { return 0 }
 
 __tt_unpainted() { : }
 
-__tt_reverts() { (( ! ${TTHEME_PROFILES[(Ie)$TTHEME_ADAPTER]} )) }
+__tt_reverts() { (( ! ${TTHEME_PROFILES[(Ie)$TTHEME_ADAPTER]:-0} )) }
 
-__tt_holds() { return 0 }
+__tt_holds() { (( ! ${TTHEME_UNHELD[(Ie)$TTHEME_ADAPTER]:-0} )) }
 
-__tt_follows_focus() { (( ${TTHEME_FOCUSES[(Ie)$TTHEME_ADAPTER]} )) }
+__tt_follows_focus() { (( ${TTHEME_FOCUSES[(Ie)$TTHEME_ADAPTER]:-0} )) }
 
-__tt_reports_appearance() { (( ${TTHEME_LISTENS[(Ie)$TTHEME_ADAPTER]} && ! TTHEME_TMUX )) }
+__tt_reports_appearance() { (( ${TTHEME_LISTENS[(Ie)$TTHEME_ADAPTER]:-0} && ! TTHEME_TMUX )) }
 
-__tt_appearance_resets() { (( ${TTHEME_SWITCH_RESETS[(Ie)$TTHEME_ADAPTER]} )) }
+__tt_appearance_resets() { (( ${TTHEME_SWITCH_RESETS[(Ie)$TTHEME_ADAPTER]:-0} )) }
 
 __tt_appearance_of() {
-  (( ! ${TTHEME_LISTENS[(Ie)$TTHEME_ADAPTER]} || ${TTHEME_APPEARS[(Ie)$TTHEME_ADAPTER]} )) || return 1
+  (( ! ${TTHEME_LISTENS[(Ie)$TTHEME_ADAPTER]:-0} || ${TTHEME_APPEARS[(Ie)$TTHEME_ADAPTER]:-0} )) || return 1
   REPLY=$1
 }
 

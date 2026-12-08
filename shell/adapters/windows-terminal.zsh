@@ -5,6 +5,3 @@ __tt_reloaded() {
   [[ $1 == behind ]] || __tt_await_reset 20
   __tt_repaint
 }
-
-__tt_holds() { return 1 }
-

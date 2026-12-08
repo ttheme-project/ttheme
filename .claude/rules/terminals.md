@@ -31,7 +31,7 @@ paths:
 - A new terminal also needs a `TERMS` entry, a `BEHAVIOR` row, an `identity`, a `Kind`, a compat column, and its facts and gaps.
 - Every external command a wiring runs goes through `Host.run`.
 - A config ttheme cannot edit safely is left alone, and init says so.
-- Everything a terminal does differently is an adapter hook over `_osc.zsh`'s default, save a yes or no: that is a trait in its row (`focus`, `listens`, `appears`, `profiles`, `switchResets`), which the default hook reads from `start.zsh`. A terminal that opens windows on the palette its config held at start (Contour, foot) sources `_startup.zsh`.
+- Everything a terminal does differently is an adapter hook over `_osc.zsh`'s default, save an `_osc.zsh` hook that every adapter overriding it answers with a fixed yes or no: that is a trait in its row (`focus`, `holds`, `listens`, `appears`, `profiles`, `switchResets`), which the default hook reads from `start.zsh` and takes as its old default where `start.zsh` lacks it. A hook any terminal answers with logic stays a hook for all, and a switch that turns an adapter out of `_bg.zsh`'s picture work stays that mechanism's hook. A terminal that opens windows on the palette its config held at start (Contour, foot) sources `_startup.zsh`.
 - `DETECTION` names Rio, Contour, Rex and Orca ahead of Ghostty.
 - No shared shell function names a terminal for what a picture change does there: the `profiles` trait, `bakes` and `covers` make `TTHEME_PROFILES`, `TTHEME_BAKED` and `TTHEME_COVERED`, and a wiring has `pictures` exactly where its terminal profiles.
 - `livePaint` is the one way a TUI repaints the tab while it browses.

@@ -1073,6 +1073,7 @@ __tt_fresh
 [[ $TTHEME_STARTUP == ttheme/ayanami-rei && -n ${TTHEME_PALETTE[ttheme/hatsune-miku]} ]] || { print -u2 "a rewritten start.zsh did not reload: startup=$TTHEME_STARTUP"; exit 1 }
 (
   source $TTHEME_CODE/adapters/windows-terminal.zsh
+  TTHEME_ADAPTER=windows-terminal
   integer asks=0 naps=0 paints=0
   __tt_active() { return 0 }
   __tt_osc_apply() { (( ++paints )); shown=${1%% *}; export TTHEME_PAINTED=1 }

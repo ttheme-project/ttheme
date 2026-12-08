@@ -257,11 +257,13 @@ test('init writes the mode it was given, and every palette is worn in it from th
   assert.equal(worn(), 'light')
 })
 
-test('setting it up again starts the mode question on the mode it had, a first init on auto where a terminal follows the system', () => {
+test('setting it up again starts the mode question on the mode it had, a first init on auto where a terminal follows the system or the portal names a side', () => {
   assert.equal(startingMode(['auto', 'light', 'dark'], 'dark', true), 'dark')
   assert.equal(startingMode(['auto', 'light', 'dark'], 'dark', false), 'auto')
   assert.equal(startingMode(['light', 'dark'], 'light', false), 'light')
   assert.equal(startingMode(['light', 'dark'], 'auto', true), undefined)
+  assert.equal(startingMode(['auto', 'light', 'dark'], 'dark', false, false), 'dark')
+  assert.equal(startingMode(['auto', 'light', 'dark'], 'auto', true, false), 'auto')
 })
 
 test('Ghostty opens new tabs through the launcher only while they rotate, and never over a command of the user', () => {

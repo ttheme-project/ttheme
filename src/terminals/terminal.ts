@@ -7,7 +7,7 @@ import { need } from '../core/need.ts'
 import { owned } from '../core/theme.ts'
 import { mark } from '../core/trace.ts'
 import type { Wired } from '../core/wired.ts'
-import { portalAppearance } from '../store/appearance.ts'
+import { portalAppearance, portalStates } from '../store/appearance.ts'
 import { writeAtomic } from '../store/edits.ts'
 import type { Host } from '../store/host.ts'
 import { configHome, dataHome } from '../store/paths.ts'
@@ -112,6 +112,7 @@ interface Traits {
   schemes?: true
   wipes?: true
   views?: true
+  resetless?: true
 }
 
 export const TRAITS: Record<Terminal, Traits> = {
@@ -201,9 +202,19 @@ export const TRAITS: Record<Terminal, Traits> = {
     repaint: [0, 1],
     hex: true,
     schemes: true,
+    resetless: true,
   },
   foot: { links: true, pictures: false, bands: false, files: true, moves: true, layers: true, paints: true },
-  'terminal-app': { links: false, pictures: false, bands: false, files: true, moves: true, layers: true, paints: true },
+  'terminal-app': {
+    links: false,
+    pictures: false,
+    bands: false,
+    files: true,
+    moves: true,
+    layers: true,
+    paints: true,
+    resetless: true,
+  },
   warp: { links: true, pictures: true, bands: true, files: false, moves: false, layers: false, paints: false },
   editor: { links: false, pictures: false, bands: false, files: true, moves: true, layers: true, paints: false },
   unknown: { links: false, pictures: false, bands: false, files: true, moves: true, layers: true, paints: true },
@@ -487,7 +498,11 @@ export function livePaint(env: Env, tty: boolean, write: (text: string) => void 
           ? schemeOsc(owned(entry.name), entry.cursor)
           : undefined,
     saved: async (look) =>
-      look !== undefined ? specColors(look) : env.TTHEME_PAINTED ? queryTerminalColors(codes) : new Map(),
+      look !== undefined
+        ? specColors(look)
+        : env.TTHEME_PAINTED || traits.resetless
+          ? queryTerminalColors(codes)
+          : new Map(),
     restore: (saved) => restoreOsc(saved, codes, traits.hex === true),
   }
 }
@@ -497,4 +512,8 @@ export function settingsFor(terminals: readonly Wired[], host?: Host): readonly 
     (host !== undefined && portalAppearance(host) !== undefined)
     ? SETTINGS
     : MODES
+}
+
+export function startsAuto(terminals: readonly Wired[], host: Host): boolean {
+  return terminals.some((terminal) => TRAITS[terminal].appears !== undefined) || portalStates(host)
 }

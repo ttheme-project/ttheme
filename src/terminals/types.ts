@@ -63,6 +63,7 @@ export interface Shelf {
   from: string
   dir(at: At): string
   addressed?: true
+  when?(moment: Moment): boolean
 }
 
 export interface Wiring {
@@ -77,7 +78,7 @@ export interface Wiring {
   sync(ctx: Ctx, out: Out): void
   pictures?(ctx: Ctx, out: Out): void
   layer?(ctx: Ctx, host: Host): Record<string, string>
-  plan(now: Now): string[]
+  plan(moment: Moment): string[]
   notes(moment: Moment): string[]
   next(now: Now, pointed: Pointed | undefined): string[]
   unwire(at: At, state: Installed | undefined): Unwired

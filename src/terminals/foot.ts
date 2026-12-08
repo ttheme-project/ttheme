@@ -267,16 +267,15 @@ export const foot: Wiring = {
   id: 'foot',
   name: 'foot',
   emitter,
-  shelf: { from: 'themes', dir: themes },
+  shelf: { from: 'themes', dir: themes, when: (moment) => !tooOld(moment.host) },
   offered: (_, host) => host.platform !== 'darwin' && host.platform !== 'win32',
   present: (setup) => existsSync(footDir(setup)),
   sync(ctx, out) {
-    out.write(footOwnFile(ctx), ownText(ctx))
-
     if (tooOld(ctx.host)) {
       return
     }
 
+    out.write(footOwnFile(ctx), ownText(ctx))
     out.themes(foot)
     pruneThemes(foot, ctx, out)
     const config = footConfig(ctx)
@@ -295,11 +294,11 @@ export const foot: Wiring = {
       TTHEME_FOOT_OWN_FIRST: own.first,
     }
   },
-  plan(now) {
-    return editable(footConfig(now))
+  plan(moment: Moment) {
+    return !tooOld(moment.host) && editable(footConfig(moment))
       ? [
-          `Edit ${tilde(footConfig(now), now.home)} — a ttheme block at its end: include`,
-          `Write ${tilde(footOwnFile(now), now.home)} — the startup palette as [colors-dark] and [colors-light]`,
+          `Edit ${tilde(footConfig(moment), moment.home)} — a ttheme block at its end: include`,
+          `Write ${tilde(footOwnFile(moment), moment.home)} — the startup palette as [colors-dark] and [colors-light]`,
         ]
       : []
   },

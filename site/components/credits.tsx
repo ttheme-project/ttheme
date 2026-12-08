@@ -87,7 +87,7 @@ export function Credits({ facts }: { facts: Facts }) {
       >
         <PageHead
           title="Credits"
-          safeLede="Where the pictures on this site come from. Each one is shown from its source's own servers, and ttheme keeps none of them but the landing's stickers and foot's logo."
+          safeLede="Where the pictures on this site come from. Each one is shown from its source's own servers, and ttheme keeps none of them but the landing's stickers and the terminals' logos."
         />
         <ul class="grid max-w-[68ch] gap-6">
           {SOURCES.map((source) => (

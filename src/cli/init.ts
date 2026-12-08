@@ -71,7 +71,15 @@ import {
   shellsOf,
   zdotdirOf,
 } from '../terminals/shells.ts'
-import { detectTerminal, sendColors, settingsFor, type Terminal, TRAITS, tabsOnlyName } from '../terminals/terminal.ts'
+import {
+  detectTerminal,
+  sendColors,
+  settingsFor,
+  startsAuto,
+  type Terminal,
+  TRAITS,
+  tabsOnlyName,
+} from '../terminals/terminal.ts'
 import type { Pointed, Setup } from '../terminals/types.ts'
 import { warpChannelOf, warpSettings } from '../terminals/warp.ts'
 import { windowsAppData } from '../terminals/windows-terminal.ts'
@@ -568,14 +576,19 @@ async function askSkills(agents: AgentHomes, ours: readonly SkillTarget[]): Prom
   )
 }
 
-export function startingMode(offered: readonly Setting[], was: Setting, again: boolean): Setting | undefined {
+export function startingMode(
+  offered: readonly Setting[],
+  was: Setting,
+  again: boolean,
+  leans = true,
+): Setting | undefined {
   if (again && offered.includes(was)) {
     return was
   }
 
   const fresh = CONFIG_SETTINGS.TTHEME_MODE.fresh
 
-  return offered.includes(fresh) ? fresh : offered.includes(was) ? was : undefined
+  return offered.includes(fresh) && leans ? fresh : offered.includes(was) ? was : undefined
 }
 
 async function askMode(terminals: readonly Wired[], initialValue: Setting, host: Host): Promise<Setting> {
@@ -901,8 +914,12 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
 
   const mode = await step(
     yes,
-    startingMode(settingsFor(terminals, host), modeSetting(homes.configHome), existing !== undefined) ??
-      modeFor(homes.configHome),
+    startingMode(
+      settingsFor(terminals, host),
+      modeSetting(homes.configHome),
+      existing !== undefined,
+      startsAuto(terminals, host),
+    ) ?? modeFor(homes.configHome),
     (initial) => askMode(terminals, initial, host),
   )
 

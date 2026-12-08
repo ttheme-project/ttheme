@@ -3,6 +3,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { Work } from '../core/commons.ts'
 import { type Manifest, type PaletteEntry, toTheme } from '../core/manifest.ts'
+import { SETTINGS } from '../core/mode.ts'
 import { owned, publisherOf, stem, type Theme } from '../core/theme.ts'
 import type { Wired } from '../core/wired.ts'
 import { backgroundsDir, freshenConfs, paintFor, retint } from '../pictures/backdrop.ts'
@@ -114,7 +115,7 @@ function writer(ctx: Ctx): Out & { written: string[]; repainted: boolean } {
     themes(wiring: Parameters<Out['themes']>[0]): void {
       const dir = wiring.shelf?.dir(ctx)
 
-      if (!dir) {
+      if (!dir || wiring.shelf?.when?.(ctx) === false) {
         return
       }
 
@@ -195,6 +196,9 @@ function writeTables(
 ): string[] {
   const dir = ttShell(ctx.dataHome)
 
+  const auto = modeSetting(ctx.configHome) === 'auto'
+  const offered = settingsFor(ctx.state.terminals, host)
+
   const tables = shellTables(ctx.entries, works, {
     untuned,
     startup: ctx.startup,
@@ -204,8 +208,8 @@ function writeTables(
     marketplaces: marketplacesOf(ctx.state.marketplaces).map((source) => nameOf(ctx, source) ?? source),
     mode: {
       worn: modeFor(ctx.configHome),
-      auto: modeSetting(ctx.configHome) === 'auto',
-      settings: settingsFor(ctx.state.terminals, host),
+      auto,
+      settings: auto && !offered.includes('auto') ? SETTINGS : offered,
     },
   })
 
@@ -260,12 +264,14 @@ export function aligns(terminals: readonly Wired[]): boolean {
   return !wirings(terminals).some((wiring) => wiring.bakes)
 }
 
-export function wiringPlan(homes: Homes, state: Installed, home = homedir()): string[] {
-  const at = now(homes, state, home)
+export function wiringPlan(homes: Homes, state: Installed, home = homedir(), host: Host = systemHost()): string[] {
+  const moment = { ...now(homes, state, home), host }
 
   return wirings(state.terminals).flatMap((wiring) => [
-    ...(wiring.shelf ? [`Write ${tilde(wiring.shelf.dir(at), home)}/${owned('*')} — the palettes' theme files`] : []),
-    ...wiring.plan(at),
+    ...(wiring.shelf && wiring.shelf.when?.(moment) !== false
+      ? [`Write ${tilde(wiring.shelf.dir(moment), home)}/${owned('*')} — the palettes' theme files`]
+      : []),
+    ...wiring.plan(moment),
   ])
 }
 

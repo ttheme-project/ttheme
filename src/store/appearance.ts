@@ -31,7 +31,11 @@ const PORTAL = [
   '--method',
 ]
 
-export function portalAppearance(host: Host): Mode | undefined {
+const PORTAL_WAIT_MS = 1500
+
+const schemes = new WeakMap<Host, number | undefined>()
+
+function askPortal(host: Host): number | undefined {
   const bus =
     host.env.DBUS_SESSION_BUS_ADDRESS || (host.env.XDG_RUNTIME_DIR && existsSync(join(host.env.XDG_RUNTIME_DIR, 'bus')))
 
@@ -40,16 +44,40 @@ export function portalAppearance(host: Host): Mode | undefined {
   }
 
   for (const method of ['org.freedesktop.portal.Settings.ReadOne', 'org.freedesktop.portal.Settings.Read']) {
-    const scheme = /uint32 (\d)/.exec(
-      host.run('gdbus', [...PORTAL, method, 'org.freedesktop.appearance', 'color-scheme']) ?? '',
-    )
+    const asked = Date.now()
+    const answer = host.run('gdbus', [...PORTAL, method, 'org.freedesktop.appearance', 'color-scheme'])
+    const scheme = /uint32 (\d)/.exec(answer ?? '')?.[1]
 
-    if (scheme) {
-      return scheme[1] === '1' ? 'dark' : 'light'
+    if (scheme !== undefined) {
+      return Number(scheme)
+    }
+
+    if (Date.now() - asked >= PORTAL_WAIT_MS) {
+      return undefined
     }
   }
 
   return undefined
+}
+
+export function portalScheme(host: Host): number | undefined {
+  if (!schemes.has(host)) {
+    schemes.set(host, askPortal(host))
+  }
+
+  return schemes.get(host)
+}
+
+export function portalAppearance(host: Host): Mode | undefined {
+  const scheme = portalScheme(host)
+
+  return scheme === undefined ? undefined : scheme === 1 ? 'dark' : 'light'
+}
+
+export function portalStates(host: Host): boolean {
+  const scheme = portalScheme(host)
+
+  return scheme === 1 || scheme === 2
 }
 
 export function systemAppearance(host: Host): Mode | undefined {

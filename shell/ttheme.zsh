@@ -817,7 +817,7 @@ __tt_portal_read() {
 }
 
 __tt_portal_follower() {
-  emulate -L zsh
+  emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
   local fd line start=$TTHEME_HOME/shell/start.zsh
   integer in watcher
   cd /

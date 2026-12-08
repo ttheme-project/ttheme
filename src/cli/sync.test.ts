@@ -57,6 +57,7 @@ import {
   resolve,
   sync,
   wiringNotes,
+  wiringPlan,
   withBases,
 } from './sync.ts'
 
@@ -494,7 +495,12 @@ test('sync wires foot from the end of foot.ini, keeps the one foot read from XDG
   const oldHomes = homesAt(old, oldHome)
   sync(oldHomes, manifest, state, oldHome, at('1.25.0'))
   assert.ok(!existsSync(join(old, 'foot', 'foot.ini')))
+  assert.ok(!existsSync(join(ttTerminals(oldHomes.dataHome), 'foot.ini')))
   assert.match(wiringNotes(oldHomes, state, oldHome, at('1.25.0')).join('\n'), /foot 1\.25 reads no \[colors-dark\]/)
+  assert.deepEqual(
+    wiringPlan(oldHomes, state, oldHome, at('1.25.0')).filter((line) => line.includes('foot')),
+    [],
+  )
   assert.match(
     readFileSync(join(ttShell(oldHomes.dataHome), 'start.zsh'), 'utf8'),
     /^typeset -g TTHEME_FOOT_WIRED=''$/m,

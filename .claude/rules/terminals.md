@@ -37,13 +37,13 @@ paths:
 
 ## What a tab shows
 
-- A tab that never painted stays that way when something only passes over it: give it back with the adapter's reset, never a paint.
+- A tab that never painted stays that way when something only passes over it: give it back with the adapter's reset, never a paint, save in a terminal whose bare resets do nothing (`TRAITS.resetless`).
 - Preview's `painted` and the layers' `bg*` say only what the terminal is believed to hold, and whatever deletes the layers forgets them (`__tt_pv_bg_lost`).
 - Every screen preview hands the terminal to goes through `__tt_pv_leave` and `__tt_pv_back`; the hub hands Browse its look as `TTHEME_HUB_LOOK`, and Browse's `restore` puts exactly that back.
 - Every paint exports `TTHEME_PAINTED` and a reset unsets it; only a tab's own colors are kept.
 - Preview's key loop never waits on a process for a picture: ask `_bg.zsh`'s runner (`__tt_bg_ask`).
 - A zle widget's own processes never reach the fork ratchet's trace.
-- `auto` is offered only beside a terminal that passes the appearance on (`TRAITS.appears`), or on Linux where the desktop portal answers (`portalAppearance`).
+- `auto` is offered only beside a terminal that passes the appearance on (`TRAITS.appears`), or on Linux where the desktop portal answers (`portalAppearance`, asked once per run); a first init starts on it only where the portal names light or dark (`startsAuto`).
 - One portal follower per login, kept single by a `zsystem flock` on `portal.lock`, runs only under `auto` with a session bus; it writes `appearance` and wakes the shells, which remode as for any other report.
 - A report an adapter refuses as the appearance still puts back a tab whose terminal resets its colors on its own switch (`__tt_appearance_resets`).
 - `__tt_appearance_heard` always returns 0.
@@ -196,4 +196,4 @@ paths:
 - Never wire foot older than 1.26, and never leave an include whose file is gone: foot prints the error into every new window. Unwiring takes the block out before the file.
 - A color in a foot config is six hex digits without `#`, and `cursor=` goes into both color sections: OSC 112 takes the custom cursor flag from `[colors-dark]`, whatever theme is on.
 - A switch of foot's color theme (SIGUSR1, SIGUSR2, its key bindings) overwrites every OSC color: the adapter listens to mode 2031 in every mode and never takes the report as the appearance, since a server answers from the theme it started with.
-- `off` paints the user's own colors (`TTHEME_FOOT_OWN_*`, read from `foot.ini` and its includes) only over a window whose reset came back to the palette going off.
+- `off` paints the user's own colors (`TTHEME_FOOT_OWN_*`, read from `foot.ini` and its includes) only over a window whose reset came back to a ttheme palette; a selection they leave out goes to their text colors through OSC 17 and 19, which the next paint resets (`TTHEME_FOOT_SELECTED`), and a cursor they leave out keeps the palette's, since no OSC sets the text under it.

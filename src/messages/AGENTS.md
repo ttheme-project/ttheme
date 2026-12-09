@@ -7,4 +7,4 @@ Every line a user reads on a screen or in a command's output, one file per scree
 - A terminal says what it does in `terminals.ts`: its wiring names the facts (name, what it reads, how it reloads) and never a sentence of its own, save a fact only that terminal has.
 - A line is `Label  what happens` through `row`, the label in one column. A sentence has no full stop and no dash joining clauses: a comma, or a new line. A command is in backticks.
 - One word for one thing across every file: palette, tab, window, default, restart.
-- `verbs.ts` is already the one place for each verb's help; it stays there.
+- `src/cli/verbs.ts` is already the one place for each verb's help; it stays there.

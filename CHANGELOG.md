@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.2.124
+
 - Most of what `init`, `update`, `uninstall` and the other commands print, the help text, the messages in a tab and the lines on the TUI screens, now read the same way: a label and one short sentence, with a comma where a dash used to join two clauses, and one word for each thing. Every terminal tells you what to do after an install in the same words, `Restart Ghostty` or `Reloads its config by itself`, in one label column. What the lines say is unchanged.
 
 ## 1.2.123

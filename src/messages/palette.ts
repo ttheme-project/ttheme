@@ -262,10 +262,6 @@ export function lookalikeLine(pair: string): string {
   return row('Reads as one', pair)
 }
 
-export function gateFailure(rule: string, detail: string): string {
-  return `${rule}: ${detail}`
-}
-
 export function contrastLine(gate: string): string {
   return row('Contrast', gate)
 }

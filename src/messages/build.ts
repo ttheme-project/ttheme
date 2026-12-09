@@ -41,7 +41,7 @@ export function violationCount(count: number): string {
 }
 
 export function emitted(id: string, label: string): string {
-  return row(id, label)
+  return `  ${row(id, label)}`
 }
 
 export function palettesLabel(count: number, limits: string | undefined): string {

@@ -57,7 +57,6 @@ import {
   cropOffPreview,
   exactLine,
   flatLine,
-  gateFailure,
   indexSilent,
   indexUnknownCharacter,
   indexUnknownWork,
@@ -771,7 +770,7 @@ async function make(only: string | undefined, flags: PaletteFlags): Promise<numb
       })),
       turned: ranked.moves,
       lookalikes: lookalikes(slots, ranked.shade).map(([a, b]) => `${a}/${b}`),
-      gate: check(theme).map((v) => gateFailure(v.rule, v.detail)),
+      gate: check(theme).map((v) => `${v.rule} — ${v.detail}`),
       text,
     })
   }

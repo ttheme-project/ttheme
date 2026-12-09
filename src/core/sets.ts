@@ -8,7 +8,7 @@ export const SET_SCHEMA_URL = 'https://www.schemastore.org/ttheme-set.json'
 export const SET_KEYS = ['$schema', 'palette']
 
 const ORIGINAL = 'original'
-const IN_PLACE = 'writes a palette in a way ttheme cannot change in place — write each one as its own [[palette]] table'
+const IN_PLACE = 'writes a palette in a way ttheme cannot change in place: write each one as its own [[palette]] table'
 const READ_KEYS = need(PALETTE_KEYS.get(''), 'the keys of a palette')
 const HEAD = /^[ \t]*\[\[[ \t]*palette[ \t]*\]\][ \t]*(?:#.*)?$/gm
 const SLUG_LINE = /^[ \t]*(?:slug|"slug"|'slug')[ \t]*=.*(?:\n|$)/m
@@ -52,7 +52,7 @@ export function readSet(file: string, source: string): SetPalette[] {
   const { palette } = toml(file, source)
 
   if (!Array.isArray(palette) || palette.length === 0) {
-    fail(file, 'holds no palette — each one is a [[palette]] table')
+    fail(file, 'holds no palette: each one is a [[palette]] table')
   }
 
   const seen = new Set<string>()
@@ -72,7 +72,7 @@ export function readSet(file: string, source: string): SetPalette[] {
     }
 
     if (seen.has(slug)) {
-      fail(file, `holds ${slug} twice — a slug is used once in a marketplace`)
+      fail(file, `holds ${slug} twice: a slug is used once in a marketplace`)
     }
 
     seen.add(slug)

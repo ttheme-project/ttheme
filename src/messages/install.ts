@@ -5,15 +5,15 @@ function plural(count: number, one: string, many: string): string {
 }
 
 export function needsTerminal(): string {
-  return 'init asks before it edits your configs, run it in a terminal or pass `--yes` to accept the defaults'
+  return 'init asks before it edits your configs: run it in a terminal, or pass `--yes` to accept the defaults'
 }
 
 export function missingBin(file: string): string {
-  return `bin/${file} is missing, run \`mise run bin:build\` first`
+  return `bin/${file} is missing: run \`mise run bin:build\` first`
 }
 
 export function missingDist(): string {
-  return 'this package is missing dist/, reinstall ttheme'
+  return 'this package is missing dist/: reinstall ttheme'
 }
 
 export function needsZsh(): string {
@@ -33,7 +33,7 @@ export function noTerminal(names: string): string {
 }
 
 export function worksNotLoaded(): string {
-  return 'The list of works did not load, palettes are listed without their works until `ttheme update`'
+  return 'The list of works did not load: palettes are listed without their works until `ttheme update`'
 }
 
 export function gaps(missing: readonly string[]): string {
@@ -64,7 +64,7 @@ export function modeQuestion(offered: readonly string[], key: string): string {
   const modes = offered.includes('auto') ? 'auto, light or dark' : 'light or dark'
   const picks = offered.map((mode) => `\`ttheme ${mode}\``).join(', ')
 
-  return `Show the palettes in ${modes} mode?\nEvery palette comes in both, ${picks} or ${key} in \`ttheme\` switches it later`
+  return `Show the palettes in ${modes} mode?\nEvery palette comes in both: ${picks} or ${key} in \`ttheme\` switches it later`
 }
 
 export function modeHint(mode: 'auto' | 'light' | 'dark'): string {
@@ -82,7 +82,7 @@ export function summaryOf(terminals: readonly string[], palettes: number, startu
   return [
     terminals.length > 0 ? terminals.join(', ') : 'no terminal wired',
     `${palettes} ${plural(palettes, 'palette', 'palettes')}`,
-    startup ? `default ${startup}` : 'no default, ttheme is off',
+    startup ? `default ${startup}` : 'no default (ttheme is off)',
   ].join('  ')
 }
 
@@ -139,7 +139,7 @@ export function planWrite(file: string): string {
 export { editBlock as planEdit, writeFile as planWriteAbout } from './terminals.ts'
 
 export function planUnwireEdit(file: string, terminal: string): string {
-  return `Take ttheme out of ${file}, ${terminal} is no longer wired`
+  return `Take ttheme out of ${file} (${terminal} is no longer wired)`
 }
 
 export function planUnwireDelete(files: number, terminal: string): string {
@@ -147,7 +147,7 @@ export function planUnwireDelete(files: number, terminal: string): string {
 }
 
 export function tabsOnly(own: string): string {
-  return `Leave ${own}'s settings alone, its tabs change through the shell and new tabs open in its own theme`
+  return `Leave ${own}'s settings alone: its tabs change through the shell, and new tabs open in its own theme`
 }
 
 export function planSkill(skill: string, paths: readonly string[]): string {
@@ -159,16 +159,16 @@ export function planSkillDelete(path: string, skill: string): string {
 }
 
 export function planBackup(command: string): string {
-  return `Each config is backed up once to <file>.ttheme.bak before the first edit, \`${command}\` takes it all out`
+  return `Each config is backed up once to <file>.ttheme.bak before the first edit; \`${command}\` takes it all out`
 }
 
 export function planDefault(wear: boolean, choose: boolean, first: string | undefined): string {
   if (!wear) {
-    return 'Leave the terminal colors as they are, `ttheme on` uses a palette later'
+    return 'Leave the terminal colors as they are; `ttheme on` uses a palette later'
   }
 
   return choose
-    ? `Open ttheme to pick the default, every tab uses ${first} until then`
+    ? `Open ttheme to pick the default; every tab uses ${first} until then`
     : `Use ${first} in every tab, this one now`
 }
 
@@ -185,11 +185,11 @@ export function otherShells(shells: readonly string[]): string {
 }
 
 export function droppedPalettes(gone: readonly string[]): string {
-  return `Dropped ${gone.join(', ')}, no longer in any marketplace`
+  return `Dropped ${gone.join(', ')} (no longer in any marketplace)`
 }
 
 export function skillNotWritten(skill: string, where: string, command: string): string {
-  return `Could not write the ${skill} skill to ${where}, run \`${command}\` in your own terminal to add it`
+  return `Could not write the ${skill} skill to ${where}: run \`${command}\` in your own terminal to add it`
 }
 
 export function installedTitle(palettes: number): string {
@@ -201,7 +201,7 @@ export function shelfLine(shelves: string, palettes: number): string {
 }
 
 export function defaultNone(): string {
-  return row('Default', 'none, new tabs keep the terminal colors')
+  return row('Default', 'None (new tabs keep the terminal colors)')
 }
 
 export function turnOn(palette: string | undefined): string {
@@ -209,7 +209,7 @@ export function turnOn(palette: string | undefined): string {
 }
 
 export function defaultIs(palette: string, painted: boolean): string {
-  return row('Default', `${palette}${painted ? ', this tab shows it already' : ''}`)
+  return row('Default', `${palette}${painted ? ' (this tab shows it already)' : ''}`)
 }
 
 export function changeDefault(): string {
@@ -225,7 +225,7 @@ export function reopenRow(command: string): string {
 }
 
 export function agentRow(skill: string): string {
-  return row('Skill', `Ask your coding agent to make a ttheme palette for a character, ${skill} knows how`)
+  return row('Skill', `Ask your coding agent to make a ttheme palette for a character: the ${skill} skill knows how`)
 }
 
 export function done(): string {
@@ -233,7 +233,7 @@ export function done(): string {
 }
 
 export function upgradedRow(command: string): string {
-  return row(command, 'Open tabs run the new layer, new tabs already do')
+  return row(command, 'Switches an open tab to the new version (new tabs already use it)')
 }
 
 export function upgradedTitle(version: string, summary: string): string {
@@ -253,5 +253,5 @@ export function wiredFile(file: string): string {
 }
 
 export function noPalettesYet(command: string): string {
-  return `No palettes yet, open a new shell (\`${command}\`), then pick them from your marketplaces in \`ttheme\``
+  return `No palettes yet: open a new shell (\`${command}\`), then pick them from your marketplaces in \`ttheme\``
 }

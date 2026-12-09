@@ -39,7 +39,7 @@ export function localMarketplaces(configHome: string, warn = true): LocalMarketp
         return [{ dir, ...identity, id: marketplaceId(identity) }]
       } catch (error) {
         if (warn) {
-          process.stderr.write(`ttheme: skipping the marketplace at ${escaped(dir)} — ${escaped(messageOf(error))}\n`)
+          process.stderr.write(`ttheme: skipping the marketplace at ${escaped(dir)}: ${escaped(messageOf(error))}\n`)
         }
 
         return []
@@ -104,7 +104,7 @@ export function ownIn(dir: string): Map<string, Own> {
 
 function localFor(configHome: string, name: string): LocalMarketplace {
   if (isBuiltin(name)) {
-    throw new Error(`${name} is a built-in palette — yours are named <you>@<marketplace>/<palette>`)
+    throw new Error(`${name} is a built-in palette, yours are named <you>@<marketplace>/<palette>`)
   }
 
   const marketplace = publisherOf(name)
@@ -112,7 +112,7 @@ function localFor(configHome: string, name: string): LocalMarketplace {
 
   if (!local) {
     throw new Error(
-      `${marketplace} is not a local marketplace — \`ttheme marketplace add <dir>\` adds the folder that holds it`,
+      `${marketplace} is not a local marketplace, \`ttheme marketplace add <dir>\` adds the folder that holds it`,
     )
   }
 
@@ -155,7 +155,7 @@ export function dropOwnIn(dir: string, slug: string): void {
 
 export function warning(warn: boolean): Report {
   return warn
-    ? (where, message) => process.stderr.write(`ttheme: skipping ${escaped(where)} — ${escaped(message)}\n`)
+    ? (where, message) => process.stderr.write(`ttheme: skipping ${escaped(where)}: ${escaped(message)}\n`)
     : () => {}
 }
 

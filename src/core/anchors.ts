@@ -102,7 +102,7 @@ function entryOf(name: string, value: unknown, problems: Problem[]): Anchors | u
   const slug = slugProblem(name)
 
   if (slug !== undefined) {
-    problems.push({ path: name, problem: `is not a palette name — it ${slug}` })
+    problems.push({ path: name, problem: `is not a palette name: it ${slug}` })
   }
 
   if (!isRecord(value)) {
@@ -112,7 +112,7 @@ function entryOf(name: string, value: unknown, problems: Problem[]): Anchors | u
   }
 
   for (const key of Object.keys(value).filter((k) => !ANCHOR_FIELDS.includes(k))) {
-    problems.push({ path: `${name}.${key}`, problem: `is not a field — one of ${ANCHOR_FIELDS.join(', ')}` })
+    problems.push({ path: `${name}.${key}`, problem: `is not a field: one of ${ANCHOR_FIELDS.join(', ')}` })
   }
 
   const slots = slotsOf(`${name}.slots`, value.slots, problems)

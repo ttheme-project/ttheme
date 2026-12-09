@@ -19,11 +19,11 @@ export function noVersion(): string {
 }
 
 export function cannotRunRunner(runner: string, reason: string, again: string, toolName: string): string {
-  return `cannot run ${runner} (${reason}), run \`${again}\` to update ttheme once ${toolName} is there`
+  return `cannot run ${runner} (${reason}): run \`${again}\` to update ttheme once ${toolName} is there`
 }
 
 export function stoppedStill(runner: string, status: number | null, version: string): string {
-  return `${runner} stopped with status ${status}, ttheme ${version} is still installed`
+  return `${runner} stopped with status ${status}: ttheme ${version} is still installed`
 }
 
 export function stoppedLeft(
@@ -33,11 +33,11 @@ export function stoppedLeft(
   now: string | undefined,
   again: string,
 ): string {
-  return `${runner} stopped with status ${status} and left ${cli} at ${now || 'a version that does not read'}, run \`${again}\` to finish the update`
+  return `${runner} stopped with status ${status} and left ${cli} at ${now || 'a version that does not read'}: run \`${again}\` to finish the update`
 }
 
 export function wrongVersion(cli: string, now: string | undefined, latest: string, again: string): string {
-  return `${cli} is ${now || 'unreadable'} after the update, not ${latest}, run \`${again}\` to try again`
+  return `${cli} is ${now || 'unreadable'} after the update, not ${latest}: run \`${again}\` to try again`
 }
 
 export function updatedNote(version: string): string {
@@ -57,7 +57,7 @@ export function noProvenance(version: string, latest: string): string {
 }
 
 export function outdated(latest: string, running: string, command: string): string {
-  return `ttheme ${latest} is out, you have ${running}, ${command} updates it`
+  return `ttheme ${latest} is out, you have ${running}: ${command} updates it`
 }
 
 export function outdatedBadge(): string {
@@ -73,7 +73,7 @@ export function keptOnUpdate(): string {
 }
 
 export function installed(version: string, reopen: string): string {
-  return `ttheme ${version} is installed, new tabs run it and ${reopen} runs it here`
+  return `ttheme ${version} is installed: new tabs run it, and ${reopen} runs it here`
 }
 
 export function updated(version: string, url: string): string {

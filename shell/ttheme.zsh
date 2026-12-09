@@ -206,7 +206,7 @@ if [[ -r $TTHEME_HOME/shell/start.zsh ]]; then
     __tt_palettes_load any
   }
 else
-  print -u2 "ttheme: start.zsh not found — run \`npx ttheme@latest init\`"
+  print -u2 "ttheme: start.zsh not found, run \`npx ttheme@latest init\`"
   return 1
 fi
 
@@ -436,7 +436,7 @@ source "$TTHEME_CODE/adapters/_wired.zsh"
   source "$TTHEME_CODE/adapters/$TTHEME_ADAPTER.zsh"
 
 __tt_empty() {
-  print -u2 'ttheme: no palettes installed yet — run `ttheme` in a terminal to pick some, or `ttheme add <palette>`'
+  print -u2 'ttheme: no palettes installed yet, run `ttheme` in a terminal to pick some, or `ttheme add <palette>`'
   return 1
 }
 
@@ -1353,7 +1353,7 @@ __tt_unpin() {
     if __tt_pin_cover "$d"; then
       __tt_pin_base "$REPLY"
       __tt_dir_label "$REPLY"
-      print -u2 -r -- "ttheme unpin: nothing pinned to $k — the pin on $REPLY and below covers it"
+      print -u2 -r -- "ttheme unpin: nothing pinned to $k, the pin on $REPLY and below covers it"
     else
       print -u2 -r -- "ttheme unpin: nothing pinned to $k"
     fi
@@ -1376,11 +1376,11 @@ __tt_unpin() {
     if [[ -n $cover ]]; then
       __tt_pin_base "$cover"
       __tt_dir_label "$REPLY"
-      print -u2 -r -- "ttheme unpin: nothing pinned here — the pin on $REPLY and below covers it: ttheme unpin $REPLY"
+      print -u2 -r -- "ttheme unpin: nothing pinned here, the pin on $REPLY and below covers it: ttheme unpin $REPLY"
     elif (( ${#under} == 1 )); then
-      print -u2 -r -- "ttheme unpin: nothing pinned here — 1 pin below it: ttheme pins maps it"
+      print -u2 -r -- "ttheme unpin: nothing pinned here, 1 pin below it: ttheme pins maps it"
     else
-      print -u2 -r -- "ttheme unpin: nothing pinned here — ${#under} pins below it: ttheme pins maps them"
+      print -u2 -r -- "ttheme unpin: nothing pinned here, ${#under} pins below it: ttheme pins maps them"
     fi
     return 1
   fi
@@ -1524,7 +1524,7 @@ __tt_here_line() {
   local rule name where
   if ! __tt_dir_rule "$PWD"; then
     reply=("$1  no pin" "the tab's own palette")
-    REPLY="$1  no pin — the tab's own palette"
+    REPLY="$1  no pin, the tab's own palette"
     return 0
   fi
   rule=$REPLY name=$TTHEME_PINS[$REPLY]
@@ -1843,7 +1843,7 @@ __tt_pins_map() {
     return 0
   fi
   if (( ! ${#TTHEME_PINS} )); then
-    print -r -- 'No pins yet — `ttheme pin` picks a palette for this directory'
+    print -r -- 'No pins yet, `ttheme pin` picks a palette for this directory'
     return 0
   fi
   __tt_color && color=1
@@ -1937,9 +1937,9 @@ __tt_verb_help() {
 
 __tt_unknown() {
   if [[ $1 == (init|uninstall) ]]; then
-    print -u2 -r -- "ttheme: $1 runs through npx — \`npx ttheme@latest $1\`"
+    print -u2 -r -- "ttheme: $1 runs through npx: \`npx ttheme@latest $1\`"
   else
-    print -u2 -r -- "ttheme: unknown ${${1:#-*}:+command}${${(M)1:#-*}:+option} '$1' — see \`ttheme help\`"
+    print -u2 -r -- "ttheme: unknown ${${1:#-*}:+command}${${(M)1:#-*}:+option} '$1', see \`ttheme help\`"
   fi
   return 3
 }
@@ -2037,10 +2037,10 @@ __tt_config() {
   [[ ${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_TAB_PALETTE:='*} == "$tab" ]] || { __tt_cli sync && __tt_reload }
   if [[ ${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_MODE:='*} != "$mode" ]]; then
     __tt_resync here
-    print -r -- "Open tabs take the new mode; other settings apply in new tabs — $TTHEME_CONFIG"
+    print -r -- "Open tabs take the new mode; other settings apply in new tabs ($TTHEME_CONFIG)"
     return 0
   fi
-  print -r -- "Settings apply in new tabs — $TTHEME_CONFIG"
+  print -r -- "Settings apply in new tabs ($TTHEME_CONFIG)"
 }
 
 __tt_mode() {
@@ -2048,7 +2048,7 @@ __tt_mode() {
   local want=$1
   local -a lines=()
   if (( ! ${TTHEME_MODE_SETTINGS[(Ie)$want]} )); then
-    print -u2 -r -- "ttheme: $want needs a wired terminal that reports the system's appearance, or on Linux the desktop portal — here: ${(j:, :)TTHEME_MODE_SETTINGS}"
+    print -u2 -r -- "ttheme: $want needs a wired terminal that reports the system's appearance, or on Linux the desktop portal (here: ${(j:, :)TTHEME_MODE_SETTINGS})"
     return 1
   fi
   [[ -r $TTHEME_CONFIG ]] && lines=("${(@f)$(<$TTHEME_CONFIG)}")
@@ -2059,7 +2059,7 @@ __tt_mode() {
   __tt_config_write TTHEME_MODE $want || { print -u2 -r -- "ttheme: could not write $TTHEME_CONFIG"; return 1 }
   TTHEME_MODE=$want
   __tt_resync here || return 1
-  print -r -- "Open tabs take the $want mode, and so do new ones — $TTHEME_CONFIG"
+  print -r -- "Open tabs take the $want mode, and so do new ones ($TTHEME_CONFIG)"
 }
 
 __tt_resync() {
@@ -2136,11 +2136,11 @@ __tt_resolve() {
     REPLY=$m[1]
     return 0
   elif (( ${#m} > 1 )); then
-    print -u2 -r -- "ttheme: $name is ${(j:, :)m} — name the one you mean"
+    print -u2 -r -- "ttheme: $name is ${(j:, :)m} (name the one you mean)"
   elif m=(${(o)${(M)${(k)TTHEME_PALETTE}:#*$name*}}) && (( ${#m} )); then
-    print -u2 -r -- "ttheme: unknown palette '$name' — did you mean: ${(j:, :)m[1,3]}?"
+    print -u2 -r -- "ttheme: unknown palette '$name', did you mean: ${(j:, :)m[1,3]}?"
   else
-    print -u2 -r -- "ttheme: unknown palette '$name' — run \`ttheme\` to list palettes"
+    print -u2 -r -- "ttheme: unknown palette '$name', run \`ttheme\` to list palettes"
   fi
   return 1
 }
@@ -2271,7 +2271,7 @@ __tt_verb() {
     return
   fi
   __tt_fresh
-  (( $+functions[ttheme] )) || { print -u2 "ttheme: uninstalled — \`npx ttheme@latest init\` sets it up again"; return 1 }
+  (( $+functions[ttheme] )) || { print -u2 "ttheme: uninstalled, \`npx ttheme@latest init\` sets it up again"; return 1 }
   if ! __tt_paints && (( ! $# || ${TTHEME_TAB_VERBS[(Ie)$1]} )); then
     __tt_unpainted && __tt_paints || return 1
   fi
@@ -2321,8 +2321,8 @@ __tt_verb() {
       if [[ $2 == ssh:* ]]; then
         REPLY=ssh:${(L)2#ssh:}
         [[ $REPLY != ssh: ]] || { __tt_misuse pin "missing the host after ssh:"; return }
-        [[ $REPLY != *@* ]] || { print -u2 -r -- "ttheme pin: an ssh pin names the host alone — ssh:${REPLY##*@}"; return 3 }
-        __tt_ssh_ok $REPLY || { print -u2 -r -- "ttheme pin: not a host: ${2#ssh:} — letters, digits, . - : and the wildcards * ?"; return 3 }
+        [[ $REPLY != *@* ]] || { print -u2 -r -- "ttheme pin: an ssh pin names the host alone: ssh:${REPLY##*@}"; return 3 }
+        __tt_ssh_ok $REPLY || { print -u2 -r -- "ttheme pin: not a host: ${2#ssh:} (letters, digits, . - : and the wildcards * ?)"; return 3 }
       elif [[ -n $2 ]]; then
         REPLY=$2
         [[ $REPLY == \~ || $REPLY == \~/* ]] && REPLY=$HOME${REPLY#\~}

@@ -95,7 +95,7 @@ function fixture(): string {
 test('resolve rejects a name no marketplace carries, and names the marketplace to add when none of its palettes is there', () => {
   assert.throws(() => resolve(manifest, ['ttheme/orla', 'nobody']), /not in any marketplace: nobody/)
   assert.throws(() => resolve(manifest, ['alice@pastel/dusk']), /add alice@pastel first/)
-  assert.throws(() => resolve(manifest, ['ttheme/gone']), /not in any marketplace: ttheme\/gone — the Browse tab/)
+  assert.throws(() => resolve(manifest, ['ttheme/gone']), /not in any marketplace: ttheme\/gone\nthe Browse tab/)
 })
 
 test("resolve returns the marketplaces' order, not the order asked for", () => {

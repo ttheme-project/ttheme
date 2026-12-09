@@ -237,7 +237,7 @@ test('a palette typed without its marketplace is the one palette of that name, t
   assert.equal(find(palettes, 'kai@dust/wren').name, 'kai@dust/wren')
   assert.equal(find(palettes, 'pip').name, 'ttheme/pip')
   assert.equal(find(palettes, 'wren', ['kai@dust/wren']).name, 'kai@dust/wren')
-  assert.throws(() => find(palettes, 'wren'), /wren is ttheme\/wren, kai@dust\/wren — name the one you mean/)
+  assert.throws(() => find(palettes, 'wren'), /wren is ttheme\/wren, kai@dust\/wren \(name the one you mean\)/)
   assert.throws(() => find(palettes, 'wren', ['ttheme/wren', 'kai@dust/wren']), /name the one you mean/)
   assert.throws(() => find(palettes, 'orla'), /no palette named orla/)
 })

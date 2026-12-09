@@ -660,13 +660,14 @@ export const warp: Wiring = {
       : []
   },
   notes: (now) => [
-    'Warp shows one theme for the whole app, set through its settings.toml: a tab that takes a palette (`ttheme use`, a pin, preview) switches it, and switching tabs puts on the palette of the tab in front, read from Warp’s session database with sqlite3',
+    'Warp shows one theme for the whole app, set through its settings.toml',
+    'A tab that takes a palette (`ttheme use`, a pin, preview) switches it, and switching tabs puts on the palette of the tab in front, read from Warp’s session database with sqlite3',
     ...WARP_CHANNELS.flatMap((channel) => {
       const file = warpSettings(now.home, now.configHome, channel)
 
       return warpKeyOf(readText(file), 'is_settings_sync_enabled', WARP_ACCOUNT) === 'true'
         ? [
-            `${tilde(file, now.home)} has Warp’s Settings sync on, so every palette ttheme puts on, and the minimum contrast it turns off, reach your other devices — one without the same theme file falls back to Warp’s dark theme, and one running ttheme puts its own back; turn Settings sync off in Warp to keep them on this device`,
+            `${tilde(file, now.home)} has Warp’s Settings sync on, so every palette ttheme puts on, and the minimum contrast it turns off, reach your other devices: one without the same theme file falls back to Warp’s dark theme, and one running ttheme puts its own back; turn Settings sync off in Warp to keep them on this device`,
           ]
         : []
     }),

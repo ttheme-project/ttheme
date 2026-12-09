@@ -113,7 +113,7 @@ export function parseSource(arg: string, cwd = process.cwd()): string {
     (ref !== undefined && refProblem(ref))
   ) {
     throw new Error(
-      `${arg} is not a marketplace — give a repository (alice/ttheme-dust, #v1 pins a tag or branch) or a path (./my-marketplace)`,
+      `${arg} is not a marketplace, give a repository (alice/ttheme-dust, #v1 pins a tag or branch) or a path (./my-marketplace)`,
     )
   }
 
@@ -249,14 +249,14 @@ export function readMarketplaceInfo(text: string, where: string): MarketplaceInf
   try {
     doc = parse(text)
   } catch (error) {
-    throw new Error(`${where} is not valid TOML — ${messageOf(error).split('\n')[0]}`, { cause: error })
+    throw new Error(`${where} is not valid TOML: ${messageOf(error).split('\n')[0]}`, { cause: error })
   }
 
   const name = shown(where, 'name', doc.name, 'the marketplace name')
   const raw = doc.owner
 
   if (!isRecord(raw)) {
-    throw new Error(`${where}: owner is a table — [owner] with name = "<GitHub handle>"`)
+    throw new Error(`${where}: owner is a table: [owner] with name = "<GitHub handle>"`)
   }
 
   const owner = shown(where, 'owner.name', raw.name, 'the GitHub handle')
@@ -296,7 +296,7 @@ export function localIdentity(dir: string): MarketplaceInfo {
   const path = join(dir, MARKETPLACE_FILE)
 
   if (!isFile(path)) {
-    throw new Error(`${dir} has no ${MARKETPLACE_FILE} — \`ttheme marketplace init ${dir}\` makes one`)
+    throw new Error(`${dir} has no ${MARKETPLACE_FILE}, \`ttheme marketplace init ${dir}\` makes one`)
   }
 
   return readMarketplaceInfo(readFileSync(path, 'utf8'), path)

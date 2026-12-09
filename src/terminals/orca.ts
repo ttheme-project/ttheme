@@ -140,9 +140,9 @@ export const orca: Wiring = {
     }
 
     return devFolder(moment, 'unload')
-      ? ["Took ttheme's plugin out of Orca — pick another terminal theme in its Settings › Terminal"]
+      ? ["Took ttheme's plugin out of Orca: pick another terminal theme in its Settings › Terminal"]
       : [
-          `Orca did not answer — take ${dir} out of its Settings › Plugins › Development folders, and pick another terminal theme`,
+          `Orca did not answer: take ${dir} out of its Settings › Plugins › Development folders, and pick another terminal theme`,
         ]
   },
 }

@@ -121,7 +121,7 @@ export function readBundled(homes: Homes): Bundled {
   const path = builtinPath(homes.dataHome)
 
   if (!existsSync(path)) {
-    throw new Error(`no built-in palettes at ${path} — run \`npx ttheme@latest init\` first`)
+    throw new Error(`no built-in palettes at ${path}, run \`npx ttheme@latest init\` first`)
   }
 
   return {
@@ -188,7 +188,7 @@ function parseArchive(source: string): Archive {
   const files = isRecord(doc) && isRecord(doc.files) ? textsOf(doc.files) : undefined
 
   if (!isRecord(doc) || !files) {
-    throw new Error('is not a copy of a marketplace this ttheme fetched — `ttheme update` fetches it again')
+    throw new Error('is not a copy of a marketplace this ttheme fetched, `ttheme update` fetches it again')
   }
 
   return {
@@ -217,7 +217,7 @@ export function archiveInfo(source: string, archive: Archive): MarketplaceInfo {
   const text = archive.files[MARKETPLACE_FILE]
 
   if (text === undefined) {
-    throw new Error(`${shownSource(source)} has no ${MARKETPLACE_FILE} — \`ttheme marketplace init\` makes one`)
+    throw new Error(`${shownSource(source)} has no ${MARKETPLACE_FILE}, \`ttheme marketplace init\` makes one`)
   }
 
   return readMarketplaceInfo(text, MARKETPLACE_FILE)
@@ -280,7 +280,7 @@ function readCached(homes: Homes, source: string, warn: boolean): ReadMarketplac
     return readArchive(source, readCachedArchive(homes.cacheHome, source), warning(false))
   } catch (error) {
     if (warn) {
-      process.stderr.write(`ttheme: skipping ${path} — ${messageOf(error)}\n`)
+      process.stderr.write(`ttheme: skipping ${path}: ${messageOf(error)}\n`)
     }
 
     return undefined
@@ -426,7 +426,7 @@ export async function reach(
     response = await fetch(url, { headers: sent, signal: signal ? AbortSignal.any([limit, signal]) : limit })
   } catch (error) {
     mark('net.fail', url)
-    throw new Unreachable(`cannot reach ${url} — ${whyNot(error, timeout)}`)
+    throw new Unreachable(`cannot reach ${url}: ${whyNot(error, timeout)}`)
   }
 
   mark('net.head', `${response.status} ${url}`)
@@ -441,7 +441,7 @@ export async function reach(
 
   if (response.status === 403 || response.status === 429) {
     throw new Limited(
-      `${new URL(url).host} is turning requests away for now (${response.status}) — try again in a minute`,
+      `${new URL(url).host} is turning requests away for now (${response.status}), try again in a minute`,
     )
   }
 
@@ -561,10 +561,10 @@ export function find(palettes: PaletteEntry[], name: string, installed: readonly
   }
 
   if (same.length > 1) {
-    throw new Error(`${name} is ${same.map((p) => p.name).join(', ')} — name the one you mean`)
+    throw new Error(`${name} is ${same.map((p) => p.name).join(', ')} (name the one you mean)`)
   }
 
-  throw new Error(`no palette named ${name} in your marketplaces — ${nearest(palettes, [name])}`)
+  throw new Error(`no palette named ${name} in your marketplaces, ${nearest(palettes, [name])}`)
 }
 
 export function nearest(palettes: PaletteEntry[], names: string[]): string {

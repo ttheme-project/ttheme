@@ -57,7 +57,7 @@ export interface Account {
 const DANBOORU_ACCOUNT: Account = {
   setting: 'TTHEME_FIND_DANBOORU_USER',
   label: 'Danbooru id',
-  about: 'Your danbooru user number or profile link — danbooru needs it',
+  about: 'Your danbooru user number or profile link (danbooru needs it)',
   needed: true,
   wants: 'your user id',
   field: 'User id',

@@ -606,11 +606,11 @@ export function readStore(dir: string): Store {
   const store = parsedStore(text)
 
   if (!store) {
-    throw new Error(`${storePath(dir)} is damaged — move it away and ttheme starts another from the pictures it finds`)
+    throw new Error(`${storePath(dir)} is damaged: move it away and ttheme starts another from the pictures it finds`)
   }
 
   if ('older' in store) {
-    throw new Error(`${storePath(dir)} is version ${echo(store.older)} — this ttheme reads version ${VERSION}`)
+    throw new Error(`${storePath(dir)} is version ${echo(store.older)}: this ttheme reads version ${VERSION}`)
   }
 
   return store
@@ -1512,7 +1512,7 @@ export function writeTune(
     cover = false
   } else if (size !== 'fill') {
     if (standingOf(picture).drawn === 'never') {
-      throw new Error(`${picture.stem} was drawn before pictures kept their tint — init draws it again`)
+      throw new Error(`${picture.stem} was drawn before pictures kept their tint: init draws it again`)
     }
 
     const source = decodePng(new Uint8Array(readFileSync(figurePath)))

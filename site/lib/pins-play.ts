@@ -437,7 +437,7 @@ function listOf(state: State, pins: Pin[], label: (id: string) => string): ListR
           text: ` pinned to ${baseOf(rule.key) === state.cwd ? 'this directory' : baseOf(rule.key)}${isBelow(rule.key) ? ' and below' : ''}`,
         },
       ]
-    : [{ text: 'Here  no pin — the tab’s own palette' }]
+    : [{ text: 'Here  no pin, the tab’s own palette' }]
 
   return [{ runs: [...promptOf(state.cwd, null), { text: 'ttheme pins' }] }, ...rows, { runs: [] }, { runs: here }]
 }

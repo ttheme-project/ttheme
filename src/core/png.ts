@@ -322,7 +322,7 @@ function readByPngjs(bytes: Uint8Array): Rgba {
 
     return { width, height, data: new Uint8Array(data) }
   } catch (error) {
-    throw new Error(`this PNG does not read — ${messageOf(error)}`, { cause: error })
+    throw new Error(`this PNG does not read: ${messageOf(error)}`, { cause: error })
   }
 }
 

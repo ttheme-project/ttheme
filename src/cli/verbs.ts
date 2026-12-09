@@ -45,7 +45,7 @@ export const VERB_SPECS: VerbSpec[] = [
   {
     name: 'use',
     args: ['<palette>'],
-    about: 'Use a palette in this tab — by its name alone where one installed palette has it: ttheme use ayanami-rei',
+    about: 'Use a palette in this tab: by its name alone where one installed palette has it: ttheme use ayanami-rei',
     section: 'tab',
     shell: true,
   },
@@ -54,21 +54,21 @@ export const VERB_SPECS: VerbSpec[] = [
   {
     name: 'off',
     args: [],
-    about: "Take the palette and picture off every tab — the terminal's own colors until `ttheme on`",
+    about: "Take the palette and picture off every tab: the terminal's own colors until `ttheme on`",
     section: 'startup',
   },
   {
     name: 'pin',
     args: ['[dir|ssh:<host>]'],
     about:
-      'Pin a palette to a directory or an ssh host — the pin covers everything below it, or its whole repository; cd or ssh in shows it, leaving puts back what was there',
+      'Pin a palette to a directory or an ssh host: the pin covers everything below it, or its whole repository; cd or ssh in shows it, leaving puts back what was there',
     section: 'tab',
     shell: true,
   },
   {
     name: 'unpin',
     args: ['[dir|ssh:<host>]'],
-    about: "Drop a pin — this directory's, every one below it, the one above that covers it, or an ssh host's",
+    about: "Drop a pin: this directory's, every one below it, the one above that covers it, or an ssh host's",
     section: 'tab',
     shell: true,
   },
@@ -76,14 +76,14 @@ export const VERB_SPECS: VerbSpec[] = [
     name: 'pins',
     args: [],
     about:
-      "Map every pin as a file tree — the pinned directories in their palettes' colors, every ssh host, and the pin that covers this one",
+      "Map every pin as a file tree: the pinned directories in their palettes' colors, every ssh host, and the pin that covers this one",
     section: 'tab',
     shell: true,
   },
   {
     name: 'config',
     args: [],
-    about: 'Edit settings in $EDITOR — a new mode reaches every open tab, the rest apply in new tabs',
+    about: 'Edit settings in $EDITOR: a new mode reaches every open tab, the rest apply in new tabs',
     section: 'startup',
     shell: true,
   },
@@ -91,21 +91,21 @@ export const VERB_SPECS: VerbSpec[] = [
     name: 'auto',
     args: [],
     about:
-      'Show every palette in the mode the system is in — following it as it changes, where a wired Ghostty, iTerm2, kitty, WezTerm or Contour reports it, or on Linux the desktop portal',
+      'Show every palette in the mode the system is in: following it as it changes, where a wired Ghostty, iTerm2, kitty, WezTerm or Contour reports it, or on Linux the desktop portal',
     section: 'startup',
     shell: true,
   },
   {
     name: 'light',
     args: [],
-    about: 'Show every palette in its light mode — every open tab changes, and new tabs open in it',
+    about: 'Show every palette in its light mode: every open tab changes, and new tabs open in it',
     section: 'startup',
     shell: true,
   },
   {
     name: 'dark',
     args: [],
-    about: 'Show every palette in its dark mode — every open tab changes, and new tabs open in it',
+    about: 'Show every palette in its dark mode: every open tab changes, and new tabs open in it',
     section: 'startup',
     shell: true,
   },
@@ -113,21 +113,21 @@ export const VERB_SPECS: VerbSpec[] = [
     name: 'browse',
     args: [],
     about:
-      'Pick palettes and marketplaces in a live picker — one list with every marketplace as a card, its palettes and actions in a panel beside it',
+      'Pick palettes and marketplaces in a live picker: one list with every marketplace as a card, its palettes and actions in a panel beside it',
     section: 'palettes',
     hidden: true,
   },
   {
     name: 'add',
     args: ['<palette...>'],
-    about: `Install palettes — from your marketplaces, from a share link (ttheme add ${SHARE_URL}${CODE}…), whose palettes of no marketplace — a tuned copy, a builder draft — join your local marketplace, or from a set, every palette of which joins it under its slug: ttheme add ~/Downloads/evangelion.toml`,
+    about: `Install palettes: from your marketplaces, from a share link (ttheme add ${SHARE_URL}${CODE}…) or from a set (ttheme add ~/Downloads/evangelion.toml); a link's palettes of no marketplace (a tuned copy, a builder draft) join your local marketplace, and so does every palette of a set, under its slug`,
     section: 'palettes',
     flags: {
       in: {
         type: 'string',
         value: '<marketplace>',
         about:
-          "The local marketplace a set's palettes, or a link's palettes of no marketplace, go into — when you have more than one",
+          "The local marketplace a set's palettes, or a link's palettes of no marketplace, go into (when you have more than one)",
       },
     },
   },
@@ -135,27 +135,27 @@ export const VERB_SPECS: VerbSpec[] = [
     name: 'update',
     args: ['[marketplace...]'],
     about:
-      'Update ttheme and refresh your marketplaces — the built-in palettes come with ttheme; an installed palette from another marketplace keeps its colors until ctrl+r on it in Browse takes its update',
+      'Update ttheme and refresh your marketplaces: the built-in palettes come with ttheme; an installed palette from another marketplace keeps its colors until ctrl+r on it in Browse takes its update',
     section: 'palettes',
   },
   {
     name: 'marketplace',
     args: ['<action>', '[source]'],
     about:
-      'Add or drop a marketplace — Browse also finds them on GitHub and switches their auto-update; init makes one of your own',
+      'Add or drop a marketplace: Browse also finds them on GitHub and switches their auto-update; init makes one of your own',
     actions: [
       [
         'add <source>',
-        'Add a marketplace — a repository (alice/ttheme-pastel, #v1 pins a tag or branch), a folder, or ttheme for the built-in one; asks whether it updates on its own',
+        'Add a marketplace: a repository (alice/ttheme-pastel, #v1 pins a tag or branch), a folder, or ttheme for the built-in one; asks whether it updates on its own',
       ],
-      ['remove <marketplace>', 'Drop one by its name (alice@pastel) — the palettes you installed from it keep working'],
+      ['remove <marketplace>', 'Drop one by its name (alice@pastel): the palettes you installed from it keep working'],
       [
         'init [name]',
-        'Make a marketplace of your own — <you>@<name>, in ~/.config/ttheme/marketplace/<name> or a folder you give',
+        'Make a marketplace of your own: <you>@<name>, in ~/.config/ttheme/marketplace/<name> or a folder you give',
       ],
       [
         'check [dir]',
-        "Check a marketplace's folder before you push it — ttheme-marketplace.toml, every palette, the works it proposes against the commons and the contrast checks; nothing is written",
+        "Check a marketplace's folder before you push it: ttheme-marketplace.toml, every palette, the works it proposes against the commons and the contrast checks; nothing is written",
       ],
     ],
     section: 'palettes',
@@ -163,7 +163,7 @@ export const VERB_SPECS: VerbSpec[] = [
       owner: {
         type: 'string',
         value: '<handle>',
-        about: 'init: your GitHub handle, when gh is not logged in and there is no terminal to ask in',
+        about: 'Your GitHub handle, when gh is not logged in and there is no terminal to ask in (init)',
       },
     },
   },
@@ -171,18 +171,18 @@ export const VERB_SPECS: VerbSpec[] = [
     name: 'new',
     args: ['<name>'],
     about:
-      'Make a palette of your own in the palette editor — <you>@<marketplace>/<name>, from blank, installed at once',
+      'Make a palette of your own in the palette editor: <you>@<marketplace>/<name>, from blank, installed at once',
     section: 'own',
     flags: {
       from: {
         type: 'string',
         value: '<palette>',
-        about: 'Start from this palette — its colors, and the work or character it is of — instead of blank',
+        about: 'Start from this palette (its colors, and the work or character it is of) instead of blank',
       },
       in: {
         type: 'string',
         value: '<marketplace>',
-        about: 'The local marketplace to put it in — when you have more than one',
+        about: 'The local marketplace to put it in (when you have more than one)',
       },
     },
   },
@@ -190,14 +190,14 @@ export const VERB_SPECS: VerbSpec[] = [
     name: 'edit',
     args: ['[palette]'],
     about:
-      "Change a palette in the palette editor — your own in its set, any other as your tuning over its marketplace's colors, which R and s in the editor put back; with none named, asks to edit the one this tab shows",
+      "Change a palette in the palette editor: your own in its set, any other as your tuning over its marketplace's colors, which R and s in the editor put back; with none named, asks to edit the one this tab shows",
     section: 'own',
   },
   {
     name: 'check',
     args: ['[palette]'],
     about:
-      'Check a palette against the contrast checks — where one fails, suggest colors that pass; with none named, asks to check the one this tab shows',
+      'Check a palette against the contrast checks: where one fails, suggest colors that pass; with none named, asks to check the one this tab shows',
     section: 'own',
     more: true,
     flags: {
@@ -211,50 +211,50 @@ export const VERB_SPECS: VerbSpec[] = [
     name: 'palette',
     args: ['<action>', '[arg]'],
     about:
-      "Make a character's palette from colors measured on its art — the steps the ttheme-palette agent skill takes, each printing JSON with --json",
+      "Make a character's palette from colors measured on its art: the steps the ttheme-palette agent skill takes, each printing JSON with --json",
     section: 'own',
     more: true,
     actions: [
       [
         'measure <file|url>',
-        "Count a picture's flat colors, or a box's with --crop — --preview writes a copy at most 800 px on its long side and reads the box in its pixels",
+        "Count a picture's flat colors, or a box's with --crop: --preview writes a copy at most 800 px on its long side and reads the box in its pixels",
       ],
       [
         'consensus <tag>',
-        "Read which colors danbooru's posts of a character tag name — the eyes, an item, or none — to pick the parts that carry the identity",
+        "Read which colors danbooru's posts of a character tag name: the eyes, an item, or none, to pick the parts that carry the identity",
       ],
       [
         'make [palette]',
-        'Turn an anchors file into palettes — ranks base schemes, harmonizes, fixes the ANSI roles and runs the contrast checks, then writes them into your local marketplace, records in its works/ each work or character the list of works lacks, and installs them',
+        'Turn an anchors file into palettes: ranks base schemes, harmonizes, fixes the ANSI roles and runs the contrast checks, then writes them into your local marketplace, records in its works/ each work or character the list of works lacks, and installs them',
       ],
     ],
     flags: {
       json: { type: 'boolean', about: 'Print the result as JSON on stdout' },
       preview: {
         type: 'boolean',
-        about: 'measure: write a preview at most 800 px on its long side; --crop is then in its pixels',
+        about: 'Write a preview at most 800 px on its long side; --crop is then in its pixels (measure)',
       },
-      crop: { type: 'string', value: 'x,y,w,h', about: 'measure: the box to count' },
+      crop: { type: 'string', value: 'x,y,w,h', about: 'The box to count (measure)' },
       quant: {
         type: 'string',
         value: '<n>',
-        about: "measure: group near-duplicate colors — a JPEG's, an antialiased edge's — into n levels a channel",
+        about: "Group near-duplicate colors (a JPEG's, an antialiased edge's) into n levels a channel (measure)",
       },
-      anchors: { type: 'string', value: '<file>', about: 'make: the anchors file' },
+      anchors: { type: 'string', value: '<file>', about: 'The anchors file (make)' },
       work: {
         type: 'string',
         value: '<work>',
         about:
-          "make: the work the characters are from, by its id — one the list of works holds, or a new one your marketplace's works/ records",
+          "The work the characters are from, by its id (make): one the list of works holds, or a new one your marketplace's works/ records",
       },
-      'work-name': { type: 'string', value: '<name>', about: "make: a new work's name, as lists show it" },
-      'work-native': { type: 'string', value: '<title>', about: "make: a new work's title in its own language" },
+      'work-name': { type: 'string', value: '<name>', about: "A new work's name, as lists show it (make)" },
+      'work-native': { type: 'string', value: '<title>', about: "A new work's title in its own language (make)" },
       in: {
         type: 'string',
         value: '<marketplace>',
-        about: 'make: your local marketplace to write into, or its folder',
+        about: 'Your local marketplace to write into, or its folder (make)',
       },
-      'dry-run': { type: 'boolean', about: 'make: show the result and write nothing' },
+      'dry-run': { type: 'boolean', about: 'Show the result and write nothing (make)' },
     },
     notes: [
       'Anchors file (--anchors), one entry per palette:',
@@ -266,9 +266,9 @@ export const VERB_SPECS: VerbSpec[] = [
       '      "source": "https://…"',
       '    }',
       '  }',
-      '  slots         the colors you measured, cursor always among them — background, foreground,',
-      '                cursor, selection or ansi0–ansi15 — each ["<part>", "#rrggbb"] as measured',
-      "  booru         the character's danbooru tag — a character the list of works knows by it is the one the palette",
+      '  slots         the colors you measured, cursor always among them (background, foreground,',
+      '                cursor, selection or ansi0–ansi15), each ["<part>", "#rrggbb"] as measured',
+      "  booru         the character's danbooru tag: a character the list of works knows by it is the one the palette",
       '                is of; otherwise --work records it with the new character (optional)',
       "  native_names  the new character's names in its own language (optional)",
       '  source        where the colors were measured (optional)',
@@ -284,7 +284,7 @@ export const VERB_SPECS: VerbSpec[] = [
     name: 'share',
     args: ['[palette]'],
     about:
-      "Share palettes as a link or a GitHub marketplace — asks which and which palettes, then prints the link and its QR code; ttheme add <link> installs a link's palettes, pictures included, and ttheme marketplace add <owner>/<repo> adds the marketplace, which gh creates and sharing it again updates; a palette named, or a link into a pipe, shares that palette, or the one this tab shows, as a link without asking",
+      "Share palettes as a link or a GitHub marketplace: asks which and which palettes, then prints the link and its QR code; ttheme add <link> installs a link's palettes, pictures included, and ttheme marketplace add <owner>/<repo> adds the marketplace, which gh creates and sharing it again updates; a palette named, or a link into a pipe, shares that palette, or the one this tab shows, as a link without asking",
     section: 'own',
     flags: {
       tone: {
@@ -292,7 +292,7 @@ export const VERB_SPECS: VerbSpec[] = [
         value: '<tuned|original>',
         choices: ['tuned', 'original'],
         about:
-          'Share the palettes you tuned as you tuned them, named <palette>-tuned, or as they were — asked when you omit this',
+          'Share the palettes you tuned as you tuned them, named <palette>-tuned, or as they were (asked when you omit this)',
       },
     },
   },
@@ -306,7 +306,7 @@ export const VERB_SPECS: VerbSpec[] = [
   {
     name: 'uninstall',
     args: [],
-    about: 'Remove ttheme — its block comes out of every terminal config and what it wrote is deleted',
+    about: 'Remove ttheme: its block comes out of every terminal config and what it wrote is deleted',
     section: 'setup',
     flags: { yes: { type: 'boolean', short: 'y', about: 'Remove without asking' } },
   },
@@ -314,21 +314,21 @@ export const VERB_SPECS: VerbSpec[] = [
     name: 'wire',
     args: ['<terminal>'],
     about:
-      'Wire one more terminal into this setup, after showing what it edits — the shell offers it in a terminal that shows colors only through the config init would have wired',
+      'Wire one more terminal into this setup, after showing what it edits: the shell offers it in a terminal that shows colors only through the config init would have wired',
     section: 'setup',
     hidden: true,
   },
   {
     name: 'info',
     args: [],
-    about: 'Print what a bug report needs — version, OS, shell, terminal and the settings you changed',
+    about: 'Print what a bug report needs: version, OS, shell, terminal and the settings you changed',
     section: 'support',
     more: true,
   },
   {
     name: 'build',
     args: [],
-    about: 'Emit dist/ for every terminal, plus the zsh palette table — from a checkout',
+    about: 'Emit dist/ for every terminal, plus the zsh palette table, from a checkout',
     section: 'setup',
     hidden: true,
     flags: {
@@ -337,14 +337,14 @@ export const VERB_SPECS: VerbSpec[] = [
         multiple: true,
         value: '<terminal>',
         choices: WIRED,
-        about: 'Rebuild just this terminal — repeat it for more',
+        about: 'Rebuild just this terminal: repeat it for more',
       },
     },
   },
   {
     name: 'find',
     args: ['<palette>'],
-    about: "Pick a booru background for a palette — preview's panel opens this on f",
+    about: "Pick a booru background for a palette: preview's panel opens this on f",
     section: 'setup',
     hidden: true,
   },
@@ -352,7 +352,7 @@ export const VERB_SPECS: VerbSpec[] = [
     name: 'image',
     args: ['<palette>', '<action>', '[picture]'],
     about:
-      "Show one of a palette's saved backgrounds, remove one, draw one in its own colors or tinted in its palette's color (or get the other ready before it is asked for), or pass on tuning — preview calls this",
+      "Show one of a palette's saved backgrounds, remove one, draw one in its own colors or tinted in its palette's color (or get the other ready before it is asked for), or pass on tuning: preview calls this",
     section: 'setup',
     hidden: true,
   },
@@ -360,7 +360,7 @@ export const VERB_SPECS: VerbSpec[] = [
     name: 'flatten',
     args: ['<source>', '<out>', '<background>', '<opacity>', '[canvas]', '[place]', '[into]'],
     about:
-      'Lay a picture on a background color at an opacity, placed on a canvas when given one, for Warp, which fades the window instead, and Terminal.app, which takes it written into the file its profile points at and renamed to the out — preview calls this',
+      'Lay a picture on a background color at an opacity, placed on a canvas when given one, for Warp, which fades the window instead, and Terminal.app, which takes it written into the file its profile points at and renamed to the out: preview calls this',
     section: 'setup',
     hidden: true,
   },
@@ -368,14 +368,14 @@ export const VERB_SPECS: VerbSpec[] = [
     name: 'bake',
     args: ['<source>', '<out>', '<canvas>', '<place>'],
     about:
-      "Place a picture on a transparent canvas where preview's tuning puts it — preview calls this for a size the terminal cannot scale and for the bands iTerm2 shows",
+      "Place a picture on a transparent canvas where preview's tuning puts it: preview calls this for a size the terminal cannot scale and for the bands iTerm2 shows",
     section: 'setup',
     hidden: true,
   },
   {
     name: 'tone',
     args: ['<palette>', '<action>'],
-    about: "Open a palette's colors in the palette editor, or reset them to its marketplace's — preview calls this",
+    about: "Open a palette's colors in the palette editor, or reset them to its marketplace's: preview calls this",
     section: 'setup',
     hidden: true,
   },
@@ -383,7 +383,7 @@ export const VERB_SPECS: VerbSpec[] = [
     name: 'sync',
     args: [],
     about:
-      "Write every wired terminal's config again from what is installed and config.zsh, drawing first the background pictures that TTHEME_MODE turned — ttheme config, ttheme auto, light and dark, and preview call this when TTHEME_TAB_PALETTE or TTHEME_MODE changed",
+      "Write every wired terminal's config again from what is installed and config.zsh, drawing first the background pictures that TTHEME_MODE turned: ttheme config, ttheme auto, light and dark, and preview call this when TTHEME_TAB_PALETTE or TTHEME_MODE changed",
     section: 'setup',
     hidden: true,
   },
@@ -391,7 +391,7 @@ export const VERB_SPECS: VerbSpec[] = [
     name: 'redraw',
     args: [],
     about:
-      'Draw the background pictures again after TTHEME_BG_BLUR or TTHEME_BG_STICKER changed — ttheme config and preview call this',
+      'Draw the background pictures again after TTHEME_BG_BLUR or TTHEME_BG_STICKER changed: ttheme config and preview call this',
     section: 'setup',
     hidden: true,
   },
@@ -399,7 +399,7 @@ export const VERB_SPECS: VerbSpec[] = [
     name: 'latest',
     args: [],
     about:
-      'Ask the npm registry for the newest ttheme and install it a day after it was first seen — through npm, or Bun when bunx ran init; a command or a shell prompt starts this in the background once a day',
+      'Ask the npm registry for the newest ttheme and install it a day after it was first seen: through npm, or Bun when bunx ran init; a command or a shell prompt starts this in the background once a day',
     section: 'setup',
     hidden: true,
   },
@@ -416,7 +416,7 @@ function columns(rows: [string, string][], width = WIDTH): string[] {
 }
 
 export function headOf(text: string): string {
-  return need(text.split(' — ')[0], 'the head of the text')
+  return need(text.split(': ')[0], 'the head of the text')
 }
 
 export function flagRows(verb: VerbSpec): [string, string][] {
@@ -450,7 +450,7 @@ const GETTING_HELP: [string, string][] = [
 ]
 
 const GLOBAL_OPTIONS: [string, string][] = [
-  ['-h, --help', "Show help — after a command, that command's"],
+  ['-h, --help', "Show help (after a command, that command's)"],
   ['-v, --version', 'Print the version'],
 ]
 
@@ -464,7 +464,7 @@ const EXAMPLES: [string, string][] = [
   ['npx ttheme init -y', 'Wire the terminals found here, no prompts'],
   ['ttheme add akemi-homura kaname-madoka', 'Install two palettes'],
   ['ttheme use akemi-homura', 'Use one in this tab'],
-  ['ttheme marketplace add alice/ttheme-pastel', "alice's marketplace, alice@pastel — ttheme add alice@pastel/dusk"],
+  ['ttheme marketplace add alice/ttheme-pastel', "alice's marketplace, alice@pastel: ttheme add alice@pastel/dusk"],
   [
     'ttheme new ayanami-rei --from ayanami-rei',
     'Your own ayanami-rei, <you>@<marketplace>/ayanami-rei, to edit and share',
@@ -503,7 +503,7 @@ export function helpText(all: boolean, shell = false, color = false): string {
 
   return [
     ...bannerOf(color),
-    'ttheme alone opens Preview and Browse as tabs — Browse installs and removes palettes; shift+tab moves between them',
+    'ttheme alone opens Preview and Browse as tabs: Browse installs and removes palettes; shift+tab moves between them',
     '',
     'Getting help:',
     ...columns(GETTING_HELP),

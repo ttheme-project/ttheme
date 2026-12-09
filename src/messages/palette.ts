@@ -263,7 +263,7 @@ export function lookalikeLine(pair: string): string {
 }
 
 export function contrastLine(gate: string): string {
-  return row('Contrast', gate)
+  return row('Contrast', gate.replace(' — ', ': '))
 }
 
 export function contrastClean(): string {

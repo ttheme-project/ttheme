@@ -112,7 +112,7 @@ export function placeSkill(root: string, targets: readonly SkillTarget[], homes:
       place(target, from, homes, placed)
       placed.push(target)
     } catch (error) {
-      failed.push(`${skillPath(target, homes)} — ${error instanceof Error ? error.message : String(error)}`)
+      failed.push(`${skillPath(target, homes)}: ${error instanceof Error ? error.message : String(error)}`)
     }
   }
 

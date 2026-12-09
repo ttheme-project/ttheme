@@ -282,7 +282,7 @@ export function toml(file: string, source: string): Record<string, unknown> {
   try {
     return parse(source)
   } catch (error) {
-    fail(file, `is not valid TOML — ${(error instanceof Error ? error.message : String(error)).split('\n')[0]}`)
+    fail(file, `is not valid TOML: ${(error instanceof Error ? error.message : String(error)).split('\n')[0]}`)
   }
 }
 
@@ -351,7 +351,7 @@ function readOther(file: string, colors: Record<string, unknown>, own: Shade): S
   const want = otherOf(mode)
 
   if (colors[mode] !== undefined) {
-    fail(file, `[palette.colors] is already ${mode} — the palette's other mode goes in [palette.colors.${want}]`)
+    fail(file, `[palette.colors] is already ${mode}: the palette's other mode goes in [palette.colors.${want}]`)
   }
 
   if (colors[want] === undefined) {
@@ -376,7 +376,7 @@ function readUpstream(file: string, raw: unknown, name: string): Upstream | unde
   }
 
   if (!isRecord(raw)) {
-    fail(file, 'upstream is a table — upstream.palette = "<marketplace>/<palette>"')
+    fail(file, 'upstream is a table: upstream.palette = "<marketplace>/<palette>"')
   }
 
   const up = raw
@@ -396,10 +396,7 @@ function readUpstream(file: string, raw: unknown, name: string): Upstream | unde
   const want = otherOf(mode)
 
   if (colors[mode] !== undefined) {
-    fail(
-      file,
-      `[palette.upstream.colors] is already ${mode} — its other mode goes in [palette.upstream.colors.${want}]`,
-    )
+    fail(file, `[palette.upstream.colors] is already ${mode}: its other mode goes in [palette.upstream.colors.${want}]`)
   }
 
   if (colors[want] === undefined) {
@@ -431,7 +428,7 @@ export function themeOf(file: string, doc: Record<string, unknown>, place: Place
   if (builtin && other === undefined) {
     fail(
       file,
-      `a built-in palette carries its other mode in [palette.colors.${otherOf(modeOf(own))}] — bun tools/palette/light.ts --write <its set> writes it`,
+      `a built-in palette carries its other mode in [palette.colors.${otherOf(modeOf(own))}], bun tools/palette/light.ts --write <its set> writes it`,
     )
   }
 

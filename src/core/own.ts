@@ -134,7 +134,7 @@ export function readMarketplaceFiles(
       const first = seen.get(slug)
 
       if (first !== undefined) {
-        report(file.path, `${slug} is in ${basename(first)} too — a slug is used once in a marketplace`)
+        report(file.path, `${slug} is in ${basename(first)} too: a slug is used once in a marketplace`)
 
         return false
       }
@@ -205,7 +205,7 @@ export function fromCode(code: string): Draft[] {
   try {
     body = unpack(packed.subarray(1))
   } catch {
-    throw new Error('the share code does not unpack — was it copied whole?')
+    throw new Error('the share code does not unpack, was it copied whole?')
   }
 
   return draftsOf(body)
@@ -326,9 +326,7 @@ export function recolor(text: string, colors: Colors, table = 'colors'): string 
   const out = text.slice(0, at[0]) + rewritten + text.slice(at[1])
 
   if (!holds(out, colors, table)) {
-    throw new Error(
-      `[${table}] is written in a way ttheme cannot change in place — write its colors as key = "#rrggbb"`,
-    )
+    throw new Error(`[${table}] is written in a way ttheme cannot change in place: write its colors as key = "#rrggbb"`)
   }
 
   return out

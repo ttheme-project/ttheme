@@ -50,7 +50,7 @@ __tt_resolve ho 2>/dev/null && { print -u2 "the start of a palette's name resolv
   TTHEME_PALETTE[kai@arcade/akemi-homura]=$TTHEME_PALETTE[ttheme/kita-ikuyo] TTHEME_SHORT[akemi-homura]="ttheme/akemi-homura kai@arcade/akemi-homura"
   TTHEME_LABEL[ttheme/akemi-homura]=ttheme/akemi-homura TTHEME_LABEL[kai@arcade/akemi-homura]=kai@arcade/akemi-homura
   out=$(__tt_resolve akemi-homura 2>&1) && { print -u2 "a name two palettes share resolved to one of them"; exit 1 }
-  [[ $out == "ttheme: akemi-homura is ttheme/akemi-homura, kai@arcade/akemi-homura — name the one you mean" ]] || { print -u2 "a name two palettes share did not name both: $out"; exit 1 }
+  [[ $out == "ttheme: akemi-homura is ttheme/akemi-homura, kai@arcade/akemi-homura (name the one you mean)" ]] || { print -u2 "a name two palettes share did not name both: $out"; exit 1 }
   REPLY=; __tt_resolve kai@arcade/akemi-homura && [[ $REPLY == kai@arcade/akemi-homura ]] || { print -u2 "a palette typed in full was not found beside another of its name: $REPLY"; exit 1 }
   TTHEME_PALETTE[user4127@arcade/lumi]=$TTHEME_PALETTE[ttheme/hatsune-miku] TTHEME_SHORT[lumi]=user4127@arcade/lumi TTHEME_LABEL[user4127@arcade/lumi]=lumi
   for name want in ttheme/kita-ikuyo kita-ikuyo user4127@arcade/lumi lumi ttheme/akemi-homura ttheme/akemi-homura kai@arcade/akemi-homura kai@arcade/akemi-homura nosuchpalette nosuchpalette; do
@@ -765,7 +765,7 @@ TTHEME_STARTUP=
   out=$(__tt_unpin ssh:teal 2>&1) && { print -u2 "unpin dropped a host pin that was gone"; exit 1 }
   [[ $out == "ttheme unpin: nothing pinned to ssh teal" ]] || { print -u2 "unpin of a missing host said: $out"; exit 1 }
   out=$(ttheme pin ssh:bob@teal 2>&1) && { print -u2 "ttheme pin took a user in a host pin"; exit 1 }
-  [[ $out == "ttheme pin: an ssh pin names the host alone — ssh:teal" ]] || { print -u2 "ttheme pin ssh:bob@teal said: $out"; exit 1 }
+  [[ $out == "ttheme pin: an ssh pin names the host alone: ssh:teal" ]] || { print -u2 "ttheme pin ssh:bob@teal said: $out"; exit 1 }
   rm -f $TTHEME_PINS_FILE
 ) || exit 1
 (
@@ -1052,7 +1052,7 @@ TTHEME_STARTUP=
   [[ -z ${TTHEME_PINS[$HOME/code/acme/web]} ]] ||
     { print -u2 "unpin with a path dropped the wrong pin: $out"; exit 1 }
   out=$(ttheme unpin $HOME/code/acme 2>&1) && { print -u2 "unpin with a path took one without a pin"; exit 1 }
-  [[ $out == *"nothing pinned to ~/code/acme — the pin on ~/code and below covers it"* ]] || { print -u2 "unpin's hint for a path under a pin broke: $out"; exit 1 }
+  [[ $out == *"nothing pinned to ~/code/acme, the pin on ~/code and below covers it"* ]] || { print -u2 "unpin's hint for a path under a pin broke: $out"; exit 1 }
   ttheme pin $HOME/nowhere 2>/dev/null && { print -u2 "ttheme pin took a directory that does not exist"; exit 1 }
   fresh
   TTHEME_SPEC=$TTHEME_PALETTE[ttheme/akiyama-mio] TTHEME_PIN= TTHEME_PIN_SPEC= TTHEME_BASE_SPEC=

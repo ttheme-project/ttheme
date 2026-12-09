@@ -34,10 +34,10 @@ export function resolve(manifest: Manifest, names: string[]): PaletteEntry[] {
 
     const hint =
       marketplaces.length > 0
-        ? `add ${marketplaces.join(', ')} first — the Browse tab of \`ttheme\` finds a marketplace's repository`
+        ? `add ${marketplaces.join(', ')} first (the Browse tab of \`ttheme\` finds a marketplace's repository)`
         : nearest(manifest.palettes, missing)
 
-    throw new Error(`not in any marketplace: ${missing.join(', ')} — ${hint}`)
+    throw new Error(`not in any marketplace: ${missing.join(', ')}\n${hint}`)
   }
 
   const wanted = new Set(names)

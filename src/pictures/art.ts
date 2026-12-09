@@ -27,7 +27,7 @@ export function artDir(): string {
     (held.mode & 0o022) !== 0 ||
     (process.getuid !== undefined && held.uid !== process.getuid())
   ) {
-    throw new Error(`${dir} is not a folder only you can write to — remove it and measure again`)
+    throw new Error(`${dir} is not a folder only you can write to: remove it and measure again`)
   }
 
   return dir
@@ -69,7 +69,7 @@ export async function fetchArt(ref: string): Promise<{ bytes: Uint8Array; path: 
 
   if (!isPicture(bytes)) {
     throw new Error(
-      `${url.host} sent a web page, not a picture (a challenge page?) — use the picture's own address, or save it and pass the file`,
+      `${url.host} sent a web page, not a picture (a challenge page?): use the picture's own address, or save it and pass the file`,
     )
   }
 

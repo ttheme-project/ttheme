@@ -1032,7 +1032,7 @@ __tt_pv_pins() {
     __tt_here_fit Here $sw
     lines+=("${reply[@]}")
   else
-    __tt_clip "$TTHEME_SGR[dim]No pins yet — enter picks one here$TTHEME_SGR[reset]" $sw
+    __tt_clip "$TTHEME_SGR[dim]No pins yet, enter picks one here$TTHEME_SGR[reset]" $sw
     lines=("$REPLY")
   fi
   sfit=$(( 4 + ${#lines} < sbot ? 4 + ${#lines} : sbot )) pvsfit=$sfit

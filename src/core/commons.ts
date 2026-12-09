@@ -112,7 +112,7 @@ export function readSites(
         continue
       }
 
-      fail(file, `${field}.${escaped(key)} is not a find site — use ${SITES.map((s) => s.key).join(', ')}`)
+      fail(file, `${field}.${escaped(key)} is not a find site: use ${SITES.map((s) => s.key).join(', ')}`)
     }
 
     const names = typeof value === 'string' ? [value] : Array.isArray(value) ? value : undefined
@@ -122,11 +122,11 @@ export function readSites(
     }
 
     if (names.length > 1 && !site.ors) {
-      fail(file, `${field}.${key} takes one tag — ${site.name} does not OR tags`)
+      fail(file, `${field}.${key} takes one tag (${site.name} does not OR tags)`)
     }
 
     if (names.length > site.tagBudget) {
-      fail(file, `${field}.${key} takes ${site.tagBudget} tags at most — ${site.name} searches that many at a time`)
+      fail(file, `${field}.${key} takes ${site.tagBudget} tags at most (${site.name} searches that many at a time)`)
     }
 
     sites[key] = names

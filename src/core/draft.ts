@@ -194,7 +194,7 @@ class Reader {
     try {
       return new TextDecoder('utf-8', { fatal: true }).decode(slice)
     } catch {
-      throw new Error('the share code holds text it cannot read — was it copied whole?')
+      throw new Error('the share code holds text it cannot read, was it copied whole?')
     }
   }
 
@@ -314,7 +314,7 @@ export function codeBody(drafts: readonly Draft[]): Uint8Array {
   const body = w.body()
 
   if (body.length > UNPACKED) {
-    throw new Error('that is too much for one share link — share them as a marketplace')
+    throw new Error('that is too much for one share link, share them as a marketplace')
   }
 
   return body
@@ -362,7 +362,7 @@ export function opened(code: string): Sealed {
   const body = code.slice(CODE.length)
 
   if (!/^[A-Za-z0-9_-]+$/.test(body)) {
-    throw new Error('the share code holds characters it never uses — was it copied whole?')
+    throw new Error('the share code holds characters it never uses, was it copied whole?')
   }
 
   const bytes = fromBase64url(body)
@@ -376,7 +376,7 @@ export function opened(code: string): Sealed {
 
 export function checked({ packed, sum }: Sealed, digest: Uint8Array): Uint8Array {
   if (!sum.every((byte, i) => byte === digest[i])) {
-    throw new Error('the share code does not add up — was it copied whole?')
+    throw new Error('the share code does not add up, was it copied whole?')
   }
 
   return packed
@@ -417,7 +417,7 @@ function readDraft(r: Reader): Draft {
   const carries = r.u8()
 
   if (carries > 1) {
-    throw new Error('the share code holds a palette it cannot read — was it copied whole?')
+    throw new Error('the share code holds a palette it cannot read, was it copied whole?')
   }
 
   const other = carries === 1 ? readColors(r) : undefined
@@ -441,7 +441,7 @@ function readDraft(r: Reader): Draft {
   })
 
   if (bases.length > 2 || (bases.length > 0 && !upstream)) {
-    throw new Error('the share code holds a palette it cannot read — was it copied whole?')
+    throw new Error('the share code holds a palette it cannot read, was it copied whole?')
   }
 
   const [base, baseOther] = bases

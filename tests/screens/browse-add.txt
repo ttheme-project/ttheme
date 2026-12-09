@@ -13,7 +13,7 @@
                                                  │ │ bob_                                       │ │
                                                  │ ╰────────────────────────────────────────────╯ │
                                                  │                                                │
-                                                 │ bob is not a marketplace — give a repository   │
+                                                 │ bob is not a marketplace, give a repository    │
                                                  │ (alice/ttheme-dust, #v1 pins a tag or branch)  │
                                                  │ or a path (./my-marketplace)                   │
                                                  │                                                │

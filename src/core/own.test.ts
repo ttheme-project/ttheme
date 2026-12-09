@@ -424,6 +424,6 @@ test('a slug two set files of one marketplace hold is reported, and the second i
     ],
   )
   assert.deepEqual(said, [
-    [join(dir, 'sets', 'original.toml'), 'arcade is in neon.toml too — a slug is used once in a marketplace'],
+    [join(dir, 'sets', 'original.toml'), 'arcade is in neon.toml too: a slug is used once in a marketplace'],
   ])
 })

@@ -167,7 +167,7 @@ default-after-reset.kept.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 editor-terminal.after.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme/izumi-konata fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
 editor-terminal.after.picture	ttheme/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 editor-terminal.after.wears	ttheme/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-editor-terminal.after.text	txt:1b7974a0e0	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+editor-terminal.after.text	txt:47348c9677	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 editor-terminal.after.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 tmux.in.colors	ttheme/kita-ikuyo	=	=	=	=	=	=	=	bg:ttheme/kita-ikuyo fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/hatsune-miku	=	=	bg:ttheme/izumi-konata fg:ttheme/kita-ikuyo cursor:ttheme/kita-ikuyo ansi:ttheme/kita-ikuyo	=	=	=
 tmux.in.picture	ttheme/kita-ikuyo	=	=	=	none	=	none	=	none	none	none	none	none	none	none

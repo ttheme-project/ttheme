@@ -341,7 +341,7 @@ test('edit asks which palette a name two share means, and says why your own pale
   try {
     await assert.rejects(
       inHome(home, () => runEdit('juno')),
-      /juno is ttheme\/juno, kai@mine\/juno — name the one you mean/,
+      /juno is ttheme\/juno, kai@mine\/juno \(name the one you mean\)/,
     )
     writeFileSync(own, setText([{ slug: 'juno', text: 'colors = 3\n' }]))
     await assert.rejects(

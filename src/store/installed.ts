@@ -106,7 +106,7 @@ export function readInstalled(homes: Homes, home = homedir()): Installed {
   const path = installedPath(homes.configHome)
 
   if (!existsSync(path)) {
-    throw new Error(`nothing installed yet at ${path} — run \`npx ttheme@latest init\` first`)
+    throw new Error(`nothing installed yet at ${path}, run \`npx ttheme@latest init\` first`)
   }
 
   const doc = parsed(path)

@@ -8,6 +8,7 @@ import type { Colors } from '../core/seeds.ts'
 import { characters } from '../core/text.ts'
 import * as msg from '../messages/install.ts'
 import { colorless } from '../terminals/osc.ts'
+import { keysOf } from './keys.ts'
 import { Inline } from './screen.ts'
 import { ansiBg, ansiFg, FG_RESET, open, RESET, slotFg } from './style.ts'
 import { HIDE_CURSOR } from './terminal.ts'
@@ -50,10 +51,12 @@ const LINGER = 0.22
 const SOLID = 0.45
 const FRAME = 1000 / 30
 const SETTLE = 150
-const ESC = 0x1b
+const TAB_NAME = 20
 
-const COVER = coverOf(MARK_WIDTH, HEIGHT * 2, { 0: MOUTH })
 const GUTTER = `${slotFg(8)}│${FG_RESET}  `
+let cover: Covered[][] | undefined
+
+const coverNow = (): Covered[][] => (cover ??= coverOf(MARK_WIDTH, HEIGHT * 2, { 0: MOUTH }))
 
 const clamp = (n: number): number => Math.min(1, Math.max(0, n))
 const smooth = (n: number): number => n * n * (3 - 2 * n)
@@ -72,8 +75,14 @@ function spreadOf(cards: number): number {
   return startOf(cards - 1) + ENTER + REST
 }
 
+function clip(text: string, room: number): string {
+  const letters = characters(text)
+
+  return letters.length > room ? `${letters.slice(0, room - 1).join('')}…` : text
+}
+
 function labelOf(card: Card): string[] {
-  return ['ttheme', slugOf(card.name)]
+  return ['ttheme', clip(slugOf(card.name), WIDTH - LABEL)]
 }
 
 export function deckLength(cards: readonly Card[]): number {
@@ -118,8 +127,7 @@ function cardCell(card: Card, inks: readonly Hex[], column: number, row: number)
   const { background, foreground, ansi } = card
 
   if (row === 0) {
-    const name = slugOf(card.name)
-    const tab = characters(` ${name.length > 20 ? `${name.slice(0, 19)}…` : name} `)
+    const tab = characters(` ${clip(slugOf(card.name), TAB_NAME)} `)
     const ch = column >= 1 ? tab[column - 1] : undefined
 
     return ch === undefined
@@ -171,10 +179,12 @@ function cardCell(card: Card, inks: readonly Hex[], column: number, row: number)
 }
 
 function markOn(grid: Grid, inks: readonly (Hex | undefined)[], dim: boolean): void {
+  const pixels = coverNow()
+
   for (let row = 0; row < HEIGHT; row++) {
     for (let x = 0; x < MARK_WIDTH; x++) {
-      const up = COVER[2 * row]?.[x]
-      const down = COVER[2 * row + 1]?.[x]
+      const up = pixels[2 * row]?.[x]
+      const down = pixels[2 * row + 1]?.[x]
       const upOn = up !== undefined && up.cover >= SOLID
       const downOn = down !== undefined && down.cover >= SOLID
 
@@ -351,6 +361,10 @@ export function deckLines(grid: Grid): string[] {
   })
 }
 
+function roomy(out: NodeJS.WriteStream): boolean {
+  return (out.columns ?? 0) >= WIDTH + 4 && (out.rows ?? 0) >= HEIGHT + 4
+}
+
 export function deckFits(out: NodeJS.WriteStream = process.stdout, env: NodeJS.ProcessEnv = process.env): boolean {
   return (
     out.isTTY === true &&
@@ -360,12 +374,11 @@ export function deckFits(out: NodeJS.WriteStream = process.stdout, env: NodeJS.P
     !env.STY &&
     env.NO_MOTION !== '1' &&
     env.REDUCE_MOTION !== '1' &&
-    (out.columns ?? 0) >= WIDTH + 4 &&
-    (out.rows ?? 0) >= HEIGHT + 4
+    roomy(out)
   )
 }
 
-function keysOf(): ReadStream | undefined {
+function keyboard(): ReadStream | undefined {
   try {
     const keys = new ReadStream(openSync('/dev/tty', 'r'))
     keys.setRawMode(true)
@@ -378,14 +391,13 @@ function keysOf(): ReadStream | undefined {
 
 export async function playDeck(cards: readonly Card[], out: NodeJS.WriteStream = process.stdout): Promise<void> {
   const length = deckLength(cards)
-  const { columns, rows } = out
 
   const inline = new Inline(
     (text) => out.write(text),
     () => out.columns ?? WIDTH + 4,
   )
 
-  const keys = keysOf()
+  const keys = keyboard()
   let skipped = false
   let restored = false
 
@@ -405,14 +417,13 @@ export async function playDeck(cards: readonly Card[], out: NodeJS.WriteStream =
   }
 
   const interrupted = (): void => {
-    restore()
-    process.kill(process.pid, 'SIGINT')
+    skipped = true
   }
 
   const start = performance.now()
 
   keys?.on('data', (chunk: Buffer) => {
-    if (performance.now() - start >= SETTLE && chunk[0] !== ESC) {
+    if (performance.now() - start >= SETTLE && keysOf(chunk.toString()).some((key) => !key.startsWith('focus-'))) {
       skipped = true
     }
   })
@@ -435,7 +446,7 @@ export async function playDeck(cards: readonly Card[], out: NodeJS.WriteStream =
 
       const tick = (): void => {
         try {
-          if (out.columns !== columns || out.rows !== rows) {
+          if (!roomy(out)) {
             leave()
 
             return

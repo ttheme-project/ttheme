@@ -1,7 +1,8 @@
 # Environment Variables
 
 The variables ttheme reads from your environment: where it keeps its files, the
-proxy its requests go through, and the editor and colors it uses. Every setting
+proxy its requests go through, the editor and colors it uses, and whether it
+moves. Every setting
 in [Configuration](configuration.md) is a variable too, and one you export
 before ttheme loads wins over `config.zsh`.
 
@@ -30,3 +31,9 @@ Node.js goes direct.
   not set, or `vi` when neither is.
 - `NO_COLOR`, set to anything, or `TERM=dumb` leaves the color out of ttheme's
   own messages and help. Palettes still reach your tabs.
+
+## Motion
+
+`NO_MOTION=1` or `REDUCE_MOTION=1` leaves out the short animation a first
+`init` ends with, and so do `NO_COLOR`, tmux, screen and a window smaller than
+64 columns by 12 rows. `init` prints the same lines either way.

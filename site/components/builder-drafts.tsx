@@ -8,7 +8,7 @@ import type { DraftList } from '@/lib/builder-view'
 import { Icon } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import { HEAD, ITEM } from './builder-start'
-import { Dots } from './dots'
+import { PaletteMark } from './palette-mark'
 
 export function DraftRoom({ list }: { list: DraftList }) {
   const full = list.count >= list.most
@@ -51,7 +51,7 @@ export function DraftEntries({ list }: { list: DraftList }) {
                   aria-current={draft.current ? 'true' : undefined}
                   class={`${ITEM} aria-[current=true]:bg-accent`}
                 >
-                  <Dots colors={draft.dots} />
+                  <PaletteMark colors={draft.mark} />
                   <span class="min-w-0 flex-1 truncate font-display font-extrabold" translate="no" safe>
                     {draft.name}
                   </span>

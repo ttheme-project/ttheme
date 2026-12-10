@@ -1,10 +1,11 @@
 import { escapeHtml, type PropsWithChildren } from '@kitajs/html'
-import { Check } from 'lucide'
+import { Check, X } from 'lucide'
 import { Badge } from '@/components/ui/badge'
 import { luminance, passes } from '@/lib/gate'
 import { Icon } from '@/lib/icons'
 import type { GateRule, Theme } from '@/lib/themes'
 import { capitalize, cn } from '@/lib/utils'
+import { misses } from '../../src/core/slots.ts'
 
 export function ChecksHead({ summary }: { summary: string }) {
   return (
@@ -70,26 +71,39 @@ export function GateList({ theme, gate }: { theme: Theme; gate: GateRule[] }) {
 
 const SLOTS = ['bg', 'fg', 'cursor', 'selection']
 
-function Swatch({ name, color }: { name: string; color: string }) {
+export function Judged() {
+  return (
+    <b data-glyph aria-hidden="true">
+      <Icon node={Check} />
+      <Icon node={X} />
+    </b>
+  )
+}
+
+function CopySwatch({ name, color, miss }: { name: string; color: string; miss: boolean }) {
   return (
     <button
       type="button"
       data-copy={color}
       data-copy-hold="1200"
-      aria-label={`copy ${color} ${name}`}
+      aria-label={`copy ${color} ${name}${miss ? ', fails a contrast check' : ''}`}
       class="group/copy min-w-0 overflow-hidden rounded-md border bg-card text-left transition-transform duration-150 outline-none hover:-translate-y-px hover:shadow-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:hover:translate-y-0"
     >
       <span
         class={cn(
-          'flex h-11 items-center justify-center font-mono text-2xs tracking-wide inset-ring inset-ring-black/8 forced-color-adjust-none',
+          'flex h-11 items-center justify-center font-mono text-2xs tracking-wide',
           luminance(color) > 0.3 ? 'text-[#0b0d12]' : 'text-[#f1f2f4]',
         )}
-        style={`background:${color}`}
+        data-slot="slot-swatch"
+        data-size="tile"
+        data-verdict={miss ? 'warn' : 'ok'}
+        style={`--swatch:${color}`}
       >
         <span class="group-data-copied/copy:hidden" safe>
           {color}
         </span>
         <Icon node={Check} class="hidden size-3.5 group-data-copied/copy:block" />
+        <Judged />
       </span>{' '}
       <span class="block px-2 py-1.5 font-mono text-xs" safe>
         {name}
@@ -100,11 +114,12 @@ function Swatch({ name, color }: { name: string; color: string }) {
 
 export function SwatchGrid({ theme }: { theme: Theme }) {
   const colors = [theme.background, theme.foreground, theme.cursor, theme.selectionBackground, ...theme.ansi]
+  const missed = misses(colors)
 
   return (
     <div class="grid grid-cols-4 gap-2">
       {colors.map((color, index) => (
-        <Swatch name={SLOTS[index] ?? `ansi${index - SLOTS.length}`} color={color} />
+        <CopySwatch name={SLOTS[index] ?? `ansi${index - SLOTS.length}`} color={color} miss={missed.has(index)} />
       ))}
     </div>
   )

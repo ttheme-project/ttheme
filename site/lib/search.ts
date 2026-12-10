@@ -14,7 +14,12 @@ export const LOOK_SLOTS = [
   '--a5',
   '--a6',
   '--a8',
+  '--mark0',
+  '--mark1',
+  '--mark2',
 ] as const
+
+const MARK_LOOK = ['--bg', '--mark0', '--mark1', '--mark2'] as const
 
 export interface SearchPalette {
   name: string
@@ -51,6 +56,10 @@ export interface Hit {
 
 export function lookStyle(look: readonly string[]): string {
   return LOOK_SLOTS.flatMap((slot, at) => (look[at] ? [`${slot}:${look[at]}`] : [])).join(';')
+}
+
+export function lookMark(look: readonly string[]): string[] {
+  return MARK_LOOK.map((slot) => look[LOOK_SLOTS.indexOf(slot)] ?? '')
 }
 
 export function said(search: string, names: readonly string[], query: string): boolean {

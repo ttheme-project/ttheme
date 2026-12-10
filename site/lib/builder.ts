@@ -51,7 +51,7 @@ export interface Start extends Opening {
   publisher: string
   lead: boolean
   words: string
-  dots: Hex[]
+  mark: Hex[]
 }
 
 export interface Stored {

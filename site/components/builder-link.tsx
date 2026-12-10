@@ -3,10 +3,11 @@ import { Button, LinkButton } from '@/components/ui/button'
 import { DialogTrigger } from '@/components/ui/dialog'
 import { Popover } from '@/components/ui/popover'
 import { Icon } from '@/lib/icons'
+import { markColors } from '@/lib/marks'
 import type { Shared } from '@/lib/share'
 import { pinned } from '@/lib/themes'
 import { CommandRow, InitRow } from './command-row'
-import { Dots, dotColors } from './dots'
+import { PaletteMark } from './palette-mark'
 import { SectionLabel } from './palette-parts'
 
 function bringing(count: number): string {
@@ -51,7 +52,7 @@ export function LinkStrip({ shared }: { shared: Shared }) {
       </span>
       {shared.palettes.map((theme, at) => (
         <LinkButton variant="ghost" size="sm" href={`?i=${at}`} aria-current={at === shared.index ? 'page' : undefined}>
-          <Dots colors={dotColors(pinned(theme))} />
+          <PaletteMark colors={markColors(pinned(theme))} />
           <span safe>{theme.name}</span>
         </LinkButton>
       ))}

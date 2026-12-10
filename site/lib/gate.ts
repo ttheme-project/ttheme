@@ -24,7 +24,10 @@ export function passes({ value, min, max }: { value: number; min?: number; max?:
   return max === undefined || value <= max
 }
 
+export function gateMarks(theme: Theme, gate: GateRule[]): boolean[] {
+  return gate.map((rule, index) => passes({ value: theme.gate[index] as number, min: rule.min, max: rule.max }))
+}
+
 export function gatePassed(theme: Theme, gate: GateRule[]): number {
-  return gate.filter((rule, index) => passes({ value: theme.gate[index] as number, min: rule.min, max: rule.max }))
-    .length
+  return gateMarks(theme, gate).filter(Boolean).length
 }

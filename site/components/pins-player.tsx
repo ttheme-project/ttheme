@@ -4,6 +4,7 @@ import { Icon } from '@/lib/icons'
 import type { Frame, ListRow, Run as PinsRun, Role, Swatch } from '@/lib/pins-play'
 import { json } from '@/lib/render'
 import { type Line, plain, type Run } from '@/lib/terminal'
+import { TabMark } from './tab-mark'
 import { TerminalLines, TerminalScreen } from './terminal'
 import { TerminalFrame } from './terminal-frame'
 
@@ -101,7 +102,7 @@ export function PinsCaption({ frame, swatches }: { frame: Frame; swatches: Recor
     <>
       <p class="flex items-center gap-2 text-sm font-semibold text-foreground">
         <span safe>{frame.lead}</span>
-        <span class="size-2.5 flex-none rounded-full forced-color-adjust-none" style={`background:${shown.cursor}`} />
+        <TabMark colors={shown.mark} on />
         <span class="font-mono" translate="no" safe>
           {shown.label}
         </span>

@@ -10,11 +10,12 @@ import type { MenuArt, MenuDoc, MenuFacts, MenuPlace, MenuWork } from '@/lib/men
 import { makePath } from '@/lib/names'
 import { capitalize, cn } from '@/lib/utils'
 import { focusOf, WORN_FACETS } from '@/lib/works'
+import { AnsiStrip } from './ansi-strip'
 import { CommandRow } from './command-row'
 import { DocGroupIcon } from './doc-group-icon'
 import { DocIconTile } from './doc-icon'
-import { Dots } from './dots'
 import { Mark } from './mark'
+import { PaletteMark } from './palette-mark'
 import { WorkArt } from './work-art'
 
 export const NAV_ANCHOR = 'site-nav'
@@ -112,7 +113,7 @@ export function InUseCard({
       </Badge>
       <span class={BODY}>
         <span class="flex min-w-0 items-center gap-2 text-sm">
-          <Dots />
+          <PaletteMark />
           <span translate="no" class="min-w-0 truncate font-display font-extrabold after:content-(--wear-name)" />
         </span>
         <span data-in-use-work translate="no" class={NAME} safe>
@@ -305,8 +306,8 @@ export function BuilderMenu({ menu }: { menu: MenuFacts }) {
             href={BUILDER_START}
             visual={
               <span aria-hidden="true" class={`${TILE} content-center gap-1.5 bg-background px-2.5`}>
-                {menu.ribbons.map((ribbon) => (
-                  <i class="h-2 w-full rounded-full forced-color-adjust-none" style={`background:${ribbon}`} />
+                {menu.strips.map((strip) => (
+                  <AnsiStrip style={strip} size="menu" />
                 ))}
               </span>
             }

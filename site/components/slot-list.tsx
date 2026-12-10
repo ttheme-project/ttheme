@@ -4,24 +4,20 @@ import { Badge } from '@/components/ui/badge'
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Icon } from '@/lib/icons'
 import type { GateLine } from '@/lib/view-types'
-import { reading, ruleLabel } from './palette-parts'
-
-export function Marks({ miss }: { miss: boolean }) {
-  return miss ? (
-    <span class="text-xs leading-none font-bold text-destructive">
-      <span aria-hidden="true">✗</span>
-      <span class="sr-only">fails a contrast check</span>
-    </span>
-  ) : null
-}
+import { Judged, reading, ruleLabel } from './palette-parts'
 
 export function Verdict({ ok }: { ok: boolean | null }) {
-  const tone =
-    ok === null ? 'bg-muted text-muted-foreground' : ok ? 'bg-success/16 text-success' : 'bg-warning/18 text-warning'
-
   return (
-    <span class={`inline-flex size-5 flex-none items-center justify-center rounded-full ${tone}`}>
-      <Icon node={ok === null ? Minus : ok ? Check : X} class="size-3" />
+    <span
+      data-slot="verdict"
+      data-verdict={ok === null ? 'none' : ok ? 'ok' : 'warn'}
+      class="inline-flex size-5 flex-none items-center justify-center rounded-full"
+    >
+      <b data-glyph aria-hidden="true">
+        <Icon node={Check} class="size-3" />
+        <Icon node={X} class="size-3" />
+        <Icon node={Minus} class="size-3" />
+      </b>
     </span>
   )
 }
@@ -47,12 +43,19 @@ export function Group({ name, count, children }: PropsWithChildren<{ name: strin
   )
 }
 
-export function Swatch({ hex, size }: { hex: string; size: 'row' | 'cell' }) {
+const SWATCH_SIZE = { row: 'size-9 rounded-md', cell: 'size-6 rounded-sm', head: 'size-7 rounded-md' }
+
+export function Swatch({ hex, size, miss }: { hex: string; size: 'row' | 'cell' | 'head'; miss?: boolean }) {
   return (
     <i
-      class={`flex-none ring-1 ring-border inset-ring inset-ring-black/14 ${size === 'row' ? 'size-9 rounded-md' : 'size-6 rounded-sm'}`}
-      style={`background:${hex}`}
-    />
+      data-slot="slot-swatch"
+      data-size={size}
+      data-verdict={miss === undefined ? undefined : miss ? 'warn' : 'ok'}
+      class={`block ${SWATCH_SIZE[size]}`}
+      style={`--swatch:${hex}`}
+    >
+      {miss === undefined ? null : <Judged />}
+    </i>
   )
 }
 

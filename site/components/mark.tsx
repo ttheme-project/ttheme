@@ -1,3 +1,4 @@
+import { flatOf } from '@/lib/mark-masks'
 import { GLYPH, pathOf, pointsOf, STROKES } from '../../src/core/mark.ts'
 
 const BOX = `${GLYPH.x} ${GLYPH.y} ${GLYPH.width} ${GLYPH.height}`
@@ -29,28 +30,6 @@ function spotOf(stroke: Stroke): string {
 }
 
 const MOUTH = STROKES.find((stroke) => stroke.tone === 0)
-
-function flatOf(stroke: Stroke): string {
-  const floor = Math.max(...pointsOf(stroke).map(([, y]) => y))
-
-  return pathOf({
-    ...stroke,
-    start: [stroke.start[0], floor],
-    steps: stroke.steps.map((step) =>
-      'curve' in step
-        ? {
-            curve: [
-              [step.curve[0][0], floor],
-              [step.curve[1][0], floor],
-              [step.curve[2][0], floor],
-            ] as const,
-          }
-        : 'line' in step
-          ? { line: [step.line[0], floor] as const }
-          : step,
-    ),
-  })
-}
 
 function Ink({ stroke, mouth = false }: { stroke: Stroke; mouth?: boolean }) {
   const moving = mouth && stroke.tone === 0

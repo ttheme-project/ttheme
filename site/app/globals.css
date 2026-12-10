@@ -200,6 +200,9 @@
 @property --a13 { syntax: '<color>'; inherits: true; initial-value: #000000; }
 @property --a14 { syntax: '<color>'; inherits: true; initial-value: #000000; }
 @property --a15 { syntax: '<color>'; inherits: true; initial-value: #000000; }
+@property --mark0 { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --mark1 { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --mark2 { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
 
 :root {
   --overlay: color-mix(in oklab, var(--shadow-ink) 44%, transparent);
@@ -1141,7 +1144,13 @@ route-progress[data-state='done'],
     background: Highlight !important;
   }
 
-  [data-slot='signature-dots'] {
+  [data-slot='palette-mark'],
+  [data-slot='ansi-strip'],
+  [data-slot='slot-swatch'],
+  [data-slot='tab-mark'],
+  [data-slot='tab-mouth'],
+  [data-slot='picker-thumb'],
+  [data-slot='gate-cells'] {
     forced-color-adjust: none;
   }
 }
@@ -1456,18 +1465,8 @@ lead-showcase > [data-site-header] {
   translate: -50% 0;
 }
 
-[data-lead-pills] i {
-  display: block;
-  flex: none;
-  width: calc(var(--spacing) * 1.5);
-  height: calc(var(--spacing) * 1.5);
-  margin: 0 calc(var(--spacing) * 2) 0 calc(var(--spacing) * 2.5);
-  border-radius: var(--radius-full, 999px);
-  background: var(--se);
-  box-shadow:
-    -8px 0 var(--cu),
-    8px 0 var(--fg);
-  forced-color-adjust: none;
+[data-lead-pills] [data-slot='tab-mark'] {
+  margin-left: calc(var(--spacing) * 1.5);
 }
 
 [data-lead-about] {
@@ -2370,26 +2369,368 @@ pill-train {
   width: auto;
 }
 
-[data-slot='signature-dots'] {
-  display: grid;
+/* A mark or a strip that draws another palette recolors in place when that palette changes. The page's own slots
+   still never fade through it: while a palette settles, every color transition stops. */
+[data-slot='palette-mark'] {
+  position: relative;
+  display: block;
   flex: none;
-  place-items: center;
-  width: calc(var(--spacing) * 11);
-  height: calc(var(--spacing) * 5);
-  border-radius: calc(infinity * 1px);
+  width: calc(var(--spacing) * 6);
+  height: calc(var(--spacing) * 6);
+  border-radius: var(--radius-sm);
   background: var(--bg);
-  box-shadow: 0 0 0 1px var(--border);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mark2) 22%, var(--bg));
+  transition-property: --bg, --mark0, --mark1, --mark2;
+  transition-duration: 0.2s;
+  transition-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
 }
 
-[data-slot='signature-dots']::before {
+[data-slot='palette-mark'][data-size='title'] {
+  width: calc(var(--spacing) * 8);
+  height: calc(var(--spacing) * 8);
+  border-radius: var(--radius-md);
+}
+
+[data-slot='palette-mark']::before,
+[data-slot='palette-mark']::after {
   content: '';
+  position: absolute;
+  inset: var(--mark-inset);
+  background: var(--mark2);
+  mask: var(--mark-low) 0 0 / 100% 100% no-repeat;
+}
+
+[data-slot='palette-mark']::after {
+  background: linear-gradient(90deg, var(--mark1) var(--mark-split), var(--mark0) var(--mark-split));
+  mask-image: var(--mark-face);
+}
+
+[data-slot='slot-swatch'] {
+  --vb: 7px;
+  --vh: 8.5px;
+  --vin: 0px;
+  position: relative;
+  flex: none;
+  background: var(--swatch);
+  box-shadow:
+    0 0 0 1px var(--border),
+    inset 0 0 0 1px rgb(0 0 0 / 14%);
+}
+
+[data-slot='slot-swatch'][data-size='cell'] {
+  --vb: 5px;
+  --vh: 6.5px;
+}
+
+[data-slot='slot-swatch'][data-size='head'] {
+  --vb: 6px;
+  --vh: 7.5px;
+}
+
+[data-slot='slot-swatch'][data-verdict] {
+  --vat: calc(var(--vb) + var(--vin));
+  box-shadow: inset 0 0 0 1px var(--border);
+  mask: radial-gradient(
+    circle at calc(100% - var(--vat)) var(--vat),
+    #000 var(--vb),
+    transparent calc(var(--vb) + 0.5px) var(--vh),
+    #000 calc(var(--vh) + 0.5px)
+  );
+}
+
+[data-slot='slot-swatch'][data-size='tile'] {
+  --vh: 9px;
+  --vin: 2px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 8%);
+}
+
+[data-slot='slot-swatch'][data-verdict]::before {
+  content: '';
+  position: absolute;
+  top: var(--vin);
+  right: var(--vin);
+  width: calc(var(--vb) * 2);
+  height: calc(var(--vb) * 2);
+  border-radius: calc(infinity * 1px);
+  background: var(--success);
+  transition: background-color 0.2s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+[data-slot='slot-swatch'][data-verdict='warn']::before {
+  background: var(--warning);
+}
+
+[data-slot='slot-swatch'] > [data-glyph] {
+  position: absolute;
+  top: var(--vin);
+  right: var(--vin);
+  width: calc(var(--vb) * 2);
+  height: calc(var(--vb) * 2);
+  color: var(--background);
+}
+
+[data-slot='slot-swatch'] > [data-glyph] > svg {
+  width: 72%;
+  height: 72%;
+  stroke-width: 3.5;
+}
+
+/* A verdict's glyph holds every mark it can show, in the order ok, warn, none, and crossfades to the one its
+   verdict names, so a check that flips turns over in place. */
+[data-glyph] {
+  display: inline-grid;
+  place-items: center;
+}
+
+[data-glyph] > svg {
+  grid-area: 1 / 1;
+  transition: opacity 0.15s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+[data-verdict='ok'] > [data-glyph] > svg:not(:nth-child(1)),
+[data-verdict='warn'] > [data-glyph] > svg:not(:nth-child(2)),
+[data-verdict='none'] > [data-glyph] > svg:not(:nth-child(3)) {
+  opacity: 0;
+}
+
+[data-slot='verdict'] {
+  background-color: var(--color-muted);
+  color: var(--color-muted-foreground);
+  transition:
+    background-color 0.2s cubic-bezier(0.3, 0.7, 0.2, 1),
+    color 0.2s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+[data-slot='verdict'][data-verdict='ok'] {
+  background-color: color-mix(in oklab, var(--color-success) 16%, transparent);
+  color: var(--color-success);
+}
+
+[data-slot='verdict'][data-verdict='warn'] {
+  background-color: color-mix(in oklab, var(--color-warning) 18%, transparent);
+  color: var(--color-warning);
+}
+
+[data-slot='tab-mark'] {
+  position: relative;
+  display: block;
+  flex: none;
+  height: calc(var(--spacing) * 3.25);
+  aspect-ratio: var(--mark-aspect);
+  background: linear-gradient(var(--mark0) 0 0) 100% 0 / calc(100% - var(--mark-split)) 100% no-repeat;
+  mask:
+    var(--mark-eye) 0 0 / 100% 100% no-repeat,
+    var(--mark-mouths) 0 0 / 100% var(--mark-frames) no-repeat;
+  transition:
+    mask-position 0.06s var(--mark-steps),
+    --mark0 0.2s cubic-bezier(0.3, 0.7, 0.2, 1),
+    --mark1 0.2s cubic-bezier(0.3, 0.7, 0.2, 1),
+    --mark2 0.2s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+[data-slot='tab-mark'][data-size='fit'] {
+  height: calc(var(--spacing) * 2.75);
+}
+
+[data-slot='tab-mark'][data-size='pick'] {
+  height: calc(var(--spacing) * 3.75);
+}
+
+[data-slot='tab-mark']::before,
+[data-slot='tab-mark']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--mark2);
+  mask: var(--mark-low) 0 0 / 100% 100% no-repeat;
+}
+
+[data-slot='tab-mark']::after {
+  background: var(--mark1);
+  mask-image: var(--mark-up);
+}
+
+label:has(> input:checked) [data-slot='tab-mark'],
+[data-slot='tab-mark'][data-on] {
+  mask-position:
+    0 0,
+    0 100%;
+  transition-duration: 0.57s, 0.2s, 0.2s, 0.2s;
+}
+
+@starting-style {
+  label[data-fresh]:has(> input:checked) [data-slot='tab-mark'] {
+    mask-position:
+      0 0,
+      0 0;
+  }
+}
+
+[data-slot='tab-mouth'] {
+  display: block;
+  flex: 0 1 calc(var(--spacing) * 3.25);
+  min-width: 0;
+  aspect-ratio: var(--mark-mouth-aspect);
+  background: var(--mark0);
+  mask: var(--mark-mouths) var(--mark-mouth-x) var(--mark-mouth-shut) / var(--mark-mouth-size) no-repeat;
+  transition: mask-position 0.06s var(--mark-steps);
+}
+
+[data-slot='tab-mouth'][data-on] {
+  mask-position: var(--mark-mouth-x) var(--mark-mouth-open);
+  transition-duration: 0.57s;
+}
+
+:root[data-settling] :is([data-slot='tab-mark'], [data-slot='tab-mouth']) {
+  transition-property: mask-position !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='tab-mark'],
+  label:has(> input:checked) [data-slot='tab-mark'],
+  [data-slot='tab-mark'][data-on] {
+    transition-duration: 0s, 0.2s, 0.2s, 0.2s;
+  }
+
+  [data-slot='tab-mouth'] {
+    transition: none;
+  }
+}
+
+[data-slot='picker-thumb'],
+[data-slot='picker-origin'] {
+  position: absolute;
   width: calc(var(--spacing) * 2);
+  height: calc(var(--spacing) * 4.5);
+  translate: -50% -50%;
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+[data-slot='picker-thumb'] {
+  background: var(--now);
+  box-shadow:
+    0 0 0 1.5px var(--background),
+    0 0 0 2.5px var(--foreground);
+}
+
+[data-slot='picker-origin'] {
+  box-shadow:
+    inset 0 0 0 1.5px var(--foreground),
+    0 0 0 1px var(--background);
+}
+
+[data-slot='picker-thumb'][data-place='plane'],
+[data-slot='picker-origin'][data-place='plane'] {
+  height: calc(var(--spacing) * 3.5);
+}
+
+[data-slot='picker-thumb'][data-place='plane'] {
+  box-shadow:
+    0 0 0 1.5px #fff,
+    0 0 0 2.5px rgb(0 0 0 / 55%);
+}
+
+[data-slot='picker-origin'][data-place='plane'] {
+  box-shadow:
+    inset 0 0 0 1.5px #fff,
+    0 0 0 1px rgb(0 0 0 / 40%);
+}
+
+[data-made-dot] {
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+/* A mark that comes and goes fades both ways: one laid over the others keeps its box and turns on with data-on,
+   one in the flow of a line leaves it with hidden. */
+:is([data-made-dot], [data-slot='picker-origin']) {
+  opacity: 0;
+  transition: opacity 0.15s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+[data-made-dot][data-on] {
+  opacity: 0.8;
+}
+
+[data-slot='picker-origin'][data-on] {
+  opacity: 1;
+}
+
+[data-changed-dot] {
+  transition-property: opacity, display;
+  transition-duration: 0.15s;
+  transition-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+  transition-behavior: allow-discrete;
+}
+
+[data-changed-dot][hidden] {
+  opacity: 0;
+}
+
+@starting-style {
+  [data-changed-dot] {
+    opacity: 0;
+  }
+}
+
+[data-slot='gate-cells'] {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 0.5);
+}
+
+[data-slot='gate-cells'] > i {
+  width: calc(var(--spacing) * 1);
+  height: calc(var(--spacing) * 2);
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 1.25px var(--warning);
+  transition:
+    background-color 0.2s cubic-bezier(0.3, 0.7, 0.2, 1),
+    box-shadow 0.2s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+[data-slot='gate-cells'] > i[data-ok] {
+  background: var(--success);
+  box-shadow: none;
+}
+
+[data-slot='ansi-strip'] {
+  display: block;
+  height: calc(var(--spacing) * 3);
+  border-radius: var(--radius-sm);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(12.5% - 1px), var(--bg) 0 12.5%),
+    linear-gradient(var(--bg) 0 0) 0 50% / 100% 1px no-repeat,
+    linear-gradient(90deg, var(--a0) 0 12.5%, var(--a1) 0 25%, var(--a2) 0 37.5%, var(--a3) 0 50%, var(--a4) 0 62.5%, var(--a5) 0 75%, var(--a6) 0 87.5%, var(--a7) 0) 0 0 / 100% 50% no-repeat,
+    linear-gradient(90deg, var(--a8) 0 12.5%, var(--a9) 0 25%, var(--a10) 0 37.5%, var(--a11) 0 50%, var(--a12) 0 62.5%, var(--a13) 0 75%, var(--a14) 0 87.5%, var(--a15) 0) 0 100% / 100% 50% no-repeat;
+  box-shadow:
+    inset 0 0 0 1px var(--bg),
+    0 0 0 1px var(--border);
+  transition-property: --bg, --a0, --a1, --a2, --a3, --a4, --a5, --a6, --a7, --a8, --a9, --a10, --a11, --a12, --a13, --a14, --a15;
+  transition-duration: 0.2s;
+  transition-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+[data-slot='ansi-strip'][data-size='chip'] {
+  width: calc(var(--spacing) * 11);
+  height: calc(var(--spacing) * 1.75);
+  border-radius: calc(infinity * 1px);
+  box-shadow: inset 0 0 0 1px var(--bg);
+}
+
+[data-slot='ansi-strip'][data-size='menu'] {
+  width: 100%;
   height: calc(var(--spacing) * 2);
   border-radius: calc(infinity * 1px);
-  background: var(--sg1);
-  box-shadow:
-    calc(var(--spacing) * -3) 0 var(--sg0),
-    calc(var(--spacing) * 3) 0 var(--sg2);
+  box-shadow: inset 0 0 0 1px var(--bg);
+}
+
+[data-slot='ansi-strip'][data-size='fill'] {
+  flex: 1;
+  height: auto;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 1px var(--bg);
 }
 
 [data-slot='rail'] {
@@ -2437,26 +2778,11 @@ pill-train {
   display: block;
   width: 200%;
   height: 100%;
-  background: linear-gradient(
-      90deg,
-      var(--a0) 0 6.25%,
-      var(--a1) 6.25% 12.5%,
-      var(--a2) 12.5% 18.75%,
-      var(--a3) 18.75% 25%,
-      var(--a4) 25% 31.25%,
-      var(--a5) 31.25% 37.5%,
-      var(--a6) 37.5% 43.75%,
-      var(--a7) 43.75% 50%,
-      var(--a8) 50% 56.25%,
-      var(--a9) 56.25% 62.5%,
-      var(--a10) 62.5% 68.75%,
-      var(--a11) 68.75% 75%,
-      var(--a12) 75% 81.25%,
-      var(--a13) 81.25% 87.5%,
-      var(--a14) 87.5% 93.75%,
-      var(--a15) 93.75% 100%
-    )
-    0 0 / 50% 100%;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(6.25% - 1px), var(--bg) 0 6.25%),
+    linear-gradient(var(--bg) 0 0) 0 50% / 100% 1px no-repeat,
+    linear-gradient(90deg, var(--a0) 0 12.5%, var(--a1) 0 25%, var(--a2) 0 37.5%, var(--a3) 0 50%, var(--a4) 0 62.5%, var(--a5) 0 75%, var(--a6) 0 87.5%, var(--a7) 0) 0 0 / 50% 50% repeat-x,
+    linear-gradient(90deg, var(--a8) 0 12.5%, var(--a9) 0 25%, var(--a10) 0 37.5%, var(--a11) 0 50%, var(--a12) 0 62.5%, var(--a13) 0 75%, var(--a14) 0 87.5%, var(--a15) 0) 0 100% / 50% 50% repeat-x;
   animation: stripes-drift 32s linear infinite paused;
 }
 
@@ -2630,7 +2956,7 @@ pill-train {
 }
 
 [data-recolor],
-[data-recolor] :not([data-slot='button'], [data-slot='button'] *) {
+[data-recolor] :not([data-slot='button'], [data-slot='button'] *, [data-slot='tab-mark']) {
   transition:
     color 0.4s cubic-bezier(0.3, 0.7, 0.2, 1),
     background-color 0.4s cubic-bezier(0.3, 0.7, 0.2, 1),
@@ -2639,7 +2965,7 @@ pill-train {
 
 @media (prefers-reduced-motion: reduce) {
   [data-recolor],
-  [data-recolor] :not([data-slot='button'], [data-slot='button'] *) {
+  [data-recolor] :not([data-slot='button'], [data-slot='button'] *, [data-slot='tab-mark']) {
     transition: none;
   }
 }

@@ -18,6 +18,7 @@ import {
 import { themes } from './lib/builtin'
 import type { Commands } from './lib/commands'
 import { REPO } from './lib/gallery'
+import { markMasks, springOf } from './lib/mark-masks'
 import vercel from './vercel.json' with { type: 'json' }
 
 export const SITE = import.meta.dirname
@@ -296,8 +297,10 @@ async function cjk(shelf: Shelf, text: string): Promise<string> {
 async function styles(production: boolean, faces: string): Promise<string> {
   const from = join(SITE, 'app', 'globals.css')
 
+  const css = readFileSync(from, 'utf8')
+
   const result = await postcss([tailwind({ base: SITE, optimize: production })]).process(
-    `${readFileSync(from, 'utf8')}\n${faces}`,
+    `${css}\n${faces}\n${markMasks(springOf(css))}`,
     { from },
   )
 

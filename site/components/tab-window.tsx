@@ -2,10 +2,12 @@ import { Plus } from 'lucide'
 import { Button } from '@/components/ui/button'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Icon } from '@/lib/icons'
+import { markColors } from '@/lib/marks'
 import { tabLines } from '@/lib/sessions'
-import { paint, type Theme } from '@/lib/themes'
+import type { Theme } from '@/lib/themes'
 import { wearStyle } from '@/lib/wear'
 import { CommandRow } from './command-row'
+import { TabMark } from './tab-mark'
 import { TerminalScreen } from './terminal'
 import { TerminalFrame } from './terminal-frame'
 
@@ -41,11 +43,7 @@ export function WindowTabs({ tabs, active }: { tabs: WindowTab[]; active: number
     <RadioGroup variant="tab" label="terminal tabs">
       {tabs.map((tab) => (
         <RadioGroupItem variant="tab" name="terminal-tab" value={String(tab.id)} checked={tab.id === active}>
-          <i
-            aria-hidden="true"
-            class="size-2 flex-none rounded-full forced-color-adjust-none"
-            style={`background:${paint(tab.theme, (shade) => shade.cursor)}`}
-          />
+          <TabMark colors={markColors(tab.theme)} />
           <span class="min-w-0 truncate" translate="no" safe>
             {tab.theme.name}
           </span>

@@ -23,8 +23,9 @@ import {
   Use,
 } from '@/components/builder-parts'
 import { StartEntries } from '@/components/builder-start'
-import { Dots } from '@/components/dots'
 import { PaneBody } from '@/components/mock-window'
+import { PaletteMark } from '@/components/palette-mark'
+import { Verdict } from '@/components/slot-list'
 import {
   askedDraft,
   type BuilderData,
@@ -60,14 +61,13 @@ import {
 } from '@/lib/builder'
 import {
   aboutOf,
-  DOTS,
-  dotsOf,
   draftListOf,
   exportProblem,
   fileOf,
   gateOf,
   linkOf,
   marketOf,
+  marksIn,
   modesOf,
   type PickerView,
   pickerOf,
@@ -109,7 +109,7 @@ import {
   solveLightness,
 } from '../../src/core/tune.ts'
 import { zip } from '../../src/core/zip.ts'
-import { announce, fill, readJson, reducedMotion } from './dom'
+import { announce, fill, morph, readJson, reducedMotion } from './dom'
 import { Inspector } from './inspector'
 import { composing, typing } from './keys'
 import type { OpenChange, PressedChange, ValueChange } from './ui/change'
@@ -204,7 +204,7 @@ function groupsOf(starts: Start[]): StartGroup[] {
         label: start.name.slice(start.name.indexOf('/') + 1),
         words: start.words,
         publisher: work && start.publisher !== BUILTIN ? start.publisher : null,
-        dots: start.dots,
+        mark: start.mark,
         lead: start.lead,
       })),
     }
@@ -345,6 +345,12 @@ class PaletteBuilder extends HTMLElement {
     if (!target || this.#shown.get(target) === markup) return
     this.#shown.set(target, markup)
     fill(target, markup)
+  }
+
+  #morph(target: Element | null, markup: string) {
+    if (!target || this.#shown.get(target) === markup) return
+    this.#shown.set(target, markup)
+    morph(target, markup)
   }
 
   #relink() {
@@ -518,7 +524,7 @@ class PaletteBuilder extends HTMLElement {
       mock?.style.setProperty(name, value)
     }
 
-    this.#fill(this.querySelector('[data-bar-dots]'), html(<Dots colors={dotsOf(list, DOTS)} />))
+    this.#morph(this.querySelector('[data-bar-mark]'), html(<PaletteMark colors={marksIn(list)} size="title" />))
     const edits = changes(edit)
     const shown = this.querySelector<HTMLElement>('[data-changed]')
     this.#fill(this.querySelector('[data-changed-label]'), html(<ChangedLabel count={edits} />))
@@ -535,14 +541,14 @@ class PaletteBuilder extends HTMLElement {
 
     const open = this.#picker?.slot ?? null
     const rows = rowsOf(list, missed, changed, this.#rows, open, this.#linked(), this.#only)
-    this.#fill(this.querySelector('[data-base-rows]'), html(<BaseRows rows={rows.base} />))
-    this.#fill(this.querySelector('[data-pair-rows]'), html(<PairRows pairs={rows.pairs} />))
+    this.#morph(this.querySelector('[data-base-rows]'), html(<BaseRows rows={rows.base} />))
+    this.#morph(this.querySelector('[data-pair-rows]'), html(<PairRows pairs={rows.pairs} />))
     const empty = this.querySelector<HTMLElement>('[data-rows-empty]')
 
     if (empty) empty.hidden = !(this.#only && rows.empty)
-    this.#fill(this.querySelector('[data-gate-summary]'), html(<GateSummary gate={gate} />))
+    this.#morph(this.querySelector('[data-gate-summary]'), html(<GateSummary gate={gate} />))
     const names = this.#named().map((slot) => slot.name)
-    this.#fill(this.querySelector('[data-gate-checks]'), html(<GateChecks gate={gate} names={names} />))
+    this.#morph(this.querySelector('[data-gate-checks]'), html(<GateChecks gate={gate} names={names} />))
     const made = madeMode(edit)
     const editing = modeOfView(edit, this.#view)
 
@@ -550,7 +556,7 @@ class PaletteBuilder extends HTMLElement {
       press(button, button.dataset.value === editing)
       const dot = button.querySelector<HTMLElement>('[data-made-dot]')
 
-      if (dot) dot.hidden = button.dataset.value !== made
+      dot?.toggleAttribute('data-on', button.dataset.value === made)
     }
 
     this.#renderPicker()
@@ -677,8 +683,9 @@ class PaletteBuilder extends HTMLElement {
         input.value = String(row.value)
     }
 
-    this.#fill(this.querySelector('[data-seed-strip]'), html(<SeedStrip list={this.#state.made} />))
+    this.#morph(this.querySelector('[data-seed-strip]'), html(<SeedStrip list={this.#state.made} />))
     const gate = gateOf(this.#state.made)
+    this.#morph(this.querySelector('[data-seed-verdict]'), html(<Verdict ok={gate.passed === gate.lines.length} />))
     const passed = this.querySelector('[data-seed-gate]')
 
     if (passed) passed.textContent = `${gate.passed} / ${gate.lines.length} pass`
@@ -707,7 +714,8 @@ class PaletteBuilder extends HTMLElement {
     if (!picker) return
     const p = this.#pickerView(picker.slot)
     const { s } = p
-    this.#fill(this.querySelector('[data-picker-head]'), html(<PickerHead p={p} />))
+    this.#morph(this.querySelector('[data-picker-head]'), html(<PickerHead p={p} />))
+    this.querySelector<HTMLElement>('[data-picker-card]')?.style.setProperty('--now', s.hex)
 
     if (picker.hue !== s.hue) {
       picker.hue = s.hue
@@ -726,7 +734,7 @@ class PaletteBuilder extends HTMLElement {
       const mark = this.querySelector<HTMLElement>(selector)
 
       if (!mark) continue
-      mark.hidden = !origin
+      mark.toggleAttribute('data-on', origin !== null)
 
       if (origin && x !== undefined && y !== undefined) this.#place(selector, x, y)
     }
@@ -750,7 +758,7 @@ class PaletteBuilder extends HTMLElement {
     const copy = this.querySelector<HTMLElement>('[data-picker-card] [data-copy]')
 
     if (copy) copy.dataset.copy = text
-    this.#fill(this.querySelector('[data-checks]'), html(<Checks s={s} />))
+    this.#morph(this.querySelector('[data-checks]'), html(<Checks s={s} />))
     this.#fill(this.querySelector('[data-use]'), html(<Use s={s} panes={this.#data?.panes ?? []} />))
     const where = this.querySelector('[data-picker-card] [data-where]')
 

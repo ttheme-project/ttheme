@@ -10,6 +10,7 @@ import {
   writesOther,
 } from '@/lib/builder'
 import { MOST_DRAFTS } from '@/lib/drafts'
+import { markOf } from '@/lib/marks'
 import type { Mode } from '@/lib/mode'
 import { pictureOf } from '@/lib/pictures'
 import { gateLinesOf, slotViewOf } from '@/lib/slot-view'
@@ -22,7 +23,7 @@ import { PLANE_BOTTOM, PLANE_TOP, shareOf } from '../../src/core/plane.ts'
 import { repoFor } from '../../src/core/scaffold.ts'
 import { SEED_FIELDS, SEEDS, type Seeds } from '../../src/core/seeds.ts'
 import { readSet, setNameOf, setText } from '../../src/core/sets.ts'
-import { FACE, lchIn, lchTight, PAIRS, SLOT_NAMES, slotLabel } from '../../src/core/slots.ts'
+import { lchIn, lchTight, PAIRS, SLOT_NAMES, slotLabel } from '../../src/core/slots.ts'
 import { ago } from '../../src/core/text.ts'
 import { nameProblem, themeOf } from '../../src/core/theme.ts'
 import { partnerOf } from '../../src/core/tune.ts'
@@ -275,7 +276,7 @@ export interface StartItem {
   label: string
   words: string
   publisher: string | null
-  dots: string[]
+  mark: string[]
   lead: boolean
 }
 
@@ -290,7 +291,7 @@ interface DraftItem {
   id: string
   name: string
   when: string
-  dots: string[]
+  mark: string[]
   current: boolean
 }
 
@@ -335,7 +336,7 @@ export function draftListOf(
       id: draft.id,
       name: draft.name,
       when: ago(draft.at, now),
-      dots: dotsOf(draft.made, DOTS),
+      mark: marksIn(draft.made),
       current: draft.id === current,
     })),
   }))
@@ -343,10 +344,10 @@ export function draftListOf(
   return { count: drafts.length, most: MOST_DRAFTS, query, groups, deleted }
 }
 
-export const DOTS = ['background', ...FACE] as const
+export function marksIn(list: Hex[]): Hex[] {
+  const at = (slot: string) => list[SLOT_NAMES.indexOf(slot)] ?? (list[0] as Hex)
 
-export function dotsOf(list: Hex[], slots: readonly string[]): Hex[] {
-  return slots.map((slot) => list[SLOT_NAMES.indexOf(slot)] ?? (list[0] as Hex))
+  return markOf(at('background'), at('foreground'), at('cursor'), at('selection'))
 }
 
 export function seedRowsOf(seeds: Seeds): SeedRow[] {

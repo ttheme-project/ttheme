@@ -1,6 +1,6 @@
 import { TileTicks } from '@/components/work-parts'
 import { html } from '@/lib/render'
-import { lookStyle, type SearchPalette } from '@/lib/search'
+import { lookMark, lookStyle, type SearchPalette } from '@/lib/search'
 import { fill } from './dom'
 import { afterPaint } from './palettes'
 import { heldIndex, searchIndex } from './search-index'
@@ -13,8 +13,6 @@ interface Scrub {
   resting: string | null
   at: number
 }
-
-const CURSOR = 2
 
 function palettesOf(tile: HTMLElement): SearchPalette[] {
   const id = tile.closest<HTMLElement>('[data-work]')?.dataset.work
@@ -71,7 +69,7 @@ export function tileScrub(host: HTMLElement): () => void {
     if (palette) palette.hidden = false
     fill(
       tile.querySelector('[data-ticks]'),
-      html(TileTicks({ colors: palettes.map((one) => one.look[CURSOR] ?? ''), at: -1 })),
+      html(TileTicks({ colors: palettes.map((one) => lookMark(one.look)[1] ?? ''), at: -1 })),
     )
   }
 

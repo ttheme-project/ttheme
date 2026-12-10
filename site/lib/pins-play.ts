@@ -1,3 +1,4 @@
+import { markColors } from '@/lib/marks'
 import { paint, shortName, type Theme } from '@/lib/themes'
 import { wearStyle } from '@/lib/wear'
 
@@ -36,6 +37,7 @@ export interface Swatch {
   label: string
   style: string
   cursor: string
+  mark: string[]
   background: string
   foreground: string
 }
@@ -481,6 +483,7 @@ export function swatchOf(theme: Theme): Swatch {
     label: shortName(theme.id),
     style: wearStyle(theme),
     cursor: paint(theme, (shade) => shade.cursor),
+    mark: markColors(theme),
     background: paint(theme, (shade) => shade.background),
     foreground: paint(theme, (shade) => shade.foreground),
   }

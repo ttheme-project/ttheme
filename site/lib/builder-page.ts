@@ -2,9 +2,10 @@ import type { BuilderData, Opening, Start } from '@/lib/builder'
 import { entries, fallback, themes } from '@/lib/builtin'
 import { searchText } from '@/lib/gallery'
 import { stocks } from '@/lib/marketplaces'
+import { markOf } from '@/lib/marks'
 import { scenePanes } from '@/lib/scene-panes'
 import type { Shared } from '@/lib/share'
-import { faceOf, type Theme } from '@/lib/themes'
+import type { Theme } from '@/lib/themes'
 import type { Pane } from '@/lib/view-types'
 import { byWork, leadOf } from '@/lib/works'
 import { type Draft, draftOf } from '../../src/core/draft.ts'
@@ -33,7 +34,7 @@ export function starts(): Start[] {
         publisher: theme.marketplace,
         lead: work !== null && theme === lead,
         words: searchText(theme),
-        dots: [theme.background, ...faceOf(theme)],
+        mark: markOf(theme.background, theme.foreground, theme.cursor, theme.selectionBackground),
       }),
     )
   })

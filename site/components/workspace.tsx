@@ -10,18 +10,20 @@ import { RowLink } from '@/components/ui/row'
 import { SearchField } from '@/components/ui/search-field'
 import type { Facts, Repo } from '@/lib/facts'
 import { BROWSE_PATH, BUILTIN_URL, palettePath, REPO, repoUrl, searchText } from '@/lib/gallery'
-import { gatePassed } from '@/lib/gate'
+import { gateMarks, gatePassed } from '@/lib/gate'
 import { Icon } from '@/lib/icons'
+import { markColors } from '@/lib/marks'
 import { json } from '@/lib/render'
 import { SCENES, type Scene, sceneLines, useOf } from '@/lib/sessions'
 import type { GateRule, Marketplace, Theme } from '@/lib/themes'
 import { capitalize, cn, plural } from '@/lib/utils'
 import { wearStyle } from '@/lib/wear'
-import { byWork, leadOf, leadsOf, ribbon } from '@/lib/works'
+import { byWork, leadOf, leadsOf } from '@/lib/works'
 import type { Where, WorkspaceData } from '@/lib/workspace'
+import { AnsiStrip } from './ansi-strip'
 import { ByMode } from './by-mode'
 import { CommandRow, InitRow } from './command-row'
-import { Dots, dotColors } from './dots'
+import { PaletteMark } from './palette-mark'
 import { ChecksHead, GateList, SwatchGrid } from './palette-parts'
 import { RepoLink } from './repo-link'
 import { TerminalScreen } from './terminal'
@@ -76,7 +78,7 @@ export function WorkspaceHead({ theme, heading }: { theme: Theme; heading?: stri
             {theme.name}
           </h1>
         )}
-        <Dots colors={dotColors(theme)} />
+        <PaletteMark colors={markColors(theme)} size="title" />
       </TitleLine>
     </>
   )
@@ -122,11 +124,7 @@ export function PaletteFacts({ theme, gate }: { theme: Theme; gate: GateRule[] }
         popover="workspace-slots"
         render={(props) => (
           <Button {...props} variant="muted" size="chip" aria-label="colors, copy one">
-            <span
-              aria-hidden="true"
-              class="h-1.75 w-11 rounded-full forced-color-adjust-none"
-              style={`background:${ribbon(theme)}`}
-            />
+            <AnsiStrip theme={theme} size="chip" />
             Colors
           </Button>
         )}
@@ -136,7 +134,7 @@ export function PaletteFacts({ theme, gate }: { theme: Theme; gate: GateRule[] }
         render={(shown) => (
           <PopoverTrigger
             popover="workspace-gate"
-            render={(props) => <GateButton {...props} passed={gatePassed(shown, gate)} total={gate.length} />}
+            render={(props) => <GateButton {...props} marks={gateMarks(shown, gate)} />}
           />
         )}
       />
@@ -202,7 +200,7 @@ function Tree({ palettes, current }: { palettes: Theme[]; current: Theme }) {
                 node={ChevronRight}
                 class="size-3.5 flex-none text-faint-foreground transition-transform duration-150 group-data-open/work:rotate-90 motion-reduce:transition-none"
               />
-              <Dots colors={dotColors(lead)} />
+              <PaletteMark colors={markColors(lead)} />
               <span class="min-w-0 flex-1 truncate" safe>
                 {title}
               </span>
@@ -225,7 +223,7 @@ function Tree({ palettes, current }: { palettes: Theme[]; current: Theme }) {
                       data-pick={theme.name}
                       aria-current={theme === current ? 'page' : undefined}
                     >
-                      <Dots colors={dotColors(theme)} />
+                      <PaletteMark colors={markColors(theme)} />
                       <span class="min-w-0 flex-1 truncate" translate="no" safe>
                         {theme.name}
                       </span>

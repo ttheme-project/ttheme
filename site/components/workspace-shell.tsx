@@ -93,18 +93,23 @@ export function WorkspaceStage({ class: className, children, ...props }: Props) 
   )
 }
 
-export function GateButton({
-  passed,
-  total,
-  ...props
-}: Omit<JSX.HtmlButtonTag, 'class'> & { passed: number; total: number }) {
-  const clear = passed === total
-  const label = `contrast checks, ${passed} of ${total} pass`
+export function GateButton({ marks, ...props }: Omit<JSX.HtmlButtonTag, 'class'> & { marks: readonly boolean[] }) {
+  const passed = marks.filter(Boolean).length
+  const clear = passed === marks.length
+  const label = `contrast checks, ${passed} of ${marks.length} pass`
 
   return (
-    <Button variant="muted" size="chip" aria-label={label} {...props}>
-      <Icon node={clear ? Check : TriangleAlert} class={clear ? 'text-success' : 'text-warning'} />
-      <span safe>{`Contrast ${passed}/${total}`}</span>
+    <Button variant="muted" size="chip" aria-label={label} data-verdict={clear ? 'ok' : 'warn'} {...props}>
+      <b data-glyph aria-hidden="true">
+        <Icon node={Check} class="text-success" />
+        <Icon node={TriangleAlert} class="text-warning" />
+      </b>
+      <span safe>{`Contrast ${passed}/${marks.length}`}</span>
+      <span aria-hidden="true" data-slot="gate-cells" class="max-[560px]:hidden bar-squeezed:hidden">
+        {marks.map((ok) => (
+          <i data-ok={ok ? '' : undefined} />
+        ))}
+      </span>
     </Button>
   )
 }

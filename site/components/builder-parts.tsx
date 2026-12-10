@@ -30,17 +30,18 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { TabsPanel } from '@/components/ui/tabs'
 import { Toggle } from '@/components/ui/toggle'
 import { ToggleGroup } from '@/components/ui/toggle-group'
-import type {
-  AboutView,
-  Gate,
-  ModesView,
-  PairView,
-  PickerView,
-  RowFormat,
-  Rows,
-  RowView,
-  SeedRow,
-  StatusView,
+import {
+  type AboutView,
+  type Gate,
+  type ModesView,
+  type PairView,
+  type PickerView,
+  type RowFormat,
+  type Rows,
+  type RowView,
+  type SeedRow,
+  type StatusView,
+  slotVars,
 } from '@/lib/builder-view'
 import { Icon } from '@/lib/icons'
 import type { Mode } from '@/lib/mode'
@@ -48,36 +49,22 @@ import { shortName } from '@/lib/themes'
 import { capitalize, cn } from '@/lib/utils'
 import { FORMATS, planeRows, type SlotView } from '@/lib/view-types'
 import { PLANE_BOTTOM, PLANE_TOP } from '../../src/core/plane.ts'
-import { Dots } from './dots'
+import { AnsiStrip } from './ansi-strip'
 import { Mark } from './mark'
+import { PaletteMark } from './palette-mark'
 import { ChecksHead, SectionLabel } from './palette-parts'
 import { PictureList } from './picture-list'
-import { GateRows, Group, Marks, Swatch, Verdict } from './slot-list'
+import { GateRows, Group, Swatch, Verdict } from './slot-list'
 import { GateButton, TitleFacts, TitleLine, WorkspaceBar, WorkspaceTitle } from './workspace-shell'
-
-const PLANE_THUMB =
-  'pointer-events-none absolute size-3.5 -translate-1/2 rounded-full border-2 border-white ring-1 ring-black/55'
-
-const ORIGIN_MARK =
-  'pointer-events-none absolute size-3 -translate-1/2 rounded-full border-2 border-dashed border-white/85 ring-1 ring-black/40'
 
 const at = (value: number) => `${(value * 100).toFixed(2)}%`
 
-function Changed() {
+function Changed({ on }: { on: boolean }) {
   return (
-    <span class="text-xs leading-none text-warning">
+    <span hidden={!on} data-changed-dot class="text-xs leading-none text-warning">
       <span aria-hidden="true">●</span>
       <span class="sr-only">changed</span>
     </span>
-  )
-}
-
-function RowMarks({ row }: { row: RowView }) {
-  return (
-    <>
-      <Marks miss={row.miss} />
-      {row.changed ? <Changed /> : null}
-    </>
   )
 }
 
@@ -122,7 +109,7 @@ export function BuilderBar({
   name,
   problem,
   source,
-  dots,
+  mark,
   changed,
   gate,
   link,
@@ -130,7 +117,7 @@ export function BuilderBar({
   name: string
   problem: string | undefined
   source: string | null
-  dots: string[]
+  mark: string[]
   changed: number
   gate: Gate
   link: string | null
@@ -166,8 +153,8 @@ export function BuilderBar({
               {problem ? `The name ${problem}` : ''}
             </p>
           </div>
-          <span data-draft data-bar-dots aria-hidden="true" class="flex flex-none gap-1">
-            <Dots colors={dots} />
+          <span data-draft data-bar-mark aria-hidden="true" class="flex flex-none">
+            <PaletteMark colors={mark} size="title" />
           </span>
         </TitleLine>
         <TitleFacts>
@@ -281,9 +268,10 @@ function SeedFields({ seeds }: { seeds: SeedRow[] }) {
 export function SeedStrip({ list }: { list: string[] }) {
   return (
     <>
-      {list.map((hex) => (
-        <i class="h-full flex-1 forced-color-adjust-none" style={`background:${hex}`} />
+      {list.slice(0, 4).map((hex) => (
+        <i class="h-full w-6 flex-none forced-color-adjust-none" style={`background:${hex}`} />
       ))}
+      <AnsiStrip style={slotVars(list)} size="fill" />
     </>
   )
 }
@@ -292,7 +280,9 @@ export function SeedsPanel({ seeds, list, gate }: { seeds: SeedRow[]; list: stri
   return (
     <section data-panel-body="seeds" hidden class="grid content-start gap-4 pb-6">
       <div class="flex h-13 items-center gap-2 border-b border-border pr-3 pl-4 text-sm font-semibold">
-        <Verdict ok={gate.passed === gate.lines.length} />
+        <span data-seed-verdict class="contents">
+          <Verdict ok={gate.passed === gate.lines.length} />
+        </span>
         <span data-seed-gate safe>{`${gate.passed} / ${gate.lines.length} pass`}</span>
         <span class="font-medium text-muted-foreground">at every seed</span>
         <Badge data-seed-default class="ml-auto">
@@ -325,7 +315,7 @@ export function GateSummary({ gate }: { gate: Gate }) {
   return (
     <PopoverTrigger
       popover="builder-gate"
-      render={(props) => <GateButton {...props} passed={gate.passed} total={gate.lines.length} />}
+      render={(props) => <GateButton {...props} marks={gate.lines.map((line) => line.ok)} />}
     />
   )
 }
@@ -358,15 +348,15 @@ function Cell({ row }: { row: RowView }) {
       data-row={String(row.slot)}
       data-slot-open={String(row.slot)}
       data-open={row.open ? '' : undefined}
-      aria-label={`${row.name} ${row.hex}`}
+      aria-label={`${row.name} ${row.hex}${row.miss ? ', fails a contrast check' : ''}`}
       aria-expanded={String(row.open)}
       class="flex h-8 min-w-0 items-center gap-1.5 rounded-md pr-1.5 pl-1 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-open:bg-accent data-open:inset-ring data-open:inset-ring-primary/45"
     >
-      <Swatch hex={row.hex} size="cell" />
+      <Swatch hex={row.hex} size="cell" miss={row.miss} />
       <span class="min-w-0 truncate font-mono text-xs text-soft-foreground" safe>
         {row.value}
       </span>
-      <RowMarks row={row} />
+      <Changed on={row.changed} />
     </button>
   )
 }
@@ -383,14 +373,14 @@ export function BaseRows({ rows }: { rows: RowView[] }) {
           <button
             type="button"
             data-slot-open={String(row.slot)}
-            aria-label={`${row.name} ${row.hex}`}
+            aria-label={`${row.name} ${row.hex}${row.miss ? ', fails a contrast check' : ''}`}
             aria-expanded={String(row.open)}
             class="flex min-w-0 items-center gap-3 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Swatch hex={row.hex} size="row" />
+            <Swatch hex={row.hex} size="row" miss={row.miss} />
             <span class="flex min-w-0 items-center gap-1.5 text-sm font-medium">
               <span safe>{row.name}</span>
-              <RowMarks row={row} />
+              <Changed on={row.changed} />
             </span>
           </button>
           <span class="font-mono text-xs text-soft-foreground tabular-nums" safe>
@@ -581,14 +571,11 @@ export function PickerHead({ p }: { p: PickerView }) {
 
   return (
     <>
-      <i
-        class="size-7 flex-none rounded-md ring-1 ring-border inset-ring inset-ring-black/14 forced-color-adjust-none"
-        style={`background:${s.hex}`}
-      />
+      <Swatch hex={s.hex} size="head" miss={s.miss} />
       <div class="grid min-w-0 flex-1">
         <span class="flex items-center gap-1.5 text-sm font-semibold">
           <span safe>{s.name}</span>
-          <Marks miss={s.miss} />
+          <span class="sr-only">{s.miss ? 'fails a contrast check' : 'passes its contrast checks'}</span>
         </span>
         {s.key === s.name.toLowerCase() ? null : (
           <span class="font-mono text-xs text-muted-foreground" safe>
@@ -610,6 +597,7 @@ export function Picker({ p, track, panes }: { p: PickerView; track: string; pane
       aria-label={`${s.name} ${s.hex}`}
       data-picker-card
       class="grid gap-3 rounded-2xl border border-border bg-popover p-3.5 text-popover-foreground shadow-lg motion-safe:animate-enter"
+      style={`--now:${s.hex}`}
     >
       <div class="flex items-center gap-2.5">
         <div data-picker-head class="contents">
@@ -628,12 +616,19 @@ export function Picker({ p, track, panes }: { p: PickerView; track: string; pane
         </div>
         <i
           data-origin-plane
+          data-slot="picker-origin"
+          data-place="plane"
           aria-hidden="true"
-          hidden={!p.origin}
-          class={ORIGIN_MARK}
+          data-on={p.origin ? '' : undefined}
           style={p.origin ? `left:${at(p.origin.x)};top:${at(p.origin.y)}` : ''}
         />
-        <i data-thumb-plane aria-hidden="true" class={PLANE_THUMB} style={`left:${at(s.x)};top:${at(s.y)}`} />
+        <i
+          data-thumb-plane
+          data-slot="picker-thumb"
+          data-place="plane"
+          aria-hidden="true"
+          style={`left:${at(s.x)};top:${at(s.y)}`}
+        />
         <input
           type="range"
           data-plane-l
@@ -664,12 +659,12 @@ export function Picker({ p, track, panes }: { p: PickerView; track: string; pane
       >
         <i
           data-origin-hue
+          data-slot="picker-origin"
           aria-hidden="true"
-          hidden={!p.origin}
-          class={ORIGIN_MARK}
+          data-on={p.origin ? '' : undefined}
           style={p.origin ? `left:${at(p.origin.along)};top:50%` : ''}
         />
-        <i data-thumb-hue aria-hidden="true" class={PLANE_THUMB} style={`left:${at(s.along)};top:50%`} />
+        <i data-thumb-hue data-slot="picker-thumb" aria-hidden="true" style={`left:${at(s.along)};top:50%`} />
         <input
           type="range"
           data-hue
@@ -696,7 +691,7 @@ export function Picker({ p, track, panes }: { p: PickerView; track: string; pane
               style={`left:${at(tick.at)}`}
             />
           ))}
-          <i data-thumb-contrast aria-hidden="true" class={PLANE_THUMB} style={`left:${at(partner.at)};top:50%`} />
+          <i data-thumb-contrast data-slot="picker-thumb" aria-hidden="true" style={`left:${at(partner.at)};top:50%`} />
           <input
             type="range"
             data-contrast
@@ -932,11 +927,7 @@ export function EditMode({ made, editing }: { made: Mode; editing: Mode }) {
           class="relative flex h-full w-8 cursor-pointer items-center justify-center rounded-full text-(--fg)/70 transition-colors duration-150 outline-none hover:text-(--fg) focus-visible:inset-ring-2 focus-visible:inset-ring-ring data-pressed:bg-(--cu) data-pressed:text-(--bg)"
         >
           <Icon node={mode === 'dark' ? Moon : Sun} class="size-3.5" />
-          <i
-            data-made-dot
-            hidden={mode !== made}
-            class="absolute top-0.5 right-1 size-1 rounded-full bg-current opacity-70"
-          />
+          <i data-made-dot data-on={mode === made ? '' : undefined} class="absolute top-0.5 right-1 h-1.5 w-0.75" />
         </Toggle>
       ))}
     </ToggleGroup>

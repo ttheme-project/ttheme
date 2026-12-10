@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- On ttheme.dev, every palette in a list shows as the ttheme mark in its own colors, the same picture as the browser tab, so all three of its signature colors can be seen. Before, the middle of its three dots disappeared into its background. A palette's sixteen ANSI colors sit in two rows, normal over bright. A tab's or a character's marker is a small mark that smiles on the one in use. Each color in the builder and in a palette's Colors carries its contrast check in a notch at its corner, and the builder's color picker moves a handle shaped like a cursor and filled with the color, away from a hollow one where it started. When one of them changes, in the builder or as a demo plays, it turns over in place: a check fades from × to ✓ and a mark or a strip moves to its new colors, where before it was drawn again at once.
 - On ttheme.dev, a work's page and a marketplace's pages now live under Browse, beside the lists that lead to them: `/browse/works/<work>`, `/browse/marketplaces/<marketplace>` and `/browse/marketplaces/<marketplace>/<palette>`. The old `/works/…` and `/marketplace/…` addresses no longer open a page, so a bookmark to one needs the new address.
 
 ## 1.2.124

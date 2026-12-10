@@ -1,6 +1,7 @@
 import type { KeyArt, WorkArt } from '@/lib/art'
 import type { Shelf } from '@/lib/gallery'
-import { BUILTIN, paint, type Theme } from '@/lib/themes'
+import { markColors } from '@/lib/marks'
+import { BUILTIN, type Theme } from '@/lib/themes'
 import { byWork, facetStyle, focusOf, leadOf, tileLook } from '@/lib/works'
 
 export interface FeatureArt {
@@ -12,7 +13,7 @@ export interface FeatureArt {
 export interface FeatureCharacter extends FeatureArt {
   name: string
   look: string
-  dot: string
+  mark: string[]
 }
 
 export interface FeatureCommunity {
@@ -85,7 +86,7 @@ export function homeFeatures(
           {
             name: theme.name,
             look: tileLook(theme),
-            dot: paint(theme, (shade) => shade.cursor),
+            mark: markColors(theme),
             art: artOf(theme.work?.id ?? '')?.art ?? null,
             facets: facetStyle(theme),
             focus,

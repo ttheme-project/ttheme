@@ -58,7 +58,7 @@ import {
 } from '@/lib/titles'
 import { LEAD_ENTRY_SCRIPT, leadScript } from '@/lib/wear'
 import { workPages } from '@/lib/work-page'
-import { byWork, leadOf, leadsOf, ribbon, WORK_PATH, workEntries, workPath } from '@/lib/works'
+import { ansiStyle, byWork, leadOf, leadsOf, WORK_PATH, workEntries, workPath } from '@/lib/works'
 import repo from '@/repo.json' with { type: 'json' }
 import pkg from '../../package.json' with { type: 'json' }
 import { type Page, page } from './document'
@@ -186,7 +186,7 @@ const facts: Facts = {
   menu: {
     places: menuPlaces(entries, heldCategories),
     markets: { ids: listings.map((shelf) => shelf.id), covers: menuCovers(entries) },
-    ribbons: leadsOf(themes).slice(0, 3).map(ribbon),
+    strips: leadsOf(themes).slice(0, 3).map(ansiStyle),
     inUse: fallbackWork ? menuWork(fallbackWork) : null,
     ...menuDocs(),
     release: { version: known.version, url: releaseUrl(REPO_URL, known.version) },

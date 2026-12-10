@@ -4,12 +4,14 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { marketplacePath } from '@/lib/gallery'
 import { BrandIcon, Icon } from '@/lib/icons'
 import { CAST, STICKER_CREDITS, STICKER_SIZES, stickerSet } from '@/lib/lead-cast'
+import { markColors } from '@/lib/marks'
 import { OWN_NAME } from '@/lib/sessions'
 import { type Line, linesOf } from '@/lib/terminal'
-import { BUILTIN, paint, type Theme } from '@/lib/themes'
+import { BUILTIN, type Theme } from '@/lib/themes'
 import { headlineEm, wearStyle } from '@/lib/wear'
 import { ArtCallPill, ArtCallTab } from './art-call'
 import { InitRow } from './command-row'
+import { TabMark } from './tab-mark'
 import { TerminalScreen } from './terminal'
 import { TerminalFrame, WINDOW_TITLE } from './terminal-frame'
 
@@ -122,11 +124,7 @@ function CastTabs({ cast }: { cast: Theme[] }) {
       <RadioGroup variant="fit" label="terminal tabs" class="flex-none">
         {cast.map((theme, at) => (
           <RadioGroupItem variant="fit" name="lead-tab" value={theme.name} checked={at === 0}>
-            <i
-              aria-hidden="true"
-              class="size-1.5 flex-none rounded-full forced-color-adjust-none"
-              style={`background:${paint(theme, (shade) => shade.cursor)}`}
-            />
+            <TabMark colors={markColors(theme)} size="fit" />
             <span translate="no" safe>
               {theme.name}
             </span>
@@ -145,7 +143,7 @@ function CastPills({ cast }: { cast: Theme[] }) {
         {cast.map((theme, at) => (
           <RadioGroupItem variant="wear" name="lead-pill" value={theme.name} checked={at === 0}>
             <span style={wearStyle(theme)} class="contents">
-              <i aria-hidden="true" />
+              <TabMark colors={markColors(theme)} size="pick" />
               <span translate="no" safe>
                 {theme.name}
               </span>

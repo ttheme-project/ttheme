@@ -61,6 +61,7 @@ class TabShowcase extends HTMLElement {
     this.#active = tab.id
     const open: WindowTab[] = this.#tabs.map(({ id, index }) => ({ id, theme: this.#leads[index] as Theme }))
     swap(this.querySelector('[data-tab-window] [role="radiogroup"]'), html(<WindowTabs tabs={open} active={tab.id} />))
+    this.querySelector(`[data-tab-window] input[value="${tab.id}"]`)?.parentElement?.setAttribute('data-fresh', '')
     const next = this.#leads[this.#after(tab)] as Theme
     this.querySelector('[data-new-tab]')?.setAttribute('aria-label', newTabLabel(next))
     this.#paint()

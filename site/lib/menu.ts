@@ -55,7 +55,7 @@ export interface MenuDocs {
 export interface MenuFacts extends MenuDocs {
   places: MenuPlace[]
   markets: { ids: string[]; covers: MenuArt[] }
-  ribbons: string[]
+  strips: string[]
   inUse: MenuWork | null
   release: { version: string; url: string }
 }

@@ -16,13 +16,14 @@ import { Popover } from '@/components/ui/popover'
 import type { FoundWork } from '@/lib/found'
 import { MARKETPLACES_PATH, marketplacePath, searchText } from '@/lib/gallery'
 import { Icon, NewTab } from '@/lib/icons'
-import type { SearchMarket, SearchWork } from '@/lib/search'
+import { markColors } from '@/lib/marks'
+import { lookMark, type SearchMarket, type SearchWork } from '@/lib/search'
 import type { Theme } from '@/lib/themes'
 import { cn } from '@/lib/utils'
 import { leadOf, shelfFocusOf, tileLook, type WorkShelf, workPath } from '@/lib/works'
 import { CommandRow } from './command-row'
-import { Dots, dotColors } from './dots'
 import { Mark } from './mark'
+import { PaletteMark } from './palette-mark'
 import { WorkArt } from './work-art'
 
 export const SEARCH_POPUP = 'site-search'
@@ -60,7 +61,7 @@ export interface SearchView {
 export function WornLabel({ large = false }: { large?: boolean }) {
   return (
     <>
-      <Dots />
+      <PaletteMark />
       <span class="sr-only">palette in use</span>
       <span class="flex min-w-0 flex-1 items-baseline gap-2.5">
         <span
@@ -132,7 +133,7 @@ function Shelf({ shelf, worn, arts }: { shelf: WorkShelf; worn: string; arts: Ar
             selected={theme.name === worn}
             class="group/option relative flex w-full items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-left text-sm transition-[background-color] duration-150 data-highlighted:bg-foreground/10"
           >
-            <Dots colors={dotColors(theme)} />
+            <PaletteMark colors={markColors(theme)} />
             <span class="min-w-0 truncate font-display font-extrabold" translate="no" safe>
               {theme.name}
             </span>
@@ -169,7 +170,7 @@ function OtherRow({ other }: { other: OtherWork }) {
       text={work.name}
       class={ROW}
     >
-      <Dots colors={lead ? [0, 2, 3, 1].map((at) => lead.look[at] ?? '') : undefined} />
+      <PaletteMark colors={lead ? lookMark(lead.look) : undefined} />
       <span class="flex min-w-0 flex-1 items-baseline gap-2">
         <span class="max-w-full shrink-0 truncate font-display text-base font-extrabold" translate="no" safe>
           {work.name}
@@ -356,7 +357,7 @@ export function SiteSearch() {
             data-search-field
             class="hidden h-10 min-w-0 items-center gap-2.5 rounded-full border border-border bg-card pr-1.5 pl-3.5 text-soft-foreground shadow-md transition-colors has-focus-visible:border-ring"
           >
-            <Dots />
+            <PaletteMark />
             <ComboboxInput
               list={SEARCH_LIST}
               label="search works, characters and palettes"

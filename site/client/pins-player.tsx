@@ -1,6 +1,6 @@
 import { PinsCaption, type PinsData, PinsList, PinsShell, PlayLabel, swatchIn, titleOf } from '@/components/pins-player'
 import { html } from '@/lib/render'
-import { fill, readJson, reducedMotion } from './dom'
+import { fill, morph, readJson, reducedMotion } from './dom'
 
 const PACE = { start: 300, char: 26, jitter: 14, enter: 140, hold: 1250, end: 2000, restart: 300 }
 
@@ -136,7 +136,7 @@ class PinsPlayer extends HTMLElement {
     this.querySelector('[data-pins-window]')?.setAttribute('style', swatchIn(data.swatches, frame.tab).style)
     list?.setAttribute('style', swatchIn(data.swatches, frame.local).style)
     fill(list, html(<PinsList frame={frame} swatches={data.swatches} />))
-    fill(this.querySelector('[data-pins-caption]'), html(<PinsCaption frame={frame} swatches={data.swatches} />))
+    morph(this.querySelector('[data-pins-caption]'), html(<PinsCaption frame={frame} swatches={data.swatches} />))
     const title = this.querySelector('[data-pins-window] [data-window-title]')
 
     if (title) title.textContent = titleOf(frame)

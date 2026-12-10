@@ -161,16 +161,11 @@ export function swatchStyle(theme: Theme): string {
   ].join(';')
 }
 
-export function ribbon(theme: Theme): string {
-  const step = 100 / theme.ansi.length
-
-  const stops = theme.ansi.map((_, index) => {
-    const color = paint(theme, (shade) => shade.ansi[index] as string)
-
-    return `${color} ${index * step}% ${(index + 1) * step}%`
-  })
-
-  return `linear-gradient(90deg,${stops.join(',')})`
+export function ansiStyle(theme: Theme): string {
+  return [
+    `--bg:${paint(theme, (shade) => shade.background)}`,
+    ...theme.ansi.map((_, index) => `--a${index}:${paint(theme, (shade) => shade.ansi[index] as string)}`),
+  ].join(';')
 }
 
 export function workEntries(

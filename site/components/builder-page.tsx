@@ -3,12 +3,11 @@ import { TabsCount, TabsList, TabsPanel, TabsTrigger } from '@/components/ui/tab
 import { type BuilderData, editOf, madeMode, nameTrouble } from '@/lib/builder'
 import {
   aboutOf,
-  DOTS,
-  dotsOf,
   draftListOf,
   fileOf,
   gateOf,
   marketOf,
+  marksIn,
   modesOf,
   rowsOf,
   seedRowsOf,
@@ -121,7 +120,7 @@ export function BuilderPage({
           name={edit.name}
           problem={nameTrouble(edit.name)}
           source={data.first.name}
-          dots={dotsOf(list, DOTS)}
+          mark={marksIn(list)}
           changed={0}
           gate={gate}
           link={shared?.link ?? null}

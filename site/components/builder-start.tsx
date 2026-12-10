@@ -1,5 +1,5 @@
 import { FolderOpen, Search, Sprout, Star } from 'lucide'
-import { Dots } from '@/components/dots'
+import { PaletteMark } from '@/components/palette-mark'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@/components/ui/collapsible'
 import {
@@ -54,7 +54,7 @@ export function StartEntries({ list }: { list: StartList }) {
           </p>
           {group.palettes.map((item) => (
             <ComboboxItem id={`builder-start-${item.name}`} value={item.name} text={item.words} class={ITEM}>
-              <Dots colors={item.dots} />
+              <PaletteMark colors={item.mark} />
               <span class="min-w-0 flex-1 truncate" translate="no">
                 <span class="font-display font-extrabold" safe>
                   {item.label}

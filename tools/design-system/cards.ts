@@ -22,7 +22,7 @@ const { menuCovers, menuPlaces, menuWork, releaseUrl } = await imp('lib/menu.ts'
 const { menuDocs } = await imp('lib/docs.ts')
 const { inMode } = await imp('lib/themes.ts')
 const { wearStyle } = await imp('lib/wear.ts')
-const { gatePassed } = await imp('lib/gate.ts')
+const { gateMarks, gatePassed } = await imp('lib/gate.ts')
 const { searchPalette } = await imp('lib/search-data.ts')
 const { sceneLines, useOf } = await imp('lib/sessions.ts')
 const { homeFeatures } = await imp('lib/home-features.ts')
@@ -52,7 +52,11 @@ const parts = {
   ...(await imp('components/builder-parts.tsx')),
   ...(await imp('components/cast-members.tsx')),
   ...(await imp('components/command-row.tsx')),
-  ...(await imp('components/dots.tsx')),
+  ...(await imp('components/palette-mark.tsx')),
+  ...(await imp('components/ansi-strip.tsx')),
+  ...(await imp('components/tab-mark.tsx')),
+  ...(await imp('components/tab-window.tsx')),
+  ...(await imp('lib/marks.ts')),
   ...(await imp('components/github-link.tsx')),
   ...(await imp('components/home-features.tsx')),
   ...(await imp('components/mode-switch.tsx')),
@@ -85,7 +89,7 @@ const facts = {
   menu: {
     places: menuPlaces(entries, held),
     markets: { ids: listings.map((shelf: Any) => shelf.id), covers: menuCovers(entries) },
-    ribbons: works.leadsOf(themes).slice(0, 3).map(works.ribbon),
+    strips: works.leadsOf(themes).slice(0, 3).map(works.ansiStyle),
     inUse: fallbackWork ? menuWork(fallbackWork) : null,
     ...menuDocs(),
     release: { version: known.version, url: releaseUrl(gallery.REPO_URL, known.version) },
@@ -683,7 +687,7 @@ const cards: Card[] = [
     },
   },
   {
-    name: 'Dots',
+    name: 'PaletteMark',
     group: TTHEME,
     body: async () => {
       const names = [
@@ -700,18 +704,74 @@ const cards: Card[] = [
         await Promise.all(
           names.map(
             async (name) =>
-              `<li class="flex items-center gap-2.5 text-sm">${await parts.Dots({ colors: parts.dotColors(named(name)) })}<span class="font-display font-extrabold" translate="no">${name}</span></li>`,
+              `<li class="flex items-center gap-2.5 text-sm">${await parts.PaletteMark({ colors: parts.markColors(named(name)) })}<span class="font-display font-extrabold" translate="no">${name}</span></li>`,
           ),
         )
       ).join('')
       const head = await parts.WorkspaceHead({ theme: asuka })
 
       return page(`<div style="display:grid;grid-template-columns:260px 1fr;gap:40px;align-items:start">
-        ${cell('Dots colors={dotColors(theme)}', `<ul class="grid gap-2.5">${list}</ul>`)}
+        ${cell('PaletteMark colors={markColors(theme)}', `<ul class="grid gap-2.5">${list}</ul>`)}
         ${col(`
-          ${cell('no colors: the page’s palette (--bg, --sg0…2)', row(`${await parts.Dots({})}<span class="font-display text-sm font-extrabold after:content-(--wear-name)" translate="no"></span>`, 10))}
+          ${cell('no colors: the page’s palette (--bg, --mark0…2)', row(`${await parts.PaletteMark({})}<span class="font-display text-sm font-extrabold after:content-(--wear-name)" translate="no"></span>`, 10))}
           ${cell('beside a palette title (workspace)', `<div class="flex items-center gap-2.5">${head}</div>`)}
           ${cell('in the header’s search pill', `<div style="width:520px;display:flex">${cut(await parts.SiteSearch({}), PILL)}</div>`)}
+        `)}
+      </div>`)
+    },
+  },
+  {
+    name: 'AnsiStrip',
+    group: TTHEME,
+    body: async () => {
+      const names = ['hatsune-miku', 'souryuu-asuka-langley', 'gotoh-hitori', 'akemi-homura']
+      const tracks = (
+        await Promise.all(
+          names.map(
+            async (name) =>
+              `<li class="grid gap-1.5"><span class="font-display text-sm font-extrabold" translate="no">${name}</span>${await parts.AnsiStrip({ theme: named(name) })}</li>`,
+          ),
+        )
+      ).join('')
+
+      return page(`<div style="display:grid;grid-template-columns:300px 1fr;gap:40px;align-items:start">
+        ${cell('AnsiStrip theme={theme}: ansi0–7 over ansi8–15', `<ul class="grid gap-3.5">${tracks}</ul>`)}
+        ${col(`
+          ${cell('size="chip": the workspace’s Colors chip', await parts.AnsiStrip({ theme: miku, size: 'chip' }))}
+          ${cell('size="menu": a draft in the Builder menu', `<div style="width:240px">${await parts.AnsiStrip({ theme: asuka, size: 'menu' })}</div>`)}
+          ${cell('size="fill": the builder’s seeds, after the four base colors', `<div class="flex h-6 w-72 overflow-hidden rounded-md">${await parts.AnsiStrip({ theme: rei, size: 'fill' })}</div>`)}
+        `)}
+      </div>`)
+    },
+  },
+  {
+    name: 'TabMark',
+    group: TTHEME,
+    body: async () => {
+      const names = ['hatsune-miku', 'souryuu-asuka-langley', 'ayanami-rei', 'kita-ikuyo']
+      const marks = async (size: string) =>
+        row(
+          (
+            await Promise.all(
+              names.flatMap((name) =>
+                [false, true].map((on) => parts.TabMark({ colors: parts.markColors(named(name)), on, size })),
+              ),
+            )
+          ).join(''),
+          14,
+        )
+      const tabs = await parts.WindowTabs({ tabs: names.map((name, id) => ({ id, theme: named(name) })), active: 1 })
+      const ticks = await parts.TileTicks({ colors: names.map((name) => parts.markColors(named(name))[1]), at: 1 })
+
+      return page(`<div style="display:grid;grid-template-columns:300px 1fr;gap:40px;align-items:start">
+        ${col(`
+          ${cell('TabMark colors={markColors(theme)}: off, then on', await marks('tab'))}
+          ${cell('size="fit": the landing window’s tabs', await marks('fit'))}
+          ${cell('size="pick": a character pill or card', await marks('pick'))}
+        `)}
+        ${col(`
+          ${cell('WindowTabs: the tab in use smiles', `<div style="width:520px">${tabs}</div>`)}
+          ${cell('TabMouth: a Browse tile’s ticks, one per palette', `<div class="flex w-40 items-end gap-1">${ticks}</div>`)}
         `)}
       </div>`)
     },
@@ -730,8 +790,9 @@ const cards: Card[] = [
       const shown = inMode(miku, 'dark')
 
       return page(`<div style="display:grid;grid-template-columns:repeat(2,max-content);gap:32px;align-items:start">
-        ${cell(`built-in: ${shown.name}, dark`, col(`${row(await parts.GateButton({ passed: gatePassed(shown, gate), total: gate.length }))}${await panel(shown, false)}`, 8))}
-        ${cell(`community: ${other.id}, light`, col(`${row(await parts.GateButton({ passed: gatePassed(other, gate), total: gate.length }))}${await panel(other, true)}`, 8))}
+        ${cell(`built-in: ${shown.name}, dark`, col(`${row(await parts.GateButton({ marks: gateMarks(shown, gate) }))}${await panel(shown, false)}`, 8))}
+        ${cell(`community: ${other.id}, light`, col(`${row(await parts.GateButton({ marks: gateMarks(other, gate) }))}${await panel(other, true)}`, 8))}
+        ${cell('a draft that fails two checks', row(await parts.GateButton({ marks: gate.map((_: unknown, index: number) => index !== 1 && index !== 5) })))}
       </div>`)
     },
   },

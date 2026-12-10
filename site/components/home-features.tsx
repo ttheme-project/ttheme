@@ -5,6 +5,7 @@ import { MARKETPLACES_PATH } from '@/lib/gallery'
 import type { FeatureCharacter, FeatureCommunity, FeaturePicture } from '@/lib/home-features'
 import { linesOf } from '@/lib/terminal'
 import { wearStyle } from '@/lib/wear'
+import { TabMark } from './tab-mark'
 import { TerminalScreen } from './terminal'
 import { WorkArt } from './work-art'
 
@@ -43,10 +44,7 @@ export function CharacterCard({ characters }: { characters: FeatureCharacter[] }
       <div class="relative grid gap-1 px-5.5 pb-5 max-[640px]:px-3.5 max-[640px]:pb-3.5">
         <div role="radiogroup" aria-label="try a character" class="mb-2 flex gap-1.75">
           {characters.map((one, at) => (
-            <label
-              class="relative size-2.25 cursor-pointer rounded-full ring-2 ring-background/60 transition-[width] duration-200 ease-spring forced-color-adjust-none before:absolute before:-inset-x-1 before:-inset-y-3.5 has-checked:w-6.5 has-focus-visible:ring-2 has-focus-visible:ring-foreground motion-reduce:transition-none"
-              style={`background:${one.dot}`}
-            >
+            <label class="relative grid cursor-pointer place-items-center rounded-sm before:absolute before:-inset-x-1 before:-inset-y-3.5 has-focus-visible:ring-2 has-focus-visible:ring-foreground">
               <input
                 type="radio"
                 class="sr-only"
@@ -56,6 +54,7 @@ export function CharacterCard({ characters }: { characters: FeatureCharacter[] }
                 aria-label={one.name}
                 data-look={one.look}
               />
+              <TabMark colors={one.mark} size="pick" />
             </label>
           ))}
         </div>

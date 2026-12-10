@@ -8,17 +8,19 @@ import type { Facts } from '@/lib/facts'
 import { type FamilyWork, type FoundCast, type FoundPage, type FoundWork, SHOWN_CAST, SHOWN_FAMILY } from '@/lib/found'
 import { BROWSE_PATH, marketplacePath, palettePath, type Shelf } from '@/lib/gallery'
 import { Icon, NewTab } from '@/lib/icons'
+import { markColors } from '@/lib/marks'
 import { makePath } from '@/lib/names'
 import { BUILTIN, type Theme } from '@/lib/themes'
 import { capitalize, cn, plural } from '@/lib/utils'
 import type { CastSlot, Neighbor, WorkMarket, WorkPage } from '@/lib/work-page'
-import { ribbon, WORN_FACETS } from '@/lib/works'
+import { WORN_FACETS } from '@/lib/works'
 import { requestUrl } from '../../src/core/names.ts'
+import { AnsiStrip } from './ansi-strip'
 import { CAST, CastSearch, CIRCLE, Member } from './cast-members'
 import { CommandRow } from './command-row'
-import { Dots, dotColors } from './dots'
 import { GLASS } from './glass'
 import { Crumbs } from './page-head'
+import { PaletteMark } from './palette-mark'
 import { SiteFooter } from './site-footer'
 import { SiteHeader } from './site-header'
 import { SlotArt, WorkHero } from './work-art'
@@ -118,9 +120,9 @@ function Track({ theme, lead, lang }: { theme: Theme; lead: boolean; lang: strin
       <a
         href={palettePath(theme)}
         data-who={theme.character?.id ?? ''}
-        class="group/track grid min-h-15 grid-cols-[2.75rem_minmax(0,1fr)_minmax(7.5rem,18.75rem)_1.75rem] items-center gap-4 rounded-lg border-y border-transparent bg-clip-padding px-3 py-2 outline-none transition-[background-color,opacity] duration-150 hover:bg-muted focus-visible:inset-ring-2 focus-visible:inset-ring-ring data-dim:opacity-40 data-picked:bg-accent max-sm:grid-cols-[2.75rem_minmax(0,1fr)_4.5rem] max-sm:gap-3 max-sm:px-1.5"
+        class="group/track grid min-h-15 grid-cols-[1.5rem_minmax(0,1fr)_minmax(7.5rem,18.75rem)_1.75rem] items-center gap-4 rounded-lg border-y border-transparent bg-clip-padding px-3 py-2 outline-none transition-[background-color,opacity] duration-150 hover:bg-muted focus-visible:inset-ring-2 focus-visible:inset-ring-ring data-dim:opacity-40 data-picked:bg-accent max-sm:grid-cols-[1.5rem_minmax(0,1fr)_4.5rem] max-sm:gap-3 max-sm:px-1.5"
       >
-        <Dots colors={dotColors(theme)} />
+        <PaletteMark colors={markColors(theme)} />
         <span class="grid min-w-0 gap-px">
           <span class="flex min-w-0 items-center gap-1.5">
             <span
@@ -143,11 +145,7 @@ function Track({ theme, lead, lang }: { theme: Theme; lead: boolean; lang: strin
             </span>
           ) : null}
         </span>
-        <span
-          aria-hidden="true"
-          class="block h-3 rounded-sm ring-1 ring-border forced-color-adjust-none"
-          style={`background:${ribbon(theme)}`}
-        />
+        <AnsiStrip theme={theme} />
         <Icon
           node={ArrowRight}
           class="size-4 justify-self-center text-soft-foreground opacity-0 transition-opacity duration-150 group-hover/track:opacity-100 group-focus-visible/track:opacity-100 max-sm:hidden"
@@ -215,7 +213,7 @@ function NeighborWork({ neighbor }: { neighbor: Neighbor }) {
           class="pr-11 group-data-open/work:text-foreground group-has-[>a:hover]/row:bg-muted group-has-[>a:hover]/row:text-foreground"
         >
           <Icon node={ChevronRight} class={CHEVRON} />
-          <Dots colors={dotColors(neighbor.lead)} />
+          <PaletteMark colors={markColors(neighbor.lead)} />
           <span translate="no" class="min-w-0 truncate" safe>
             {neighbor.name}
           </span>
@@ -226,7 +224,7 @@ function NeighborWork({ neighbor }: { neighbor: Neighbor }) {
             {neighbor.palettes.map((theme) => (
               <li>
                 <RowLink size="sm" href={palettePath(theme)}>
-                  <Dots colors={dotColors(theme)} />
+                  <PaletteMark colors={markColors(theme)} />
                   <span translate="no" class="min-w-0 truncate" safe>
                     {theme.name}
                   </span>
@@ -254,7 +252,7 @@ function Elsewhere({ count }: { count: number }) {
   return count === 0 ? null : (
     <li class="flex h-8.5 items-center gap-2.5 pl-2.5 text-sm text-muted-foreground">
       <Icon node={EllipsisVertical} class="size-3.5 flex-none text-faint-foreground" />
-      <span aria-hidden="true" class="w-11 flex-none" />
+      <span aria-hidden="true" class="w-6 flex-none" />
       <span safe>{plural(count, 'more work')}</span>
     </li>
   )
@@ -291,7 +289,7 @@ function Market({
               <Collapsible open class="group/work">
                 <CollapsibleTrigger row="lg" aria-current="page">
                   <Icon node={ChevronRight} class={cn(CHEVRON, 'text-soft-foreground')} />
-                  <Dots colors={dotColors(catalog.lead)} />
+                  <PaletteMark colors={markColors(catalog.lead)} />
                   <span translate="no" class="min-w-0 truncate font-display text-base font-black" safe>
                     {work}
                   </span>

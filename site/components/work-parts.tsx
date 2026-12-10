@@ -7,6 +7,7 @@ import { type Shelf, starCount } from '@/lib/gallery'
 import { GitHubStar, Icon } from '@/lib/icons'
 import { capitalize, plural } from '@/lib/utils'
 import { RepoLink } from './repo-link'
+import { TabMouth } from './tab-mark'
 import { WorkArt } from './work-art'
 
 export const THUMB_SIZES = '(min-width: 1320px) 240px, (min-width: 640px) 25vw, 50vw'
@@ -85,11 +86,7 @@ export function TileTicks({ colors, at }: { colors: readonly string[]; at: numbe
   return (
     <>
       {colors.map((color, index) => (
-        <i
-          data-on={index === at ? '' : undefined}
-          class="h-0.75 min-w-0 flex-1 rounded-full opacity-45 transition-opacity duration-150 forced-color-adjust-none data-on:opacity-100"
-          style={`background:${color}`}
-        />
+        <TabMouth color={color} on={index === at} />
       ))}
     </>
   )
@@ -142,7 +139,7 @@ export function WorkThumb({
         <span
           data-ticks
           aria-hidden="true"
-          class="absolute inset-x-3 -top-2 flex gap-px opacity-0 transition-opacity duration-150 group-data-scrubbing/thumb:opacity-100"
+          class="absolute inset-x-3 -top-2.5 flex items-end gap-1 opacity-0 transition-opacity duration-150 group-data-scrubbing/thumb:opacity-100"
         />
         <span
           translate="no"

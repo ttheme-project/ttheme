@@ -255,3 +255,15 @@ export function wiredFile(file: string): string {
 export function noPalettesYet(command: string): string {
   return `No palettes yet: open a new shell (\`${command}\`), then pick them from your marketplaces in \`ttheme\``
 }
+
+export function cardCommand(): string {
+  return 'git status'
+}
+
+export function cardBranch(): string {
+  return 'main'
+}
+
+export function cardChanges(): string {
+  return '3 files'
+}

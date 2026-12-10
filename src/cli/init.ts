@@ -76,6 +76,7 @@ import { sendColors, settingsFor, startsAuto, tabsOnlyName } from '../terminals/
 import type { Pointed, Setup } from '../terminals/types.ts'
 import { warpChannelOf, warpSettings } from '../terminals/warp.ts'
 import { windowsAppData } from '../terminals/windows-terminal.ts'
+import { type Card, deckFits, playDeck } from '../tui/deck.ts'
 import { cap } from '../tui/keycaps.ts'
 import { logoOf } from '../tui/parts.ts'
 import { painter } from '../tui/style.ts'
@@ -601,18 +602,52 @@ function shelvesOf(manifest: Manifest, names: readonly string[]): string[] {
   return [...new Set(picked.map((e) => aboutOf(manifest.works, e.subject)?.work.name ?? publisherOf(e.name)))]
 }
 
-function paintStartup(manifest: Manifest, installed: Installed, homes: Homes): boolean {
+function startupWear(manifest: Manifest, installed: Installed, homes: Homes): string | undefined {
   const startup = manifest.palettes.find((e) => e.name === worn(installed))
   const tty = process.stdout.isTTY === true
-  const wear = startup && liveOf(process.env, tty, homes)?.wear(startup, installed.terminals)
 
-  if (wear === undefined) {
-    return false
+  return startup && liveOf(process.env, tty, homes)?.wear(startup, installed.terminals)
+}
+
+function pickOf<T>(items: readonly T[], count: number, random: () => number = Math.random): T[] {
+  const pool = [...items]
+  const picked: T[] = []
+
+  while (picked.length < count && pool.length > 0) {
+    const [one] = pool.splice(Math.floor(random() * pool.length), 1)
+
+    if (one !== undefined) {
+      picked.push(one)
+    }
   }
 
-  sendColors(wear)
+  return picked
+}
 
-  return true
+function deckOf(manifest: Manifest, installed: Installed, palettes: readonly string[]): Card[] {
+  const startup = manifest.palettes.find((e) => e.name === worn(installed))
+
+  if (!startup) {
+    return []
+  }
+
+  const others = pickOf(
+    palettes
+      .filter((name) => name !== startup.name)
+      .flatMap((name) => manifest.palettes.find((e) => e.name === name) ?? []),
+    2,
+  )
+
+  const before = others.length > 0 ? others : startup.other ? [{ ...startup, ...startup.other }] : []
+
+  return [...before, startup].map(({ name, background, foreground, cursor, selection, ansi }) => ({
+    name,
+    background,
+    foreground,
+    cursor,
+    selection,
+    ansi,
+  }))
 }
 
 function startupLines(installed: Installed, painted: boolean): string[] {
@@ -965,5 +1000,15 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
   }
 
   const installed = readInstalled(homes)
-  receipt({ ...plan, installed }, manifest, opts, paintStartup(manifest, installed, homes), pointed, here)
+  const wearing = startupWear(manifest, installed, homes)
+
+  if (!existing && wearing !== undefined && deckFits()) {
+    await playDeck(deckOf(manifest, installed, opts.palettes))
+  }
+
+  if (wearing !== undefined) {
+    sendColors(wearing)
+  }
+
+  receipt({ ...plan, installed }, manifest, opts, wearing !== undefined, pointed, here)
 }

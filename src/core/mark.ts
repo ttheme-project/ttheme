@@ -174,6 +174,64 @@ export function pointsOf({ start, steps }: Stroke): Point[] {
   return points
 }
 
+export interface Covered {
+  cover: number
+  tone: 0 | 1 | 2
+}
+
+function reaches(points: readonly Point[], u: number, v: number, reach: number): boolean {
+  for (let i = 1; i < points.length; i++) {
+    const [ax, ay] = points[i - 1] ?? [0, 0]
+    const [bx, by] = points[i] ?? [0, 0]
+    const dx = bx - ax
+    const dy = by - ay
+    const along = dx * dx + dy * dy
+    const t = along ? Math.min(1, Math.max(0, ((u - ax) * dx + (v - ay) * dy) / along)) : 0
+
+    if (Math.hypot(ax + dx * t - u, ay + dy * t - v) <= reach) {
+      return true
+    }
+  }
+
+  return false
+}
+
+export function coverOf(width: number, height: number, widths: Partial<Record<0 | 1 | 2, number>> = {}): Covered[][] {
+  const lines = STROKES.map((stroke) => ({
+    points: pointsOf(stroke),
+    reach: (widths[stroke.tone] ?? stroke.width) / 2,
+    tone: stroke.tone,
+  }))
+
+  const scale = Math.min(height / GLYPH.height, width / GLYPH.width)
+  const left = (width - GLYPH.width * scale) / 2
+  const top = (height - GLYPH.height * scale) / 2
+
+  return Array.from({ length: height }, (_, y) =>
+    Array.from({ length: width }, (_, x): Covered => {
+      const hits = [0, 0, 0]
+      let samples = 0
+
+      for (let j = 0; j < 4; j++) {
+        for (let i = 0; i < 4; i++) {
+          const u = GLYPH.x + (x + (i + 0.5) / 4 - left) / scale
+          const v = GLYPH.y + (y + (j + 0.5) / 4 - top) / scale
+          const tone = lines.findLast((line) => reaches(line.points, u, v, line.reach))?.tone
+
+          if (tone !== undefined) {
+            hits[tone] = (hits[tone] ?? 0) + 1
+            samples++
+          }
+        }
+      }
+
+      const most = Math.max(...hits)
+
+      return { cover: samples / 16, tone: most > 0 && hits[1] === most ? 1 : most > 0 && hits[2] === most ? 2 : 0 }
+    }),
+  )
+}
+
 export function marksOf(background: Hex, foreground: Hex, cursor: Hex, selection: Hex): Hex[] {
   return [cursor, selection, foreground].map((color) => {
     let mark = color

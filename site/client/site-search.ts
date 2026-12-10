@@ -1,5 +1,6 @@
 import { type OtherWork, SEARCH_POPUP, SearchFoot, SearchShelves, type SearchView } from '@/components/site-search'
-import { BROWSE_PATH, palettesPath, searchText } from '@/lib/gallery'
+import { CATEGORIES, categoryPath } from '@/lib/categories'
+import { BROWSE_PATH, MARKETPLACES_PATH, palettesPath, searchText } from '@/lib/gallery'
 import { makePath } from '@/lib/names'
 import { html } from '@/lib/render'
 import { marketsFor, type SearchWork, searchWorks } from '@/lib/search'
@@ -25,8 +26,10 @@ const LATE_MARGIN = '320px 0px'
 
 type Loaded = { state: 'idle' | 'loading' | 'failed' } | { state: 'ready'; themes: Theme[]; shelves: WorkShelf[] }
 
+const LISTS = [BROWSE_PATH, ...CATEGORIES.map((category) => categoryPath(category.slug)), MARKETPLACES_PATH]
+
 function onBrowse(): boolean {
-  return location.pathname === BROWSE_PATH || location.pathname.startsWith(`${BROWSE_PATH}/`)
+  return LISTS.includes(location.pathname)
 }
 
 function allPath(query: string): string {

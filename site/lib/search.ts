@@ -1,6 +1,6 @@
 import type { KeyArt } from '@/lib/art'
 
-export const SEARCH_PATH = '/browse/search.json'
+export const SEARCH_PATH = '/search.json'
 
 export const LOOK_SLOTS = [
   '--bg',

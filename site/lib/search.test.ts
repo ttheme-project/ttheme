@@ -11,7 +11,7 @@ function work(id: string, name: string, native: string | null, slugs: string[]):
     name,
     native,
     lang: native ? 'ja' : null,
-    path: `/works/${id}`,
+    path: `/browse/works/${id}`,
     art: null,
     facets: '',
     search: [id, name, native ?? ''].join('\n').toLowerCase(),

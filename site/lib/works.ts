@@ -1,5 +1,6 @@
 import type { KeyArt, WorkArt } from '@/lib/art'
 import { type Place, placesOf } from '@/lib/categories'
+import { BROWSE_PATH } from '@/lib/gallery'
 import { BUILTIN, faceOf, paint, type Shade, type Theme, type WorkRef } from '@/lib/themes'
 import { slugOf } from '../../src/core/theme.ts'
 
@@ -79,7 +80,7 @@ export interface WorkEntry {
   places: readonly Place[]
 }
 
-export const WORK_PATH = '/works'
+export const WORK_PATH = `${BROWSE_PATH}/works`
 
 function cmp(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0

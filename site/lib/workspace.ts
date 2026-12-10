@@ -1,3 +1,4 @@
+import { MARKETPLACES_PATH } from '@/lib/gallery'
 import type { GateRule, Marketplace, Theme } from '@/lib/themes'
 
 export type Where = Pick<Marketplace, 'id' | 'repo' | 'add'> | null
@@ -26,12 +27,17 @@ export function neighbors(theme: Theme, palettes: Theme[]): Neighbors {
 }
 
 export function nameAt(path: string): string | null {
-  const parts = path.split('/').filter(Boolean)
+  if (!path.startsWith(`${MARKETPLACES_PATH}/`)) return null
 
-  if (parts[0] !== 'marketplace' || parts.length !== 3) return null
+  const parts = path
+    .slice(MARKETPLACES_PATH.length + 1)
+    .split('/')
+    .filter(Boolean)
+
+  if (parts.length !== 2) return null
 
   try {
-    return decodeURIComponent(parts[2] as string)
+    return decodeURIComponent(parts[1] as string)
   } catch {
     return null
   }

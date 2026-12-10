@@ -260,7 +260,8 @@ function workspace(marketplace: Marketplace | null, palettes: Theme[], theme: Th
 
   const trail = [
     { name: 'ttheme', path: '/' },
-    { name: 'browse', path: MARKETPLACES_PATH },
+    { name: 'browse', path: BROWSE_PATH },
+    { name: 'marketplaces', path: MARKETPLACES_PATH },
     { name: id, path: marketplacePath(id) },
   ]
 
@@ -466,7 +467,8 @@ export const site = new Elysia({ name: 'site' })
         ld: [
           crumbs([
             { name: 'ttheme', path: '/' },
-            { name: 'browse', path: MARKETPLACES_PATH },
+            { name: 'browse', path: BROWSE_PATH },
+            { name: 'marketplaces', path: MARKETPLACES_PATH },
           ]),
         ],
         cache: FIXED,
@@ -660,7 +662,7 @@ export const site = new Elysia({ name: 'site' })
   .get(NAMES_PATH, ({ query, request }) =>
     query.q === undefined ? primed(request.signal) : named(String(query.q), request.signal),
   )
-  .group('/marketplace/:id', (scope) =>
+  .group(`${MARKETPLACES_PATH}/:id`, (scope) =>
     scope
       .derive(({ params, status }) => stockOf(params.id) ?? status(404, noMarketplace(params.id)))
       .get('', ({ marketplace, palettes }) => workspace(marketplace, palettes, null))
@@ -670,7 +672,7 @@ export const site = new Elysia({ name: 'site' })
         return theme ? workspace(marketplace, palettes, theme) : noPalette(params.id, params.name)
       }),
   )
-  .group('/marketplace/:id', (scope) =>
+  .group(`${MARKETPLACES_PATH}/:id`, (scope) =>
     scope
       .derive(({ params, status }) => stockOf(params.id) ?? status(404, gone('no such marketplace')))
       .get('/card.png', { fixed: true }, async ({ marketplace, palettes }) =>

@@ -126,8 +126,12 @@ export function shelvesOf(
   return shelves.toSorted((a, b) => ORDERS[FIRST_SORT](rankOf(a), rankOf(b)))
 }
 
+export const BROWSE_PATH = '/browse'
+
+export const MARKETPLACES_PATH = `${BROWSE_PATH}/marketplaces`
+
 export function marketplacePath(id: string): string {
-  return `/marketplace/${encodeURIComponent(id).replaceAll('%40', '@')}`
+  return `${MARKETPLACES_PATH}/${encodeURIComponent(id).replaceAll('%40', '@')}`
 }
 
 export function palettePath(theme: Pick<Theme, 'marketplace' | 'name'>): string {
@@ -138,8 +142,4 @@ export function palettesPath(id: string): string {
   return `${marketplacePath(id)}/palettes.json`
 }
 
-export const BROWSE_PATH = '/browse'
-
 export const ASKED_SCRIPT = "if(location.search)document.documentElement.dataset.asked=''"
-
-export const MARKETPLACES_PATH = '/browse/marketplaces'

@@ -4,8 +4,11 @@ import tailwind from '@tailwindcss/postcss'
 import postcss from 'postcss'
 import subsetFont from 'subset-font'
 import { EXIT_CODES } from '../src/cli/answer.ts'
+import { type Contributor, contributorsIn } from '../src/cli/github.ts'
 import { repoFacts, showcase } from '../src/cli/showcase.ts'
 import { DOCS_URL, docsOf, flagRows, headOf, SECTIONS, usageOf, VERB_SPECS } from '../src/cli/verbs.ts'
+import { messageOf } from '../src/core/caught.ts'
+import { reach } from '../src/store/available.ts'
 import {
   castWorks,
   fetchArt,
@@ -40,6 +43,10 @@ const HTML = 'text/html; charset=utf-8'
 const SNAPSHOT = join(SITE, 'marketplaces.json')
 
 const REPO_FILE = join(SITE, 'repo.json')
+
+const CONTRIBUTORS_FILE = join(SITE, 'contributors.json')
+
+const UNLISTED = new Set(['kecan0406', 'claude', 'ampagent'])
 
 const ART_FILE = join(SITE, 'art.json')
 
@@ -406,6 +413,41 @@ async function fetched<T>(path: string, what: string, load: () => Promise<T>, em
   }
 }
 
+type Credited = Pick<Contributor, 'login' | 'id'>
+
+async function contributorsOf(repo: string, token: string | undefined): Promise<Credited[]> {
+  const listed: Credited[] = []
+  const headers = { accept: 'application/vnd.github+json', ...(token ? { authorization: `Bearer ${token}` } : {}) }
+
+  for (let page = 1; page <= 10; page++) {
+    const url = `https://api.github.com/repos/${repo}/contributors?per_page=100&page=${page}`
+    const response = await reach(url, undefined, undefined, headers)
+
+    if (response.status === 204) break
+    const batch = contributorsIn(await response.json())
+
+    listed.push(
+      ...batch.flatMap(({ login, id, type }) =>
+        type === 'User' && !UNLISTED.has(login.toLowerCase()) ? [{ login, id }] : [],
+      ),
+    )
+
+    if (batch.length < 100) break
+  }
+
+  return listed
+}
+
+async function contributorsOrNone(token: string | undefined, say: (message: string) => void): Promise<Credited[]> {
+  try {
+    return await contributorsOf(REPO, token)
+  } catch (error) {
+    say(`no contributors to ${REPO}, so Special thanks lists none — ${messageOf(error)}`)
+
+    return []
+  }
+}
+
 async function authority(): Promise<{ works: unknown[] }> {
   try {
     const response = await fetch(AUTHORITY_URL, { signal: AbortSignal.timeout(15000) })
@@ -435,6 +477,7 @@ export async function snapshot(fresh: boolean): Promise<void> {
   await fetched(COMMONS_FILE, 'works', authority, { works: [] }, fresh)
   await fetched(SNAPSHOT, 'marketplaces', () => showcase(token), [], fresh)
   await fetched(REPO_FILE, `stars of ${REPO}`, () => repoFacts(REPO, token), null, fresh)
+  await fetched(CONTRIBUTORS_FILE, `contributors to ${REPO}`, () => contributorsOrNone(token, say), [], fresh)
   const works = worksOf()
 
   const keys = {

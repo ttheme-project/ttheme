@@ -13,6 +13,7 @@ try {
   )
   writeFileSync(join(stand, 'marketplaces.json'), '[]')
   writeFileSync(join(stand, 'repo.json'), 'null')
+  writeFileSync(join(stand, 'contributors.json'), JSON.stringify([{ login: '', id: 0 }]))
   writeFileSync(join(stand, 'art.json'), '{}')
   writeFileSync(join(stand, 'cast.json'), '{}')
   writeFileSync(join(stand, 'people.json'), '{}')
@@ -29,6 +30,7 @@ try {
           '@/assets.json': [join(stand, 'assets.json')],
           '@/marketplaces.json': [join(stand, 'marketplaces.json')],
           '@/repo.json': [join(stand, 'repo.json')],
+          '@/contributors.json': [join(stand, 'contributors.json')],
           '@/art.json': [join(stand, 'art.json')],
           '@/cast.json': [join(stand, 'cast.json')],
           '@/people.json': [join(stand, 'people.json')],

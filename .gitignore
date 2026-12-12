@@ -7,6 +7,7 @@ site/public/
 site/assets.json
 site/marketplaces.json
 site/repo.json
+site/contributors.json
 site/art.json
 site/cast.json
 site/people.json

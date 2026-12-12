@@ -16,6 +16,12 @@ export interface RepoFacts {
   pushedAt: string
 }
 
+export interface Contributor {
+  login: string
+  id: number
+  type: string
+}
+
 function foundOne(raw: unknown): Found[] {
   if (!isRecord(raw) || !isRecord(raw.owner)) {
     return []
@@ -57,4 +63,16 @@ export function factsIn(answer: unknown): RepoFacts {
   }
 
   return { stars: answer.stargazers_count, pushedAt: answer.pushed_at.slice(0, 10) }
+}
+
+function contributorOne(raw: unknown): Contributor[] {
+  if (!isRecord(raw) || typeof raw.login !== 'string' || typeof raw.id !== 'number' || typeof raw.type !== 'string') {
+    return []
+  }
+
+  return [{ login: raw.login, id: raw.id, type: raw.type }]
+}
+
+export function contributorsIn(answer: unknown): Contributor[] {
+  return Array.isArray(answer) ? answer.flatMap(contributorOne) : []
 }

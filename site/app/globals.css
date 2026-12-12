@@ -4185,3 +4185,277 @@ label:has(> input:checked) [data-slot='tab-mark'],
     translate: none;
   }
 }
+
+[data-credits] {
+  display: grid;
+  justify-items: center;
+  row-gap: calc(var(--spacing) * 14);
+  padding: calc(var(--spacing) * 16) calc(var(--spacing) * 5);
+}
+
+[data-credit] {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--spacing) * 4);
+  text-align: center;
+}
+
+[data-credits-end] {
+  gap: calc(var(--spacing) * 5);
+}
+
+[data-credits-person] {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--spacing) * 2.5);
+  border-radius: var(--radius-2xl);
+  outline: none;
+}
+
+[data-credits-person]:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+[data-credits-face] {
+  box-shadow:
+    0 0 0 3px var(--background),
+    0 0 0 4px var(--border);
+  transition: box-shadow 0.2s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+[data-credits-person]:hover [data-credits-face] {
+  box-shadow:
+    0 0 0 3px var(--background),
+    0 0 0 5px var(--primary);
+}
+
+[data-credits-badge] {
+  display: inline-flex;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  line-height: 1;
+}
+
+[data-credits-badge] > span {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  padding: calc(var(--spacing) * 1.75) calc(var(--spacing) * 2.5);
+}
+
+[data-credits-badge] > span:first-child {
+  background: var(--muted);
+  color: var(--soft-foreground);
+  font-weight: 500;
+}
+
+[data-credits-badge] > span:last-child {
+  background: var(--foreground);
+  color: var(--background);
+  font-weight: 700;
+  transition:
+    background-color 0.15s cubic-bezier(0.3, 0.7, 0.2, 1),
+    color 0.15s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+[data-credits-person]:hover [data-credits-badge] > span:last-child {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+[data-fetch-window] {
+  --fit-max: 16px;
+  max-width: calc(var(--cols-wide) * 0.6 * var(--fit-max) + var(--spacing) * 10);
+}
+
+[data-fetch-term] {
+  --cols: var(--cols-wide);
+  --term-leading: 1.32;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 4ch;
+  align-items: start;
+  font-family: var(--font-mono);
+  font-size: clamp(8px, calc(100cqi / (var(--cols) * 0.6)), var(--fit-max));
+  line-height: var(--term-leading);
+  cursor: text;
+}
+
+@container (width < 36rem) {
+  [data-fetch-term] {
+    --cols: var(--cols-narrow);
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1lh;
+  }
+}
+
+[data-fetch-logo] {
+  user-select: none;
+}
+
+[data-fetch-prompt] {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  height: 1lh;
+  margin-top: 1lh;
+}
+
+@container (width < 36rem) {
+  [data-fetch-prompt] {
+    margin-top: 0;
+  }
+}
+
+[data-slot='terminal-screen'] [data-cell] {
+  display: inline-block;
+  width: calc(var(--span, 1) * 1ch);
+  height: 1lh;
+  vertical-align: top;
+  background-image: linear-gradient(var(--up, transparent) 50%, var(--down, transparent) 50%);
+  forced-color-adjust: none;
+}
+
+[data-slot='terminal-screen'] [data-up='0'] { --up: var(--mark0); }
+[data-slot='terminal-screen'] [data-up='1'] { --up: var(--mark1); }
+[data-slot='terminal-screen'] [data-up='2'] { --up: var(--mark2); }
+[data-slot='terminal-screen'] [data-down='0'] { --down: var(--mark0); }
+[data-slot='terminal-screen'] [data-down='1'] { --down: var(--mark1); }
+[data-slot='terminal-screen'] [data-down='2'] { --down: var(--mark2); }
+
+[data-slot='terminal-screen'] [data-swatch] {
+  --span: 24;
+}
+
+[data-slot='terminal-screen'] [data-swatch='0'] {
+  background-image: linear-gradient(
+    to right,
+    var(--a0) 12.5%,
+    var(--a1) 0 25%,
+    var(--a2) 0 37.5%,
+    var(--a3) 0 50%,
+    var(--a4) 0 62.5%,
+    var(--a5) 0 75%,
+    var(--a6) 0 87.5%,
+    var(--a7) 0
+  );
+}
+
+[data-slot='terminal-screen'] [data-swatch='8'] {
+  background-image: linear-gradient(
+    to right,
+    var(--a8) 12.5%,
+    var(--a9) 0 25%,
+    var(--a10) 0 37.5%,
+    var(--a11) 0 50%,
+    var(--a12) 0 62.5%,
+    var(--a13) 0 75%,
+    var(--a14) 0 87.5%,
+    var(--a15) 0
+  );
+}
+
+[data-prompt-mark] {
+  flex: none;
+  width: 2ch;
+  color: var(--a13);
+  font-weight: 700;
+}
+
+[data-fetch-prompt] code {
+  display: block;
+  flex: none;
+  max-width: calc(var(--chars) * 1ch);
+  overflow: hidden;
+  white-space: pre;
+}
+
+[data-prompt-cursor] {
+  flex: none;
+  width: 1ch;
+  height: 1lh;
+  background: var(--cu);
+}
+
+@media (hover: hover) {
+  [data-fetch-window]:not(:hover, :focus-within) [data-prompt-cursor] {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--cu);
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  in-view [data-fetch-window] {
+    transition:
+      opacity 0.57s var(--ease-spring),
+      translate 0.57s var(--ease-spring),
+      scale 0.57s var(--ease-spring);
+  }
+
+  in-view:defined:not([data-seen]) [data-fetch-window] {
+    opacity: 0;
+    translate: 0 calc(var(--spacing) * 3);
+    scale: 0.97;
+  }
+
+  in-view:defined:not([data-seen]) [data-fetch-window] [data-row] {
+    opacity: 0;
+  }
+
+  in-view[data-seen] [data-fetch-window] [data-row] {
+    animation: fetch-row 1ms steps(1, end) var(--at) backwards;
+  }
+}
+
+@container (width < 36rem) {
+  in-view[data-seen] [data-fetch-logo] [data-row] {
+    animation-delay: var(--fetch-start);
+  }
+}
+
+@media (hover: hover) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  in-view:defined [data-fetch-window] [data-fetch-prompt] code {
+    animation: prompt-type var(--type-time) var(--type-ease) var(--type-wait) both paused;
+  }
+
+  in-view[data-done] [data-fetch-window]:is(:hover, :focus-within) [data-fetch-prompt] code {
+    animation-play-state: running;
+  }
+
+  in-view[data-done] [data-fetch-window]:is(:hover, :focus-within) [data-prompt-cursor] {
+    animation: prompt-blink 1.2s steps(1, end) calc(var(--type-wait) + var(--type-time)) infinite;
+  }
+}
+
+@media (hover: none) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  in-view:defined:not([data-done]) [data-fetch-window] [data-fetch-prompt] code {
+    max-width: 0;
+  }
+
+  in-view[data-done] [data-fetch-window] [data-fetch-prompt] code {
+    animation: prompt-type var(--type-time) var(--type-ease) calc(var(--type-wait) * 3) both;
+  }
+
+  in-view[data-done] [data-fetch-window] [data-prompt-cursor] {
+    animation: prompt-blink 1.2s steps(1, end) calc(var(--type-wait) * 3 + var(--type-time)) infinite;
+  }
+}
+
+@keyframes fetch-row {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes prompt-type {
+  from {
+    max-width: 0;
+  }
+}
+
+@keyframes prompt-blink {
+  50% {
+    opacity: 0;
+  }
+}

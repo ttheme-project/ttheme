@@ -65,6 +65,7 @@ export function TerminalScreen({
   cols,
   inspect = false,
   decorative = false,
+  prose = false,
   class: className,
   style,
   children,
@@ -75,6 +76,7 @@ export function TerminalScreen({
     cols?: number
     inspect?: boolean
     decorative?: boolean
+    prose?: boolean
     class?: string
     style?: string
   }
@@ -86,7 +88,7 @@ export function TerminalScreen({
       {...props}
       data-slot="terminal-screen"
       data-fit={cols === undefined ? undefined : 'scale'}
-      translate="no"
+      translate={prose ? undefined : 'no'}
       aria-hidden={decorative ? 'true' : undefined}
       class={className}
       style={fitted || undefined}

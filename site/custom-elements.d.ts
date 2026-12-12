@@ -16,6 +16,7 @@ declare namespace JSX {
     'docs-page': HtmlTag
     'facet-ground': HtmlTag
     'feature-cards': HtmlTag
+    'in-view': HtmlTag
     'kaomoji-rain': HtmlTag
     'lead-showcase': HtmlTag
     'mark-mouth': HtmlTag

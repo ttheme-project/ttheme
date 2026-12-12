@@ -8,6 +8,8 @@ import { leadsOf } from '@/lib/works'
 import { ArtCallDialog } from './art-call'
 import { CommandRow, InitRow } from './command-row'
 import { CharacterCard, CommunityCard, FreeCard, MakeCard, PictureCard } from './home-features'
+import { HomeFetch } from './home-fetch'
+import { Thanks } from './home-thanks'
 import { LeadCredits, LeadHero, LeadWorld } from './lead-stage'
 import { SiteFooter } from './site-footer'
 import { SiteHeader } from './site-header'
@@ -122,6 +124,12 @@ export function Home({
               </Step>
             </ol>
           </section>
+        </div>
+
+        <Thanks />
+
+        <div class="mx-auto grid w-[min(1280px,calc(100%-40px))] grid-cols-[minmax(0,1fr)]">
+          <HomeFetch facts={facts} />
         </div>
       </main>
       <SiteFooter facts={facts} />

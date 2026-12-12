@@ -4,7 +4,7 @@ import { profileDefault, profileList, writeFile } from '../messages/terminals.ts
 import type { Host } from '../store/host.ts'
 import type { Installed } from '../store/installed.ts'
 import { modeSetting } from '../store/wiring.ts'
-import { pointingOf, tilde } from './common.ts'
+import { pictured, pointingOf, tilde } from './common.ts'
 import { iterm2 as emitter, itermProfiles } from './emit/iterm2.ts'
 import type { Ctx, Defaults, Moment, Wiring } from './types.ts'
 
@@ -24,7 +24,7 @@ function keeps(state: Installed): boolean {
 
 function profiles(ctx: Ctx): string {
   return itermProfiles(
-    ctx.themes,
+    pictured(ctx),
     ctx.backdrops,
     ctx.themes.find((theme) => theme.name === ctx.startup),
     ctx.state.itermBase,

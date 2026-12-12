@@ -19,6 +19,7 @@ __tt_appearance_of() {
   integer heard=0 was=0 now=0
   [[ -n $name ]] && (( ! TTHEME_ITERM_DYED )) || return 1
   [[ $name == default ]] && name=$TTHEME_STARTUP
+  name=${name%:*}
   worn=${TTHEME_PALETTE[$name]%% *} other=$TTHEME_STARTUP_OTHER
   if (( TTHEME_PALETTES_IN )) || [[ $name != "$TTHEME_STARTUP" ]]; then
     (( TTHEME_PALETTES_IN )) || __tt_palettes
@@ -55,12 +56,12 @@ __tt_cli_env() { pass+=(TTHEME_ITERM_SWITCH=$TTHEME_ITERM_SWITCH) }
 
 __tt_switchable() {
   local -a at
-  [[ $TTHEME_ITERM_SWITCH == 1 ]] && (( ${TTHEME_ORDER[(Ie)$1]} )) || return 1
+  [[ $TTHEME_ITERM_SWITCH == 1 ]] && { (( ${TTHEME_ORDER[(Ie)$1]} )) || [[ -n ${TTHEME_LOOK[$1]} ]] } || return 1
   zstat -F %s.%N -A at +mtime -- $TTHEME_ITERM_PROFILES 2>/dev/null && (( EPOCHREALTIME - at[1] >= 1 ))
 }
 
 __tt_profiled() {
-  __tt_name_of "$1"
+  __tt_look_of "$1"
   __tt_switchable $REPLY
 }
 
@@ -161,7 +162,7 @@ __tt_shown() {
   fi
   [[ $2 != force && $was == $1 ]] && return 1
   [[ -r $dir/${${1//@/--}//\//--}.conf || ( -n $was && -r $dir/${${was//@/--}//\//--}.conf ) ]] || (( TTHEME_MUXED )) || return 1
-  (( ${TTHEME_ORDER[(Ie)$1]} )) || return 1
+  (( ${TTHEME_ORDER[(Ie)$1]} )) || [[ -n ${TTHEME_LOOK[$1]} ]] || return 1
   __tt_profile $1
   return 1
 }

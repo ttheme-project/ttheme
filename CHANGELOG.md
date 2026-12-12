@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A pin can carry one of its palette's pictures. In `ttheme pin`, move to a picture on the panel's Pictures row with `,` and `.` (and `s`, which in `ttheme pin` keeps the picture for the pin) before you press `enter`: the folder or host then shows that picture, while the palette keeps its own everywhere else, so two folders can wear the same palette with different pictures. `ttheme pins` and `ttheme unpin` name the picture beside the palette. Before, a pin named only a palette and always showed the picture the palette had. In Konsole a newly pinned picture shows once Konsole restarts, and a pin whose picture you delete shows its palette's own picture again.
+
 ## 1.2.125
 
 - On ttheme.dev, the landing ends with two new parts before its footer. Special thanks is set like an anime's ending credits: James Brooks, who handed over the name `ttheme` on npm, everyone who has contributed, and you. Under it, a terminal window sums ttheme up the way a fetch tool would: the mark, a few facts, the palette's sixteen colors and a prompt where `npx ttheme init` types itself in when you point at it, or by itself on a touch screen.

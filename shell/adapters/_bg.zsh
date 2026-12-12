@@ -1081,6 +1081,7 @@ __tt_pv_bg_save() {
     fi
     (( ${saved[(Ie)${img%:*}]} )) || saved+=(${img%:*})
   done
+  [[ $mode == pin ]] && bgswap=()
   for name in ${(ok)bgswap}; do
     if ! err=$(__tt_cli image $name show ${bgswap[$name]} 2>&1); then
       print -u2 -r -- "$err"

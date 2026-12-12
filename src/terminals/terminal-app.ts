@@ -12,7 +12,7 @@ import type { ProfileBackground } from '../pictures/conf.ts'
 import { rewrite, writeAtomic } from '../store/edits.ts'
 import type { Host } from '../store/host.ts'
 import { type DataHome, stateRoot, ttTerminals } from '../store/paths.ts'
-import { pointingOf, readText } from './common.ts'
+import { pictured, pointingOf, readText } from './common.ts'
 import { terminalApp as emitter } from './emit/terminal-app.ts'
 import type { Ctx, Defaults, Moment, Wiring } from './types.ts'
 
@@ -303,12 +303,12 @@ function versions(ctx: Ctx): string {
     ]),
   )
 
-  return ctx.entries
-    .map((entry) => {
-      const of = stem(entry.name)
+  return pictured(ctx)
+    .map((theme) => {
+      const of = stem(theme.name)
 
       const version = createHash('sha1')
-        .update([entry.background, entry.foreground, entry.cursor, entry.selection, ...entry.ansi].join(' '))
+        .update(slots(theme).join(' '))
         .update(pictures.get(of) ?? '-')
         .digest('hex')
         .slice(0, 8)
@@ -333,7 +333,7 @@ function lay(ctx: Ctx): Map<string, string> {
     }
   }
 
-  for (const theme of ctx.themes) {
+  for (const theme of pictured(ctx)) {
     const files = held.get(stem(theme.name)) ?? []
     held.delete(stem(theme.name))
     const picture = ctx.backdrops.get(theme.name)
@@ -424,7 +424,7 @@ function write(ctx: Ctx, laid: ReadonlyMap<string, string>): void {
   script(ctx.host, ctx.dataHome, [
     'write',
     baseOf(ctx.state, ctx.host),
-    ...ctx.themes.flatMap((theme) => [terminalProfile(theme.name), ...slots(theme), laid.get(theme.name) ?? '-']),
+    ...pictured(ctx).flatMap((theme) => [terminalProfile(theme.name), ...slots(theme), laid.get(theme.name) ?? '-']),
   ])
 }
 

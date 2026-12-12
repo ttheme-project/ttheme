@@ -25,6 +25,7 @@ export interface Now extends At {
 export interface Ctx extends Now {
   entries: PaletteEntry[]
   themes: Theme[]
+  looks: Theme[]
   backdrops: ReadonlyMap<string, ProfileBackground>
   host: Host
 }

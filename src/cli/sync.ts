@@ -14,6 +14,7 @@ import { available, nameOf, nearest, type View, viewOf, writeKept } from '../sto
 import { compileZsh, editUserFile, listing, relink, restoreUserFile, symlinked, writeAtomic } from '../store/edits.ts'
 import { type Host, systemHost } from '../store/host.ts'
 import { type Installed, readInstalled, worn, writeInstalled } from '../store/installed.ts'
+import { lookParts, pinnedLooks } from '../store/looks.ts'
 import { type DataHome, type Homes, ttShell } from '../store/paths.ts'
 import { marketplacesOf } from '../store/sources.ts'
 import { readTone, tunedNames } from '../store/tone.ts'
@@ -65,10 +66,23 @@ function backdropsOf(dataHome: DataHome, themes: readonly Theme[], home: string)
   return found
 }
 
+function looksOf(configHome: string, themes: readonly Theme[]): Theme[] {
+  const by = new Map(themes.map((theme) => [theme.name, theme]))
+
+  return pinnedLooks(configHome).flatMap((name) => {
+    const theme = by.get(lookParts(name)?.palette ?? '')
+
+    return theme ? [{ ...theme, name }] : []
+  })
+}
+
 function context(homes: Homes, entries: PaletteEntry[], state: Installed, home: string, host: Host): Ctx {
   const themes = entries.map(toTheme)
+  const pinned = looksOf(homes.configHome, themes)
+  const backdrops = backdropsOf(homes.dataHome, [...themes, ...pinned], home)
+  const looks = pinned.filter((look) => backdrops.has(look.name))
 
-  return { ...now(homes, state, home), entries, themes, backdrops: backdropsOf(homes.dataHome, themes, home), host }
+  return { ...now(homes, state, home), entries, themes, looks, backdrops, host }
 }
 
 function readOr(path: string): string | undefined {
@@ -201,6 +215,8 @@ function writeTables(
   const offered = settingsFor(ctx.state.terminals, host)
 
   const tables = shellTables(ctx.entries, works, {
+    looks: ctx.looks.map((look) => look.name),
+    asked: pinnedLooks(ctx.configHome),
     untuned,
     startup: ctx.startup,
     terminals: ctx.state.terminals,
@@ -241,7 +257,7 @@ export function refreshPictures(homes: Homes, home = homedir(), host: Host = sys
   const state = readInstalled(homes)
   const pictured = wirings(state.terminals).filter((wiring) => wiring.pictures)
 
-  if (pictured.length === 0) {
+  if (pictured.length === 0 && pinnedLooks(homes.configHome).length === 0) {
     return
   }
 

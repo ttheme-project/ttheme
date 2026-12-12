@@ -8,7 +8,7 @@ import { editFile, profileDefault, profileList, writeFile } from '../messages/te
 import { editUserFile, spareBackup } from '../store/edits.ts'
 import type { Host } from '../store/host.ts'
 import { dataHome } from '../store/paths.ts'
-import { ownedIn, pointingOf, readText, running, tilde } from './common.ts'
+import { ownedIn, pictured, pointingOf, readText, running, tilde } from './common.ts'
 import { konsole as emitter, konsoleScheme } from './emit/konsole.ts'
 import type { At, Ctx, Defaults, Moment, Out, Wiring } from './types.ts'
 
@@ -184,7 +184,7 @@ function schemes(ctx: Ctx, out: Out): void {
   const dir = konsoleData(ctx.home)
   const keep = new Set<string>()
 
-  for (const theme of ctx.themes) {
+  for (const theme of pictured(ctx)) {
     const text = konsoleScheme(theme, ctx.backdrops.get(theme.name))
     const versioned = join(dir, `${owned(theme.name)}.${versionOf(text)}.colorscheme`)
     keep.add(versioned)
@@ -304,7 +304,7 @@ export const konsole: Wiring = {
     const parent = ctx.state.konsoleBase ?? 'FALLBACK/'
     const keep = new Set<string>()
 
-    for (const theme of ctx.themes) {
+    for (const theme of pictured(ctx)) {
       const file = join(dir, profileFile(theme.name))
       keep.add(file)
       out.write(file, konsoleProfile(theme, parent))

@@ -67,8 +67,8 @@ __tt_cli_env() {
 }
 
 __tt_hear() {
-  if [[ -n $TTHEME_PAINTED ]] && __tt_warp_wearing && [[ -n ${TTHEME_PALETTE[$REPLY]} ]]; then
-    REPLY=${TTHEME_PALETTE[$REPLY]%% *}
+  if [[ -n $TTHEME_PAINTED ]] && __tt_warp_wearing && [[ -n ${TTHEME_PALETTE[${REPLY%:*}]} ]]; then
+    REPLY=${TTHEME_PALETTE[${REPLY%:*}]%% *}
   elif [[ -n $TTHEME_STARTUP && -n ${TTHEME_PALETTE[$TTHEME_STARTUP]} ]]; then
     REPLY=${TTHEME_PALETTE[$TTHEME_STARTUP]%% *}
   else
@@ -210,7 +210,7 @@ __tt_warp_wearing() {
 
 __tt_warp_want() {
   local pal=$1 view=$2 base=$TTHEME_STATE_DIR/$TTHEME_WARP_NAME.base
-  if [[ -n $pal && -n ${TTHEME_PALETTE[$pal]} ]]; then
+  if __tt_known "$pal"; then
     if [[ -n $view && -r $TTHEME_WARP_THEMES/$view ]]; then
       __tt_warp_ref $view $pal
     else
@@ -426,9 +426,9 @@ __tt_warp_follower() {
 
 __tt_apply() {
   local REPLY pal
-  __tt_name_of "$1"
+  __tt_look_of "$1"
   pal=$REPLY
-  [[ -n ${TTHEME_PALETTE[$pal]} ]] || return 1
+  __tt_known "$pal" || return 1
   __tt_bg_settle
   TTHEME_WARP_VIEW=""
   __tt_warp_publish $pal
@@ -450,8 +450,8 @@ __tt_osc_reset() {
 __tt_warp_tab() {
   REPLY=""
   [[ -n $TTHEME_PAINTED && -n $TTHEME_SPEC ]] || return 0
-  __tt_name_of "$TTHEME_SPEC"
-  [[ -n ${TTHEME_PALETTE[$REPLY]} ]] || REPLY=""
+  __tt_look_of "$TTHEME_SPEC"
+  __tt_known "$REPLY" || REPLY=""
 }
 
 __tt_shown() {

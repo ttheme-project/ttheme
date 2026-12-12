@@ -111,17 +111,18 @@ __tt_specs_named() {
   reply=()
   for v in TTHEME_SPEC TTHEME_PIN_SPEC TTHEME_BASE_SPEC TTHEME_SSH_SPEC TTHEME_SSH_BACK; do
     [[ -n ${(P)v} ]] || continue
-    __tt_name_of "${(P)v}"
-    [[ -n ${TTHEME_PALETTE[$REPLY]} ]] && reply+=($v $REPLY)
+    __tt_look_of "${(P)v}"
+    [[ -n ${TTHEME_LOOK[$REPLY]}${TTHEME_PALETTE[$REPLY]} ]] && reply+=($v $REPLY)
   done
 }
 
 __tt_respec() {
-  local spec=$TTHEME_SPEC v n worn
+  local spec=$TTHEME_SPEC v n worn REPLY
   for v n in "$@"; do
-    [[ -n ${TTHEME_PALETTE[$n]} ]] || continue
-    typeset -g $v=${TTHEME_PALETTE[$n]}
-    [[ $v == TTHEME_SPEC ]] && worn=$n
+    [[ -n ${TTHEME_PALETTE[${n%:*}]} ]] || continue
+    __tt_spec_of $n
+    typeset -g $v=$REPLY
+    [[ $v == TTHEME_SPEC ]] && worn=${${TTHEME_LOOK[$n]:+$n}:-${n%:*}}
   done
   [[ -n $worn && -n $TTHEME_PAINTED && $TTHEME_SPEC != "$spec" ]] && __tt_active && __tt_wear "$TTHEME_SPEC" $worn
   return 0
@@ -145,6 +146,7 @@ __tt_fresh() {
   zstat -F %s.%N -A at +mtime -- $TTHEME_PINS_FILE 2>/dev/null
   [[ $at[1] == "$TTHEME_PINS_AT" ]] && return 0
   __tt_pins_load
+  __tt_looks_sync
   __tt_active && __tt_dir_sync
 }
 
@@ -219,6 +221,7 @@ typeset -g TTHEME_PINS_RAW="" TTHEME_PINS_AT=""
 typeset -gA TTHEME_PINS=()
 typeset -g TTHEME_PIN="" TTHEME_PIN_SPEC="" TTHEME_BASE_SPEC="" TTHEME_BASE_BARE=""
 typeset -g TTHEME_SSH_SPEC="" TTHEME_SSH_BACK="" TTHEME_SSH_BARE=""
+typeset -g TTHEME_LOOKS_TRIED=""
 
 __tt_pin_forget() { TTHEME_PIN="" TTHEME_PIN_SPEC="" TTHEME_BASE_SPEC="" TTHEME_BASE_BARE="" }
 
@@ -257,8 +260,18 @@ __tt_pins_load() {
       [[ $key == \~ ]] && key=$HOME
       TTHEME_PINS[${key/#\~\//$HOME/}]=$name
     fi
-    [[ -n ${TTHEME_PALETTE[$name]} ]] || __tt_note "ttheme: unknown palette '$name' pinned to $key"
+    [[ -n ${TTHEME_PALETTE[${name%:*}]} ]] || __tt_note "ttheme: unknown palette '${name%:*}' pinned to $key"
   done
+}
+
+__tt_looks_sync() {
+  local -a want=(${(u)${(M)${(v)TTHEME_PINS}:#?*:?*}}) asked=(${=TTHEME_LOOKS_ASKED})
+  local was="$TTHEME_STARTUP ${TTHEME_PALETTE[$TTHEME_STARTUP]}"
+  want=(${want:|asked})
+  (( ${#want} )) && [[ ${(j: :)${(o)want}} != "$TTHEME_LOOKS_TRIED" ]] || return 0
+  TTHEME_LOOKS_TRIED=${(j: :)${(o)want}}
+  __tt_cli sync </dev/null >/dev/null 2>&1 || return 0
+  __tt_installs_done "$was"
 }
 
 __tt_pins_load
@@ -440,7 +453,13 @@ __tt_empty() {
   return 1
 }
 
-__tt_name_of() { REPLY=${${(k)TTHEME_PALETTE[(re)$1]}:-custom} }
+__tt_name_of() { REPLY=${${(k)TTHEME_PALETTE[(re)$1]}:-${${${(k)TTHEME_LOOK[(re)$1]}%:*}:-custom}} }
+
+__tt_look_of() { REPLY=${${(k)TTHEME_LOOK[(re)$1]}:-${${(k)TTHEME_PALETTE[(re)$1]}:-custom}} }
+
+__tt_spec_of() { REPLY=${TTHEME_LOOK[$1]:-${TTHEME_PALETTE[${1%:*}]}} }
+
+__tt_known() { [[ -n $1 && -n ${TTHEME_LOOK[$1]}${TTHEME_PALETTE[$1]} ]] }
 
 __tt_color() { [[ -t 1 && -z $NO_COLOR && $TERM != dumb ]] }
 
@@ -469,7 +488,7 @@ __tt_announce() {
 __tt_dir_rule() {
   local k base best="" bestlen=-1 p=${1:A}
   for k in ${(k)TTHEME_PINS}; do
-    [[ $k == /* && -n ${TTHEME_PALETTE[$TTHEME_PINS[$k]]} ]] || continue
+    [[ $k == /* && -n ${TTHEME_PALETTE[${TTHEME_PINS[$k]%:*}]} ]] || continue
     base=${${k%/\*\*}:A}
     if [[ $k == *"/**" ]]; then
       [[ $p == "$base" || $p == "${base%/}"/* ]] || continue
@@ -488,10 +507,12 @@ __tt_dir_sync() {
   [[ -n $TTHEME_STARTUP ]] || return 0
   __tt_dir_rule "$PWD" || REPLY=""
   if [[ -n $REPLY ]]; then
-    spec=${TTHEME_PALETTE[$TTHEME_PINS[$REPLY]]}
-    [[ $REPLY == "$TTHEME_PIN" && $spec == "$worn" ]] && return 0
+    local rule=$REPLY
+    __tt_spec_of "$TTHEME_PINS[$rule]"
+    spec=$REPLY
+    [[ $rule == "$TTHEME_PIN" && $spec == "$worn" ]] && return 0
     [[ -n $TTHEME_PIN ]] || __tt_look_keep TTHEME_BASE_SPEC TTHEME_BASE_BARE
-    TTHEME_PIN=$REPLY TTHEME_PIN_SPEC=$spec
+    TTHEME_PIN=$rule TTHEME_PIN_SPEC=$spec
     [[ -n $spec && $spec != "$TTHEME_SPEC" ]] && __tt_wear "$spec"
     return 0
   fi
@@ -531,14 +552,15 @@ __tt_unwear() {
 }
 
 __tt_resume() {
-  local REPLY="" name=$TTHEME_STARTUP
+  local REPLY="" spec=${TTHEME_PALETTE[$TTHEME_STARTUP]}
   __tt_pin_forget
   __tt_pins_load
-  if __tt_dir_rule "$PWD" && [[ -n ${TTHEME_PALETTE[$TTHEME_PINS[$REPLY]]} ]]; then
-    name=$TTHEME_PINS[$REPLY]
-    TTHEME_PIN=$REPLY TTHEME_PIN_SPEC=${TTHEME_PALETTE[$name]} TTHEME_BASE_SPEC=${TTHEME_PALETTE[$TTHEME_STARTUP]}
+  if __tt_dir_rule "$PWD"; then
+    TTHEME_PIN=$REPLY
+    __tt_spec_of "$TTHEME_PINS[$REPLY]"
+    spec=$REPLY TTHEME_PIN_SPEC=$REPLY TTHEME_BASE_SPEC=${TTHEME_PALETTE[$TTHEME_STARTUP]}
   fi
-  __tt_wear "${TTHEME_PALETTE[$name]}" "$name" force || { __tt_reload; __tt_reloaded }
+  __tt_wear "$spec" "" force || { __tt_reload; __tt_reloaded }
 }
 
 typeset -g TTHEME_RELEASE_AT=-
@@ -681,8 +703,8 @@ __tt_chpwd() {
 __tt_worn_shown() {
   local REPLY
   [[ -n $TTHEME_SPEC ]] || { __tt_unworn $1; return }
-  __tt_name_of "$TTHEME_SPEC"
-  [[ -n ${TTHEME_PALETTE[$REPLY]} ]] || return 1
+  __tt_look_of "$TTHEME_SPEC"
+  [[ -n ${TTHEME_LOOK[$REPLY]}${TTHEME_PALETTE[$REPLY]} ]] || return 1
   __tt_shown "$REPLY" $1
 }
 
@@ -908,9 +930,9 @@ __tt_ssh_host() {
 
 __tt_ssh_rule() {
   local k best=""
-  [[ -n ${TTHEME_PALETTE[${TTHEME_PINS[ssh:$1]}]} ]] && { REPLY=ssh:$1; return 0 }
+  [[ -n ${TTHEME_PALETTE[${TTHEME_PINS[ssh:$1]%:*}]} ]] && { REPLY=ssh:$1; return 0 }
   for k in ${(k)TTHEME_PINS}; do
-    [[ $k == ssh:*[*?]* && -n ${TTHEME_PALETTE[$TTHEME_PINS[$k]]} && $1 == ${~k#ssh:} ]] || continue
+    [[ $k == ssh:*[*?]* && -n ${TTHEME_PALETTE[${TTHEME_PINS[$k]%:*}]} && $1 == ${~k#ssh:} ]] || continue
     (( ${#k} > ${#best} )) && best=$k
   done
   [[ -n $best ]] || return 1
@@ -931,10 +953,10 @@ __tt_ran() {
   [[ ${${(z)3}[1]:t} == tmux ]] && TTHEME_MUXED=1
   [[ -n $TTHEME_STARTUP ]] || return 0
   [[ $3 == *ssh* ]] && __tt_ssh_host "$3" && __tt_ssh_rule "$REPLY" || return 0
-  name=$TTHEME_PINS[$REPLY]
+  __tt_spec_of "$TTHEME_PINS[$REPLY]"
   __tt_look_keep TTHEME_SSH_BACK TTHEME_SSH_BARE
-  TTHEME_SSH_SPEC=$TTHEME_PALETTE[$name]
-  [[ $TTHEME_SSH_SPEC == "$TTHEME_SPEC" ]] || __tt_wear "$TTHEME_SSH_SPEC" "$name"
+  TTHEME_SSH_SPEC=$REPLY
+  [[ $TTHEME_SSH_SPEC == "$TTHEME_SPEC" ]] || __tt_wear "$TTHEME_SSH_SPEC"
   return 0
 }
 
@@ -1056,7 +1078,7 @@ __tt_pin_cover() {
   local k b best=""
   local -i len=-1
   for k in ${(k)TTHEME_PINS}; do
-    [[ $k == /* && $k == *"/**" && -n ${TTHEME_PALETTE[$TTHEME_PINS[$k]]} ]] || continue
+    [[ $k == /* && $k == *"/**" && -n ${TTHEME_PALETTE[${TTHEME_PINS[$k]%:*}]} ]] || continue
     __tt_pin_base "$k"
     b=$REPLY
     [[ $1 == "$b" || $1 == "${b%/}"/* ]] || continue
@@ -1101,14 +1123,16 @@ __tt_pin_save() {
     print -u2 "ttheme pin: could not write $TTHEME_PINS_FILE"
     return 1
   fi
+  __tt_looks_sync
   if [[ $key == /* ]]; then
     if [[ -z $TTHEME_PIN ]]; then
       TTHEME_BASE_SPEC=$3 TTHEME_BASE_BARE=""
       (( bare )) && [[ -n $3 && $3 == "${TTHEME_PALETTE[$TTHEME_STARTUP]}" ]] && TTHEME_BASE_BARE=1
     fi
     if __tt_dir_rule "$PWD"; then
-      spec=${TTHEME_PALETTE[$TTHEME_PINS[$REPLY]]}
-      TTHEME_PIN=$REPLY TTHEME_PIN_SPEC=$spec
+      TTHEME_PIN=$REPLY
+      __tt_spec_of "$TTHEME_PINS[$REPLY]"
+      spec=$REPLY TTHEME_PIN_SPEC=$REPLY
     else
       spec=$TTHEME_BASE_SPEC
       __tt_pin_forget
@@ -1497,7 +1521,7 @@ __tt_capped() {
 }
 
 __tt_map_tip() {
-  local -a p=(${=TTHEME_PALETTE[$1]})
+  local -a p=(${=TTHEME_PALETTE[${1%:*}]})
   local c=${p[3]#\#}
   REPLY=""
   (( color && ${#p} >= 20 )) || return 0
@@ -1505,7 +1529,7 @@ __tt_map_tip() {
 }
 
 __tt_map_chip() {
-  local -a p=(${=TTHEME_PALETTE[$1]})
+  local -a p=(${=TTHEME_PALETTE[${1%:*}]})
   local bg=${p[1]#\#} fg=${p[2]#\#} name
   __tt_label "$1"
   name=$REPLY
@@ -1557,7 +1581,7 @@ __tt_map_under() {
   REPLY=""
   for b in ${(k)below}; do
     name=${below[$b]}
-    [[ -n ${TTHEME_PALETTE[$name]} && ( $1 == "$b" || $1 == "${b%/}"/* ) ]] || continue
+    [[ -n ${TTHEME_PALETTE[${name%:*}]} && ( $1 == "$b" || $1 == "${b%/}"/* ) ]] || continue
     (( ${#b} > len )) && { REPLY=$name len=${#b} }
   done
 }
@@ -1596,7 +1620,7 @@ __tt_map_line() {
     else
       note="and below"
     fi
-    [[ -n ${TTHEME_PALETTE[$name]} ]] || flag="not installed"
+    [[ -n ${TTHEME_PALETTE[${name%:*}]} ]] || flag="not installed"
     [[ -d $at ]] || flag+="${flag:+, }no such directory"
   fi
   lp+=("$2") lpw+=($3) ll+=("${4//[[:cntrl:]]/}") lat+=("$at") lpal+=("$name") lnote+=("$note") lflag+=("$flag")
@@ -1738,7 +1762,7 @@ __tt_map_fit() {
       __tt_map_chip "$lpal[i]" $namew
       line+=${(l:maxw - lw[i] + 2:: :)}$REPLY
       if (( lvl == 0 && color )); then
-        if [[ -n ${TTHEME_PALETTE[$lpal[i]]} ]]; then
+        if [[ -n ${TTHEME_PALETTE[${lpal[i]%:*}]} ]]; then
           [[ -n ${tstrip[$lpal[i]]} ]] || __tt_pv_strip "$lpal[i]"
           line+="  "${tstrip[$lpal[i]]}
         else
@@ -1775,7 +1799,7 @@ __tt_map_ssh() {
   lp+=("") lpw+=(0) ll+=(ssh) lat+=(ssh:) lpal+=("") lnote+=("") lflag+=("")
   for (( i = 1; i <= ${#ks}; i++ )); do
     k=$ks[i] name=$TTHEME_PINS[$ks[i]] flag=""
-    [[ -n ${TTHEME_PALETTE[$name]} ]] || flag="not installed"
+    [[ -n ${TTHEME_PALETTE[${name%:*}]} ]] || flag="not installed"
     if (( i < ${#ks} )); then
       lp+=("$tip├── $z")
     else
@@ -1896,7 +1920,9 @@ __tt_label() {
     return 0
   fi
   (( TTHEME_PALETTES_IN )) || __tt_palettes
-  REPLY=${TTHEME_LABEL[$1]:-$1}
+  REPLY=${TTHEME_LABEL[${1%:*}]:-${1%:*}}
+  [[ $1 == *:* ]] && REPLY+=" · ${${1##*:}/_/ }"
+  return 0
 }
 
 __tt_menu() {

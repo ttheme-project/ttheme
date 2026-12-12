@@ -1564,7 +1564,7 @@ __tt_pv_flush() {
 }
 
 __tt_pv_reach() {
-  local key=${pkeys[pk]} base k lab t=$'\t' d=$TTHEME_SGR[dim] z=$TTHEME_SGR[reset] REPLY
+  local key=${pkeys[pk]} base k lab t=$'\t' d=$TTHEME_SGR[dim] z=$TTHEME_SGR[reset] REPLY pick=${bgview[$pick]:-$pick}
   local -a reply was=()
   local -A TTHEME_PINS=("${(@kv)TTHEME_PINS}")
   local -i room=$2 spare
@@ -1928,6 +1928,8 @@ __tt_pv_init() {
   [[ -n $orig ]] && __tt_name_of "$orig" && cn=$REPLY
   [[ -n ${TTHEME_PALETTE[$cn]} ]] || return 0
   cdot=$TTHEME_MARKS[current]
+  [[ $mode == pin ]] && __tt_look_of "$orig" && [[ $REPLY == *:* ]] && bgview[$cn]=$REPLY
+  return 0
 }
 
 __tt_pv_roll() {
@@ -3201,7 +3203,7 @@ __tt_pv_te_draw() {
   if [[ -n $pick && $mode == pin ]]; then
     __tt_pv_reach $se $(( ph - 13 ))
     if (( ${#reach} )); then
-      __tt_label "$pick"
+      __tt_label "${bgview[$pick]:-$pick}"
       __tt_pv_head $(( ph - 1 - ${#reach} )) 1 $se "$REPLY" "$rsub"
       for (( i = 1; i <= ${#reach}; i++ )); do
         out+=$'\e['$(( ph - 1 - ${#reach} + i ))$';1H\e[K'${reach[i]}
@@ -3585,7 +3587,7 @@ __tt_preview() {
     if [[ -n $spec ]]; then
       TTHEME_SPEC=$spec
       if [[ $mode == pin ]]; then
-        __tt_pin_save "$sel" "${pkeys[picked]}" "$orig" $pvbare
+        __tt_pin_save "${bgview[$sel]:-$sel}" "${pkeys[picked]}" "$orig" $pvbare
         [[ $TTHEME_SPEC == "$orig" ]] || __tt_announce
         __tt_sync
       elif (( picked == 1 )); then

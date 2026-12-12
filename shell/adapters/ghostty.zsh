@@ -28,8 +28,8 @@ __tt_ghostty_key() { REPLY=${${1#/dev/}//\//-} }
 
 __tt_ghostty_wears() {
   REPLY=""
-  [[ -n $1 ]] && __tt_name_of "$1"
-  [[ -n ${TTHEME_PALETTE[$REPLY]} ]] || REPLY=""
+  [[ -n $1 ]] && __tt_look_of "$1"
+  __tt_known "$REPLY" || REPLY=""
 }
 
 __tt_ghostty_modules() {
@@ -159,7 +159,7 @@ __tt_ghostty_take() {
     return 0
   fi
   [[ -n $TTHEME_STARTUP && $rec[2] != "$TTHEME_STARTUP" && $rec[5] != painted ]] && pal=$TTHEME_STARTUP
-  [[ -n $pal && -n ${TTHEME_PALETTE[$pal]} ]] || return 0
+  __tt_known "$pal" || return 0
   __tt_shown "$pal" force && __tt_reload_ghostty
   return 0
 }
@@ -335,10 +335,10 @@ __tt_ghostty_took() {
 
 __tt_wear() {
   local REPLY=$2 name
-  [[ -n $REPLY ]] || __tt_name_of "$1"
+  [[ -n $REPLY ]] || __tt_look_of "$1"
   name=$REPLY
   TTHEME_SPEC=$1
-  if [[ -n ${TTHEME_PALETTE[$name]} ]] && __tt_shown "$name" $3; then
+  if __tt_known "$name" && __tt_shown "$name" $3; then
     TTHEME_GHOSTTY_SENT=0
     __tt_reload
     (( TTHEME_GHOSTTY_SENT )) && __tt_ghostty_took

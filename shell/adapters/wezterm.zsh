@@ -12,7 +12,7 @@ __tt_wezterm_var() {
 
 __tt_shown() {
   local shown=$1
-  [[ -n $TTHEME_PAINTED && -n ${TTHEME_PALETTE[$1]} ]] && shown+=" ${${TTHEME_PALETTE[$1]}%% *}"
+  [[ -n $TTHEME_PAINTED && -n ${TTHEME_PALETTE[${1%:*}]} ]] && shown+=" ${${TTHEME_PALETTE[${1%:*}]}%% *}"
   [[ $2 != force && $TTHEME_WEZTERM_SHOWN == "$shown" ]] && return 1
   TTHEME_WEZTERM_SHOWN=$shown
   __tt_wezterm_var ttheme_shown "$shown"

@@ -44,6 +44,7 @@ import { CLOSED, paperOf, type Sides, STICKERING, sidesOf, stickered } from '../
 import { inert } from '../core/text.ts'
 import { echo, stem as fileStem, POSITIONS, type SharedPicture } from '../core/theme.ts'
 import { listing, writeAtomic } from '../store/edits.ts'
+import { LOOK_SEP, lookName } from '../store/looks.ts'
 import { type DataHome, ttData } from '../store/paths.ts'
 import { CONF_FIT, CONF_IMAGE, CONF_INCLUDE, CONF_OPACITY, CONF_OPTIONAL, CONF_POSITION } from './conf.ts'
 import { MATTING, matte } from './cutout.ts'
@@ -797,25 +798,79 @@ function confText(dir: string, rack: Rack): string {
     ),
     ...rack.pictures.filter((held) => coloringOf(held) === 'original').map((held) => `# colors ${held.key} original`),
     ...rack.pictures.flatMap(creditLines),
+    ...imageLines(dir, picture),
+    '',
+  ].join('\n')
+}
+
+function imageLines(dir: string, picture: Picture): string[] {
+  return [
     `${CONF_IMAGE} = ${join(dir, picture.fill)}`,
     `${CONF_FIT} = cover`,
     `${CONF_POSITION} = top-right`,
     `${CONF_OPACITY} = ${picture.opacity}`,
     `${CONF_INCLUDE} = ${CONF_OPTIONAL}${picture.stem}.tune.conf`,
     `${CONF_INCLUDE} = ${CONF_OPTIONAL}${picture.stem}.off.conf`,
+  ]
+}
+
+function lookText(dir: string, picture: Picture): string {
+  const from = fromOf(picture)
+
+  return [
+    ...(picture.artist?.length ? [`# by ${byline(picture)}`] : []),
+    ...(from ? [`# from ${from}`] : []),
+    ...imageLines(dir, picture),
     '',
   ].join('\n')
+}
+
+const LOOK_CONF = /^([^:]+):[A-Za-z0-9._-]+\.conf$/
+
+function writeLooks(dir: string, name: string, rack: Rack | undefined): void {
+  const head = `${fileStem(name)}${LOOK_SEP}`
+  const kept = new Set<string>()
+
+  for (const picture of rack?.pictures ?? []) {
+    const file = `${fileStem(lookName(name, picture.key))}.conf`
+    const text = lookText(dir, picture)
+    kept.add(file)
+
+    if (readText(join(dir, file)) !== text) {
+      writeAtomic(join(dir, file), text)
+    }
+  }
+
+  for (const file of listing(dir)) {
+    if (file.startsWith(head) && LOOK_CONF.test(file) && !kept.has(file)) {
+      rmSync(join(dir, file), { force: true })
+    }
+  }
 }
 
 export function freshenConfs(dataHome: DataHome): void {
   const dir = backgroundsDir(dataHome)
 
-  for (const [name, rack] of Object.entries(readStore(dir).palettes)) {
+  const racks = Object.entries(readStore(dir).palettes)
+
+  for (const [name, rack] of racks) {
     const conf = join(dir, `${fileStem(name)}.conf`)
     const text = confText(dir, rack)
 
     if (readText(conf) !== text) {
       writeAtomic(conf, text)
+    }
+
+    writeLooks(dir, name, rack)
+  }
+
+  const held = new Set(racks.map(([name]) => fileStem(name)))
+
+  for (const file of listing(dir)) {
+    const [, of] = LOOK_CONF.exec(file) ?? []
+
+    if (of !== undefined && !held.has(of)) {
+      rmSync(join(dir, file), { force: true })
     }
   }
 }
@@ -854,6 +909,8 @@ function save(dir: string, store: Store, names: string[]): void {
     } else {
       rmSync(conf, { force: true })
     }
+
+    writeLooks(dir, name, rack)
 
     for (const file of strays(dir, name, rack, now)) {
       rmSync(join(dir, file), { force: true })
@@ -982,7 +1039,10 @@ function migrate(dir: string): Store {
   const originals = listing(join(dir, ORIGINALS))
 
   const confs = listing(dir)
-    .filter((file) => file.endsWith('.conf') && file !== 'shown.conf' && !/\.(tune|off)\.conf$/.test(file))
+    .filter(
+      (file) =>
+        file.endsWith('.conf') && file !== 'shown.conf' && !/\.(tune|off)\.conf$/.test(file) && !LOOK_CONF.test(file),
+    )
     .map((file) => file.slice(0, -'.conf'.length))
 
   const shelf = join(dir, SHELF)

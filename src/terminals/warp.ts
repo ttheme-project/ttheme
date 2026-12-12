@@ -22,8 +22,9 @@ import { inOther, owned, stem } from '../core/theme.ts'
 import { editFile } from '../messages/terminals.ts'
 import type { ProfileBackground } from '../pictures/conf.ts'
 import { backupOnce, editUserFile, listing, relink, spareBackup, symlinked, writeAtomic } from '../store/edits.ts'
+import { lookParts } from '../store/looks.ts'
 import { dataHome, type StateHome, ttState } from '../store/paths.ts'
-import { readText, running, tilde } from './common.ts'
+import { pictured, readText, running, tilde } from './common.ts'
 import { warp as emitter, WARP_PART, type WarpPicture, warpPictureFile, warpTheme, warpThemeFile } from './emit/warp.ts'
 import type { At, Ctx, Out, Unwired, Wiring } from './types.ts'
 
@@ -374,6 +375,10 @@ function shelvesOf(home: string): WarpShelf[] {
   return shelves
 }
 
+function plainOf(theme: Theme): Theme {
+  return { ...theme, name: lookParts(theme.name)?.palette ?? theme.name }
+}
+
 function laidOf(dir: string, theme: Theme, picture: ProfileBackground): WarpPicture {
   return { image: join(dir, warpPictureFile(theme.name, picture.image, theme.background)), opacity: picture.opacity }
 }
@@ -382,12 +387,12 @@ function laidFiles(ctx: Ctx, dir: string, there: ReadonlySet<string> = new Set(l
   const files = new Map<string, string>()
   const fresh = new Set<string>()
 
-  for (const theme of ctx.themes) {
+  for (const theme of pictured(ctx)) {
     const picture = ctx.backdrops.get(theme.name)
     const file = warpThemeFile(theme, picture && laidOf(dir, theme, picture))
     files.set(theme.name, file)
 
-    for (const name of new Set([file, warpThemeFile(theme)])) {
+    for (const name of new Set([file, warpThemeFile(plainOf(theme))])) {
       if (!there.has(name)) {
         fresh.add(name)
       }
@@ -442,7 +447,7 @@ function writePictures(ctx: Ctx, out: Out, files: Map<string, string>, shelf: Wa
 
   const others = new Set<string>()
 
-  for (const theme of ctx.themes) {
+  for (const theme of pictured(ctx)) {
     const picture = ctx.backdrops.get(theme.name)
     const file = files.get(theme.name)
 
@@ -453,7 +458,7 @@ function writePictures(ctx: Ctx, out: Out, files: Map<string, string>, shelf: Wa
         try {
           layPicture(picture.image, laid.image, theme.background)
         } catch {
-          files.set(theme.name, warpThemeFile(theme))
+          files.set(theme.name, warpThemeFile(plainOf(theme)))
           continue
         }
       }

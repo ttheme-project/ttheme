@@ -19,9 +19,9 @@ __tt_konsole_colors() {
 }
 
 __tt_scheme() {
-  local -a p=(${=TTHEME_PALETTE[$1]})
+  local -a p=(${=TTHEME_PALETTE[${1%:*}]})
   if (( TTHEME_KONSOLE_BUS )); then
-    __tt_konsole_colors "$TTHEME_PALETTE[$1]"
+    __tt_konsole_colors "${TTHEME_PALETTE[${1%:*}]}"
     REPLY="Profile=ttheme: $1;$REPLY"
     return 0
   fi
@@ -207,8 +207,8 @@ __tt_osc_apply() {
   local -a p=(${=1}) reply
   (( ${#p} >= 20 )) || return 1
   local REPLY
-  __tt_name_of "$1"
-  if __tt_konsole_wired && [[ -n ${TTHEME_PALETTE[$REPLY]} ]]; then
+  __tt_look_of "$1"
+  if __tt_konsole_wired && __tt_known "$REPLY"; then
     local name=$REPLY
     __tt_scheme $name
     __tt_konsole_show "${REPLY#Profile=*;}" $name force
@@ -246,9 +246,9 @@ __tt_reloaded() {
     [[ -n ${TTHEME_PALETTE[$TTHEME_STARTUP]} ]] && name=$TTHEME_STARTUP
     __tt_konsole_new
   else
-    __tt_name_of "$TTHEME_SPEC"
+    __tt_look_of "$TTHEME_SPEC"
     name=$REPLY
-    [[ -n ${TTHEME_PALETTE[$name]} ]] || return 0
+    __tt_known "$name" || return 0
     __tt_scheme $name
   fi
   __tt_konsole_show "$REPLY" $name
@@ -256,7 +256,7 @@ __tt_reloaded() {
 }
 
 __tt_shown() {
-  (( TTHEME_KONSOLE_BUS )) && [[ -n $1 && -n ${TTHEME_PALETTE[$1]} ]] && __tt_konsole_wired || return 1
+  (( TTHEME_KONSOLE_BUS )) && __tt_known "$1" && __tt_konsole_wired || return 1
   [[ $TTHEME_KONSOLE_PROFILE == "ttheme: $1" ]] || __tt_konsole_profile "ttheme: $1"
   return 1
 }

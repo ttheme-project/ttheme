@@ -21,6 +21,7 @@ import { BASE, PAIRS } from '../core/slots.ts'
 import { TERMINAL_KINDS, type Traits, traitsOf, WIRED, type Wired } from '../core/terminals.ts'
 import { OFFICIAL, publisherOf, slugOf } from '../core/theme.ts'
 import { unquotable } from '../messages/build.ts'
+import { LOOK_SEP, lookParts } from '../store/looks.ts'
 import { configTemplate, SETTING_NAMES } from '../store/wiring.ts'
 import { detectZsh } from '../terminals/emit/detect.ts'
 import { WARP_AFTER, WARP_PICTURED, warpPictureLines } from '../terminals/emit/warp.ts'
@@ -36,6 +37,8 @@ import { bannerHead, helpText, VERB_SPECS } from './verbs.ts'
 const UNQUOTABLE = /["$`\\]/
 
 interface ZshContext {
+  looks?: readonly string[]
+  asked?: readonly string[]
   untuned?: readonly PaletteEntry[]
   startup?: string
   terminals?: readonly string[]
@@ -102,6 +105,8 @@ export function pictureTables(): string[] {
 
 export function shellTables(palettes: PaletteEntry[], works: readonly Work[], context: ZshContext = {}): ShellTables {
   const {
+    looks = [],
+    asked = [],
     untuned = [],
     startup,
     terminals = [],
@@ -168,6 +173,22 @@ export function shellTables(palettes: PaletteEntry[], works: readonly Work[], co
 
   const layered = Object.entries(layer).map(([key, value]) => `typeset -g ${key}=${quote(value)}`)
   const table = ['typeset -gA TTHEME_PALETTE=(', ...palettes.map((p) => entry(p, specOf(p))), ')']
+  const byName = new Map(palettes.map((p) => [p.name, p]))
+
+  const worn = looks.flatMap((name) => {
+    const parts = lookParts(name)
+    const p = parts && byName.get(parts.palette)
+
+    return parts && p ? [`  ${name} "${specOf(p)} ${LOOK_SEP}${parts.key}"`] : []
+  })
+
+  const lookTable = [
+    'typeset -gA TTHEME_LOOK=(',
+    ...worn,
+    ')',
+    `typeset -g TTHEME_LOOKS_ASKED=${quote(asked.join(' '))}`,
+  ]
+
   const order = `typeset -ga TTHEME_ORDER=(${names(worldOrder(palettes, works, 'cast'))})`
   const label = (p: PaletteEntry): string => (slugs.get(slugOf(p.name))?.length === 1 ? slugOf(p.name) : p.name)
 
@@ -202,6 +223,7 @@ export function shellTables(palettes: PaletteEntry[], works: readonly Work[], co
     '',
     ...table,
     order,
+    ...lookTable,
     '',
   ].join('\n')
 
@@ -273,6 +295,9 @@ export function shellTables(palettes: PaletteEntry[], works: readonly Work[], co
     `typeset -g TTHEME_CONFIG_TEMPLATE='${configTemplate().trimEnd().replaceAll("'", "'\\''")}'`,
     '',
     ...table,
+    '',
+    "# each palette pinned with one of its pictures (~/.config/ttheme/pins): its colors and the picture's key, so a tab tells it from the palette, and every one the pins named when this was written",
+    ...lookTable,
     '',
     '# each palette in its other mode, so a tab still showing a palette in the mode it showed before can be told and repainted',
     'typeset -gA TTHEME_PALETTE_OTHER=(',

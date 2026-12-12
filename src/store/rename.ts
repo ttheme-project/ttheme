@@ -5,6 +5,7 @@ import { isBuiltin, OFFICIAL_SOURCE, publisherOf, slugOf, stem, tailOf } from '.
 import { writeAtomic } from './edits.ts'
 import type { Installed } from './installed.ts'
 import { readLocal, setsDir } from './local.ts'
+import { pinsPath } from './looks.ts'
 import { type Homes, ttData } from './paths.ts'
 import { tonePath } from './tone.ts'
 
@@ -131,7 +132,7 @@ function renameIn(dir: string, change: (text: string) => string): void {
 
 export function moveNames(homes: Homes, renames: Renames, locals: readonly string[]): void {
   const change = rewriter(renames)
-  rewrite(join(homes.configHome, 'ttheme', 'pins'), change)
+  rewrite(pinsPath(homes.configHome), change)
   rewrite(tonePath(homes.configHome), change)
   rewrite(join(ttData(homes.dataHome), 'kept.json'), change)
   renameIn(join(ttData(homes.dataHome), 'backgrounds'), change)

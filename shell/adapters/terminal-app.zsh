@@ -105,8 +105,8 @@ __tt_osc_apply() {
   (( ${#p} >= 20 )) || return 1
   local REPLY
   integer worn=1
-  __tt_name_of "$1"
-  if __tt_terminal_wired && [[ ${TTHEME_PALETTE[$REPLY]} == "$1" ]]; then
+  __tt_look_of "$1"
+  if __tt_terminal_wired && [[ ${TTHEME_LOOK[$REPLY]:-${TTHEME_PALETTE[$REPLY]}} == "$1" ]]; then
     __tt_terminal_wear $REPLY
     worn=$?
   fi
@@ -142,10 +142,10 @@ __tt_terminal_follow() {
   [[ -n $name ]] || return 0
   __tt_terminal_version $name
   [[ $REPLY == "$TTHEME_TERMINAL_SHOWN" ]] && return 0
-  if [[ -z ${TTHEME_PALETTE[$name]} ]]; then
+  if ! __tt_known "$name"; then
     TTHEME_TERMINAL_SHOWN=""
   elif ! __tt_terminal_wear $name; then
-    __tt_osc_colors "${TTHEME_PALETTE[$name]}"
+    __tt_osc_colors "${TTHEME_PALETTE[${name%:*}]}"
     __tt_out "$REPLY"
   fi
 }

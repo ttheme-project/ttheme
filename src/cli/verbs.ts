@@ -61,7 +61,7 @@ export const VERB_SPECS: VerbSpec[] = [
     name: 'pin',
     args: ['[dir|ssh:<host>]'],
     about:
-      'Pin a palette to a directory or an ssh host: the pin covers everything below it, or its whole repository; cd or ssh in shows it, leaving puts back what was there',
+      'Pin a palette, with one of its pictures if you pick one, to a directory or an ssh host: the pin covers everything below it, or its whole repository; cd or ssh in shows it, leaving puts back what was there',
     section: 'tab',
     shell: true,
   },

@@ -4,6 +4,10 @@ import type { Theme } from '../core/theme.ts'
 import { owned } from '../core/theme.ts'
 import type { Ctx, Out, Unwired, Wiring } from './types.ts'
 
+export function pictured(ctx: Ctx): Theme[] {
+  return [...ctx.themes, ...ctx.looks]
+}
+
 export function readText(path: string): string {
   return existsSync(path) ? readFileSync(path, 'utf8') : ''
 }

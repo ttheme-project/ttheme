@@ -1,5 +1,7 @@
 type Env = Record<string, string | undefined>
 
+export type Fits = 'logo' | 'center'
+
 interface Abilities {
   links: boolean
   previews: boolean
@@ -18,6 +20,8 @@ interface Abilities {
   wipes?: true
   views?: true
   resetless?: true
+  fits?: Fits
+  pads?: true
 }
 
 type Appearance = { appears: 'reports'; listens: true } | { appears?: 'hooks'; listens?: true }
@@ -60,6 +64,7 @@ const ROWS = {
       holds: true,
       listens: true,
       appears: 'reports',
+      pads: true,
     },
     palette: { mark: '✓' },
     picture: { mark: '△', note: 'One picture for the whole app, set by the tab in front.' },
@@ -83,6 +88,7 @@ const ROWS = {
       profiles: true,
       appears: 'reports',
       repaint: [0, 1],
+      fits: 'center',
     },
     palette: { mark: '✓' },
     picture: { mark: '✓', note: 'Needs iTerm2 3.7 or later.' },
@@ -103,6 +109,7 @@ const ROWS = {
       focus: true,
       holds: true,
       appears: 'hooks',
+      fits: 'logo',
     },
     palette: { mark: '✓' },
     picture: { mark: '✓' },

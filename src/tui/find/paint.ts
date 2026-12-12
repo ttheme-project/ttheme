@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { type Hex, rgb } from '../../core/color.ts'
 import { cells } from '../../core/text.ts'
 import type { Renderer } from '../../pictures/render.ts'
+import { cutOf, type Stage, stageOf } from '../../pictures/stage.ts'
 import {
   cropsInBands,
   layersUnderCells,
@@ -25,6 +26,7 @@ import {
   type PaintView,
   type Placement,
   place,
+  pngSize,
   type Query,
   release,
   renderFind,
@@ -35,6 +37,7 @@ import {
   transmit,
   unplace,
 } from './screen.ts'
+import type { Grid } from './session.ts'
 
 const COVER_ID = 2 ** 31 - 3
 const ANCHOR_ID = 2 ** 31 - 2
@@ -42,20 +45,6 @@ const COVER_Z = -1073741827
 const ANCHOR_Z = -1073741828
 const BAND_ID = 3 * 2 ** 30
 const BANDS_HELD = 256
-
-function marginOf(raw: string | undefined): { x: number; y: number } | undefined {
-  const m = /^(\d+) (\d+)$/.exec(raw ?? '')
-
-  return m && (Number(m[1]) > 0 || Number(m[2]) > 0) ? { x: Number(m[1]), y: Number(m[2]) } : undefined
-}
-
-const MARGIN = marginOf(process.env.TTHEME_BG_MARGIN)
-
-interface Grid {
-  cols: number
-  rows: number
-  cell: { w: number; h: number }
-}
 
 interface Canvas {
   view: Owns<PaintView>
@@ -73,7 +62,9 @@ export class Paint {
   private readonly sent = new Map<number, string>()
   private readonly placed = new Map<number, string>()
   private covered = ''
+  private anchored = false
   private viewed = ''
+  private readonly sizes = new Map<string, { width: number; height: number } | undefined>()
   private readonly bands = cropsInBands(process.env)
   private readonly files = readsFiles(process.env)
   private readonly moves = movesPlacements(process.env)
@@ -165,8 +156,40 @@ export class Paint {
     }
   }
 
+  private stage(): Stage {
+    const { cols, rows, cell, padding } = this.grid()
+
+    return stageOf(cols, rows, cell, padding)
+  }
+
+  private anchor(stage: Stage): string {
+    if (!this.layers || !stage.reaches || this.anchored) {
+      return ''
+    }
+
+    this.anchored = true
+
+    return `\x1b_Ga=t,f=32,s=1,v=1,i=${ANCHOR_ID},q=2;AAAAAA==\x1b\\\x1b[H\x1b_Ga=p,i=${ANCHOR_ID},p=${ANCHOR_ID},c=1,r=1,C=1,z=${ANCHOR_Z},q=2\x1b\\`
+  }
+
+  private spread(p: Placement, stage: Stage, cell: Grid['cell']): string | undefined {
+    if (!this.sizes.has(p.path)) {
+      this.sizes.set(p.path, pngSize(p.path))
+    }
+
+    const size = this.sizes.get(p.path)
+    const cut = size && cutOf(size.width, size.height, stage.box, stage.box, cell, true)
+
+    if (!cut) {
+      return undefined
+    }
+
+    return `P=${ANCHOR_ID},Q=${ANCHOR_ID},H=${cut.col},V=${cut.row},X=${cut.X},Y=${cut.Y},x=${cut.x},y=${cut.y},w=${cut.w},h=${cut.h},c=${cut.cols},r=${cut.rows}`
+  }
+
   private images(images: Placement[], wiped: ReadonlySet<number>, cell: Grid['cell']): string {
-    let out = ''
+    const stage = this.stage()
+    let out = this.anchor(stage)
     const keep = new Set<number>()
     let tried: Placement | undefined
 
@@ -200,14 +223,15 @@ export class Paint {
         this.placed.delete(p.id)
       }
 
-      const at = `${p.row};${p.col};${p.cols};${p.rows};${p.crop};${p.z}`
+      const spread = p.id >= TRY_ID && stage.reaches ? this.spread(p, stage, cell) : undefined
+      const at = spread ?? `${p.row};${p.col};${p.cols};${p.rows};${p.crop};${p.z}`
 
       if (this.placed.get(p.id) !== at) {
         if (!this.moves && this.placed.has(p.id)) {
           out += unplace(p.id)
         }
 
-        out += place(p, cell)
+        out += spread ? `\x1b_Ga=p,i=${p.id},p=${p.id},${spread},C=1,z=${p.z},q=2\x1b\\` : place(p, cell)
         this.placed.set(p.id, at)
       }
     }
@@ -220,7 +244,7 @@ export class Paint {
       }
     }
 
-    return out + (this.views ? this.backdrop(tried) : this.cover())
+    return out + (this.views ? this.backdrop(tried) : this.cover(stage))
   }
 
   glide(): void {
@@ -286,7 +310,7 @@ export class Paint {
     }
   }
 
-  private cover(): string {
+  private cover(stage: Stage): string {
     const { cols, rows } = this.grid()
     const at = `${cols};${rows}`
 
@@ -298,18 +322,14 @@ export class Paint {
 
     if (!this.covered) {
       out += solid(COVER_ID, rgb(this.background))
-
-      if (MARGIN) {
-        out += `\x1b_Ga=t,f=32,s=1,v=1,i=${ANCHOR_ID},q=2;AAAAAA==\x1b\\\x1b[H\x1b_Ga=p,i=${ANCHOR_ID},p=${ANCHOR_ID},c=1,r=1,C=1,z=${ANCHOR_Z},q=2\x1b\\`
-      }
     } else if (!this.moves) {
       out += unplace(COVER_ID)
     }
 
     this.covered = at
 
-    if (MARGIN) {
-      const { x, y } = MARGIN
+    if (stage.margin) {
+      const { x, y } = stage.margin
 
       return `${out}\x1b_Ga=p,i=${COVER_ID},p=${COVER_ID},P=${ANCHOR_ID},Q=${ANCHOR_ID},H=${-x},V=${-y},c=${cols + 2 * x},r=${rows + 2 * y},${SOLID},C=1,z=${COVER_Z},q=2\x1b\\`
     }
@@ -318,13 +338,11 @@ export class Paint {
   }
 
   private backdrop(tried: Placement | undefined): string {
-    const { cols, rows, cell } = this.grid()
-    const W = cols * cell.w
-    const H = rows * cell.h
+    const { w: W, h: H } = this.stage().box
 
     const view = tried
-      ? `${this.background}|${tried.path}|1|${W}|${H}|${W}|${H}|0|0|1`
-      : `${this.background}||1|${W}|${H}|0|0|0|0|5`
+      ? `${this.background}|${tried.path}|1|${W}|${H}|${W}|${H}|0|0|${tried.at ?? 5}|cover`
+      : `${this.background}||1|${W}|${H}|0|0|0|0|5|cover`
 
     if (view === this.viewed) {
       return ''

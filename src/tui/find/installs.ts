@@ -8,6 +8,7 @@ import { POSITIONS } from '../../core/theme.ts'
 import * as say from '../../messages/tui/find.ts'
 import type { Tune } from '../../pictures/backdrop.ts'
 import type { Renderer } from '../../pictures/render.ts'
+import { stageOf } from '../../pictures/stage.ts'
 import type { Homes } from '../../store/paths.ts'
 import type { Tone as NoticeTone } from '../bar.ts'
 import type { Boards } from './boards.ts'
@@ -228,6 +229,8 @@ export class Installs {
       await profiled
       const current = await this.trial.whole(shown)
       const from = current.using === 'cut' ? need(current.cut, 'the cut of a picture') : current.path
+      const { cols, rows, cell, padding } = this.grid()
+      const stage = stageOf(cols, rows, cell, padding).box
       await this.renders.run({
         job: 'backdrop',
         from,
@@ -244,8 +247,8 @@ export class Installs {
           profiles: this.kept.links(post?.named.artist ?? []),
           source: sourcePage(post?.source ?? ''),
         },
-        width: this.grid().cols * this.grid().cell.w,
-        height: this.grid().rows * this.grid().cell.h,
+        width: stage.w,
+        height: stage.h,
         blur: this.blurring,
         sticker: this.sticker,
         coloring,

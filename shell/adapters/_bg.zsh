@@ -108,26 +108,84 @@ __tt_bg_frame() {
 
 __tt_bg_surface() {
   local -a pd=(${=bgpad:-0 0 0 0 0})
-  local -i gw=$(( pw * bgcw )) gh=$(( ph * bgch )) w h l t cap nx ny
+  local -i gw=$(( pw * bgcw )) gh=$(( ph * bgch )) w h l t cap
   if (( ! bgrel )); then
     REPLY="0 0 $gw $gh"
     return 0
   fi
   w=$(( gw + pd[1] + pd[2] + bgcw / 2 )) h=$(( gh + pd[3] + pd[4] + bgch / 2 )) l=$pd[1] t=$pd[3]
   if (( pd[5] )); then
-    l=$(( (w - gw) / 2 )) t=$(( (h - gh) / 2 )) cap=$(( (pd[1] + pd[2] + bgcw) / 2 )) nx=$(( bgcw / 4 )) ny=$(( bgch / 4 ))
-    (( pd[5] == 1 && t > cap )) && t=$cap ny=0
+    l=$(( (w - gw) / 2 )) t=$(( (h - gh) / 2 )) cap=$(( (pd[1] + pd[2] + bgcw) / 2 ))
+    (( pd[5] == 1 && t > cap )) && t=$cap
   fi
   REPLY="$(( -l )) $(( -t )) $w $h"
-  (( ${1:-0} )) && REPLY="$(( -l - nx )) $(( -t - ny )) $(( w + bgcw / 2 )) $(( h + bgch / 2 ))"
+}
+
+__tt_bg_law() {
+  local -i iw=$1 ih=$2 W=$3 H=$4 at=$6 dw dh
+  case ${TTHEME_FITS[$TTHEME_ADAPTER]:-fit} in
+    logo)
+      if (( H < W )); then
+        dh=$H dw=$(( iw * H / ih ))
+      else
+        dw=$W dh=$(( ih * W / iw ))
+      fi
+      REPLY="$dw $dh $(( (at - 1) % 3 * (W - dw) / 2 )) $(( (at - 1) / 3 * (H - dh) / 2 ))"
+      ;;
+    center) __tt_bg_frame $iw $ih $W $H 100 5 $5 ;;
+    *) __tt_bg_frame $iw $ih $W $H 100 $at $5 ;;
+  esac
+}
+
+__tt_bg_shape() {
+  REPLY=${bgsize[$1]}
+  if [[ $REPLY == <20-100> ]]; then
+    { (( bgpos[$1] != 5 )) || __tt_bg_covers } && ! __tt_bg_aligns && REPLY=window
+  elif [[ $REPLY != fill ]]; then
+    REPLY=window
+  fi
+}
+
+__tt_bg_canvas() {
+  local name=$1 shape img fit=contain
+  local -i W=$2 H=$3
+  local -a wh fr
+  REPLY="" reply=()
+  (( bgoff[$name] )) && return 1
+  __tt_bg_shape $name
+  shape=$REPLY
+  case $shape in
+    fill) img=${bgfill[$name]} fit=cover ;;
+    window)
+      fit=cover
+      if [[ "${bgsize[$name]} ${bgpos[$name]}" == "${bgshotkey[$name]}" && -r ${bgshot[$name]} ]]; then
+        img=${bgshot[$name]}
+      else
+        img=${bgsrc[$name]}
+        __tt_bg_dim "$img" && (( W && H )) || return 1
+        wh=(${=bgdim[$img]})
+        __tt_bg_frame $wh[1] $wh[2] $W $H ${bgsize[$name]} ${bgpos[$name]} contain ${bgfocus[$name]}
+        reply=(cover $W $H ${=REPLY})
+        REPLY=$img
+        return 0
+      fi
+      ;;
+    *) img=${bgsrc[$name]} ;;
+  esac
+  __tt_bg_dim "$img" || return 1
+  wh=(${=bgdim[$img]})
+  fr=($wh 0 0)
+  if [[ $shape == <20-99> ]]; then
+    __tt_bg_frame $wh[1] $wh[2] $wh[1] $wh[2] $shape ${bgpos[$name]} contain
+    fr=(${=REPLY})
+  fi
+  reply=($fit $wh $fr)
+  REPLY=$img
 }
 
 __tt_bg_place() {
-  local -i iw=$1 ih=$2 ox=$3 oy=$4 W=$5 H=$6 cw=$7 ch=$8 dw dh sx sy x0 x1 y0 y1 c0 c1 r0 r1 rows
-  local -a fr
-  __tt_bg_frame $iw $ih $W $H $9 ${10} ${11} ${12:--1}
-  fr=(${=REPLY})
-  dw=$fr[1] dh=$fr[2] sx=$(( ox + fr[3] )) sy=$(( oy + fr[4] ))
+  local -i iw=$1 ih=$2 ox=$3 oy=$4 W=$5 H=$6 cw=$7 ch=$8 sx=$9 sy=${10} dw=${11} dh=${12} x0 x1 y0 y1 c0 c1 r0 r1 rows
+  (( dw > 0 && dh > 0 )) || return 1
   x0=$(( sx > ox ? sx : ox )) y0=$(( sy > oy ? sy : oy ))
   if (( ${13:-0} )); then
     x1=$(( sx + dw < ox + W + cw ? sx + dw : ox + W + cw )) y1=$(( sy + dh < oy + H + ch ? sy + dh : oy + H + ch ))
@@ -325,8 +383,8 @@ __tt_bg_write() {
   if [[ "$size ${bgpos[$1]} ${bgop[$1]}" == "${bgdef[$1]}" ]]; then
     rm -f -- $dir/${bgtunef[$1]}
   else
-    shape=$size
-    [[ $size == <20-100> ]] && { [[ $pos != center ]] || __tt_bg_covers } && ! __tt_bg_aligns && shape=window
+    __tt_bg_shape $1
+    shape=$REPLY
     case $shape in
       fill) img=${bgfill[$1]} fit=cover ;;
       100) img=$src ;;
@@ -386,28 +444,23 @@ __tt_cell() {
 
 __tt_pv_bg_show() {
   (( bgcw )) || return 0
-  local name=$1 img="" op size fit=contain focus=-1 REPLY
-  local -a p=(${=TTHEME_PALETTE[${name%:*}]}) wh at px sf
+  local name=$1 img="" op REPLY
+  local -a p=(${=TTHEME_PALETTE[${name%:*}]}) wh at px sf cv lw reply
   local -i cols=$(( pw + 2 * bgmx )) rows=$(( ph + 2 * bgmy ))
   (( ${#p} >= 20 )) || return 0
   bgname=$name
   __tt_pv_bg_fresh $name
   __tt_bg_load $name
-  if (( ! bgrel )) && [[ $name == "$bginc" && "${bgsize[$name]} ${bgpos[$name]} ${bgop[$name]} ${bgoff[$name]}" == "${bgload[$name]}" ]]; then
+  if [[ $name == "$bginc" && "${bgsize[$name]} ${bgpos[$name]} ${bgop[$name]} ${bgoff[$name]}" == "${bgload[$name]}" ]]; then
     printf '\e_Ga=d,d=i,i=1,q=2\e\\\e_Ga=d,d=i,i=2,q=2\e\\'
     [[ -n $bgshown ]] && printf '\e_Ga=d,d=i,i=%d,p=%d,q=2\e\\' $bgshown $bgshown
     bgshown=""
     return 0
   fi
-  op=${bgop[$name]} size=${bgsize[$name]}
-  if [[ $size == fill ]]; then
-    img=${bgfill[$name]} size=100 fit=cover
-  elif [[ "$size ${bgpos[$name]}" == "${bgshotkey[$name]}" && -r ${bgshot[$name]} ]]; then
-    img=${bgshot[$name]} size=100 fit=cover
-  else
-    img=${bgsrc[$name]} focus=${bgfocus[$name]}
-  fi
-  (( bgoff[$name] )) && img=""
+  op=${bgop[$name]}
+  __tt_bg_surface
+  sf=(${=REPLY})
+  __tt_bg_canvas $name $sf[3] $sf[4] && img=$REPLY cv=($reply)
   local bg=${p[1]#\#}
   local -i r=$(( 16#${bg:0:2} )) g=$(( 16#${bg:2:2} )) b=$(( 16#${bg:4:2} )) a=$(( (1.0 - op) * 255 + 0.5 ))
   (( a < 0 )) && a=0
@@ -424,11 +477,13 @@ __tt_pv_bg_show() {
   printf '\e_Ga=t,f=32,s=3,v=3,i=2,q=2;%s\e\\' "$REPLY"
   __tt_bg_at 2 -1073741825 $(( -bgmx )) $(( -bgmy )) $cols $rows ,x=1,y=1,w=1,h=1
   local id=""
-  if __tt_bg_dim "$img"; then
+  if [[ -n $img ]] && __tt_bg_dim "$img"; then
     wh=(${=bgdim[$img]})
-    __tt_bg_surface ${${(M)fit:#cover}:+1}
-    sf=(${=REPLY})
-    if __tt_bg_place $wh[1] $wh[2] $sf $bgcw $bgch $size ${bgpos[$name]} $fit $focus $bgrel; then
+    __tt_bg_law $cv[2] $cv[3] $sf[3] $sf[4] $cv[1] ${bgpos[$name]}
+    lw=(${=REPLY})
+    if __tt_bg_place $wh[1] $wh[2] $sf $bgcw $bgch \
+      $(( sf[1] + lw[3] + cv[6] * lw[1] / cv[2] )) $(( sf[2] + lw[4] + cv[7] * lw[2] / cv[3] )) \
+      $(( cv[4] * lw[1] / cv[2] )) $(( cv[5] * lw[2] / cv[3] )) $bgrel; then
       at=(${=REPLY})
       __tt_bg_crop $img $wh[1] $wh[2] $at[8] $at[10]
       case $? in
@@ -608,9 +663,8 @@ __tt_pv_bg_find() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
   local name=$1 err var lab REPLY
   local -i rc n=${#TTHEME_SCENES}
-  local -x TTHEME_SCENE="" TTHEME_BG_MARGIN="" TTHEME_HANDOVER=1
+  local -x TTHEME_SCENE="" TTHEME_HANDOVER=1
   (( n )) && TTHEME_SCENE=${(L)TTHEME_SCENES[(scene % n + n) % n + 1]}
-  (( bgrel )) && TTHEME_BG_MARGIN="$bgmx $bgmy"
   [[ $applied == "$painted" ]] || { __tt_apply "$applied" && painted=$applied }
   __tt_pv_bg_commit $name
   __tt_pv_bg_close

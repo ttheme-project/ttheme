@@ -1,25 +1,28 @@
-import { closeSync, mkdtempSync, openSync, readSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type Hex, rgb } from '../core/color.ts'
 import { need } from '../core/need.ts'
 import { colorsOf } from '../core/slots.ts'
+import type { Fits } from '../core/terminals.ts'
 import { POSITIONS } from '../core/theme.ts'
-import { backgroundsDir, frameAt, type Picture, rackIn, readStore } from '../pictures/backdrop.ts'
+import { backgroundsDir, type Picture, rackIn, readStore } from '../pictures/backdrop.ts'
 import { readBackdrop } from '../pictures/conf.ts'
 import { Renderer } from '../pictures/render.ts'
+import { lawFrame } from '../pictures/stage.ts'
 import { drafted, pictureOf, Tints } from '../pictures/tints.ts'
 import type { DataHome } from '../store/paths.ts'
 import { colorless } from '../terminals/osc.ts'
 import {
   cropsInBands,
+  fitsIn,
   layersUnderCells,
   previewsPictures,
   readsFiles,
   viewsInWindow,
   viewVar,
 } from '../terminals/terminal.ts'
-import { release, SOLID, solid, transmit } from './find/screen.ts'
+import { pngSize, release, SOLID, solid, transmit } from './find/screen.ts'
 
 const COVER_ID = 2 ** 31 - 23
 const VEIL_ID = 2 ** 31 - 22
@@ -103,21 +106,6 @@ function cellRect(width: number, height: number, area: Area, cell: Cell, box: Bo
   }
 }
 
-function sizeOf(path: string): { width: number; height: number } | undefined {
-  try {
-    const fd = openSync(path, 'r')
-    const head = Buffer.alloc(24)
-    readSync(fd, head, 0, 24, 0)
-    closeSync(fd)
-
-    return head.readUInt32BE(0) === 0x89504e47
-      ? { width: head.readUInt32BE(16), height: head.readUInt32BE(20) }
-      : undefined
-  } catch {
-    return undefined
-  }
-}
-
 export class Backdrop {
   ready: () => void = () => {}
   private cell: Cell = { w: 0, h: 0 }
@@ -136,6 +124,7 @@ export class Backdrop {
   private readonly views: boolean
   private readonly banded: boolean
   private readonly files: boolean
+  private readonly fits: Fits | undefined
 
   static of(env: Env, dataHome: DataHome, name: string, terminals: readonly string[]): Backdrop | undefined {
     if (colorless(env) || !previewsPictures(env, terminals) || !(layersUnderCells(env) || viewsInWindow(env))) {
@@ -151,6 +140,7 @@ export class Backdrop {
     this.views = viewsInWindow(env)
     this.banded = cropsInBands(env)
     this.files = readsFiles(env)
+    this.fits = fitsIn(env)
   }
 
   get laid(): boolean {
@@ -198,8 +188,8 @@ export class Backdrop {
       const H = rows * this.cell.h
 
       const view = look
-        ? `${background}|${look.image}|${look.opacity}|${W}|${H}|${look.box.w}|${look.box.h}|${look.box.x}|${look.box.y}|${this.held?.at ?? 5}`
-        : `${background}||1|${W}|${H}|0|0|0|0|5`
+        ? `${background}|${look.image}|${look.opacity}|${W}|${H}|${look.box.w}|${look.box.h}|${look.box.x}|${look.box.y}|${this.held?.at ?? 5}|cover`
+        : `${background}||1|${W}|${H}|0|0|0|0|5|cover`
 
       if (view === this.viewed) {
         return ''
@@ -262,20 +252,20 @@ export class Backdrop {
 
     const colors = { name: this.name, ...colorsOf([...list]) }
     const image = drafted(held.picture, held.image, colors, this.tints)
-    const size = sizeOf(image)
+    const size = pngSize(image)
 
     if (!size) {
       return undefined
     }
 
-    const framed = frameAt(
+    const framed = lawFrame(
       size.width,
       size.height,
       area.cols * this.cell.w,
       area.rows * this.cell.h,
-      100,
-      held.at,
       held.cover && spills,
+      held.at,
+      this.fits,
     )
 
     const box = { ...framed, x: framed.x + area.col * this.cell.w, y: framed.y + area.row * this.cell.h }

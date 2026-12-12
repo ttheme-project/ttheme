@@ -11,6 +11,7 @@ import { fillSize, rescaled } from '../../pictures/backdrop.ts'
 import { canRemoveBackground, keepable, removeBackground } from '../../pictures/cutout.ts'
 import type { Pick } from '../../pictures/fit.ts'
 import type { Lane, Renderer, Shown } from '../../pictures/render.ts'
+import { type Box, stageOf } from '../../pictures/stage.ts'
 import { lineStep } from '../keys.ts'
 import type { Hit } from '../zones.ts'
 import type { Boards } from './boards.ts'
@@ -984,9 +985,14 @@ export class Trial {
     this.reveal()
   }
 
+  private stage(): Box {
+    const { cols, rows, cell, padding } = this.grid()
+
+    return stageOf(cols, rows, cell, padding).box
+  }
+
   private tryBox() {
-    const W = this.grid().cols * this.grid().cell.w
-    const H = this.grid().rows * this.grid().cell.h
+    const { w: W, h: H } = this.stage()
     const width = Math.min(W, TRY_WIDTH)
 
     return { width, height: Math.max(1, Math.round((H * width) / W)) }
@@ -1046,8 +1052,7 @@ export class Trial {
     lane?: Lane,
     tag = '',
   ): Promise<{ clear: number; path: string; opacity: number; touched: boolean }> {
-    const W = this.grid().cols * this.grid().cell.w
-    const H = this.grid().rows * this.grid().cell.h
+    const { w: W, h: H } = this.stage()
     const { width, height } = this.tryBox()
     const tune = { ...this.view.tune }
     const { coloring } = this.view

@@ -83,6 +83,11 @@ export function traitTables(): string[] {
     `typeset -ga TTHEME_PROFILES=(${having((traits) => traits.profiles === true)})`,
     `typeset -ga TTHEME_SWITCH_RESETS=(${having((traits) => traits.switchResets === true)})`,
     `typeset -ga TTHEME_UNHELD=(${having((traits) => !traits.holds)})`,
+    `typeset -gA TTHEME_FITS=(${TERMINAL_KINDS.flatMap((terminal) => {
+      const fits = traitsOf(terminal).fits
+
+      return fits ? [`${terminal} ${fits}`] : []
+    }).join(' ')})`,
   ]
 }
 

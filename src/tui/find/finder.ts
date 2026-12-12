@@ -1,6 +1,6 @@
 import { mkdtempSync } from 'node:fs'
 import { rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { linksOf, safeUrl } from '../../core/artists.ts'
@@ -27,10 +27,11 @@ import { POSITIONS } from '../../core/theme.ts'
 import * as say from '../../messages/tui/find.ts'
 import type { Pick } from '../../pictures/fit.ts'
 import { Renderer } from '../../pictures/render.ts'
+import type { Padding } from '../../pictures/stage.ts'
 import type { Homes } from '../../store/paths.ts'
 import { blurOf, coloringFor, settingDefault, stickerOf } from '../../store/wiring.ts'
 import { WIPE } from '../../terminals/graphics.ts'
-import { CLEAR } from '../../terminals/terminal.ts'
+import { CLEAR, paddingIn, reachProbe } from '../../terminals/terminal.ts'
 import type { Tone as NoticeTone } from '../bar.ts'
 import { edit, plain } from '../field.ts'
 import { Help } from '../help.ts'
@@ -95,6 +96,7 @@ export class Finder {
   private readonly view: Owns<FinderView>
   private readonly session = new AbortController()
   private cell = { w: 0, h: 0 }
+  private padding: Padding | undefined
   private cols = process.stdout.columns || 80
   private rows = process.stdout.rows || 24
   private tab = 0
@@ -108,6 +110,7 @@ export class Finder {
   private readonly scratch = mkdtempSync(join(tmpdir(), 'ttheme-find-'))
 
   private readonly start: Start | undefined
+  private readonly homes: Homes
   private readonly visit: (url: string) => boolean
   private readonly net: Net
   private readonly paint: Paint
@@ -122,6 +125,7 @@ export class Finder {
 
   constructor(homes: Homes, manifest: Manifest, entry: PaletteEntry, tag: string, io: FindIO, start?: Start) {
     this.start = start
+    this.homes = homes
     this.visit = io.visit
     this.net = io.net
     const tone = backdropTone(entry)
@@ -357,7 +361,7 @@ export class Finder {
   }
 
   private grid(): Grid {
-    return { cols: this.cols, rows: this.rows, cell: this.cell }
+    return { cols: this.cols, rows: this.rows, cell: this.cell, ...(this.padding ? { padding: this.padding } : {}) }
   }
 
   private get site(): Site | undefined {
@@ -414,10 +418,21 @@ export class Finder {
 
       try {
         const probe = new CellProbe()
-        const cell = await terminal.ask(CELL_QUERY, (event) => probe.see(event), 1000)
+        let reaches = false
+
+        const cell = await terminal.ask(
+          `${reachProbe(process.env)}${CELL_QUERY}`,
+          (event) => {
+            reaches ||= event.kind === 'graphics' && event.text.includes(';E')
+
+            return probe.see(event)
+          },
+          1000,
+        )
 
         if (cell) {
           this.cell = cell
+          this.padding = reaches ? paddingIn(process.env, { ...this.homes, home: homedir() }, cell) : undefined
           this.thumbs.holdThumbs()
 
           if (this.view.tag) {

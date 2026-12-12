@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { closeSync, openSync, readFileSync, readSync } from 'node:fs'
 import { type Profile, pagesOf } from '../../core/artists.ts'
 import type { Coloring } from '../../core/backdrop-tone.ts'
 import { BLOCKS, type Block, KEY_SPAN, type Kind, type Narrow, type Rating, SITES, unsigned } from '../../core/booru.ts'
@@ -331,6 +331,7 @@ export interface Placement {
   rows: number
   crop?: number
   z: number
+  at?: number
 }
 
 export type FindSpot =
@@ -433,6 +434,21 @@ export function place(p: Placement, cell: { w: number; h: number }): string {
   const crop = p.crop === undefined ? '' : `,x=0,y=${p.crop * cell.h},w=${p.cols * cell.w},h=${p.rows * cell.h}`
 
   return `\x1b[${p.row + 1};${p.col + 1}H\x1b_Ga=p,i=${p.id},p=${p.id}${crop},c=${p.cols},r=${p.rows},C=1,z=${p.z},q=2\x1b\\`
+}
+
+export function pngSize(path: string): { width: number; height: number } | undefined {
+  try {
+    const fd = openSync(path, 'r')
+    const head = Buffer.alloc(24)
+    readSync(fd, head, 0, 24, 0)
+    closeSync(fd)
+
+    return head.readUInt32BE(0) === 0x89504e47
+      ? { width: head.readUInt32BE(16), height: head.readUInt32BE(20) }
+      : undefined
+  } catch {
+    return undefined
+  }
 }
 
 export function unplace(id: number): string {
@@ -1911,7 +1927,7 @@ function trial(lines: Line[], images: Placement[], cols: number, rows: number, v
   const laid = shown ?? (view.sketch?.id === tile.key ? view.sketch : view.shown)
 
   if (laid) {
-    images.push({ id: TRY_ID + laid.id, path: laid.path, row: 0, col: 0, cols, rows, z: BELOW_BG })
+    images.push({ id: TRY_ID + laid.id, path: laid.path, row: 0, col: 0, cols, rows, z: BELOW_BG, at: view.tune.at })
   }
 
   if (tuning) {

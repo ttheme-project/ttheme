@@ -4,6 +4,7 @@ import { extension, previewOf, type Site } from '../../core/booru.ts'
 import { noAnswerInTime } from '../../messages/tui/find.ts'
 import type * as booru from '../../pictures/booru-net.ts'
 import type { Pick } from '../../pictures/fit.ts'
+import type { Padding } from '../../pictures/stage.ts'
 
 type Booru = typeof booru
 
@@ -26,6 +27,7 @@ export interface Grid {
   cols: number
   rows: number
   cell: { w: number; h: number }
+  padding?: Padding
 }
 
 export function describe(error: Error | string): string {

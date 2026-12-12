@@ -80,7 +80,7 @@ test('the builder frames the picture in its preview and keeps it off the slot li
   wez.load()
   wez.measured({ w: 10, h: 20 })
   const view = /ttheme_view=([A-Za-z0-9+/=]+)/.exec(wez.draw(list, 80, 24, area))?.[1] ?? ''
-  assert.match(Buffer.from(view, 'base64').toString(), /\|800\|480\|500\|250\|300\|40\|3$/)
+  assert.match(Buffer.from(view, 'base64').toString(), /\|800\|480\|500\|250\|300\|40\|3\|cover$/)
   wez.close()
 })
 

@@ -1,8 +1,9 @@
-import { existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, readFileSync, statSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 import type { Mode, Setting } from '../core/mode.ts'
 import { owned } from '../core/theme.ts'
 import { editBlock, ownColors, writeFile } from '../messages/terminals.ts'
+import type { Cell, Padding } from '../pictures/stage.ts'
 import { type DataHome, ttData, ttTerminals } from '../store/paths.ts'
 import {
   fromHome,
@@ -44,6 +45,93 @@ function ghosttyFiles(at: At, platform: NodeJS.Platform = process.platform): str
     join(at.configHome, 'ghostty', 'config.ghostty'),
     ...(platform === 'darwin' ? [join(support, 'config'), join(support, 'config.ghostty')] : []),
   ]
+}
+
+function configText(path: string): string | undefined {
+  try {
+    return statSync(path).isFile() ? readFileSync(path, 'utf8') : undefined
+  } catch {
+    return undefined
+  }
+}
+
+function included(raw: string, file: string, home: string): string | undefined {
+  const path = raw.trim().replace(/^\?/, '').replace(/^"/, '').replace(/"$/, '')
+
+  if (path === '') {
+    return undefined
+  }
+
+  return resolve(dirname(file), path.startsWith('~/') ? join(home, path.slice(2)) : path)
+}
+
+const BALANCES = new Map<string, 0 | 1 | 2>([
+  ['0', 0],
+  ['f', 0],
+  ['F', 0],
+  ['false', 0],
+  ['1', 1],
+  ['t', 1],
+  ['T', 1],
+  ['true', 1],
+  ['equal', 2],
+])
+
+export function ghosttyPadding(at: At, cell: Cell, platform: NodeJS.Platform = process.platform): Padding {
+  const files = ghosttyFiles(at, platform)
+  const seen = new Set<string>()
+  const pad = { left: 2, right: 2, top: 2, bottom: 2 }
+  let balance: 0 | 1 | 2 = 0
+  let fontSize = 0
+
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i] ?? ''
+
+    if (seen.has(file)) {
+      continue
+    }
+
+    seen.add(file)
+
+    for (const line of configText(file)?.split('\n') ?? []) {
+      const eq = line.indexOf('=')
+
+      if (eq < 0) {
+        continue
+      }
+
+      const value = line.slice(eq + 1).replaceAll(' ', '')
+      const pair = /^(\d+)(?:,(\d+))?$/.exec(value)
+
+      if (line.startsWith('window-padding-x') && pair) {
+        pad.left = Number(pair[1])
+        pad.right = Number(pair[2] ?? pair[1])
+      } else if (line.startsWith('window-padding-y') && pair) {
+        pad.top = Number(pair[1])
+        pad.bottom = Number(pair[2] ?? pair[1])
+      } else if (line.startsWith('window-padding-balance')) {
+        balance = BALANCES.get(value) ?? balance
+      } else if (line.startsWith('font-size') && /^\d+(?:\.\d+)?$/.test(value)) {
+        fontSize = Math.trunc(Number(value))
+      } else if (line.startsWith('config-file')) {
+        const next = included(line.slice(eq + 1), file, at.home)
+
+        if (next !== undefined) {
+          files.push(next)
+        }
+      }
+    }
+  }
+
+  const scale = fontSize && cell.h * 10 < fontSize * 20 ? 1 : 2
+
+  return {
+    left: pad.left * scale,
+    right: pad.right * scale,
+    top: pad.top * scale,
+    bottom: pad.bottom * scale,
+    balance,
+  }
 }
 
 function setBy(at: At, key: string): string | undefined {

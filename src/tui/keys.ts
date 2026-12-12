@@ -42,6 +42,7 @@ export type Inbound =
   | { kind: 'status' }
   | { kind: 'keyboard'; flags: number }
   | { kind: 'size'; of: 'cell' | 'window' | 'grid'; h: number; w: number }
+  | { kind: 'graphics'; text: string }
   | Mouse
 
 export const CELL_QUERY = '\x1b]1337;ReportCellSize\x07\x1b[16t\x1b[14t\x1b[18t'
@@ -211,7 +212,16 @@ function string(input: string, at: number, final: boolean, bell: boolean): Step 
     return final ? alted(input, at) : undefined
   }
 
-  return input[next + 1] === '\\' ? { events: [], end: next + 2 } : alted(input, at)
+  if (input[next + 1] !== '\\') {
+    return alted(input, at)
+  }
+
+  const body = input.slice(at + 2, next)
+
+  return {
+    events: input[at + 1] === '_' && body.startsWith('G') ? [{ kind: 'graphics', text: body.slice(1) }] : [],
+    end: next + 2,
+  }
 }
 
 function metadata(text: string) {

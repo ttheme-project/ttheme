@@ -357,13 +357,17 @@ __tt_pv_claim() {
 
 __tt_bg_cells() {
   local REPLY resp line v f probe=$'\e[16t'
-  local -i l=2 r=2 t=2 b=2 bal=0 fs=0 sc=2
+  local -i l=2 r=2 t=2 b=2 bal=0 fs=0 sc=2 i
   local -a files
+  local -A seen
   if [[ $1 != cell ]]; then
     files=(${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/config{,.ghostty})
     [[ $OSTYPE == darwin* ]] && files+=("$HOME/Library/Application Support/com.mitchellh.ghostty/config"{,.ghostty})
-    for f in $files; do
-      [[ -r $f ]] || continue
+    for (( i = 1; i <= ${#files}; i++ )); do
+      f=$files[i]
+      (( ${+seen[$f]} )) && continue
+      seen[$f]=1
+      [[ -f $f && -r $f ]] || continue
       for line in "${(@f)$(<$f)}"; do
         v=${${line#*=}// /}
         case $line in
@@ -371,6 +375,16 @@ __tt_bg_cells() {
           window-padding-y*=*) [[ $v == <->(|,<->) ]] && t=${v%%,*} b=${v##*,} ;;
           window-padding-balance*=*) case $v in (0|f|F|false) bal=0 ;; (1|t|T|true) bal=1 ;; (equal) bal=2 ;; esac ;;
           font-size*=*) [[ $v == <->(|.<->) ]] && fs=${v%%.*} ;;
+          config-file*=*)
+            v=${line#*=}
+            v=${${v#"${v%%[^[:space:]]*}"}%"${v##*[^[:space:]]}"}
+            v=${v#\?}
+            v=${${v#\"}%\"}
+            [[ -n $v ]] || continue
+            [[ $v == \~/* ]] && v=$HOME/${v#\~/}
+            [[ $v == /* ]] || v=${f:h}/$v
+            files+=("${v:a}")
+            ;;
         esac
       done
     done

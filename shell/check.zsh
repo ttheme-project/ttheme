@@ -109,15 +109,13 @@ REPLY=; __tt_b64 26 22 29
 [[ $REPLY == GhYd ]] || { print -u2 "__tt_b64 broke on 3 bytes: $REPLY"; exit 1 }
 REPLY=; __tt_b64 26 22 29 204
 [[ $REPLY == GhYdzA== ]] || { print -u2 "__tt_b64 broke on 4 bytes: $REPLY"; exit 1 }
-REPLY=; __tt_bg_place 2560 1550 0 0 714 518 1 1 100 5 cover
+REPLY=; __tt_bg_place 2560 1550 0 0 714 518 1 1 -70 0 855 518
 [[ $REPLY == "0 0 714 518 0 0 209 0 2137 1550" ]] || { print -u2 "__tt_bg_place broke on a fill: $REPLY"; exit 1 }
-REPLY=; __tt_bg_place 2045 1994 0 0 800 640 8 16 60 9 contain
+REPLY=; __tt_bg_place 2045 1994 0 0 800 640 8 16 407 256 393 384
 [[ $REPLY == "51 16 49 24 0 0 5 0 2039 1994" ]] || { print -u2 "__tt_bg_place broke on a sized corner: $REPLY"; exit 1 }
 REPLY=; pw=179 ph=50 bgcw=16 bgch=34 bgrel=1 bgpad="36 36 28 28 1" __tt_bg_surface
 [[ $REPLY == "-40 -36 2944 1773" ]] || { print -u2 "__tt_bg_surface missed Ghostty's balanced padding: $REPLY"; exit 1 }
-REPLY=; pw=179 ph=50 bgcw=16 bgch=34 bgrel=1 bgpad="36 36 28 28 1" __tt_bg_surface 1
-[[ $REPLY == "-44 -44 2952 1790" ]] || { print -u2 "__tt_bg_surface did not grow a cover's window over what the estimate cannot know: $REPLY"; exit 1 }
-REPLY=; __tt_bg_place 2560 1550 -40 -36 2944 1773 16 34 100 3 cover -1 1
+REPLY=; __tt_bg_place 2560 1550 -40 -36 2944 1773 16 34 -40 -36 2944 1782 1
 [[ $REPLY == "-3 -2 185 0 8 32 0 0 2560 1550" ]] || { print -u2 "__tt_bg_place did not lay a fill on Ghostty's padded window to the pixel: $REPLY"; exit 1 }
 REPLY=; __tt_bg_frame 2056 2560 1600 1000 199 5 contain 62
 [[ $REPLY == "1598 1990 1 -733" ]] || { print -u2 "__tt_bg_frame broke on a zoom around the face: $REPLY"; exit 1 }
@@ -1282,8 +1280,7 @@ done
   print -l "background-image = ttheme--akemi-homura@fill-50.png" "background-image-fit = cover" "background-image-opacity = 0.3" > $bgd/ttheme--akemi-homura.conf
   bgcw=14 bgch=32 pw=80 ph=24 bginc="" bgname="" TTHEME_WEZTERM_VIEW=""
   __tt_pv_bg_show ttheme/akemi-homura > $bgd/view.out
-  REPLY=; __tt_bg_frame 1880 1008 1120 768 100 5 cover
-  want="${${=TTHEME_PALETTE[ttheme/akemi-homura]}[1]}|$bgd/ttheme--akemi-homura@fill-50.png|0.3|1120|768|${REPLY// /|}|5"
+  want="${${=TTHEME_PALETTE[ttheme/akemi-homura]}[1]}|$bgd/ttheme--akemi-homura@fill-50.png|0.3|1880|1008|1880|1008|0|0|5|cover"
   [[ $(<$bgd/view.out) == $'\e]1337;SetUserVar=ttheme_view='*$'\a' && "$(print -rn -- ${${$(<$bgd/view.out)#*=ttheme_view=}%$'\a'} | b64d)" == "$want" ]] ||
     { print -u2 "a WezTerm preview hover sent the wrong view: ${(V)$(<$bgd/view.out)}, wanted $want"; exit 1 }
   __tt_pv_bg_show ttheme/akemi-homura > $bgd/view.out
@@ -1294,6 +1291,22 @@ done
   __tt_pv_bg_show ttheme/akemi-homura > /dev/null
   __tt_pv_bg_close > $bgd/view.out
   [[ $(<$bgd/view.out) == *$'\e]1337;SetUserVar=ttheme_view=\a' ]] || { print -u2 "closing preview in WezTerm left its view up"; exit 1 }
+) || exit 1
+(
+  source $TTHEME_CODE/adapters/ghostty.zsh
+  typeset -A bgsrc=() bgfill=() bgfocus=() bgsize=() bgpos=() bgop=() bgdef=() bgoff=() bgbase=() bgload=() bgshot=() bgshotkey=() bgdim=() bgtunef=() bgofff=() bgimages=() bgsent=() bgcost=()
+  typeset -a bgorder=()
+  integer bgnext=0 bgbytes=0
+  print -rn -- $'\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\x07\x58\0\0\x03\xf0\x08\x06' > $bgd/ttheme--akemi-homura@fill-50.png
+  print -l "background-image = ttheme--akemi-homura@fill-50.png" "background-image-fit = cover" "background-image-opacity = 0.3" > $bgd/ttheme--akemi-homura.conf
+  bgcw=16 bgch=34 pw=80 ph=24 bgrel=1 bgpad="36 36 28 28 1" bgmx=4 bgmy=3 bganchor=1 bgname="" bgshown="" bginc="" pvjob=""
+  __tt_pv_bg_show ttheme/akemi-homura > $bgd/shown.out
+  [[ $(<$bgd/shown.out) == *'P=999999,Q=999999,H=-3,V=-2,'*',X='*'z=-1073741826'* ]] ||
+    { print -u2 "a Ghostty preview hover did not lay its copy over the padding: ${(V)$(<$bgd/shown.out)}"; exit 1 }
+  bginc=ttheme/akemi-homura bgname=""
+  __tt_pv_bg_show ttheme/akemi-homura > $bgd/shown.out
+  [[ $(<$bgd/shown.out) == *'a=d,d=i,i=1,'* && $(<$bgd/shown.out) != *'a=p,'* ]] ||
+    { print -u2 "preview drew its own copy over the picture Ghostty already shows: ${(V)$(<$bgd/shown.out)}"; exit 1 }
 ) || exit 1
 (
   source $TTHEME_CODE/adapters/iterm2.zsh

@@ -73,7 +73,7 @@ paths:
 
 - The follower asks Ghostty through raw Apple Events addressed to the owning Ghostty's pid, never JXA's `Application(pid)`.
 - A shell records nothing and starts no follower where none can run: Linux Ghostty, tmux, the latency harness.
-- Preview lays its picture on the window's surface, padding included, balanced as Ghostty 1.4's `Size.balancePadding` does.
+- Preview and find lay a picture on the window's surface, padding included, balanced as Ghostty 1.4's `Size.balancePadding` does, from padding read through every `config-file` include in Ghostty's order.
 - Ghostty 1.3.1 and before pins the default a reset found, which `__tt_followed` covers; the parity model keeps 1.4's reset.
 - cmux is wired as Ghostty: under `TTHEME_GHOSTTY_EMBEDDED`, `__tt_reload_ghostty` signals nothing and the follower stays off.
 - BSD `pkill` skips its own ancestors: `__tt_reload_ghostty` walks up to the owning Ghostty and signals only it.

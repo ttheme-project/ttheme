@@ -37,7 +37,7 @@ paths:
 
 - find never decodes or encodes an image on its own thread: every decode, resize, tint and PNG write goes through `src/pictures/render.ts`.
 - `src/bin.ts` guards `runCli` behind `isMainThread`.
-- The try view is what installs, down to its tuning and coloring: both draw through the same `draw` and `tryOn`.
+- The try view is what installs, down to its tuning and coloring: both draw through the same `draw` and `tryOn`, on the same stage (`stageOf`).
 - Only PNG and JPEG decode; anything else goes through `sips` on macOS with `--matchTo` the sRGB profile, and `-Z` only for a picture over `MAX_PIXELS`.
 - Never widen the crop box past the image: the frame blits instead.
 - The cut a picture keeps is Vision's own, before matting.

@@ -7,6 +7,7 @@ import { MODES, SETTINGS, type Setting } from '../core/mode.ts'
 import { need } from '../core/need.ts'
 import {
   detectTerminal,
+  type Fits,
   isKnown,
   isWired,
   type Terminal,
@@ -16,12 +17,15 @@ import {
 } from '../core/terminals.ts'
 import { owned } from '../core/theme.ts'
 import { mark } from '../core/trace.ts'
+import type { Cell, Padding } from '../pictures/stage.ts'
 import { portalAppearance, portalStates } from '../store/appearance.ts'
 import { writeAtomic } from '../store/edits.ts'
 import type { Host } from '../store/host.ts'
 import { configHome, dataHome } from '../store/paths.ts'
 import { type SchemeColors, schemeLines } from './emit/konsole.ts'
+import { ghosttyPadding } from './ghostty.ts'
 import { colorless, paletteOsc, queryTerminalColors, restoreOsc, SLOT_CODES, schemeOsc, specColors } from './osc.ts'
+import type { At } from './types.ts'
 
 type Env = Record<string, string | undefined>
 
@@ -108,6 +112,22 @@ export function wipesPlacements(env: Env): boolean {
 
 export function viewsInWindow(env: Env): boolean {
   return traitsOf(detectTerminal(env)).views === true
+}
+
+export function fitsIn(env: Env): Fits | undefined {
+  return traitsOf(detectTerminal(env)).fits
+}
+
+const PROBE_ID = 2 ** 31 - 40
+
+export function reachProbe(env: Env): string {
+  return traitsOf(detectTerminal(env)).pads && !env.TMUX
+    ? `\x1b_Ga=t,f=24,s=1,v=1,i=${PROBE_ID},q=2;AAAA\x1b\\\x1b_Ga=p,i=${PROBE_ID},p=9,P=999998,Q=1,C=1,q=1\x1b\\\x1b_Ga=d,d=I,i=${PROBE_ID},q=2\x1b\\`
+    : ''
+}
+
+export function paddingIn(env: Env, at: At, cell: Cell): Padding | undefined {
+  return traitsOf(detectTerminal(env)).pads ? ghosttyPadding(at, cell) : undefined
 }
 
 export function viewVar(view: string): string {

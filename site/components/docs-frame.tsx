@@ -188,7 +188,7 @@ export function DocsFrame({
   return (
     <div class="ground flex min-h-dvh flex-col">
       <SiteHeader current={DOCS_PATH} facts={facts} wide />
-      <div data-docs class="mx-auto w-[min(1600px,calc(100%-40px))] pt-3 pb-12">
+      <div data-docs class="mx-auto w-[min(1600px,calc(100%-40px))] pt-3 pb-5">
         <docs-page class="grid grid-cols-[minmax(0,1fr)] items-start gap-3 docs-side:grid-cols-[15.5rem_minmax(0,1fr)] docs-toc:grid-cols-[15.5rem_minmax(0,1fr)_13.5rem] docs-wide:grid-cols-[16.5rem_minmax(0,1fr)_14.5rem]">
           <PopoverTrigger
             popover="docs-menu"
@@ -237,6 +237,8 @@ export function DocsFrame({
             </footer>
           </main>
           {toc.length > 0 ? <DocsToc toc={toc} /> : null}
+        </docs-page>
+        <div class="pointer-events-none sticky bottom-5 z-40 h-7">
           <LinkButton
             href="#top"
             variant="glass"
@@ -244,7 +246,7 @@ export function DocsFrame({
             aria-label="Back to Top"
             data-to-top
             hidden
-            class="fixed right-5 bottom-5 z-40 shadow-md"
+            class="pointer-events-auto absolute right-0 bottom-0 shadow-md"
           >
             <Icon node={ArrowUp} class="size-5" />
             <span
@@ -254,7 +256,7 @@ export function DocsFrame({
               Back to Top
             </span>
           </LinkButton>
-        </docs-page>
+        </div>
       </div>
       <SiteFooter facts={facts} />
     </div>

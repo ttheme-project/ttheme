@@ -1297,14 +1297,14 @@ done
   typeset -A bgsrc=() bgfill=() bgfocus=() bgsize=() bgpos=() bgop=() bgdef=() bgoff=() bgbase=() bgload=() bgshot=() bgshotkey=() bgdim=() bgtunef=() bgofff=() bgimages=() bgsent=() bgcost=()
   typeset -a bgorder=()
   integer bgnext=0 bgbytes=0
-  print -rn -- $'\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\x07\x58\0\0\x03\xf0\x08\x06' > $bgd/ttheme--akemi-homura@fill-50.png
-  print -l "background-image = ttheme--akemi-homura@fill-50.png" "background-image-fit = cover" "background-image-opacity = 0.3" > $bgd/ttheme--akemi-homura.conf
+  print -rn -- $'\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\x07\x58\0\0\x03\xf0\x08\x06' > $bgd/ttheme-project--ttheme--madoka-magica--akemi-homura@fill-50.png
+  print -l "background-image = ttheme-project--ttheme--madoka-magica--akemi-homura@fill-50.png" "background-image-fit = cover" "background-image-opacity = 0.3" > $bgd/ttheme-project--ttheme--madoka-magica--akemi-homura.conf
   bgcw=16 bgch=34 pw=80 ph=24 bgrel=1 bgpad="36 36 28 28 1" bgmx=4 bgmy=3 bganchor=1 bgname="" bgshown="" bginc="" pvjob=""
-  __tt_pv_bg_show ttheme/akemi-homura > $bgd/shown.out
+  __tt_pv_bg_show ttheme-project@ttheme/madoka-magica/akemi-homura > $bgd/shown.out
   [[ $(<$bgd/shown.out) == *'P=999999,Q=999999,H=-3,V=-2,'*',X='*'z=-1073741826'* ]] ||
     { print -u2 "a Ghostty preview hover did not lay its copy over the padding: ${(V)$(<$bgd/shown.out)}"; exit 1 }
-  bginc=ttheme/akemi-homura bgname=""
-  __tt_pv_bg_show ttheme/akemi-homura > $bgd/shown.out
+  bginc=ttheme-project@ttheme/madoka-magica/akemi-homura bgname=""
+  __tt_pv_bg_show ttheme-project@ttheme/madoka-magica/akemi-homura > $bgd/shown.out
   [[ $(<$bgd/shown.out) == *'a=d,d=i,i=1,'* && $(<$bgd/shown.out) != *'a=p,'* ]] ||
     { print -u2 "preview drew its own copy over the picture Ghostty already shows: ${(V)$(<$bgd/shown.out)}"; exit 1 }
 ) || exit 1

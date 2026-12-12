@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- In Warp, a palette whose theme file for the mode you are in is missing no longer leaves `theme = ` empty in `settings.toml`. Warp refused that file and stopped taking palettes, and the theme ttheme keeps for `ttheme off` was lost with it. Now the theme stays as it was.
+
 ## 1.2.125
 
 - On ttheme.dev, the landing ends with two new parts before its footer. Special thanks is set like an anime's ending credits: James Brooks, who handed over the name `ttheme` on npm, everyone who has contributed, and you. Under it, a terminal window sums ttheme up the way a fetch tool would: the mark, a few facts, the palette's sixteen colors and a prompt where `npx ttheme init` types itself in when you point at it, or by itself on a touch screen.

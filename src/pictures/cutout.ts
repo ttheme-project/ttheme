@@ -1,12 +1,17 @@
 import { spawn } from 'node:child_process'
+import { closeSync, openSync, readSync } from 'node:fs'
+import { release } from 'node:os'
 import { holds } from '../core/need.ts'
-import type { Rgba } from '../core/png.ts'
+import { pngHead, type Rgba } from '../core/png.ts'
 
 const TIMEOUT = 30_000
 const LEAST = 3
 const MOST = 97
 const EDGE = { from: 0.45, to: 0.75 }
 const REACH = 2
+const VISION_DARWIN = 23
+const HEAD_READ = 65_536
+const JPEG = new Set(['jpg', 'jpeg'])
 
 export const MATTING = 1
 
@@ -37,7 +42,29 @@ function run(argv) {
 }`
 
 export function canRemoveBackground(): boolean {
-  return process.platform === 'darwin'
+  return process.platform === 'darwin' && Number(release().split('.')[0]) >= VISION_DARWIN
+}
+
+export function headAlpha(path: string): boolean | undefined {
+  const head = new Uint8Array(HEAD_READ)
+  let fd: number | undefined
+
+  try {
+    fd = openSync(path, 'r')
+    const read = readSync(fd, head, 0, head.length, 0)
+
+    return pngHead(head.subarray(0, read))?.alpha
+  } catch {
+    return undefined
+  } finally {
+    if (fd !== undefined) {
+      closeSync(fd)
+    }
+  }
+}
+
+export function opaqueFile(path: string, ext: string): boolean {
+  return JPEG.has(ext) || headAlpha(path) === false
 }
 
 export function keepable(clear: number): boolean {

@@ -226,9 +226,11 @@ function trialOf(over: Partial<FindView> = {}): string[] {
     tune,
     untuned: tune,
     coloring: 'original',
+    sticker: true,
+    stickerDefault: true,
     chips: [],
     fill: 120,
-    shown: { id: 4242, clear: 24, bytes: 646_144, path: '', cut: 'on' },
+    shown: { id: 4242, clear: 24, bytes: 646_144, path: '', cut: 'on', outline: 'sticker', blocks: {} },
     ...over,
   }
 
@@ -249,7 +251,7 @@ const PARTS = {
   'find-tune': () => trialOf({ mode: { on: 'tune', field: TUNE.size } }),
   'find-loading': () =>
     trialOf({
-      shown: { id: 4241, clear: 24, bytes: 646_144, path: '', cut: 'on' },
+      shown: { id: 4241, clear: 24, bytes: 646_144, path: '', cut: 'on', outline: 'sticker', blocks: {} },
       work: { step: 'fetch', key: 4242, got: 300_000, size: 646_144 },
       loaderFrom: 0,
       beat: 99,

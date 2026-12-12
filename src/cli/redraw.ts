@@ -18,6 +18,7 @@ import {
   type Paint,
   type Picture,
   paintFor,
+  pinEdge,
   rackIn,
   readStore,
   swapped,
@@ -201,7 +202,8 @@ async function redrawAs(
   key: string | undefined,
   user: string,
 ): Promise<{ key: string; changed: boolean }> {
-  const rack = rackIn(readStore(backgroundsDir(homes.dataHome)), name)
+  const dir = backgroundsDir(homes.dataHome)
+  const rack = rackIn(readStore(dir), name)
   const picture = rack?.pictures.find((held) => held.key === (key ?? rack.active))
 
   if (!rack || !picture) {
@@ -213,10 +215,16 @@ async function redrawAs(
       ? coloringOf(picture) === change.coloring
       : change.edge === null
         ? picture.edge === undefined
-        : edgeOf(picture) === change.edge
+        : picture.edge === change.edge
 
   if (same) {
     return { key: picture.key, changed: false }
+  }
+
+  if ('edge' in change && change.edge !== null && edgeOf(dir, picture) === change.edge) {
+    pinEdge(homes.dataHome, name, picture.key, change.edge)
+
+    return { key: picture.key, changed: true }
   }
 
   const view = viewOf(homes)

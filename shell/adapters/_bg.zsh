@@ -320,7 +320,7 @@ __tt_bg_coloring() {
 __tt_bg_edge() {
   local key=${1##*:}
   [[ $1 == *:* ]] || key=${bgact[$1]}
-  REPLY=${${=bgedges[${1%:*}:$key]}[1]:-cut}
+  REPLY=${${=bgedges[${1%:*}:$key]}[1]}
 }
 
 __tt_bg_edge_picked() {
@@ -727,8 +727,8 @@ __tt_pv_bg_reset() {
   for img in ${(k)bgsrc[(I)${(b)1}(|:*)]}; do
     unset "bgsrc[$img]"
   done
-  for img in ${(k)bgcolors[(I)${(b)1}:*]} ${(k)bgcred[(I)${(b)1}:*]} ${(k)bgpage[(I)${(b)1}:*]} ${(k)bgprof[(I)${(b)1}:*]}; do
-    unset "bgcolors[$img]" "bgcred[$img]" "bgpage[$img]" "bgprof[$img]"
+  for img in ${(k)bgcolors[(I)${(b)1}:*]} ${(k)bgedges[(I)${(b)1}:*]} ${(k)bgcred[(I)${(b)1}:*]} ${(k)bgpage[(I)${(b)1}:*]} ${(k)bgprof[(I)${(b)1}:*]}; do
+    unset "bgcolors[$img]" "bgedges[$img]" "bgcred[$img]" "bgpage[$img]" "bgprof[$img]"
   done
   unset "bgview[$1]" "bgswap[$1]"
 }
@@ -845,11 +845,15 @@ __tt_pv_bg_reedge() {
       return 0
     fi
     __tt_bg_edge $tpick
-    [[ $want == "$REPLY" ]] && return 0
-    case $want in
-      whole) note="Drawing it whole, with its own background" ;;
-      cut) note="Cutting it out" ;;
-    esac
+    if [[ $want == "$REPLY" ]]; then
+      __tt_bg_edge_picked $tpick && return 0
+      note="Keeping this edge when the Sticker setting changes"
+    else
+      case $want in
+        whole) note="Drawing it whole, with its own background" ;;
+        cut) note="Cutting it out" ;;
+      esac
+    fi
   fi
   __tt_pv_tune_stage
   __tt_pv_bg_commit $name

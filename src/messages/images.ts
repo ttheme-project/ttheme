@@ -38,11 +38,13 @@ export function edgeBlocked(why: EdgeBlock): string {
     case 'bare':
       return 'It came without a background, so original looks the same as cut'
     case 'uncut':
-      return 'Cutting out needs a Mac'
+      return 'Cutting out needs macOS 14 or later'
     case 'off':
       return "Remove bg is off in find's filters"
     case 'failed':
       return 'Cutting it out failed on this picture'
+    case 'partial':
+      return 'It is partly see-through, so find kept it as it came'
     case 'fills':
       return 'It fills the window, so it takes no white edge'
   }

@@ -1,15 +1,14 @@
-import { closeSync, existsSync, mkdirSync, openSync, readSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, rmSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import type { Tone } from '../../core/backdrop-tone.ts'
 import { extension, fileOf, type Post, postKey, type Rendition, rendition, type Site } from '../../core/booru.ts'
 import type { PaletteEntry } from '../../core/manifest.ts'
 import { need } from '../../core/need.ts'
 import { type Edge, type EdgeBlocks, resized, TUNE, TUNE_EDGES, TUNE_SIZE_LEAST } from '../../core/picture-panel.ts'
-import { pngHead } from '../../core/png.ts'
 import { edgeBlocked } from '../../messages/images.ts'
 import * as say from '../../messages/tui/find.ts'
 import { fillSize, rescaled } from '../../pictures/backdrop.ts'
-import { canRemoveBackground, keepable, removeBackground } from '../../pictures/cutout.ts'
+import { canRemoveBackground, keepable, opaqueFile, removeBackground } from '../../pictures/cutout.ts'
 import type { Pick } from '../../pictures/fit.ts'
 import type { Lane, Renderer, Shown } from '../../pictures/render.ts'
 import { type Box, stageOf } from '../../pictures/stage.ts'
@@ -31,31 +30,7 @@ const TRY_WIDTH = 1280
 
 const TUNED_HELD = 16
 
-const HEAD_READ = 65_536
-
 const JPEG = new Set(['jpg', 'jpeg'])
-
-function opaqueFile(path: string, ext: string): boolean {
-  if (JPEG.has(ext)) {
-    return true
-  }
-
-  const head = new Uint8Array(HEAD_READ)
-  let fd: number | undefined
-
-  try {
-    fd = openSync(path, 'r')
-    const read = readSync(fd, head, 0, head.length, 0)
-
-    return pngHead(head.subarray(0, read))?.alpha === false
-  } catch {
-    return false
-  } finally {
-    if (fd !== undefined) {
-      closeSync(fd)
-    }
-  }
-}
 
 const STEPS = new Map([
   ['left', -1],
@@ -572,6 +547,7 @@ export class Trial {
 
   private begin(tile: Tile, wait: number): void {
     this.cancel()
+    this.view.sticker = this.view.stickerDefault
     const job: Job = { control: new AbortController() }
     this.job = job
 
@@ -1121,7 +1097,7 @@ export class Trial {
     using: 'plain' | 'cut',
     lane?: Lane,
     tag = '',
-  ): Promise<{ clear: number; path: string; opacity: number; outline: Edge; touched: boolean }> {
+  ): Promise<{ clear: number; path: string; opacity: number; outline: Edge; stands: boolean; touched: boolean }> {
     const { w: W, h: H } = this.stage()
     const { width, height } = this.tryBox()
     const tune = { ...this.view.tune }
@@ -1149,7 +1125,7 @@ export class Trial {
     if (known && existsSync(path)) {
       current.fill = known.fill
 
-      return { clear: known.clear, path, opacity: known.opacity, outline: known.outline, touched }
+      return { clear: known.clear, path, opacity: known.opacity, outline: known.outline, stands: known.stands, touched }
     }
 
     let job = this.rendering.get(path)
@@ -1201,7 +1177,7 @@ export class Trial {
     const made = await job
     current.fill = made.fill
 
-    return { clear: made.clear, path, opacity: made.opacity, outline: made.outline, touched }
+    return { clear: made.clear, path, opacity: made.opacity, outline: made.outline, stands: made.stands, touched }
   }
 
   private keepTuned(path: string): void {
@@ -1228,7 +1204,7 @@ export class Trial {
     const using = current.using
     const { coloring, sticker } = this.view
     const asked = this.view.tune.opacity
-    const { clear, path, opacity, outline, touched } = await this.render(current, using)
+    const { clear, path, opacity, outline, stands, touched } = await this.render(current, using)
 
     if (
       this.current !== current ||
@@ -1256,17 +1232,19 @@ export class Trial {
       path,
       cut: current.cut ? (using === 'cut' ? 'on' : 'off') : current.failed ? 'failed' : 'none',
       outline,
-      blocks: this.blocksOf(current, outline, sticker),
+      blocks: this.blocksOf(current, outline, stands),
     }
   }
 
-  private blocksOf(current: Current, outline: Edge, sticker: boolean): EdgeBlocks {
+  private blocksOf(current: Current, outline: Edge, stands: boolean): EdgeBlocks {
+    const fills: EdgeBlocks = outline !== 'whole' && !stands ? { sticker: 'fills' } : {}
+
     if (current.cut) {
-      return sticker && outline === 'cut' ? { sticker: 'fills' } : {}
+      return fills
     }
 
     if (outline !== 'whole') {
-      return { whole: 'bare', ...(sticker && outline === 'cut' ? { sticker: 'fills' } : {}) }
+      return { whole: 'bare', ...fills }
     }
 
     const why = current.failed
@@ -1275,7 +1253,7 @@ export class Trial {
         ? 'uncut'
         : this.settings.setting('TTHEME_FIND_REMOVE_BG') === 'off'
           ? 'off'
-          : 'failed'
+          : 'partial'
 
     return { cut: why, sticker: why }
   }

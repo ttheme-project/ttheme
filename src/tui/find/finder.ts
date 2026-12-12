@@ -321,7 +321,6 @@ export class Finder {
       entry,
       tone,
       blurring,
-      sticker,
       signal: this.signal,
       renders: this.renders,
       kept: this.kept,

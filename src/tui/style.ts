@@ -154,6 +154,7 @@ export function closing(text: string): string {
   let italic = false
   let under = false
   let reverse = false
+  let strike = false
   let fg = false
   let bg = false
 
@@ -175,7 +176,7 @@ export function closing(text: string): string {
       }
 
       if (code === 0) {
-        weight = italic = under = reverse = fg = bg = false
+        weight = italic = under = reverse = strike = fg = bg = false
       } else if (code === 1 || code === 2) {
         weight = true
       } else if (code === 22) {
@@ -186,6 +187,8 @@ export function closing(text: string): string {
         under = code === 4
       } else if (code === 7 || code === 27) {
         reverse = code === 7
+      } else if (code === 9 || code === 29) {
+        strike = code === 9
       } else if (code === 38 || code === 48) {
         fg ||= code === 38
         bg ||= code === 48
@@ -202,7 +205,15 @@ export function closing(text: string): string {
     }
   }
 
-  const off = [weight && '22', italic && '23', under && '24', reverse && '27', fg && '39', bg && '49'].filter(Boolean)
+  const off = [
+    weight && '22',
+    italic && '23',
+    under && '24',
+    reverse && '27',
+    strike && '29',
+    fg && '39',
+    bg && '49',
+  ].filter(Boolean)
 
   return off.length > 0 ? csi(off.join(';')) : ''
 }

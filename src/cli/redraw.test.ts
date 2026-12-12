@@ -13,6 +13,7 @@ import {
   colorsOf,
   dropImage,
   edgeBlocks,
+  edgeOf,
   installBackdrop,
   owedOf,
   type Picture,
@@ -308,13 +309,16 @@ test('an edge picked for one picture holds when the Sticker setting changes, and
 })
 
 test('an edge that would change nothing or cannot be drawn is blocked, with why', () => {
-  const picture = install(home('dark'))
-  const { cut: _cut, sticker: _sticker, ...uncut } = picture
-  assert.deepEqual(edgeBlocks({ ...uncut, outline: 'cut' }, true), { whole: 'bare' })
-  assert.deepEqual(edgeBlocks({ ...uncut, outline: 'whole' }, false), { cut: 'uncut', sticker: 'uncut' })
-  assert.deepEqual(edgeBlocks({ ...uncut, outline: 'whole' }, true), {})
-  assert.deepEqual(edgeBlocks({ ...picture, cut: 'c.png', outline: 'cut', sticker: 1 }, true), { sticker: 'fills' })
-  assert.deepEqual(edgeBlocks({ ...uncut, cut: 'c.png', outline: 'cut' }, false), {})
+  const at = home('dark')
+  const dir = backgroundsDir(at.dataHome)
+  const { cut: _cut, sticker: _sticker, outline: _outline, fills: _fills, ...uncut } = install(at)
+  assert.deepEqual(edgeBlocks(dir, { ...uncut, outline: 'cut' }, true), { whole: 'bare' })
+  assert.deepEqual(edgeBlocks(dir, { ...uncut, outline: 'whole' }, false), { cut: 'uncut', sticker: 'uncut' })
+  assert.deepEqual(edgeBlocks(dir, { ...uncut, outline: 'whole' }, true), {})
+  assert.deepEqual(edgeBlocks(dir, { ...uncut, cut: 'c.png', outline: 'cut', fills: true }, true), { sticker: 'fills' })
+  assert.deepEqual(edgeBlocks(dir, { ...uncut, cut: 'c.png', outline: 'cut' }, false), {})
+  assert.equal(edgeOf(dir, { ...uncut, cut: 'c.png', sticker: 1 }), 'sticker')
+  assert.equal(edgeOf(dir, { ...uncut, edge: 'sticker', outline: 'cut' }), 'cut')
 })
 
 test('a listed picture whose fetch failed is owed until it arrives, and one the user dropped is not', async () => {

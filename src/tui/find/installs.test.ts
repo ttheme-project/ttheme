@@ -50,7 +50,6 @@ test('leaving while an install waits behind the render on its way installs it be
     entry: { name: 'ann@pastel/tamsin' } as never,
     tone: {} as never,
     blurring: 0,
-    sticker: false,
     signal: session.signal,
     renders: { run: async () => undefined } as never,
     kept: { profile: async () => {}, links: () => ({}), owned: () => {} } as never,

@@ -53,7 +53,6 @@ interface Host {
   entry: PaletteEntry
   tone: Tone
   blurring: number
-  sticker: boolean
   signal: AbortSignal
   renders: Renderer
   kept: Kept
@@ -80,7 +79,6 @@ export class Installs {
   private readonly entry: PaletteEntry
   private readonly tone: Tone
   private readonly blurring: number
-  private readonly sticker: boolean
   private readonly signal: AbortSignal
   private readonly renders: Renderer
   private readonly kept: Kept
@@ -102,7 +100,6 @@ export class Installs {
     this.entry = host.entry
     this.tone = host.tone
     this.blurring = host.blurring
-    this.sticker = host.sticker
     this.signal = host.signal
     this.renders = host.renders
     this.kept = host.kept
@@ -181,14 +178,14 @@ export class Installs {
     const tune = toTune(view.tune, view.untuned)
     const pick = this.boards.posts.get(current.key)
     const { size, at, opacity } = view.tune
-    const outline = view.shown?.outline
+    const cutOut = view.shown !== undefined && view.shown.outline !== 'whole'
 
     this.queue.push({
       current,
       tune,
       coloring: view.coloring,
       sticker: view.sticker,
-      ...(view.sticker !== this.sticker && outline && outline !== 'whole' ? { edge: outline } : {}),
+      ...(view.sticker !== view.stickerDefault && cutOut ? { edge: view.sticker ? 'sticker' : 'cut' } : {}),
       framing: tune ? `  ${size === 'fill' ? 'fill' : `${size}%`}  ${POSITIONS[at - 1]}  ${opacity.toFixed(2)}` : '',
       post: pick?.post,
       profiled: pick

@@ -114,6 +114,7 @@ export interface Shown {
   fill: number
   opacity: number
   outline: Edge
+  stands: boolean
 }
 
 interface Redraw {
@@ -224,7 +225,7 @@ async function work(task: Task): Promise<number | boolean | Look | Picture | Sho
     mkdirSync(dirname(task.to), { recursive: true })
     writeFileSync(task.to, encodeRgba(image))
 
-    return { clear: held.clear, fill, opacity, outline: held.inked.outline }
+    return { clear: held.clear, fill, opacity, outline: held.inked.outline, stands: held.inked.stands }
   }
 
   const image = decodeImage(new Uint8Array(readFileSync(task.from)), MAX_PIXELS)

@@ -196,8 +196,8 @@ edge like a sticker. **Sticker** in `alt+c` or `TTHEME_BG_STICKER=off` leaves th
 edge as it was cut. The panel's **Edge** row picks it for one picture:
 **original** draws the whole picture with its own background, **cut** the cut-out
 without the white edge and **sticker** with it. A picture keeps the edge you pick
-when the setting changes, marked `↺`, and `=` on the row puts it back on the
-setting. On a picture that was never cut, **cut** and **sticker** cut it out on
+when the setting changes, marked `↺`, even the edge it already shows, and `=`
+on the row puts it back on the setting. On a picture that was never cut, **cut** and **sticker** cut it out on
 your Mac first (macOS `>=14`). A choice that would change nothing, such as
 **sticker** on a picture that fills the window, is struck through, and picking it
 says why.

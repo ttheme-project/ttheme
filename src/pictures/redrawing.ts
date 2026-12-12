@@ -17,7 +17,7 @@ import {
   standingOf,
   stickerFor,
 } from './backdrop.ts'
-import { canRemoveBackground, removeBackground } from './cutout.ts'
+import { canRemoveBackground, keepable, removeBackground } from './cutout.ts'
 
 export const TIMEOUT = 90_000
 
@@ -84,6 +84,7 @@ export async function redrawOne(
     return null
   }
 
+  const original = held.original
   const { edge: kept, ...set } = held
   const picked = edge === undefined ? kept : (edge ?? undefined)
   const picture: Picture = picked ? { ...set, edge: picked } : set
@@ -115,11 +116,11 @@ export async function redrawOne(
   if (picture.edge !== undefined) {
     const image = originalOf(dir, picture)()
 
-    if (transparency(image) > 0) {
+    if (keepable(transparency(image))) {
       return again(() => image, false)
     }
 
-    const cut = await cutOut(join(dir, picture.original))
+    const cut = await cutOut(join(dir, original)).catch(() => undefined)
 
     return cut && cutAlpha(image, cut, 3) ? again(() => image, true) : null
   }
@@ -128,7 +129,7 @@ export async function redrawOne(
     const image = originalOf(dir, picture)()
 
     if (transparency(image) === 0 && wasCut(dir, picture)) {
-      const cut = await cutOut(join(dir, picture.original))
+      const cut = await cutOut(join(dir, original))
 
       if (!cut || !cutAlpha(image, cut, 3)) {
         return null

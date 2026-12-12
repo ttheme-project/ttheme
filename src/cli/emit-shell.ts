@@ -69,7 +69,7 @@ function specOf(colors: Colors): string {
 
 export function panelTables(): string[] {
   const order = [TUNE.size, TUNE.position, TUNE.opacity, TUNE.colors, TUNE.edge]
-  const blocks: EdgeBlock[] = ['bare', 'uncut', 'off', 'failed', 'fills']
+  const blocks: EdgeBlock[] = ['bare', 'uncut', 'off', 'failed', 'partial', 'fills']
 
   return [
     `typeset -ga TTHEME_PANEL_LABELS=(${order.map((at) => TUNE_ROWS[at].label).join(' ')})`,

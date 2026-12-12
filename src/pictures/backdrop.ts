@@ -48,7 +48,7 @@ import { listing, writeAtomic } from '../store/edits.ts'
 import { LOOK_SEP, lookName, lookParts } from '../store/looks.ts'
 import { type DataHome, ttData } from '../store/paths.ts'
 import { CONF_FIT, CONF_IMAGE, CONF_INCLUDE, CONF_OPACITY, CONF_OPTIONAL, CONF_POSITION } from './conf.ts'
-import { canRemoveBackground, MATTING, matte } from './cutout.ts'
+import { canRemoveBackground, headAlpha, keepable, MATTING, matte } from './cutout.ts'
 
 const FILL = { width: 2560, height: 1550 }
 const FIGURE = 2560
@@ -356,6 +356,7 @@ export interface Inked {
   peak: (light: boolean) => Hex
   open: Sides
   outline: Edge
+  stands: boolean
 }
 
 function bandOf(box: Box, clear: number, open: Sides): number {
@@ -400,7 +401,8 @@ export function inked(source: Rgba, cut = false, sticker = false): Inked {
     plain,
     peak,
     open: drawn ? sides : CLOSED,
-    outline: drawn ? 'sticker' : cut || clear >= PLACEMENT.stands ? 'cut' : 'whole',
+    outline: drawn ? 'sticker' : cut || keepable(clear) ? 'cut' : 'whole',
+    stands: clear >= PLACEMENT.stands,
   }
 }
 
@@ -410,8 +412,8 @@ interface Inks {
 }
 
 type Drawing =
-  | ({ coloring: 'tone'; focus: number; outline: Edge; dark: Inks; light: Inks } & Inks)
-  | { coloring: 'original'; figure: Rgba; fill: Rgba; focus: number; outline: Edge; peak: Hex }
+  | ({ coloring: 'tone'; focus: number; outline: Edge; stands: boolean; dark: Inks; light: Inks } & Inks)
+  | { coloring: 'original'; figure: Rgba; fill: Rgba; focus: number; outline: Edge; stands: boolean; peak: Hex }
 
 function draw(
   source: Rgba,
@@ -437,6 +439,7 @@ function draw(
       fill: blurColors(placeColors(image, frame, width, height), blurring),
       focus: frame.focus,
       outline: held.outline,
+      stands: held.stands,
       peak: held.peak(light),
     }
   }
@@ -453,7 +456,15 @@ function draw(
   const dark = inks(false)
   const lit = inks(true)
 
-  return { coloring, ...(light ? lit : dark), focus: frame.focus, outline: held.outline, dark, light: lit }
+  return {
+    coloring,
+    ...(light ? lit : dark),
+    focus: frame.focus,
+    outline: held.outline,
+    stands: held.stands,
+    dark,
+    light: lit,
+  }
 }
 
 function shade(mask: Mask, background: Hex, tone: Hex, opacity: number): Rgba {
@@ -568,6 +579,7 @@ export interface Picture {
   sticker?: number
   edge?: Edge
   outline?: Edge
+  fills?: true
   light?: true
   tried?: Attempt
 }
@@ -663,25 +675,58 @@ export function stickerFor(picture: Picture, sticker: boolean): boolean {
   return picture.edge === undefined ? sticker : picture.edge === 'sticker'
 }
 
-export function edgeOf(picture: Picture): Edge {
-  return picture.edge ?? picture.outline ?? (picture.cut === undefined ? 'whole' : picture.sticker ? 'sticker' : 'cut')
+function cameCut(dir: string, picture: Picture): boolean {
+  if (picture.cut !== undefined) {
+    return false
+  }
+
+  if (picture.outline !== undefined) {
+    return picture.outline !== 'whole'
+  }
+
+  return picture.original !== undefined && headAlpha(join(dir, picture.original)) === true
 }
 
-export function edgeBlocks(picture: Picture, cuts: boolean): EdgeBlocks {
-  const bare = picture.cut === undefined && picture.outline !== undefined && picture.outline !== 'whole'
+export function edgeOf(dir: string, picture: Picture): Edge {
+  if (picture.outline) {
+    return picture.outline
+  }
+
+  return picture.cut !== undefined || cameCut(dir, picture) ? (picture.sticker ? 'sticker' : 'cut') : 'whole'
+}
+
+export function edgeBlocks(dir: string, picture: Picture, cuts: boolean): EdgeBlocks {
+  const bare = cameCut(dir, picture)
   const uncut = picture.cut === undefined && !bare && !cuts
-  const fills = picture.sticker !== undefined && picture.outline === 'cut'
 
   return {
     ...(bare ? { whole: 'bare' } : {}),
-    ...(uncut ? { cut: 'uncut', sticker: 'uncut' } : fills ? { sticker: 'fills' } : {}),
+    ...(uncut ? { cut: 'uncut', sticker: 'uncut' } : picture.fills ? { sticker: 'fills' } : {}),
   }
 }
 
-function edgeLine(picture: Picture, cuts: boolean): string {
-  const blocked = Object.entries(edgeBlocks(picture, cuts)).map(([edge, why]) => `${edge}:${why}`)
+function edgeLine(dir: string, picture: Picture, cuts: boolean): string {
+  const blocked = Object.entries(edgeBlocks(dir, picture, cuts)).map(([edge, why]) => `${edge}:${why}`)
 
-  return `# edge ${picture.key} ${edgeOf(picture)} ${picture.edge ? 'picked' : 'set'} ${blocked.join(',') || '-'}`
+  return `# edge ${picture.key} ${edgeOf(dir, picture)} ${picture.edge ? 'picked' : 'set'} ${blocked.join(',') || '-'}`
+}
+
+export function pinEdge(dataHome: DataHome, name: string, key: string, edge: Edge): void {
+  const dir = backgroundsDir(dataHome)
+  const store = readStore(dir)
+  const picture = rackIn(store, name)?.pictures.find((held) => held.key === key)
+
+  if (!picture) {
+    throw new Error(`${name} has no picture ${key}`)
+  }
+
+  picture.edge = edge
+
+  if (edge !== 'sticker') {
+    delete picture.sticker
+  }
+
+  save(dir, store, [name])
 }
 
 export function colorsOf(entry: Colors): Colors {
@@ -828,7 +873,7 @@ function confText(dir: string, rack: Rack): string {
         .join(' '),
     ),
     ...rack.pictures.filter((held) => coloringOf(held) === 'original').map((held) => `# colors ${held.key} original`),
-    ...rack.pictures.map((held) => edgeLine(held, canRemoveBackground())),
+    ...rack.pictures.map((held) => edgeLine(dir, held, canRemoveBackground())),
     ...rack.pictures.flatMap(creditLines),
     ...imageLines(dir, picture),
     '',
@@ -1450,6 +1495,7 @@ export function installBackdrop(
     ...(sticker ? { sticker: STICKERING } : {}),
     ...(edge ? { edge } : {}),
     outline: drawing.outline,
+    ...(drawing.outline !== 'whole' && !drawing.stands ? { fills: true as const } : {}),
   }
 
   const old = rack.pictures.find((held) => held.key === key)
@@ -1747,6 +1793,7 @@ function adopted(
   sticker: number | undefined,
   outline: Edge | undefined,
   edge: Edge | undefined,
+  fills: boolean | undefined,
 ): Picture {
   const next: Picture = {
     ...picture,
@@ -1771,6 +1818,12 @@ function adopted(
     next.outline = outline
   } else {
     delete next.outline
+  }
+
+  if (fills === true) {
+    next.fills = true
+  } else if (fills === false) {
+    delete next.fills
   }
 
   if (edge) {
@@ -1882,6 +1935,7 @@ export function redrawn(
     sticker ? STICKERING : undefined,
     drawing.outline,
     edge,
+    drawing.outline === 'whole' ? undefined : !drawing.stands,
   )
 }
 
@@ -1913,6 +1967,7 @@ export function swapped(
         picture.sticker,
         picture.outline,
         picture.edge,
+        undefined,
       )
     : null
 }

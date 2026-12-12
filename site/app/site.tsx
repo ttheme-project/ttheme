@@ -8,6 +8,7 @@ import { Home } from '@/components/home'
 import { Missing } from '@/components/missing'
 import { FoundView, HERO_SIZES, WorkView } from '@/components/work-page'
 import { MarketplaceWorkspace } from '@/components/workspace'
+import listed from '@/contributors.json' with { type: 'json' }
 import { CREDITS_PATH } from '@/lib/art'
 import { RESTORE_SCRIPT } from '@/lib/builder'
 import { builderData, starts } from '@/lib/builder-page'
@@ -40,6 +41,7 @@ import { searchPalette } from '@/lib/search-data'
 import { crumbs, ORIGIN, ROBOTS, siteGraph, sitemapXml } from '@/lib/seo'
 import { readShared, type Shared } from '@/lib/share'
 import { faviconIco, touchIconPng } from '@/lib/tab-icon'
+import type { Credited } from '@/lib/thanks'
 import { BUILTIN, type Marketplace, type Theme } from '@/lib/themes'
 import {
   browseCategoryMeta,
@@ -62,6 +64,8 @@ import { ansiStyle, byWork, leadOf, leadsOf, WORK_PATH, workEntries, workPath } 
 import repo from '@/repo.json' with { type: 'json' }
 import pkg from '../../package.json' with { type: 'json' }
 import { type Page, page } from './document'
+
+const CONTRIBUTORS: readonly Credited[] = listed
 
 const known = {
   version: pkg.version,
@@ -432,7 +436,14 @@ export const site = new Elysia({ name: 'site' })
         head: `${leadScript(cast)};${LEAD_ENTRY_SCRIPT}`,
         preload: { src: stickers[lead.name] as string, srcset: stickerSet(stickers, lead.name), sizes: STICKER_SIZES },
       },
-      <Home themes={themes} features={features} facts={facts} terminals={assets.terminals} stickers={stickers} />,
+      <Home
+        themes={themes}
+        features={features}
+        facts={facts}
+        terminals={assets.terminals}
+        stickers={stickers}
+        contributors={CONTRIBUTORS}
+      />,
     )
   })
   .get(

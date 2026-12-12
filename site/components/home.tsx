@@ -3,6 +3,7 @@ import type { Facts } from '@/lib/facts'
 import type { HomeFeatures } from '@/lib/home-features'
 import { castOf } from '@/lib/lead-cast'
 import { json } from '@/lib/render'
+import type { Credited } from '@/lib/thanks'
 import type { Theme } from '@/lib/themes'
 import { leadsOf } from '@/lib/works'
 import { ArtCallDialog } from './art-call'
@@ -65,12 +66,14 @@ export function Home({
   facts,
   terminals,
   stickers,
+  contributors,
 }: {
   themes: Theme[]
   features: HomeFeatures
   facts: Facts
   terminals: Record<string, string>
   stickers: Record<string, string>
+  contributors: readonly Credited[]
 }) {
   const leads = leadsOf(themes)
   const cast = castOf(themes)
@@ -126,7 +129,7 @@ export function Home({
           </section>
         </div>
 
-        <Thanks />
+        <Thanks contributors={contributors} />
 
         <div class="mx-auto grid w-[min(1280px,calc(100%-40px))] grid-cols-[minmax(0,1fr)]">
           <HomeFetch facts={facts} />

@@ -1,6 +1,6 @@
 import { siGithub } from 'simple-icons'
 import { BrandIcon, NewTab } from '@/lib/icons'
-import { avatarOf, CONTRIBUTORS, NAMED_BY, profileOf, type Thanked } from '@/lib/thanks'
+import { avatarOf, type Credited, NAMED_BY, profileOf, type Thanked } from '@/lib/thanks'
 import { Mark } from './mark'
 
 function Avatar({ person, size }: { person: Thanked; size: 64 | 84 }) {
@@ -48,7 +48,7 @@ function Contributor({ person }: { person: Thanked }) {
   )
 }
 
-export function Thanks() {
+export function Thanks({ contributors }: { contributors: readonly Credited[] }) {
   return (
     <section aria-labelledby="thanks" data-credits>
       <div data-credit>
@@ -64,13 +64,13 @@ export function Thanks() {
         <NamedBy person={NAMED_BY} />
       </div>
 
-      {CONTRIBUTORS.length > 0 ? (
+      {contributors.length > 0 ? (
         <div data-credit>
           <h3 class="text-xs font-bold tracking-caps text-muted-foreground uppercase">Contributors</h3>
           <ul class="flex flex-wrap justify-center gap-x-8 gap-y-6">
-            {CONTRIBUTORS.map((person) => (
+            {contributors.map(({ login, id }) => (
               <li>
-                <Contributor person={person} />
+                <Contributor person={{ login, id, name: login }} />
               </li>
             ))}
           </ul>

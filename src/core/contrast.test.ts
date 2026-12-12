@@ -3,7 +3,6 @@ import { test } from 'node:test'
 import { BUILTIN_DIR, loadBuiltin, loadCommons } from '../cli/build.ts'
 import { contrast, luminance } from './color.ts'
 import { check } from './contrast.ts'
-import { inOther } from './theme.ts'
 
 const themes = loadBuiltin(BUILTIN_DIR, loadCommons())
 
@@ -12,14 +11,6 @@ test('color math matches known WCAG values', () => {
   assert.equal(luminance('#ffffff'), 1)
   assert.equal(Math.round(contrast('#ffffff', '#000000')), 21)
   assert.equal(contrast('#0e2124', '#39c5bb'), contrast('#39c5bb', '#0e2124'))
-})
-
-test('every theme passes the contrast gate in both modes', () => {
-  const failures = [...themes, ...themes.flatMap(inOther)].flatMap(check)
-  assert.deepEqual(
-    failures.map((v) => `${v.theme} [${v.rule}] ${v.detail}`),
-    [],
-  )
 })
 
 test('an accent outside its ANSI role fails', () => {

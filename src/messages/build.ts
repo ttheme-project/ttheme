@@ -28,18 +28,6 @@ export function needsBun(): string {
   return 'needs bun, run it from a checkout with `bun src/bin.ts build`'
 }
 
-export function inOtherMode(palette: string): string {
-  return `${palette} in its other mode`
-}
-
-export function violation(palette: string, rule: string, detail: string): string {
-  return `  ✗ ${palette} [${rule}] ${detail}`
-}
-
-export function violationCount(count: number): string {
-  return `${count} contrast violation(s), fix the palette`
-}
-
 export function emitted(id: string, label: string): string {
   return `  ${row(id, label)}`
 }

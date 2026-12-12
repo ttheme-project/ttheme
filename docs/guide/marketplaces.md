@@ -19,9 +19,9 @@ name. `ttheme-project@ttheme/evangelion/ayanami-rei` is the built-in ayanami-rei
 and a palette of no work leaves the work out, as `alice@pastel/dusk`. A name
 typed alone works when only one palette has it, and `tab` completes full names.
 
-A palette is colors in a TOML file, never code. Nobody reviews a marketplace, and
-only the built-in palettes must pass every contrast check before they ship;
-Browse shows the numbers of the rest. To make your own, see
+A palette is colors in a TOML file, never code. Nobody reviews a marketplace,
+and no palette has to pass the contrast checks, a built-in one included: Browse
+shows every palette's numbers. To make your own, see
 [Make a Palette](make.md#publish-a-marketplace).
 
 ## Add Palettes

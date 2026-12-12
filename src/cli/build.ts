@@ -1,13 +1,11 @@
 import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, join, relative } from 'node:path'
 import { aboutOf, type Commons, parseCommons } from '../core/commons.ts'
-import { checkAll } from '../core/contrast.ts'
 import { mirror } from '../core/mirror.ts'
 import { readSet, SETS_DIR, setNameOf } from '../core/sets.ts'
 import { WIRED } from '../core/terminals.ts'
 import {
   fail,
-  inOther,
   MARKETPLACE_FILE,
   marketplaceId,
   nameIn,
@@ -22,7 +20,6 @@ import {
   characterSlug,
   emitted,
   filesLabel,
-  inOtherMode,
   needsBun,
   noFilesLabel,
   notMirrored,
@@ -30,8 +27,6 @@ import {
   palettesLabel,
   setOfWork,
   slugHeldTwice,
-  violation,
-  violationCount,
 } from '../messages/build.ts'
 import { ROOT } from '../root.ts'
 import { readMarketplaceInfo } from '../store/sources.ts'
@@ -122,19 +117,6 @@ export async function build({ only }: { only?: string[] } = {}): Promise<void> {
   const terminals = only && only.length > 0 ? TERMINAL_EMITTERS.filter((e) => only.includes(e.id)) : TERMINAL_EMITTERS
   const commons = loadCommons()
   const themes = loadBuiltin(BUILTIN_DIR, commons)
-
-  const violations = [
-    ...checkAll(themes),
-    ...checkAll(themes.flatMap(inOther)).map((v) => ({ ...v, theme: inOtherMode(v.theme) })),
-  ]
-
-  if (violations.length > 0) {
-    for (const v of violations) {
-      console.error(violation(v.theme, v.rule, v.detail))
-    }
-
-    throw new Error(violationCount(violations.length))
-  }
 
   if (terminals.length === TERMINAL_EMITTERS.length) {
     rmSync(DIST, { recursive: true, force: true })

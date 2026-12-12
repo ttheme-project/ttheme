@@ -75,9 +75,8 @@ ttheme check hatsune-miku         # every check's numbers for a palette
 ttheme check --fix hatsune-miku   # colors that pass, saved as its tuning (or into your own palette's set)
 ```
 
-The checks tell a palette's author what it fails and never refuse a palette; the
-built-in marketplace holds its own palettes to every one, in both modes. The
-editor measures every color as you tune, Browse shows a palette's score in its
+The checks tell a palette's author what it fails and never refuse a palette, a
+built-in one included. The editor measures every color as you tune, Browse shows a palette's score in its
 panel, and the [builder](https://ttheme.dev/builder) shows the checks under its
 mock terminal.
 

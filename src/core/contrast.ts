@@ -487,7 +487,3 @@ export function check(theme: Readable): Violation[] {
 export function checkReadability(theme: Readable): Violation[] {
   return run(READABILITY, theme)
 }
-
-export function checkAll(themes: Theme[]): Violation[] {
-  return themes.flatMap(check)
-}

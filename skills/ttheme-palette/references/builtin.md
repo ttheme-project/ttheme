@@ -18,12 +18,11 @@ A work and its cast exist wherever aninames' index holds them, not only in the a
 - It is not a `[[palette]]` table in its work's set, `builtin/sets/<work>.toml` (`original.toml` for a palette of no work).
 - Another palette in any set has its slug.
 - It lacks its other mode (`[palette.colors.light]` for a dark palette, `[palette.colors.dark]` for a light one), which `make --in builtin` writes.
-- It fails the contrast gate in either mode.
 
 ## Keeping the shipped palettes in step with src/core
 
 - When the mirror (`src/core/mirror.ts`) changes, write every other mode again: `bun tools/palette/light.ts --write builtin/sets/*.toml`.
-- When the gate finds a role unsettled in a shipped palette's ANSI colors: `bun tools/palette/ansi-roles.ts --write builtin/sets/<work>.toml [...]`, which writes its other mode again too.
+- When `ttheme check` finds a role unsettled in a shipped palette's ANSI colors: `bun tools/palette/ansi-roles.ts --write builtin/sets/<work>.toml [...]`, which writes its other mode again too.
 
 ## Finishing
 

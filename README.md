@@ -29,8 +29,8 @@
 </p>
 
 ttheme gives your terminal the colors of a character you love. Every tab can
-show its own palette, and every built-in palette passes contrast checks, so your
-text stays easy to read.
+show its own palette, and every palette shows how it does on the contrast checks,
+so you can see how easy its text is to read.
 
 ## Get Started
 

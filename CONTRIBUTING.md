@@ -49,7 +49,7 @@ one — and Browse's search and the
 [marketplace page](https://ttheme.dev/browse/marketplaces) find it.
 
 Open a pull request here when a palette belongs in the built-in marketplace: it
-then has to pass the contrast checks and everything below.
+then has to meet everything below.
 
 ## Works and Characters
 
@@ -158,16 +158,10 @@ One palette per pull request. At most three open at a time.
   it with `bun tools/palette/light.ts --write <set>`, which
   mirrors each palette's `[palette.colors]` in the set into the other mode;
   `mise run build` refuses a built-in palette without it.
-- Every palette passes the contrast gate in both modes (`GATE_RULES` in
-  `src/core/contrast.ts`; the rules:
-  [docs/guide/make.md](docs/guide/make.md#contrast-checks)): body text
-  and ANSI 7 and 15 on the background, and the text on the selection, at 7:1;
-  every accent on the background, and black on each accent, at 4.5:1; ANSI 8 on
-  the background, and white on ANSI 8, at 3:1; black dark enough in a dark
-  palette; each accent's hue inside its ANSI role's band and each bright within
-  25° of its normal; no two accents in a row that read as one color at text
-  size; and red and green apart for a deuteranope. `mise run build` fails on a
-  violation, so every built-in palette passes the gate in both modes.
+- The contrast checks (`GATE_RULES` in `src/core/contrast.ts`; the rules:
+  [docs/guide/make.md](docs/guide/make.md#contrast-checks)) are advice here as
+  everywhere: `ttheme check` and Browse show a built-in palette's numbers, and
+  nothing refuses one that misses a check.
 
 The `ttheme-palette` skill (`skills/ttheme-palette/SKILL.md` and its
 `references/builtin.md`) documents how the existing palettes were measured and
@@ -197,8 +191,7 @@ mise run ci
 ```
 
 That checks your commit subjects (`<area>: <summary>`, the areas listed in
-[`AGENTS.md`](AGENTS.md)), then runs lint, typecheck, tests, the build with its
-contrast gate, the shell check, the Ghostty config check (where `ghostty` is
+[`AGENTS.md`](AGENTS.md)), then runs lint, typecheck, tests, the build, the shell check, the Ghostty config check (where `ghostty` is
 installed, which it is not on CI), the node bundle check, the TUI screens, the
 site's typecheck and XSS scan, the cost ratchet and the parity walk — exactly
 what CI runs.
@@ -214,8 +207,8 @@ wrote, once it ends. `mise tasks log <task>` prints a task's whole output from
 its last run.
 
 ```sh
-mise run build                # regenerates dist/ for every terminal — fails on bad contrast
-mise run build --only kitty   # one terminal's subtree, plus the shared files, still gating every palette
+mise run build                # regenerates dist/ for every terminal
+mise run build --only kitty   # one terminal's subtree, plus the shared files
 ```
 
 A change to the shell layer, a terminal or a screen has checks of its own:

@@ -7,7 +7,7 @@ import { SETTINGS } from '../core/mode.ts'
 import { terminalName, type Wired } from '../core/terminals.ts'
 import { owned, publisherOf, stem, type Theme } from '../core/theme.ts'
 import { reloads, writeFile } from '../messages/terminals.ts'
-import { backgroundsDir, freshenConfs, paintFor, retint } from '../pictures/backdrop.ts'
+import { backgroundsDir, freshenConfs, freshenLooks, paintFor, retint } from '../pictures/backdrop.ts'
 import { type ProfileBackground, readBackdrop } from '../pictures/conf.ts'
 import { forgetAppearance, knowAppearance } from '../store/appearance.ts'
 import { available, nameOf, nearest, type View, viewOf, writeKept } from '../store/available.ts'
@@ -189,6 +189,7 @@ export function sync(
 
   retint(homes.dataHome, new Map(entries.map((entry) => [entry.name, paintFor(entry)])))
   freshenConfs(homes.dataHome)
+  freshenLooks(homes.dataHome, pinnedLooks(homes.configHome))
   writeKept(homes.dataHome, kept)
   const ctx = context(homes, entries, state, home, host)
   const out = writer(ctx)
@@ -257,10 +258,13 @@ export function refreshPictures(homes: Homes, home = homedir(), host: Host = sys
   const state = readInstalled(homes)
   const pictured = wirings(state.terminals).filter((wiring) => wiring.pictures)
 
-  if (pictured.length === 0 && pinnedLooks(homes.configHome).length === 0) {
+  const looks = pinnedLooks(homes.configHome)
+
+  if (pictured.length === 0 && looks.length === 0) {
     return
   }
 
+  freshenLooks(homes.dataHome, looks)
   const shown = settled ?? viewOf(homes)
   const view = shown.available
   const ctx = context(homes, resolve(view, state.palettes), state, home, host)
@@ -274,7 +278,10 @@ export function refreshPictures(homes: Homes, home = homedir(), host: Host = sys
 }
 
 export function refreshesPictures(homes: Homes): boolean {
-  return wirings(readInstalled(homes).terminals).some((wiring) => wiring.pictures)
+  return (
+    wirings(readInstalled(homes).terminals).some((wiring) => wiring.pictures) ||
+    pinnedLooks(homes.configHome).length > 0
+  )
 }
 
 export function aligns(terminals: readonly Wired[]): boolean {

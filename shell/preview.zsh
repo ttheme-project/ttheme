@@ -2571,7 +2571,8 @@ __tt_te_save_image() {
     __tt_label $tename
     msg="Could not save the background of $REPLY" msgt=300
   fi
-  bgedit=() bgswap=() bgview=()
+  bgedit=() bgswap=()
+  [[ $mode == pin ]] || bgview=()
   __tt_pv_bg_reset $tename
   bgload[$tename]=""
   __tt_pv_tune_open $tename
@@ -2667,7 +2668,7 @@ __tt_te_saved() {
   local name=$1 REPLY
   local -a names=(${=2})
   (( ${#names} )) && __tt_bg_saved $names
-  bgview=()
+  [[ $mode == pin ]] || bgview=()
   __tt_pv_bg_reset $name
   bgload[$name]=""
   if (( $3 )); then

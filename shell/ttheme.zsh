@@ -142,6 +142,7 @@ __tt_fresh() {
     [[ -n $was && -z $TTHEME_STARTUP && -n $TTHEME_SPEC ]] && __tt_active && __tt_off_here
   fi
   (( TTHEME_MODE_AUTO )) && __tt_appeared
+  (( TTHEME_LOOKS_SEEN )) || { TTHEME_LOOKS_SEEN=1; __tt_looks_sync && __tt_active && __tt_dir_sync }
   at=("")
   zstat -F %s.%N -A at +mtime -- $TTHEME_PINS_FILE 2>/dev/null
   [[ $at[1] == "$TTHEME_PINS_AT" ]] && return 0
@@ -222,6 +223,7 @@ typeset -gA TTHEME_PINS=()
 typeset -g TTHEME_PIN="" TTHEME_PIN_SPEC="" TTHEME_BASE_SPEC="" TTHEME_BASE_BARE=""
 typeset -g TTHEME_SSH_SPEC="" TTHEME_SSH_BACK="" TTHEME_SSH_BARE=""
 typeset -g TTHEME_LOOKS_TRIED=""
+typeset -gi TTHEME_LOOKS_SEEN=0
 
 __tt_pin_forget() { TTHEME_PIN="" TTHEME_PIN_SPEC="" TTHEME_BASE_SPEC="" TTHEME_BASE_BARE="" }
 
@@ -268,9 +270,9 @@ __tt_looks_sync() {
   local -a want=(${(u)${(M)${(v)TTHEME_PINS}:#?*:?*}}) asked=(${=TTHEME_LOOKS_ASKED})
   local was="$TTHEME_STARTUP ${TTHEME_PALETTE[$TTHEME_STARTUP]}"
   want=(${want:|asked})
-  (( ${#want} )) && [[ ${(j: :)${(o)want}} != "$TTHEME_LOOKS_TRIED" ]] || return 0
+  (( ${#want} )) && [[ ${(j: :)${(o)want}} != "$TTHEME_LOOKS_TRIED" ]] || return 1
+  __tt_cli sync </dev/null >/dev/null 2>&1 || return 1
   TTHEME_LOOKS_TRIED=${(j: :)${(o)want}}
-  __tt_cli sync </dev/null >/dev/null 2>&1 || return 0
   __tt_installs_done "$was"
 }
 
@@ -552,15 +554,16 @@ __tt_unwear() {
 }
 
 __tt_resume() {
-  local REPLY="" spec=${TTHEME_PALETTE[$TTHEME_STARTUP]}
+  local REPLY="" name=$TTHEME_STARTUP spec=${TTHEME_PALETTE[$TTHEME_STARTUP]}
   __tt_pin_forget
   __tt_pins_load
   if __tt_dir_rule "$PWD"; then
-    TTHEME_PIN=$REPLY
-    __tt_spec_of "$TTHEME_PINS[$REPLY]"
+    TTHEME_PIN=$REPLY name=$TTHEME_PINS[$REPLY]
+    __tt_spec_of "$name"
+    name=${${TTHEME_LOOK[$name]:+$name}:-${name%:*}}
     spec=$REPLY TTHEME_PIN_SPEC=$REPLY TTHEME_BASE_SPEC=${TTHEME_PALETTE[$TTHEME_STARTUP]}
   fi
-  __tt_wear "$spec" "" force || { __tt_reload; __tt_reloaded }
+  __tt_wear "$spec" "$name" force || { __tt_reload; __tt_reloaded }
 }
 
 typeset -g TTHEME_RELEASE_AT=-
@@ -953,10 +956,12 @@ __tt_ran() {
   [[ ${${(z)3}[1]:t} == tmux ]] && TTHEME_MUXED=1
   [[ -n $TTHEME_STARTUP ]] || return 0
   [[ $3 == *ssh* ]] && __tt_ssh_host "$3" && __tt_ssh_rule "$REPLY" || return 0
-  __tt_spec_of "$TTHEME_PINS[$REPLY]"
+  name=$TTHEME_PINS[$REPLY]
+  __tt_spec_of "$name"
+  name=${${TTHEME_LOOK[$name]:+$name}:-${name%:*}}
   __tt_look_keep TTHEME_SSH_BACK TTHEME_SSH_BARE
   TTHEME_SSH_SPEC=$REPLY
-  [[ $TTHEME_SSH_SPEC == "$TTHEME_SPEC" ]] || __tt_wear "$TTHEME_SSH_SPEC"
+  [[ $TTHEME_SSH_SPEC == "$TTHEME_SPEC" ]] || __tt_wear "$TTHEME_SSH_SPEC" "$name"
   return 0
 }
 
@@ -1763,8 +1768,8 @@ __tt_map_fit() {
       line+=${(l:maxw - lw[i] + 2:: :)}$REPLY
       if (( lvl == 0 && color )); then
         if [[ -n ${TTHEME_PALETTE[${lpal[i]%:*}]} ]]; then
-          [[ -n ${tstrip[$lpal[i]]} ]] || __tt_pv_strip "$lpal[i]"
-          line+="  "${tstrip[$lpal[i]]}
+          [[ -n ${tstrip[${lpal[i]%:*}]} ]] || __tt_pv_strip "${lpal[i]%:*}"
+          line+="  "${tstrip[${lpal[i]%:*}]}
         else
           line+=${(l:13:: :)}
         fi
@@ -1921,7 +1926,7 @@ __tt_label() {
   fi
   (( TTHEME_PALETTES_IN )) || __tt_palettes
   REPLY=${TTHEME_LABEL[${1%:*}]:-${1%:*}}
-  [[ $1 == *:* ]] && REPLY+=" · ${${1##*:}/_/ }"
+  [[ $1 == *:* ]] && REPLY+=" (${${1##*:}/_/ })"
   return 0
 }
 

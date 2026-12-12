@@ -33,7 +33,7 @@ __tt_reloaded() { [[ -n $TTHEME_STARTUP ]] && __tt_kitty_var ttheme_startup $TTH
 
 __tt_bg_shown() { REPLY=$TTHEME_KITTY_SHOWN }
 
-__tt_bg_refresh() { (( ${@[(Ie)$TTHEME_KITTY_SHOWN]} )) && __tt_kitty_var ttheme_shown $TTHEME_KITTY_SHOWN }
+__tt_bg_refresh() { (( ${@[(Ie)${TTHEME_KITTY_SHOWN%:*}]} )) && __tt_kitty_var ttheme_shown $TTHEME_KITTY_SHOWN }
 
 __tt_bg_cells() {
   local REPLY resp

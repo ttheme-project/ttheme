@@ -55,8 +55,12 @@ function configText(path: string): string | undefined {
   }
 }
 
+function unquoted(value: string): string {
+  return value.length >= 2 && value.startsWith('"') && value.endsWith('"') ? value.slice(1, -1) : value
+}
+
 function included(raw: string, file: string, home: string): string | undefined {
-  const path = raw.trim().replace(/^\?/, '').replace(/^"/, '').replace(/"$/, '')
+  const path = unquoted(unquoted(raw.trim()).replace(/^\?/, ''))
 
   if (path === '') {
     return undefined

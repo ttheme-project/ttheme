@@ -64,7 +64,7 @@ export class Paint {
   private covered = ''
   private anchored = false
   private viewed = ''
-  private readonly sizes = new Map<string, { width: number; height: number } | undefined>()
+  private readonly sizes = new Map<string, { width: number; height: number }>()
   private readonly bands = cropsInBands(process.env)
   private readonly files = readsFiles(process.env)
   private readonly moves = movesPlacements(process.env)
@@ -173,11 +173,12 @@ export class Paint {
   }
 
   private spread(p: Placement, stage: Stage, cell: Grid['cell']): string | undefined {
-    if (!this.sizes.has(p.path)) {
-      this.sizes.set(p.path, pngSize(p.path))
+    const size = this.sizes.get(p.path) ?? pngSize(p.path)
+
+    if (size) {
+      this.sizes.set(p.path, size)
     }
 
-    const size = this.sizes.get(p.path)
     const cut = size && cutOf(size.width, size.height, stage.box, stage.box, cell, true)
 
     if (!cut) {
@@ -223,7 +224,7 @@ export class Paint {
         this.placed.delete(p.id)
       }
 
-      const spread = p.id >= TRY_ID && stage.reaches ? this.spread(p, stage, cell) : undefined
+      const spread = wanted.id >= TRY_ID && stage.reaches ? this.spread(p, stage, cell) : undefined
       const at = spread ?? `${p.row};${p.col};${p.cols};${p.rows};${p.crop};${p.z}`
 
       if (this.placed.get(p.id) !== at) {
@@ -312,7 +313,7 @@ export class Paint {
 
   private cover(stage: Stage): string {
     const { cols, rows } = this.grid()
-    const at = `${cols};${rows}`
+    const at = `${cols};${rows};${stage.margin?.x ?? 0};${stage.margin?.y ?? 0}`
 
     if (!this.layers || this.covered === at) {
       return ''

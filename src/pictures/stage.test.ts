@@ -148,7 +148,7 @@ test("Ghostty's padding is read through its config-file includes as the shell la
     [
       'font-size = 14',
       'window-padding-x = 4',
-      'config-file = ?extra/pad.conf',
+      'config-file = "?extra/pad.conf"',
       'config-file = ?"~/elsewhere/balance.conf"',
       'config-file = ?missing.conf',
     ].join('\n'),

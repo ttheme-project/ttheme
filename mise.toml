@@ -219,7 +219,7 @@ echo "bin:check ok"
 [tasks.tui]
 description = "compare every TUI screen against tests/screens/, or only the scenarios named; --update rewrites them from what the TUIs draw now — `mise run tui [--update] theme-edit 'browse-*'`"
 depends = ["build", "bin:build"]
-sources = ["**/*", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!tests/parity/**", "!tests/compat/**"]
+sources = ["**/*", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!tests/parity/**", "!tests/compat/**", "!AGENTS.md", "!CHANGELOG.md", "!CONTRIBUTING.md", "!README.md", "!SECURITY.md", "!.agents/**", "!.githooks/**", "!shell/check.zsh", "!tools/**", "!.oxlintrc.json", "!biome.json"]
 run = "zsh tests/tui.zsh"
 
 [tasks.look]
@@ -244,22 +244,27 @@ depends = ["build", "bin:build"]
 run = "zsh tests/trace.zsh"
 
 [tasks.parity]
-description = "walk every journey in a model of each terminal, hold every terminal, Ghostty included, to the spec journeys.ts states, and the misses to tests/parity/facts.tsv and gaps.tsv — `mise run parity [--update] [--only <terminal,…>] [--journey <id,…>] [--show <journey.label>] [-v] [--slots N]`"
+description = "walk every journey in a model of each terminal, hold every terminal, Ghostty included, to the spec journeys.ts states, and the misses to tests/parity/facts.tsv and gaps.tsv; given none of its flags and off CI, it walks only the journeys and terminals around the walks the reach map parity:record writes says a change can reach, and every walk where the map cannot tell — `mise run parity [--all] [--update] [--only <terminal,…>] [--journey <id,…>] [--show <journey.label>] [-v] [--slots N]`"
 depends = ["build", "bin:build"]
 wait_for = ["lint", "check", "test", "shell:check", "bin:check", "tui"]
-sources = ["**/*", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!tests/screens/**"]
-run = "bun tests/parity/run.ts"
+sources = ["**/*", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!tests/screens/**", "!AGENTS.md", "!CHANGELOG.md", "!CONTRIBUTING.md", "!README.md", "!SECURITY.md", "!.agents/**", "!.githooks/**", "!shell/check.zsh", "!tools/**", "!.oxlintrc.json", "!biome.json"]
+run = "zsh tests/parity/one.zsh bun tests/parity/run.ts"
+
+[tasks."parity:record"]
+description = "walk every journey in every terminal as parity does, two lanes a terminal, and record what each walk ran — the zsh lines through a DEBUG trap, the CLI's TS through V8 coverage and what the harness itself ran through bun's — into .git/ttheme-parity-reach.json, which `bun tests/parity/affected.ts` reads to name the walks a change can reach; a walk whose facts moved while recorded is walked always — `mise run parity:record`"
+depends = ["build", "bin:build"]
+run = "zsh tests/parity/one.zsh zsh tests/parity/record.zsh"
 
 [tasks.costs]
 description = "the cost ratchet: what each action costs in the parity model of each terminal — the CLI runs it starts, the reload signals and profile switches it sends, the files it writes and the entries it makes in the folders the terminal watches — against tests/costs.tsv: more fails as a regression, fewer fails until --update locks it in — `mise run costs [--update] [--only <terminal,…>] [--show]`"
 depends = ["build", "bin:build"]
-sources = ["**/*", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!tests/screens/**"]
+sources = ["**/*", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!tests/screens/**", "!AGENTS.md", "!CHANGELOG.md", "!CONTRIBUTING.md", "!README.md", "!SECURITY.md", "!.agents/**", "!.githooks/**", "!shell/check.zsh", "!tools/**", "!.oxlintrc.json", "!biome.json"]
 run = "bun tests/costs.ts"
 
 [tasks.walk]
 description = "walk the parity model at random: seeded sequences of tabs, uses, defaults, off and on, pins, resets, mode switches, the system's appearance, an added palette and preview, held after every step to what any terminal must keep (the shell believes what the tab shows, the tab shows its palette's picture, no escape reaches the screen as text), a failure walked again, shrunk and printed as a journey to start from — `mise run walk [--only <terminal,…>] [--runs N] [--steps N] [--seed N] [--jitter] [--whole] [--slots N]`"
 depends = ["build", "bin:build"]
-run = "bun tests/parity/walk.ts"
+run = "zsh tests/parity/one.zsh bun tests/parity/walk.ts"
 
 [tasks.compat]
 description = "run the terminal compatibility cases in each installed terminal and compare them with tests/compat/expect.tsv; konsole named on a machine without it runs in a container (Arch Linux on a dated snapshot, Konsole 26.08 on Xvfb), and --linux runs the Linux builds in one (Ubuntu 26.04 on Xvfb, versions pinned) against tests/compat/expect-linux.tsv — `mise run compat [--update] [--linux] [ghostty iterm2 wezterm kitty alacritty warp terminal-app konsole rio contour rex… | ghostty ghostty-tip kitty alacritty wezterm warp rio contour…]`"

@@ -198,7 +198,8 @@ That checks your commit subjects (`<area>: <summary>`, the areas listed in
 [`AGENTS.md`](AGENTS.md)), then runs lint, typecheck, tests, the build, the shell check, the Ghostty config check (where `ghostty` is
 installed, which it is not on CI), the node bundle check, the TUI screens, the
 site's typecheck and XSS scan, the cost ratchet and the parity walk — exactly
-what CI runs.
+what CI runs. Once `mise run parity:record` has recorded a reach map, the parity
+walk walks only what your change can reach, and CI still walks all of it.
 
 It builds first, then runs every check on past a failure, so one run names each
 task that fails. A task that lists `sources` in `mise.toml` is skipped, there and

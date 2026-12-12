@@ -50,6 +50,7 @@
     "@types/pngjs": "6.0.5",
     "@xterm/headless": "6.0.0",
     "fast-string-width": "^3.0.2",
+    "oxc-parser": "0.161.0",
     "oxlint": "1.96.0",
     "oxlint-tsgolint": "7.0.2009",
     "pngjs": "7.0.0",

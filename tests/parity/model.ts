@@ -54,6 +54,8 @@ export const PROMPT = 'pt> '
 const DUMP = '\x1b[5555~'
 const FOLLOW_MS = 5000
 
+export const SETTLES = { count: 0, ms: 0, quiet: 0, broken: [] as number[] }
+
 export interface Place extends Homes {
   root: string
   home: string
@@ -1746,8 +1748,10 @@ export class App {
   }
 
   async settle(quiet = this.term === 'warp' ? 450 : 250): Promise<void> {
-    const end = performance.now() + 20000
-    this.activity = performance.now()
+    const start = performance.now()
+    const end = start + 20000
+    this.activity = start
+    let calm: number | undefined
 
     for (;;) {
       await Bun.sleep(20)
@@ -1756,16 +1760,32 @@ export class App {
 
       if (this.kind.owes?.(this)) {
         this.activity = now
+        calm = undefined
       }
 
       const idle = this.later === 0 && this.tabs.every((tab) => tab.pending === 0)
 
+      if (!idle) {
+        calm = undefined
+      } else if (calm !== undefined && this.activity > calm) {
+        SETTLES.broken.push(this.activity - calm)
+      }
+
+      if (idle) {
+        calm = this.activity
+      }
+
       if (idle && now - this.activity >= quiet) {
         if (!this.busy()) {
+          SETTLES.count++
+          SETTLES.ms += now - start
+          SETTLES.quiet += quiet
+
           return
         }
 
         this.activity = now
+        calm = undefined
       }
 
       if (now > end) {

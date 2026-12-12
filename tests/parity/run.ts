@@ -1,9 +1,10 @@
 import { appendFileSync, rmSync } from 'node:fs'
-import { availableParallelism } from 'node:os'
+import { availableParallelism, loadavg } from 'node:os'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { colorless } from '../../src/terminals/osc.ts'
 import { pending } from '../../src/tui/pending.ts'
+import { affected, chosen } from './affected.ts'
 import {
   type Column,
   cellValue,
@@ -27,10 +28,25 @@ import {
   unmeasured,
   writeTable,
 } from './facts.ts'
-import { build, type Fixture, reap, restore, shims, workDir } from './home.ts'
+import { build, type Fixture, reap, restore, shims, tools, workDir } from './home.ts'
 import { JOURNEYS, type Journey } from './journeys.ts'
-import { App } from './model.ts'
+import { App, SETTLES } from './model.ts'
 import { probe, type Recorder } from './probe.ts'
+import {
+  distHashes,
+  environment,
+  harvest,
+  type Index,
+  indexRepo,
+  type Lines,
+  linesOf,
+  reachDirs,
+  readMap,
+  snapshotTree,
+  spansOf,
+  type WalkReach,
+  writeMap,
+} from './reach.ts'
 import { CAPABILITIES, type Capability, REFERENCE, TERMS, type Term } from './terms.ts'
 
 const REPO = join(import.meta.dirname, '..', '..')
@@ -44,16 +60,59 @@ const { values } = parseArgs({
     keep: { type: 'boolean', default: false },
     verbose: { type: 'boolean', short: 'v', default: false },
     show: { type: 'string', multiple: true },
+    record: { type: 'boolean', default: false },
+    all: { type: 'boolean', default: false },
     slots: { type: 'string', default: String(availableParallelism() >= 10 ? 4 : availableParallelism() >= 8 ? 3 : 1) },
   },
 })
 
 const split = (list: string[] | undefined) => list?.flatMap((item) => item.split(',')).filter(Boolean)
 
-const terms = (split(values.only) ?? [...TERMS]) as Term[]
+const reach = (() => {
+  const asked = [values.update, values.record, values.all, values.only, values.journey, values.show]
+
+  if (asked.some(Boolean) || process.env.CI) {
+    return undefined
+  }
+
+  const map = readMap()
+
+  if (!map) {
+    console.log('parity: every walk, since there is no reach map yet — mise run parity:record records one')
+
+    return undefined
+  }
+
+  const verdict = affected(map)
+
+  if ('full' in verdict) {
+    console.log(
+      `parity: every walk, since ${verdict.full}${verdict.every.length > 1 ? ` and ${verdict.every.length - 1} more` : ''} — once main moved on, mise run parity:record records the map anew`,
+    )
+
+    return undefined
+  }
+
+  const choice = chosen(verdict.walks)
+
+  if (choice.terms.length === 0) {
+    console.log(
+      `parity ok — no walk reaches what changed since the reach map was recorded; --all walks them all, bun tests/parity/affected.ts says why`,
+    )
+    process.exit(0)
+  }
+
+  console.log(
+    `parity: ${choice.journeys.length} journeys × ${choice.terms.length} terminals, around the ${verdict.walks.size} walks that reach what changed since the reach map was recorded; --all walks them all, bun tests/parity/affected.ts says why`,
+  )
+
+  return choice
+})()
+
+const terms = (split(values.only) ?? reach?.terms ?? [...TERMS]) as Term[]
 
 const journeys = (() => {
-  const ids = split(values.journey)
+  const ids = split(values.journey) ?? reach?.journeys
 
   return ids ? JOURNEYS.filter((j) => ids.includes(j.id)) : JOURNEYS
 })()
@@ -71,6 +130,42 @@ if (journeys.length === 0) {
 }
 
 journeyOrder(JOURNEYS.map((j) => j.id))
+
+if (values.record && values.update) {
+  console.error('--record records what each walk reached and takes no --update')
+  process.exit(2)
+}
+
+interface Seen {
+  fixture: string
+  lines: Map<string, Set<number>>
+  incomplete: string[]
+}
+
+interface Recording {
+  index?: Index
+  tree: string
+  fixtures: Record<string, Map<string, Set<number>>>
+  walks: Map<string, Seen>
+}
+
+const recording: Recording = { tree: '', fixtures: {}, walks: new Map() }
+
+function union(into: Map<string, Set<number>>, from: Map<string, Set<number>>): void {
+  for (const [file, lines] of from) {
+    const all = into.get(file) ?? new Set<number>()
+
+    for (const line of lines) {
+      all.add(line)
+    }
+
+    into.set(file, all)
+  }
+}
+
+function fixtureKey(fixture: Fixture): string {
+  return fixture.place.root.endsWith('-bare') ? `${fixture.term} bare` : fixture.term
+}
 
 const screens = new Map<string, string>()
 const shows = split(values.show) ?? []
@@ -130,6 +225,35 @@ beat.unref()
 const recorder: Recorder = { wanted, needs, screens, shows, say: (text) => line.say(text) }
 
 const stopped: string[] = []
+const spent = { walks: 0, ms: 0, restore: 0, load: loadavg()[0] ?? 0, marks: [] as [string, number][] }
+
+function timing(lanes: number): void {
+  const at = (n: number) => `${(n / 1000).toFixed(1)}s`
+  const ms = (n: number) => `${Math.round(n)} ms`
+  const done = performance.now()
+  const phases = spent.marks.map(([label, from], i) => `${label} ${at((spent.marks[i + 1]?.[1] ?? done) - from)}`)
+  const each = Math.max(1, spent.walks)
+  const broken = [...SETTLES.broken].sort((a, b) => a - b)
+  const p95 = broken[Math.floor(0.95 * (broken.length - 1))] ?? 0
+  const longest = broken.at(-1) ?? 0
+  const load = `load ${spent.load.toFixed(1)} → ${(loadavg()[0] ?? 0).toFixed(1)} on ${availableParallelism()} cores`
+
+  console.log(tint('2', `timing  ${phases.join(' · ')} · ${lanes} lanes · ${load}`))
+  console.log(
+    tint(
+      '2',
+      `walks   ${spent.walks}, ${at(spent.ms / each)} each: restore ${ms(spent.restore / each)}, settling ${at(SETTLES.ms / each)} over ${(SETTLES.count / each).toFixed(1)} settles, ${at(SETTLES.quiet / each)} of it the quiet window`,
+    ),
+  )
+  console.log(
+    tint(
+      '2',
+      broken.length === 0
+        ? 'quiet   no silence broke once the prompt was back and nothing tracked was pending'
+        : `quiet   ${broken.length} silences broke once the prompt was back and nothing tracked was pending: longest ${ms(longest)}, 95th percentile ${ms(p95)}, ${broken.filter((gap) => gap > 150).length} over 150 ms`,
+    ),
+  )
+}
 
 function noneStopped(): boolean {
   if (stopped.length > 0) {
@@ -145,7 +269,15 @@ function noneStopped(): boolean {
 async function walk(fixture: Fixture, journey: Journey): Promise<Facts> {
   const name = `${fixture.term} ${journey.id}`
   running.add(name)
+  const from = performance.now()
   await restore(fixture)
+  spent.restore += performance.now() - from
+  const reachDir = join(fixture.place.root, 'reach')
+
+  if (recording.index) {
+    Object.assign(fixture.place.env, reachDirs(reachDir))
+  }
+
   const facts: Facts = {}
   const app = new App(fixture.term, fixture.place)
   const extra: App[] = []
@@ -166,7 +298,29 @@ async function walk(fixture: Fixture, journey: Journey): Promise<Facts> {
     }
 
     journals.set(name, app.journal)
+
+    if (recording.index) {
+      const got = harvest(reachDir, recording.index)
+
+      const seen = recording.walks.get(name) ?? {
+        fixture: fixtureKey(fixture),
+        lines: new Map<string, Set<number>>(),
+        incomplete: [] as string[],
+      }
+
+      union(seen.lines, got.lines)
+      seen.incomplete.push(
+        ...got.incomplete,
+        ...Object.keys(facts)
+          .filter((id) => id.endsWith('.error'))
+          .map((id) => `${id}: ${facts[id]}`),
+      )
+      recording.walks.set(name, seen)
+    }
+
     running.delete(name)
+    spent.walks++
+    spent.ms += performance.now() - from
   }
 
   return facts
@@ -546,18 +700,41 @@ async function main(): Promise<void> {
   const work = workDir()
 
   try {
-    const bin = shims(work)
+    const bin = shims(work, values.record)
     const started = performance.now()
-    const slots = Math.max(1, Math.min(Number(values.slots), journeys.length))
+
+    if (values.record) {
+      recording.index = indexRepo()
+      recording.tree = snapshotTree()
+    }
+
+    const asked = process.argv.some((arg) => arg === '--slots' || arg.startsWith('--slots='))
+    const slots = Math.max(1, Math.min(values.record && !asked ? 2 : Number(values.slots), journeys.length))
     const bare = journeys.some((journey) => journey.unwired)
 
     const built = async (term: Term, slot: string, wiring: boolean) => {
-      const fixture = await build(term, work, bin, REPO, slot, wiring)
+      const fixture = await build(
+        term,
+        work,
+        bin,
+        REPO,
+        slot,
+        wiring,
+        recording.index ? (place) => reachDirs(join(place.root, 'reach')) : undefined,
+      )
+
+      if (recording.index) {
+        const key = fixtureKey(fixture)
+        recording.fixtures[key] ??= new Map()
+        union(recording.fixtures[key], harvest(join(fixture.place.root, 'reach'), recording.index).lines)
+      }
+
       step(term)
 
       return fixture
     }
 
+    spent.marks.push(['homes', performance.now()])
     begin('Building fixture homes', terms.length * (slots + (bare ? 1 : 0)))
 
     const lanes = await Promise.all(
@@ -576,6 +753,7 @@ async function main(): Promise<void> {
     const walkable = (lane: Lane, journey: Journey) => !journey.unwired || lane.unwired !== undefined
     const results = new Map<Term, Facts>(terms.map((term) => [term, {}]))
     const queues = new Map<Term, Journey[]>(terms.map((term) => [term, [...journeys]]))
+    spent.marks.push(['walks', performance.now()])
     begin('Walking journeys', terms.length * journeys.length)
     await pool(lanes, Math.max(lanes.length, availableParallelism()), async (lane) => {
       const queue = queues.get(lane.term) ?? []
@@ -630,6 +808,7 @@ async function main(): Promise<void> {
         `${moved.length} journeys moved or missed the spec — too many to be a loaded machine, so none is walked again`,
       )
     } else if (moved.length > 0) {
+      spent.marks.push(['again', performance.now()])
       begin('Walking again, one at a time', moved.length)
 
       for (const { term, journey } of moved) {
@@ -669,8 +848,73 @@ async function main(): Promise<void> {
       }
     }
 
+    if (recording.index) {
+      for (const term of terms) {
+        for (const journey of journeys) {
+          const seen = recording.walks.get(`${term} ${journey.id}`)
+
+          if (seen && moves(term, journey).moved(results.get(term) ?? {})) {
+            seen.incomplete.push('its facts moved while it was recorded, so it may have taken another way')
+          }
+        }
+      }
+    }
+
     line.done()
     clearInterval(beat)
+
+    if (recording.index) {
+      const { node, zsh } = tools()
+
+      const fixtures: Record<string, Lines> = Object.fromEntries(
+        Object.entries(recording.fixtures).map(([key, lines]) => [key, linesOf(lines)]),
+      )
+
+      const walks: Record<string, WalkReach> = Object.fromEntries(
+        [...recording.walks].map(([name, seen]) => [
+          name,
+          {
+            fixture: seen.fixture,
+            lines: linesOf(seen.lines),
+            ...(seen.incomplete.length > 0 ? { incomplete: seen.incomplete.join('; ') } : {}),
+          },
+        ]),
+      )
+
+      const whole = journeys.length === JOURNEYS.length && terms.length === TERMS.length
+      const reached = (lines: Lines) => Object.values(lines).reduce((sum, list) => sum + list.length, 0)
+
+      if (!whole) {
+        for (const [name, walk] of Object.entries(walks)) {
+          console.log(
+            `${name}: ${Object.keys(walk.lines).length} files, ${reached(walk.lines)} line ranges${walk.incomplete ? ` (incomplete: ${walk.incomplete})` : ''}`,
+          )
+
+          for (const [file, list] of Object.entries(walk.lines)) {
+            console.log(`  ${file} ${list.length}`)
+          }
+        }
+      }
+
+      const path = !whole
+        ? 'nowhere, since only a whole walk is a map'
+        : writeMap({
+            version: 1,
+            tree: recording.tree,
+            env: environment(node, zsh),
+            dist: distHashes(),
+            spans: spansOf(recording.index),
+            bundled: recording.index.bundled,
+            fixtures,
+            walks,
+          })
+
+      const partial = Object.values(walks).filter((walk) => walk.incomplete).length
+      console.log(
+        `recorded what ${Object.keys(walks).length} walks reached into ${path}${partial > 0 ? `, ${partial} of them incomplete, so always walked` : ''}`,
+      )
+    }
+
     const fresh = tableOf(results, wanted, old)
     const scoped: Table = new Map(old.entries().filter(([id]) => journeys.some((j) => id.split('.')[0] === j.id)))
 
@@ -685,6 +929,7 @@ async function main(): Promise<void> {
           journeys.flatMap((j) => (broke.has(j.id) ? [] : [j.id])),
         ),
       )
+      timing(lanes.length)
       console.log(`wrote tests/parity/facts.tsv (${seconds(started)})`)
       report(fresh, fresh)
 
@@ -699,6 +944,7 @@ async function main(): Promise<void> {
     }
 
     const met = report(fresh, scoped)
+    timing(lanes.length)
     const ok = noneStopped() && met
     console.log(
       `\n${ok ? tint(TINT.same, MARK.same) : tint(TINT.broken, MARK.broken)} parity ${ok ? 'ok' : 'failed'} — ${journeys.length} journeys × ${terms.length} terminals in ${seconds(started)}`,
@@ -720,4 +966,6 @@ async function main(): Promise<void> {
 
 await main()
 
-process.exit()
+if (import.meta.main) {
+  process.exit()
+}

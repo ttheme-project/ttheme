@@ -3,6 +3,7 @@
 ## Unreleased
 
 - In Warp, a palette whose theme file for the mode you are in is missing no longer leaves `theme = ` empty in `settings.toml`. Warp refused that file and stopped taking palettes, and the theme ttheme keeps for `ttheme off` was lost with it. Now the theme stays as it was.
+- A tuning can no longer turn a palette into its other mode. Before, a dark palette tuned to a light background was filed as a second light one: in Warp the tab kept going back to an older copy of the palette without its picture, and other terminals showed the palette's light mode instead of your tuning. The editor now refuses to save such a tuning and says to switch to `light`, and a tuning like that saved before is not worn.
 
 ## 1.2.125
 

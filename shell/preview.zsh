@@ -404,11 +404,17 @@ __tt_pv_bg_copy() {
     msg="This picture names no artist and no page" msgt=300
     return 0
   fi
-  if [[ -n $SSH_CONNECTION$SSH_TTY ]] || ! __tt_pv_copy $text; then
-    __tt_b64s $text
-    __tt_out $'\e]52;c;'$REPLY$'\a'
+  if [[ -z $SSH_CONNECTION$SSH_TTY ]] && __tt_pv_copy $text; then
+    msg="Copied  $text" msgt=200
+    return 0
   fi
-  msg="Copied  $text" msgt=200
+  __tt_b64s $text
+  __tt_out $'\e]52;c;'$REPLY$'\a'
+  if (( TTHEME_TMUX )) && { print -rn -- $text | tmux load-buffer -w - } >/dev/null 2>&1; then
+    msg="Copied the artist credit to tmux's buffer (prefix ] pastes it)" msgt=300
+  else
+    msg="Sent the artist credit to your terminal's clipboard (if it does not paste, let your terminal write to the clipboard)" msgt=300
+  fi
 }
 
 __tt_pv_bg_profiles() {

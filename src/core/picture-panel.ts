@@ -2,7 +2,7 @@ export type PictureSize = 'fill' | number
 
 export type Edge = 'whole' | 'cut' | 'sticker'
 
-export type EdgeBlock = 'bare' | 'uncut' | 'off' | 'failed' | 'partial' | 'fills'
+export type EdgeBlock = 'bare' | 'uncut' | 'off' | 'failed' | 'empty' | 'partial' | 'fills'
 
 export type EdgeBlocks = Partial<Record<Edge, EdgeBlock>>
 

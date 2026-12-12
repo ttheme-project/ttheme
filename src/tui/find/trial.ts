@@ -8,7 +8,14 @@ import { type Edge, type EdgeBlocks, resized, TUNE, TUNE_EDGES, TUNE_SIZE_LEAST 
 import { edgeBlocked } from '../../messages/images.ts'
 import * as say from '../../messages/tui/find.ts'
 import { fillSize, rescaled } from '../../pictures/backdrop.ts'
-import { canRemoveBackground, keepable, opaqueFile, removeBackground } from '../../pictures/cutout.ts'
+import {
+  CutError,
+  type CutFail,
+  canRemoveBackground,
+  keepable,
+  opaqueFile,
+  removeBackground,
+} from '../../pictures/cutout.ts'
 import type { Pick } from '../../pictures/fit.ts'
 import type { Lane, Renderer, Shown } from '../../pictures/render.ts'
 import { type Box, stageOf } from '../../pictures/stage.ts'
@@ -54,6 +61,8 @@ interface Whole {
   ext: string
 }
 
+type Cut = { path: string } | { why: CutFail }
+
 export interface Current {
   site: Site
   id: number
@@ -63,7 +72,7 @@ export interface Current {
   size: number
   cut?: string
   using: 'plain' | 'cut'
-  failed: boolean
+  failed: false | CutFail
   fill?: number
   whole?: Whole
 }
@@ -705,7 +714,7 @@ export class Trial {
     if (plain.clear === 0 && cuts) {
       this.doing(job, { step: 'cut', key: tile.key })
       this.paint.flush()
-      current.cut = await (cutting ?? this.cutOut(site, tile.id, path, signal))
+      const got = await (cutting ?? this.cutOut(site, tile.id, path, signal))
 
       if (this.job !== job) {
         return undefined
@@ -713,7 +722,10 @@ export class Trial {
 
       this.doing(job)
 
-      if (current.cut) {
+      if ('why' in got) {
+        current.failed = got.why
+      } else {
+        current.cut = got.path
         this.doing(job, { step: 'prepare', key: tile.key })
         this.paint.flush()
         const made = await this.render(current, 'cut').catch(() => undefined)
@@ -725,12 +737,10 @@ export class Trial {
         if (made && keepable(made.clear)) {
           current.using = 'cut'
         } else {
-          rmSync(current.cut, { force: true })
+          rmSync(got.path, { force: true })
           current.cut = undefined
-          current.failed = true
+          current.failed = 'empty'
         }
-      } else {
-        current.failed = true
       }
     }
 
@@ -827,7 +837,8 @@ export class Trial {
     const own: Current = { ...rest, path: whole.path, ext: whole.ext, size }
 
     if (current.using === 'cut') {
-      own.cut = await this.cutOut(current.site, current.id, whole.path, this.signal)
+      const got = await this.cutOut(current.site, current.id, whole.path, this.signal)
+      own.cut = 'path' in got ? got.path : undefined
       own.using = own.cut ? 'cut' : 'plain'
     }
 
@@ -942,22 +953,22 @@ export class Trial {
     return tile
   }
 
-  private async cutOut(site: Site, id: number, path: string, signal: AbortSignal): Promise<string | undefined> {
+  private async cutOut(site: Site, id: number, path: string, signal: AbortSignal): Promise<Cut> {
     const out = heldPath(this.scratch, site, 'cut', `${id}${basename(dirname(path)) === 'copy' ? '-copy' : ''}.png`)
 
     if (existsSync(out)) {
-      return out
+      return { path: out }
     }
 
     try {
       mkdirSync(dirname(out), { recursive: true })
       await removeBackground(path, out, signal)
 
-      return out
-    } catch {
+      return { path: out }
+    } catch (error) {
       rmSync(out, { force: true })
 
-      return undefined
+      return { why: error instanceof CutError ? error.why : 'vision' }
     }
   }
 
@@ -1248,7 +1259,9 @@ export class Trial {
     }
 
     const why = current.failed
-      ? 'failed'
+      ? current.failed === 'empty'
+        ? 'empty'
+        : 'failed'
       : !canRemoveBackground()
         ? 'uncut'
         : this.settings.setting('TTHEME_FIND_REMOVE_BG') === 'off'

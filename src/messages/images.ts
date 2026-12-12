@@ -42,7 +42,9 @@ export function edgeBlocked(why: EdgeBlock): string {
     case 'off':
       return "Remove bg is off in find's filters"
     case 'failed':
-      return 'Cutting it out failed on this picture'
+      return 'Vision did not run on this Mac, so it could not be cut out'
+    case 'empty':
+      return 'Vision found no subject to cut out of it'
     case 'partial':
       return 'It is partly see-through, so find kept it as it came'
     case 'fills':

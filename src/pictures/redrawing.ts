@@ -120,7 +120,7 @@ export async function redrawOne(
       return again(() => image, false)
     }
 
-    const cut = await cutOut(join(dir, original)).catch(() => undefined)
+    const cut = await cutOut(join(dir, original))
 
     return cut && cutAlpha(image, cut, 3) ? again(() => image, true) : null
   }

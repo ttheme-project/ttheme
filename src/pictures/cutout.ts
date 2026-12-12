@@ -15,6 +15,17 @@ const JPEG = new Set(['jpg', 'jpeg'])
 
 export const MATTING = 1
 
+export type CutFail = 'empty' | 'unreadable' | 'vision'
+
+export class CutError extends Error {
+  readonly why: CutFail
+
+  constructor(message: string, why: CutFail) {
+    super(message)
+    this.why = why
+  }
+}
+
 const CURVE = Uint8Array.from({ length: 256 }, (_, level) =>
   Math.round(255 * Math.min(1, Math.max(0, (level / 255 - EDGE.from) / (EDGE.to - EDGE.from)))),
 )
@@ -23,15 +34,16 @@ const SCRIPT = `ObjC.import('Vision')
 ObjC.import('CoreImage')
 ObjC.import('CoreGraphics')
 function run(argv) {
-  const error = Ref()
+  const error = $()
   const image = $.CIImage.imageWithContentsOfURLOptions($.NSURL.fileURLWithPath(argv[0]),
     $.NSDictionary.dictionaryWithObjectForKey($.NSNumber.numberWithBool(true), $.kCIImageApplyOrientationProperty))
-  if (!image) throw new Error('unreadable image')
+  if (image.isNil()) throw new Error('unreadable image')
   const handler = $.VNImageRequestHandler.alloc.initWithCIImageOptions(image, $({}))
   const request = $.VNGenerateForegroundInstanceMaskRequest.alloc.init
-  if (!handler.performRequestsError($([request]), error)) throw new Error('vision failed')
-  if (request.results.count === 0) throw new Error('no foreground')
+  if (!handler.performRequestsError($([request]), error)) throw new Error('vision failed: ' + (error.localizedDescription ? error.localizedDescription.js : 'no reason given'))
+  if (request.results.isNil() || Number(request.results.count) === 0) throw new Error('no foreground')
   const found = request.results.objectAtIndex(0)
+  if (Number(found.allInstances.count) === 0) throw new Error('no foreground')
   const buffer = found.generateMaskedImageOfInstancesFromRequestHandlerCroppedToInstancesExtentError(
     found.allInstances, handler, false, error)
   if (!buffer) throw new Error('mask failed')
@@ -137,7 +149,13 @@ export function removeBackground(input: string, output: string, signal: AbortSig
         return
       }
 
-      reject(new Error(failure.trim().split('\n').at(-1) || `osascript exited ${code}`))
+      const said = (failure.trim().split('\n').at(-1) || `osascript exited ${code}`)
+        .replace(/^execution error: (?:Error: )*/, '')
+        .replace(/ \(-?\d+\)$/, '')
+
+      reject(
+        new CutError(said, said === 'no foreground' ? 'empty' : said === 'unreadable image' ? 'unreadable' : 'vision'),
+      )
     })
   })
 }

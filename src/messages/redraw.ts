@@ -27,3 +27,11 @@ export function redrawNoOriginal(name: string, key: string): string {
 export function redrawNoCut(name: string, key: string): string {
   return `${name} ${key} could not be cut out here`
 }
+
+export function redrawNoSubject(name: string, key: string): string {
+  return `${name} ${key} has no subject Vision can cut out`
+}
+
+export function redrawVisionFailed(name: string, key: string, reason: string): string {
+  return `${name} ${key} could not be cut out: Vision did not run on this Mac (${reason})`
+}

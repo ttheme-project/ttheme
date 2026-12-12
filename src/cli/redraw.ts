@@ -8,6 +8,8 @@ import {
   redrawNoOriginal,
   redrawNoPalette,
   redrawNoPicture,
+  redrawNoSubject,
+  redrawVisionFailed,
 } from '../messages/redraw.ts'
 import {
   type Attempt,
@@ -27,6 +29,7 @@ import {
   workFor,
   writeThumb,
 } from '../pictures/backdrop.ts'
+import { CutError } from '../pictures/cutout.ts'
 import { redrawOne } from '../pictures/redrawing.ts'
 import { Pool } from '../pictures/render.ts'
 import { type View, viewOf } from '../store/available.ts'
@@ -236,18 +239,35 @@ async function redrawAs(
 
   const aligns = alignsFor(readInstalled(homes).terminals)
 
-  const drawn = await redrawOne(
-    homes.dataHome,
-    name,
-    picture.key,
-    paintFor(entry),
-    blurOf(homes.configHome),
-    aligns,
-    user,
-    'coloring' in change ? change.coloring : undefined,
-    stickerOf(homes.configHome),
-    'edge' in change ? change.edge : undefined,
-  )
+  let drawn: Picture | null
+
+  try {
+    drawn = await redrawOne(
+      homes.dataHome,
+      name,
+      picture.key,
+      paintFor(entry),
+      blurOf(homes.configHome),
+      aligns,
+      user,
+      'coloring' in change ? change.coloring : undefined,
+      stickerOf(homes.configHome),
+      'edge' in change ? change.edge : undefined,
+    )
+  } catch (error) {
+    if (error instanceof CutError) {
+      throw new Error(
+        error.why === 'empty'
+          ? redrawNoSubject(name, picture.key)
+          : error.why === 'unreadable'
+            ? redrawNoOriginal(name, picture.key)
+            : redrawVisionFailed(name, picture.key, error.message),
+        { cause: error },
+      )
+    }
+
+    throw error
+  }
 
   if (!drawn) {
     throw new Error(

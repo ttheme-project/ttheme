@@ -36,20 +36,6 @@ function shorterTail(): string {
   return ', or share them as a marketplace, whose link stays short'
 }
 
-export function copyKeys(): string {
-  return 'c copy link   enter close'
-}
-
-export function copied(): string {
-  return 'Copied the link'
-}
-
-export function copiedHow(how: 'tmux' | 'sent'): string {
-  return how === 'tmux'
-    ? "Copied to tmux's buffer (prefix ] pastes it), select the link if pasting fails"
-    : "Sent to your terminal's clipboard, select the link if pasting fails"
-}
-
 export function tooLongName(name: string, problem: string): string {
   return `${name} ${problem}, share the original or tune a palette with a shorter name`
 }
@@ -231,6 +217,10 @@ export function shared(id: string, url: string): string {
   return row('Shared', `${id}  ${url}`)
 }
 
+export function addCommand(repo: string): string {
+  return `ttheme marketplace add ${repo}`
+}
+
 export function marketplaceNote(scanned: boolean, repo: string, open: boolean): string {
-  return `Anyone can open the link${scanned ? ' or scan the code' : ''}, and \`ttheme marketplace add ${repo}\` adds it${open ? "\nBrowse's search lists it within the hour" : '\nIt is private, so only you can add it'}`
+  return `Anyone can open the link${scanned ? ' or scan the code' : ''}, and \`${addCommand(repo)}\` adds it${open ? "\nBrowse's search lists it within the hour" : '\nIt is private, so only you can add it'}`
 }

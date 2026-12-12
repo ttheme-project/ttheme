@@ -321,7 +321,7 @@ export const VERB_SPECS: VerbSpec[] = [
   {
     name: 'info',
     args: [],
-    about: 'Print what a bug report needs: version, OS, shell, terminal and the settings you changed',
+    about: 'Print what a bug report needs: version, OS, shell, terminal and the settings you changed, which c copies',
     section: 'support',
     more: true,
   },

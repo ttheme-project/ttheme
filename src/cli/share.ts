@@ -11,6 +11,7 @@ import { readmeOf, repoFor } from '../core/scaffold.ts'
 import { cells } from '../core/text.ts'
 import { fullName, MARKETPLACE_FILE, publisherOf, slugOf, slugProblem, tailFor, tailOf } from '../core/theme.ts'
 import { upstreamFrom } from '../core/upstream.ts'
+import { selectIt } from '../messages/clip.ts'
 import * as msg from '../messages/share.ts'
 import { available, find, readBundled, readMarketplaces, shown, untuned } from '../store/available.ts'
 import { writeAtomic } from '../store/edits.ts'
@@ -21,10 +22,9 @@ import { REPO_NAME, readMarketplaceInfo, shownSource } from '../store/sources.ts
 import { readTone, tonedModes } from '../store/tone.ts'
 import { colorless } from '../terminals/osc.ts'
 import { linked } from '../tui/ansi.ts'
-import { offerCopy } from '../tui/clip.ts'
+import { type Offer, offerCopy } from '../tui/clip.ts'
 import { pending, say } from '../tui/pending.ts'
 import { qrModules, qrPicture, qrText } from '../tui/qr.ts'
-import { close, MARKS, open } from '../tui/style.ts'
 import { interactive } from '../tui/terminal.ts'
 import * as p from './ask.ts'
 import { draftFor } from './craft.ts'
@@ -140,7 +140,16 @@ function rowsOf(text: string, cols: number): number {
   return text.split('\n').reduce((sum, line) => sum + Math.max(1, Math.ceil(cells(line) / cols)), 0)
 }
 
-async function showLink(link: string, note: (scanned: boolean) => string, shorter: boolean): Promise<void> {
+function linkCopy(link: string): Offer {
+  return { text: link, what: 'link', named: 'the link', otherwise: selectIt('the link') }
+}
+
+async function showLink(
+  link: string,
+  note: (scanned: boolean) => string,
+  shorter: boolean,
+  copy: Offer = linkCopy(link),
+): Promise<void> {
   if (!process.stdout.isTTY) {
     console.log(link)
 
@@ -169,15 +178,7 @@ async function showLink(link: string, note: (scanned: boolean) => string, shorte
   console.log(linked(link, link))
 
   if (keys) {
-    const [dim, undim] = colorless() ? ['', ''] : [open('dim'), close('dim')]
-    const [ok, unok] = colorless() ? ['', ''] : [open('ok'), close('ok')]
-
-    await offerCopy({
-      text: link,
-      keys: `${dim}${msg.copyKeys()}${undim}`,
-      done: (how) =>
-        how === 'copied' ? `${ok}${MARKS.ok} ${msg.copied()}${unok}` : `${dim}${msg.copiedHow(how)}${undim}`,
-    })
+    await offerCopy(copy)
   }
 }
 
@@ -626,5 +627,10 @@ async function shareMarketplace(tone?: Tone): Promise<void> {
     say(msg.shared(marketplace.id, repoUrl(repo)))
   }
 
-  await showLink(repoUrl(repo), (scanned) => msg.marketplaceNote(scanned, repoText(repo), open), false)
+  await showLink(repoUrl(repo), (scanned) => msg.marketplaceNote(scanned, repoText(repo), open), false, {
+    text: msg.addCommand(repoText(repo)),
+    what: 'command',
+    named: 'the add command',
+    otherwise: selectIt('it above'),
+  })
 }

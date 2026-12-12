@@ -41,6 +41,7 @@ import {
   room,
   solveLightness,
 } from '../core/tune.ts'
+import type { Copied } from '../messages/clip.ts'
 import {
   alreadyPasses,
   backToBuilder,
@@ -154,6 +155,11 @@ export interface Exports {
 }
 
 type Menu = 'export' | 'import'
+
+export interface Copying {
+  text: string
+  told: (how: Copied) => string
+}
 
 export interface EditorOptions {
   title: string
@@ -313,7 +319,7 @@ export class PaletteEditor {
   changedOnly = false
   where = false
   size: { cols: number; rows: number } | undefined
-  copied: string | undefined
+  copied: Copying | undefined
   readonly startPictures: number
   readonly options: EditorOptions
   readonly fresh: boolean
@@ -872,8 +878,12 @@ export class PaletteEditor {
     } else if (key === '#') {
       this.modal = { kind: 'type', text: '' }
     } else if (key === 'c') {
-      this.clip = this.list[this.slot()]
-      this.say(copiedColor(this.clip ?? ''), 'ok')
+      const hex = this.list[this.slot()]
+      this.clip = hex
+
+      if (hex) {
+        this.copied = { text: hex, told: (how) => copiedColor(hex, how) }
+      }
     } else if (key === 'v') {
       if (this.clip) {
         this.set(this.slot(), this.clip, 'paste')
@@ -1011,8 +1021,12 @@ export class PaletteEditor {
     try {
       const edited = this.edited()
       const code = exports.code(edited)
-      this.copied = entry === 0 ? code : entry === 1 ? `${exports.command} ${code}` : exports.toml(edited)
-      this.say(copiedExport(entry === 0 ? 'code' : entry === 1 ? 'command' : 'file'), 'ok')
+      const what = entry === 0 ? 'code' : entry === 1 ? 'command' : 'file'
+
+      this.copied = {
+        text: entry === 0 ? code : entry === 1 ? `${exports.command} ${code}` : exports.toml(edited),
+        told: (how) => copiedExport(what, how),
+      }
     } catch (error) {
       this.say(error instanceof Error ? error.message : String(error), 'error')
     }
@@ -1449,11 +1463,15 @@ export class PaletteEditor {
     }
   }
 
-  takeCopied(): string | undefined {
+  takeCopied(): Copying | undefined {
     const copied = this.copied
     this.copied = undefined
 
     return copied
+  }
+
+  copiedAs(copied: Copying, how: Copied): void {
+    this.say(copied.told(how), how === 'copied' ? 'ok' : 'info')
   }
 
   takeWants(): { start?: Start } | undefined {

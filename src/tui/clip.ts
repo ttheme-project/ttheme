@@ -1,12 +1,16 @@
 import { spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
+import type { Copied } from '../messages/clip.ts'
+import * as say from '../messages/clip.ts'
+import { colorless } from '../terminals/osc.ts'
 import { fit } from './ansi.ts'
 import { keysOf } from './keys.ts'
+import { close, MARKS, open } from './style.ts'
 import { HIDE_CURSOR } from './terminal.ts'
 
-export type Copied = 'copied' | 'tmux' | 'sent'
+type Feed = (command: string, args: readonly string[], text: string, env?: NodeJS.ProcessEnv) => Promise<boolean>
 
-type Feed = (command: string, args: readonly string[], text: string) => Promise<boolean>
+type Native = [command: string, args: string[], env?: NodeJS.ProcessEnv]
 
 interface Out {
   write(text: string): void
@@ -17,10 +21,15 @@ const WAIT = 2000
 const SHOWN = { copied: 2000, tmux: 5000, sent: 5000 } as const
 const SETTLE = 150
 
-function feed(command: string, args: readonly string[], text: string): Promise<boolean> {
+function feed(command: string, args: readonly string[], text: string, env?: NodeJS.ProcessEnv): Promise<boolean> {
   return new Promise((done) => {
     try {
-      const child = spawn(command, args, { stdio: ['pipe', 'ignore', 'ignore'], timeout: WAIT })
+      const child = spawn(command, args, {
+        stdio: ['pipe', 'ignore', 'ignore'],
+        timeout: WAIT,
+        ...(env ? { env } : {}),
+      })
+
       child.once('error', () => done(false))
       child.once('close', (code) => done(code === 0))
       child.stdin.once('error', () => undefined)
@@ -39,9 +48,9 @@ function wsl(): boolean {
   }
 }
 
-function natives(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): [string, string[]][] {
+function natives(text: string, env: NodeJS.ProcessEnv, platform: NodeJS.Platform): Native[] {
   if (platform === 'darwin') {
-    return [['pbcopy', []]]
+    return [['pbcopy', [], { ...env, LC_CTYPE: 'UTF-8' }]]
   }
 
   if (platform !== 'linux') {
@@ -49,18 +58,30 @@ function natives(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): [string, st
   }
 
   if (wsl()) {
-    return [['clip.exe', []]]
+    const encoded = Buffer.from(text).toString('base64')
+
+    return [
+      [
+        'powershell.exe',
+        [
+          '-NoProfile',
+          '-Command',
+          `Set-Clipboard -Value ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${encoded}')))`,
+        ],
+      ],
+    ]
   }
 
-  return [
-    ...(env.WAYLAND_DISPLAY ? [['wl-copy', []] as [string, string[]]] : []),
-    ...(env.DISPLAY
-      ? [
-          ['xclip', ['-selection', 'clipboard']] as [string, string[]],
-          ['xsel', ['--clipboard', '--input']] as [string, string[]],
-        ]
-      : []),
-  ]
+  const wayland: Native[] = env.WAYLAND_DISPLAY ? [['wl-copy', []]] : []
+
+  const x: Native[] = env.DISPLAY
+    ? [
+        ['xclip', ['-selection', 'clipboard']],
+        ['xsel', ['--clipboard', '--input']],
+      ]
+    : []
+
+  return [...wayland, ...x]
 }
 
 function osc52(text: string, env: NodeJS.ProcessEnv = process.env): string {
@@ -77,8 +98,8 @@ export async function copyText(
   run: Feed = feed,
 ): Promise<Copied> {
   if (!env.SSH_CONNECTION && !env.SSH_TTY) {
-    for (const [command, args] of natives(env, platform)) {
-      if (await run(command, args, text)) {
+    for (const [command, args, using] of natives(text, env, platform)) {
+      if (await run(command, args, text, using)) {
         return 'copied'
       }
     }
@@ -89,10 +110,11 @@ export async function copyText(
   return env.TMUX && (await run('tmux', ['load-buffer', '-w', '-'], text)) ? 'tmux' : 'sent'
 }
 
-interface Offer {
+export interface Offer {
   text: string
-  keys: string
-  done: (how: Copied) => string
+  what: string
+  named: string
+  otherwise: string
 }
 
 type Input = NodeJS.ReadStream & { setRawMode?: (on: boolean) => void }
@@ -107,6 +129,15 @@ export async function offerCopy(
     out.write(`\r\x1b[2K${fit(line, (out.columns || 80) - 1, false)}`)
   }
 
+  const [dim, undim] = colorless() ? ['', ''] : [open('dim'), close('dim')]
+  const [ok, unok] = colorless() ? ['', ''] : [open('ok'), close('ok')]
+  const hint = `${dim}${say.copyKeys(offer.what)}${undim}`
+
+  const done = (how: Copied): string =>
+    how === 'copied'
+      ? `${ok}${MARKS.ok} ${say.copiedTo(offer.named, how, offer.otherwise)}${unok}`
+      : `${dim}${say.copiedTo(offer.named, how, offer.otherwise)}${undim}`
+
   let timer: NodeJS.Timeout | undefined
   let copying = false
   let pressed: ((chunk: Buffer) => void) | undefined
@@ -120,7 +151,7 @@ export async function offerCopy(
 
   out.write(HIDE_CURSOR.on)
   process.once('exit', shown)
-  draw(offer.keys)
+  draw(hint)
   input.setRawMode?.(true)
   input.resume()
 
@@ -153,8 +184,8 @@ export async function offerCopy(
           }
 
           clearTimeout(timer)
-          draw(offer.done(how))
-          timer = setTimeout(draw, SHOWN[how], offer.keys)
+          draw(done(how))
+          timer = setTimeout(() => draw(hint), SHOWN[how])
         })
       }
 

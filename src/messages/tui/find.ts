@@ -1,3 +1,5 @@
+import { allowClipboard, type Copied, copiedTo } from '../clip.ts'
+
 export function noAnswerInTime(): string {
   return 'no answer in time'
 }
@@ -64,4 +66,12 @@ export function keepsNoScore(site: string): string {
 
 export function fileTypeOnlyWhereHeld(site: string): string {
   return `${site} names a file type only where danbooru holds the file`
+}
+
+export function noCredit(): string {
+  return 'This picture names no artist and no page'
+}
+
+export function copiedCredit(how: Copied): string {
+  return copiedTo('the artist credit', how, allowClipboard())
 }

@@ -174,8 +174,9 @@ In `ttheme`, the panel beside the list belongs to the palette under the cursor, 
 
 - **find** searches danbooru, konachan, yande.re and zerochan and lays the posts
   out as a grid of thumbnails. `tab` moves between all and each site, `c` narrows
-  to cutouts, `/` edits the search (or takes a post's link or number) and `s`
-  opens the filters. It lists only posts rated safe by default, and shows each
+  to cutouts, `/` edits the search (or takes a post's link or number), `s`
+  opens the filters and `y` copies a line that credits a post's artist, here and
+  on the try-on. It lists only posts rated safe by default, and shows each
   post's number and artist. It is not offered in Terminal.app or inside tmux.
   danbooru needs your danbooru user number. Until find has it, danbooru's tab
   carries a `!`, and opening it asks for the number or your profile's address.

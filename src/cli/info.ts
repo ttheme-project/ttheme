@@ -4,6 +4,7 @@ import { arch, platform, release } from 'node:os'
 import pkg from '../../package.json' with { type: 'json' }
 import { SITES, unsigned } from '../core/booru.ts'
 import { detectTerminal, editorOf, isTerminal, type Terminal } from '../core/terminals.ts'
+import { selectIt } from '../messages/clip.ts'
 import {
   editorTerminal,
   infoRow,
@@ -25,6 +26,8 @@ import {
 import { readInstalled } from '../store/installed.ts'
 import { type Homes, homesOf } from '../store/paths.ts'
 import { SETTING_NAMES, settingDefault, settingPrivate } from '../store/wiring.ts'
+import { offerCopy } from '../tui/clip.ts'
+import { interactive } from '../tui/terminal.ts'
 
 type Env = Record<string, string | undefined>
 
@@ -161,7 +164,7 @@ function settingsLine(env: Env): string | undefined {
   return changed.length > 0 ? changed.join(' ') : undefined
 }
 
-export function runInfo(): void {
+export async function runInfo(): Promise<void> {
   const env = process.env
 
   const rows: [string, string | undefined][] = [
@@ -176,7 +179,18 @@ export function runInfo(): void {
 
   const shown = rows.filter((row): row is [string, string] => row[1] !== undefined)
 
-  for (const [label, value] of shown) {
-    console.log(infoRow(label, value))
+  const lines = shown.map(([label, value]) => infoRow(label, value))
+
+  for (const line of lines) {
+    console.log(line)
+  }
+
+  if (interactive()) {
+    await offerCopy({
+      text: lines.join('\n'),
+      what: 'all',
+      named: 'the report',
+      otherwise: selectIt('the lines above'),
+    })
   }
 }

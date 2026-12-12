@@ -39,6 +39,7 @@ import { CLEAR } from '../terminals/terminal.ts'
 import { fit, spread, wrapText } from './ansi.ts'
 import { barLine, type Hint, toned } from './bar.ts'
 import { type Look, onBase, pictureArea, planeAt, renderBuilder } from './builder-screen.ts'
+import { copyText } from './clip.ts'
 import type { Backdrop } from './editor-backdrop.ts'
 import {
   baseButton,
@@ -1231,8 +1232,13 @@ export async function runEditor(options: EditorOptions, surface: Surface): Promi
 
           const copied = editor.takeCopied()
 
-          if (copied !== undefined) {
-            terminal.write(`\x1b]52;c;${Buffer.from(copied).toString('base64')}\x07`)
+          if (copied) {
+            void copyText(copied.text, terminal).then((how) => {
+              if (!over) {
+                editor.copiedAs(copied, how)
+                screen.request()
+              }
+            })
           }
 
           if (editor.result) {

@@ -3,7 +3,7 @@ import { rm } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { linksOf, safeUrl } from '../../core/artists.ts'
+import { creditLine, linksOf, safeUrl } from '../../core/artists.ts'
 import { backdropTone } from '../../core/backdrop-tone.ts'
 import {
   blockSet,
@@ -33,6 +33,7 @@ import { blurOf, coloringFor, settingDefault, stickerOf } from '../../store/wiri
 import { WIPE } from '../../terminals/graphics.ts'
 import { CLEAR, paddingIn, reachProbe } from '../../terminals/terminal.ts'
 import type { Tone as NoticeTone } from '../bar.ts'
+import { copyText } from '../clip.ts'
 import { edit, plain } from '../field.ts'
 import { Help } from '../help.ts'
 import { CELL_QUERY, CellProbe, type Inbound, lineStep, type Mouse } from '../keys.ts'
@@ -309,6 +310,7 @@ export class Finder {
       tell: (notice) => this.tell(notice),
       focus: (index) => this.boards.focus(index),
       openPage: (post) => this.openPage(post),
+      copyCredit: () => this.copyCredit(),
       fromClipboard: () => this.own.fromClipboard(),
       install: () => this.installing.install(),
       landed: () => this.installing.landed(),
@@ -964,6 +966,12 @@ export class Finder {
       return
     }
 
+    if (key === 'y') {
+      this.copyCredit()
+
+      return
+    }
+
     if (key === 's' || key === 'a') {
       this.settings.open(key === 'a', this.boards.wanted())
       this.paint.draw()
@@ -1117,6 +1125,39 @@ export class Finder {
     if (url) {
       this.visit(url)
     }
+  }
+
+  private copyCredit(): void {
+    const tile = this.view.tiles[this.view.focus]
+    const pick = tile && this.boards.posts.get(tile.key)
+
+    if (!pick) {
+      return
+    }
+
+    const { site, post } = pick
+
+    const line = creditLine({
+      artist: post.named.artist,
+      profiles: this.kept.links(post.named.artist),
+      source: sourcePage(post.source),
+      ...(site === LOCAL ? {} : { from: `${site.name} ${post.id} ${site.pageUrl(post.id)}` }),
+    })
+
+    if (!line) {
+      this.notice(say.noCredit(), 'info')
+
+      return
+    }
+
+    void copyText(line, { write: (text) => this.write(text) }).then((how) => {
+      if (this.session.signal.aborted) {
+        return
+      }
+
+      this.notice(say.copiedCredit(how), how === 'copied' ? 'ok' : 'info')
+      this.paint.draw()
+    })
   }
 
   private inform(): void {

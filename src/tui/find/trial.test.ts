@@ -160,6 +160,7 @@ function bench(ids: number[], locate: () => Promise<undefined> = async () => und
     },
     focus: () => {},
     openPage: () => {},
+    copyCredit: () => {},
     fromClipboard: async () => {},
     install: () => {},
     landed: () => landed.put(true),

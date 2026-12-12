@@ -1,3 +1,5 @@
+import { allowClipboard, type Copied, copiedTo } from '../clip.ts'
+
 export function unbuilt(cols: number, rows: number): string {
   return `The builder needs a window of at least ${cols}×${rows}`
 }
@@ -26,8 +28,8 @@ export function noOtherPalettes(): string {
   return 'No other palettes to take colors from'
 }
 
-export function copiedColor(hex: string): string {
-  return `Copied ${hex}`
+export function copiedColor(hex: string, how: Copied): string {
+  return copiedTo(hex, how, 'v pastes it here all the same')
 }
 
 export function nothingCopied(): string {
@@ -50,10 +52,10 @@ export function shareCodesUnread(): string {
   return 'Share codes are not read here'
 }
 
-export function copiedExport(what: 'code' | 'command' | 'file'): string {
+export function copiedExport(what: 'code' | 'command' | 'file', how: Copied): string {
   const named = what === 'code' ? 'the share code' : what === 'command' ? 'the add command' : 'the set file'
 
-  return `Copied ${named}, paste it where you need it`
+  return how === 'copied' ? `Copied ${named}, paste it where you need it` : copiedTo(named, how, allowClipboard())
 }
 
 export function linkNeedsAnsi(): string {

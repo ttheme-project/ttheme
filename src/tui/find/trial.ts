@@ -112,6 +112,7 @@ interface Host {
   tell: (notice?: Notice) => void
   focus: (index: number) => void
   openPage: (post: boolean) => void
+  copyCredit: () => void
   fromClipboard: () => Promise<void>
   install: () => void
   landed: () => void
@@ -159,6 +160,7 @@ export class Trial {
   private readonly tell: (notice?: Notice) => void
   private readonly focus: (index: number) => void
   private readonly openPage: (post: boolean) => void
+  private readonly copyCredit: () => void
   private readonly fromClipboard: () => Promise<void>
   private readonly install: () => void
   private readonly landed: () => void
@@ -183,6 +185,7 @@ export class Trial {
     this.tell = host.tell
     this.focus = host.focus
     this.openPage = host.openPage
+    this.copyCredit = host.copyCredit
     this.fromClipboard = host.fromClipboard
     this.install = host.install
     this.landed = host.landed
@@ -350,6 +353,12 @@ export class Trial {
 
     if (key === 'o' || key === 'O') {
       this.openPage(key === 'O')
+
+      return
+    }
+
+    if (key === 'y') {
+      this.copyCredit()
 
       return
     }

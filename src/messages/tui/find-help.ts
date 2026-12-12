@@ -2,6 +2,10 @@ export function openPage(): string {
   return 'Open the artwork page'
 }
 
+export function copyCredit(): string {
+  return 'Copy the artist credit'
+}
+
 export function openPageMore(): string {
   return 'O opens the post page'
 }

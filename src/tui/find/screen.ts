@@ -2048,6 +2048,8 @@ const OPEN: Key = {
   press: 'o',
 }
 
+const CREDIT: Key = { group: 'Picture', keys: 'y', does: does.copyCredit(), press: 'y' }
+
 const TUNE_KEYS: Key[] = [
   { group: 'Tune', keys: '↑↓', does: does.chooseTuning() },
   { group: 'Tune', keys: '←→', does: does.change() },
@@ -2082,6 +2084,7 @@ const KEYS: Record<Mode['on'], Key[]> = {
     { group: 'Picture', keys: 'enter', does: does.tryItOn(), press: 'enter' },
     { group: 'Picture', keys: 'space', does: does.unfoldSet(), press: ' ' },
     OPEN,
+    CREDIT,
     {
       group: 'Picture',
       keys: 'ctrl+v / v',
@@ -2169,6 +2172,7 @@ const KEYS: Record<Mode['on'], Key[]> = {
       onBar: true,
     },
     OPEN,
+    CREDIT,
     {
       group: 'Picture',
       keys: 'ctrl+v / v',

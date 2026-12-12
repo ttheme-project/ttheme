@@ -79,7 +79,7 @@ function markOf(slot: (typeof FACE)[number]): Run {
 }
 
 export function tabLines(theme: Theme): Line[] {
-  const file = `builtin/sets/${theme.work?.id ?? 'original'}.toml`
+  const file = `sets/${theme.work?.id ?? 'original'}.toml`
 
   return [
     prompted(`ttheme use ${theme.name}`),

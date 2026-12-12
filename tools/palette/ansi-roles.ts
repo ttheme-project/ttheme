@@ -46,7 +46,7 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
 })
 if (positionals.length === 0) {
-  console.error('usage: bun ansi-roles.ts [--write] [--report <file.json>] builtin/sets/<work>.toml [...]')
+  console.error('usage: bun ansi-roles.ts [--write] [--report <file.json>] ../marketplace/sets/<work>.toml [...]')
   process.exit(1)
 }
 

@@ -1,5 +1,6 @@
-import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { basename, join, relative } from 'node:path'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { basename, dirname, join, relative } from 'node:path'
 import { aboutOf, type Commons, parseCommons } from '../core/commons.ts'
 import { mirror } from '../core/mirror.ts'
 import { readSet, SETS_DIR, setNameOf } from '../core/sets.ts'
@@ -10,6 +11,7 @@ import {
   marketplaceId,
   nameIn,
   OFFICIAL,
+  OFFICIAL_SOURCE,
   type Shade,
   type Theme,
   themeOf,
@@ -23,6 +25,7 @@ import {
   needsBun,
   noFilesLabel,
   notMirrored,
+  officialMissing,
   onlyTomlFiles,
   palettesLabel,
   setOfWork,
@@ -34,10 +37,12 @@ import type { Emitter } from '../terminals/emit/types.ts'
 import { WIRINGS } from '../terminals/index.ts'
 import { bundleJson, bundleOf } from './emit-manifest.ts'
 import { shellTables } from './emit-shell.ts'
+import { fetchArchive } from './refresh.ts'
 
-export const BUILTIN_DIR = join(ROOT, 'builtin')
+export const OFFICIAL_FIXTURE = join(ROOT, 'tests', 'fixture', 'official')
 export const AUTHORITY_PATH = join(ROOT, 'node_modules', '@kecan0406', 'aninames', 'lib', 'authority.json')
 const DIST = join(ROOT, 'dist')
+const FETCH_TIMEOUT = 60_000
 
 const TERMINAL_EMITTERS: Emitter[] = WIRED.map((id) => WIRINGS[id].emitter)
 
@@ -109,6 +114,23 @@ export function loadBuiltin(dir: string, commons: Commons): Theme[] {
   return themes
 }
 
+async function fetchedOfficial(): Promise<string> {
+  const archive = await fetchArchive(OFFICIAL_SOURCE, FETCH_TIMEOUT)
+
+  if (!archive) {
+    throw new Error(officialMissing(OFFICIAL_SOURCE))
+  }
+
+  const dir = mkdtempSync(join(tmpdir(), 'ttheme-official-'))
+
+  for (const [path, text] of Object.entries(archive.files)) {
+    mkdirSync(dirname(join(dir, path)), { recursive: true })
+    writeFileSync(join(dir, path), text)
+  }
+
+  return dir
+}
+
 export async function build({ only }: { only?: string[] } = {}): Promise<void> {
   if (typeof Bun === 'undefined') {
     throw new Error(needsBun())
@@ -116,7 +138,11 @@ export async function build({ only }: { only?: string[] } = {}): Promise<void> {
 
   const terminals = only && only.length > 0 ? TERMINAL_EMITTERS.filter((e) => only.includes(e.id)) : TERMINAL_EMITTERS
   const commons = loadCommons()
-  const themes = loadBuiltin(BUILTIN_DIR, commons)
+
+  const themes = loadBuiltin(
+    process.env.TTHEME_OFFICIAL === 'fetch' ? await fetchedOfficial() : OFFICIAL_FIXTURE,
+    commons,
+  )
 
   if (terminals.length === TERMINAL_EMITTERS.length) {
     rmSync(DIST, { recursive: true, force: true })

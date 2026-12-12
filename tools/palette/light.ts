@@ -101,7 +101,7 @@ if (import.meta.main) {
     options: { variants: { type: 'string' }, write: { type: 'boolean' } },
   })
   if (positionals.length === 0) {
-    console.error('usage: bun light.ts [--write] [--variants <variants.json>] builtin/sets/<work>.toml [...]')
+    console.error('usage: bun light.ts [--write] [--variants <variants.json>] ../marketplace/sets/<work>.toml [...]')
     process.exit(1)
   }
   const out: Record<string, Partial<Record<Mode, { label: string; colors: Record<string, unknown> }>>> = {}

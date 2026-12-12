@@ -1,10 +1,10 @@
 # The built-in palettes
 
-Inside the ttheme repository, the built-in palettes in `builtin/` are made with the steps in `SKILL.md`, with these changes:
+The built-in palettes live in their own repository, ttheme-project/marketplace. Clone it beside the ttheme checkout (`gh repo clone ttheme-project/marketplace ../marketplace`) and make them with the steps in `SKILL.md`, run from the ttheme checkout, with these changes:
 
-- Step 0: run the CLI from the checkout, `bun src/bin.ts palette measure`, `consensus` and `make --in builtin`, never an installed ttheme.
+- Step 0: run the CLI from the ttheme checkout, `bun src/bin.ts palette measure`, `consensus` and `make --in ../marketplace`, never an installed ttheme.
 - Step 3: decide the picture yourself, as every other step, and report to the owner afterwards as step 8 says.
-- Step 7: name the work with `--work <work>`; `--work-name` and `--work-native` are refused with `--in builtin`. A work or a character aninames' authority (`authority/works/<work>.toml` in aninames) lacks is not refused: `make` writes the palette, and its shelf shows the work's id until the authority holds it. Nothing is written to aninames from here; a record for the authority comes through an aninames issue. `make` notes a work or a character that neither the authority nor aninames' index holds: read the notes for a misspelled id before writing. A `replaces` on a shipped palette is expected when you change that palette.
+- Step 7: name the work with `--work <work>`; `--work-name` and `--work-native` are refused for the built-in marketplace. A work or a character aninames' authority (`authority/works/<work>.toml` in aninames) lacks is not refused: `make` writes the palette, and its shelf shows the work's id until the authority holds it. Nothing is written to aninames from here; a record for the authority comes through an aninames issue. `make` notes a work or a character that neither the authority nor aninames' index holds: read the notes for a misspelled id before writing. A `replaces` on a shipped palette is expected when you change that palette.
 
 ## The work and its cast
 
@@ -12,18 +12,18 @@ A work and its cast exist wherever aninames' index holds them, not only in the a
 
 ## What the build refuses
 
-`mise run build` (`loadBuiltin` and `build` in `src/cli/build.ts`) refuses a built-in palette that breaks one of these, naming the palette and the rule:
+The build that ships ttheme (`TTHEME_OFFICIAL=fetch mise run build`, `loadBuiltin` in `src/cli/build.ts`) refuses a built-in palette that breaks one of these, naming the palette and the rule:
 
 - Its slug is not the id aninames' authority gives its character.
-- It is not a `[[palette]]` table in its work's set, `builtin/sets/<work>.toml` (`original.toml` for a palette of no work).
-- Another palette in any set has its slug.
-- It lacks its other mode (`[palette.colors.light]` for a dark palette, `[palette.colors.dark]` for a light one), which `make --in builtin` writes.
+- It is not a `[[palette]]` table in its work's set, `sets/<work>.toml`.
+- Another palette of its work has its slug.
+- It lacks its other mode (`[palette.colors.light]` for a dark palette, `[palette.colors.dark]` for a light one), which `make --in ../marketplace` writes.
 
 ## Keeping the shipped palettes in step with src/core
 
-- When the mirror (`src/core/mirror.ts`) changes, write every other mode again: `bun tools/palette/light.ts --write builtin/sets/*.toml`.
-- When `ttheme check` finds a role unsettled in a shipped palette's ANSI colors: `bun tools/palette/ansi-roles.ts --write builtin/sets/<work>.toml [...]`, which writes its other mode again too.
+- When the mirror (`src/core/mirror.ts`) changes, write every other mode again: `bun tools/palette/light.ts --write ../marketplace/sets/*.toml`.
+- When `ttheme check` finds a role unsettled in a shipped palette's ANSI colors: `bun tools/palette/ansi-roles.ts --write ../marketplace/sets/<work>.toml [...]`, which writes its other mode again too.
 
 ## Finishing
 
-Finish with `mise run build`. A palette change ships with the next weekly release, one palette per pull request (`.github/pull_request_template.md`).
+Finish with a pull request to ttheme-project/marketplace, one palette per pull request (its `.github/pull_request_template.md`). Once merged it reaches everyone with the marketplace's daily update.

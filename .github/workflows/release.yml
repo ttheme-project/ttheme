@@ -33,6 +33,8 @@ jobs:
         run: test "v$(jq -r .version package.json)" = "$GITHUB_REF_NAME"
 
       - run: mise run bin:check
+        env:
+          TTHEME_OFFICIAL: fetch
 
       - name: package
         run: |

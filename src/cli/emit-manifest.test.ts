@@ -2,11 +2,11 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { aboutOf } from '../core/commons.ts'
 import { parseBuiltin, swatch } from '../core/manifest.ts'
-import { BUILTIN_DIR, loadBuiltin, loadCommons } from './build.ts'
+import { loadBuiltin, loadCommons, OFFICIAL_FIXTURE } from './build.ts'
 import { bundleJson, bundleOf } from './emit-manifest.ts'
 
 const commons = loadCommons()
-const bundle = bundleOf(loadBuiltin(BUILTIN_DIR, commons))
+const bundle = bundleOf(loadBuiltin(OFFICIAL_FIXTURE, commons))
 const { palettes: entries } = bundle
 
 test('the built-in palettes the build writes are ones every reader accepts', () => {

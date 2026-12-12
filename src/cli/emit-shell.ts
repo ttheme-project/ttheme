@@ -207,7 +207,7 @@ export function shellTables(palettes: PaletteEntry[], works: readonly Work[], co
 
   const full = [
     head,
-    '# Source of truth: builtin/ in the ttheme repo, the works and characters in aninames, and the marketplaces this install holds.',
+    '# Source of truth: the marketplaces this install holds, the built-in one at ttheme-project/marketplace, and the works and characters in aninames.',
     '',
     ...version,
     'typeset -gA TTHEME_STANDING=(',

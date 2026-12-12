@@ -3,13 +3,15 @@
 This file is for anyone opening an issue or a pull request.
 
 A ttheme palette is someone's reading of a character or a work, in twenty
-colors. The built-in palettes are the `ttheme` marketplace, which ships inside
-the package: `builtin/ttheme-marketplace.toml` and `builtin/sets/<work>.toml`,
-one set of palettes per work. What they are of lives apart from them, in
+colors. The built-in palettes are the marketplace `ttheme-project@ttheme`, in a
+repository of their own,
+[ttheme-project/marketplace](https://github.com/ttheme-project/marketplace):
+`ttheme-marketplace.toml` and `sets/<work>.toml`, one set of palettes per work. What they are of lives apart from them, in
 [aninames](https://github.com/ttheme-project/aninames): `authority/works/<work>.toml`,
 one file per work with its characters, which every marketplace's palettes name
-and no marketplace owns. A merged palette ships with the next release, and
-`ttheme update` makes it available to everyone.
+and no marketplace owns. A palette merged there reaches everyone with that
+marketplace's daily update, and a ttheme release carries a copy of the latest
+for a first `init` that has no network.
 
 ## Issues
 
@@ -48,8 +50,10 @@ repository the `ttheme-marketplace` topic — `ttheme share` does for a public
 one — and Browse's search and the
 [marketplace page](https://ttheme.dev/browse/marketplaces) find it.
 
-Open a pull request here when a palette belongs in the built-in marketplace: it
-then has to meet everything below.
+Open a pull request in
+[ttheme-project/marketplace](https://github.com/ttheme-project/marketplace)
+when a palette belongs in the built-in marketplace: it then has to meet
+everything below.
 
 ## Works and Characters
 
@@ -106,8 +110,8 @@ you have up.
 ## The Set
 
 A set holds one or more palettes, and a built-in one holds one work's:
-`builtin/sets/madoka-magica.toml` holds every palette of Madoka Magica, and a
-palette of no work would go in a set named `original.toml`. A palette is a `[[palette]]`
+`sets/madoka-magica.toml` in the marketplace repository holds every palette of
+Madoka Magica. A palette is a `[[palette]]`
 table in it — copy any of them:
 
 ```toml
@@ -138,10 +142,10 @@ never in a set.
 
 One palette per pull request. At most three open at a time.
 
-- A `[[palette]]` table in its subject's work's set, `builtin/sets/<work>.toml`
-  (`original.toml` for a palette of no work), which `mise run build` holds it
-  to. Its `slug` is lowercase letters, digits and single hyphens, at most 40
-  characters, and no other built-in palette has it. A palette of a character takes
+- A `[[palette]]` table in its subject's work's set, `sets/<work>.toml`, which
+  the build that ships ttheme holds it to. Its `slug` is lowercase letters,
+  digits and single hyphens, at most 40 characters, and no other palette of its
+  work has it. A palette of a character takes
   the character's `id` for its `slug`.
 - `subject` names a work or a character, as `<work>/<character>`. One
   aninames' authority lacks is not refused: its shelf is named by the work's id
@@ -156,8 +160,8 @@ One palette per pull request. At most three open at a time.
   `[palette.colors.light]` (`[palette.colors.dark]` for a light palette) the
   same palette in the other one, which people who use the other mode see. Write
   it with `bun tools/palette/light.ts --write <set>`, which
-  mirrors each palette's `[palette.colors]` in the set into the other mode;
-  `mise run build` refuses a built-in palette without it.
+  mirrors each palette's `[palette.colors]` in the set into the other mode; the
+  build that ships ttheme refuses a built-in palette without it.
 - The contrast checks (`GATE_RULES` in `src/core/contrast.ts`; the rules:
   [docs/guide/make.md](docs/guide/make.md#contrast-checks)) are advice here as
   everywhere: `ttheme check` and Browse show a built-in palette's numbers, and

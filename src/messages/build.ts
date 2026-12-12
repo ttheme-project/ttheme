@@ -24,6 +24,10 @@ export function setOfWork(dir: string, set: string): string {
   return `a built-in palette sits in ${dir}/${set}.toml, its work's set`
 }
 
+export function officialMissing(source: string): string {
+  return `github.com/${source} sent nothing to build the built-in palettes from`
+}
+
 export function needsBun(): string {
   return 'needs bun, run it from a checkout with `bun src/bin.ts build`'
 }

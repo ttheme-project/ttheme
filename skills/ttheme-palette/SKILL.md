@@ -1,13 +1,13 @@
 ---
 name: ttheme-palette
-description: Make a ttheme terminal palette for an anime, game or other character from its official art — research the character, measure colors from an official picture, and let the installed ttheme CLI harmonize, check and install it. Use when the user asks for a ttheme palette or terminal theme of a character, or of a whole work's cast — and, inside the ttheme repository, when adding or changing the built-in palettes in builtin/.
+description: Make a ttheme terminal palette for an anime, game or other character from its official art — research the character, measure colors from an official picture, and let the installed ttheme CLI harmonize, check and install it. Use when the user asks for a ttheme palette or terminal theme of a character, or of a whole work's cast — and, inside the ttheme repository, when adding or changing the built-in palettes in ttheme-project/marketplace.
 ---
 
 # Character palettes with ttheme
 
 A palette is made from colors measured on the character's own design, never from remembered ones. Decide every step yourself and tell the user afterwards what you chose and why; ask the user only where a step says so.
 
-Inside the ttheme repository, for the built-in palettes in `builtin/`, read `references/builtin.md` first: it changes steps 0, 3 and 7 and adds what the built-in marketplace needs.
+Inside the ttheme repository, for the built-in palettes in ttheme-project/marketplace, read `references/builtin.md` first: it changes steps 0, 3 and 7 and adds what the built-in marketplace needs.
 
 ## 0. Check the CLI
 

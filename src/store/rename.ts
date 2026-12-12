@@ -1,42 +1,39 @@
 import { existsSync, readdirSync, readFileSync, renameSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import type { PaletteEntry } from '../core/manifest.ts'
-import { OFFICIAL_SOURCE, slugOf, stem } from '../core/theme.ts'
+import { isBuiltin, OFFICIAL_SOURCE, publisherOf, slugOf, stem, tailOf } from '../core/theme.ts'
 import { writeAtomic } from './edits.ts'
 import type { Installed } from './installed.ts'
+import { setsDir } from './local.ts'
 import { type Homes, ttData } from './paths.ts'
 import { tonePath } from './tone.ts'
 
 const FORMER = 'ttheme'
-const TEXTS = /\.(?:conf|json)$/
+const TEXTS = /\.(?:conf|json|toml)$/
 
 export type Renames = ReadonlyMap<string, string>
 
-export function officialRenames(official: readonly PaletteEntry[]): Renames {
-  return new Map(official.map((entry) => [`${FORMER}/${slugOf(entry.name)}`, entry.name]))
-}
-
-function alternation(slugs: Iterable<string>): string {
-  return [...slugs]
-    .sort((a, b) => b.length - a.length)
-    .map((slug) => slug.replaceAll('-', '\\-'))
-    .join('|')
-}
-
-function rewriter(renames: Renames): (text: string) => string {
-  const bySlug = new Map([...renames].map(([was, now]) => [slugOf(was), now]))
-
-  if (bySlug.size === 0) {
-    return (text) => text
+function formerName(name: string): string | undefined {
+  if (isBuiltin(name)) {
+    return `${FORMER}/${slugOf(name)}`
   }
 
-  const slugs = alternation(bySlug.keys())
-  const names = new RegExp(`(?<![\\w@./-])${FORMER}/(${slugs})(?![\\w-])`, 'g')
-  const stems = new RegExp(`(?<![\\w@.-])${FORMER}--(${slugs})(?![a-z0-9])`, 'g')
-  const now = (slug: string) => bySlug.get(slug) ?? slug
+  return tailOf(name).includes('/') ? `${publisherOf(name)}/${slugOf(name)}` : undefined
+}
 
-  return (text) =>
-    text.replace(names, (_, slug: string) => now(slug)).replace(stems, (_, slug: string) => stem(now(slug)))
+export function renamesOf(palettes: readonly PaletteEntry[]): Renames {
+  const current = new Set(palettes.map((entry) => entry.name))
+
+  const by = Map.groupBy(
+    palettes.flatMap((entry) => {
+      const was = formerName(entry.name)
+
+      return was && !current.has(was) ? [{ was, now: entry.name }] : []
+    }),
+    (pair) => pair.was,
+  )
+
+  return new Map([...by].flatMap(([was, pairs]) => (pairs.length === 1 && pairs[0] ? [[was, pairs[0].now]] : [])))
 }
 
 export function renamedState(state: Installed, renames: Renames): Installed {
@@ -53,6 +50,38 @@ export function renamedState(state: Installed, renames: Renames): Installed {
       : {}),
     ...(updates ? { updates: kept } : {}),
   }
+}
+
+export function namesMoved(state: Installed, renames: Renames): boolean {
+  return (
+    state.palettes.some((name) => renames.has(name)) ||
+    (state.startup !== undefined && renames.has(state.startup)) ||
+    (state.marketplaces ?? []).includes(FORMER)
+  )
+}
+
+function escaped(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\/-]/g, '\\$&')
+}
+
+function alternation(words: Iterable<string>): string {
+  return [...words]
+    .sort((a, b) => b.length - a.length)
+    .map(escaped)
+    .join('|')
+}
+
+function rewriter(renames: Renames): (text: string) => string {
+  if (renames.size === 0) {
+    return (text) => text
+  }
+
+  const stems = new Map([...renames].map(([was, now]) => [stem(was), stem(now)]))
+  const names = new RegExp(`(?<![\\w@./-])(${alternation(renames.keys())})(?![\\w/-])`, 'g')
+  const files = new RegExp(`(?<![\\w@.-])(${alternation(stems.keys())})(?=[.@]|-[a-z]+_|$)`, 'gm')
+
+  return (text) =>
+    text.replace(names, (was: string) => renames.get(was) ?? was).replace(files, (was: string) => stems.get(was) ?? was)
 }
 
 function rewrite(path: string, change: (text: string) => string): void {
@@ -94,10 +123,18 @@ function renameIn(dir: string, change: (text: string) => string): void {
   }
 }
 
-export function renameOfficial(homes: Homes, renames: Renames): void {
+export function moveNames(homes: Homes, renames: Renames, locals: readonly string[]): void {
   const change = rewriter(renames)
   rewrite(join(homes.configHome, 'ttheme', 'pins'), change)
   rewrite(tonePath(homes.configHome), change)
   rewrite(join(ttData(homes.dataHome), 'kept.json'), change)
   renameIn(join(ttData(homes.dataHome), 'backgrounds'), change)
+
+  for (const dir of locals) {
+    for (const file of existsSync(setsDir(dir)) ? readdirSync(setsDir(dir)) : []) {
+      if (file.endsWith('.toml')) {
+        rewrite(join(setsDir(dir), file), change)
+      }
+    }
+  }
 }

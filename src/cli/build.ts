@@ -114,7 +114,7 @@ export function loadBuiltin(dir: string, commons: Commons): Theme[] {
   return themes
 }
 
-async function fetchedOfficial(): Promise<string> {
+async function fetchedOfficial(commons: Commons): Promise<Theme[]> {
   const archive = await fetchArchive(OFFICIAL_SOURCE, FETCH_TIMEOUT)
 
   if (!archive) {
@@ -123,12 +123,16 @@ async function fetchedOfficial(): Promise<string> {
 
   const dir = mkdtempSync(join(tmpdir(), 'ttheme-official-'))
 
-  for (const [path, text] of Object.entries(archive.files)) {
-    mkdirSync(dirname(join(dir, path)), { recursive: true })
-    writeFileSync(join(dir, path), text)
-  }
+  try {
+    for (const [path, text] of Object.entries(archive.files)) {
+      mkdirSync(dirname(join(dir, path)), { recursive: true })
+      writeFileSync(join(dir, path), text)
+    }
 
-  return dir
+    return loadBuiltin(dir, commons)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 }
 
 export async function build({ only }: { only?: string[] } = {}): Promise<void> {
@@ -139,10 +143,10 @@ export async function build({ only }: { only?: string[] } = {}): Promise<void> {
   const terminals = only && only.length > 0 ? TERMINAL_EMITTERS.filter((e) => only.includes(e.id)) : TERMINAL_EMITTERS
   const commons = loadCommons()
 
-  const themes = loadBuiltin(
-    process.env.TTHEME_OFFICIAL === 'fetch' ? await fetchedOfficial() : OFFICIAL_FIXTURE,
-    commons,
-  )
+  const themes =
+    process.env.TTHEME_BUILD_OFFICIAL === 'fetch'
+      ? await fetchedOfficial(commons)
+      : loadBuiltin(OFFICIAL_FIXTURE, commons)
 
   if (terminals.length === TERMINAL_EMITTERS.length) {
     rmSync(DIST, { recursive: true, force: true })

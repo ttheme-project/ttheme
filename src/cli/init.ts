@@ -42,8 +42,8 @@ import { type Host, systemHost } from '../store/host.ts'
 import { type Installed, readInstalled, startupPalette, worn, writeInstalled } from '../store/installed.ts'
 import { heldAt, heldHomes, moveLayout } from '../store/layout.ts'
 import { type DataHome, type Homes, homesOf, ttData, ttState } from '../store/paths.ts'
-import { officialRenames, renamedState, renameOfficial } from '../store/rename.ts'
-import { marketplacesOf } from '../store/sources.ts'
+import { moveNames, namesMoved, type Renames, renamedState, renamesOf } from '../store/rename.ts'
+import { isLocal, marketplacesOf } from '../store/sources.ts'
 import { placeVersion, pointCurrent, pruneVersions, versionsDir } from '../store/versions.ts'
 import {
   BLOCK_BEGIN,
@@ -121,6 +121,7 @@ interface InitPlan {
   bundled: Bundled
   installed: Installed
   notes: string[]
+  renames?: Renames
 }
 
 function copyDir(from: string, to: string): InitPlan['code'] {
@@ -238,6 +239,12 @@ function currentView(homes: Homes, bundled: Bundled, sources: string[]): Manifes
   } catch {
     return { ...manifestOf(bundled), palettes: [] }
   }
+}
+
+function renamesFor(state: Installed, paths: InitPaths): Renames {
+  const sources = marketplacesOf(renamedState(state, new Map()).marketplaces)
+
+  return renamesOf(currentView(heldHomes(paths), readPackaged(paths.root, paths.cacheHome), sources).palettes)
 }
 
 export function againManifest(state: Installed, paths: InitPaths): Manifest {
@@ -390,7 +397,11 @@ export function applyInit(plan: InitPlan, host: Host = systemHost()): Map<Wired,
   const { homes } = plan
   const was = installedVersion(homes)
   const moved = moveLayout(homes)
-  renameOfficial(homes, officialRenames(plan.bundled.builtin.palettes))
+
+  if (plan.renames) {
+    moveNames(homes, plan.renames, marketplacesOf(plan.installed.marketplaces).filter(isLocal))
+  }
+
   placeCode(plan, homes, host)
 
   if (was && was !== pkg.version) {
@@ -728,8 +739,9 @@ async function upgrade(
   host: Host,
   interactive: boolean,
   here: Shell,
+  renames?: Renames,
 ): Promise<void> {
-  const plan = planUpgrade(state, paths)
+  const plan = { ...planUpgrade(state, paths), ...(renames ? { renames } : {}) }
   const pointed = applyInit(plan, host)
   verify(plan)
 
@@ -850,7 +862,9 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
   const detected = detectTerminal(process.env)
   const preselected = offered(paths, host).filter((t) => t === detected)
   const held = installedState(homes)
-  const existing = held && renamedState(held, officialRenames(readPackaged(ROOT).builtin.palettes))
+  const found = held && renamesFor(held, paths)
+  const moving = held && found && namesMoved(held, found) ? found : undefined
+  const existing = held && (moving ? renamedState(held, moving) : held)
 
   const yes = flags.yes === true
 
@@ -873,7 +887,7 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
     )
 
     if (keep) {
-      await upgrade(existing, paths, host, !yes, here)
+      await upgrade(existing, paths, host, !yes, here, moving)
 
       return
     }
@@ -938,7 +952,11 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
 
   const skills = yes ? [] : await askSkills(agentHomes(home, process.env), existing?.skills ?? [])
   const opts: InitOptions = { terminals, palettes, off: !wear, mode, skills }
-  const plan = existing ? planAgain(existing, opts, paths) : planInit(opts, paths)
+
+  const plan = {
+    ...(existing ? planAgain(existing, opts, paths) : planInit(opts, paths)),
+    ...(moving ? { renames: moving } : {}),
+  }
 
   if (!yes) {
     p.note(

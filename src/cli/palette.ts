@@ -37,6 +37,7 @@ import {
   OFFICIAL,
   type Shade,
   slugOf,
+  tailFor,
   textProblem,
   workIdOf,
 } from '../core/theme.ts'
@@ -744,7 +745,7 @@ async function make(only: string | undefined, flags: PaletteFlags): Promise<numb
       ...(other ? { other } : {}),
     })
 
-    const own = owned?.get(anchors.name)
+    const own = owned?.get(tailFor(anchors.name, subject))
     const file = target ? (own?.path ?? join(setsDir(target.dir), `${setNameOf(subject)}.toml`)) : ''
     const theme = { ...ranked.shade, name: anchors.name }
 

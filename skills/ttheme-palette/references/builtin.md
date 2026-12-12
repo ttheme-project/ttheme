@@ -12,7 +12,7 @@ A work and its cast exist wherever aninames' index holds them, not only in the a
 
 ## What the build refuses
 
-The build that ships ttheme (`TTHEME_OFFICIAL=fetch mise run build`, `loadBuiltin` in `src/cli/build.ts`) refuses a built-in palette that breaks one of these, naming the palette and the rule:
+The build that ships ttheme (`TTHEME_BUILD_OFFICIAL=fetch mise run build`, `loadBuiltin` in `src/cli/build.ts`) refuses a built-in palette that breaks one of these, naming the palette and the rule:
 
 - Its slug is not the id aninames' authority gives its character.
 - It is not a `[[palette]]` table in its work's set, `sets/<work>.toml`.

@@ -152,12 +152,10 @@ async function fileInto(
   what: string,
 ): Promise<string> {
   const marketplace = await ensureLocal(homes, into)
-  let full = `${marketplace.id}/${slug}`
-  let subject: string | undefined
+  let full: string
 
   try {
     full = fullName(marketplace.id, slug, subjectFor(text))
-    subject = readOwnText(full, text).subject
   } catch (error) {
     throw new Error(msg.cannotAdd(what, messageOf(error)), { cause: error })
   }
@@ -166,6 +164,14 @@ async function fileInto(
 
   if (problem) {
     throw new Error(msg.badName(full, problem))
+  }
+
+  let subject: string | undefined
+
+  try {
+    subject = readOwnText(full, text).subject
+  } catch (error) {
+    throw new Error(msg.cannotAdd(what, messageOf(error)), { cause: error })
   }
 
   const own = ownFile(homes.configHome, full)
@@ -358,11 +364,15 @@ export async function runNew(name: string, from: string | undefined, into: strin
   const manifest = readMarketplaces(homes)
   const marketplace = await ensureLocal(homes, into)
   const source = from ? find(available(homes, manifest).palettes, from, readInstalled(homes).palettes) : undefined
-  const full = name.includes('/') ? name : fullName(marketplace.id, name, source?.subject)
+  const full = fullName(name.includes('/') ? publisherOf(name) : marketplace.id, slugOf(name), source?.subject)
   const problem = nameProblem(full)
 
   if (problem) {
     throw new InputError(msg.badName(full, problem))
+  }
+
+  if (name.includes('/') && name !== full) {
+    throw new InputError(msg.namedAfterWork(name, full))
   }
 
   if (publisherOf(full) !== marketplace.id) {

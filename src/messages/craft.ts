@@ -28,6 +28,10 @@ export function badName(full: string, problem: string): string {
   return `${full} ${problem}`
 }
 
+export function namedAfterWork(name: string, full: string): string {
+  return `${name} would be named ${full}, after the work the palette it starts from is of`
+}
+
 export function inLink(name: string): string {
   return `the ${name} in the link`
 }

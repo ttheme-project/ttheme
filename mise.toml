@@ -244,7 +244,7 @@ depends = ["build", "bin:build"]
 run = "zsh tests/trace.zsh"
 
 [tasks.parity]
-description = "walk every journey in a model of each terminal, hold every terminal, Ghostty included, to the spec journeys.ts states, and the misses to tests/parity/facts.tsv and gaps.tsv; given none of its flags and off CI, it walks only the journeys and terminals around the walks the reach map parity:record writes says a change can reach, and every walk where the map cannot tell — `mise run parity [--all] [--update] [--only <terminal,…>] [--journey <id,…>] [--show <journey.label>] [-v] [--slots N]`"
+description = "walk every journey in a model of each terminal, hold every terminal, Ghostty included, to the spec journeys.ts states, and the misses to tests/parity/facts.tsv and gaps.tsv; given none of its flags and off CI, it walks only the walks the reach map parity:record writes says a change can reach, takes the rest of their journeys' facts from facts.tsv, and walks everything where the map cannot tell — `mise run parity [--all] [--update] [--only <terminal,…>] [--journey <id,…>] [--show <journey.label>] [-v] [--slots N]`"
 depends = ["build", "bin:build"]
 wait_for = ["lint", "check", "test", "shell:check", "bin:check", "tui"]
 sources = ["**/*", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!tests/screens/**", "!AGENTS.md", "!CHANGELOG.md", "!CONTRIBUTING.md", "!README.md", "!SECURITY.md", "!.agents/**", "!.githooks/**", "!shell/check.zsh", "!tools/**", "!.oxlintrc.json", "!biome.json"]

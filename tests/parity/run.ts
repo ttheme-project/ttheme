@@ -51,6 +51,7 @@ import { CAPABILITIES, type Capability, REFERENCE, TERMS, type Term } from './te
 
 const REPO = join(import.meta.dirname, '..', '..')
 const STAGGER_MS = 40
+const AGAIN = Math.max(1, Math.floor(availableParallelism() / 4))
 
 const { values } = parseArgs({
   options: {
@@ -103,13 +104,15 @@ const reach = (() => {
   }
 
   console.log(
-    `parity: ${choice.journeys.length} journeys × ${choice.terms.length} terminals, around the ${verdict.walks.size} walks that reach what changed since the reach map was recorded; --all walks them all, bun tests/parity/affected.ts says why`,
+    `parity: the ${verdict.walks.size} of ${Object.keys(map.walks).length} walks that reach what changed since the reach map was recorded, the rest of their journeys' facts taken from facts.tsv; --all walks them all, bun tests/parity/affected.ts says why`,
   )
 
   return choice
 })()
 
 const terms = (split(values.only) ?? reach?.terms ?? [...TERMS]) as Term[]
+
+const picked = (term: Term, journey: Journey) => !reach || reach.pairs.has(`${term} ${journey.id}`)
 
 const journeys = (() => {
   const ids = split(values.journey) ?? reach?.journeys
@@ -709,7 +712,8 @@ async function main(): Promise<void> {
     }
 
     const asked = process.argv.some((arg) => arg === '--slots' || arg.startsWith('--slots='))
-    const slots = Math.max(1, Math.min(values.record && !asked ? 2 : Number(values.slots), journeys.length))
+    const widest = Math.max(...terms.map((term) => journeys.filter((journey) => picked(term, journey)).length))
+    const slots = Math.max(1, Math.min(values.record && !asked ? 2 : Number(values.slots), widest))
     const bare = journeys.some((journey) => journey.unwired)
 
     const built = async (term: Term, slot: string, wiring: boolean) => {
@@ -752,9 +756,14 @@ async function main(): Promise<void> {
 
     const walkable = (lane: Lane, journey: Journey) => !journey.unwired || lane.unwired !== undefined
     const results = new Map<Term, Facts>(terms.map((term) => [term, {}]))
-    const queues = new Map<Term, Journey[]>(terms.map((term) => [term, [...journeys]]))
+
+    const queues = new Map<Term, Journey[]>(
+      terms.map((term) => [term, journeys.filter((journey) => picked(term, journey))]),
+    )
+
+    const walks = [...queues.values()].reduce((sum, queue) => sum + queue.length, 0)
     spent.marks.push(['walks', performance.now()])
-    begin('Walking journeys', terms.length * journeys.length)
+    begin('Walking journeys', walks)
     await pool(lanes, Math.max(lanes.length, availableParallelism()), async (lane) => {
       const queue = queues.get(lane.term) ?? []
       await Bun.sleep(lanes.indexOf(lane) * STAGGER_MS)
@@ -770,6 +779,20 @@ async function main(): Promise<void> {
       }
     })
     const old = readTable()
+
+    for (const term of reach ? terms : []) {
+      const facts = results.get(term) ?? {}
+
+      for (const id of old.keys()) {
+        const journey = journeys.find((j) => j.id === id.split('.')[0])
+        const cell = cellValue(old, id, term)
+
+        if (journey && !picked(term, journey) && cell !== '-') {
+          facts[id] = cell
+        }
+      }
+    }
+
     const gaps = readGaps()
 
     const moves = (term: Term, journey: Journey) => {
@@ -809,33 +832,36 @@ async function main(): Promise<void> {
       )
     } else if (moved.length > 0) {
       spent.marks.push(['again', performance.now()])
-      begin('Walking again, one at a time', moved.length)
+      begin(`Walking again, ${AGAIN} at a time`, moved.length)
+      const byTerm = [...Map.groupBy(moved, ({ term }) => term).values()]
 
-      for (const { term, journey } of moved) {
-        const lane = lanes.find((l) => l.term === term && walkable(l, journey)) as Lane
-        const facts = results.get(term) ?? {}
-        const { ids, moved: still } = moves(term, journey)
+      await pool(byTerm, AGAIN, async (group) => {
+        for (const { term, journey } of group) {
+          const lane = lanes.find((l) => l.term === term && walkable(l, journey)) as Lane
+          const facts = results.get(term) ?? {}
+          const { ids, moved: still } = moves(term, journey)
 
-        for (let attempt = 0; attempt < 2; attempt++) {
-          const retry = await walk(fixtureFor(lane, journey), journey)
+          for (let attempt = 0; attempt < 2; attempt++) {
+            const retry = await walk(fixtureFor(lane, journey), journey)
 
-          for (const id of ids) {
-            delete facts[id]
+            for (const id of ids) {
+              delete facts[id]
+            }
+
+            Object.assign(facts, retry)
+
+            if (!still(retry)) {
+              break
+            }
           }
 
-          Object.assign(facts, retry)
-
-          if (!still(retry)) {
-            break
-          }
+          step(`${term} ${journey.id}`)
         }
-
-        step(`${term} ${journey.id}`)
-      }
+      })
 
       const one = moved.length === 1
       line.say(
-        `walked ${moved.length} ${one ? 'journey' : 'journeys'} again, one at a time, since ${one ? 'its' : 'their'} facts moved or missed the spec on the first walk:\n${moved.map(({ term, journey, first }) => `  ${term} ${journey.id}: ${first.join(' ')}`).join('\n')}`,
+        `walked ${moved.length} ${one ? 'journey' : 'journeys'} again, ${AGAIN} at a time and each terminal's in turn, since ${one ? 'its' : 'their'} facts moved or missed the spec on the first walk:\n${moved.map(({ term, journey, first }) => `  ${term} ${journey.id}: ${first.join(' ')}`).join('\n')}`,
       )
 
       if (process.env.TTHEME_PARITY_AGAIN) {
@@ -947,7 +973,7 @@ async function main(): Promise<void> {
     timing(lanes.length)
     const ok = noneStopped() && met
     console.log(
-      `\n${ok ? tint(TINT.same, MARK.same) : tint(TINT.broken, MARK.broken)} parity ${ok ? 'ok' : 'failed'} — ${journeys.length} journeys × ${terms.length} terminals in ${seconds(started)}`,
+      `\n${ok ? tint(TINT.same, MARK.same) : tint(TINT.broken, MARK.broken)} parity ${ok ? 'ok' : 'failed'} — ${reach ? `${walks} walks of ` : ''}${journeys.length} journeys × ${terms.length} terminals in ${seconds(started)}`,
     )
 
     if (!ok) {

@@ -822,6 +822,7 @@ export function chosen(walks: Map<string, string>) {
   return {
     terms: [...new Set(pairs.map(([term = '']) => term))],
     journeys: [...new Set(pairs.map(([, journey = '']) => journey))],
+    pairs: new Set(walks.keys()),
   }
 }
 
@@ -925,12 +926,11 @@ function history(map: ReachMap, count: number, verbose: boolean): void {
         console.log(`none  ${sha.slice(0, 8)} ${subject.slice(0, 60)}`)
       }
     } else {
-      const { terms, journeys } = chosen(verdict.walks)
       tally.some++
-      tally.fraction += (terms.length * journeys.length) / total
+      tally.fraction += verdict.walks.size / total
 
       if (verbose) {
-        console.log(`${String(terms.length * journeys.length).padStart(4)}  ${sha.slice(0, 8)} ${subject.slice(0, 60)}`)
+        console.log(`${String(verdict.walks.size).padStart(4)}  ${sha.slice(0, 8)} ${subject.slice(0, 60)}`)
       }
     }
   }

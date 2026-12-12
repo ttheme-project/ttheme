@@ -82,7 +82,7 @@ clone() {
 }
 
 bring() {
-  local to=$SANDBOX/.config/ttheme data=$SANDBOX/.local/share/ttheme cache=$SANDBOX/.cache/ttheme item src dest conf text from
+  local to=$SANDBOX/.config/ttheme data=$SANDBOX/.local/share/ttheme cache=$SANDBOX/.cache/ttheme item src dest conf text from short
   local -a moved=() lines=()
   for item in config.zsh tone.json pins; do
     [[ -e $MINE/$item ]] || continue
@@ -120,7 +120,9 @@ bring() {
     text=$(<$conf)
     for from in $MINE_DATA/backgrounds $MINE/backgrounds; do
       text=${text//$from\//$data/backgrounds/}
-      text=${text//${from/#$REAL_HOME/\~}\//$data/backgrounds/}
+      [[ $from == $REAL_HOME/* ]] || continue
+      short="~${from#$REAL_HOME}"
+      text=${text//$short\//$data/backgrounds/}
     done
     print -r -- $text > $conf
   done

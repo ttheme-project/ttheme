@@ -1,10 +1,17 @@
 export type PictureSize = 'fill' | number
 
-export const TUNE = { colors: 0, size: 1, position: 2, opacity: 3 } as const
+export type Edge = 'whole' | 'cut' | 'sticker'
+
+export type EdgeBlock = 'bare' | 'uncut' | 'off' | 'failed' | 'fills'
+
+export type EdgeBlocks = Partial<Record<Edge, EdgeBlock>>
+
+export const TUNE = { colors: 0, edge: 1, size: 2, position: 3, opacity: 4 } as const
 
 export const TUNE_ROWS = [
   { label: 'Colors', row: 0 },
-  { label: 'Size', row: 1 },
+  { label: 'Edge', row: 1 },
+  { label: 'Size', row: 2 },
   { label: 'Position', row: 4 },
   { label: 'Opacity', row: 7 },
 ] as const
@@ -13,6 +20,12 @@ export const TUNE_COLORINGS = [
   ['original', 'original'],
   ['tone', 'tinted'],
 ] as const
+
+export const TUNE_EDGES = [
+  ['whole', 'original'],
+  ['cut', 'cut'],
+  ['sticker', 'sticker'],
+] as const satisfies readonly (readonly [Edge, string])[]
 
 export const TUNE_VALUE_AT = 12
 export const TUNE_SPARE = 21

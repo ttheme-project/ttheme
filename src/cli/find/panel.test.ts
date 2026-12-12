@@ -32,6 +32,7 @@ const SHELL_FIELD = new Map<number | undefined, number>([
   [TUNE.position, 2],
   [TUNE.opacity, 3],
   [TUNE.colors, 4],
+  [TUNE.edge, 5],
 ])
 
 function shellFunction(name: string): string {
@@ -78,12 +79,15 @@ function shellScript(body: string[]): string {
     'typeset -gi TTHEME_PALETTES_IN=1 tf FS',
     /^typeset -ga TTHEME_BG_POSITIONS=.*$/m.exec(BG)?.[0] ?? '',
     ...panelTables(),
-    'typeset -gA bgoff bgpos bgsize bgop bgdef bgcolors bgact',
+    'typeset -gA bgoff bgpos bgsize bgop bgdef bgcolors bgedges bgact',
     'typeset -ga pvz',
     'typeset -g out color=1 mhov="" ac="" pl=""',
     '__tt_palettes() { : }',
     '__tt_pv_bg_fs() { REPLY=$FS; (( FS > 0 )) }',
     shellFunction('__tt_bg_coloring'),
+    shellFunction('__tt_bg_edge'),
+    shellFunction('__tt_bg_edge_picked'),
+    shellFunction('__tt_bg_edge_why'),
     shellFunction('__tt_pv_bg_tuned'),
     shellFunction('__tt_pv_bg_panel'),
     shellFunction('__tt_bg_resized'),
@@ -108,9 +112,15 @@ test("preview's picture rows draw what find's do", () => {
     (['fill', 20, 73, 140] as PictureSize[]).flatMap((size) =>
       [1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap((at) =>
         ['0.00', '0.18', '1.00'].flatMap((opacity) =>
-          (['original', 'tone'] as const).flatMap((coloring) =>
-            [undefined, TUNE.colors, TUNE.size, TUNE.position, TUNE.opacity].flatMap((field) =>
-              [0, 120].map((fill) => ({ end, size, at, opacity, coloring, field, fill })),
+          (
+            [
+              ['original', 'whole', true, {}],
+              ['tone', 'cut', false, { sticker: 'fills' }],
+              ['tone', 'sticker', true, { whole: 'bare' }],
+            ] as const
+          ).flatMap(([coloring, edge, picked, blocks]) =>
+            [undefined, TUNE.colors, TUNE.edge, TUNE.size, TUNE.position, TUNE.opacity].flatMap((field) =>
+              [0, 120].map((fill) => ({ end, size, at, opacity, coloring, edge, picked, blocks, field, fill })),
             ),
           ),
         ),
@@ -121,20 +131,27 @@ test("preview's picture rows draw what find's do", () => {
   const script = shellScript([
     'bgoff[p]=0 bgact[p]=k bgdef[p]="fill 3 0.18"',
     'while (( $# )); do',
-    '  bgsize[p]=$1 bgpos[p]=$2 bgop[p]=$3 bgcolors[p:k]=$4 tf=$5 FS=$6 out=""',
-    '  __tt_pv_bg_panel p $7 $8 $9',
+    '  bgsize[p]=$1 bgpos[p]=$2 bgop[p]=$3 bgcolors[p:k]=$4 bgedges[p:k]=$5 tf=$6 FS=$7 out=""',
+    '  __tt_pv_bg_panel p $8 $9 $10',
     '  print -rn -- "$out"$\'\\x1e\'',
-    '  shift 9',
+    '  shift 10',
     'done',
   ])
 
   const drawn = runShell(
     script,
-    states.flatMap(({ end, size, at, opacity, coloring, field, fill }) => [
+    states.flatMap(({ end, size, at, opacity, coloring, edge, picked, blocks, field, fill }) => [
       String(size),
       String(at),
       opacity,
       coloring,
+      [
+        edge,
+        picked ? 'picked' : 'set',
+        Object.entries(blocks)
+          .map(([choice, why]) => `${choice}:${why}`)
+          .join(',') || '-',
+      ].join(' '),
       String(SHELL_FIELD.get(field)),
       String(fill),
       String(R0 + 1),
@@ -143,12 +160,15 @@ test("preview's picture rows draw what find's do", () => {
     ]),
   ).split('\x1e')
 
-  states.forEach(({ end, size, at, opacity, coloring, field, fill }, i) => {
+  states.forEach(({ end, size, at, opacity, coloring, edge, picked, blocks, field, fill }, i) => {
     const rows = drawnTuneRows(
       {
         tune: { size, at, opacity: Number(opacity) },
         untuned: UNTUNED,
         coloring,
+        edge,
+        picked,
+        blocks,
         fill,
         ...(field === undefined ? {} : { tuning: { field } }),
       },

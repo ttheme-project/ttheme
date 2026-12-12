@@ -7,7 +7,7 @@
  │ Backgroun│    ←→ / , .     Choose a picture                                        │
  │ Foregroun│    f            Find a picture online                                   │
  │ Cursor   │    D            Remove the picture                                      │
- │ Selection│    ←→ / h l     Change size, position or opacity                        │
+ │ Selection│    ←→ / h l     Change size, position, opacity or edge                  │
  ├─ ANSI ───│    shift+←→     Change it by 10                                         │
  │ Black    │    1-9          Place it                                                │
  │ Red      │    =  +         Reset this row, or every row                            │

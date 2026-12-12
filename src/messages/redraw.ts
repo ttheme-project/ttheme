@@ -23,3 +23,7 @@ export function redrawNoPalette(name: string): string {
 export function redrawNoOriginal(name: string, key: string): string {
   return `${name} ${key} has no original to draw it from`
 }
+
+export function redrawNoCut(name: string, key: string): string {
+  return `${name} ${key} could not be cut out here`
+}

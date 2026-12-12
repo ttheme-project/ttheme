@@ -102,6 +102,8 @@ function viewOf(over: Partial<FindView> = {}): FindView {
     tune,
     untuned: tune,
     coloring: 'tone',
+    sticker: false,
+    stickerDefault: false,
     chips: [],
     ...over,
   }

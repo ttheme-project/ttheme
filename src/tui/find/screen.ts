@@ -6,6 +6,9 @@ import { type Hex, mix } from '../../core/color.ts'
 import { unqualified } from '../../core/names.ts'
 import { need } from '../../core/need.ts'
 import {
+  type Edge,
+  type EdgeBlock,
+  type EdgeBlocks,
   frameCells,
   orbitLit,
   STRIP,
@@ -13,6 +16,7 @@ import {
   stripShown,
   TUNE,
   TUNE_COLORINGS,
+  TUNE_EDGES,
   TUNE_ROWS,
   TUNE_SIZE_LEAST,
   TUNE_SIZE_WHOLE,
@@ -112,6 +116,8 @@ export interface Shown {
   bytes: number
   path: string
   cut: 'on' | 'off' | 'failed' | 'none'
+  outline: Edge
+  blocks: EdgeBlocks
 }
 
 export interface Info {
@@ -216,6 +222,8 @@ export interface TrialView {
   untuned: Tuning
   rescale?: number
   coloring: Coloring
+  sticker: boolean
+  stickerDefault: boolean
   fill?: number
   work?: Work
   redraw?: { key: number; from: number; done: boolean }
@@ -350,6 +358,7 @@ export type FindSpot =
   | { kind: 'track'; field: number }
   | { kind: 'place'; at: number }
   | { kind: 'coloring'; coloring: Coloring }
+  | { kind: 'edge'; edge: Edge }
   | { kind: 'scene'; scene: number }
 
 export const isFindSpot = spotGuard<FindSpot>({
@@ -369,6 +378,7 @@ export const isFindSpot = spotGuard<FindSpot>({
   track: true,
   place: true,
   coloring: true,
+  edge: true,
   scene: true,
 })
 
@@ -609,7 +619,14 @@ export function findHovers(view: FindView, spot: FindSpot | undefined): boolean 
       return kind === 'setting' || kind === 'choice'
     case 'try':
     case 'tune':
-      return kind === 'scene' || kind === 'field' || kind === 'track' || kind === 'place' || kind === 'coloring'
+      return (
+        kind === 'scene' ||
+        kind === 'field' ||
+        kind === 'track' ||
+        kind === 'place' ||
+        kind === 'coloring' ||
+        kind === 'edge'
+      )
     case 'grid':
       return kind === 'tile' || kind === 'query' || kind === 'site' || kind === 'chip'
   }
@@ -975,7 +992,14 @@ const ROUND = ['╭', '─', '╮', '│', '╰', '╯'] as const
 const HEAVY = ['┏', '━', '┓', '┃', '┗', '┛'] as const
 
 interface TuneView extends Pick<FindView, 'tune' | 'untuned' | 'coloring' | 'fill'> {
+  edge: Edge
+  picked: boolean
+  blocks: EdgeBlocks
   tuning?: TunePanel
+}
+
+export function edgePicked(view: Pick<FindView, 'sticker' | 'stickerDefault' | 'shown'>): boolean {
+  return view.sticker !== view.stickerDefault || view.shown?.cut === 'off'
 }
 
 function tunedField(view: TuneView, field: number): boolean {
@@ -1048,6 +1072,9 @@ function tunePanel(
       tune: view.tune,
       untuned: view.untuned,
       coloring: view.coloring,
+      edge: view.shown?.outline ?? 'whole',
+      picked: edgePicked(view),
+      blocks: view.shown?.blocks ?? {},
       fill: view.fill,
       ...(tuning ? { tuning } : {}),
     },
@@ -1176,11 +1203,16 @@ function tuneRows(lines: Line[], r0: number, col: number, end: number, view: Tun
     lines[r]?.put(col + 2, label, style, undefined, { kind: 'field', field: k })
 
     if (k === TUNE.colors) {
-      let at = valueAt
+      choiceRow(lines[r], valueAt, TUNE_COLORINGS, view.coloring, on, (coloring) => ({ kind: 'coloring', coloring }))
 
-      for (const [coloring, word] of TUNE_COLORINGS) {
-        const sgr = coloring !== view.coloring ? D : on ? open('pill') : B
-        at = (lines[r]?.put(at, ` ${word} `, sgr, undefined, { kind: 'coloring', coloring }) ?? at) + 1
+      continue
+    }
+
+    if (k === TUNE.edge) {
+      choiceRow(lines[r], valueAt, TUNE_EDGES, view.edge, on, (edge) => ({ kind: 'edge', edge }), view.blocks)
+
+      if (view.picked) {
+        lines[r]?.put(end, '↺', on ? B + accent : D)
       }
 
       continue
@@ -1224,6 +1256,23 @@ function tuneRows(lines: Line[], r0: number, col: number, end: number, view: Tun
     if (tunedField(view, k)) {
       lines[r]?.put(end, '↺', on ? B + accent : D)
     }
+  }
+}
+
+function choiceRow<T extends string>(
+  line: Line | undefined,
+  from: number,
+  choices: readonly (readonly [T, string])[],
+  held: T,
+  on: boolean,
+  spot: (choice: T) => FindSpot,
+  blocks: Partial<Record<T, EdgeBlock>> = {},
+): void {
+  let at = from
+
+  for (const [choice, word] of choices) {
+    const sgr = choice !== held ? (blocks[choice] ? D + open('strike') : D) : on ? open('pill') : B
+    at = (line?.put(at, ` ${word} `, sgr, undefined, spot(choice)) ?? at) + 1
   }
 }
 
@@ -1937,11 +1986,13 @@ function trial(lines: Line[], images: Placement[], cols: number, rows: number, v
       keys: [
         ['↑↓', 'move'],
         ['←→', 'change'],
-        ...(tuning.field === TUNE.colors ? [] : ([['=', 'reset']] as [string, string][])),
+        ...(tuning.field === TUNE.colors || (tuning.field === TUNE.edge && !edgePicked(view))
+          ? []
+          : ([['=', 'reset']] as [string, string][])),
         ['+', 'reset all'],
         ...(tuning.field === TUNE.position
           ? ([['1-9', 'place']] as [string, string][])
-          : tuning.field === TUNE.colors
+          : tuning.field === TUNE.colors || tuning.field === TUNE.edge
             ? []
             : ([['shift+←→', 'by 10']] as [string, string][])),
         ['c', 'colors'],

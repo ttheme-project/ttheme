@@ -4,6 +4,7 @@ import type { Tone } from '../../core/backdrop-tone.ts'
 import { type Post, sourcePage } from '../../core/booru.ts'
 import type { PaletteEntry } from '../../core/manifest.ts'
 import { need } from '../../core/need.ts'
+import type { Edge } from '../../core/picture-panel.ts'
 import { POSITIONS } from '../../core/theme.ts'
 import * as say from '../../messages/tui/find.ts'
 import type { Tune } from '../../pictures/backdrop.ts'
@@ -37,6 +38,8 @@ interface Queued {
   current: Current
   tune: Tune | undefined
   coloring: FindView['coloring']
+  sticker: boolean
+  edge?: Edge
   framing: string
   post: Post | undefined
   profiled: Promise<unknown>
@@ -178,11 +181,14 @@ export class Installs {
     const tune = toTune(view.tune, view.untuned)
     const pick = this.boards.posts.get(current.key)
     const { size, at, opacity } = view.tune
+    const outline = view.shown?.outline
 
     this.queue.push({
       current,
       tune,
       coloring: view.coloring,
+      sticker: view.sticker,
+      ...(view.sticker !== this.sticker && outline && outline !== 'whole' ? { edge: outline } : {}),
       framing: tune ? `  ${size === 'fill' ? 'fill' : `${size}%`}  ${POSITIONS[at - 1]}  ${opacity.toFixed(2)}` : '',
       post: pick?.post,
       profiled: pick
@@ -218,6 +224,8 @@ export class Installs {
     current: shown,
     tune,
     coloring,
+    sticker,
+    edge,
     framing,
     post,
     profiled,
@@ -250,7 +258,8 @@ export class Installs {
         width: stage.w,
         height: stage.h,
         blur: this.blurring,
-        sticker: this.sticker,
+        sticker,
+        ...(edge ? { edge } : {}),
         coloring,
         ...(tune ? { tune, aligns: this.aligns(), user: homedir() } : {}),
       })

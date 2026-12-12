@@ -18,6 +18,7 @@ import { type Hex, rgb } from '../core/color.ts'
 import { isLight } from '../core/contrast.ts'
 import type { Mode } from '../core/mode.ts'
 import { holds, need } from '../core/need.ts'
+import type { Edge, EdgeBlocks } from '../core/picture-panel.ts'
 import {
   alphaBox,
   alphaOf,
@@ -47,7 +48,7 @@ import { listing, writeAtomic } from '../store/edits.ts'
 import { LOOK_SEP, lookName, lookParts } from '../store/looks.ts'
 import { type DataHome, ttData } from '../store/paths.ts'
 import { CONF_FIT, CONF_IMAGE, CONF_INCLUDE, CONF_OPACITY, CONF_OPTIONAL, CONF_POSITION } from './conf.ts'
-import { MATTING, matte } from './cutout.ts'
+import { canRemoveBackground, MATTING, matte } from './cutout.ts'
 
 const FILL = { width: 2560, height: 1550 }
 const FIGURE = 2560
@@ -354,6 +355,7 @@ export interface Inked {
   plain: Rgba
   peak: (light: boolean) => Hex
   open: Sides
+  outline: Edge
 }
 
 function bandOf(box: Box, clear: number, open: Sides): number {
@@ -398,6 +400,7 @@ export function inked(source: Rgba, cut = false, sticker = false): Inked {
     plain,
     peak,
     open: drawn ? sides : CLOSED,
+    outline: drawn ? 'sticker' : cut || clear >= PLACEMENT.stands ? 'cut' : 'whole',
   }
 }
 
@@ -407,8 +410,8 @@ interface Inks {
 }
 
 type Drawing =
-  | ({ coloring: 'tone'; focus: number; dark: Inks; light: Inks } & Inks)
-  | { coloring: 'original'; figure: Rgba; fill: Rgba; focus: number; peak: Hex }
+  | ({ coloring: 'tone'; focus: number; outline: Edge; dark: Inks; light: Inks } & Inks)
+  | { coloring: 'original'; figure: Rgba; fill: Rgba; focus: number; outline: Edge; peak: Hex }
 
 function draw(
   source: Rgba,
@@ -433,6 +436,7 @@ function draw(
       figure: blurColors(resample(image, box, at.w, at.h), across),
       fill: blurColors(placeColors(image, frame, width, height), blurring),
       focus: frame.focus,
+      outline: held.outline,
       peak: held.peak(light),
     }
   }
@@ -449,7 +453,7 @@ function draw(
   const dark = inks(false)
   const lit = inks(true)
 
-  return { coloring, ...(light ? lit : dark), focus: frame.focus, dark, light: lit }
+  return { coloring, ...(light ? lit : dark), focus: frame.focus, outline: held.outline, dark, light: lit }
 }
 
 function shade(mask: Mask, background: Hex, tone: Hex, opacity: number): Rgba {
@@ -562,6 +566,8 @@ export interface Picture {
   cut?: string
   matte?: number
   sticker?: number
+  edge?: Edge
+  outline?: Edge
   light?: true
   tried?: Attempt
 }
@@ -653,6 +659,31 @@ export function coloringOf(picture: Picture): Coloring {
   return picture.coloring ?? 'tone'
 }
 
+export function stickerFor(picture: Picture, sticker: boolean): boolean {
+  return picture.edge === undefined ? sticker : picture.edge === 'sticker'
+}
+
+export function edgeOf(picture: Picture): Edge {
+  return picture.edge ?? picture.outline ?? (picture.cut === undefined ? 'whole' : picture.sticker ? 'sticker' : 'cut')
+}
+
+export function edgeBlocks(picture: Picture, cuts: boolean): EdgeBlocks {
+  const bare = picture.cut === undefined && picture.outline !== undefined && picture.outline !== 'whole'
+  const uncut = picture.cut === undefined && !bare && !cuts
+  const fills = picture.sticker !== undefined && picture.outline === 'cut'
+
+  return {
+    ...(bare ? { whole: 'bare' } : {}),
+    ...(uncut ? { cut: 'uncut', sticker: 'uncut' } : fills ? { sticker: 'fills' } : {}),
+  }
+}
+
+function edgeLine(picture: Picture, cuts: boolean): string {
+  const blocked = Object.entries(edgeBlocks(picture, cuts)).map(([edge, why]) => `${edge}:${why}`)
+
+  return `# edge ${picture.key} ${edgeOf(picture)} ${picture.edge ? 'picked' : 'set'} ${blocked.join(',') || '-'}`
+}
+
 export function colorsOf(entry: Colors): Colors {
   return {
     name: entry.name,
@@ -699,7 +730,7 @@ export function staleBy(picture: Picture, { paint, blur, sticker }: Wanted): Sta
     ...(standing.drawn === 'never' ? (['undrawn'] as const) : []),
     ...((picture.blur ?? 0) !== blur ? (['blur'] as const) : []),
     ...(picture.cut !== undefined && picture.matte !== MATTING ? (['matte'] as const) : []),
-    ...(picture.original !== undefined && (picture.sticker ?? 0) !== (sticker ? STICKERING : 0)
+    ...(picture.original !== undefined && (picture.sticker ?? 0) !== (stickerFor(picture, sticker) ? STICKERING : 0)
       ? (['sticker'] as const)
       : []),
     ...(tinted && standing.light !== isLight(paint.colors) ? (['mode'] as const) : []),
@@ -728,7 +759,7 @@ export function workFor(picture: Picture, wanted: Wanted, ownColors = false): Wo
   const attempt: Attempt = {
     blur: wanted.blur,
     matte: MATTING,
-    sticker: wanted.sticker ? STICKERING : 0,
+    sticker: stickerFor(picture, wanted.sticker) ? STICKERING : 0,
     light: isLight(wanted.paint.colors),
     coloring: moved ? 'original' : coloringOf(picture),
   }
@@ -797,6 +828,7 @@ function confText(dir: string, rack: Rack): string {
         .join(' '),
     ),
     ...rack.pictures.filter((held) => coloringOf(held) === 'original').map((held) => `# colors ${held.key} original`),
+    ...rack.pictures.map((held) => edgeLine(held, canRemoveBackground())),
     ...rack.pictures.flatMap(creditLines),
     ...imageLines(dir, picture),
     '',
@@ -1378,6 +1410,7 @@ export function installBackdrop(
   blurring: number,
   coloring: Coloring = 'tone',
   sticker = false,
+  edge?: Edge,
 ): string[] {
   const dir = backgroundsDir(dataHome)
   const name = colors.name
@@ -1415,6 +1448,8 @@ export function installBackdrop(
     original: originalName,
     ...(source.cut ? { cut: `${original}.cut.png`, matte: MATTING } : {}),
     ...(sticker ? { sticker: STICKERING } : {}),
+    ...(edge ? { edge } : {}),
+    outline: drawing.outline,
   }
 
   const old = rack.pictures.find((held) => held.key === key)
@@ -1710,6 +1745,8 @@ function adopted(
   aligns: boolean,
   home: string,
   sticker: number | undefined,
+  outline: Edge | undefined,
+  edge: Edge | undefined,
 ): Picture {
   const next: Picture = {
     ...picture,
@@ -1728,6 +1765,18 @@ function adopted(
     next.sticker = sticker
   } else {
     delete next.sticker
+  }
+
+  if (outline) {
+    next.outline = outline
+  } else {
+    delete next.outline
+  }
+
+  if (edge) {
+    next.edge = edge
+  } else {
+    delete next.edge
   }
 
   if (coloring === 'original') {
@@ -1789,6 +1838,7 @@ export function redrawn(
   cut: boolean,
   coloring: Coloring = coloringOf(picture),
   sticker = false,
+  edge: Edge | undefined = picture.edge,
 ): Picture | null {
   const dir = backgroundsDir(dataHome)
   const size = windowOfPicture(dir, picture)
@@ -1804,7 +1854,7 @@ export function redrawn(
     size.height,
     blurring,
     coloring,
-    cut || picture.cut !== undefined,
+    cut || (picture.cut !== undefined && edge !== 'whole'),
     isLight(paint.colors),
     sticker,
   )
@@ -1830,6 +1880,8 @@ export function redrawn(
     aligns,
     home,
     sticker ? STICKERING : undefined,
+    drawing.outline,
+    edge,
   )
 }
 
@@ -1859,6 +1911,8 @@ export function swapped(
         aligns,
         home,
         picture.sticker,
+        picture.outline,
+        picture.edge,
       )
     : null
 }

@@ -26,7 +26,7 @@ export function previewKeys(next: string): readonly PreviewKey[] {
     { where: 'panel', group: 'Picture', keys: '←→ / , .', does: 'Choose a picture', onBar: true },
     { where: 'panel', group: 'Picture', keys: 'f', does: 'Find a picture online', onBar: true },
     { where: 'panel', group: 'Picture', keys: 'D', does: 'Remove the picture', onBar: true },
-    { where: 'panel', group: 'Picture', keys: '←→ / h l', does: 'Change size, position or opacity', onBar: true },
+    { where: 'panel', group: 'Picture', keys: '←→ / h l', does: 'Change size, position, opacity or edge', onBar: true },
     { where: 'panel', group: 'Picture', keys: 'shift+←→', does: 'Change it by 10' },
     { where: 'panel', group: 'Picture', keys: '1-9', does: 'Place it', onBar: true },
     { where: 'panel', group: 'Picture', keys: '=  +', does: 'Reset this row, or every row', onBar: true },

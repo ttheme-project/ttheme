@@ -24,6 +24,7 @@ typeset -gA TTHEME_SGR=(
   bold $'\e[1m' /bold $'\e[22m'
   under $'\e[4m' /under $'\e[24m'
   reverse $'\e[7m' /reverse $'\e[27m'
+  strike $'\e[9m' /strike $'\e[29m'
   accent $'\e[36m' /accent $'\e[39m'
   pill $'\e[7;1;36m' /pill $'\e[22;27;39m'
   chip $'\e[100;1m' /chip $'\e[22;49m'

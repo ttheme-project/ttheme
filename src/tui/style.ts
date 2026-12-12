@@ -5,6 +5,7 @@ export const ROLES = {
   bold: ['1', '22'],
   under: ['4', '24'],
   reverse: ['7', '27'],
+  strike: ['9', '29'],
   accent: ['36', '39'],
   pill: ['7;1;36', '22;27;39'],
   chip: ['100;1', '22;49'],

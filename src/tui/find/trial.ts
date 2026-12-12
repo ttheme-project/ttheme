@@ -4,8 +4,9 @@ import type { Tone } from '../../core/backdrop-tone.ts'
 import { extension, fileOf, type Post, postKey, type Rendition, rendition, type Site } from '../../core/booru.ts'
 import type { PaletteEntry } from '../../core/manifest.ts'
 import { need } from '../../core/need.ts'
-import { resized, TUNE, TUNE_SIZE_LEAST } from '../../core/picture-panel.ts'
+import { type Edge, type EdgeBlocks, resized, TUNE, TUNE_EDGES, TUNE_SIZE_LEAST } from '../../core/picture-panel.ts'
 import { pngHead } from '../../core/png.ts'
+import { edgeBlocked } from '../../messages/images.ts'
 import * as say from '../../messages/tui/find.ts'
 import { fillSize, rescaled } from '../../pictures/backdrop.ts'
 import { canRemoveBackground, keepable, removeBackground } from '../../pictures/cutout.ts'
@@ -100,11 +101,12 @@ function clarityKey(
   current: Current,
   using: Current['using'],
   coloring: FindView['coloring'],
+  sticker: boolean,
   width: number,
   height: number,
   tag = '',
 ): string {
-  return `${current.site.key}:${current.id}${tag}:${using}:${coloring}:${width}x${height}`
+  return `${current.site.key}:${current.id}${tag}:${using}:${coloring}:${sticker ? 'sticker' : 'bare'}:${width}x${height}`
 }
 
 interface Host {
@@ -113,7 +115,6 @@ interface Host {
   entry: PaletteEntry
   tone: Tone
   blurring: number
-  sticker: boolean
   scratch: string
   signal: AbortSignal
   net: Net
@@ -161,7 +162,6 @@ export class Trial {
   private readonly entry: PaletteEntry
   private readonly tone: Tone
   private readonly blurring: number
-  private readonly sticker: boolean
   private readonly scratch: string
   private readonly signal: AbortSignal
   private readonly net: Net
@@ -186,7 +186,6 @@ export class Trial {
     this.entry = host.entry
     this.tone = host.tone
     this.blurring = host.blurring
-    this.sticker = host.sticker
     this.scratch = host.scratch
     this.signal = host.signal
     this.net = host.net
@@ -438,6 +437,17 @@ export class Trial {
         return
       }
 
+      if (panel.field === TUNE.edge) {
+        const edges = TUNE_EDGES.map(([edge]) => edge)
+        const next = edges[edges.indexOf(view.shown?.outline ?? 'whole') + Math.sign(step)]
+
+        if (next) {
+          this.edge(next)
+        }
+
+        return
+      }
+
       if (panel.field === TUNE.size) {
         tune.size = resized(tune.size, step, view.fill ?? 0)
       } else if (panel.field === TUNE.position) {
@@ -456,6 +466,12 @@ export class Trial {
       view.mode = { on: 'tune', field: TUNE.position }
       tune.at = Number(key)
       this.retune()
+
+      return
+    }
+
+    if (key === '=' && panel.field === TUNE.edge) {
+      this.followEdge()
 
       return
     }
@@ -977,10 +993,64 @@ export class Trial {
       return
     }
 
-    current.using = current.using === 'cut' ? 'plain' : 'cut'
+    this.wear(current.using === 'cut' ? 'plain' : 'cut', view.sticker)
+  }
+
+  edge(edge: Edge): void {
+    const view = this.view
+    const current = this.current
+
+    if (!current || view.shown?.id !== current.key || view.tiles[view.focus]?.key !== current.key) {
+      return
+    }
+
+    const why = view.shown.blocks[edge]
+
+    if (why) {
+      this.hint(edgeBlocked(why))
+
+      return
+    }
+
+    if (edge === 'whole' ? !current.cut : !current.cut && view.shown.outline === 'whole') {
+      return
+    }
+
+    this.wear(edge !== 'whole' && current.cut ? 'cut' : 'plain', edge === 'whole' ? view.sticker : edge === 'sticker')
+  }
+
+  followEdge(): void {
+    const view = this.view
+    const current = this.current
+
+    if (!current || view.shown?.id !== current.key || view.tiles[view.focus]?.key !== current.key) {
+      return
+    }
+
+    this.wear(current.cut ? 'cut' : 'plain', view.stickerDefault)
+  }
+
+  private wear(using: Current['using'], sticker: boolean): void {
+    const view = this.view
+    const current = this.current
+
+    if (!current || !view.shown || (current.using === using && view.sticker === sticker)) {
+      return
+    }
+
+    current.using = using
+    view.sticker = sticker
     const { width, height } = this.tryBox()
-    const known = this.clarity.get(clarityKey(current, current.using, view.coloring, width, height))
-    view.shown = { ...view.shown, cut: current.using === 'cut' ? 'on' : 'off', clear: known?.clear ?? view.shown.clear }
+    const known = this.clarity.get(clarityKey(current, using, view.coloring, sticker, width, height))
+    const stands = using === 'cut' || (!current.cut && view.shown.outline !== 'whole')
+
+    view.shown = {
+      ...view.shown,
+      cut: current.cut ? (using === 'cut' ? 'on' : 'off') : view.shown.cut,
+      clear: known?.clear ?? view.shown.clear,
+      outline: known?.outline ?? (stands ? (sticker ? 'sticker' : 'cut') : 'whole'),
+    }
+
     view.redraw = { key: current.key, from: view.beat, done: false }
     this.reveal()
   }
@@ -1051,11 +1121,11 @@ export class Trial {
     using: 'plain' | 'cut',
     lane?: Lane,
     tag = '',
-  ): Promise<{ clear: number; path: string; opacity: number; touched: boolean }> {
+  ): Promise<{ clear: number; path: string; opacity: number; outline: Edge; touched: boolean }> {
     const { w: W, h: H } = this.stage()
     const { width, height } = this.tryBox()
     const tune = { ...this.view.tune }
-    const { coloring } = this.view
+    const { coloring, sticker } = this.view
     const touched = tune.opacity !== this.view.untuned.opacity
     const scale = touched ? undefined : this.view.rescale
     const tuned = !sameTuning(tune, this.view.untuned) || scale !== undefined
@@ -1070,16 +1140,16 @@ export class Trial {
 
     const path = join(
       this.scratch,
-      `${current.site.key}-${current.id}${tag}${using === 'cut' ? 'c' : ''}${coloring === 'original' ? 'o' : ''}-${width}x${height}${mark}.png`,
+      `${current.site.key}-${current.id}${tag}${using === 'cut' ? 'c' : ''}${coloring === 'original' ? 'o' : ''}${sticker ? 'w' : ''}-${width}x${height}${mark}.png`,
     )
 
-    const key = clarityKey(current, using, coloring, width, height, tag)
+    const key = clarityKey(current, using, coloring, sticker, width, height, tag)
     const known = this.clarity.get(key)
 
     if (known && existsSync(path)) {
       current.fill = known.fill
 
-      return { clear: known.clear, path, opacity: known.opacity, touched }
+      return { clear: known.clear, path, opacity: known.opacity, outline: known.outline, touched }
     }
 
     let job = this.rendering.get(path)
@@ -1097,7 +1167,7 @@ export class Trial {
             colors: this.entry,
             tone: this.tone,
             blur: (this.blurring * width) / fillSize(W, H).width,
-            sticker: this.sticker,
+            sticker,
             coloring,
             ...(tuned
               ? {
@@ -1131,7 +1201,7 @@ export class Trial {
     const made = await job
     current.fill = made.fill
 
-    return { clear: made.clear, path, opacity: made.opacity, touched }
+    return { clear: made.clear, path, opacity: made.opacity, outline: made.outline, touched }
   }
 
   private keepTuned(path: string): void {
@@ -1156,11 +1226,16 @@ export class Trial {
     }
 
     const using = current.using
-    const { coloring } = this.view
+    const { coloring, sticker } = this.view
     const asked = this.view.tune.opacity
-    const { clear, path, opacity, touched } = await this.render(current, using)
+    const { clear, path, opacity, outline, touched } = await this.render(current, using)
 
-    if (this.current !== current || current.using !== using || this.view.coloring !== coloring) {
+    if (
+      this.current !== current ||
+      current.using !== using ||
+      this.view.coloring !== coloring ||
+      this.view.sticker !== sticker
+    ) {
       return
     }
 
@@ -1180,7 +1255,29 @@ export class Trial {
       bytes: current.size,
       path,
       cut: current.cut ? (using === 'cut' ? 'on' : 'off') : current.failed ? 'failed' : 'none',
+      outline,
+      blocks: this.blocksOf(current, outline, sticker),
     }
+  }
+
+  private blocksOf(current: Current, outline: Edge, sticker: boolean): EdgeBlocks {
+    if (current.cut) {
+      return sticker && outline === 'cut' ? { sticker: 'fills' } : {}
+    }
+
+    if (outline !== 'whole') {
+      return { whole: 'bare', ...(sticker && outline === 'cut' ? { sticker: 'fills' } : {}) }
+    }
+
+    const why = current.failed
+      ? 'failed'
+      : !canRemoveBackground()
+        ? 'uncut'
+        : this.settings.setting('TTHEME_FIND_REMOVE_BG') === 'off'
+          ? 'off'
+          : 'failed'
+
+    return { cut: why, sticker: why }
   }
 
   reveal(): void {

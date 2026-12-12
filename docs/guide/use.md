@@ -186,15 +186,23 @@ In `ttheme`, the panel beside the list belongs to the palette under the cursor, 
   switches between the cut-out and the whole picture (on macOS `>=14`, cut on
   your Mac with nothing uploaded), `c` draws
   it in its original colors or tinted in one color of the palette, and `t` opens the
-  tuning. `enter` installs it with the artist and the artwork's page.
+  tuning, whose **Edge** row also picks the cut-out with or without its white edge.
+  `enter` installs it with the artist and the artwork's page.
 - Drop a picture file on the window while find is open, or paste one: a file, its
   path, a link, or a screenshot with `ctrl+v`. PNG and JPEG work everywhere.
 
 A picture that stands on its own, cut out or already transparent, gets a white
 edge like a sticker. **Sticker** in `alt+c` or `TTHEME_BG_STICKER=off` leaves the
-edge as it was cut.
+edge as it was cut. The panel's **Edge** row picks it for one picture:
+**original** draws the whole picture with its own background, **cut** the cut-out
+without the white edge and **sticker** with it. A picture keeps the edge you pick
+when the setting changes, marked `↺`, and `=` on the row puts it back on the
+setting. On a picture that was never cut, **cut** and **sticker** cut it out on
+your Mac first (macOS `>=14`). A choice that would change nothing, such as
+**sticker** on a picture that fills the window, is struck through, and picking it
+says why.
 
-The panel tunes a picture row by row with `←` `→`: **Colors**, **Size** (up to
+The panel tunes a picture row by row with `←` `→`: **Colors**, **Edge**, **Size** (up to
 **fill**), **Position** (nine anchors, `1`–`9`) and **Opacity**. `=` resets a row
 and `+` every row, `space` hides the picture, `s` saves and `esc` drops what you
 changed since the last save. Opacity starts at the highest value at which the

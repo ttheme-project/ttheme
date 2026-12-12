@@ -1,11 +1,20 @@
 import { availableParallelism, homedir } from 'node:os'
 import type { Coloring } from '../core/backdrop-tone.ts'
-import { redrawing, redrawLeft, redrawNoOriginal, redrawNoPalette, redrawNoPicture } from '../messages/redraw.ts'
+import type { Edge } from '../core/picture-panel.ts'
+import {
+  redrawing,
+  redrawLeft,
+  redrawNoCut,
+  redrawNoOriginal,
+  redrawNoPalette,
+  redrawNoPicture,
+} from '../messages/redraw.ts'
 import {
   type Attempt,
   applyRedraw,
   backgroundsDir,
   coloringOf,
+  edgeOf,
   type Paint,
   type Picture,
   paintFor,
@@ -165,12 +174,32 @@ async function shrinkBare(dataHome: DataHome): Promise<void> {
   pool.close()
 }
 
-export async function redrawColoring(
+export function redrawColoring(
   homes: Homes,
   name: string,
   coloring: Coloring,
   key?: string,
   user = homedir(),
+): Promise<{ key: string; changed: boolean }> {
+  return redrawAs(homes, name, { coloring }, key, user)
+}
+
+export function redrawEdge(
+  homes: Homes,
+  name: string,
+  edge: Edge | null,
+  key?: string,
+  user = homedir(),
+): Promise<{ key: string; changed: boolean }> {
+  return redrawAs(homes, name, { edge }, key, user)
+}
+
+async function redrawAs(
+  homes: Homes,
+  name: string,
+  change: { coloring: Coloring } | { edge: Edge | null },
+  key: string | undefined,
+  user: string,
 ): Promise<{ key: string; changed: boolean }> {
   const rack = rackIn(readStore(backgroundsDir(homes.dataHome)), name)
   const picture = rack?.pictures.find((held) => held.key === (key ?? rack.active))
@@ -179,7 +208,14 @@ export async function redrawColoring(
     throw new Error(redrawNoPicture(name, key))
   }
 
-  if (coloringOf(picture) === coloring) {
+  const same =
+    'coloring' in change
+      ? coloringOf(picture) === change.coloring
+      : change.edge === null
+        ? picture.edge === undefined
+        : edgeOf(picture) === change.edge
+
+  if (same) {
     return { key: picture.key, changed: false }
   }
 
@@ -200,12 +236,17 @@ export async function redrawColoring(
     blurOf(homes.configHome),
     aligns,
     user,
-    coloring,
+    'coloring' in change ? change.coloring : undefined,
     stickerOf(homes.configHome),
+    'edge' in change ? change.edge : undefined,
   )
 
   if (!drawn) {
-    throw new Error(redrawNoOriginal(name, picture.key))
+    throw new Error(
+      'edge' in change && change.edge !== null && change.edge !== 'whole' && picture.original && !picture.cut
+        ? redrawNoCut(name, picture.key)
+        : redrawNoOriginal(name, picture.key),
+    )
   }
 
   applyRedraw(homes.dataHome, [{ name, picture: drawn }])

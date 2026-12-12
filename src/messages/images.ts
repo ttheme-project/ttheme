@@ -1,3 +1,5 @@
+import type { EdgeBlock } from '../core/picture-panel.ts'
+
 export function imageShowNeedsKey(): string {
   return 'image show needs the picture to show'
 }
@@ -14,8 +16,36 @@ export function imageColored(name: string, key: string, coloring: 'tone' | 'orig
   return `Background  ${name} ${key} ${coloring === 'tone' ? 'tinted' : 'in its own colors'}`
 }
 
+export function imageEdged(name: string, key: string, edge: 'whole' | 'cut' | 'sticker' | 'follow'): string {
+  const how =
+    edge === 'whole'
+      ? 'whole, with its own background'
+      : edge === 'cut'
+        ? 'cut out'
+        : edge === 'sticker'
+          ? 'cut out with a white edge'
+          : 'following the Sticker setting'
+
+  return `Background  ${name} ${key} ${how}`
+}
+
 export function imageUnknownAction(action: string): string {
-  return `unknown image action ${action}, one of show, drop, original, tone or tuned`
+  return `unknown image action ${action}, one of show, drop, original, tone, whole, cut, sticker, follow or tuned`
+}
+
+export function edgeBlocked(why: EdgeBlock): string {
+  switch (why) {
+    case 'bare':
+      return 'It came without a background, so original looks the same as cut'
+    case 'uncut':
+      return 'Cutting out needs a Mac'
+    case 'off':
+      return "Remove bg is off in find's filters"
+    case 'failed':
+      return 'Cutting it out failed on this picture'
+    case 'fills':
+      return 'It fills the window, so it takes no white edge'
+  }
 }
 
 export function imageCanvasUsage(): string {

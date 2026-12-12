@@ -5,9 +5,11 @@ import { type PaletteEntry, swatch } from '../core/manifest.ts'
 import { marksOf } from '../core/mark.ts'
 import type { Mode, Setting } from '../core/mode.ts'
 import {
+  type EdgeBlock,
   STRIP,
   TUNE,
   TUNE_COLORINGS,
+  TUNE_EDGES,
   TUNE_ROWS,
   TUNE_SIZE_LEAST,
   TUNE_SIZE_WHOLE,
@@ -21,6 +23,7 @@ import { BASE, PAIRS } from '../core/slots.ts'
 import { TERMINAL_KINDS, type Traits, traitsOf, WIRED, type Wired } from '../core/terminals.ts'
 import { OFFICIAL, publisherOf, slugOf } from '../core/theme.ts'
 import { unquotable } from '../messages/build.ts'
+import { edgeBlocked } from '../messages/images.ts'
 import { LOOK_SEP, lookParts } from '../store/looks.ts'
 import { configTemplate, SETTING_NAMES } from '../store/wiring.ts'
 import { detectZsh } from '../terminals/emit/detect.ts'
@@ -65,12 +68,15 @@ function specOf(colors: Colors): string {
 }
 
 export function panelTables(): string[] {
-  const order = [TUNE.size, TUNE.position, TUNE.opacity, TUNE.colors]
+  const order = [TUNE.size, TUNE.position, TUNE.opacity, TUNE.colors, TUNE.edge]
+  const blocks: EdgeBlock[] = ['bare', 'uncut', 'off', 'failed', 'fills']
 
   return [
     `typeset -ga TTHEME_PANEL_LABELS=(${order.map((at) => TUNE_ROWS[at].label).join(' ')})`,
     `typeset -ga TTHEME_PANEL_ROWS=(${order.map((at) => TUNE_ROWS[at].row).join(' ')})`,
     `typeset -ga TTHEME_PANEL_COLORINGS=(${TUNE_COLORINGS.flat().join(' ')})`,
+    `typeset -ga TTHEME_PANEL_EDGES=(${TUNE_EDGES.flat().join(' ')})`,
+    `typeset -gA TTHEME_EDGE_WHY=(${blocks.map((why) => `${why} '${edgeBlocked(why).replaceAll("'", "'\\''")}'`).join(' ')})`,
     `typeset -gA TTHEME_PANEL=(value ${TUNE_VALUE_AT} spare ${TUNE_SPARE} least ${TUNE_TRACK_LEAST} low ${TUNE_SIZE_LEAST} whole ${TUNE_SIZE_WHOLE} strip ${STRIP.rows} gap ${STRIP.gap} most ${STRIP.most} step ${STRIP.step})`,
   ]
 }

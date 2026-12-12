@@ -12,6 +12,7 @@ import {
   backgroundsDir,
   colorsOf,
   dropImage,
+  edgeBlocks,
   installBackdrop,
   owedOf,
   type Picture,
@@ -290,6 +291,30 @@ test('what a picture needs is one answer: drawn again for its drawing, swapped f
   assert.deepEqual(standingOf(old), { drawn: 'never', source: true })
   assert.deepEqual(staleBy(old, wanted), ['undrawn'])
   assert.deepEqual(standingOf({ ...old, coloring: 'original' }), { drawn: 'original' })
+})
+
+test('an edge picked for one picture holds when the Sticker setting changes, and the others follow it', () => {
+  const at = home('dark')
+  const picture = install(at)
+  const worn = readAvailable(at).palettes.find((entry) => entry.name === 'ttheme-project@ttheme/orla') as PaletteEntry
+  const wanted = { paint: paintFor(worn), blur: 0, sticker: true }
+  const { sticker: _sticker, ...bare } = picture
+  assert.deepEqual(staleBy(bare, wanted), ['sticker'])
+  assert.deepEqual(staleBy({ ...bare, edge: 'cut' }, wanted), [])
+  assert.deepEqual(staleBy({ ...bare, edge: 'whole' }, wanted), [])
+  assert.equal(workFor({ ...bare, edge: 'cut' }, wanted), undefined)
+  assert.deepEqual(staleBy({ ...picture, edge: 'sticker' }, { ...wanted, sticker: false }), [])
+  assert.deepEqual(staleBy({ ...picture, edge: 'cut' }, wanted), ['sticker'])
+})
+
+test('an edge that would change nothing or cannot be drawn is blocked, with why', () => {
+  const picture = install(home('dark'))
+  const { cut: _cut, sticker: _sticker, ...uncut } = picture
+  assert.deepEqual(edgeBlocks({ ...uncut, outline: 'cut' }, true), { whole: 'bare' })
+  assert.deepEqual(edgeBlocks({ ...uncut, outline: 'whole' }, false), { cut: 'uncut', sticker: 'uncut' })
+  assert.deepEqual(edgeBlocks({ ...uncut, outline: 'whole' }, true), {})
+  assert.deepEqual(edgeBlocks({ ...picture, cut: 'c.png', outline: 'cut', sticker: 1 }, true), { sticker: 'fills' })
+  assert.deepEqual(edgeBlocks({ ...uncut, cut: 'c.png', outline: 'cut' }, false), {})
 })
 
 test('a listed picture whose fetch failed is owed until it arrives, and one the user dropped is not', async () => {

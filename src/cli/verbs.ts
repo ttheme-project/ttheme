@@ -352,7 +352,7 @@ export const VERB_SPECS: VerbSpec[] = [
     name: 'image',
     args: ['<palette>', '<action>', '[picture]'],
     about:
-      "Show one of a palette's saved backgrounds, remove one, draw one in its own colors or tinted in its palette's color (or get the other ready before it is asked for), or pass on tuning: preview calls this",
+      "Show one of a palette's saved backgrounds, remove one, draw one in its own colors or tinted in its palette's color (or get the other ready before it is asked for), draw one whole, cut out or cut out with a white edge or as the Sticker setting has it, or pass on tuning: preview calls this",
     section: 'setup',
     hidden: true,
   },

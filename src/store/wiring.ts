@@ -95,7 +95,7 @@ export const CONFIG_SETTINGS = {
     default: '0',
   },
   TTHEME_BG_STICKER: {
-    doc: '# the white edge around a picture that stands on its own: on cuts it like a sticker, off leaves the edge as it is; changing it draws every picture again (default on)',
+    doc: "# the white edge around a picture that stands on its own: on cuts it like a sticker, off leaves the edge as it is; changing it draws every picture again but one whose Edge you picked in preview's panel (default on)",
     default: 'on',
   },
   TTHEME_BG_COLORS: {

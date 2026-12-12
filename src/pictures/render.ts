@@ -6,6 +6,7 @@ import type { Coloring, Colors, Tone } from '../core/backdrop-tone.ts'
 import { MAX_PIXELS } from '../core/booru.ts'
 import type { Hex } from '../core/color.ts'
 import { need } from '../core/need.ts'
+import type { Edge } from '../core/picture-panel.ts'
 import { contain, decodeImage, encodeRgba, transparency } from '../core/png.ts'
 import type { SharedPicture } from '../core/theme.ts'
 import { mark } from '../core/trace.ts'
@@ -100,6 +101,7 @@ interface Backdrop {
   height: number
   blur: number
   sticker: boolean
+  edge?: Edge
   coloring: Coloring
   tune?: Tune
   shared?: SharedPicture
@@ -111,6 +113,7 @@ export interface Shown {
   clear: number
   fill: number
   opacity: number
+  outline: Edge
 }
 
 interface Redraw {
@@ -168,7 +171,7 @@ const LANES: Record<Task['job'], Lane> = {
   shrink: 'view',
 }
 
-let held: { from: string; clear: number; inked: Inked } | undefined
+let held: { from: string; sticker: boolean; clear: number; inked: Inked } | undefined
 
 async function work(task: Task): Promise<number | boolean | Look | Picture | Shown | null> {
   if (task.job === 'twin') {
@@ -197,9 +200,14 @@ async function work(task: Task): Promise<number | boolean | Look | Picture | Sho
   }
 
   if (task.job === 'show') {
-    if (held?.from !== task.from) {
+    if (held?.from !== task.from || held.sticker !== task.sticker) {
       const image = decodeImage(new Uint8Array(readFileSync(task.from)), MAX_PIXELS)
-      held = { from: task.from, clear: transparency(image), inked: inked(image, task.cut, task.sticker) }
+      held = {
+        from: task.from,
+        sticker: task.sticker,
+        clear: transparency(image),
+        inked: inked(image, task.cut, task.sticker),
+      }
     }
 
     const { image, fill, opacity } = tryOn(
@@ -216,7 +224,7 @@ async function work(task: Task): Promise<number | boolean | Look | Picture | Sho
     mkdirSync(dirname(task.to), { recursive: true })
     writeFileSync(task.to, encodeRgba(image))
 
-    return { clear: held.clear, fill, opacity }
+    return { clear: held.clear, fill, opacity, outline: held.inked.outline }
   }
 
   const image = decodeImage(new Uint8Array(readFileSync(task.from)), MAX_PIXELS)
@@ -240,6 +248,7 @@ async function work(task: Task): Promise<number | boolean | Look | Picture | Sho
       task.blur,
       task.coloring,
       task.sticker,
+      task.edge,
     )
     const picture = rackOf(task.dataHome, task.colors.name).find((p) => p.key === imageKey(task.origin))
     const tune = picture && task.shared ? framedBy(picture, task.shared) : task.tune

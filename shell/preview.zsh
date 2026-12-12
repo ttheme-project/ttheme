@@ -613,7 +613,7 @@ __tt_pv_foot() {
   elif [[ $screen == edit ]]; then
     badge=$tb
     kk=(↑↓ ←→ s) kl=(move change save)
-    if [[ -n $tune ]] && (( tf == 5 )); then
+    if [[ -n $tune ]] && (( tf == 6 )); then
       __tt_pv_bg_images $tune
       kl[2]="picture ×$REPLY"
       (( REPLY > 1 )) || { kk[2]=() kl[2]=() }
@@ -624,6 +624,7 @@ __tt_pv_foot() {
       (( tf == 2 )) && { kl[2]=move; kk+=(1-9); kl+=(place) }
       (( tf == 4 && ! bgoff[$tpick] )) && { kk+=(c); kl+=(colors) }
       (( tf < 4 )) && __tt_pv_bg_tuned $tpick $tf && { kk+=('='); kl+=(reset) }
+      (( tf == 5 && ! bgoff[$tpick] )) && __tt_bg_edge_picked $tpick && { kk+=('='); kl+=(reset) }
       __tt_pv_bg_tuned $tpick 0 && { kk+=(+); kl+=("reset all") }
       (( bgoff[$tpick] )) && { kk+=(space); kl+=(show) }
       __tt_pv_bg_images $tune
@@ -1128,24 +1129,32 @@ __tt_pv_tune() {
   local name
   case $key in
     $'\x03') return 1 ;;
-    up) tf=$(( tf > 1 ? tf - 1 : 4 )) ;;
-    down) tf=$(( tf < 4 ? tf + 1 : 1 )) ;;
+    up) tf=$(( tf > 1 ? tf - 1 : 5 )) ;;
+    down) tf=$(( tf < 5 ? tf + 1 : 1 )) ;;
     c) (( bgoff[$tpick] )) || __tt_pv_bg_recolor ;;
     left|right|sleft|sright)
+      [[ $key == *left ]] && n=-1
       if (( tf == 4 )); then
         (( bgoff[$tpick] )) || __tt_pv_bg_recolor
-        return 0
+      elif (( tf == 5 )); then
+        (( bgoff[$tpick] )) || __tt_pv_bg_edge_step $n
+      else
+        [[ $key == s* ]] && (( tf != 2 )) && n=$(( n * 10 ))
+        __tt_pv_bg_adjust ${fields[tf]} $n
       fi
-      [[ $key == *left ]] && n=-1
-      [[ $key == s* ]] && (( tf != 2 )) && n=$(( n * 10 ))
-      __tt_pv_bg_adjust ${fields[tf]} $n
       ;;
     [1-9])
       tf=2
       __tt_pv_bg_adjust at $key
       ;;
     ' ') __tt_pv_bg_adjust on ;;
-    '=') (( tf == 4 )) || __tt_pv_bg_adjust def $tf ;;
+    '=')
+      if (( tf == 5 )); then
+        (( bgoff[$tpick] )) || __tt_pv_bg_reedge follow
+      elif (( tf < 4 )); then
+        __tt_pv_bg_adjust def $tf
+      fi
+      ;;
     '+') __tt_pv_bg_adjust def ;;
     ',') __tt_pv_bg_pick -1 ;;
     '.') __tt_pv_bg_pick 1 ;;
@@ -2336,7 +2345,7 @@ __tt_pv_free() {
 
 __tt_pv_press() {
   [[ $4 == tereset ]] || tearm=0
-  if [[ $screen != edit && $4 == (te*|track|place|colors) ]]; then
+  if [[ $screen != edit && $4 == (te*|track|place|colors|edge) ]]; then
     __tt_pv_free && [[ ${rtype[cur]} == thm ]] || return 0
     __tt_te_open ${rval[cur]}
   fi
@@ -2349,11 +2358,12 @@ __tt_pv_press() {
     tepal) tfocus=0 ;;
     teedit) tfocus=0 tbtn=0 ;;
     tereset) tfocus=0 tbtn=1 ;;
-    tefield|track|place|colors)
+    tefield|track|place|colors|edge)
       (( tfocus == 1 )) || __tt_te_to_image
       case $4 in
         place) tf=2 ;;
         colors) tf=4 ;;
+        edge) tf=5 ;;
         *) tf=$5 ;;
       esac
       [[ $4 == track ]] && __tt_pv_bg_track $5 $(( mcol - $2 )) $(( $3 - $2 ))
@@ -2427,6 +2437,7 @@ __tt_pv_release() {
       __tt_bg_coloring $tpick
       [[ $5 == "$REPLY" ]] || __tt_pv_bg_recolor
       ;;
+    edge) (( bgoff[$tpick] )) || __tt_pv_bg_reedge $5 ;;
   esac
   return 0
 }
@@ -2712,7 +2723,7 @@ __tt_te_image() {
 }
 
 __tt_te_to_image() {
-  tfocus=1 tf=5
+  tfocus=1 tf=6
   [[ $1 == last && -n $tune ]] && tf=3
   return 0
 }
@@ -2740,7 +2751,7 @@ __tt_te_find() {
   __tt_pv_untune
   __tt_pv_bg_find $name
   __tt_pv_bg_state $name && __tt_pv_tune_open $name
-  tf=5
+  tf=6
   return 0
 }
 
@@ -2862,11 +2873,11 @@ __tt_te_palette() {
 }
 
 __tt_pv_te_image() {
-  local -a order=(5)
+  local -a order=(6)
   local -i i
-  [[ -n $tune ]] && order=(5 4 1 2 3)
+  [[ -n $tune ]] && order=(6 4 5 1 2 3)
   i=${order[(Ie)$tf]}
-  (( i )) || { tf=5; i=1 }
+  (( i )) || { tf=6; i=1 }
   case $key in
     h) key=left ;;
     l) key=right ;;
@@ -2888,12 +2899,12 @@ __tt_pv_te_image() {
         __tt_te_to_palette
       fi
       ;;
-    home) tf=5 ;;
+    home) tf=6 ;;
     end) __tt_te_to_apply ;;
     $'\r') [[ -n $tune ]] || __tt_te_find ;;
     f) __tt_te_find ;;
     left|right|sleft|sright)
-      if (( tf == 5 )); then
+      if (( tf == 6 )); then
         if [[ -z $tune ]]; then
           :
         elif [[ $key == *left ]]; then
@@ -2905,10 +2916,10 @@ __tt_pv_te_image() {
         __tt_pv_tune
       fi
       ;;
-    '=') [[ -n $tune ]] && (( tf != 5 )) && __tt_pv_tune ;;
+    '=') [[ -n $tune ]] && (( tf != 6 )) && __tt_pv_tune ;;
     *) [[ -n $tune ]] && __tt_pv_tune ;;
   esac
-  [[ -n $tune ]] || tf=5
+  [[ -n $tune ]] || tf=6
   return 0
 }
 
@@ -2959,7 +2970,7 @@ __tt_pv_te_tile() {
   local -i y=$1 col=$2 r tc=10 over=0
   (( color )) || z= d= b=
   (( color )) && [[ $mhov == tefind ]] && over=1
-  if (( tfocus == 1 && tf == 5 || over && mhp )); then
+  if (( tfocus == 1 && tf == 6 || over && mhp )); then
     sty=$b$ac top="┏${(l:tc::━:)}┓" side="┃" bot="┗${(l:tc::━:)}┛"
   elif (( over )); then
     sty=$b$ac top="╭${(l:tc::─:)}╮" side="│" bot="╰${(l:tc::─:)}╯"
@@ -2976,7 +2987,7 @@ __tt_pv_te_tile() {
     out+=$pl"$REPLY finds one"$TTHEME_SGR[/pill]
   elif (( over )); then
     out+=$TTHEME_SGR[chip]"$REPLY finds one"$TTHEME_SGR[/chip]
-  elif (( tfocus == 1 && tf == 5 )); then
+  elif (( tfocus == 1 && tf == 6 )); then
     out+=$b$REPLY$z$d" finds one"$z
   else
     out+=$d"$REPLY finds one"$z
@@ -2992,6 +3003,7 @@ __tt_pv_te_ghost() {
   (( color )) || z= d=
   (( T < TTHEME_PANEL[least] )) && T=$TTHEME_PANEL[least]
   out+=$'\e['$(( r0 + at[4] ))';'$col'H  '$d$labs[4]$'\e['$(( r0 + at[4] ))';'$v'H'" $TTHEME_PANEL_COLORINGS[2]  $TTHEME_PANEL_COLORINGS[4] "$z
+  out+=$'\e['$(( r0 + at[5] ))';'$col'H  '$d$labs[5]$'\e['$(( r0 + at[5] ))';'$v'H'" $TTHEME_PANEL_EDGES[2]  $TTHEME_PANEL_EDGES[4]  $TTHEME_PANEL_EDGES[6] "$z
   out+=$'\e['$(( r0 + at[1] ))';'$col'H  '$d$labs[1]$'\e['$(( r0 + at[1] ))';'$v'H'${(l:T::─:)}$z
   for (( i = 1; i <= 9; i++ )); do
     out+=$'\e['$(( r0 + at[2] - 1 + (i - 1) / 3 ))';'$(( v + (i - 1) % 3 * 3 ))'H'$d$TTHEME_MARKS[spot]$z
@@ -3048,7 +3060,7 @@ __tt_pv_te_images() {
     (( n )) || n=1
     note="$n/$(( ${#held} ? ${#held} : 1 ))"
   fi
-  (( tfocus == 1 && tf == 5 )) && st=$ac$TTHEME_MARKS[focus]$z" " tt=$b
+  (( tfocus == 1 && tf == 6 )) && st=$ac$TTHEME_MARKS[focus]$z" " tt=$b
   out+=$'\e['$y';'$col'H'$st$tt"Pictures"$z$'\e['$y';'$(( end - ${#note} + 1 ))'H'$d$note$z
   pvz+=("$y $col $end teimg")
 }
@@ -3473,7 +3485,7 @@ __tt_preview() {
   local -F pvjobat=0
   local -a bgorder=() pvjobkeep=()
   local -A bgfrom=() bgurl=() bgby=() bgsent=() bgcost=() bgdim=() bgsrc=() bgfill=() bgfocus=() bgsize=() bgpos=() bgop=() bgdef=() bgoff=() bgbase=() bgload=() bgshot=() bgshotkey=() bgedit=() bgtunef=() bgofff=() bgimages=()
-  local -A bgpic=() bgpics=() bgact=() bgview=() bgswap=() bgthumb=() tsnaps=() pvseek=() bgcolors=() bgcred=() bgpage=() bgprof=()
+  local -A bgpic=() bgpics=() bgact=() bgview=() bgswap=() bgthumb=() tsnaps=() pvseek=() bgcolors=() bgedges=() bgcred=() bgpage=() bgprof=()
   local screen=list cf=1
   local -i gm=1
   local -a gitems=(TTHEME_GROUP:work TTHEME_GROUP:marketplace TTHEME_SORT:abc TTHEME_SORT:cast)
@@ -3498,8 +3510,8 @@ __tt_preview() {
     TTHEME_BG_BLUR:0 "Pictures stay sharp" TTHEME_BG_BLUR:1 "Pictures soften a little behind the text"
     TTHEME_BG_BLUR:2 "Pictures soften behind the text" TTHEME_BG_BLUR:3 "Pictures blur behind the text"
     TTHEME_BG_BLUR:4 "Pictures blur well behind the text"
-    TTHEME_BG_STICKER:on "Pictures that stand alone get a white edge, like a sticker"
-    TTHEME_BG_STICKER:off "Pictures keep the edge they were cut with"
+    TTHEME_BG_STICKER:on "Pictures that stand alone get a white edge, like a sticker, unless their Edge row says otherwise"
+    TTHEME_BG_STICKER:off "Pictures keep the edge they were cut with, unless their Edge row says otherwise"
     TTHEME_BG_COLORS:original "New pictures keep their own colors"
     TTHEME_BG_COLORS:tone "New pictures are tinted in the palette's color"
   )

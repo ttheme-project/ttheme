@@ -15,6 +15,8 @@ test('leaving while an install waits behind the render on its way installs it be
     tune,
     untuned: tune,
     coloring: 'tone',
+    sticker: false,
+    stickerDefault: false,
     installed: [] as number[],
     queue: [] as number[],
     closing: undefined as { code: number } | undefined,

@@ -18,6 +18,7 @@ import {
   imageCanvasUsage,
   imageColored,
   imageDropped,
+  imageEdged,
   imageFlattenUsage,
   imageShowNeedsKey,
   imageShown,
@@ -29,7 +30,7 @@ import { rewrite, writeAtomic } from '../store/edits.ts'
 import { readInstalled } from '../store/installed.ts'
 import { homesOf } from '../store/paths.ts'
 import { InputError } from './answer.ts'
-import { redrawColoring } from './redraw.ts'
+import { redrawColoring, redrawEdge } from './redraw.ts'
 import { refreshPictures } from './sync.ts'
 
 export async function runImage(asked: string, action: string, key?: string): Promise<number> {
@@ -59,6 +60,13 @@ export async function runImage(asked: string, action: string, key?: string): Pro
   if (action === 'tone' || action === 'original') {
     const drawn = await redrawColoring(homes, name, action, key)
     process.stderr.write(`${imageColored(name, drawn.key, action)}\n`)
+
+    return 0
+  }
+
+  if (action === 'whole' || action === 'cut' || action === 'sticker' || action === 'follow') {
+    const drawn = await redrawEdge(homes, name, action === 'follow' ? null : action, key)
+    process.stderr.write(`${imageEdged(name, drawn.key, action)}\n`)
 
     return 0
   }

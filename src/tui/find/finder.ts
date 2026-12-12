@@ -192,6 +192,8 @@ export class Finder {
       tune: { ...untuned },
       untuned,
       coloring: coloringFor(homes.configHome),
+      sticker,
+      stickerDefault: sticker,
       query: tag === '' ? { text: '' } : undefined,
       chips: [],
       keyed: process.env.TTHEME_HELP_BOX !== 'off',
@@ -294,7 +296,6 @@ export class Finder {
       entry,
       tone,
       blurring,
-      sticker,
       scratch: this.scratch,
       signal: this.signal,
       net: this.net,
@@ -838,6 +839,10 @@ export class Finder {
           } else {
             this.trial.recolor()
           }
+        } else if (spot?.kind === 'edge') {
+          this.trial.tuneOn(TUNE.edge)
+          this.trial.edge(spot.edge)
+          this.paint.draw()
         }
 
         break

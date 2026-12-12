@@ -121,6 +121,8 @@ function bench(ids: number[], locate: () => Promise<undefined> = async () => und
     tune: { ...tune },
     untuned: tune,
     coloring: 'tone',
+    sticker: false,
+    stickerDefault: false,
     chips: [],
   }
 
@@ -130,7 +132,6 @@ function bench(ids: number[], locate: () => Promise<undefined> = async () => und
     entry: { name: 'ann@pastel/tamsin' } as never,
     tone: {} as never,
     blurring: 0,
-    sticker: false,
     scratch: mkdtempSync(join(tmpdir(), 'ttheme-trial-')),
     signal: new AbortController().signal,
     net: { locate } as never,
@@ -185,7 +186,7 @@ test('a picture forgotten while it is being prepared takes its Preparing line wi
   assert.deepEqual(view.work, { step: 'prepare', key })
   const show = await asked.take()
   trial.forget()
-  show.done({ clear: 40, fill: 120, opacity: 0.18 })
+  show.done({ clear: 40, fill: 120, opacity: 0.18, outline: 'cut' })
   await landed.take()
   assert.equal(view.work, undefined)
   assert.equal(view.shown, undefined)
@@ -210,14 +211,14 @@ test('a tuning changed while a picture is drawn for the first time is drawn agai
   const { view, trial, asked, landed } = bench([7])
   trial.select()
   const plain = await asked.take()
-  plain.done({ clear: 40, fill: 120, opacity: 0.18 })
+  plain.done({ clear: 40, fill: 120, opacity: 0.18, outline: 'cut' })
   const first = await asked.take()
   trial.tuneOn(TUNE.opacity)
   trial.tuneKey('right')
-  first.done({ clear: 40, fill: 120, opacity: 0.18 })
+  first.done({ clear: 40, fill: 120, opacity: 0.18, outline: 'cut' })
   const again = await asked.take()
   assert.equal(again.job.tune?.opacity, 0.19)
-  again.done({ clear: 40, fill: 120, opacity: 0.18 })
+  again.done({ clear: 40, fill: 120, opacity: 0.18, outline: 'cut' })
   await landed.take()
   assert.equal(view.shown?.id, postKey(LOCAL, 7))
   assert.match(view.shown?.path ?? '', /-19\.png$/)
@@ -227,14 +228,14 @@ test('an opaque picture with a transparent copy in its set is swapped for the co
   const { view, trial, asked, landed, told } = bench([7, 8])
   trial.select()
   const opaque = await asked.take()
-  opaque.done({ clear: 0, fill: 120, opacity: 0.18 })
+  opaque.done({ clear: 0, fill: 120, opacity: 0.18, outline: 'whole' })
   const twin = await asked.take()
   assert.equal(twin.job.job, 'twin')
   twin.done(true)
   const plain = await asked.take()
   assert.match(plain.job.from ?? '', /8\.png$/)
-  plain.done({ clear: 40, fill: 120, opacity: 0.18 })
-  ;(await asked.take()).done({ clear: 40, fill: 120, opacity: 0.18 })
+  plain.done({ clear: 40, fill: 120, opacity: 0.18, outline: 'cut' })
+  ;(await asked.take()).done({ clear: 40, fill: 120, opacity: 0.18, outline: 'cut' })
   await landed.take()
   assert.equal(view.tiles[0]?.id, 8)
   assert.equal(view.shown?.id, postKey(LOCAL, 8))

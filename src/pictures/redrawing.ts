@@ -4,9 +4,19 @@ import { join } from 'node:path'
 import type { Coloring } from '../core/backdrop-tone.ts'
 import { MAX_PIXELS } from '../core/booru.ts'
 import { need } from '../core/need.ts'
+import type { Edge } from '../core/picture-panel.ts'
 import { decodeImage, decodePng, type Rgba, transparency } from '../core/png.ts'
 import type { DataHome } from '../store/paths.ts'
-import { backgroundsDir, type Paint, type Picture, rackIn, readStore, redrawn, standingOf } from './backdrop.ts'
+import {
+  backgroundsDir,
+  type Paint,
+  type Picture,
+  rackIn,
+  readStore,
+  redrawn,
+  standingOf,
+  stickerFor,
+} from './backdrop.ts'
 import { canRemoveBackground, removeBackground } from './cutout.ts'
 
 export const TIMEOUT = 90_000
@@ -65,19 +75,53 @@ export async function redrawOne(
   home: string,
   coloring?: Coloring,
   sticker = false,
+  edge?: Edge | null,
 ): Promise<Picture | null> {
   const dir = backgroundsDir(dataHome)
-  const picture = rackIn(readStore(dir), name)?.pictures.find((held) => held.key === key)
+  const held = rackIn(readStore(dir), name)?.pictures.find((kept) => kept.key === key)
 
-  if (!picture?.original) {
+  if (!held?.original) {
     return null
   }
 
+  const { edge: kept, ...set } = held
+  const picked = edge === undefined ? kept : (edge ?? undefined)
+  const picture: Picture = picked ? { ...set, edge: picked } : set
+
   const again = (load: () => Rgba | null, cut: boolean) =>
-    redrawn(dataHome, name, picture, load, paint, blurring, aligns, home, cut, coloring, sticker)
+    redrawn(
+      dataHome,
+      name,
+      picture,
+      load,
+      paint,
+      blurring,
+      aligns,
+      home,
+      cut,
+      coloring,
+      stickerFor(picture, sticker),
+      picture.edge,
+    )
+
+  if (picture.edge === 'whole') {
+    return again(originalOf(dir, picture), false)
+  }
 
   if (picture.cut) {
     return again(cutOf(dir, picture), false)
+  }
+
+  if (picture.edge !== undefined) {
+    const image = originalOf(dir, picture)()
+
+    if (transparency(image) > 0) {
+      return again(() => image, false)
+    }
+
+    const cut = await cutOut(join(dir, picture.original))
+
+    return cut && cutAlpha(image, cut, 3) ? again(() => image, true) : null
   }
 
   if (standingOf(picture).drawn === 'never') {

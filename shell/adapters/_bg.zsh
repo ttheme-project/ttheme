@@ -236,8 +236,8 @@ __tt_bg_load() {
     bgimages[$name]=${bgimages[$pal]:-1}
   elif [[ -r $dir/$file.conf ]]; then
     lines=("${(@f)$(<$dir/$file.conf)}")
-    for line in ${(k)bgcolors[(I)${(b)pal}:*]} ${(k)bgcred[(I)${(b)pal}:*]} ${(k)bgpage[(I)${(b)pal}:*]} ${(k)bgprof[(I)${(b)pal}:*]}; do
-      unset "bgcolors[$line]" "bgcred[$line]" "bgpage[$line]" "bgprof[$line]"
+    for line in ${(k)bgcolors[(I)${(b)pal}:*]} ${(k)bgedges[(I)${(b)pal}:*]} ${(k)bgcred[(I)${(b)pal}:*]} ${(k)bgpage[(I)${(b)pal}:*]} ${(k)bgprof[(I)${(b)pal}:*]}; do
+      unset "bgcolors[$line]" "bgedges[$line]" "bgcred[$line]" "bgpage[$line]" "bgprof[$line]"
     done
   fi
   for line in $lines; do
@@ -246,6 +246,7 @@ __tt_bg_load() {
       'config-file = ?'*.off.conf) bgofff[$name]=${line#config-file = \?} ;;
       '# image '*/<->) pd=(${=line#\# image }); [[ $pd[1] == *[^A-Za-z0-9._-]* ]] || bgimages[$name]=${line##*/} bgact[$pal]=$pd[1] ;;
       '# colors '*) pd=(${=line#\# colors }); [[ -n $key ]] || bgcolors[$pal:$pd[1]]=$pd[2] ;;
+      '# edge '*) pd=(${=line#\# edge }); [[ -n $key ]] || bgedges[$pal:$pd[1]]=${(j: :)pd[2,-1]} ;;
       '# credit '*) [[ -n $key ]] || { line=${line#\# credit }; bgcred[$pal:${line%% *}]=${line#* } } ;;
       '# source '*) [[ -n $key ]] || { line=${line#\# source }; bgpage[$pal:${line%% *}]="${line##* } ${${line#* }% *}" } ;;
       '# profile '*) [[ -n $key ]] || { line=${line#\# profile }; bgprof[$pal:${line%% *}]+=${bgprof[$pal:${line%% *}]:+$'\n'}${line#* } } ;;
@@ -314,6 +315,28 @@ __tt_bg_coloring() {
   local key=${1##*:}
   [[ $1 == *:* ]] || key=${bgact[$1]}
   REPLY=${bgcolors[${1%:*}:$key]:-tone}
+}
+
+__tt_bg_edge() {
+  local key=${1##*:}
+  [[ $1 == *:* ]] || key=${bgact[$1]}
+  REPLY=${${=bgedges[${1%:*}:$key]}[1]:-cut}
+}
+
+__tt_bg_edge_picked() {
+  local key=${1##*:}
+  [[ $1 == *:* ]] || key=${bgact[$1]}
+  [[ ${${=bgedges[${1%:*}:$key]}[2]} == picked ]]
+}
+
+__tt_bg_edge_why() {
+  local key=${1##*:} held
+  [[ $1 == *:* ]] || key=${bgact[$1]}
+  REPLY=""
+  for held in ${(s:,:)${${=bgedges[${1%:*}:$key]}[3]}}; do
+    [[ $held == $2:* ]] && REPLY=${held#*:}
+  done
+  [[ -n $REPLY ]]
 }
 
 __tt_bg_image() {
@@ -807,6 +830,45 @@ __tt_pv_bg_recolor() {
   pvjobwant=$want
 }
 
+__tt_pv_bg_reedge() {
+  __tt_pv_held && return 0
+  __tt_pv_behind_wait
+  local name=$tune was=$tpick key=${tpick##*:} want=$1 note="Cutting it out with a white edge" REPLY
+  local -i row=$tf
+  [[ $tpick == *:* ]] || key=${bgact[$name]}
+  if [[ $want == follow ]]; then
+    __tt_bg_edge_picked $tpick || return 0
+    note="Following the Sticker setting again"
+  else
+    if __tt_bg_edge_why $tpick $want; then
+      msg=$TTHEME_EDGE_WHY[$REPLY] msgt=200
+      return 0
+    fi
+    __tt_bg_edge $tpick
+    [[ $want == "$REPLY" ]] && return 0
+    case $want in
+      whole) note="Drawing it whole, with its own background" ;;
+      cut) note="Cutting it out" ;;
+    esac
+  fi
+  __tt_pv_tune_stage
+  __tt_pv_bg_commit $name
+  __tt_pv_bg_reopen $name $was $row
+  __tt_pv_behind $name $was __tt_pv_bg_redone "$note" __tt_cli image $name $want $key
+  [[ $want == follow ]] || pvjobwant=edge:$want
+}
+
+__tt_pv_bg_edge_step() {
+  local choice shown REPLY
+  local -a edges=()
+  local -i at
+  for choice shown in $TTHEME_PANEL_EDGES; do edges+=($choice); done
+  __tt_bg_edge $tpick
+  at=$(( ${edges[(Ie)$REPLY]} + $1 ))
+  (( at >= 1 && at <= ${#edges} )) || return 0
+  __tt_pv_bg_reedge $edges[at]
+}
+
 __tt_pv_bg_redone() {
   local name=$1 err=$2 REPLY
   local -i rc=$3
@@ -838,13 +900,13 @@ __tt_pv_bg_tuned() {
 
 __tt_pv_bg_panel() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
-  local name=$1 z=$TTHEME_SGR[reset] b=$TTHEME_SGR[bold] d=$TTHEME_SGR[dim] c=$ac val sty mark choice shown REPLY
-  local -a labs=($TTHEME_PANEL_LABELS) at=($TTHEME_PANEL_ROWS)
+  local name=$1 z=$TTHEME_SGR[reset] b=$TTHEME_SGR[bold] d=$TTHEME_SGR[dim] c=$ac val sty mark choice shown zone REPLY
+  local -a labs=($TTHEME_PANEL_LABELS) at=($TTHEME_PANEL_ROWS) chips
   local -i r0=$2 col=$3 end=$4 off=${bgoff[$1]} T=$(( $4 - $3 - TTHEME_PANEL[spare] )) lo=$TTHEME_PANEL[low] hi=$TTHEME_PANEL[whole] k i r knob pos=${bgpos[$1]} o tuned over x v=$(( $3 + TTHEME_PANEL[value] ))
   (( color )) || z= b= d= c=
   (( T < TTHEME_PANEL[least] )) && T=$TTHEME_PANEL[least]
   __tt_pv_bg_fs $name && (( REPLY > hi )) && hi=$REPLY
-  for k in 1 2 3 4; do
+  for k in 1 2 3 4 5; do
     r=$(( r0 + at[k] ))
     pvz+=("$r $col $(( v - 1 )) tefield $k")
     sty=$d over=0
@@ -852,6 +914,7 @@ __tt_pv_bg_panel() {
       "tefield $k"|"track $k") over=1 ;;
       place\ *) (( k != 2 )) || over=1 ;;
       colors\ *) (( k != 4 )) || over=1 ;;
+      edge\ *) (( k != 5 )) || over=1 ;;
     esac
     (( color )) || over=0
     (( over )) && sty=""
@@ -865,18 +928,26 @@ __tt_pv_bg_panel() {
       out+="  "
     fi
     out+=$sty$labs[k]$z
-    if (( k == 4 )); then
-      __tt_bg_coloring $name
-      val=$REPLY
-      [[ -n $pvjobwant && $name == "$pvjobpick" ]] && val=$pvjobwant
+    if (( k >= 4 )); then
+      if (( k == 4 )); then
+        __tt_bg_coloring $name
+        val=$REPLY chips=($TTHEME_PANEL_COLORINGS) zone=colors
+        [[ -n $pvjobwant && $pvjobwant != edge:* && $name == "$pvjobpick" ]] && val=$pvjobwant
+      else
+        __tt_bg_edge $name
+        val=$REPLY chips=($TTHEME_PANEL_EDGES) zone=edge
+        [[ $pvjobwant == edge:* && $name == "$pvjobpick" ]] && val=${pvjobwant#edge:}
+      fi
       out+=$'\e['$r';'$v'H'
       x=$v
-      for choice shown in $TTHEME_PANEL_COLORINGS; do
-        pvz+=("$r $x $(( x + ${#shown} + 1 )) colors $choice")
+      for choice shown in $chips; do
+        pvz+=("$r $x $(( x + ${#shown} + 1 )) $zone $choice")
         (( x += ${#shown} + 3 ))
         if (( ! color )); then
           if [[ $choice == $val ]]; then out+="[$shown] "; else out+=" $shown  "; fi
-        elif [[ $mhov == "colors $choice" && $choice != $val ]]; then
+        elif [[ $zone == edge && $choice != $val ]] && __tt_bg_edge_why $name $choice; then
+          out+=$d$TTHEME_SGR[strike]" $shown "$z" "
+        elif [[ $mhov == "$zone $choice" && $choice != $val ]]; then
           out+=$TTHEME_SGR[chip]" $shown "$TTHEME_SGR[/chip]" "
         elif [[ $choice != $val ]]; then
           out+=$d" $shown "$z" "
@@ -888,6 +959,11 @@ __tt_pv_bg_panel() {
           out+=$b" $shown "$z" "
         fi
       done
+      if (( k == 5 )) && __tt_bg_edge_picked $name; then
+        mark=$d
+        (( tf == k )) && mark=$b$c
+        out+=$'\e['$r';'$end'H'$mark"↺"$z
+      fi
       continue
     fi
     if (( k == 2 )); then

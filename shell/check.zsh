@@ -119,7 +119,7 @@ REPLY=; __tt_bg_place 2560 1550 -40 -36 2944 1773 16 34 -40 -36 2944 1782 1
 [[ $REPLY == "-3 -2 185 0 8 32 0 0 2560 1550" ]] || { print -u2 "__tt_bg_place did not lay a fill on Ghostty's padded window to the pixel: $REPLY"; exit 1 }
 REPLY=; __tt_bg_frame 2056 2560 1600 1000 199 5 contain 62
 [[ $REPLY == "1598 1990 1 -733" ]] || { print -u2 "__tt_bg_frame broke on a zoom around the face: $REPLY"; exit 1 }
-typeset -A bgfrom=() bgurl=() bgby=() bgsrc=() bgfill=() bgfocus=() bgsize=() bgpos=() bgop=() bgdef=() bgoff=() bgbase=() bgload=() bgshot=() bgshotkey=() bgdim=() bgtunef=() bgofff=() bgimages=() bgpic=() bgpics=() bgact=() bgview=() bgswap=() bgthumb=() tsnaps=() bgedit=() bgcolors=() bgcred=() bgpage=() bgprof=()
+typeset -A bgfrom=() bgurl=() bgby=() bgsrc=() bgfill=() bgfocus=() bgsize=() bgpos=() bgop=() bgdef=() bgoff=() bgbase=() bgload=() bgshot=() bgshotkey=() bgdim=() bgtunef=() bgofff=() bgimages=() bgpic=() bgpics=() bgact=() bgview=() bgswap=() bgthumb=() tsnaps=() bgedit=() bgcolors=() bgedges=() bgcred=() bgpage=() bgprof=()
 bgd=$XDG_DATA_HOME/ttheme/backgrounds
 mkdir -p $bgd && : > $bgd/ttheme-project--ttheme--lucky-star--hiiragi-kagami@fill-42.png && : > $bgd/ttheme-project--ttheme--lucky-star--hiiragi-kagami@60-bottom-right.png && : > $bgd/ttheme-project--ttheme--lucky-star--hiiragi-kagami@130-bottom-right-1600x1000.png
 base=("# by inkwell,paperboat" "# from safebooru 400001 https://safebooru.org/index.php?page=post&s=view&id=400001" "# image safebooru_400001 1/1" "background-image = ttheme-project--ttheme--lucky-star--hiiragi-kagami@fill-42.png" "background-image-fit = cover" "background-image-opacity = 0.2"

@@ -135,7 +135,8 @@ ttheme share | pbcopy                         # the palette this tab shows, stra
 ttheme add https://ttheme.dev/builder/tt8:…   # install a link; the bare code works too
 ```
 
-`share` prints the link, and in a terminal its QR code under it. One link can
+`share` prints the link. In a terminal it shows the QR code first and the link
+under it, and `c` copies the link while `enter` closes. One link can
 carry several palettes, each with its twenty colors, its other mode, the work or
 character it is of and the posts of its pictures, and a mistyped link is
 refused. A tuned palette goes out as `hatsune-miku-tuned`, so whoever adds the

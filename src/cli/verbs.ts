@@ -284,7 +284,7 @@ export const VERB_SPECS: VerbSpec[] = [
     name: 'share',
     args: ['[palette]'],
     about:
-      "Share palettes as a link or a GitHub marketplace: asks which and which palettes, then prints the link and its QR code; ttheme add <link> installs a link's palettes, pictures included, and ttheme marketplace add <owner>/<repo> adds the marketplace, which gh creates and sharing it again updates; a palette named, or a link into a pipe, shares that palette, or the one this tab shows, as a link without asking",
+      "Share palettes as a link or a GitHub marketplace: asks which and which palettes, then shows the link's QR code and the link, which c copies; ttheme add <link> installs a link's palettes, pictures included, and ttheme marketplace add <owner>/<repo> adds the marketplace, which gh creates and sharing it again updates; a palette named, or a link into a pipe, shares that palette, or the one this tab shows, as a link without asking",
     section: 'own',
     flags: {
       tone: {

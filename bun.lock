@@ -9,7 +9,7 @@
         "@biomejs/biome": "^2.6.10",
         "@clack/prompts": "^1.9.0",
         "@jsquash/jpeg": "^1.6.0",
-        "@kecan0406/aninames": "^0.10.1",
+        "@kecan0406/aninames": "^0.10.2",
         "@material/material-color-utilities": "^0.4.0",
         "@oxlint/plugins": "1.96.0",
         "@types/bun": "^1.4.4",
@@ -58,7 +58,7 @@
 
     "@jsquash/jpeg": ["@jsquash/jpeg@1.6.0", "", {}, "sha512-zwN46Awh1VM6gXlIcALwb5WzqK5H2e6+Awcs1QP8AvS8ohsK/sbE4esvmH4jhlhW7+CgiUUww66vg0aTnlSIMA=="],
 
-    "@kecan0406/aninames": ["@kecan0406/aninames@0.10.1", "", { "dependencies": { "es-hangul": "2.4.0" } }, "sha512-fqy/GiCte/9z2ZjaqBjWDDFEnQgkgKiVnHoEB0x4QPkheaYpmPJycP7nmrPbDmMsce0Up5uEG5vRScXGimReMA=="],
+    "@kecan0406/aninames": ["@kecan0406/aninames@0.10.2", "", { "dependencies": { "es-hangul": "2.4.0" } }, "sha512-zENstMej6+h4Jsx1NQcyVNVFEFiZVsjfp9+YwUC08LyRWgUCTDDm0o4nicEhDcmfJbjX94QOjmxZUfrET2718w=="],
 
     "@material/material-color-utilities": ["@material/material-color-utilities@0.4.0", "", {}, "sha512-dlq6VExJReb8dhjj3a/yTigr3ncNwoFmL5Iy2ENtbDX03EmNeOEdZ+vsaGrj7RTuO+mB7L58II4LCsl4NpM8uw=="],
 

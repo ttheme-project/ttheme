@@ -2,7 +2,6 @@ import type { Hex } from '../../core/color.ts'
 import { aboutOf } from '../../core/commons.ts'
 import type { PaletteEntry } from '../../core/manifest.ts'
 import { counted, inert } from '../../core/text.ts'
-import { BUILTIN } from '../../core/theme.ts'
 import * as say from '../../messages/tui/browse.ts'
 import { shownSource } from '../../store/sources.ts'
 import { fit, wrapText } from '../ansi.ts'
@@ -167,10 +166,8 @@ export class Review {
     const rows: string[] = []
 
     for (const m of staged.adds.values()) {
-      const auto = m.source !== BUILTIN && staged.auto(m) ? say.updatesOnItsOwn() : ''
-      rows.push(
-        `+ ${m.id}  ${p.dim([m.source === BUILTIN ? say.builtIn() : m.shown, counted(m.entries.length), auto].filter(Boolean).join(SEP))}`,
-      )
+      const auto = staged.auto(m) ? say.updatesOnItsOwn() : ''
+      rows.push(`+ ${m.id}  ${p.dim([m.shown, counted(m.entries.length), auto].filter(Boolean).join(SEP))}`)
     }
 
     for (const source of staged.removes) {

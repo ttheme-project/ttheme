@@ -4,7 +4,7 @@ import { type Sort, worldOrder } from '../core/commons.ts'
 import { CODE, codeOf, SHARE_URL } from '../core/draft.ts'
 import type { Manifest, PaletteEntry } from '../core/manifest.ts'
 import { terminalName, type Wired } from '../core/terminals.ts'
-import { BUILTIN, nameProblem } from '../core/theme.ts'
+import { nameProblem } from '../core/theme.ts'
 import * as msg from '../messages/installs.ts'
 import { noMarketplace } from '../messages/marketplaces.ts'
 import {
@@ -264,7 +264,7 @@ export async function runUpdate(asked: string[] = []): Promise<number> {
     console.log(release.note)
   }
 
-  const marketplaces = (named.length > 0 ? named : all).filter((source) => source !== BUILTIN)
+  const marketplaces = named.length > 0 ? named : all
 
   if (named.length === 0 && marketplaces.length === 0) {
     console.log(msg.noneToUpdate())

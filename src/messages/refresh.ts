@@ -10,10 +10,6 @@ export function sourceMissing(source: string, ref: string | undefined): string {
   return `${source}${ref ? ` has no ${ref}` : ' is not there'}, is the repository public?`
 }
 
-export function builtinMissing(initCommand: string): string {
-  return `the built-in palettes are not on this machine, \`${initCommand}\` puts them back`
-}
-
 export function answeredUnchanged(source: string): string {
   return `${source} answered as if nothing had changed`
 }

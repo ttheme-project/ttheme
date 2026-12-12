@@ -6,9 +6,9 @@
     + Add marketplace   owner/repo or a folder      │ Always up to date                           │
     ⌕ Search marketplace   find one on GitHub       │                                             │
                                                     │    ▸ neon (1/2)                             │
-    ● ttheme-project@ttheme                         │    ▸ pastel (0/1)                           │
-      Built in                                      │    ● dusk                                   │
-      6 available  1 installed                      │                                             │
+    ● ttheme-project@ttheme  ↻ auto-update          │    ▸ pastel (0/1)                           │
+      ttheme-project/marketplace                    │    ● dusk                                   │
+      6 available  1 installed  Never updated       │                                             │
                                                     │                                             │
  ▌  ● fix@shop                                      │                                             │
  ▌    ~/shop                                        │                                             │

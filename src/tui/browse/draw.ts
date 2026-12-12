@@ -1,6 +1,4 @@
 import { cells } from '../../core/text.ts'
-import { BUILTIN } from '../../core/theme.ts'
-import * as say from '../../messages/tui/browse.ts'
 import { isRemote, parseSource, shownSource } from '../../store/sources.ts'
 import { fit } from '../ansi.ts'
 import { rowSpot } from '../palette-prompt.ts'
@@ -20,7 +18,7 @@ export function more(p: Paint, step: number, count: number, pane?: string): stri
 export function typedSource(text: string): string | undefined {
   const typed = text.trim()
 
-  if (typed !== BUILTIN && !typed.includes('/') && !typed.startsWith('~')) {
+  if (!typed.includes('/') && !typed.startsWith('~')) {
     return undefined
   }
 
@@ -32,7 +30,7 @@ export function typedSource(text: string): string | undefined {
 }
 
 export function whereOf(source: string): string {
-  return source === BUILTIN ? say.builtIn() : isRemote(source) ? source : shownSource(source)
+  return isRemote(source) ? source : shownSource(source)
 }
 
 export function cap(text: string): string {

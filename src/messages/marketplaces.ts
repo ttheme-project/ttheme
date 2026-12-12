@@ -53,10 +53,6 @@ export function addedLocal(id: string, shown: string, count: number): string {
   return row('Added', `${id}  ${shown}, ${counted(count)}, always up to date`)
 }
 
-export function addedBuiltin(count: number): string {
-  return row('Added', `the built-in marketplace, ${counted(count)}`)
-}
-
 export function added(id: string, shown: string, count: number, auto: boolean): string {
   return row('Added', `${id}  ${shown}, ${counted(count)}${auto ? ', updating on its own' : ''}`)
 }
@@ -67,10 +63,6 @@ export function removed(id: string, shown: string): string {
 
 export function pickLocal(): string {
   return '\nThe Browse tab of `ttheme` picks them, `ttheme share` puts the folder on GitHub, where `ttheme marketplace add <owner>/<repo>` adds it anywhere'
-}
-
-export function pickBuiltin(): string {
-  return '\nThe Browse tab of `ttheme` picks them'
 }
 
 export function pickRemote(id: string): string {
@@ -89,10 +81,6 @@ export function noMarketplace(name: string): string {
 
 export function alwaysUpToDate(): string {
   return 'always up to date'
-}
-
-export function updatesWithTtheme(): string {
-  return 'updates with ttheme'
 }
 
 export function updateFailed(ago: string): string {

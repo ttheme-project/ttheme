@@ -2,7 +2,7 @@ import { isHex } from '../core/color.ts'
 import type { Sort } from '../core/commons.ts'
 import { inMode, type Manifest, type PaletteEntry, remeasured } from '../core/manifest.ts'
 import { type Mode, modeOf } from '../core/mode.ts'
-import { BUILTIN, marketplaceId, publisherOf } from '../core/theme.ts'
+import { marketplaceId, publisherOf } from '../core/theme.ts'
 import * as msg from '../messages/browse.ts'
 import * as shared from '../messages/marketplaces.ts'
 import {
@@ -77,7 +77,7 @@ function marketplaceState(
   mode: Mode,
 ): Marketplace {
   const held = read.sourced.find((sourced) => sourced.source === source)?.read
-  const marketplace = source === BUILTIN ? undefined : (held ?? cachedMarketplace(homes, source))
+  const marketplace = held ?? cachedMarketplace(homes, source)
   let id: string
 
   try {
@@ -91,7 +91,7 @@ function marketplaceState(
     id,
     ...(marketplace?.info.description ? { description: marketplace.info.description } : {}),
     shown: shownSource(source),
-    entries: inWear(mode, source === BUILTIN ? read.bundled.builtin.palettes : (marketplace?.entries ?? [])),
+    entries: inWear(mode, marketplace?.entries ?? []),
     works: marketplace?.works ?? [],
     auto: autoUpdates(source, state.updates),
     status: lastUpdate(homes, source, tries),
@@ -142,7 +142,7 @@ function browseIo(
         }
       }
 
-      const got = await fetchMarketplace(homes, source, undefined, lookups)
+      const got = await fetchMarketplace(source, undefined, lookups)
       fetched.set(source, got)
 
       return {
@@ -167,7 +167,7 @@ function marketplaceChanges(result: BrowseResult, marketplaces: Marketplace[], w
   const lines: string[] = []
 
   for (const m of result.adds) {
-    const auto = m.source !== BUILTIN && (result.auto[m.source] ?? m.auto)
+    const auto = result.auto[m.source] ?? m.auto
     lines.push(shared.added(m.id, m.shown, m.entries.length, auto))
   }
 

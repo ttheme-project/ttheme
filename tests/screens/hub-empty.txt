@@ -3,14 +3,12 @@
  │ ⌕ Search… ‹hint› │
  ╰────────────────────────────────────────────────────────────────────────────────────────────────╯
                                                  ╭─ ttheme-project@ttheme ────────────────────────╮
-    + Add marketplace   owner/repo or a folder   │ Updates with ttheme                            │
-    ⌕ Search marketplace   find one on GitHub    │                                                │
-                                                 │    ▸ Briarwood Rocks! (0/3) すたあ・ふ・ばら…  │
- ▌  ● ttheme-project@ttheme                      │    ▸ Lumen☆Song (0/3) たい☆なみ                │
- ▌    Built in                                   │                                                │
- ▌    6 available                                │                                                │
-                                                 │                                                │
-                                                 │                                                │
+    + Add marketplace   owner/repo or a folder   │                                                │
+    ⌕ Search marketplace   find one on GitHub    │    ▸ Briarwood Rocks! (0/3) すたあ・ふ・ばら…  │
+                                                 │    ▸ Lumen☆Song (0/3) たい☆なみ                │
+ ▌  ● ttheme-project@ttheme  ↻ auto-update       │                                                │
+ ▌    ttheme-project/marketplace                 │                                                │
+ ▌    6 available  Never updated                 │                                                │
                                                  │                                                │
                                                  │                                                │
                                                  │                                                │
@@ -19,6 +17,8 @@
                                                  │                                                │
                                                  │                                                │
                                                  ├────────────────────────────────────────────────┤
+                                                 │    ⇡ Update now            Never updated       │
+                                                 │    ↻ Auto-update           on                  │
                                                  │    × Remove marketplace                        │
                                                  ╰────────────────────────────────────────────────╯
  [BROWSE] → open   space pick   ? keys                                                   esc cancel

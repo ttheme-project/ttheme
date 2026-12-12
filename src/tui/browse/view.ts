@@ -1,6 +1,5 @@
 import type { PaletteEntry } from '../../core/manifest.ts'
 import { cells } from '../../core/text.ts'
-import { BUILTIN } from '../../core/theme.ts'
 import * as say from '../../messages/tui/browse.ts'
 import { isRemote, TOPIC } from '../../store/sources.ts'
 import { clip, fit, pieces, spread, wrapText } from '../ansi.ts'
@@ -55,7 +54,7 @@ export function about(b: Shown, top: string, members: PaletteEntry[], matching?:
     ...(installed > 0 || !m ? [say.installedCount(installed)] : []),
     ...(adding > 0 ? [say.toInstallCount(adding)] : []),
     ...(dropping > 0 ? [say.toRemoveCount(dropping)] : []),
-    ...(m && m.source !== BUILTIN && !(b.staged.adds.has(m.source) && isRemote(m.source)) ? [cap(m.status)] : []),
+    ...(m && !(b.staged.adds.has(m.source) && isRemote(m.source)) ? [cap(m.status)] : []),
   ]
 
   return {

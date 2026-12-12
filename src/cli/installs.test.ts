@@ -12,6 +12,7 @@ import { codeOf, draftOf, paletteToml, SHARE_URL, shareLink } from '../core/draf
 import type { Manifest, PaletteEntry } from '../core/manifest.ts'
 import { fromCode, shareCode } from '../core/own.ts'
 import { setText } from '../core/sets.ts'
+import { writeKept } from '../store/available.ts'
 import { readInstalled, writeInstalled } from '../store/installed.ts'
 import { ttTerminals } from '../store/paths.ts'
 import { writeTone } from '../store/tone.ts'
@@ -274,11 +275,12 @@ test('a tuning that turns a palette into its other mode is not sent as a link th
 
   const juno = { ...entry('ttheme-project@ttheme/juno'), other }
   writeBundled(homesIn(sender), { builtin: { ...manifest, palettes: [juno] }, commons })
+  writeKept(homesIn(sender).dataHome, [juno])
   writeTone(sender, { 'ttheme-project@ttheme/juno': { dark: { background: '#fafafa', foreground: '#111111' } } })
 
   await assert.rejects(
     sharedLink(sender, ['juno']),
-    /ttheme\/juno cannot be shared with your tuning \(.*\), share the original/,
+    /ttheme-project@ttheme\/juno cannot be shared with your tuning \(.*\), share the original/,
   )
 })
 
@@ -306,7 +308,7 @@ test('adding a set file, or a link with a tuned palette, before you have a local
       writeInstalled(homesIn(home), { ...readInstalled(homesIn(home)), author: 'kai' })
       await withHome(home, () => runAdd([asked]))
       assert.deepEqual(readInstalled(homesIn(home)).palettes, ['ttheme-project@ttheme/orla', name])
-      assert.deepEqual(readInstalled(homesIn(home)).marketplaces, ['ttheme', mine])
+      assert.deepEqual(readInstalled(homesIn(home)).marketplaces, ['ttheme-project/marketplace', mine])
       assert.equal(
         readFileSync(join(mine, 'works', 'tidewater.toml'), 'utf8')
           .split('\n')
@@ -391,16 +393,19 @@ test('edit asks which palette a name two share means, and says why your own pale
 test('installed.json keeps an auto-update setting only where it differs from the default', () => {
   const state = { terminals: ['ghostty' as const], palettes: [] }
 
-  const next = withMarketplaces(state, ['ttheme', 'alice/pastel', 'bob/neon'], {
-    ttheme: true,
+  const next = withMarketplaces(state, ['ttheme-project/marketplace', 'alice/pastel', 'bob/neon'], {
+    'ttheme-project/marketplace': true,
     'alice/pastel': true,
     'bob/neon': false,
     'carol/gone': true,
   })
 
-  assert.deepEqual(next.marketplaces, ['ttheme', 'alice/pastel', 'bob/neon'])
+  assert.deepEqual(next.marketplaces, ['ttheme-project/marketplace', 'alice/pastel', 'bob/neon'])
   assert.deepEqual(next.updates, { 'alice/pastel': true })
-  assert.equal(withMarketplaces(state, ['ttheme'], { ttheme: true }).updates, undefined)
+  assert.equal(
+    withMarketplaces(state, ['ttheme-project/marketplace'], { 'ttheme-project/marketplace': true }).updates,
+    undefined,
+  )
 })
 
 test('the note after an add counts one palette in the singular', () => {

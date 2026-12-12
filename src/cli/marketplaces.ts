@@ -11,16 +11,7 @@ import { isRecord } from '../core/record.ts'
 import { marketplaceNameProblem, marketplaceToml, readmeOf } from '../core/scaffold.ts'
 import { SETS_DIR, unknownKeys } from '../core/sets.ts'
 import { ago, escaped, inertLines, quoted } from '../core/text.ts'
-import {
-  BUILTIN,
-  type Identity,
-  MARKETPLACE_FILE,
-  marketplaceId,
-  publisherOf,
-  slugOf,
-  tailOf,
-  workIdOf,
-} from '../core/theme.ts'
+import { type Identity, MARKETPLACE_FILE, marketplaceId, publisherOf, slugOf, tailOf, workIdOf } from '../core/theme.ts'
 import * as msg from '../messages/marketplaces.ts'
 import { nameOf, readCommons, readMarketplaces, refreshCommons } from '../store/available.ts'
 import { writeAtomic } from '../store/edits.ts'
@@ -170,18 +161,18 @@ async function askAuto(id: string): Promise<boolean> {
   return yes
 }
 
-async function fetching(homes: Homes, source: string): Promise<Fetched> {
+async function fetching(source: string): Promise<Fetched> {
   const line = pending(msg.fetching(shownSource(source)))
 
   try {
-    return await fetchMarketplace(homes, source)
+    return await fetchMarketplace(source)
   } finally {
     line.done()
   }
 }
 
 async function repin(homes: Homes, was: string, source: string): Promise<Fetched> {
-  const fetched = await fetching(homes, source)
+  const fetched = await fetching(source)
   const state = readInstalled(homes)
   const sources = unclaimed(homes, state, source, fetched.id)
   const { [was]: auto, ...others } = state.updates ?? {}
@@ -227,15 +218,13 @@ async function addSource(homes: Homes, arg: string): Promise<{ source: string; i
     return { source, id, fresh: true }
   }
 
-  const fetched = await fetching(homes, source)
-  const auto = source === BUILTIN ? undefined : await askAuto(fetched.id)
+  const fetched = await fetching(source)
+  const auto = await askAuto(fetched.id)
   unclaimed(homes, readInstalled(homes), source, fetched.id)
   storeMarketplace(homes.cacheHome, fetched)
   register(homes, source, fetched.id, auto)
   const count = fetched.entries.length
-  console.log(
-    source === BUILTIN ? msg.addedBuiltin(count) : msg.added(fetched.id, shownSource(source), count, auto === true),
-  )
+  console.log(msg.added(fetched.id, shownSource(source), count, auto))
 
   return { source, id: fetched.id, fresh: true }
 }
@@ -248,13 +237,7 @@ async function addMarketplace(arg: string): Promise<void> {
     return
   }
 
-  if (isLocal(source)) {
-    console.log(msg.pickLocal())
-  } else if (source === BUILTIN) {
-    console.log(msg.pickBuiltin())
-  } else {
-    console.log(msg.pickRemote(id))
-  }
+  console.log(isLocal(source) ? msg.pickLocal() : msg.pickRemote(id))
 }
 
 export function dropCache(cacheHome: CacheHome, source: string): void {
@@ -298,10 +281,6 @@ function parseSourceOrNot(arg: string): string | undefined {
 export function lastUpdate(homes: Homes, source: string, tries = readTries(), now = Date.now()): string {
   if (isLocal(source)) {
     return msg.alwaysUpToDate()
-  }
-
-  if (source === BUILTIN) {
-    return msg.updatesWithTtheme()
   }
 
   const fresh = freshness(homes.cacheHome, source, tries, now)

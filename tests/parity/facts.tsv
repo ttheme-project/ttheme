@@ -25,7 +25,7 @@ hub.preview.text	txt:f1eda74006	=	=	=	txt:19d325c53a	=	txt:19d325c53a	=	=	=	txt:
 hub.preview.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 hub.browse.colors	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme-project@ttheme/lucky-star/izumi-konata fg:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo cursor:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo ansi:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=
 hub.browse.picture	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	none	none	none
-hub.browse.text	txt:cbb68441c2	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+hub.browse.text	txt:bb12dd1cb6	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 hub.browse.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 hub.back.colors	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	bg:ttheme-project@ttheme/lucky-star/izumi-konata fg:ttheme-project@ttheme/lucky-star/izumi-konata cursor:ttheme-project@ttheme/lucky-star/izumi-konata ansi:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=
 hub.back.picture	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none
@@ -290,7 +290,7 @@ ssh.out.wears	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	
 ssh.out.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 browse.hover.colors	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	bg:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo fg:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo cursor:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo ansi:ttheme-project@ttheme/lucky-star/izumi-konata	=	=	bg:ttheme-project@ttheme/lucky-star/izumi-konata fg:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo cursor:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo ansi:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=
 browse.hover.picture	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none
-browse.hover.text	txt:cbb68441c2	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+browse.hover.text	txt:bb12dd1cb6	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 browse.hover.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 browse.back.colors	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	own	=	=
 browse.back.picture	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none

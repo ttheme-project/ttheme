@@ -4,8 +4,10 @@ Add palettes from the built-in marketplace or anyone's, and keep them up to date
 
 ## What a Marketplace Is
 
-Palettes come from marketplaces. The built-in one ships with ttheme, and anyone
-can publish another from a GitHub repository. A palette is someone's take on a
+Palettes come from marketplaces. The built-in one, `ttheme-project@ttheme` on
+GitHub at `ttheme-project/marketplace`, is there from the first `init`, which
+reads the copy ttheme carries so it needs no network, and anyone can publish
+another from a GitHub repository. A palette is someone's take on a
 character, or on a whole work, in colors; Preview and Browse show every palette
 under its work, whichever marketplace it comes from. A palette of no work is an
 original, on a shelf per marketplace. `alt+g` in Preview groups the list by work
@@ -70,9 +72,10 @@ and pictures stay as they are. A tab that is already open keeps its version
 until `exec zsh` or a new tab.
 
 `ttheme update` does the same at once, without the day's wait, then fetches the
-other marketplaces again.
+marketplaces again.
 
-The built-in palettes change with a new ttheme release. An installed palette
+The built-in marketplace updates on its own, once a day, like a marketplace you
+turned that on for; its row in Browse turns it off. An installed palette
 keeps the colors it was installed with until you take its update: `ttheme update`
 names the palettes that have one, and Browse marks them `⇡`, where `ctrl+r`
 stages one for `enter` to apply. Your tuning stays on top.

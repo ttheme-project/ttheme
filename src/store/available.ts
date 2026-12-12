@@ -27,7 +27,7 @@ import { need } from '../core/need.ts'
 import { marketplaceLayout, type Report, readMarketplaceFiles, readWorkFiles, workLayout } from '../core/own.ts'
 import { isRecord } from '../core/record.ts'
 import { containsText } from '../core/text.ts'
-import { BUILTIN, type Identity, isBuiltin, MARKETPLACE_FILE, marketplaceId, OFFICIAL, slugOf } from '../core/theme.ts'
+import { type Identity, MARKETPLACE_FILE, marketplaceId, OFFICIAL, OFFICIAL_SOURCE, slugOf } from '../core/theme.ts'
 import { mark } from '../core/trace.ts'
 import { writeAtomic } from './edits.ts'
 import { readLocal, warning } from './local.ts'
@@ -42,6 +42,7 @@ import {
   marketplaceSources,
   readMarketplaceInfo,
   remoteOwner,
+  repoOf,
   shownSource,
   WORKS_LIST,
   writeTry,
@@ -147,11 +148,29 @@ export interface Read {
   manifest: Manifest
 }
 
-export function readAll(homes: Homes, warn = true, bundled = readBundled(homes)): Read {
-  const sources = marketplaceSources(homes.configHome)
+export function isOfficial(source: string): boolean {
+  return repoOf(source) === OFFICIAL_SOURCE
+}
 
+export function bundledOfficial(builtin: Bundle): ReadMarketplace {
+  return {
+    id: OFFICIAL,
+    info: { owner: remoteOwner(OFFICIAL_SOURCE), name: slugOf(OFFICIAL) },
+    entries: builtin.palettes,
+    works: [],
+  }
+}
+
+export function readAll(
+  homes: Homes,
+  warn = true,
+  bundled = readBundled(homes),
+  sources = marketplaceSources(homes.configHome),
+): Read {
   const sourced = sources.map((source) => {
-    const read = isRemote(source) ? readCached(homes, source, warn) : undefined
+    const read = isRemote(source)
+      ? (readCached(homes, source, warn) ?? (isOfficial(source) ? bundledOfficial(bundled.builtin) : undefined))
+      : undefined
 
     return read ? { source, read } : { source }
   })
@@ -162,7 +181,7 @@ export function readAll(homes: Homes, warn = true, bundled = readBundled(homes))
   const manifest = {
     version: builtin.version,
     gate: builtin.gate,
-    palettes: [...(sources.includes(BUILTIN) ? builtin.palettes : []), ...remote.flatMap((m) => m.entries)],
+    palettes: remote.flatMap((m) => m.entries),
     works: mergeWorks(
       commons.works,
       remote.flatMap((m) => m.works),
@@ -172,8 +191,8 @@ export function readAll(homes: Homes, warn = true, bundled = readBundled(homes))
   return { bundled, sourced, manifest }
 }
 
-export function readMarketplaces(homes: Homes, warn = true, bundled?: Bundled): Manifest {
-  return readAll(homes, warn, bundled).manifest
+export function readMarketplaces(homes: Homes, warn = true, bundled?: Bundled, sources?: string[]): Manifest {
+  return readAll(homes, warn, bundled, sources).manifest
 }
 
 function parseArchive(source: string): Archive {
@@ -228,7 +247,7 @@ export function archiveId(source: string, archive: Archive): string {
 }
 
 export function idOf(homes: Homes, source: string): string {
-  if (source === BUILTIN) {
+  if (isOfficial(source)) {
     return OFFICIAL
   }
 
@@ -318,7 +337,7 @@ export function updatesOf(dataHome: DataHome, manifest: Manifest): PaletteEntry[
   return manifest.palettes.filter((p) => {
     const was = kept.get(p.name)
 
-    return !isBuiltin(p.name) && was !== undefined && looks(was) !== looks(p)
+    return was !== undefined && looks(was) !== looks(p)
   })
 }
 
@@ -334,7 +353,7 @@ function withSubject(entry: PaletteEntry, subject: string | undefined): PaletteE
 
 export function untuned(homes: Homes, manifest: Manifest, warn = true): Manifest {
   const kept = readKept(homes.dataHome)
-  const pinned = new Map(kept.filter((p) => !isBuiltin(p.name)).map((p) => [p.name, p]))
+  const pinned = new Map(kept.map((p) => [p.name, p]))
   const local = readLocal(homes.configHome, warn)
 
   const palettes = [

@@ -6,7 +6,7 @@ import { messageOf } from '../core/caught.ts'
 import { type Freshness, freshnessOf } from '../core/freshness.ts'
 import { isRecord } from '../core/record.ts'
 import { escaped, inert } from '../core/text.ts'
-import { BUILTIN, type Identity, MARKETPLACE_FILE, nameProblem } from '../core/theme.ts'
+import { type Identity, MARKETPLACE_FILE, nameProblem, OFFICIAL_SOURCE } from '../core/theme.ts'
 import { writeAtomic } from './edits.ts'
 import { type CacheHome, stateRoot, ttCache } from './paths.ts'
 
@@ -24,7 +24,7 @@ export function installedPath(configHome: string): string {
 }
 
 export function marketplacesOf(marketplaces: string[] | undefined): string[] {
-  return marketplaces ?? [BUILTIN]
+  return marketplaces ?? [OFFICIAL_SOURCE]
 }
 
 export function fromTilde(source: string, home = homedir()): string {
@@ -46,7 +46,7 @@ export function marketplaceSources(configHome: string): string[] {
         : undefined,
     )
   } catch {
-    return [BUILTIN]
+    return [OFFICIAL_SOURCE]
   }
 }
 
@@ -55,7 +55,7 @@ export function isLocal(source: string): boolean {
 }
 
 export function isRemote(source: string): boolean {
-  return source !== BUILTIN && !isLocal(source)
+  return !isLocal(source)
 }
 
 export function repoOf(source: string): string {
@@ -75,7 +75,7 @@ export function sameMarketplace(a: string, b: string): boolean {
 }
 
 export function autoUpdates(source: string, updates: Readonly<Record<string, boolean>> | undefined): boolean {
-  return isRemote(source) && (updates?.[source] ?? false)
+  return isRemote(source) && (updates?.[source] ?? repoOf(source) === OFFICIAL_SOURCE)
 }
 
 function refProblem(ref: string): boolean {
@@ -83,10 +83,6 @@ function refProblem(ref: string): boolean {
 }
 
 export function parseSource(arg: string, cwd = process.cwd()): string {
-  if (arg === BUILTIN) {
-    return BUILTIN
-  }
-
   if (arg === '~' || arg.startsWith('~/')) {
     return join(homedir(), arg.slice(1))
   }
@@ -303,10 +299,6 @@ export function localIdentity(dir: string): MarketplaceInfo {
 }
 
 export function shownSource(source: string): string {
-  if (source === BUILTIN) {
-    return 'the built-in marketplace'
-  }
-
   if (!isLocal(source)) {
     return `github.com/${source}`
   }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { BUILTIN } from '../core/theme.ts'
+import { OFFICIAL_SOURCE } from '../core/theme.ts'
 import { cacheHome } from './paths.ts'
 import {
   archiveUrl,
@@ -22,9 +22,8 @@ test('a marketplace is added by its repository, a path or ttheme', () => {
   assert.equal(parseSource('./mine', '/work'), '/work/mine')
   assert.equal(parseSource('/srv/marketplace'), '/srv/marketplace')
   assert.equal(parseSource('~/marketplace'), join(homedir(), 'marketplace'))
-  assert.equal(parseSource('ttheme'), BUILTIN)
 
-  for (const bad of ['alice', 'a/b/c', '-alice/x', 'al ice/x', 'alice/../x']) {
+  for (const bad of ['alice', 'ttheme', 'a/b/c', '-alice/x', 'al ice/x', 'alice/../x']) {
     assert.throws(() => parseSource(bad), /is not a marketplace/, bad)
   }
 })
@@ -49,9 +48,9 @@ test('a repository takes a tag, branch or commit after #, which the fetch follow
   assert.ok(!sameMarketplace('alice/anime', 'alice/other'))
 })
 
-test('only a repository updates on its own, once turned on — the built-in marketplace comes with ttheme', () => {
-  assert.equal(autoUpdates(BUILTIN, undefined), false)
-  assert.equal(autoUpdates(BUILTIN, { ttheme: true }), false)
+test('only a repository updates on its own, the official one unless turned off and the rest once turned on', () => {
+  assert.equal(autoUpdates(OFFICIAL_SOURCE, undefined), true)
+  assert.equal(autoUpdates(OFFICIAL_SOURCE, { [OFFICIAL_SOURCE]: false }), false)
   assert.equal(autoUpdates('alice/anime', undefined), false)
   assert.equal(autoUpdates('alice/anime', { 'alice/anime': true }), true)
   assert.equal(autoUpdates('/srv/marketplace', { '/srv/marketplace': true }), false)

@@ -2,10 +2,6 @@ function plural(n: number, one: string): string {
   return `${n} ${one}${n === 1 ? '' : 's'}`
 }
 
-export function builtIn(): string {
-  return 'Built in'
-}
-
 export function notAdded(): string {
   return 'Not added'
 }

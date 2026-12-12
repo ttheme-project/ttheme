@@ -2,23 +2,23 @@
  ╭────────────────────────────────────────────────────────────────────────────────────────────────╮
  │ ⌕ Search… ‹hint› │
  ╰────────────────────────────────────────────────────────────────────────────────────────────────╯
-                                                 ╭─ ttheme-project@ttheme ────────────────────────╮
-    + Add marketplace   owner/repo or a folder   │ Updates with ttheme                            │
-    ⌕ Search marketplace   find one on GitHub    │                                                │
-                                                 │ ▌  ▸ Briarwood Rocks! (3/3) すたあ・ふ・ばら…  │
-    ● ttheme-project@ttheme                      │    ▸ Lumen☆Song (1/3) たい☆なみ                │
-      Built in                                   │                                                │
-      6 available  2 installed  2 to install     │                                                │
-                                                 │                                                │
-                                                 │                                                │
-                                                 │                                                │
-                                                 │                                                │
-                                                 │                                                │
-                                                 ├────────────────────────────────────────────────┤
-                                                 │ Briarwood Rocks! すたあ・ふ・ばらど!           │
-                                                 │ 3 palettes  1 installed                        │
-                                                 │                                                │
-                                                 ├────────────────────────────────────────────────┤
-                                                 │    × Remove marketplace                        │
-                                                 ╰────────────────────────────────────────────────╯
+                                                         ╭─ ttheme-project@ttheme ────────────────╮
+    + Add marketplace   owner/repo or a folder           │                                        │
+    ⌕ Search marketplace   find one on GitHub            │ ▌  ▸ Briarwood Rocks! (3/3) すたあ・…  │
+                                                         │    ▸ Lumen☆Song (1/3) たい☆なみ        │
+    ● ttheme-project@ttheme  ↻ auto-update               │                                        │
+      ttheme-project/marketplace                         │                                        │
+      6 available  2 installed  2 to install  Never upd… │                                        │
+                                                         │                                        │
+                                                         │                                        │
+                                                         │                                        │
+                                                         ├────────────────────────────────────────┤
+                                                         │ Briarwood Rocks! すたあ・ふ・ばらど!   │
+                                                         │ 3 palettes  1 installed                │
+                                                         │                                        │
+                                                         ├────────────────────────────────────────┤
+                                                         │    ⇡ Update now            Never upda… │
+                                                         │    ↻ Auto-update           on          │
+                                                         │    × Remove marketplace                │
+                                                         ╰────────────────────────────────────────╯
  [BROWSE] → open   space pick   ? keys                                                     esc back

@@ -419,7 +419,7 @@ test('setting it up again keeps the marketplaces, their auto-update, the handle 
   applyInit(planInit(options({ palettes: ['ttheme-project@ttheme/juno'] }), paths))
   const dust = withMarketplaces(paths)
   const installedPath = join(paths.configHome, 'ttheme', 'installed.json')
-  const marketplaces = ['ttheme', 'alice/pastel#v1', dust]
+  const marketplaces = ['ttheme-project/marketplace', 'alice/pastel#v1', dust]
   const palettes = ['ttheme-project@ttheme/juno', 'alice@pastel/dusk', 'kai@moss/fern']
   writeFileSync(
     installedPath,
@@ -460,7 +460,13 @@ test('an upgrade keeps what came from marketplaces when the caches it finds are 
   const home = join(paths.configHome, 'ttheme')
   const data = ttData(paths.dataHome)
   const palettes = ['ttheme-project@ttheme/juno', 'alice@pastel/dusk', 'kai@moss/fern']
-  const state = { terminals: ['ghostty' as const], marketplaces: ['ttheme', 'alice/pastel', dust], palettes }
+
+  const state = {
+    terminals: ['ghostty' as const],
+    marketplaces: ['ttheme-project/marketplace', 'alice/pastel', dust],
+    palettes,
+  }
+
   writeFileSync(join(home, 'installed.json'), JSON.stringify(state))
   sync(paths, readMarketplaces(paths), state)
   writeFileSync(join(data, 'current', 'builtin.json'), JSON.stringify({ palettes: 'another shape' }))
@@ -503,7 +509,7 @@ test('an upgrade from the one-folder layout keeps what came from marketplaces an
 
   const state: Installed = {
     terminals: ['ghostty'],
-    marketplaces: ['ttheme', 'alice/pastel', dust],
+    marketplaces: ['ttheme-project/marketplace', 'alice/pastel', dust],
     palettes,
     startup: 'alice@pastel/dusk',
   }
@@ -549,7 +555,7 @@ test('setting it up again carries every setting it does not ask about again', ()
     terminalBase: 'Clear Dark',
     wtHome: '/mnt/c/Users/kai/AppData/Local',
     wtProfile: '{61c54bbd-c2c6-5271-96e7-009a87ff44bf}',
-    marketplaces: ['ttheme', 'alice/pastel#v1'],
+    marketplaces: ['ttheme-project/marketplace', 'alice/pastel#v1'],
     updates: { 'alice/pastel#v1': true },
     colorsMoved: true,
     skills: ['agents', 'claude'],

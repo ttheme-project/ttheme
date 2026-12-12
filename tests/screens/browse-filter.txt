@@ -3,14 +3,12 @@
  │ ⌕ ki_                                                                                          │
  ╰────────────────────────────────────────────────────────────────────────────────────────────────╯
                                                  ╭─ ttheme-project@ttheme ────────────────────────╮
-    + Add marketplace   owner/repo or a folder   │ Updates with ttheme                            │
-    ⌕ Search marketplace   find one on GitHub    │                                                │
-                                                 │    ▾ Briarwood Rocks! (1/1) すたあ・ふ・ばら…  │
-    ● ttheme-project@ttheme                      │ ▌    ● kipa                                    │
-      Built in                                   │                                                │
-      1 of 6 match  2 installed                  │                                                │
-                                                 │                                                │
-                                                 │                                                │
+    + Add marketplace   owner/repo or a folder   │                                                │
+    ⌕ Search marketplace   find one on GitHub    │    ▾ Briarwood Rocks! (1/1) すたあ・ふ・ばら…  │
+                                                 │ ▌    ● kipa                                    │
+    ● ttheme-project@ttheme  ↻ auto-update       │                                                │
+      ttheme-project/marketplace                 │                                                │
+      1 of 6 match  2 installed  Never updated   │                                                │
                                                  │                                                │
                                                  │                                                │
                                                  │                                                │
@@ -19,6 +17,8 @@
                                                  │ Contrast 9/13  ✗ accent hue outside its ANSI … │
                                                  │                                                │
                                                  ├────────────────────────────────────────────────┤
+                                                 │    ⇡ Update now            Never updated       │
+                                                 │    ↻ Auto-update           on                  │
                                                  │    × Remove marketplace                        │
                                                  ╰────────────────────────────────────────────────╯
  [BROWSE (FILTER)] space pick   bksp edit   ? keys                                        esc clear

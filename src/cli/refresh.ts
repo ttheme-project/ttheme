@@ -5,11 +5,10 @@ import { freshnessOf, REFRESH_AFTER, RETRY_AFTER } from '../core/freshness.ts'
 import type { PaletteEntry } from '../core/manifest.ts'
 import { SETS_DIR } from '../core/sets.ts'
 import { untar } from '../core/tarball.ts'
-import { BUILTIN, MARKETPLACE_FILE, marketplaceId, OFFICIAL } from '../core/theme.ts'
+import { MARKETPLACE_FILE, marketplaceId } from '../core/theme.ts'
 import {
   answeredUnchanged,
   archiveTooLarge,
-  builtinMissing,
   checking,
   sourceFailed,
   sourceMissing,
@@ -20,8 +19,9 @@ import {
 import {
   type Archive,
   bodyWithin,
-  builtinPath,
+  bundledOfficial,
   commonsDue,
+  isOfficial,
   Missing,
   type ReadMarketplace,
   reach,
@@ -43,7 +43,6 @@ import {
   freshness,
   installedPath,
   isLocal,
-  isRemote,
   localIdentity,
   type MarketplaceInfo,
   marketplacesDir,
@@ -56,7 +55,7 @@ import {
 import { cap } from '../tui/keycaps.ts'
 import { pending } from '../tui/pending.ts'
 import { MARKS } from '../tui/style.ts'
-import { autoWanted, initCommand } from './release.ts'
+import { autoWanted } from './release.ts'
 import { behindOf, conflictLine, updatable } from './upstreams.ts'
 
 export { REFRESH_AFTER, RETRY_AFTER }
@@ -136,20 +135,7 @@ export function fromArchive(source: string, archive: Archive): FetchedMarketplac
   return { source, id, entries, works, archive, info }
 }
 
-export async function fetchMarketplace(
-  homes: Homes,
-  source: string,
-  timeout?: number,
-  signal?: AbortSignal,
-): Promise<Fetched> {
-  if (source === BUILTIN) {
-    if (!existsSync(builtinPath(homes.dataHome))) {
-      throw new Error(builtinMissing(initCommand()))
-    }
-
-    return { source, id: OFFICIAL, entries: cachedEntries(homes, BUILTIN), works: [] }
-  }
-
+export async function fetchMarketplace(source: string, timeout?: number, signal?: AbortSignal): Promise<Fetched> {
   const archive = await fetchArchive(source, timeout, signal)
 
   if (!archive) {
@@ -180,22 +166,10 @@ function cachedArchive(homes: Homes, source: string): Archive | undefined {
 }
 
 export function cachedEntries(homes: Homes, source: string): PaletteEntry[] {
-  try {
-    if (source === BUILTIN) {
-      return readBundled(homes).builtin.palettes
-    }
-
-    return readArchive(source, readCachedArchive(homes.cacheHome, source), warning(false)).entries
-  } catch {
-    return []
-  }
+  return cachedMarketplace(homes, source)?.entries ?? []
 }
 
 async function fetchNewer(homes: Homes, source: string, timeout?: number): Promise<Fetched | undefined> {
-  if (!isRemote(source)) {
-    return fetchMarketplace(homes, source, timeout)
-  }
-
   const cached = cachedArchive(homes, source)
   const etag = cached && (cached.source ?? source) === source ? cached.etag : undefined
   const archive = await fetchArchive(source, timeout, undefined, etag)
@@ -246,9 +220,15 @@ export function cachedMarketplace(homes: Homes, source: string): ReadMarketplace
       return { id, info, ...readMarketplaceDir(source, id, warning(false)) }
     }
 
-    return isRemote(source)
-      ? readArchive(source, readCachedArchive(homes.cacheHome, source), warning(false))
-      : undefined
+    return readArchive(source, readCachedArchive(homes.cacheHome, source), warning(false))
+  } catch {
+    return isOfficial(source) ? shippedOfficial(homes) : undefined
+  }
+}
+
+function shippedOfficial(homes: Homes): ReadMarketplace | undefined {
+  try {
+    return bundledOfficial(readBundled(homes).builtin)
   } catch {
     return undefined
   }

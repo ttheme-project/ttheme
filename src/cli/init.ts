@@ -10,7 +10,7 @@ import type { Mode, Setting } from '../core/mode.ts'
 import { type Runner, runnerOf } from '../core/runner.ts'
 import type { Shell } from '../core/shell.ts'
 import { detectTerminal, type Terminal, terminalName, traitsOf, WIRED, type Wired } from '../core/terminals.ts'
-import { BUILTIN, isBuiltin, publisherOf } from '../core/theme.ts'
+import { publisherOf } from '../core/theme.ts'
 import * as msg from '../messages/install.ts'
 import { backgroundsDir, coloringOf, decodable, readStore } from '../pictures/backdrop.ts'
 import { ROOT } from '../root.ts'
@@ -42,6 +42,7 @@ import { type Host, systemHost } from '../store/host.ts'
 import { type Installed, readInstalled, startupPalette, worn, writeInstalled } from '../store/installed.ts'
 import { heldAt, heldHomes, moveLayout } from '../store/layout.ts'
 import { type DataHome, type Homes, homesOf, ttData, ttState } from '../store/paths.ts'
+import { officialRenames, renamedState, renameOfficial } from '../store/rename.ts'
 import { marketplacesOf } from '../store/sources.ts'
 import { placeVersion, pointCurrent, pruneVersions, versionsDir } from '../store/versions.ts'
 import {
@@ -231,9 +232,9 @@ export function installedState(homes: Homes): Installed | undefined {
   }
 }
 
-function currentView(homes: Homes, bundled: Bundled): Manifest {
+function currentView(homes: Homes, bundled: Bundled, sources: string[]): Manifest {
   try {
-    return available(homes, readMarketplaces(homes, false, bundled), false)
+    return available(homes, readMarketplaces(homes, false, bundled, sources), false)
   } catch {
     return { ...manifestOf(bundled), palettes: [] }
   }
@@ -241,15 +242,9 @@ function currentView(homes: Homes, bundled: Bundled): Manifest {
 
 export function againManifest(state: Installed, paths: InitPaths): Manifest {
   const bundled = readPackaged(paths.root, paths.cacheHome)
-  const builtin = marketplacesOf(state.marketplaces).includes(BUILTIN) ? bundled.builtin.palettes : []
-  const names = new Set(builtin.map((e) => e.name))
-  const current = currentView(heldHomes(paths), bundled)
+  const current = currentView(heldHomes(paths), bundled, marketplacesOf(state.marketplaces))
 
-  const others = current.palettes.filter(
-    (e) => !names.has(e.name) && (!isBuiltin(e.name) || state.palettes.includes(e.name)),
-  )
-
-  return { ...manifestOf(bundled), works: current.works, palettes: [...builtin, ...others] }
+  return { ...manifestOf(bundled), works: current.works, palettes: current.palettes }
 }
 
 function keptStartup(state: Installed, palettes: string[]): string | undefined {
@@ -283,7 +278,7 @@ export function planUpgrade(state: Installed, paths: InitPaths): InitPlan {
   const plan = planInit({ terminals: state.terminals, palettes: state.palettes, off: state.off }, paths)
 
   const known = new Set(
-    [...plan.bundled.builtin.palettes, ...currentView(heldHomes(paths), plan.bundled).palettes].map((e) => e.name),
+    currentView(heldHomes(paths), plan.bundled, marketplacesOf(state.marketplaces)).palettes.map((e) => e.name),
   )
 
   const palettes = state.palettes.filter((n) => known.has(n))
@@ -395,6 +390,7 @@ export function applyInit(plan: InitPlan, host: Host = systemHost()): Map<Wired,
   const { homes } = plan
   const was = installedVersion(homes)
   const moved = moveLayout(homes)
+  renameOfficial(homes, officialRenames(plan.bundled.builtin.palettes))
   placeCode(plan, homes, host)
 
   if (was && was !== pkg.version) {
@@ -853,7 +849,8 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
   const here = invokingShell(host.run, process.ppid) ?? shellNamed(host.env.SHELL) ?? 'zsh'
   const detected = detectTerminal(process.env)
   const preselected = offered(paths, host).filter((t) => t === detected)
-  const existing = installedState(homes)
+  const held = installedState(homes)
+  const existing = held && renamedState(held, officialRenames(readPackaged(ROOT).builtin.palettes))
 
   const yes = flags.yes === true
 

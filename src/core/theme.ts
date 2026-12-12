@@ -52,8 +52,8 @@ interface Place {
   foreign?: true
 }
 
-export const BUILTIN = 'ttheme'
 export const OFFICIAL = 'ttheme-project@ttheme'
+export const OFFICIAL_SOURCE = 'ttheme-project/marketplace'
 export const MARKETPLACE_FILE = 'ttheme-marketplace.toml'
 const MAX_PICTURES = 255
 export const MAX_STRENGTH = 100

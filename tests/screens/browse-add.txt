@@ -6,9 +6,9 @@
     + Add marketplace   owner/repo or a folder   │ Enter marketplace source:                      │
     ⌕ Search marketplace   find one on GitHub    │ Examples:                                      │
                                                  │   owner/repo (GitHub)                          │
-    ● ttheme-project@ttheme                      │   owner/repo#v1 (a tag or branch)              │
-      Built in                                   │   ~/path/to/marketplace (a folder)             │
-      6 available  2 installed                   │                                                │
+    ● ttheme-project@ttheme  ↻ auto-update       │   owner/repo#v1 (a tag or branch)              │
+      ttheme-project/marketplace                 │   ~/path/to/marketplace (a folder)             │
+      6 available  2 installed  Never updated    │                                                │
                                                  │ ╭────────────────────────────────────────────╮ │
                                                  │ │ bob_                                       │ │
                                                  │ ╰────────────────────────────────────────────╯ │

@@ -189,7 +189,7 @@ test('sync names every marketplace the install holds in the zsh table, by the na
   sync(homes, manifest, {
     terminals: ['ghostty'],
     palettes: ['ttheme-project@ttheme/orla'],
-    marketplaces: ['ttheme', local, 'ann/ttheme-pastel'],
+    marketplaces: ['ttheme-project/marketplace', local, 'ann/ttheme-pastel'],
   })
 
   const table = readFileSync(join(ttShell(homes.dataHome), 'palettes.zsh'), 'utf8')
@@ -1644,7 +1644,7 @@ test('installed.json keeps every field it holds through a write and a read', () 
     terminalBase: 'Clear Dark',
     wtHome: '/mnt/c/Users/kai/AppData/Local',
     wtProfile: '{61c54bbd-c2c6-5271-96e7-009a87ff44bf}',
-    marketplaces: ['ttheme', 'alice/pastel#v1'],
+    marketplaces: ['ttheme-project/marketplace', 'alice/pastel#v1'],
     updates: { 'alice/pastel#v1': true, ttheme: false },
     colorsMoved: true,
     skills: ['agents', 'claude'],

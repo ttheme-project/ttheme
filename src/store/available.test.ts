@@ -82,7 +82,7 @@ test('parseBuiltin refuses an entry whose name or subject would reach a path or 
   assert.throws(() => parseBuiltin(builtinJson([entry({ background: 'red' })])), /#rrggbb/)
 })
 
-function home(sources: string[] = ['ttheme']): Homes {
+function home(sources: string[] = ['ttheme-project/marketplace']): Homes {
   const at = homesOf({}, mkdtempSync(join(tmpdir(), 'ttheme-available-')))
   mkdirSync(join(at.configHome, 'ttheme'), { recursive: true })
   mkdirSync(join(ttCache(at.cacheHome), 'marketplaces'), { recursive: true })
@@ -112,7 +112,7 @@ test('readMarketplaces can take the bundled palettes and works, so an upgrade ne
   )
 })
 
-test('an installed palette from a marketplace keeps its colors until its update is taken but takes its marketplace’s subject, while a built-in one follows the bundle', () => {
+test('an installed palette keeps its colors until its update is taken, a built-in one too, but takes its marketplace’s subject', () => {
   const at = home()
   const was = [entry({ name: 'ann@pastel/dusk', subject: 'pastel/dusk' }), entry()]
   writeKept(at.dataHome, was)
@@ -132,14 +132,17 @@ test('an installed palette from a marketplace keeps its colors until its update 
   const view = new Map(untuned(at, manifest, false).palettes.map((e) => [e.name, e]))
   assert.equal(view.get('ann@pastel/dusk')?.background, '#11191c')
   assert.equal(view.get('ann@pastel/dusk')?.subject, 'pastel/dawn')
-  assert.equal(view.get('ttheme-project@ttheme/tamsin')?.background, '#000000')
+  assert.equal(view.get('ttheme-project@ttheme/tamsin')?.background, '#11191c')
   assert.equal(view.get('ann@pastel/dawn')?.background, '#000000')
   assert.deepEqual(
     updatesOf(at.dataHome, manifest).map((e) => e.name),
-    ['ann@pastel/dusk'],
+    ['ann@pastel/dusk', 'ttheme-project@ttheme/tamsin'],
   )
   writeKept(at.dataHome, [manifest.palettes[0] as PaletteEntry, was[1] as PaletteEntry])
-  assert.deepEqual(updatesOf(at.dataHome, manifest), [])
+  assert.deepEqual(
+    updatesOf(at.dataHome, manifest).map((e) => e.name),
+    ['ttheme-project@ttheme/tamsin'],
+  )
 })
 
 test('an installed palette from a marketplace keeps its colors but has its contrast and its picture tint measured again, never the ones an older ttheme wrote beside them', () => {
@@ -258,7 +261,7 @@ test('a palette typed without its marketplace is the one palette of that name, t
 
 test('readMarketplaces lays the built-in palettes, each added marketplace and the works together, and available adds local marketplaces, their works and kept palettes', () => {
   const local = mkdtempSync(join(tmpdir(), 'ttheme-mine-'))
-  const at = home(['ttheme', 'ann/ttheme-pastel', local])
+  const at = home(['ttheme-project/marketplace', 'ann/ttheme-pastel', local])
 
   const own = (name: string, subject?: string) =>
     paletteToml({

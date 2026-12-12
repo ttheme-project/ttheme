@@ -95,10 +95,9 @@ Markdown in [`docs/`](docs).
 
 Base ANSI ramps come from
 [mbadolato/iTerm2-Color-Schemes](https://github.com/mbadolato/iTerm2-Color-Schemes)
-(MIT), whose notice keeps each scheme's copyright with its own author. Two
-palettes start from a theme of their own: `hatsune-miku` from
-[vauxe/hatsune-miku-theme](https://github.com/vauxe/hatsune-miku-theme) (MIT)
-and `magi` from [lotap/magi-theme](https://github.com/lotap/magi-theme) (MIT).
+(MIT), whose notice keeps each scheme's copyright with its own author. One
+palette starts from a theme of its own: `hatsune-miku` from
+[vauxe/hatsune-miku-theme](https://github.com/vauxe/hatsune-miku-theme) (MIT).
 Only a base scheme's hues survive, turned toward the palette's own, so no scheme
 is reproduced here.
 

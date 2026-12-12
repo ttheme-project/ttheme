@@ -351,10 +351,10 @@ function withSubject(entry: PaletteEntry, subject: string | undefined): PaletteE
   return subject === undefined ? rest : { ...rest, subject }
 }
 
-export function untuned(homes: Homes, manifest: Manifest, warn = true): Manifest {
+export function untuned(homes: Homes, manifest: Manifest, warn = true, change?: (text: string) => string): Manifest {
   const kept = readKept(homes.dataHome)
   const pinned = new Map(kept.map((p) => [p.name, p]))
-  const local = readLocal(homes.configHome, warn)
+  const local = readLocal(homes.configHome, warn, change)
 
   const palettes = [
     ...manifest.palettes.map((p) => {
@@ -380,8 +380,14 @@ export interface View {
   available: Manifest
 }
 
-export function viewOf(homes: Homes, manifest = readMarketplaces(homes), warn = true, names?: readonly string[]): View {
-  const plain = untuned(homes, manifest, warn)
+export function viewOf(
+  homes: Homes,
+  manifest = readMarketplaces(homes),
+  warn = true,
+  names?: readonly string[],
+  change?: (text: string) => string,
+): View {
+  const plain = untuned(homes, manifest, warn, change)
   const mode = modeFor(homes.configHome)
   const wanted = names && new Set(names)
 
@@ -399,8 +405,8 @@ export function shown(homes: Homes, manifest: Manifest, warn = true): Manifest {
   return { ...view, palettes: view.palettes.map((entry) => inMode(entry, mode)) }
 }
 
-export function available(homes: Homes, manifest: Manifest, warn = true): Manifest {
-  return viewOf(homes, manifest, warn).available
+export function available(homes: Homes, manifest: Manifest, warn = true, change?: (text: string) => string): Manifest {
+  return viewOf(homes, manifest, warn, undefined, change).available
 }
 
 export function readAvailable(homes: Homes): Manifest {

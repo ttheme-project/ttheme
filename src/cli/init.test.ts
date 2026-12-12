@@ -20,6 +20,7 @@ import { readBundled, readMarketplaces } from '../store/available.ts'
 import type { Host } from '../store/host.ts'
 import type { Installed } from '../store/installed.ts'
 import { homesOf, ttCache, ttData, ttShell, ttState, ttTerminals } from '../store/paths.ts'
+import { renamedState } from '../store/rename.ts'
 import { MANAGED, withSetting } from '../store/wiring.ts'
 import {
   againManifest,
@@ -31,6 +32,7 @@ import {
   planAgain,
   planInit,
   planUpgrade,
+  renamesFor,
   startingMode,
 } from './init.ts'
 import { sync } from './sync.ts'
@@ -408,6 +410,39 @@ test('an upgrade drops palettes no marketplace has any more, and a default among
 
   assert.deepEqual(plan.installed, { terminals: ['ghostty'], palettes: ['ttheme-project@ttheme/juno'] })
   assert.match(plan.notes[0] ?? '', /^Dropped ttheme-project@ttheme\/gone/)
+})
+
+test('an upgrade moves a local palette whose set names its upstream by the old official name, though its old name is kept', () => {
+  const paths = makeFixture()
+  const dust = withMarketplaces(paths)
+  writeFileSync(
+    join(dust, 'sets', 'starfall.toml'),
+    setText([
+      { slug: 'reed', text: `subject = "starfall/juno"\nupstream.palette = "ttheme/juno"\n\n${paletteText()}` },
+    ]),
+  )
+  mkdirSync(ttData(paths.dataHome), { recursive: true })
+  writeFileSync(
+    join(ttData(paths.dataHome), 'kept.json'),
+    JSON.stringify({ palettes: [{ ...bundleFixture().palettes[0], name: 'kai@moss/reed' }] }),
+  )
+
+  const held: Installed = {
+    terminals: ['ghostty'],
+    marketplaces: ['ttheme', dust],
+    palettes: ['ttheme/juno', 'kai@moss/reed'],
+  }
+
+  writeFileSync(join(paths.configHome, 'ttheme', 'installed.json'), JSON.stringify(held))
+
+  const renames = renamesFor(held, paths)
+  applyInit(planUpgrade(renamedState(held, renames), paths, renames))
+
+  assert.deepEqual(installedState(paths)?.palettes, ['ttheme-project@ttheme/juno', 'kai@moss/starfall/reed'])
+  assert.match(
+    readFileSync(join(dust, 'sets', 'starfall.toml'), 'utf8'),
+    /upstream\.palette = "ttheme-project@ttheme\/juno"/,
+  )
 })
 
 test('there is no install to upgrade before the first init', () => {

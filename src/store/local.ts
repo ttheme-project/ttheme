@@ -169,15 +169,22 @@ export function warning(warn: boolean): Report {
     : () => {}
 }
 
-export function readMarketplaceDir(dir: string, id: string, report: Report = warning(true)): Shelved {
+export function readMarketplaceDir(
+  dir: string,
+  id: string,
+  report: Report = warning(true),
+  change: (text: string) => string = (text) => text,
+): Shelved {
   return {
-    entries: readMarketplaceFiles(setFiles(dir), (file) => readFileSync(file.path, 'utf8'), id, report),
+    entries: readMarketplaceFiles(setFiles(dir), (file) => change(readFileSync(file.path, 'utf8')), id, report),
     works: readWorkFiles(workFiles(dir), (file) => readFileSync(file.path, 'utf8'), report),
   }
 }
 
-export function readLocal(configHome: string, warn = true): Shelved {
-  const read = localMarketplaces(configHome, warn).map(({ dir, id }) => readMarketplaceDir(dir, id, warning(warn)))
+export function readLocal(configHome: string, warn = true, change?: (text: string) => string): Shelved {
+  const read = localMarketplaces(configHome, warn).map(({ dir, id }) =>
+    readMarketplaceDir(dir, id, warning(warn), change),
+  )
 
   return { entries: read.flatMap((m) => m.entries), works: read.flatMap((m) => m.works) }
 }

@@ -42,8 +42,8 @@ import { type Host, systemHost } from '../store/host.ts'
 import { type Installed, readInstalled, startupPalette, worn, writeInstalled } from '../store/installed.ts'
 import { heldAt, heldHomes, moveLayout } from '../store/layout.ts'
 import { type DataHome, type Homes, homesOf, ttData, ttState } from '../store/paths.ts'
-import { moveNames, namesMoved, type Renames, renamedState, renamesOf } from '../store/rename.ts'
-import { isLocal, marketplacesOf } from '../store/sources.ts'
+import { moveNames, namesMoved, type Renames, renamedState, renamesWith, rewriter } from '../store/rename.ts'
+import { fromTilde, isLocal, marketplacesOf } from '../store/sources.ts'
 import { placeVersion, pointCurrent, pruneVersions, versionsDir } from '../store/versions.ts'
 import {
   BLOCK_BEGIN,
@@ -233,23 +233,35 @@ export function installedState(homes: Homes): Installed | undefined {
   }
 }
 
-function currentView(homes: Homes, bundled: Bundled, sources: string[]): Manifest {
+function currentView(homes: Homes, bundled: Bundled, sources: string[], renames?: Renames): Manifest {
   try {
-    return available(homes, readMarketplaces(homes, false, bundled, sources), false)
+    return available(homes, readMarketplaces(homes, false, bundled, sources), false, renames && rewriter(renames))
   } catch {
     return { ...manifestOf(bundled), palettes: [] }
   }
 }
 
-function renamesFor(state: Installed, paths: InitPaths): Renames {
-  const sources = marketplacesOf(renamedState(state, new Map()).marketplaces)
-
-  return renamesOf(currentView(heldHomes(paths), readPackaged(paths.root, paths.cacheHome), sources).palettes)
+function sourcesOf(state: Installed, home: string): string[] {
+  return marketplacesOf(state.marketplaces).map((source) => fromTilde(source, home))
 }
 
-export function againManifest(state: Installed, paths: InitPaths): Manifest {
+export function renamesFor(state: Installed, paths: InitPaths): Renames {
+  const homes = heldHomes(paths)
+  const sources = sourcesOf(renamedState(state, new Map()), paths.home)
+
+  try {
+    return renamesWith(
+      readMarketplaces(homes, false, readPackaged(paths.root, paths.cacheHome), sources).palettes,
+      homes.configHome,
+    )
+  } catch {
+    return new Map()
+  }
+}
+
+export function againManifest(state: Installed, paths: InitPaths, renames?: Renames): Manifest {
   const bundled = readPackaged(paths.root, paths.cacheHome)
-  const current = currentView(heldHomes(paths), bundled, marketplacesOf(state.marketplaces))
+  const current = currentView(heldHomes(paths), bundled, sourcesOf(state, paths.home), renames)
 
   return { ...manifestOf(bundled), works: current.works, palettes: current.palettes }
 }
@@ -281,11 +293,11 @@ export function planAgain(state: Installed, opts: InitOptions, paths: InitPaths)
   }
 }
 
-export function planUpgrade(state: Installed, paths: InitPaths): InitPlan {
+export function planUpgrade(state: Installed, paths: InitPaths, renames?: Renames): InitPlan {
   const plan = planInit({ terminals: state.terminals, palettes: state.palettes, off: state.off }, paths)
 
   const known = new Set(
-    currentView(heldHomes(paths), plan.bundled, marketplacesOf(state.marketplaces)).palettes.map((e) => e.name),
+    currentView(heldHomes(paths), plan.bundled, sourcesOf(state, paths.home), renames).palettes.map((e) => e.name),
   )
 
   const palettes = state.palettes.filter((n) => known.has(n))
@@ -313,6 +325,7 @@ export function planUpgrade(state: Installed, paths: InitPaths): InitPlan {
     settings,
     installed,
     notes,
+    ...(renames ? { renames } : {}),
   }
 }
 
@@ -399,7 +412,7 @@ export function applyInit(plan: InitPlan, host: Host = systemHost()): Map<Wired,
   const moved = moveLayout(homes)
 
   if (plan.renames) {
-    moveNames(homes, plan.renames, marketplacesOf(plan.installed.marketplaces).filter(isLocal))
+    moveNames(homes, plan.renames, sourcesOf(plan.installed, plan.home).filter(isLocal))
   }
 
   placeCode(plan, homes, host)
@@ -462,7 +475,7 @@ export function applyInit(plan: InitPlan, host: Host = systemHost()): Map<Wired,
 
   const pointed = commit(
     homes,
-    readMarketplaces(homes),
+    readMarketplaces(homes, true, undefined, sourcesOf(plan.installed, plan.home)),
     kept,
     { ...wanted, ...carried, ...(placed.length > 0 ? { skills: placed } : {}) },
     true,
@@ -741,7 +754,7 @@ async function upgrade(
   here: Shell,
   renames?: Renames,
 ): Promise<void> {
-  const plan = { ...planUpgrade(state, paths), ...(renames ? { renames } : {}) }
+  const plan = planUpgrade(state, paths, renames)
   const pointed = applyInit(plan, host)
   verify(plan)
 
@@ -920,7 +933,7 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
   )
 
   const worn: Mode = mode === 'auto' ? (readAppearance() ?? systemAppearance(host) ?? 'dark') : mode
-  const made = existing ? againManifest(existing, paths) : manifestOf(readPackaged(ROOT, homes.cacheHome))
+  const made = existing ? againManifest(existing, paths, moving) : manifestOf(readPackaged(ROOT, homes.cacheHome))
   const manifest = { ...made, palettes: made.palettes.map((entry) => inMode(entry, worn)) }
 
   const palettes = await step(yes, existing?.palettes ?? [], (initial) =>

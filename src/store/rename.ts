@@ -4,7 +4,7 @@ import type { PaletteEntry } from '../core/manifest.ts'
 import { isBuiltin, OFFICIAL_SOURCE, publisherOf, slugOf, stem, tailOf } from '../core/theme.ts'
 import { writeAtomic } from './edits.ts'
 import type { Installed } from './installed.ts'
-import { setsDir } from './local.ts'
+import { readLocal, setsDir } from './local.ts'
 import { type Homes, ttData } from './paths.ts'
 import { tonePath } from './tone.ts'
 
@@ -34,6 +34,12 @@ export function renamesOf(palettes: readonly PaletteEntry[]): Renames {
   )
 
   return new Map([...by].flatMap(([was, pairs]) => (pairs.length === 1 && pairs[0] ? [[was, pairs[0].now]] : [])))
+}
+
+export function renamesWith(remote: readonly PaletteEntry[], configHome: string): Renames {
+  const local = readLocal(configHome, false, rewriter(renamesOf(remote))).entries
+
+  return renamesOf([...remote, ...local])
 }
 
 export function renamedState(state: Installed, renames: Renames): Installed {
@@ -71,7 +77,7 @@ function alternation(words: Iterable<string>): string {
     .join('|')
 }
 
-function rewriter(renames: Renames): (text: string) => string {
+export function rewriter(renames: Renames): (text: string) => string {
   if (renames.size === 0) {
     return (text) => text
   }

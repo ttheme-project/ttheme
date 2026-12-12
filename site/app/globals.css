@@ -654,11 +654,11 @@ facet-ground .t2 {
     text-decoration-color 0.18s ease;
 }
 
-[data-glide] a:focus-visible {
+[data-glide] :is(a:focus-visible, [data-menu-item]:has(> [data-menu-trigger]:focus-visible) > a) {
   color: var(--foreground);
 }
 
-[data-glide]:has(a:focus-visible) a:not(:focus-visible) {
+[data-glide]:has(:focus-visible) a:not(:focus-visible, [data-menu-item]:has(> :focus-visible) > a) {
   color: var(--muted-foreground);
 }
 
@@ -728,11 +728,11 @@ facet-ground .t2 {
 }
 
 @media (hover: hover) {
-  [data-glide]:not(:has(a:focus-visible)) a:hover {
+  [data-glide]:not(:has(:focus-visible)) :is(a:hover, [data-menu-item]:hover > a) {
     color: var(--foreground);
   }
 
-  [data-glide]:not(:has(a:focus-visible)):has(a:hover) a:not(:hover) {
+  [data-glide]:not(:has(:focus-visible)):has(a:hover, [data-menu-item]:hover) a:not(:hover, [data-menu-item]:hover > a) {
     color: var(--muted-foreground);
   }
 }
@@ -760,10 +760,10 @@ facet-ground .t2 {
     opacity: 0;
     scale: 0 1;
     pointer-events: none;
-    transition-property: opacity, scale, background-color, top, right, left;
+    transition-property: top, right, left, opacity, scale, background-color;
     transition-duration: var(--glide-fade);
     transition-timing-function: ease;
-    transition-delay: var(--glide-linger);
+    transition-delay: 0s, 0s, 0s, var(--glide-linger), var(--glide-linger), var(--glide-linger);
   }
 
   [data-site-footer] [data-glide]::before {
@@ -779,7 +779,7 @@ facet-ground .t2 {
   }
 
   :root[data-settling] [data-glide]::before {
-    transition-property: opacity, top, right, left, scale !important;
+    transition-property: top, right, left, opacity, scale !important;
   }
 
   :root[data-settling] [data-glide] a > span {
@@ -787,26 +787,26 @@ facet-ground .t2 {
   }
 
   [data-glide] a[aria-current='page'] > span,
-  [data-glide] a:focus-visible > span {
+  [data-glide] :is(a:focus-visible, [data-menu-item]:has(> [data-menu-trigger]:focus-visible) > a) > span {
     anchor-name: --glide;
   }
 
-  [data-glide]:has(a:focus-visible) a[aria-current='page']:not(:focus-visible) > span {
+  [data-glide]:has(:focus-visible) a[aria-current='page']:not(:focus-visible, [data-menu-item]:has(> :focus-visible) > a) > span {
     anchor-name: none;
   }
 
   [data-glide]:has(a[aria-current='page']) a > span,
-  [data-glide]:has(a:focus-visible) a > span {
+  [data-glide]:has(:focus-visible) a > span {
     transition: none;
   }
 
   [data-glide]:has(a[aria-current='page'])::before,
-  [data-glide]:has(a:focus-visible)::before {
+  [data-glide]:has(:focus-visible)::before {
     opacity: 1;
     scale: 1;
   }
 
-  [data-glide]:has(a:focus-visible)::before {
+  [data-glide]:has(:focus-visible)::before {
     transition-delay: 0s;
   }
 
@@ -836,25 +836,29 @@ facet-ground .t2 {
   }
 
   @media (hover: hover) {
-    [data-glide]:not(:has(a:focus-visible)) a:hover > span {
+    [data-glide]:not(:has(:focus-visible)) :is(a:hover, [data-menu-item]:hover > a) > span {
       anchor-name: --glide;
     }
 
-    [data-glide]:not(:has(a:focus-visible)):has(a:hover) a[aria-current='page']:not(:hover) > span {
+    [data-glide]:not(:has(:focus-visible)):has(a:hover, [data-menu-item]:hover) a[aria-current='page']:not(:hover, [data-menu-item]:hover > a) > span {
       anchor-name: none;
     }
 
-    [data-glide]:has(a:hover) a > span {
+    [data-glide]:has(a:hover, [data-menu-item]:hover) a > span {
       transition: none;
     }
 
-    [data-glide]:has(a:hover)::before {
+    [data-glide]:hover:not(:has(:focus-visible))::before {
+      transition-delay: var(--glide-linger);
+    }
+
+    [data-glide]:has(a:hover, [data-menu-item]:hover)::before {
       opacity: 1;
       scale: 1;
       transition-delay: 0s;
     }
 
-    [data-site-footer] [data-glide]:not(:has(a:focus-visible)):has(a:not([aria-current='page']):hover)::before {
+    [data-site-footer] [data-glide]:not(:has(:focus-visible)):has(a:not([aria-current='page']):hover)::before {
       background: var(--key);
     }
   }
@@ -881,6 +885,7 @@ facet-ground .t2 {
     [data-glide]::before {
       scale: none;
       transition-property: opacity, background-color;
+      transition-delay: var(--glide-linger);
     }
   }
 }
@@ -901,6 +906,8 @@ facet-ground .t2 {
     scale: 0 1;
   }
 }
+
+@property --glide-wait { syntax: '<time>'; inherits: true; initial-value: 0s; }
 
 mark-mouth {
   position: absolute;
@@ -929,15 +936,26 @@ mark-mouth {
     :is([data-site-header], [data-footer-body])[data-mouth] [data-glide] {
       position: static;
       isolation: auto;
+      --glide-wait: var(--glide-linger);
+      transition: --glide-wait 0s calc(var(--glide-linger) + var(--glide-fade));
+    }
+
+    :is([data-site-header], [data-footer-body])[data-mouth] [data-glide]:has(:focus-visible, [data-popup-open], a[data-glide-from]) {
+      --glide-wait: 0s;
+      transition: --glide-wait 0s var(--glide-linger);
     }
 
     :is([data-site-header], [data-footer-body])[data-mouth] [data-glide]::before {
       background: var(--mark0);
       scale: 1;
-      transition-property: opacity, top, right, left;
-      transition-duration: 0s, var(--glide-fade), var(--glide-fade), var(--glide-fade);
-      transition-timing-function: linear, cubic-bezier(0.2, 0.8, 0.2, 1), cubic-bezier(0.2, 0.8, 0.2, 1), cubic-bezier(0.2, 0.8, 0.2, 1);
-      transition-delay: calc(var(--glide-linger) + var(--glide-fade)), var(--glide-linger), var(--glide-linger), var(--glide-linger);
+      transition-property: top, right, left, opacity;
+      transition-duration: var(--glide-fade), var(--glide-fade), var(--glide-fade), 0s;
+      transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1), cubic-bezier(0.2, 0.8, 0.2, 1), cubic-bezier(0.2, 0.8, 0.2, 1), linear;
+      transition-delay: 0s, 0s, 0s, calc(var(--glide-linger) + var(--glide-fade));
+    }
+
+    :root[data-settling] :is([data-site-header], [data-footer-body])[data-mouth] [data-glide] {
+      transition-property: --glide-wait !important;
     }
 
     :is([data-site-header], [data-footer-body])[data-mouth] [data-glide]:not(:hover) a > span {
@@ -948,9 +966,9 @@ mark-mouth {
       anchor-name: --glide-from;
     }
 
-    :is([data-site-header], [data-footer-body])[data-mouth] [data-glide]:has(a:focus-visible, [data-popup-open], a[data-glide-from])::before {
+    :is([data-site-header], [data-footer-body])[data-mouth] [data-glide]:has(:focus-visible, [data-popup-open], a[data-glide-from])::before {
       opacity: 1;
-      transition-delay: var(--glide-linger);
+      transition-delay: var(--glide-wait), var(--glide-wait), var(--glide-wait), var(--glide-linger);
     }
 
     [data-mouth-path] {
@@ -964,7 +982,7 @@ mark-mouth {
       transition-property: d, stroke-width, opacity !important;
     }
 
-    :is([data-site-header], [data-footer-body])[data-mouth]:has([data-glide] :is(a:focus-visible, [data-popup-open], a[data-glide-from])) [data-mouth-path] {
+    :is([data-site-header], [data-footer-body])[data-mouth]:has([data-glide] :is(:focus-visible, [data-popup-open], a[data-glide-from])) [data-mouth-path] {
       stroke-width: 3.2;
       opacity: 0;
       transition:
@@ -974,15 +992,20 @@ mark-mouth {
     }
 
     @supports (d: path('M0 0')) {
-      :is([data-site-header], [data-footer-body])[data-mouth]:has([data-glide] :is(a:focus-visible, [data-popup-open], a[data-glide-from])) [data-mouth-path] {
+      :is([data-site-header], [data-footer-body])[data-mouth]:has([data-glide] :is(:focus-visible, [data-popup-open], a[data-glide-from])) [data-mouth-path] {
         d: var(--flat);
       }
     }
 
     @media (hover: hover) {
+      :is([data-site-header], [data-footer-body])[data-mouth] [data-glide]:hover {
+        --glide-wait: 0s;
+        transition: --glide-wait 0s var(--glide-linger);
+      }
+
       :is([data-site-header], [data-footer-body])[data-mouth] [data-glide]:hover::before {
         opacity: 1;
-        transition-delay: var(--glide-linger);
+        transition-delay: var(--glide-wait), var(--glide-wait), var(--glide-wait), var(--glide-linger);
       }
 
       :is([data-site-header], [data-footer-body])[data-mouth]:has([data-glide]:hover) [data-mouth-path] {
@@ -3974,10 +3997,14 @@ label:has(> input:checked) [data-slot='tab-mark'],
     background: var(--accent);
     opacity: 0;
     pointer-events: none;
-    transition-property: opacity, top, right, bottom, left;
+    transition-property: top, right, bottom, left, opacity;
     transition-duration: var(--glide-fade);
     transition-timing-function: ease;
-    transition-delay: var(--glide-linger);
+    transition-delay: 0s, 0s, 0s, 0s, var(--glide-linger);
+  }
+
+  :root[data-settling] [data-docs-list]::before {
+    transition-property: top, right, bottom, left, opacity !important;
   }
 
   #docs-menu li a {
@@ -4023,6 +4050,10 @@ label:has(> input:checked) [data-slot='tab-mark'],
       transition: color 0.15s ease;
     }
 
+    [data-docs-list]:hover::before {
+      transition-delay: var(--glide-linger);
+    }
+
     [data-docs-list]:has(li a:hover)::before {
       opacity: 1;
       transition-delay: 0s;
@@ -4032,6 +4063,7 @@ label:has(> input:checked) [data-slot='tab-mark'],
   @media (prefers-reduced-motion: reduce) {
     [data-docs-list]::before {
       transition-property: opacity;
+      transition-delay: var(--glide-linger);
     }
   }
 

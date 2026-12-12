@@ -3,7 +3,6 @@ import { reducedMotion } from './dom'
 type Box = { left: number; right: number; top: number }
 
 const SPAN = 200
-const LINGER = 60
 const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)'
 const LISTS = '[data-glide]'
 
@@ -16,6 +15,15 @@ function boxOf(list: HTMLElement): Box {
   const bar = getComputedStyle(list, '::before')
 
   return { left: Number.parseFloat(bar.left), right: Number.parseFloat(bar.right), top: Number.parseFloat(bar.top) }
+}
+
+function waitOf(list: HTMLElement): number {
+  const bar = getComputedStyle(list, '::before')
+  const at = bar.transitionProperty.split(',').findIndex((name) => name.trim() === 'left')
+  const delays = bar.transitionDelay.split(',')
+  const delay = delays[Math.max(0, at) % delays.length]?.trim() ?? '0s'
+
+  return Number.parseFloat(delay) * (delay.endsWith('ms') ? 1 : 1000)
 }
 
 function placed(box: Box): boolean {
@@ -69,7 +77,7 @@ function check() {
     const move = list.animate([frame(from), frame(to)], {
       pseudoElement: '::before',
       duration: SPAN,
-      delay: LINGER,
+      delay: waitOf(list),
       easing: EASE,
       fill: 'backwards',
     })

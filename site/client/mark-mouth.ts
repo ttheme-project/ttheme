@@ -6,7 +6,7 @@ const NUMBER = /-?\d*\.?\d+/g
 const FLATTEN = 60
 const BACK = 260
 const CURL = 360
-const LIVE = '[data-glide] :is(a:focus-visible, [data-popup-open], a[data-glide-from])'
+const LIVE = '[data-glide] :is(:focus-visible, [data-popup-open], a[data-glide-from])'
 const HOVER = '[data-glide]:hover'
 const EVENTS = ['pointerover', 'pointerout', 'focusin', 'focusout'] as const
 

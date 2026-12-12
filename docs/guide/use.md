@@ -59,7 +59,7 @@ name, skip Preview:
 
 ```sh
 ttheme use hatsune-miku          # this tab only
-ttheme use ttheme/hatsune-miku   # by its full name, when two marketplaces have a hatsune-miku
+ttheme use ttheme-project@ttheme/vocaloid/hatsune-miku   # by its full name, when two marketplaces have a hatsune-miku
 ttheme default hatsune-miku      # the default for new tabs
 ```
 
@@ -103,10 +103,10 @@ mode gets the other made for it. Your tuning belongs to the mode it was made in.
 A pin gives a folder, or an ssh host, its own palette. A tab shows it while it
 is there and puts back what it showed before when it leaves.
 
-```pins default="ttheme/hatsune-miku"
-~/work/**     ttheme/izumi-konata
-~/work/site   ttheme/kita-ikuyo
-ssh:*.prod    ttheme/gotoh-hitori
+```pins default="ttheme-project@ttheme/vocaloid/hatsune-miku"
+~/work/**     ttheme-project@ttheme/lucky-star/izumi-konata
+~/work/site   ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo
+ssh:*.prod    ttheme-project@ttheme/bocchi-the-rock/gotoh-hitori
 
 cd ~/work
 cd api/v2
@@ -148,7 +148,7 @@ ttheme unpin ssh:teal
 ```
 
 Pins live in `~/.config/ttheme/pins`, one per line, and the file is yours to edit
-(`~/work/**  ttheme/izumi-konata`, where `path/**` covers everything below the path).
+(`~/work/**  ttheme-project@ttheme/lucky-star/izumi-konata`, where `path/**` covers everything below the path).
 
 ## Pictures
 

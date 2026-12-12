@@ -53,9 +53,6 @@
       "description": "Whose colors stand for the work: one of its characters, as <work>/<character>, or the work itself; without it, its first character",
       "type": "string",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)?$",
-      "not": {
-        "pattern": "^ttheme(?:/|$)"
-      },
       "maxLength": 81
     },
     "character": {

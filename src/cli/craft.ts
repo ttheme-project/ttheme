@@ -19,9 +19,9 @@ import { mirror } from '../core/mirror.ts'
 import { type Mode, modeOf } from '../core/mode.ts'
 import { fromCode, gateLines, readCodes, shareCode, withShade } from '../core/own.ts'
 import { type Colors, grow, SEEDS } from '../core/seeds.ts'
-import { type Block, setBlocks, setText } from '../core/sets.ts'
+import { type Block, setBlocks, setText, subjectFor } from '../core/sets.ts'
 import { listOf } from '../core/slots.ts'
-import { isBuiltin, nameProblem, publisherOf, type SharedPicture, slugOf, type Theme } from '../core/theme.ts'
+import { fullName, isBuiltin, nameProblem, publisherOf, type SharedPicture, slugOf, type Theme } from '../core/theme.ts'
 import { upstreamFrom } from '../core/upstream.ts'
 import * as msg from '../messages/craft.ts'
 import { dropImage, imageKey, rackOf, showImage } from '../pictures/backdrop.ts'
@@ -77,9 +77,11 @@ function mine(name: string, home: string): string | undefined {
     return mineAt(home, name) ? name : undefined
   }
 
-  const [only, ...more] = localMarketplaces(home, false).filter((m) => ownIn(m.dir).has(name))
+  const [only, ...more] = localMarketplaces(home, false).flatMap((m) =>
+    [...ownIn(m.dir).keys()].flatMap((tail) => (slugOf(tail) === name ? [`${m.id}/${tail}`] : [])),
+  )
 
-  return only && more.length === 0 ? `${only.id}/${name}` : undefined
+  return only && more.length === 0 ? only : undefined
 }
 
 function nameIn(view: Manifest, name: string, home: string, installed: readonly string[]): string {
@@ -150,19 +152,20 @@ async function fileInto(
   what: string,
 ): Promise<string> {
   const marketplace = await ensureLocal(homes, into)
-  const full = `${marketplace.id}/${slug}`
+  let full = `${marketplace.id}/${slug}`
+  let subject: string | undefined
+
+  try {
+    full = fullName(marketplace.id, slug, subjectFor(text))
+    subject = readOwnText(full, text).subject
+  } catch (error) {
+    throw new Error(msg.cannotAdd(what, messageOf(error)), { cause: error })
+  }
+
   const problem = nameProblem(full)
 
   if (problem) {
     throw new Error(msg.badName(full, problem))
-  }
-
-  let subject: string | undefined
-
-  try {
-    subject = readOwnText(full, text).subject
-  } catch (error) {
-    throw new Error(msg.cannotAdd(what, messageOf(error)), { cause: error })
   }
 
   const own = ownFile(homes.configHome, full)
@@ -354,7 +357,8 @@ export async function runNew(name: string, from: string | undefined, into: strin
   const homes = homesOf()
   const manifest = readMarketplaces(homes)
   const marketplace = await ensureLocal(homes, into)
-  const full = name.includes('/') ? name : `${marketplace.id}/${name}`
+  const source = from ? find(available(homes, manifest).palettes, from, readInstalled(homes).palettes) : undefined
+  const full = name.includes('/') ? name : fullName(marketplace.id, name, source?.subject)
   const problem = nameProblem(full)
 
   if (problem) {
@@ -368,8 +372,6 @@ export async function runNew(name: string, from: string | undefined, into: strin
   if (ownFile(homes.configHome, full)) {
     throw new Error(msg.existsEdit(full))
   }
-
-  const source = from ? find(available(homes, manifest).palettes, from, readInstalled(homes).palettes) : undefined
 
   if (!interactive()) {
     throw new Error(msg.needsEditor('new'))

@@ -79,7 +79,7 @@ __tt_hear() {
 
 __tt_warp_value() {
   setopt localoptions extendedglob
-  local -a files=($TTHEME_WARP_THEMES/ttheme-${${1/@/--}/\//--}.${TTHEME_MODE_WORN:-dark}.[0-9a-f](#c8).yaml(Nom))
+  local -a files=($TTHEME_WARP_THEMES/ttheme-${${1//@/--}//\//--}.${TTHEME_MODE_WORN:-dark}.[0-9a-f](#c8).yaml(Nom))
   (( ${#files} )) || { REPLY=""; return 1 }
   __tt_warp_ref ${files[1]:t} $1
 }
@@ -476,7 +476,7 @@ __tt_bg_refresh() { __tt_warp_unview }
 
 __tt_bg_hide() {
   local -A plain=(${=TTHEME_WARP_PLAIN})
-  local file=${plain[${${1/@/--}/\//--}]} REPLY
+  local file=${plain[${${1//@/--}//\//--}]} REPLY
   [[ -n $file ]] && __tt_warp_ref $file $1 && __tt_warp_set "$REPLY"
   TTHEME_WARP_VIEW=""
 }
@@ -544,7 +544,7 @@ __tt_warp_laid() {
     (( n < 0 )) && (( n += 256 ))
     (( h = ((h ^ n) * 16777619) & 16#ffffffff ))
   done
-  printf -v REPLY '%s/ttheme-%s.%08x.png' $TTHEME_WARP_THEMES ${${1/@/--}/\//--} $h
+  printf -v REPLY '%s/ttheme-%s.%08x.png' $TTHEME_WARP_THEMES ${${1//@/--}//\//--} $h
 }
 
 __tt_warp_view() {
@@ -554,7 +554,7 @@ __tt_warp_view() {
   local -A plain=(${=TTHEME_WARP_PLAIN})
   __tt_bg_load $name
   op=$(( ${bgop[$name]} * 100 + 0.5 ))
-  [[ -f $TTHEME_WARP_THEMES/${plain[${${pal/@/--}/\//--}]} ]] || return 1
+  [[ -f $TTHEME_WARP_THEMES/${plain[${${pal//@/--}//\//--}]} ]] || return 1
   if (( ! bgoff[$name] )); then
     __tt_warp_saved $name $W $H
     img=$REPLY
@@ -583,7 +583,7 @@ __tt_warp_ask() {
   (( ${+TTHEME_BG_FAILED[$view]} )) && return 1
   theme=${TTHEME_WARP_KNOWN[$view]}
   if [[ -z $theme || ! -e $TTHEME_WARP_THEMES/$theme ]]; then
-    theme=ttheme-${${2/@/--}/\//--}.view-$$-$(( ++TTHEME_WARP_VIEWS )).yaml
+    theme=ttheme-${${2//@/--}//\//--}.view-$$-$(( ++TTHEME_WARP_VIEWS )).yaml
     TTHEME_WARP_MADE+=($theme) TTHEME_WARP_KNOWN[$view]=$theme
   fi
   [[ -n $3 && ! -r $3 ]] && TTHEME_WARP_LAID+=($3)
@@ -595,7 +595,7 @@ __tt_warp_job() {
   local -a lines
   local -A plain=(${=TTHEME_WARP_PLAIN})
   if [[ ! -e $TTHEME_WARP_THEMES/$theme ]]; then
-    base=$TTHEME_WARP_THEMES/${plain[${${pal/@/--}/\//--}]}
+    base=$TTHEME_WARP_THEMES/${plain[${${pal//@/--}//\//--}]}
     [[ -f $base ]] || return 1
     for line in "${(@f)$(<$base)}"; do
       [[ -n $out && $line == 'name: "'*'"' ]] && line="${line%\"}$TTHEME_WARP_PICTURED\""

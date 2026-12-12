@@ -49,10 +49,10 @@ const works: Work[] = [
 
 const entries: PaletteEntry[] = worldOrder(
   [
-    entry({ name: 'ttheme/pip', subject: 'starfall/pip' }),
-    entry({ name: 'ttheme/quill', subject: 'starfall/quill' }),
-    entry({ name: 'ttheme/wren', subject: 'harbor-lights/wren' }),
-    entry({ name: 'ttheme/juno', subject: 'harbor-lights/juno' }),
+    entry({ name: 'ttheme-project@ttheme/pip', subject: 'starfall/pip' }),
+    entry({ name: 'ttheme-project@ttheme/quill', subject: 'starfall/quill' }),
+    entry({ name: 'ttheme-project@ttheme/wren', subject: 'harbor-lights/wren' }),
+    entry({ name: 'ttheme-project@ttheme/juno', subject: 'harbor-lights/juno' }),
   ],
   works,
 )
@@ -102,10 +102,10 @@ test('stepRow never leaves the list over a rule at its top or bottom', () => {
 })
 
 test('matchesPalette filters by name, publisher, work, native title and the character’s names', () => {
-  const wren = entries.find((e) => e.name === 'ttheme/wren')
+  const wren = entries.find((e) => e.name === 'ttheme-project@ttheme/wren')
   assert.ok(wren)
   assert.ok(matchesPalette(wren, works, 'wre'))
-  assert.ok(matchesPalette(wren, works, 'ttheme/wren'))
+  assert.ok(matchesPalette(wren, works, 'ttheme-project@ttheme/wren'))
   assert.ok(matchesPalette(wren, works, 'ttheme'))
   assert.ok(matchesPalette(wren, works, 'LIGHTS'))
   assert.ok(matchesPalette(wren, works, '灯台'))
@@ -120,7 +120,7 @@ test('matchesPalette filters by name, publisher, work, native title and the char
 })
 
 test('matchesPalette ignores spaces and symbols on both sides, since a typed space never reaches the filter', () => {
-  const wren = entries.find((e) => e.name === 'ttheme/wren')
+  const wren = entries.find((e) => e.name === 'ttheme-project@ttheme/wren')
   assert.ok(wren)
   assert.ok(matchesPalette(wren, works, 'harborlights'))
   assert.ok(matchesPalette(wren, works, 'Harbor Lights'))
@@ -137,7 +137,12 @@ test('folded rows show the works by name only', () => {
 
 test('expanding a work inserts its palettes under the header, in the order they came', () => {
   const rows = pickerRows(entries, works, new Set(['starfall']), '')
-  assert.deepEqual(rows.map(shown), ['top Harbor Lights (2)', 'top Starfall (2)', 'ttheme/pip', 'ttheme/quill'])
+  assert.deepEqual(rows.map(shown), [
+    'top Harbor Lights (2)',
+    'top Starfall (2)',
+    'ttheme-project@ttheme/pip',
+    'ttheme-project@ttheme/quill',
+  ])
   assert.deepEqual(
     rows.map((r) => (r.kind === 'top' ? r.expanded : undefined)),
     [false, true, undefined, undefined],
@@ -146,24 +151,31 @@ test('expanding a work inserts its palettes under the header, in the order they 
 
 test('a filter overrides folds and hides the works it does not match', () => {
   const rows = pickerRows(entries, works, new Set(), 'harb')
-  assert.deepEqual(rows.map(shown), ['top Harbor Lights (2)', 'ttheme/juno', 'ttheme/wren'])
+  assert.deepEqual(rows.map(shown), [
+    'top Harbor Lights (2)',
+    'ttheme-project@ttheme/juno',
+    'ttheme-project@ttheme/wren',
+  ])
   assert.equal(firstPalette(rows), 1)
 })
 
 test('a name filter narrows inside the matching work', () => {
-  assert.deepEqual(pickerRows(entries, works, new Set(), 'ju').map(shown), ['top Harbor Lights (1)', 'ttheme/juno'])
+  assert.deepEqual(pickerRows(entries, works, new Set(), 'ju').map(shown), [
+    'top Harbor Lights (1)',
+    'ttheme-project@ttheme/juno',
+  ])
 })
 
 test('work rows are folded headers matched through any member, each led by its lead character’s palette', () => {
   assert.deepEqual(workRows(entries, works, 'ju').map(shown), ['top Harbor Lights (2)'])
   assert.deepEqual(
     workRows(entries, works, '').map((r) => (r.kind === 'top' ? r.lead?.name : '')),
-    ['ttheme/juno', 'ttheme/pip'],
+    ['ttheme-project@ttheme/juno', 'ttheme-project@ttheme/pip'],
   )
 })
 
 test('originals sit under their publisher after the works, the built-in one first', () => {
-  const plain = entry({ name: 'ttheme/plain' })
+  const plain = entry({ name: 'ttheme-project@ttheme/plain' })
   const glow = entry({ name: 'bob@neon/glow' })
   const rows = pickerRows([...entries, ...shop, glow, plain], works, new Set(), '')
 
@@ -172,7 +184,7 @@ test('originals sit under their publisher after the works, the built-in one firs
     'top Neon City (2)',
     'top Pastel Days (1)',
     'top Starfall (2)',
-    'top ttheme (1)',
+    'top ttheme-project@ttheme (1)',
     'top bob@neon (1)',
     'top kai@shop (1)',
   ])
@@ -191,18 +203,18 @@ test('a palette whose character appears in another work sits on that work’s sh
 
   const cast = worldOrder(
     [
-      entry({ name: 'ttheme/bram', subject: 'night-parade/bram' }),
-      entry({ name: 'ttheme/lumi', subject: 'glass-arcade/lumi' }),
+      entry({ name: 'ttheme-project@ttheme/bram', subject: 'night-parade/bram' }),
+      entry({ name: 'ttheme-project@ttheme/lumi', subject: 'glass-arcade/lumi' }),
     ],
     paired,
   )
 
   assert.deepEqual(pickerRows(cast, paired, new Set(['glass-arcade', 'night-parade']), '').map(shown), [
     'top Glass Arcade (1)',
-    'ttheme/lumi',
+    'ttheme-project@ttheme/lumi',
     "top Night Parade's Eve (2)",
-    'ttheme/lumi',
-    'ttheme/bram',
+    'ttheme-project@ttheme/lumi',
+    'ttheme-project@ttheme/bram',
   ])
 
   const list = new PaletteList({ entries: cast, works: paired, picked: new Set(), color: false })
@@ -211,7 +223,7 @@ test('a palette whose character appears in another work sits on that work’s sh
   list.move(1)
   list.move(1)
   list.pick()
-  assert.deepEqual([...list.picked].sort(), ['ttheme/bram', 'ttheme/lumi'])
+  assert.deepEqual([...list.picked].sort(), ['ttheme-project@ttheme/bram', 'ttheme-project@ttheme/lumi'])
 })
 
 test('under a work a palette names its publisher after its name unless it is built in, and an original names none under its own', () => {
@@ -220,7 +232,7 @@ test('under a work a palette names its publisher after its name unless it is bui
   const both = worldOrder(
     [
       entry({ name: 'alice@pastel/tamsin', subject: 'tidewater/tamsin' }),
-      entry({ name: 'ttheme/tamsin', subject: 'tidewater/tamsin' }),
+      entry({ name: 'ttheme-project@ttheme/tamsin', subject: 'tidewater/tamsin' }),
       entry({ name: 'alice@pastel/dusk' }),
     ],
     tidewater,
@@ -277,8 +289,17 @@ test('in a marketplace a list holds its works, then its originals, each palette 
 })
 
 test('the marketplaces given come first in their order, empty ones included, and the rest after them', () => {
-  const rows = pickerRows([...entries, ...shop], works, new Set(), '', 'marketplaces', ['ttheme', 'bob@neon'], 'cards')
-  assert.deepEqual(rows.map(shown), ['top ttheme (4)', 'top bob@neon (0)', 'top kai@shop (4)'])
+  const rows = pickerRows(
+    [...entries, ...shop],
+    works,
+    new Set(),
+    '',
+    'marketplaces',
+    ['ttheme-project@ttheme', 'bob@neon'],
+    'cards',
+  )
+
+  assert.deepEqual(rows.map(shown), ['top ttheme-project@ttheme (4)', 'top bob@neon (0)', 'top kai@shop (4)'])
 })
 
 async function drive(
@@ -329,32 +350,32 @@ const LEFT = '\x1b[D'
 
 test('right unfolds a work and space picks the palette under the cursor', async () => {
   const { picked, frames, focused } = await drive([RIGHT, DOWN, ' ', '\r'])
-  assert.deepEqual(picked, ['ttheme/juno'])
-  assert.deepEqual(focused, ['ttheme/juno'])
+  assert.deepEqual(picked, ['ttheme-project@ttheme/juno'])
+  assert.deepEqual(focused, ['ttheme-project@ttheme/juno'])
   assert.match(frames, /▌ {2}▾ Harbor Lights \(0\/2\) 灯台あかり☆ライツ/)
   assert.match(frames, /▸ Starfall \(0\/2\)/)
 })
 
 test('works fold back and the cursor moves across them', async () => {
   const { picked, focused } = await drive([RIGHT, DOWN, LEFT, DOWN, RIGHT, DOWN, ' ', '\r'])
-  assert.deepEqual(picked, ['ttheme/pip'])
-  assert.deepEqual(focused, ['ttheme/juno', 'ttheme/pip'])
+  assert.deepEqual(picked, ['ttheme-project@ttheme/pip'])
+  assert.deepEqual(focused, ['ttheme-project@ttheme/juno', 'ttheme-project@ttheme/pip'])
 })
 
 test('typing filters and the cursor lands on the first match', async () => {
   const { picked, frames } = await drive(['h', 'a', 'r', 'b', ' ', '\r'])
-  assert.deepEqual(picked, ['ttheme/juno'])
+  assert.deepEqual(picked, ['ttheme-project@ttheme/juno'])
   assert.match(frames, /│ {4}harb_/)
 })
 
 test('editing the filter keeps the focused palette when it still matches', async () => {
   const { picked } = await drive([RIGHT, DOWN, DOWN, 'a', ' ', '\r'])
-  assert.deepEqual(picked, ['ttheme/wren'])
+  assert.deepEqual(picked, ['ttheme-project@ttheme/wren'])
 })
 
 test('the cursor snaps to the first match when the focused palette is filtered out', async () => {
   const { picked } = await drive([RIGHT, DOWN, DOWN, 'u', ' ', '\r'])
-  assert.deepEqual(picked, ['ttheme/juno'])
+  assert.deepEqual(picked, ['ttheme-project@ttheme/juno'])
 })
 
 test('color rows carry the swatch squares: foreground, cursor and selection, then the accents', async () => {
@@ -377,32 +398,32 @@ test('ctrl-c cancels the picker', async () => {
 })
 
 test('installed palettes start out picked', async () => {
-  const { picked } = await drive(['\r'], { installed: ['ttheme/quill'] })
-  assert.deepEqual(picked, ['ttheme/quill'])
+  const { picked } = await drive(['\r'], { installed: ['ttheme-project@ttheme/quill'] })
+  assert.deepEqual(picked, ['ttheme-project@ttheme/quill'])
 })
 
 test('space on a folded work picks its palettes without expanding it first', async () => {
   const { picked, frames } = await drive([' ', '\r'])
-  assert.deepEqual(picked.sort(), ['ttheme/juno', 'ttheme/wren'])
+  assert.deepEqual(picked.sort(), ['ttheme-project@ttheme/juno', 'ttheme-project@ttheme/wren'])
   assert.match(frames, /▌ {2}▸ Harbor Lights \(0\/2\)/)
 })
 
 test('a folded work still reports how many of its palettes are picked', async () => {
-  const { frames } = await drive([DOWN, '\r'], { installed: ['ttheme/pip'] })
+  const { frames } = await drive([DOWN, '\r'], { installed: ['ttheme-project@ttheme/pip'] })
   assert.match(frames, /▸ Starfall \(1\/2\)/)
 })
 
 test('space on a work row picks every palette under it, and again drops them', async () => {
   const all = await drive([RIGHT, ' ', '\r'])
-  assert.deepEqual(all.picked.sort(), ['ttheme/juno', 'ttheme/wren'])
+  assert.deepEqual(all.picked.sort(), ['ttheme-project@ttheme/juno', 'ttheme-project@ttheme/wren'])
   const none = await drive([RIGHT, ' ', ' ', '\r'])
   assert.deepEqual(none.picked, [])
 })
 
 test('work scope lists works only, previews each lead and never unfolds', async () => {
   const { picked, frames, focused } = await drive([RIGHT, DOWN, RIGHT, ' ', '\r'], { scope: 'work' })
-  assert.deepEqual(picked.sort(), ['ttheme/pip', 'ttheme/quill'])
-  assert.deepEqual(focused, ['ttheme/juno', 'ttheme/pip'])
+  assert.deepEqual(picked.sort(), ['ttheme-project@ttheme/pip', 'ttheme-project@ttheme/quill'])
+  assert.deepEqual(focused, ['ttheme-project@ttheme/juno', 'ttheme-project@ttheme/pip'])
   assert.match(frames, /▌ {2}○ Harbor Lights \(2\) 灯台あかり☆ライツ/)
   assert.match(frames, /▌ {2}○ Starfall +\(2\)/)
   assert.doesNotMatch(frames, /←→ fold/)
@@ -411,20 +432,25 @@ test('work scope lists works only, previews each lead and never unfolds', async 
 
 test('work scope picks the whole work even when a member name filtered it', async () => {
   const { picked, frames } = await drive(['j', 'u', ' ', '\r'], { scope: 'work' })
-  assert.deepEqual(picked.sort(), ['ttheme/juno', 'ttheme/wren'])
+  assert.deepEqual(picked.sort(), ['ttheme-project@ttheme/juno', 'ttheme-project@ttheme/wren'])
   assert.match(frames, /▌ {2}● Harbor Lights \(2\) 灯台あかり☆ライツ/)
 })
 
 test('space toggles the row and never lands in the filter', async () => {
   const { picked, frames } = await drive(['p', 'i', ' ', 'p', '\r'])
-  assert.deepEqual(picked, ['ttheme/pip'])
+  assert.deepEqual(picked, ['ttheme-project@ttheme/pip'])
   assert.match(frames, /│ {4}pip_/)
   assert.doesNotMatch(frames, /│ {4}pi p/)
 })
 
 test('the select all row picks every shown work, and again drops them', async () => {
   const all = await drive([UP, ' ', '\r'], { scope: 'work' })
-  assert.deepEqual(all.picked.sort(), ['ttheme/juno', 'ttheme/pip', 'ttheme/quill', 'ttheme/wren'])
+  assert.deepEqual(all.picked.sort(), [
+    'ttheme-project@ttheme/juno',
+    'ttheme-project@ttheme/pip',
+    'ttheme-project@ttheme/quill',
+    'ttheme-project@ttheme/wren',
+  ])
   const none = await drive([UP, ' ', ' ', '\r'], { scope: 'work' })
   assert.deepEqual(none.picked, [])
 })
@@ -432,7 +458,7 @@ test('the select all row picks every shown work, and again drops them', async ()
 test('a required picker refuses to continue with nothing picked', async () => {
   const { picked, frames } = await drive(['\r', ' ', '\r'], { scope: 'work', required: true })
   assert.match(frames, /Pick at least one work/)
-  assert.deepEqual(picked.sort(), ['ttheme/juno', 'ttheme/wren'])
+  assert.deepEqual(picked.sort(), ['ttheme-project@ttheme/juno', 'ttheme-project@ttheme/wren'])
 })
 
 test('space on a palette of another publisher picks it under its work, left folds it back, and the originals follow the rule', async () => {

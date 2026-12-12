@@ -37,7 +37,7 @@ test('each color takes the upstream change you did not make, keeps yours, and a 
 
 test('a palette follows its upstream mode by mode, and moves on only when the upstream moved', () => {
   const mine = { colors: dark, other: withAnsi(light, 4, '#123456') }
-  const upstream = { palette: 'ttheme/orla', colors: dark, other: light }
+  const upstream = { palette: 'ttheme-project@ttheme/orla', colors: dark, other: light }
   const still = following(mine, upstream, { colors: dark, other: light })
 
   assert.ok(still)
@@ -51,7 +51,7 @@ test('a palette follows its upstream mode by mode, and moves on only when the up
   assert.equal(done.sides.other?.ansi[4], '#123456')
   assert.equal(done.upstream.other?.ansi[5], '#654321')
   assert.deepEqual(done.conflicts, [])
-  assert.equal(following(mine, { palette: 'ttheme/orla' }, { colors: dark }), undefined)
+  assert.equal(following(mine, { palette: 'ttheme-project@ttheme/orla' }, { colors: dark }), undefined)
 })
 
 test('a merge never turns a palette or its base into the other mode: its background and foreground wait as a conflict', () => {
@@ -90,7 +90,7 @@ test('a merge never turns a palette or its base into the other mode: its backgro
 
 test('following a parent keeps the copy readable when the two changed its background and foreground apart', () => {
   const mine = { colors: { ...dark, foreground: '#606060' }, other: light }
-  const upstream = { palette: 'ttheme/orla', colors: dark, other: light }
+  const upstream = { palette: 'ttheme-project@ttheme/orla', colors: dark, other: light }
   const done = following(mine, upstream, { colors: { ...dark, background: '#909090' }, other: light })
 
   assert.ok(done)

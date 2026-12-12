@@ -45,7 +45,7 @@ const draft: Draft = {
 }
 
 draft.upstream = {
-  palette: 'ttheme/orla',
+  palette: 'ttheme-project@ttheme/orla',
   colors: {
     background: draft.background,
     foreground: draft.foreground,
@@ -189,7 +189,7 @@ test('a share code with any one character changed is refused', () => {
 test('a share code whose subject or palette name breaks the rules is refused, so it never reaches kept.json', () => {
   const rlo = String.fromCodePoint(0x202e)
 
-  for (const subject of ['../../alacritty', 'Starfall', 'ttheme/pip', 'a/b/c']) {
+  for (const subject of ['../../alacritty', 'Starfall', 'ttheme-project@ttheme/pip', 'a/b/c']) {
     assert.throws(() => readCodes(shareCode([{ ...draft, subject }])), /subject/, subject)
   }
 
@@ -205,13 +205,16 @@ test('a share code whose subject or palette name breaks the rules is refused, so
 
   assert.equal(readCodes(shareCode([draft]))[0]?.name, 'kumquat09@dust/wren')
   assert.equal(readCodes(shareCode([draft]))[0]?.subject, 'starfall/orla')
-  assert.equal(readCodes(shareCode([{ ...draft, name: 'ttheme/wren' }]))[0]?.name, 'ttheme/wren')
+  assert.equal(
+    readCodes(shareCode([{ ...draft, name: 'ttheme-project@ttheme/wren' }]))[0]?.name,
+    'ttheme-project@ttheme/wren',
+  )
 })
 
 test('a share code may carry a palette no marketplace holds yet, named by its slug alone', () => {
   const [unplaced] = readCodes(shareCode([{ ...draft, name: 'wren-tuned' }]))
   assert.equal(unplaced?.name, 'wren-tuned')
-  assert.equal(unplaced?.upstream?.palette, 'ttheme/orla')
+  assert.equal(unplaced?.upstream?.palette, 'ttheme-project@ttheme/orla')
   assert.equal(unplaced?.upstream?.colors?.cursor, '#f0a050')
 })
 
@@ -219,7 +222,7 @@ test('the TOML a draft writes reads back as the same palette', () => {
   const theme = readOwnText(draft.name, paletteToml(draft))
   assert.equal(theme.name, 'kumquat09@dust/wren')
   assert.equal(theme.subject, 'starfall/orla')
-  assert.equal(theme.upstream?.palette, 'ttheme/orla')
+  assert.equal(theme.upstream?.palette, 'ttheme-project@ttheme/orla')
   assert.equal(theme.upstream?.colors?.cursor, '#f0a050')
   assert.equal(theme.upstream?.colors?.ansi[3], '#a08040')
   assert.deepEqual(readOwnText(juno.name, paletteToml(juno)).upstream, { palette: 'kumquat09@tide/juno' })
@@ -277,7 +280,7 @@ test('recolor rewrites a table written by hand, and refuses one it cannot change
   assert.throws(() => recolor(escaped, colors), /\[colors\] is written in a way ttheme cannot change in place/)
 })
 
-test('a marketplace reads its palettes from the set files flat in sets/, named by their slugs, and its proposed works beside them', () => {
+test('a marketplace reads its palettes from the set files flat in sets/, named by their work and slug, and its proposed works beside them', () => {
   const dir = mkdtempSync(join(tmpdir(), 'ttheme-shop-'))
   const { pictures: _, ...plain } = draft
 
@@ -295,7 +298,7 @@ test('a marketplace reads its palettes from the set files flat in sets/, named b
   assert.deepEqual(
     entries.map((e) => [e.name, e.subject]),
     [
-      ['kai@shop/arcade', 'neon/arcade'],
+      ['kai@shop/neon/arcade', 'neon/arcade'],
       ['kai@shop/dusk', undefined],
     ],
   )
@@ -346,7 +349,7 @@ test('a set file that cannot be read is reported and skipped, and the rest of th
 
   assert.deepEqual(
     entries.map((e) => e.name),
-    ['kai@shop/good'],
+    ['kai@shop/starfall/good'],
   )
   assert.deepEqual(said, ['broken.toml', 'folder.toml'])
 
@@ -398,7 +401,7 @@ test('a set saved with a byte order mark can be changed in place like any other'
   )
 })
 
-test('a slug two set files of one marketplace hold is reported, and the second is skipped', () => {
+test('a name two set files of one marketplace hold is reported, and the second is skipped', () => {
   const dir = mkdtempSync(join(tmpdir(), 'ttheme-shop-'))
   const { pictures: _, ...plain } = draft
   const palette = (subject?: string) => paletteToml({ ...plain, subject })
@@ -408,7 +411,7 @@ test('a slug two set files of one marketplace hold is reported, and the second i
   writeFileSync(
     join(dir, 'sets', 'original.toml'),
     setText([
-      { slug: 'arcade', text: palette() },
+      { slug: 'arcade', text: palette('neon/arcade') },
       { slug: 'dusk', text: palette() },
     ]),
   )
@@ -419,11 +422,14 @@ test('a slug two set files of one marketplace hold is reported, and the second i
   assert.deepEqual(
     entries.map((e) => [e.name, e.subject]),
     [
-      ['kai@shop/arcade', 'neon/arcade'],
+      ['kai@shop/neon/arcade', 'neon/arcade'],
       ['kai@shop/dusk', undefined],
     ],
   )
   assert.deepEqual(said, [
-    [join(dir, 'sets', 'original.toml'), 'arcade is in neon.toml too: a slug is used once in a marketplace'],
+    [
+      join(dir, 'sets', 'original.toml'),
+      'kai@shop/neon/arcade is in neon.toml too: a name is used once in a marketplace',
+    ],
   ])
 })

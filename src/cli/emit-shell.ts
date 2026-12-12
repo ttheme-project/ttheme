@@ -19,7 +19,7 @@ import { SCENES } from '../core/scenes.ts'
 import type { Colors } from '../core/seeds.ts'
 import { BASE, PAIRS } from '../core/slots.ts'
 import { TERMINAL_KINDS, type Traits, traitsOf, WIRED, type Wired } from '../core/terminals.ts'
-import { publisherOf, slugOf } from '../core/theme.ts'
+import { OFFICIAL, publisherOf, slugOf } from '../core/theme.ts'
 import { unquotable } from '../messages/build.ts'
 import { configTemplate, SETTING_NAMES } from '../store/wiring.ts'
 import { detectZsh } from '../terminals/emit/detect.ts'
@@ -186,6 +186,7 @@ export function shellTables(palettes: PaletteEntry[], works: readonly Work[], co
     '',
     ...version,
     `typeset -g TTHEME_STARTUP=${startup ?? ''}`,
+    `typeset -g TTHEME_OFFICIAL=${OFFICIAL}`,
     `typeset -g TTHEME_STARTUP_OTHER="${first?.other ? specOf(first.other) : ''}"`,
     `typeset -g TTHEME_STARTUP_LABEL="${first ? label(first) : ''}" TTHEME_STARTUP_SHELF="${first ? shelf(first) : ''}"`,
     `typeset -g TTHEME_MODE_WORN=${mode.worn} TTHEME_MODE_AUTO=${mode.auto ? 1 : 0}`,

@@ -13,9 +13,19 @@ import { installTestPicture } from '../picture.ts'
 import { COLS, footTerminfo, ITERM_SUITE, lingering, type Place, ROWS, warpPaths } from './model.ts'
 import { BEHAVIOR, OWN, type Term, WIRING, WT_PROFILE } from './terms.ts'
 
-export const PALETTES = ['ttheme/izumi-konata', 'ttheme/kita-ikuyo', 'ttheme/hatsune-miku', 'ttheme/ayanami-rei']
-export const PICTURED = ['ttheme/izumi-konata', 'ttheme/kita-ikuyo']
-export const STARTUP = 'ttheme/izumi-konata'
+export const PALETTES = [
+  'ttheme-project@ttheme/lucky-star/izumi-konata',
+  'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo',
+  'ttheme-project@ttheme/vocaloid/hatsune-miku',
+  'ttheme-project@ttheme/evangelion/ayanami-rei',
+]
+
+export const PICTURED = [
+  'ttheme-project@ttheme/lucky-star/izumi-konata',
+  'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo',
+]
+
+export const STARTUP = 'ttheme-project@ttheme/lucky-star/izumi-konata'
 
 let removals = 0
 

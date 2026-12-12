@@ -227,7 +227,7 @@ __tt_bg_load() {
   (( ${+bgsrc[$name]} )) && return 0
   [[ $name == *:* ]] && key=${name##*:}
   [[ $key != *[^A-Za-z0-9._-]* ]] || return 0
-  file=${${pal/@/--}/\//--}
+  file=${${pal//@/--}//\//--}
   bgfrom[$name]="" bgurl[$name]="" bgby[$name]="" bgtunef[$name]=$file.tune.conf bgofff[$name]=$file.off.conf bgimages[$name]=1
   if [[ -n $key ]]; then
     pd=(${=bgpic[$pal:$key]})
@@ -360,7 +360,7 @@ __tt_bg_bake() {
 }
 
 __tt_bg_include() {
-  local file=${${1/@/--}/\//--}
+  local file=${${1//@/--}//\//--}
   local conf=$TTHEME_DATA/backgrounds/$file.conf line
   local -a lines=() add=()
   [[ -r $conf ]] && lines=("${(@f)$(<$conf)}")
@@ -378,7 +378,7 @@ __tt_bg_write() {
   __tt_bg_surface
   sf=(${=REPLY})
   local -i W=$sf[3] H=$sf[4]
-  [[ -r $dir/${${pal/@/--}/\//--}.conf ]] || return 0
+  [[ -r $dir/${${pal//@/--}//\//--}.conf ]] || return 0
   [[ $name == *:* ]] || __tt_bg_include $name || return 1
   if [[ "$size ${bgpos[$1]} ${bgop[$1]}" == "${bgdef[$1]}" ]]; then
     rm -f -- $dir/${bgtunef[$1]}
@@ -817,7 +817,7 @@ __tt_pv_bg_redone() {
   __tt_label $name
   msg=${err:-"Background  $REPLY"} msgt=$(( rc ? 300 : 200 ))
   [[ $screen == edit && $tename == "$name" ]] || return 0
-  if [[ -r $TTHEME_DATA/backgrounds/${${name/@/--}/\//--}.conf ]]; then
+  if [[ -r $TTHEME_DATA/backgrounds/${${name//@/--}//\//--}.conf ]]; then
     __tt_pv_bg_reopen $name "$tpick" $tf
   else
     tune="" tpick="" tsnaps=() bgname=""
@@ -1098,7 +1098,7 @@ __tt_pv_bg_save() {
     lab=$REPLY
     __tt_pv_shows $name
     img=$REPLY
-    if [[ ! -r $TTHEME_DATA/backgrounds/${${name/@/--}/\//--}.conf ]]; then
+    if [[ ! -r $TTHEME_DATA/backgrounds/${${name//@/--}//\//--}.conf ]]; then
       note="Background  $lab none"
     elif (( bgoff[$img] )); then
       note="Background  $lab off"

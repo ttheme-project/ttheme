@@ -33,7 +33,7 @@ import { bringPictures, owedPictures } from './pictures.ts'
 import { redrawColoring, redrawPictures } from './redraw.ts'
 
 const ORLA: PaletteEntry = {
-  name: 'ttheme/orla',
+  name: 'ttheme-project@ttheme/orla',
   subject: 'tidewater/orla',
   background: '#11191c',
   foreground: '#e3e2e7',
@@ -63,13 +63,13 @@ function home(mode: 'dark' | 'light'): Homes {
   mkdirSync(join(at.configHome, 'ttheme'), { recursive: true })
   writeFileSync(join(at.configHome, 'ttheme', 'config.zsh'), `: \${TTHEME_MODE:=${mode}}\n`)
   writeBundled(at, { builtin: MANIFEST, commons: { works: [] } })
-  writeInstalled(at, { terminals: [], palettes: ['ttheme/orla'] })
+  writeInstalled(at, { terminals: [], palettes: ['ttheme-project@ttheme/orla'] })
 
   return at
 }
 
 function install(at: Homes, id = 7, original?: Uint8Array, site = 'safebooru'): Picture {
-  const worn = readAvailable(at).palettes.find((entry) => entry.name === 'ttheme/orla') as PaletteEntry
+  const worn = readAvailable(at).palettes.find((entry) => entry.name === 'ttheme-project@ttheme/orla') as PaletteEntry
   const image = figure()
 
   installBackdrop(
@@ -84,7 +84,7 @@ function install(at: Homes, id = 7, original?: Uint8Array, site = 'safebooru'): 
     true,
   )
 
-  return rackOf(at.dataHome, 'ttheme/orla')[0] as Picture
+  return rackOf(at.dataHome, 'ttheme-project@ttheme/orla')[0] as Picture
 }
 
 test('a mode switch lays the other ink drawn with the picture, with no original to read, and it is the one a fresh install gives', async () => {
@@ -93,9 +93,11 @@ test('a mode switch lays the other ink drawn with the picture, with no original 
   const lines: string[] = []
   assert.equal(await redrawPictures(at, (line) => lines.push(line), at.configHome, { emit: false }), 0)
   assert.equal(lines.length, 0)
-  const dark = readAvailable(at).palettes.find((entry) => entry.name === 'ttheme/orla') as PaletteEntry
+  const dark = readAvailable(at).palettes.find((entry) => entry.name === 'ttheme-project@ttheme/orla') as PaletteEntry
   const light = paintFor(inMode(dark, 'light'))
-  assert.ok(existsSync(join(backgroundsDir(at.dataHome), 'inks', `ttheme--orla-${before.key}.light.png`)))
+  assert.ok(
+    existsSync(join(backgroundsDir(at.dataHome), 'inks', `ttheme-project--ttheme--orla-${before.key}.light.png`)),
+  )
 
   writeFileSync(join(at.configHome, 'ttheme', 'config.zsh'), ': ${TTHEME_MODE:=light}\n')
   const original = join(backgroundsDir(at.dataHome), before.original as string)
@@ -109,7 +111,7 @@ test('a mode switch lays the other ink drawn with the picture, with no original 
     chmodSync(original, 0o644)
   }
 
-  const swapped = rackOf(at.dataHome, 'ttheme/orla')[0] as Picture
+  const swapped = rackOf(at.dataHome, 'ttheme-project@ttheme/orla')[0] as Picture
   assert.deepEqual([swapped.light, swapped.tone], [true, light.hue.color])
   assert.notEqual(swapped.stem, before.stem)
 
@@ -127,16 +129,16 @@ test('an update moves every tone picture to its own colors once, and leaves an i
 
   await moveColors(at, () => {}, at.configHome)
 
-  const moved = rackOf(at.dataHome, 'ttheme/orla')[0] as Picture
+  const moved = rackOf(at.dataHome, 'ttheme-project@ttheme/orla')[0] as Picture
   assert.equal(moved.coloring, 'original')
   assert.notEqual(moved.stem, before.stem)
   assert.equal(readInstalled(at).colorsMoved, true)
 
-  await redrawColoring(at, 'ttheme/orla', 'tone', moved.key, at.configHome)
-  assert.equal((rackOf(at.dataHome, 'ttheme/orla')[0] as Picture).coloring, 'tone')
+  await redrawColoring(at, 'ttheme-project@ttheme/orla', 'tone', moved.key, at.configHome)
+  assert.equal((rackOf(at.dataHome, 'ttheme-project@ttheme/orla')[0] as Picture).coloring, 'tone')
 
   await moveColors(at, () => {}, at.configHome)
-  assert.equal((rackOf(at.dataHome, 'ttheme/orla')[0] as Picture).coloring, 'tone')
+  assert.equal((rackOf(at.dataHome, 'ttheme-project@ttheme/orla')[0] as Picture).coloring, 'tone')
 
   const tone = home('dark')
   writeFileSync(join(tone.configHome, 'ttheme', 'config.zsh'), ': ${TTHEME_MODE:=dark}\n: ${TTHEME_BG_COLORS:=tone}\n')
@@ -144,7 +146,7 @@ test('an update moves every tone picture to its own colors once, and leaves an i
 
   await moveColors(tone, () => {}, tone.configHome)
 
-  assert.equal((rackOf(tone.dataHome, 'ttheme/orla')[0] as Picture).coloring, 'tone')
+  assert.equal((rackOf(tone.dataHome, 'ttheme-project@ttheme/orla')[0] as Picture).coloring, 'tone')
   assert.equal(readInstalled(tone).colorsMoved, true)
 })
 
@@ -152,14 +154,16 @@ test('a picture whose original cannot be read stays in its tone without keeping 
   const at = home('dark')
   install(at)
   install(at, 8, new Uint8Array([8]))
-  const coloring = (key: string) => rackOf(at.dataHome, 'ttheme/orla').find((picture) => picture.key === key)?.coloring
+
+  const coloring = (key: string) =>
+    rackOf(at.dataHome, 'ttheme-project@ttheme/orla').find((picture) => picture.key === key)?.coloring
 
   await moveColors(at, () => {}, at.configHome)
   assert.equal(coloring('safebooru_7'), 'original')
   assert.equal(coloring('safebooru_8'), 'tone')
   assert.equal(readInstalled(at).colorsMoved, true)
 
-  await redrawColoring(at, 'ttheme/orla', 'tone', 'safebooru_7', at.configHome)
+  await redrawColoring(at, 'ttheme-project@ttheme/orla', 'tone', 'safebooru_7', at.configHome)
   await moveColors(at, () => {}, at.configHome)
   assert.equal(coloring('safebooru_7'), 'tone')
 })
@@ -175,13 +179,13 @@ test('turning the sticker off draws each picture again once, and a picture with 
   writeFileSync(join(at.configHome, 'ttheme', 'config.zsh'), ': ${TTHEME_MODE:=dark}\n: ${TTHEME_BG_STICKER:=off}\n')
   assert.equal(await again(), 1)
 
-  const off = rackOf(at.dataHome, 'ttheme/orla')[0]
+  const off = rackOf(at.dataHome, 'ttheme-project@ttheme/orla')[0]
   assert.equal(off?.sticker, undefined)
   assert.equal(await again(), 0)
 
   const dir = backgroundsDir(at.dataHome)
   const stored = readStore(dir)
-  const held = stored.palettes['ttheme/orla']?.pictures[0]
+  const held = stored.palettes['ttheme-project@ttheme/orla']?.pictures[0]
   assert.ok(held)
   delete held.original
   writeFileSync(join(dir, 'images.json'), JSON.stringify(stored))
@@ -193,7 +197,7 @@ test('turning the sticker off draws each picture again once, and a picture with 
 
 test('a picture the sticker cannot be drawn on says so once, and is not tried again on every sync', async () => {
   const at = home('dark')
-  const worn = readAvailable(at).palettes.find((entry) => entry.name === 'ttheme/orla') as PaletteEntry
+  const worn = readAvailable(at).palettes.find((entry) => entry.name === 'ttheme-project@ttheme/orla') as PaletteEntry
 
   installBackdrop(
     at.dataHome,
@@ -209,8 +213,8 @@ test('a picture the sticker cannot be drawn on says so once, and is not tried ag
   const again = () => redrawPictures(at, (line) => lines.push(line), at.configHome, { emit: false })
   await again()
   assert.equal(lines.filter((line) => line.includes('left as it was')).length, 1)
-  assert.equal(rackOf(at.dataHome, 'ttheme/orla')[0]?.sticker, undefined)
-  assert.equal(rackOf(at.dataHome, 'ttheme/orla')[0]?.tried?.sticker, STICKERING)
+  assert.equal(rackOf(at.dataHome, 'ttheme-project@ttheme/orla')[0]?.sticker, undefined)
+  assert.equal(rackOf(at.dataHome, 'ttheme-project@ttheme/orla')[0]?.tried?.sticker, STICKERING)
 
   lines.length = 0
   assert.equal(await again(), 0)
@@ -222,18 +226,18 @@ test('a picture that cannot be drawn again says so once, then once more only whe
   install(at)
   const dir = backgroundsDir(at.dataHome)
   const stored = readStore(dir)
-  const held = stored.palettes['ttheme/orla']?.pictures[0]
+  const held = stored.palettes['ttheme-project@ttheme/orla']?.pictures[0]
   assert.ok(held)
   const { tone: _tone, original: _original, ...bare } = held
-  stored.palettes['ttheme/orla'] = { active: bare.key, pictures: [bare] }
+  stored.palettes['ttheme-project@ttheme/orla'] = { active: bare.key, pictures: [bare] }
   writeFileSync(join(dir, 'images.json'), JSON.stringify(stored))
   const lines: string[] = []
   const again = () => redrawPictures(at, (line) => lines.push(line), at.configHome, { emit: false })
   const said = () => lines.splice(0)
   const left = () => said().filter((line) => line.includes('left as it was'))
   assert.equal(await again(), 0)
-  assert.deepEqual(left(), [`  ▢ ttheme/orla ${bare.key}, no original to draw it from, left as it was`])
-  assert.equal(rackOf(at.dataHome, 'ttheme/orla')[0]?.stem, bare.stem)
+  assert.deepEqual(left(), [`  ▢ ttheme-project@ttheme/orla ${bare.key}, no original to draw it from, left as it was`])
+  assert.equal(rackOf(at.dataHome, 'ttheme-project@ttheme/orla')[0]?.stem, bare.stem)
   assert.equal(await again(), 0)
   assert.equal(await again(), 0)
   assert.deepEqual(said(), [])
@@ -259,13 +263,13 @@ test('a mode switch that finds neither the other ink nor an original says so onc
   lines.length = 0
   assert.equal(await again(), 0)
   assert.deepEqual(lines, [])
-  assert.equal(rackOf(at.dataHome, 'ttheme/orla')[0]?.stem, before.stem)
+  assert.equal(rackOf(at.dataHome, 'ttheme-project@ttheme/orla')[0]?.stem, before.stem)
 })
 
 test('what a picture needs is one answer: drawn again for its drawing, swapped for its mode, nothing once that was tried', () => {
   const at = home('dark')
   const picture = install(at)
-  const worn = readAvailable(at).palettes.find((entry) => entry.name === 'ttheme/orla') as PaletteEntry
+  const worn = readAvailable(at).palettes.find((entry) => entry.name === 'ttheme-project@ttheme/orla') as PaletteEntry
   const paint = paintFor(worn)
   const wanted = { paint, blur: 0, sticker: true }
   assert.deepEqual(standingOf(picture), { drawn: 'tinted', tone: paint.hue.color, light: false })
@@ -313,15 +317,15 @@ test('a listed picture whose fetch failed is owed until it arrives, and one the 
 
   const dir = backgroundsDir(at.dataHome)
   assert.equal(said.length, 1)
-  assert.match(said[0] ?? '', /^ {2}▢ ttheme\/orla {2}konachan 7, /)
-  assert.deepEqual(owedOf(readStore(dir), 'ttheme/orla'), ['konachan_7'])
+  assert.match(said[0] ?? '', /^ {2}▢ ttheme-project@ttheme\/orla {2}konachan 7, /)
+  assert.deepEqual(owedOf(readStore(dir), 'ttheme-project@ttheme/orla'), ['konachan_7'])
   assert.deepEqual(owedPictures(at.dataHome, listed).pictures, [{ site: 'konachan', id: 7 }])
-  dropImage(at.dataHome, 'ttheme/orla', 'konachan_8')
+  dropImage(at.dataHome, 'ttheme-project@ttheme/orla', 'konachan_8')
   assert.deepEqual(owedPictures(at.dataHome, listed).pictures, [{ site: 'konachan', id: 7 }])
   install(at, 7, undefined, 'konachan')
-  assert.deepEqual(owedOf(readStore(dir), 'ttheme/orla'), [])
+  assert.deepEqual(owedOf(readStore(dir), 'ttheme-project@ttheme/orla'), [])
   assert.equal('owed' in readStore(dir), false)
-  dropImage(at.dataHome, 'ttheme/orla', 'konachan_7')
+  dropImage(at.dataHome, 'ttheme-project@ttheme/orla', 'konachan_7')
   assert.deepEqual(owedPictures(at.dataHome, listed).pictures, [])
 })
 
@@ -329,12 +333,12 @@ test('pictures added in an editor that is then cancelled go, and the picture tha
   const at = home('dark')
   install(at, 7)
   install(at, 8)
-  const shelf = shelfFor(at, 'ttheme/orla')
+  const shelf = shelfFor(at, 'ttheme-project@ttheme/orla')
   install(at, 9)
   assert.equal(shelf.added(), 1)
   shelf.discard()
   assert.deepEqual(
-    rackOf(at.dataHome, 'ttheme/orla').map((picture) => picture.key),
+    rackOf(at.dataHome, 'ttheme-project@ttheme/orla').map((picture) => picture.key),
     ['safebooru_8', 'safebooru_7'],
   )
 })

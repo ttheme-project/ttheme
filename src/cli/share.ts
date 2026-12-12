@@ -8,7 +8,7 @@ import { type Draft, paletteToml, readOwnText, shareLink } from '../core/draft.t
 import type { Manifest, PaletteEntry } from '../core/manifest.ts'
 import { shareCode } from '../core/own.ts'
 import { readmeOf, repoFor } from '../core/scaffold.ts'
-import { MARKETPLACE_FILE, publisherOf, slugOf, slugProblem } from '../core/theme.ts'
+import { fullName, MARKETPLACE_FILE, publisherOf, slugOf, slugProblem, tailFor, tailOf } from '../core/theme.ts'
 import { upstreamFrom } from '../core/upstream.ts'
 import * as msg from '../messages/share.ts'
 import { available, find, readBundled, readMarketplaces, shown, untuned } from '../store/available.ts'
@@ -317,11 +317,11 @@ async function copiesFor(
   tone: Tone | undefined,
 ): Promise<Copy[]> {
   const files = new Set(ownIn(marketplace.dir).keys())
-  const keptBy = new Map(kept.map((e) => [slugOf(e.name), e]))
-  const leaving = new Set(dropped.map((e) => slugOf(e.name)))
+  const keptBy = new Map(kept.map((e) => [tailOf(e.name), e]))
+  const leaving = new Set(dropped.map((e) => tailOf(e.name)))
   const copies: Copy[] = []
   const used = new Set<string>()
-  const taken = (slug: string) => used.has(slug) || keptBy.has(slug) || (files.has(slug) && !leaving.has(slug))
+  const taken = (tail: string) => used.has(tail) || keptBy.has(tail) || (files.has(tail) && !leaving.has(tail))
   const plain = new Map(shown(homes, manifest, false).palettes.map((e) => [e.name, e]))
 
   const shared = await toned(
@@ -333,11 +333,13 @@ async function copiesFor(
   )
 
   for (const { entry } of shared) {
+    const tail = (s: string) => tailFor(s, entry.subject)
     let slug: string | undefined = slugOf(entry.name)
-    let kind: Copy['kind'] = keptBy.get(slug)?.upstream?.palette === entry.name && !used.has(slug) ? 'update' : 'add'
+    const at = tail(slug)
+    let kind: Copy['kind'] = keptBy.get(at)?.upstream?.palette === entry.name && !used.has(at) ? 'update' : 'add'
 
-    if (kind === 'add' && taken(slug)) {
-      const answer = await settle(marketplace, slug, !used.has(slug), taken)
+    if (kind === 'add' && taken(at)) {
+      const answer = await settle(marketplace, slug, !used.has(at), (s) => taken(tail(s)))
 
       if (answer === 'replace') {
         kind = 'replace'
@@ -350,9 +352,9 @@ async function copiesFor(
       continue
     }
 
-    used.add(slug)
-    keptBy.delete(slug)
-    const full = `${marketplace.id}/${slug}`
+    used.add(tail(slug))
+    keptBy.delete(tail(slug))
+    const full = fullName(marketplace.id, slug, entry.subject)
 
     const copy: Draft = {
       ...draftFor(homes.dataHome, entry),
@@ -480,9 +482,9 @@ async function shareMarketplace(tone?: Tone): Promise<void> {
   const files = ownIn(marketplace.dir)
 
   const drops = dropped.flatMap((e) => {
-    const own = files.get(slugOf(e.name))
+    const own = files.get(tailOf(e.name))
 
-    return own ? [{ slug: slugOf(e.name), path: own.path }] : []
+    return own ? [{ slug: tailOf(e.name), path: own.path }] : []
   })
 
   const risk = await unsaved(marketplace.dir, [...new Set(drops.map((d) => d.path))])

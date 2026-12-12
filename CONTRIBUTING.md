@@ -35,7 +35,7 @@ lives in a marketplace of your own, and once you publish it, anyone can add it:
 
 ```sh
 ttheme marketplace init dust       # <you>@dust, in ~/.config/ttheme/marketplace/dust
-ttheme new rei --from ttheme/ayanami-rei   # <you>@dust/rei: your own rei, starting from the built-in one's colors
+ttheme new rei --from ttheme-project@ttheme/evangelion/ayanami-rei   # <you>@dust/evangelion/rei: your own rei, starting from the built-in one's colors
 ttheme new dusk                    # <you>@dust/dusk: an original, from the seeds in the palette editor
 ttheme edit dusk                   # the same editor; the contrast checks' numbers are shown, never enforced
 ttheme share                       # A marketplace on GitHub: creates the repository with gh and pushes, and again whenever it changes
@@ -114,7 +114,7 @@ table in it — copy any of them:
 "$schema" = "https://www.schemastore.org/ttheme-set.json"
 
 [[palette]]
-slug = "kaname-madoka"                     # its name: ttheme/kaname-madoka
+slug = "kaname-madoka"                     # its name: ttheme-project@ttheme/madoka-magica/kaname-madoka
 subject = "madoka-magica/kaname-madoka"           # the work and character in the commons
 
 [palette.colors]

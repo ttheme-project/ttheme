@@ -7,7 +7,7 @@ checks, and share the result as a link or a marketplace.
 
 ```sh
 ttheme new dusk                                    # from blank
-ttheme new ayanami-rei --from ttheme/ayanami-rei   # starting from another palette's colors
+ttheme new ayanami-rei --from ttheme-project@ttheme/evangelion/ayanami-rei   # starting from another palette's colors
 ttheme edit dusk                                   # change it later
 ```
 
@@ -194,7 +194,7 @@ palettes of a marketplace share a slug.
 [[palette]]
 slug = "ayanami-rei"                               # its name in the marketplace
 subject = "evangelion/ayanami-rei"                 # what it is of: a work, or a work's character
-upstream.palette = "ttheme/ayanami-rei"            # the palette it was copied from, if any
+upstream.palette = "ttheme-project@ttheme/evangelion/ayanami-rei"            # the palette it was copied from, if any
 
 [palette.colors]
 background = "#201516"

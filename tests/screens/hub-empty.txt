@@ -2,11 +2,11 @@
  ╭────────────────────────────────────────────────────────────────────────────────────────────────╮
  │ ⌕ Search… ‹hint› │
  ╰────────────────────────────────────────────────────────────────────────────────────────────────╯
-                                                 ╭─ ttheme ───────────────────────────────────────╮
+                                                 ╭─ ttheme-project@ttheme ────────────────────────╮
     + Add marketplace   owner/repo or a folder   │ Updates with ttheme                            │
     ⌕ Search marketplace   find one on GitHub    │                                                │
                                                  │    ▸ Briarwood Rocks! (0/3) すたあ・ふ・ばら…  │
- ▌  ● ttheme                                     │    ▸ Lumen☆Song (0/3) たい☆なみ                │
+ ▌  ● ttheme-project@ttheme                      │    ▸ Lumen☆Song (0/3) たい☆なみ                │
  ▌    Built in                                   │                                                │
  ▌    6 available                                │                                                │
                                                  │                                                │

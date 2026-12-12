@@ -3,7 +3,7 @@ import { aboutIn, aboutOf, leadOf, type Shelves, shelvesOf, type Work, wordsOf, 
 import { type PaletteEntry, swatch } from '../core/manifest.ts'
 import { need } from '../core/need.ts'
 import { cells, characters, containsText } from '../core/text.ts'
-import { BUILTIN, isBuiltin, publisherOf, slugOf } from '../core/theme.ts'
+import { isBuiltin, OFFICIAL, publisherOf, slugOf } from '../core/theme.ts'
 import * as wording from '../messages/tui/palette-prompt.ts'
 import { Field } from './field.ts'
 import { capped } from './keycaps.ts'
@@ -109,7 +109,7 @@ export function byWorkName(works: readonly Work[]): (a: string, b: string) => nu
 }
 
 function byPublisher(a: string, b: string): number {
-  return Number(b === BUILTIN) - Number(a === BUILTIN) || cmp(a, b)
+  return Number(b === OFFICIAL) - Number(a === OFFICIAL) || cmp(a, b)
 }
 
 function rowKey(row: Row | undefined): string {

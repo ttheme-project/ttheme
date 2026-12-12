@@ -4,12 +4,12 @@ export function onlyTomlFiles(at: string): string {
   return `${at}/ holds only <name>.toml files, no folders`
 }
 
-export function builtinName(name: string): string {
-  return `name must be "${name}", the built-in marketplace's name`
+export function builtinName(id: string): string {
+  return `name and owner must make ${id}, the official marketplace`
 }
 
-export function slugHeldTwice(slug: string, first: string): string {
-  return `holds ${slug}, which ${first} holds too, a slug is used once in a marketplace`
+export function slugHeldTwice(name: string, first: string): string {
+  return `holds ${name}, which ${first} holds too, a name is used once in a marketplace`
 }
 
 export function characterSlug(id: string): string {

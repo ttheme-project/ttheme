@@ -2,11 +2,11 @@
  ╭────────────────────────────────────────────────────────────────────────────────────────────────╮
  │ ⌕ ki_                                                                                          │
  ╰────────────────────────────────────────────────────────────────────────────────────────────────╯
-                                                 ╭─ ttheme ───────────────────────────────────────╮
+                                                 ╭─ ttheme-project@ttheme ────────────────────────╮
     + Add marketplace   owner/repo or a folder   │ Updates with ttheme                            │
     ⌕ Search marketplace   find one on GitHub    │                                                │
                                                  │    ▾ Briarwood Rocks! (1/1) すたあ・ふ・ばら…  │
-    ● ttheme                                     │ ▌    ● kipa                                    │
+    ● ttheme-project@ttheme                      │ ▌    ● kipa                                    │
       Built in                                   │                                                │
       1 of 6 match  2 installed                  │                                                │
                                                  │                                                │
@@ -15,7 +15,7 @@
                                                  │                                                │
                                                  │                                                │
                                                  ├────────────────────────────────────────────────┤
-                                                 │ ttheme/kipa  Installed                         │
+                                                 │ ttheme-project@ttheme/briarwood-rocks/kipa  I… │
                                                  │ Contrast 9/13  ✗ accent hue outside its ANSI … │
                                                  │                                                │
                                                  ├────────────────────────────────────────────────┤

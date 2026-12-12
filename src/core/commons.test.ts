@@ -58,7 +58,7 @@ test('a work holds its name, native title, lead and characters in cast order, an
   assert.deepEqual(readWork('w.toml', workToml(starfall), 'starfall'), starfall)
 })
 
-test('a work refuses a lead outside it, a character listed twice, a bad id and the built-in name', () => {
+test('a work refuses a lead outside it, a character listed twice and a bad id', () => {
   assert.throws(() => readWork('w.toml', 'name = "E"\nlead = "tidewater/wren"', 'starfall'), /names neither/)
   assert.throws(() => readWork('w.toml', 'name = "E"\nlead = "starfall/bram"', 'starfall'), /names neither/)
   assert.equal(readWork('w.toml', 'name = "E"\nlead = "starfall"', 'starfall').lead, 'starfall')
@@ -74,7 +74,6 @@ test('a work refuses a lead outside it, a character listed twice, a bad id and t
       readWork('w.toml', 'name = "E"\n[[character]]\nid = "wren"\nsites = { zerochan = "Wren.Starfall" }', 'starfall'),
     /character\[0\]\.sites renames character\[0\]\.danbooru per site, so it needs character\[0\]\.danbooru/,
   )
-  assert.throws(() => readWork('w.toml', 'name = "E"', 'ttheme'), /built-in marketplace/)
   assert.throws(() => readWork('w.toml', 'native = "E"', 'starfall'), /name must be a non-empty string/)
 })
 
@@ -165,38 +164,38 @@ test('palettes sit by work name, then cast or character, built-in first, and ori
 
   const items = [
     { name: 'kai@dust/glow' },
-    { name: 'ttheme/ember' },
+    { name: 'ttheme-project@ttheme/ember' },
     { name: 'kai@dust/wren', subject: 'starfall/wren' },
-    { name: 'ttheme/pip', subject: 'starfall/pip' },
-    { name: 'ttheme/wren', subject: 'starfall/wren' },
-    { name: 'ttheme/orla', subject: 'starfall/orla' },
-    { name: 'ttheme/comet', subject: 'starfall' },
-    { name: 'ttheme/quill', subject: 'tidewater/quill' },
+    { name: 'ttheme-project@ttheme/pip', subject: 'starfall/pip' },
+    { name: 'ttheme-project@ttheme/wren', subject: 'starfall/wren' },
+    { name: 'ttheme-project@ttheme/orla', subject: 'starfall/orla' },
+    { name: 'ttheme-project@ttheme/comet', subject: 'starfall' },
+    { name: 'ttheme-project@ttheme/quill', subject: 'tidewater/quill' },
   ]
 
   assert.deepEqual(
     worldOrder(items, works, 'cast').map((i) => i.name),
     [
-      'ttheme/orla',
-      'ttheme/wren',
+      'ttheme-project@ttheme/orla',
+      'ttheme-project@ttheme/wren',
       'kai@dust/wren',
-      'ttheme/pip',
-      'ttheme/comet',
-      'ttheme/quill',
-      'ttheme/ember',
+      'ttheme-project@ttheme/pip',
+      'ttheme-project@ttheme/comet',
+      'ttheme-project@ttheme/quill',
+      'ttheme-project@ttheme/ember',
       'kai@dust/glow',
     ],
   )
   assert.deepEqual(
     worldOrder(items, works, 'abc').map((i) => i.name),
     [
-      'ttheme/orla',
-      'ttheme/pip',
-      'ttheme/wren',
+      'ttheme-project@ttheme/orla',
+      'ttheme-project@ttheme/pip',
+      'ttheme-project@ttheme/wren',
       'kai@dust/wren',
-      'ttheme/comet',
-      'ttheme/quill',
-      'ttheme/ember',
+      'ttheme-project@ttheme/comet',
+      'ttheme-project@ttheme/quill',
+      'ttheme-project@ttheme/ember',
       'kai@dust/glow',
     ],
   )

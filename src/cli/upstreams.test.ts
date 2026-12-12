@@ -14,9 +14,9 @@ test('settling a conflict on the background leaves the base in its mode, though 
   const name = 'ann@pastel/wren'
   const mine = { ...base, background: '#020d12' }
   const theirs = { ...base, background: '#939393', foreground: '#f0f0f0' }
-  const text = paletteToml({ name, upstream: { palette: 'ttheme/orla', colors: base }, ...mine })
+  const text = paletteToml({ name, upstream: { palette: 'ttheme-project@ttheme/orla', colors: base }, ...mine })
   const entry = paletteEntry(readOwnText(name, text))
-  const done = following(sidesOf(entry), { palette: 'ttheme/orla', colors: base }, { colors: theirs })
+  const done = following(sidesOf(entry), { palette: 'ttheme-project@ttheme/orla', colors: base }, { colors: theirs })
 
   assert.ok(done)
   assert.deepEqual(done.conflicts, [{ mode: 'dark', slots: [0] }])

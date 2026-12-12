@@ -78,7 +78,11 @@ function entry(name: string, partial: Partial<PaletteEntry> = {}): PaletteEntry 
 const manifest: Manifest = {
   version: '0.1.0',
   gate: [],
-  palettes: [entry('ttheme/ember'), entry('ttheme/orla'), entry('ttheme/juno')],
+  palettes: [
+    entry('ttheme-project@ttheme/ember'),
+    entry('ttheme-project@ttheme/orla'),
+    entry('ttheme-project@ttheme/juno'),
+  ],
   works: [],
 }
 
@@ -93,15 +97,18 @@ function fixture(): string {
 }
 
 test('resolve rejects a name no marketplace carries, and names the marketplace to add when none of its palettes is there', () => {
-  assert.throws(() => resolve(manifest, ['ttheme/orla', 'nobody']), /not in any marketplace: nobody/)
+  assert.throws(() => resolve(manifest, ['ttheme-project@ttheme/orla', 'nobody']), /not in any marketplace: nobody/)
   assert.throws(() => resolve(manifest, ['alice@pastel/dusk']), /add alice@pastel first/)
-  assert.throws(() => resolve(manifest, ['ttheme/gone']), /not in any marketplace: ttheme\/gone\nthe Browse tab/)
+  assert.throws(
+    () => resolve(manifest, ['ttheme-project@ttheme/gone']),
+    /not in any marketplace: ttheme-project@ttheme\/gone\nthe Browse tab/,
+  )
 })
 
 test("resolve returns the marketplaces' order, not the order asked for", () => {
   assert.deepEqual(
-    resolve(manifest, ['ttheme/juno', 'ttheme/orla']).map((p) => p.name),
-    ['ttheme/orla', 'ttheme/juno'],
+    resolve(manifest, ['ttheme-project@ttheme/juno', 'ttheme-project@ttheme/orla']).map((p) => p.name),
+    ['ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'],
   )
 })
 
@@ -111,20 +118,20 @@ test('sync writes a theme file per terminal and the zsh table', () => {
 
   const written = sync(homes, manifest, {
     terminals: ['ghostty', 'kitty'],
-    palettes: ['ttheme/ember', 'ttheme/orla'],
+    palettes: ['ttheme-project@ttheme/ember', 'ttheme-project@ttheme/orla'],
   })
 
-  assert.ok(existsSync(join(home, 'ghostty', 'themes', 'ttheme-ttheme--orla.dark')))
-  assert.ok(existsSync(join(home, 'kitty', 'themes', 'ttheme-ttheme--orla.dark.conf')))
-  assert.ok(existsSync(join(home, 'kitty', 'themes', 'ttheme-ttheme--orla.light.conf')))
+  assert.ok(existsSync(join(home, 'ghostty', 'themes', 'ttheme-ttheme-project--ttheme--orla.dark')))
+  assert.ok(existsSync(join(home, 'kitty', 'themes', 'ttheme-ttheme-project--ttheme--orla.dark.conf')))
+  assert.ok(existsSync(join(home, 'kitty', 'themes', 'ttheme-ttheme-project--ttheme--orla.light.conf')))
   assert.ok(existsSync(join(ttShell(homes.dataHome), 'palettes.zsh')))
   assert.ok(written.includes(join(home, 'ghostty', 'config')))
   assert.ok(written.includes(join(home, 'kitty', 'kitty.conf')))
 
   const table = readFileSync(join(ttShell(homes.dataHome), 'palettes.zsh'), 'utf8')
-  assert.match(table, /TTHEME_ORDER=\(ttheme\/ember ttheme\/orla\)/)
+  assert.match(table, /TTHEME_ORDER=\(ttheme-project@ttheme\/ember ttheme-project@ttheme\/orla\)/)
   assert.match(table, /^typeset -ga TTHEME_TERMINALS=\(ghostty kitty\)$/m)
-  assert.match(table, /^typeset -ga TTHEME_MARKETPLACES=\('ttheme'\)$/m)
+  assert.match(table, /^typeset -ga TTHEME_MARKETPLACES=\('ttheme-project@ttheme'\)$/m)
   assert.doesNotMatch(table, /juno/)
 })
 
@@ -133,10 +140,14 @@ test("sync keeps Ghostty's themes folder to both modes of the listed palettes, a
   const homes = homesAt(home)
   const themes = join(home, 'ghostty', 'themes')
   mkdirSync(themes, { recursive: true })
-  writeFileSync(join(themes, 'ttheme-ttheme--orla'), 'older')
+  writeFileSync(join(themes, 'ttheme-ttheme-project--ttheme--orla'), 'older')
   writeFileSync(join(themes, 'Dracula'), 'mine')
-  sync(homes, manifest, { terminals: ['ghostty'], palettes: ['ttheme/orla'] })
-  assert.deepEqual(readdirSync(themes).sort(), ['Dracula', 'ttheme-ttheme--orla.dark', 'ttheme-ttheme--orla.light'])
+  sync(homes, manifest, { terminals: ['ghostty'], palettes: ['ttheme-project@ttheme/orla'] })
+  assert.deepEqual(readdirSync(themes).sort(), [
+    'Dracula',
+    'ttheme-ttheme-project--ttheme--orla.dark',
+    'ttheme-ttheme-project--ttheme--orla.light',
+  ])
 })
 
 test("sync forgets the appearance outside auto, takes the system's again on the way back, and at every sync where no wired terminal reports it", () => {
@@ -147,7 +158,7 @@ test("sync forgets the appearance outside auto, takes the system's again on the 
 
   const wear = (mode: string, terminals: Installed['terminals'], style: string | undefined) => {
     writeFileSync(join(home, 'ttheme', 'config.zsh'), `: \${TTHEME_MODE:=${mode}}\n`)
-    sync(homes, manifest, { terminals, palettes: ['ttheme/orla'] }, undefined, answering(style))
+    sync(homes, manifest, { terminals, palettes: ['ttheme-project@ttheme/orla'] }, undefined, answering(style))
   }
 
   const restore = pointXdg(home, homes)
@@ -177,18 +188,23 @@ test('sync names every marketplace the install holds in the zsh table, by the na
 
   sync(homes, manifest, {
     terminals: ['ghostty'],
-    palettes: ['ttheme/orla'],
+    palettes: ['ttheme-project@ttheme/orla'],
     marketplaces: ['ttheme', local, 'ann/ttheme-pastel'],
   })
 
   const table = readFileSync(join(ttShell(homes.dataHome), 'palettes.zsh'), 'utf8')
-  assert.match(table, /^typeset -ga TTHEME_MARKETPLACES=\('ttheme' 'kai@dust' 'ann\/ttheme-pastel'\)$/m)
+  assert.match(table, /^typeset -ga TTHEME_MARKETPLACES=\('ttheme-project@ttheme' 'kai@dust' 'ann\/ttheme-pastel'\)$/m)
 })
 
 test('sync leaves palettes.zsh and its compiled copy alone when nothing it holds changed, and compiles the one it writes', () => {
   const home = fixture()
   const homes = homesAt(home)
-  const state: Installed = { terminals: ['ghostty'], palettes: ['ttheme/orla', 'ttheme/juno'] }
+
+  const state: Installed = {
+    terminals: ['ghostty'],
+    palettes: ['ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'],
+  }
+
   sync(homes, manifest, state)
   const table = join(ttShell(homes.dataHome), 'palettes.zsh')
   const compiled = statSync(`${table}.zwc`)
@@ -197,7 +213,7 @@ test('sync leaves palettes.zsh and its compiled copy alone when nothing it holds
   sync(homes, manifest, state)
   assert.equal(statSync(table).mtimeMs, 0)
   assert.equal(statSync(`${table}.zwc`).ino, compiled.ino)
-  sync(homes, manifest, { ...state, startup: 'ttheme/juno' })
+  sync(homes, manifest, { ...state, startup: 'ttheme-project@ttheme/juno' })
   assert.ok(statSync(table).mtimeMs > 0)
   assert.notEqual(statSync(`${table}.zwc`).ino, compiled.ino)
   assert.ok(statSync(`${table}.zwc`).mtimeMs >= statSync(table).mtimeMs)
@@ -213,7 +229,7 @@ test('sync moves palettes.zsh whenever it touches Windows Terminal settings, so 
 
   const state: Installed = {
     terminals: ['windows-terminal'],
-    palettes: ['ttheme/orla'],
+    palettes: ['ttheme-project@ttheme/orla'],
     wtHome,
     wtProfile: '{00000000-0000-0000-0000-000000000001}',
   }
@@ -239,34 +255,34 @@ test('sync writes an empty but valid table when nothing is installed', () => {
 test('sync points the terminal at the startup palette once one is installed', () => {
   const home = fixture()
   const homes = homesAt(home)
-  sync(homes, manifest, { terminals: ['ghostty'], palettes: ['ttheme/orla'] })
+  sync(homes, manifest, { terminals: ['ghostty'], palettes: ['ttheme-project@ttheme/orla'] })
   assert.match(
     readFileSync(join(ttTerminals(homes.dataHome), 'ghostty.conf'), 'utf8'),
-    /^theme = ttheme-ttheme--orla\.dark$/m,
+    /^theme = ttheme-ttheme-project--ttheme--orla\.dark$/m,
   )
 })
 
 test('sync leaves the terminal theme alone while ttheme is off', () => {
   const home = fixture()
   const homes = homesAt(home)
-  sync(homes, manifest, { terminals: ['ghostty', 'kitty'], off: true, palettes: ['ttheme/orla'] })
+  sync(homes, manifest, { terminals: ['ghostty', 'kitty'], off: true, palettes: ['ttheme-project@ttheme/orla'] })
   const config = readFileSync(join(ttTerminals(homes.dataHome), 'ghostty.conf'), 'utf8')
   assert.doesNotMatch(config, /^theme = /m)
   assert.match(config, /^config-file = \?\.\.\/backgrounds\/shown\.conf$/m)
   assert.doesNotMatch(readFileSync(join(ttTerminals(homes.dataHome), 'kitty.conf'), 'utf8'), /^include /m)
-  assert.ok(existsSync(join(home, 'ghostty', 'themes', 'ttheme-ttheme--orla.dark')))
+  assert.ok(existsSync(join(home, 'ghostty', 'themes', 'ttheme-ttheme-project--ttheme--orla.dark')))
 })
 
 test('sync wires WezTerm through a module its config runs, and creates the config when there is none', () => {
   const configHome = fixture()
   const home = fixture()
   const homes = homesAt(configHome, home)
-  sync(homes, manifest, { terminals: ['wezterm'], palettes: ['ttheme/orla'] }, home)
+  sync(homes, manifest, { terminals: ['wezterm'], palettes: ['ttheme-project@ttheme/orla'] }, home)
   const module = join(ttTerminals(homes.dataHome), 'wezterm.lua')
-  assert.ok(existsSync(join(configHome, 'wezterm', 'colors', 'ttheme-ttheme--orla.dark.toml')))
-  assert.ok(existsSync(join(configHome, 'wezterm', 'colors', 'ttheme-ttheme--orla.light.toml')))
-  assert.match(readFileSync(module, 'utf8'), /^local STARTUP = "ttheme-ttheme--orla\.dark"$/m)
-  assert.match(readFileSync(module, 'utf8'), /^ {2}\["ttheme\/orla"\] = "#11191c",$/m)
+  assert.ok(existsSync(join(configHome, 'wezterm', 'colors', 'ttheme-ttheme-project--ttheme--orla.dark.toml')))
+  assert.ok(existsSync(join(configHome, 'wezterm', 'colors', 'ttheme-ttheme-project--ttheme--orla.light.toml')))
+  assert.match(readFileSync(module, 'utf8'), /^local STARTUP = "ttheme-ttheme-project--ttheme--orla\.dark"$/m)
+  assert.match(readFileSync(module, 'utf8'), /^ {2}\["ttheme-project@ttheme\/orla"\] = "#11191c",$/m)
   const config = readFileSync(join(configHome, 'wezterm', 'wezterm.lua'), 'utf8')
   assert.ok(config.endsWith(`-- ttheme begin\n${weztermBlock(module, home)}\n-- ttheme end\n\nreturn config\n`))
 })
@@ -277,7 +293,7 @@ test('sync wires an existing wezterm.lua before its last return, and leaves one 
   const homes = homesAt(configHome, home)
   const dotfile = join(home, '.wezterm.lua')
   writeFileSync(dotfile, 'local config = {}\nconfig.font_size = 13\nreturn config\n')
-  sync(homes, manifest, { terminals: ['wezterm'], palettes: ['ttheme/orla'] }, home)
+  sync(homes, manifest, { terminals: ['wezterm'], palettes: ['ttheme-project@ttheme/orla'] }, home)
   assert.match(
     readFileSync(dotfile, 'utf8'),
     /font_size = 13\n-- ttheme begin\n.*\n.*\n-- ttheme end\n\nreturn config\n$/,
@@ -285,7 +301,7 @@ test('sync wires an existing wezterm.lua before its last return, and leaves one 
   assert.ok(!existsSync(join(configHome, 'wezterm', 'wezterm.lua')))
 
   writeFileSync(dotfile, 'return { font_size = 13 }\n')
-  sync(homes, manifest, { terminals: ['wezterm'], palettes: ['ttheme/orla'] }, home)
+  sync(homes, manifest, { terminals: ['wezterm'], palettes: ['ttheme-project@ttheme/orla'] }, home)
   assert.equal(readFileSync(dotfile, 'utf8'), 'return { font_size = 13 }\n')
 })
 
@@ -293,7 +309,7 @@ test('unwiring WezTerm takes ttheme out of every config it wired, and never empt
   const configHome = fixture()
   const home = fixture()
   const homes = homesAt(configHome, home)
-  const state: Installed = { terminals: ['wezterm'], palettes: ['ttheme/orla'] }
+  const state: Installed = { terminals: ['wezterm'], palettes: ['ttheme-project@ttheme/orla'] }
   const made = join(configHome, 'wezterm', 'wezterm.lua')
   const dotfile = join(home, '.wezterm.lua')
   const starter = "local wezterm = require 'wezterm'\nlocal config = wezterm.config_builder()\n\nreturn config\n"
@@ -319,7 +335,7 @@ test('sync wires the kaku.lua Kaku wrote through the WezTerm module, and makes n
 
   mkdirSync(join(configHome, 'kaku'), { recursive: true })
   writeFileSync(kaku, own)
-  sync(homes, manifest, { terminals: ['wezterm'], palettes: ['ttheme/orla'] }, home)
+  sync(homes, manifest, { terminals: ['wezterm'], palettes: ['ttheme-project@ttheme/orla'] }, home)
   const module = join(ttTerminals(homes.dataHome), 'wezterm.lua')
   assert.equal(
     readFileSync(kaku, 'utf8'),
@@ -327,11 +343,11 @@ test('sync wires the kaku.lua Kaku wrote through the WezTerm module, and makes n
   )
   assert.ok(!existsSync(join(configHome, 'wezterm', 'wezterm.lua')))
 
-  sync(homes, manifest, { terminals: ['wezterm'], palettes: ['ttheme/orla'] }, home)
+  sync(homes, manifest, { terminals: ['wezterm'], palettes: ['ttheme-project@ttheme/orla'] }, home)
   assert.ok(!existsSync(join(configHome, 'wezterm', 'wezterm.lua')))
 
   writeFileSync(join(configHome, 'wezterm', 'wezterm.lua'), 'local config = {}\nreturn config\n')
-  sync(homes, manifest, { terminals: ['wezterm'], palettes: ['ttheme/orla'] }, home)
+  sync(homes, manifest, { terminals: ['wezterm'], palettes: ['ttheme-project@ttheme/orla'] }, home)
   assert.ok(readFileSync(join(configHome, 'wezterm', 'wezterm.lua'), 'utf8').includes(weztermBlock(module, home)))
 })
 
@@ -343,17 +359,27 @@ test('sync names one theme of its own at the top of Rio config, and keeps the us
   const own = join(configHome, 'rio', 'themes', 'ttheme.toml')
   mkdirSync(join(configHome, 'rio'), { recursive: true })
   writeFileSync(config, "[fonts]\nsize = 18\n\n[colors]\nbackground = '#101010'\n\n[window]\nopacity = 1.0\n")
-  sync(homes, manifest, { terminals: ['rio'], palettes: ['ttheme/orla'], startup: 'ttheme/orla' }, home)
+  sync(
+    homes,
+    manifest,
+    { terminals: ['rio'], palettes: ['ttheme-project@ttheme/orla'], startup: 'ttheme-project@ttheme/orla' },
+    home,
+  )
   assert.match(readFileSync(config, 'utf8'), /^# ttheme begin\n.*\ntheme = "ttheme"\n# ttheme end\n\n\[fonts\]/)
-  assert.ok(existsSync(join(configHome, 'rio', 'themes', 'ttheme-ttheme--orla.dark.toml')))
+  assert.ok(existsSync(join(configHome, 'rio', 'themes', 'ttheme-ttheme-project--ttheme--orla.dark.toml')))
   assert.match(readFileSync(own, 'utf8'), /^background = '#11191c'$/m)
 
-  sync(homes, manifest, { terminals: ['rio'], palettes: ['ttheme/orla'], off: true }, home)
+  sync(homes, manifest, { terminals: ['rio'], palettes: ['ttheme-project@ttheme/orla'], off: true }, home)
   assert.match(readFileSync(own, 'utf8'), /\n\[colors\]\nbackground = '#101010'\n$/)
   assert.equal(readFileSync(config, 'utf8').match(/^theme = /gm)?.length, 1)
 
   writeFileSync(config, 'theme = "dracula"\n')
-  sync(homes, manifest, { terminals: ['rio'], palettes: ['ttheme/orla'], startup: 'ttheme/orla' }, home)
+  sync(
+    homes,
+    manifest,
+    { terminals: ['rio'], palettes: ['ttheme-project@ttheme/orla'], startup: 'ttheme-project@ttheme/orla' },
+    home,
+  )
   assert.equal(readFileSync(config, 'utf8'), 'theme = "dracula"\n')
 })
 
@@ -365,7 +391,12 @@ test('sync makes Contour open on a profile of its own over the default one, and 
   const settings = join(dir, 'settings.yml')
   mkdirSync(dir, { recursive: true })
   writeFileSync(settings, 'default_profile: work\nreflow_on_resize: true\n')
-  sync(homes, manifest, { terminals: ['contour'], palettes: ['ttheme/orla'], startup: 'ttheme/orla' }, home)
+  sync(
+    homes,
+    manifest,
+    { terminals: ['contour'], palettes: ['ttheme-project@ttheme/orla'], startup: 'ttheme-project@ttheme/orla' },
+    home,
+  )
   const wired = readFileSync(settings, 'utf8')
   assert.match(
     wired,
@@ -374,9 +405,9 @@ test('sync makes Contour open on a profile of its own over the default one, and 
   assert.equal(wired.match(/^default_profile:/gm)?.length, 1)
   assert.equal(readFileSync(join(dir, 'profiles', 'ttheme.yml'), 'utf8').split('\n')[1], 'colors: ttheme.dark')
   assert.match(readFileSync(join(dir, 'colorschemes', 'ttheme.dark.yml'), 'utf8'), /^ {4}background: '#11191c'$/m)
-  assert.ok(existsSync(join(dir, 'colorschemes', 'ttheme-ttheme--orla.dark.yml')))
+  assert.ok(existsSync(join(dir, 'colorschemes', 'ttheme-ttheme-project--ttheme--orla.dark.yml')))
 
-  sync(homes, manifest, { terminals: ['contour'], palettes: ['ttheme/orla'], off: true }, home)
+  sync(homes, manifest, { terminals: ['contour'], palettes: ['ttheme-project@ttheme/orla'], off: true }, home)
   assert.equal(readFileSync(join(dir, 'profiles', 'ttheme.yml'), 'utf8').split('\n')[1], '{}')
   assert.equal(readFileSync(settings, 'utf8'), wired)
   assert.equal(removeContourDefault(wired), 'default_profile: work\nreflow_on_resize: true\n')
@@ -406,7 +437,7 @@ test('sync gives Orca one plugin whose terminal theme is the startup palette, lo
 
   const two: Manifest = {
     ...manifest,
-    palettes: [entry('ttheme/orla'), entry('ttheme/juno', { background: '#202830' })],
+    palettes: [entry('ttheme-project@ttheme/orla'), entry('ttheme-project@ttheme/juno', { background: '#202830' })],
   }
 
   const plugin = join(ttTerminals(homes.dataHome), 'orca')
@@ -417,7 +448,11 @@ test('sync gives Orca one plugin whose terminal theme is the startup palette, lo
       terminal: Record<string, string>
     }
 
-  const state: Installed = { terminals: ['orca'], palettes: ['ttheme/orla', 'ttheme/juno'], startup: 'ttheme/orla' }
+  const state: Installed = {
+    terminals: ['orca'],
+    palettes: ['ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'],
+    startup: 'ttheme-project@ttheme/orla',
+  }
 
   sync(homes, two, state, home, host)
 
@@ -432,11 +467,11 @@ test('sync gives Orca one plugin whose terminal theme is the startup palette, lo
   assert.deepEqual(runs, [])
 
   mkdirSync(join(home, 'Library', 'Application Support', 'orca'), { recursive: true })
-  sync(homes, two, { ...state, startup: 'ttheme/juno' }, home, host)
+  sync(homes, two, { ...state, startup: 'ttheme-project@ttheme/juno' }, home, host)
   assert.equal(theme().terminal.background, '#202830')
   assert.deepEqual(runs, [['orca', 'plugin', 'dev', 'load', plugin, '--json']])
 
-  sync(homes, two, { ...state, startup: 'ttheme/juno' }, home, host)
+  sync(homes, two, { ...state, startup: 'ttheme-project@ttheme/juno' }, home, host)
   sync(homes, two, { ...state, off: true }, home, host)
   assert.equal(theme().terminal.background, '#202830')
   assert.equal(runs.length, 1)
@@ -468,7 +503,11 @@ test('sync wires foot from the end of foot.ini, keeps the one foot read from XDG
     run: (command) => (command === 'foot' ? `foot version: ${version} +pgo +ime` : undefined),
   })
 
-  const state: Installed = { terminals: ['foot'], palettes: ['ttheme/orla'], startup: 'ttheme/orla' }
+  const state: Installed = {
+    terminals: ['foot'],
+    palettes: ['ttheme-project@ttheme/orla'],
+    startup: 'ttheme-project@ttheme/orla',
+  }
 
   sync(homes, manifest, state, home, at('1.28.0'))
   const wired = readFileSync(config, 'utf8')
@@ -481,12 +520,18 @@ test('sync wires foot from the end of foot.ini, keeps the one foot read from XDG
   assert.equal(readFileSync(own, 'utf8').match(/^background=11191c$/gm)?.length, 2)
   assert.equal(readFileSync(own, 'utf8').match(/^cursor=11191c 7cc1d6$/gm)?.length, 2)
   assert.match(readFileSync(own, 'utf8'), /^\[colors-dark\]$[\s\S]*^\[colors-light\]$/m)
-  assert.ok(existsSync(join(configHome, 'foot', 'themes', 'ttheme-ttheme--orla.ini')))
+  assert.ok(existsSync(join(configHome, 'foot', 'themes', 'ttheme-ttheme-project--ttheme--orla.ini')))
   assert.match(readFileSync(start, 'utf8'), /^typeset -g TTHEME_FOOT_WIRED='1'$/m)
   assert.match(readFileSync(start, 'utf8'), /^typeset -g TTHEME_FOOT_OWN_DARK='#102030 #ffffff #ff0000 - #242424 /m)
   assert.match(readFileSync(start, 'utf8'), /^typeset -g TTHEME_FOOT_OWN_LIGHT='#242424 #eeeeee - - /m)
 
-  sync(homes, manifest, { terminals: ['foot'], palettes: ['ttheme/orla'], off: true }, home, at('1.28.0'))
+  sync(
+    homes,
+    manifest,
+    { terminals: ['foot'], palettes: ['ttheme-project@ttheme/orla'], off: true },
+    home,
+    at('1.28.0'),
+  )
   assert.equal(readFileSync(config, 'utf8'), wired)
   assert.equal(readFileSync(own, 'utf8').trim().split('\n').length, 1)
 
@@ -520,7 +565,7 @@ test('sync drops an alacritty.toml that held only the ttheme block and hid the c
   mkdirSync(join(configHome, 'alacritty'), { recursive: true })
   writeFileSync(shadow, only)
   writeFileSync(join(home, '.alacritty.toml'), '[font]\nsize = 14\n')
-  const state: Installed = { terminals: ['alacritty'], palettes: ['ttheme/orla'] }
+  const state: Installed = { terminals: ['alacritty'], palettes: ['ttheme-project@ttheme/orla'] }
   assert.ok(wiringNotes(homes, state, home).some((note) => note.startsWith('~/.config/alacritty/alacritty.toml held')))
   sync(homes, manifest, state, home)
   assert.ok(!existsSync(shadow))
@@ -547,18 +592,18 @@ test('sync gives Windows Terminal a fragment that dresses the zsh profile, and n
   mkdirSync(join(settings, '..'), { recursive: true })
   writeFileSync(settings, '{\n  // mine\n  "defaultProfile": "{2c4de342-38b7-51cf-b940-2309a097f518}",\n}\n')
   utimesSync(settings, new Date(0), new Date(0))
-  sync(homes, manifest, { terminals: ['windows-terminal'], palettes: ['ttheme/orla'], wtHome })
+  sync(homes, manifest, { terminals: ['windows-terminal'], palettes: ['ttheme-project@ttheme/orla'], wtHome })
   const fragment = JSON.parse(readFileSync(wtFragmentPath(wtHome), 'utf8'))
   assert.deepEqual(fragment.profiles, [
-    { updates: '{2c4de342-38b7-51cf-b940-2309a097f518}', colorScheme: 'ttheme-ttheme--orla' },
+    { updates: '{2c4de342-38b7-51cf-b940-2309a097f518}', colorScheme: 'ttheme-ttheme-project--ttheme--orla' },
   ])
-  assert.equal(fragment.schemes[0].name, 'ttheme-ttheme--orla')
+  assert.equal(fragment.schemes[0].name, 'ttheme-ttheme-project--ttheme--orla')
   assert.equal(fragment.schemes[0].brightPurple, '#808080')
   assert.ok(statSync(settings).mtimeMs > 0)
 
   sync(homes, manifest, {
     terminals: ['windows-terminal'],
-    palettes: ['ttheme/orla'],
+    palettes: ['ttheme-project@ttheme/orla'],
     off: true,
     wtHome,
     wtProfile: '{00000000-0000-0000-0000-000000000001}',
@@ -570,16 +615,16 @@ test('sync drops Warp themes into its themes folder and wires nothing else', () 
   const configHome = fixture()
   const home = fixture()
   const homes = homesAt(configHome, home)
-  const written = sync(homes, manifest, { terminals: ['warp'], palettes: ['ttheme/orla'] }, home)
-  const plain = plainTheme(home, 'ttheme/orla')
-  const [light] = warpFiles(home, 'ttheme/orla', 'light')
+  const written = sync(homes, manifest, { terminals: ['warp'], palettes: ['ttheme-project@ttheme/orla'] }, home)
+  const plain = plainTheme(home, 'ttheme-project@ttheme/orla')
+  const [light] = warpFiles(home, 'ttheme-project@ttheme/orla', 'light')
   const theme = readFileSync(join(warpThemes(home), plain), 'utf8')
-  assert.match(theme, /^name: "ttheme\/orla, dark"$/m)
+  assert.match(theme, /^name: "ttheme-project@ttheme\/orla, dark"$/m)
   assert.match(theme, /^background: "#11191c"$/m)
   assert.match(theme, /^details: darker$/m)
   assert.ok(light)
   const other = readFileSync(join(warpThemes(home), light), 'utf8')
-  assert.match(other, /^name: "ttheme\/orla, light"$/m)
+  assert.match(other, /^name: "ttheme-project@ttheme\/orla, light"$/m)
   assert.match(other, /^details: lighter$/m)
   assert.deepEqual(written, [
     join(warpThemes(home), plain),
@@ -593,22 +638,41 @@ test('sync puts the startup palette on Warp through its settings file, and gives
   const configHome = fixture()
   const home = fixture()
   const homes = homesAt(configHome, home)
-  sync(homes, manifest, { terminals: ['warp'], palettes: ['ttheme/orla', 'ttheme/juno'] }, home)
+  sync(
+    homes,
+    manifest,
+    { terminals: ['warp'], palettes: ['ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'] },
+    home,
+  )
   const settings = warpSettings(home, configHome)
   mkdirSync(join(settings, '..'), { recursive: true })
   const mine = '[appearance]\n\n[appearance.themes]\ntheme = "Dracula"\n\n[appearance.vertical_tabs]\nenabled = true\n'
   writeFileSync(settings, mine)
-  sync(homes, manifest, { terminals: ['warp'], palettes: ['ttheme/orla', 'ttheme/juno'] }, home)
+  sync(
+    homes,
+    manifest,
+    { terminals: ['warp'], palettes: ['ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'] },
+    home,
+  )
   assert.match(
     readFileSync(settings, 'utf8'),
     new RegExp(
-      `^\\[appearance\\.themes\\]\\ntheme = \\{ custom = \\{ name = "ttheme/orla, dark", path = "${RegExp.escape(plainTheme(home, 'ttheme/orla'))}" \\} \\}\\n\\n\\[appearance\\.vertical_tabs\\]`,
+      `^\\[appearance\\.themes\\]\\ntheme = \\{ custom = \\{ name = "ttheme-project@ttheme/orla, dark", path = "${RegExp.escape(plainTheme(home, 'ttheme-project@ttheme/orla'))}" \\} \\}\\n\\n\\[appearance\\.vertical_tabs\\]`,
       'm',
     ),
   )
-  sync(homes, manifest, { terminals: ['warp'], palettes: ['ttheme/orla', 'ttheme/juno'], startup: 'ttheme/juno' }, home)
-  assert.match(readFileSync(settings, 'utf8'), /name = "ttheme\/juno, dark"/)
-  sync(homes, manifest, { terminals: ['warp'], palettes: ['ttheme/orla'], off: true }, home)
+  sync(
+    homes,
+    manifest,
+    {
+      terminals: ['warp'],
+      palettes: ['ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'],
+      startup: 'ttheme-project@ttheme/juno',
+    },
+    home,
+  )
+  assert.match(readFileSync(settings, 'utf8'), /name = "ttheme-project@ttheme\/juno, dark"/)
+  sync(homes, manifest, { terminals: ['warp'], palettes: ['ttheme-project@ttheme/orla'], off: true }, home)
   assert.equal(readFileSync(settings, 'utf8'), mine)
 })
 
@@ -616,7 +680,12 @@ test('ttheme off gives back the theme and the system themes picked in Warp while
   const configHome = fixture()
   const home = fixture()
   const homes = homesAt(configHome, home)
-  const state: Installed = { terminals: ['warp'], palettes: ['ttheme/orla', 'ttheme/juno'] }
+
+  const state: Installed = {
+    terminals: ['warp'],
+    palettes: ['ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'],
+  }
+
   sync(homes, manifest, state, home)
   const settings = warpSettings(home, configHome)
   mkdirSync(dirname(settings), { recursive: true })
@@ -629,7 +698,7 @@ test('ttheme off gives back the theme and the system themes picked in Warp while
   const picked = '[appearance.themes]\nsystem_theme = true\nselected_system_themes = { light = "nord", dark = "koi" }\n'
   writeFileSync(settings, `${picked}theme = "koi"\n`)
   sync(homes, manifest, state, home)
-  assert.match(readFileSync(settings, 'utf8'), /^theme = \{ custom = \{ name = "ttheme\/orla, dark"/m)
+  assert.match(readFileSync(settings, 'utf8'), /^theme = \{ custom = \{ name = "ttheme-project@ttheme\/orla, dark"/m)
   sync(homes, manifest, { ...state, off: true }, home)
   assert.equal(readFileSync(settings, 'utf8'), `${picked}theme = "koi"\n`)
 })
@@ -638,7 +707,7 @@ test("sync turns Warp's minimum contrast off while ttheme is on unless the user 
   const configHome = fixture()
   const home = fixture()
   const homes = homesAt(configHome, home)
-  const state: Installed = { terminals: ['warp'], palettes: ['ttheme/orla'] }
+  const state: Installed = { terminals: ['warp'], palettes: ['ttheme-project@ttheme/orla'] }
   sync(homes, manifest, state, home)
   const settings = warpSettings(home, configHome)
   mkdirSync(dirname(settings), { recursive: true })
@@ -665,22 +734,28 @@ test('sync keeps Warp on the palette of the painted tab that ran the command, un
   const configHome = fixture()
   const home = fixture()
   const homes = homesAt(configHome, home)
-  const state: Installed = { terminals: ['warp'], palettes: ['ttheme/orla', 'ttheme/juno'], startup: 'ttheme/orla' }
+
+  const state: Installed = {
+    terminals: ['warp'],
+    palettes: ['ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'],
+    startup: 'ttheme-project@ttheme/orla',
+  }
+
   sync(homes, manifest, state, home)
   const settings = warpSettings(home, configHome)
   mkdirSync(join(settings, '..'), { recursive: true })
-  const juno = warpThemeValue('ttheme/juno, dark', plainTheme(home, 'ttheme/juno'))
+  const juno = warpThemeValue('ttheme-project@ttheme/juno, dark', plainTheme(home, 'ttheme-project@ttheme/juno'))
   writeFileSync(settings, `[appearance.themes]\ntheme = ${juno}\n`)
-  process.env.TTHEME_WARP_WEARS = 'ttheme/juno'
+  process.env.TTHEME_WARP_WEARS = 'ttheme-project@ttheme/juno'
 
   try {
     sync(homes, manifest, state, home)
-    assert.match(readFileSync(settings, 'utf8'), /name = "ttheme\/juno, dark"/)
-    sync(homes, manifest, { ...state, palettes: ['ttheme/orla'] }, home)
-    assert.match(readFileSync(settings, 'utf8'), /name = "ttheme\/orla, dark"/)
+    assert.match(readFileSync(settings, 'utf8'), /name = "ttheme-project@ttheme\/juno, dark"/)
+    sync(homes, manifest, { ...state, palettes: ['ttheme-project@ttheme/orla'] }, home)
+    assert.match(readFileSync(settings, 'utf8'), /name = "ttheme-project@ttheme\/orla, dark"/)
     writeFileSync(settings, `[appearance.themes]\ntheme = ${juno}\n`)
     sync(homes, manifest, { ...state, off: true }, home)
-    assert.match(readFileSync(settings, 'utf8'), /name = "ttheme\/juno, dark"/)
+    assert.match(readFileSync(settings, 'utf8'), /name = "ttheme-project@ttheme\/juno, dark"/)
     delete process.env.TTHEME_WARP_WEARS
     sync(homes, manifest, { ...state, off: true }, home)
     assert.match(readFileSync(settings, 'utf8'), /^theme = "dark"$/m)
@@ -699,21 +774,24 @@ test('a Warp theme written late lands when nothing came after it, and gives way 
     const settings = warpSettings(home, configHome)
     mkdirSync(join(settings, '..'), { recursive: true })
     writeFileSync(settings, mine)
-    sync(homes, manifest, { terminals: ['warp'], palettes: ['ttheme/orla'] }, home)
+    sync(homes, manifest, { terminals: ['warp'], palettes: ['ttheme-project@ttheme/orla'] }, home)
     assert.equal(readFileSync(settings, 'utf8'), mine)
 
     return { ...homes, home, settings }
   }) as [{ home: string; settings: string } & Homes, { home: string; settings: string } & Homes]
 
-  sync(undone, manifest, { terminals: ['warp'], palettes: ['ttheme/orla'], off: true }, undone.home)
+  sync(undone, manifest, { terminals: ['warp'], palettes: ['ttheme-project@ttheme/orla'], off: true }, undone.home)
   const until = Date.now() + 4000
 
-  while (!/name = "ttheme\/orla, dark"/.test(readFileSync(kept.settings, 'utf8')) && Date.now() < until) {
+  while (
+    !/name = "ttheme-project@ttheme\/orla, dark"/.test(readFileSync(kept.settings, 'utf8')) &&
+    Date.now() < until
+  ) {
     await new Promise((resolve) => setTimeout(resolve, 50))
   }
 
   await new Promise((resolve) => setTimeout(resolve, 300))
-  assert.match(readFileSync(kept.settings, 'utf8'), /name = "ttheme\/orla, dark"/)
+  assert.match(readFileSync(kept.settings, 'utf8'), /name = "ttheme-project@ttheme\/orla, dark"/)
   assert.equal(readFileSync(undone.settings, 'utf8'), mine)
 })
 
@@ -721,7 +799,7 @@ test("ttheme off that cannot write Warp's settings keeps the theme it replaced, 
   const configHome = fixture()
   const home = fixture()
   const homes = homesAt(configHome, home)
-  const state: Installed = { terminals: ['warp'], palettes: ['ttheme/orla'] }
+  const state: Installed = { terminals: ['warp'], palettes: ['ttheme-project@ttheme/orla'] }
   sync(homes, manifest, state, home)
   const settings = warpSettings(home, configHome)
   mkdirSync(dirname(settings), { recursive: true })
@@ -747,7 +825,7 @@ test("ttheme off that cannot write Warp's settings keeps the theme it replaced, 
 })
 
 test("a Warp change is decided whole: taking over keeps the user's values aside, and giving back drops them", () => {
-  const orla = warpThemeValue('ttheme/orla, dark', `${owned('ttheme/orla')}.dark.yaml`)
+  const orla = warpThemeValue('ttheme-project@ttheme/orla, dark', `${owned('ttheme-project@ttheme/orla')}.dark.yaml`)
 
   const mine =
     '[appearance.themes]\nsystem_theme = true\nselected_system_themes = { light = "nord", dark = "koi" }\ntheme = "koi"\n'
@@ -789,20 +867,39 @@ test('a linked Warp settings file is written through its link, which an identica
     return readlinkSync(settings) === text && link !== was
   }
 
-  sync(homes, manifest, { terminals: ['warp'], palettes: ['ttheme/orla', 'ttheme/juno'] }, home)
+  sync(
+    homes,
+    manifest,
+    { terminals: ['warp'], palettes: ['ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'] },
+    home,
+  )
   const until = Date.now() + 4000
 
-  while (!/name = "ttheme\/orla, dark"/.test(readFileSync(real, 'utf8')) && Date.now() < until) {
+  while (!/name = "ttheme-project@ttheme\/orla, dark"/.test(readFileSync(real, 'utf8')) && Date.now() < until) {
     await new Promise((resolve) => setTimeout(resolve, 50))
   }
 
   await new Promise((resolve) => setTimeout(resolve, 100))
-  assert.match(readFileSync(real, 'utf8'), /name = "ttheme\/orla, dark"/)
+  assert.match(readFileSync(real, 'utf8'), /name = "ttheme-project@ttheme\/orla, dark"/)
   assert.ok(relinked())
-  sync(homes, manifest, { terminals: ['warp'], palettes: ['ttheme/orla', 'ttheme/juno'], startup: 'ttheme/juno' }, home)
-  assert.match(readFileSync(real, 'utf8'), /name = "ttheme\/juno, dark"/)
+  sync(
+    homes,
+    manifest,
+    {
+      terminals: ['warp'],
+      palettes: ['ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'],
+      startup: 'ttheme-project@ttheme/juno',
+    },
+    home,
+  )
+  assert.match(readFileSync(real, 'utf8'), /name = "ttheme-project@ttheme\/juno, dark"/)
   assert.ok(relinked())
-  sync(homes, manifest, { terminals: ['warp'], palettes: ['ttheme/orla', 'ttheme/juno'], off: true }, home)
+  sync(
+    homes,
+    manifest,
+    { terminals: ['warp'], palettes: ['ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'], off: true },
+    home,
+  )
   assert.equal(readFileSync(real, 'utf8'), mine)
   assert.ok(relinked())
 })
@@ -817,14 +914,20 @@ test('a linked Warp settings file in a folder ttheme cannot write still takes th
   mkdirSync(dirname(settings), { recursive: true })
   writeFileSync(real, '[appearance.themes]\ntheme = "Dracula"\n')
   symlinkSync(real, settings)
-  const state: Installed = { terminals: ['warp'], palettes: ['ttheme/orla', 'ttheme/juno'], startup: 'ttheme/orla' }
+
+  const state: Installed = {
+    terminals: ['warp'],
+    palettes: ['ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'],
+    startup: 'ttheme-project@ttheme/orla',
+  }
+
   sync(homes, manifest, state, home)
   sync(homes, manifest, state, home)
   chmodSync(dirname(settings), 0o555)
 
   try {
-    const written = sync(homes, manifest, { ...state, startup: 'ttheme/juno' }, home)
-    assert.match(readFileSync(real, 'utf8'), /name = "ttheme\/juno, dark"/)
+    const written = sync(homes, manifest, { ...state, startup: 'ttheme-project@ttheme/juno' }, home)
+    assert.match(readFileSync(real, 'utf8'), /name = "ttheme-project@ttheme\/juno, dark"/)
     assert.ok(written.includes(join(ttShell(homes.dataHome), 'palettes.zsh')))
   } finally {
     chmodSync(dirname(settings), 0o755)
@@ -835,17 +938,17 @@ test('sync adds the Warp theme table when there is none, gives Warp its default 
   const configHome = fixture()
   const home = fixture()
   const homes = homesAt(configHome, home)
-  sync(homes, manifest, { terminals: ['warp'], palettes: ['ttheme/orla'] }, home)
+  sync(homes, manifest, { terminals: ['warp'], palettes: ['ttheme-project@ttheme/orla'] }, home)
   assert.ok(!existsSync(warpSettings(home, configHome)))
   const settings = warpSettings(home, configHome)
   mkdirSync(join(settings, '..'), { recursive: true })
   writeFileSync(settings, '[general]\ndefault_session_mode = "agent"\n')
-  sync(homes, manifest, { terminals: ['warp'], palettes: ['ttheme/orla'] }, home)
+  sync(homes, manifest, { terminals: ['warp'], palettes: ['ttheme-project@ttheme/orla'] }, home)
   assert.match(
     readFileSync(settings, 'utf8'),
     /^default_session_mode = "agent"\n\n\[appearance\.themes\]\ntheme = \{ custom/m,
   )
-  sync(homes, manifest, { terminals: ['warp'], palettes: ['ttheme/orla'], off: true }, home)
+  sync(homes, manifest, { terminals: ['warp'], palettes: ['ttheme-project@ttheme/orla'], off: true }, home)
   assert.match(readFileSync(settings, 'utf8'), /^theme = "dark"$/m)
 })
 
@@ -853,7 +956,7 @@ test("sync puts the palette in both of Warp's system slots while Warp follows th
   const configHome = fixture()
   const home = fixture()
   const homes = homesAt(configHome, home)
-  const state: Installed = { terminals: ['warp'], palettes: ['ttheme/orla'] }
+  const state: Installed = { terminals: ['warp'], palettes: ['ttheme-project@ttheme/orla'] }
   sync(homes, manifest, state, home)
   const settings = warpSettings(home, configHome)
   mkdirSync(dirname(settings), { recursive: true })
@@ -863,7 +966,7 @@ test("sync puts the palette in both of Warp's system slots while Warp follows th
 
   writeFileSync(settings, mine)
   sync(homes, manifest, state, home)
-  const orla = warpThemeValue('ttheme/orla, dark', plainTheme(home, 'ttheme/orla'))
+  const orla = warpThemeValue('ttheme-project@ttheme/orla, dark', plainTheme(home, 'ttheme-project@ttheme/orla'))
   const worn = readFileSync(settings, 'utf8')
   assert.equal(warpThemeOf(worn), orla)
   assert.equal(warpSystemOf(worn), warpSystemValue(orla))
@@ -880,7 +983,7 @@ test("init says when Warp's Settings sync would carry ttheme's palettes to the a
   const configHome = fixture()
   const home = fixture()
   const homes = homesAt(configHome, home)
-  const state: Installed = { terminals: ['warp'], palettes: ['ttheme/orla'] }
+  const state: Installed = { terminals: ['warp'], palettes: ['ttheme-project@ttheme/orla'] }
   const settings = warpSettings(home, configHome)
   mkdirSync(dirname(settings), { recursive: true })
   const synced = () => wiringNotes(homes, state, home).filter((note) => note.includes('Settings sync on'))
@@ -915,7 +1018,7 @@ test('sync wears the startup palette in every Warp channel it finds, each throug
   const configHome = fixture()
   const home = fixture()
   const homes = homesAt(configHome, home)
-  const state: Installed = { terminals: ['warp'], palettes: ['ttheme/orla'] }
+  const state: Installed = { terminals: ['warp'], palettes: ['ttheme-project@ttheme/orla'] }
   mkdirSync(dirname(warpThemes(home, 'preview')), { recursive: true })
   sync(homes, manifest, state, home)
   assert.ok(!existsSync(dirname(warpThemes(home))))
@@ -925,7 +1028,7 @@ test('sync wears the startup palette in every Warp channel it finds, each throug
   sync(homes, manifest, state, home)
   assert.equal(
     warpThemeOf(readFileSync(preview, 'utf8')),
-    warpThemeValue('ttheme/orla, dark', plainTheme(home, 'ttheme/orla', 'preview')),
+    warpThemeValue('ttheme-project@ttheme/orla, dark', plainTheme(home, 'ttheme-project@ttheme/orla', 'preview')),
   )
   sync(homes, manifest, { ...state, off: true }, home)
   assert.equal(readFileSync(preview, 'utf8'), '[appearance.themes]\ntheme = "koi"\n')
@@ -944,7 +1047,7 @@ test('sync wears the startup palette in every Warp channel it finds, each throug
   }
 
   sync(homes, manifest, state, linked)
-  const orla = warpThemeValue('ttheme/orla, dark', plainTheme(linked, 'ttheme/orla'))
+  const orla = warpThemeValue('ttheme-project@ttheme/orla, dark', plainTheme(linked, 'ttheme-project@ttheme/orla'))
   assert.deepEqual(
     both.map((file) => warpThemeOf(readFileSync(file, 'utf8'))),
     [orla, orla],
@@ -955,11 +1058,11 @@ function pictured(homes: Homes, opacity: number): void {
   const dir = join(ttData(homes.dataHome), 'backgrounds')
   mkdirSync(dir, { recursive: true })
   writeFileSync(
-    join(dir, 'ttheme--orla.conf'),
-    `background-image = ttheme--orla@fill-40.png\nbackground-image-opacity = ${opacity}\n`,
+    join(dir, 'ttheme-project--ttheme--orla.conf'),
+    `background-image = ttheme-project--ttheme--orla@fill-40.png\nbackground-image-opacity = ${opacity}\n`,
   )
   writeFileSync(
-    join(dir, 'ttheme--orla@fill-40.png'),
+    join(dir, 'ttheme-project--ttheme--orla@fill-40.png'),
     encodeRgba({ width: 2, height: 1, data: new Uint8Array([255, 255, 255, 255, 255, 255, 255, 0]) }),
   )
 }
@@ -971,7 +1074,7 @@ function warpFiles(home: string, name: string, mode = 'dark', channel: WarpChann
 }
 
 function picturedThemes(home: string): string[] {
-  return warpFiles(home, 'ttheme/orla').filter((file) =>
+  return warpFiles(home, 'ttheme-project@ttheme/orla').filter((file) =>
     readFileSync(join(warpThemes(home), file), 'utf8').includes('background_image'),
   )
 }
@@ -989,19 +1092,27 @@ test("sync gives a palette's Warp theme its picture under a name of its own, and
   const home = fixture()
   const homes = homesAt(configHome, home)
   pictured(homes, 0.2)
-  const state: Installed = { terminals: ['warp'], palettes: ['ttheme/orla', 'ttheme/juno'] }
+
+  const state: Installed = {
+    terminals: ['warp'],
+    palettes: ['ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'],
+  }
+
   sync(homes, manifest, state, home)
   const themes = warpThemes(home)
   const first = picturedThemes(home)
   assert.equal(first.length, 1)
   const theme = readFileSync(join(themes, first[0] as string), 'utf8')
   const flat = /^ {2}path: "(.+)"$/m.exec(theme)?.[1] ?? ''
-  assert.match(flat, new RegExp(`^${RegExp.escape(themes)}/ttheme-ttheme--orla\\.[0-9a-f]{8}\\.png$`))
-  assert.match(theme, /^name: "ttheme\/orla, dark, picture"$/m)
+  assert.match(flat, new RegExp(`^${RegExp.escape(themes)}/ttheme-ttheme-project--ttheme--orla\\.[0-9a-f]{8}\\.png$`))
+  assert.match(theme, /^name: "ttheme-project@ttheme\/orla, dark, picture"$/m)
   assert.match(theme, /^background_image:\n {2}path: ".+"\n {2}opacity: 20$/m)
   assert.deepEqual([...decodePng(readFileSync(flat)).data], [255, 255, 255, 255, 17, 25, 28, 255])
-  assert.doesNotMatch(readFileSync(join(themes, plainTheme(home, 'ttheme/orla')), 'utf8'), /background_image/)
-  assert.deepEqual(warpFiles(home, 'ttheme/juno'), [plainTheme(home, 'ttheme/juno')])
+  assert.doesNotMatch(
+    readFileSync(join(themes, plainTheme(home, 'ttheme-project@ttheme/orla')), 'utf8'),
+    /background_image/,
+  )
+  assert.deepEqual(warpFiles(home, 'ttheme-project@ttheme/juno'), [plainTheme(home, 'ttheme-project@ttheme/juno')])
   const settings = warpSettings(home, configHome)
   mkdirSync(join(settings, '..'), { recursive: true })
   writeFileSync(settings, '[appearance.themes]\ntheme = "Dracula"\n')
@@ -1018,9 +1129,9 @@ test("sync gives a palette's Warp theme its picture under a name of its own, and
   assert.match(readFileSync(settings, 'utf8'), new RegExp(`path = "${RegExp.escape(now[0] as string)}"`))
   const again = readFileSync(join(themes, now[0] as string), 'utf8')
   assert.match(again, new RegExp(`^ {2}path: "${RegExp.escape(flat)}"\\n {2}opacity: 50$`, 'm'))
-  const light = inMode(entry('ttheme/orla'), 'light').background
-  const image = join(ttData(homes.dataHome), 'backgrounds', 'ttheme--orla@fill-40.png')
-  const ahead = warpPictureFile('ttheme/orla', image, light)
+  const light = inMode(entry('ttheme-project@ttheme/orla'), 'light').background
+  const image = join(ttData(homes.dataHome), 'backgrounds', 'ttheme-project--ttheme--orla@fill-40.png')
+  const ahead = warpPictureFile('ttheme-project@ttheme/orla', image, light)
 
   assert.deepEqual(
     readdirSync(themes)
@@ -1037,18 +1148,18 @@ test("sync drops the Warp theme a preview left behind once its process is gone a
   const configHome = fixture()
   const home = fixture()
   const homes = homesAt(configHome, home)
-  const state: Installed = { terminals: ['warp'], palettes: ['ttheme/orla'] }
+  const state: Installed = { terminals: ['warp'], palettes: ['ttheme-project@ttheme/orla'] }
   sync(homes, manifest, state, home)
   const themes = warpThemes(home)
   const gone = spawnSync(process.execPath, ['-e', '']).pid
-  const view = (maker: number, n: number) => `${owned('ttheme/orla')}.view-${maker}-${n}.yaml`
-  const picture = (version: string) => `${owned('ttheme/orla')}.${version}.png`
+  const view = (maker: number, n: number) => `${owned('ttheme-project@ttheme/orla')}.view-${maker}-${n}.yaml`
+  const picture = (version: string) => `${owned('ttheme-project@ttheme/orla')}.${version}.png`
 
   const leave = (file: string, png: string) => {
     writeFileSync(join(themes, png), '')
     writeFileSync(
       join(themes, file),
-      `name: "ttheme/orla, dark, picture"\nbackground_image:\n  path: "${join(themes, png)}"\n  opacity: 20\n`,
+      `name: "ttheme-project@ttheme/orla, dark, picture"\nbackground_image:\n  path: "${join(themes, png)}"\n  opacity: 20\n`,
     )
   }
 
@@ -1059,7 +1170,7 @@ test("sync drops the Warp theme a preview left behind once its process is gone a
   mkdirSync(join(settings, '..'), { recursive: true })
   writeFileSync(
     settings,
-    `[appearance.themes]\ntheme = ${warpThemeValue('ttheme/orla, dark, picture', view(gone, 2))}\n`,
+    `[appearance.themes]\ntheme = ${warpThemeValue('ttheme-project@ttheme/orla, dark, picture', view(gone, 2))}\n`,
   )
 
   const left = () =>
@@ -1084,18 +1195,29 @@ test('Warp wears the plain theme of a palette whose picture cannot be read', () 
   const homes = homesAt(configHome, home)
   const dir = join(ttData(homes.dataHome), 'backgrounds')
   mkdirSync(dir, { recursive: true })
-  writeFileSync(join(dir, 'ttheme--juno.conf'), 'background-image = ttheme--juno@fill-40.png\n')
+  writeFileSync(
+    join(dir, 'ttheme-project--ttheme--juno.conf'),
+    'background-image = ttheme-project--ttheme--juno@fill-40.png\n',
+  )
   const settings = warpSettings(home, configHome)
   mkdirSync(join(settings, '..'), { recursive: true })
   writeFileSync(settings, '[appearance.themes]\ntheme = "Dracula"\n')
-  const state: Installed = { terminals: ['warp'], palettes: ['ttheme/orla', 'ttheme/juno'], startup: 'ttheme/juno' }
+
+  const state: Installed = {
+    terminals: ['warp'],
+    palettes: ['ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'],
+    startup: 'ttheme-project@ttheme/juno',
+  }
+
   sync(homes, manifest, state, home)
   sync(homes, manifest, state, home)
   assert.match(
     readFileSync(settings, 'utf8'),
-    new RegExp(`name = "ttheme/juno, dark", path = "${RegExp.escape(plainTheme(home, 'ttheme/juno'))}"`),
+    new RegExp(
+      `name = "ttheme-project@ttheme/juno, dark", path = "${RegExp.escape(plainTheme(home, 'ttheme-project@ttheme/juno'))}"`,
+    ),
   )
-  assert.deepEqual(warpFiles(home, 'ttheme/juno'), [plainTheme(home, 'ttheme/juno')])
+  assert.deepEqual(warpFiles(home, 'ttheme-project@ttheme/juno'), [plainTheme(home, 'ttheme-project@ttheme/juno')])
 })
 
 test('a picture changed anywhere moves Warp to the new pictured theme only while Warp wears that palette', () => {
@@ -1103,7 +1225,12 @@ test('a picture changed anywhere moves Warp to the new pictured theme only while
   const home = fixture()
   const homes = homesAt(configHome, home)
   pictured(homes, 0.2)
-  const state: Installed = { terminals: ['warp'], palettes: ['ttheme/orla', 'ttheme/juno'] }
+
+  const state: Installed = {
+    terminals: ['warp'],
+    palettes: ['ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'],
+  }
+
   writeBundled(homes, { builtin: manifest, commons: { works: [] } })
   writeInstalled(homes, state)
   sync(homes, manifest, state, home)
@@ -1117,26 +1244,29 @@ test('a picture changed anywhere moves Warp to the new pictured theme only while
   assert.equal(readFileSync(settings, 'utf8'), mine)
   writeFileSync(
     settings,
-    `[appearance.themes]\ntheme = ${warpThemeValue('ttheme/juno, dark', plainTheme(home, 'ttheme/juno'))}\n`,
+    `[appearance.themes]\ntheme = ${warpThemeValue('ttheme-project@ttheme/juno, dark', plainTheme(home, 'ttheme-project@ttheme/juno'))}\n`,
   )
   pictured(homes, 0.3)
   refreshPictures(homes, home)
   refreshPictures(homes, home)
-  assert.match(readFileSync(settings, 'utf8'), new RegExp(`path = "${RegExp.escape(plainTheme(home, 'ttheme/juno'))}"`))
+  assert.match(
+    readFileSync(settings, 'utf8'),
+    new RegExp(`path = "${RegExp.escape(plainTheme(home, 'ttheme-project@ttheme/juno'))}"`),
+  )
   const gone = `[appearance.themes]\ntheme = ${warpThemeValue('bram', 'ttheme-bram.0123abcd.yaml')}\n`
   writeFileSync(settings, gone)
   refreshPictures(homes, home)
   assert.equal(readFileSync(settings, 'utf8'), gone)
   writeFileSync(
     settings,
-    `[appearance.themes]\ntheme = ${warpThemeValue('ttheme/orla, dark', plainTheme(home, 'ttheme/orla'))}\n`,
+    `[appearance.themes]\ntheme = ${warpThemeValue('ttheme-project@ttheme/orla, dark', plainTheme(home, 'ttheme-project@ttheme/orla'))}\n`,
   )
   refreshPictures(homes, home)
   const now = picturedThemes(home)
   assert.equal(now.length, 1)
   assert.match(
     readFileSync(settings, 'utf8'),
-    new RegExp(`name = "ttheme/orla, dark, picture", path = "${RegExp.escape(now[0] as string)}"`),
+    new RegExp(`name = "ttheme-project@ttheme/orla, dark, picture", path = "${RegExp.escape(now[0] as string)}"`),
   )
   assert.match(readFileSync(join(warpThemes(home), now[0] as string), 'utf8'), /^ {2}opacity: 30$/m)
 })
@@ -1200,9 +1330,9 @@ test('sync writes an iTerm2 profile per installed palette, in P3 with one color 
     manifest,
     {
       terminals: ['iterm2'],
-      startup: 'ttheme/juno',
+      startup: 'ttheme-project@ttheme/juno',
       itermBase: 'BASE',
-      palettes: ['ttheme/orla', 'ttheme/juno'],
+      palettes: ['ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'],
     },
     home,
   )
@@ -1214,14 +1344,14 @@ test('sync writes an iTerm2 profile per installed palette, in P3 with one color 
     written.map((p) => [p.Name, p.Guid]),
     [
       ['ttheme: default', 'ttheme-default'],
-      ['ttheme: ttheme/orla', 'ttheme-ttheme--orla'],
-      ['ttheme: ttheme/juno', 'ttheme-ttheme--juno'],
+      ['ttheme: ttheme-project@ttheme/orla', 'ttheme-ttheme-project--ttheme--orla'],
+      ['ttheme: ttheme-project@ttheme/juno', 'ttheme-ttheme-project--ttheme--juno'],
     ],
   )
   assert.deepEqual({ ...written[0], Name: 0, Guid: 0 }, { ...written[2], Name: 0, Guid: 0 })
   assert.match(
     readFileSync(join(ttShell(homes.dataHome), 'palettes.zsh'), 'utf8'),
-    /^typeset -g TTHEME_STARTUP=ttheme\/juno$/m,
+    /^typeset -g TTHEME_STARTUP=ttheme-project@ttheme\/juno$/m,
   )
   assert.equal(orla['Use Separate Colors for Light and Dark Mode'], false)
   assert.equal('Harmonize 256 Colors' in orla, false)
@@ -1233,10 +1363,15 @@ test('sync writes an iTerm2 profile per installed palette, in P3 with one color 
     'Green Component': 0x19 / 255,
     'Red Component': 0x11 / 255,
   })
-  sync(homes, manifest, { terminals: ['iterm2'], off: true, itermBase: 'BASE', palettes: ['ttheme/orla'] }, home)
+  sync(
+    homes,
+    manifest,
+    { terminals: ['iterm2'], off: true, itermBase: 'BASE', palettes: ['ttheme-project@ttheme/orla'] },
+    home,
+  )
   assert.deepEqual(
     read().map((p) => p.Name),
-    ['ttheme: default', 'ttheme: ttheme/orla'],
+    ['ttheme: default', 'ttheme: ttheme-project@ttheme/orla'],
   )
   assert.deepEqual(read()[0], {
     Name: 'ttheme: default',
@@ -1244,10 +1379,10 @@ test('sync writes an iTerm2 profile per installed palette, in P3 with one color 
     'Dynamic Profile Parent GUID': 'BASE',
     'Background Image Location': '',
   })
-  sync(homes, manifest, { terminals: ['iterm2'], off: true, palettes: ['ttheme/orla'] }, home)
+  sync(homes, manifest, { terminals: ['iterm2'], off: true, palettes: ['ttheme-project@ttheme/orla'] }, home)
   assert.deepEqual(
     read().map((p) => p.Name),
-    ['ttheme: ttheme/orla'],
+    ['ttheme: ttheme-project@ttheme/orla'],
   )
   assert.ok(!existsSync(join(configHome, 'iterm2')))
 })
@@ -1267,12 +1402,12 @@ test('palettes.zsh tells the iTerm2 adapter whether iTerm2 lets a control sequen
         : undefined,
   })
 
-  sync(homes, manifest, { terminals: ['iterm2'], palettes: ['ttheme/orla'] }, home, prefs('0'))
+  sync(homes, manifest, { terminals: ['iterm2'], palettes: ['ttheme-project@ttheme/orla'] }, home, prefs('0'))
   assert.match(table(), /^typeset -g TTHEME_ITERM_SWITCH='1'$/m)
   assert.ok(table().includes(`\ntypeset -g TTHEME_ITERM_PROFILES='${itermProfilesPath(home)}'\n`))
 
   for (const value of ['1', undefined]) {
-    sync(homes, manifest, { terminals: ['iterm2'], palettes: ['ttheme/orla'] }, home, prefs(value))
+    sync(homes, manifest, { terminals: ['iterm2'], palettes: ['ttheme-project@ttheme/orla'] }, home, prefs(value))
     assert.match(table(), /^typeset -g TTHEME_ITERM_SWITCH=''$/m)
   }
 })
@@ -1284,19 +1419,24 @@ test("sync gives a palette's iTerm2 profile its picture, tuning and off switch",
   const dir = join(ttData(homes.dataHome), 'backgrounds')
   mkdirSync(dir, { recursive: true })
   writeFileSync(
-    join(dir, 'ttheme--orla.conf'),
-    'background-image = ttheme--orla@fill-40.png\nbackground-image-fit = cover\nbackground-image-opacity = 0.2\nconfig-file = ?ttheme--orla.tune.conf\n',
+    join(dir, 'ttheme-project--ttheme--orla.conf'),
+    'background-image = ttheme-project--ttheme--orla@fill-40.png\nbackground-image-fit = cover\nbackground-image-opacity = 0.2\nconfig-file = ?ttheme-project--ttheme--orla.tune.conf\n',
   )
   writeFileSync(
-    join(dir, 'ttheme--orla.tune.conf'),
+    join(dir, 'ttheme-project--ttheme--orla.tune.conf'),
     'background-image = ~/orla@60-center.png\nbackground-image-fit = contain\n',
   )
   writeFileSync(
-    join(dir, 'ttheme--juno.conf'),
-    `background-image = ${join(dir, 'ttheme--juno.png')}\nconfig-file = ?ttheme--juno.off.conf\n`,
+    join(dir, 'ttheme-project--ttheme--juno.conf'),
+    `background-image = ${join(dir, 'ttheme-project--ttheme--juno.png')}\nconfig-file = ?ttheme-project--ttheme--juno.off.conf\n`,
   )
-  writeFileSync(join(dir, 'ttheme--juno.off.conf'), 'background-image =\n')
-  sync(homes, manifest, { terminals: ['iterm2'], palettes: ['ttheme/orla', 'ttheme/juno'] }, home)
+  writeFileSync(join(dir, 'ttheme-project--ttheme--juno.off.conf'), 'background-image =\n')
+  sync(
+    homes,
+    manifest,
+    { terminals: ['iterm2'], palettes: ['ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'] },
+    home,
+  )
 
   const pick = ({ Name, ...p }: ItermProfile) => [
     Name,
@@ -1309,31 +1449,41 @@ test("sync gives a palette's iTerm2 profile its picture, tuning and off switch",
 
   assert.deepEqual(doc.Profiles.map(pick), [
     ['ttheme: default', join(home, 'orla@60-center.png'), 3, 0.2],
-    ['ttheme: ttheme/orla', join(home, 'orla@60-center.png'), 3, 0.2],
-    ['ttheme: ttheme/juno', '', undefined, undefined],
+    ['ttheme: ttheme-project@ttheme/orla', join(home, 'orla@60-center.png'), 3, 0.2],
+    ['ttheme: ttheme-project@ttheme/juno', '', undefined, undefined],
   ])
 })
 
 test('startupPalette keeps an explicit choice and falls to the first otherwise', () => {
   assert.equal(
-    startupPalette({ terminals: [], startup: 'ttheme/juno', palettes: ['ttheme/orla', 'ttheme/juno'] }),
-    'ttheme/juno',
+    startupPalette({
+      terminals: [],
+      startup: 'ttheme-project@ttheme/juno',
+      palettes: ['ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'],
+    }),
+    'ttheme-project@ttheme/juno',
   )
-  assert.equal(startupPalette({ terminals: [], startup: 'ttheme/gone', palettes: ['ttheme/orla'] }), 'ttheme/orla')
+  assert.equal(
+    startupPalette({ terminals: [], startup: 'ttheme-project@ttheme/gone', palettes: ['ttheme-project@ttheme/orla'] }),
+    'ttheme-project@ttheme/orla',
+  )
   assert.equal(startupPalette({ terminals: [], palettes: [] }), undefined)
 })
 
 test('forget removes only the named palettes', () => {
   const home = fixture()
   const homes = homesAt(home)
-  sync(homes, manifest, { terminals: ['ghostty'], palettes: ['ttheme/ember', 'ttheme/orla', 'ttheme/juno'] })
-  const removed = forget(homes, manifest, ['ghostty'], ['ttheme/juno'])
+  sync(homes, manifest, {
+    terminals: ['ghostty'],
+    palettes: ['ttheme-project@ttheme/ember', 'ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'],
+  })
+  const removed = forget(homes, manifest, ['ghostty'], ['ttheme-project@ttheme/juno'])
   assert.deepEqual(removed, [
-    join(home, 'ghostty', 'themes', 'ttheme-ttheme--juno.dark'),
-    join(home, 'ghostty', 'themes', 'ttheme-ttheme--juno.light'),
+    join(home, 'ghostty', 'themes', 'ttheme-ttheme-project--ttheme--juno.dark'),
+    join(home, 'ghostty', 'themes', 'ttheme-ttheme-project--ttheme--juno.light'),
   ])
-  assert.ok(existsSync(join(home, 'ghostty', 'themes', 'ttheme-ttheme--orla.dark')))
-  assert.ok(!existsSync(join(home, 'ghostty', 'themes', 'ttheme-ttheme--juno.dark')))
+  assert.ok(existsSync(join(home, 'ghostty', 'themes', 'ttheme-ttheme-project--ttheme--orla.dark')))
+  assert.ok(!existsSync(join(home, 'ghostty', 'themes', 'ttheme-ttheme-project--ttheme--juno.dark')))
 })
 
 function defaultsAt(initial: string | undefined) {
@@ -1364,7 +1514,7 @@ function defaultsAt(initial: string | undefined) {
 
 test('iTerm2 takes ttheme: default as its default profile, keeps it while off and gives the one it replaced back once nothing is installed', () => {
   const { host, writes } = defaultsAt('USER')
-  const state = withBases(nowhere, { terminals: ['iterm2'], palettes: ['ttheme/orla'] }, host)
+  const state = withBases(nowhere, { terminals: ['iterm2'], palettes: ['ttheme-project@ttheme/orla'] }, host)
   assert.equal(state.itermBase, 'USER')
   assert.ok(pointDefaults(nowhere, state, true, host).has('iterm2'))
   assert.ok(!pointDefaults(nowhere, state, true, host).has('iterm2'))
@@ -1375,19 +1525,27 @@ test('iTerm2 takes ttheme: default as its default profile, keeps it while off an
 })
 
 test('a default profile is taken when asked or already ours, given back when ours and nothing is worn, and kept otherwise', () => {
-  assert.equal(pointingOf('ttheme/orla', true, false), 'take')
-  assert.equal(pointingOf('ttheme/orla', false, true), 'take')
-  assert.equal(pointingOf('ttheme/orla', false, false), 'keep')
+  assert.equal(pointingOf('ttheme-project@ttheme/orla', true, false), 'take')
+  assert.equal(pointingOf('ttheme-project@ttheme/orla', false, true), 'take')
+  assert.equal(pointingOf('ttheme-project@ttheme/orla', false, false), 'keep')
   assert.equal(pointingOf(undefined, true, true), 'give')
   assert.equal(pointingOf(undefined, false, true), 'give')
   assert.equal(pointingOf(undefined, true, false), 'keep')
 })
 
 test('an install stands empty, off or on, and wears its startup palette only while on', () => {
-  const state: Installed = { terminals: [], startup: 'ttheme/juno', palettes: ['ttheme/orla', 'ttheme/juno'] }
-  assert.deepEqual(standingOf(state), { is: 'on', startup: 'ttheme/juno' })
-  assert.deepEqual(standingOf({ ...state, off: true }), { is: 'off', startup: 'ttheme/juno' })
-  assert.deepEqual(standingOf({ ...state, startup: 'ttheme/gone' }), { is: 'on', startup: 'ttheme/orla' })
+  const state: Installed = {
+    terminals: [],
+    startup: 'ttheme-project@ttheme/juno',
+    palettes: ['ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'],
+  }
+
+  assert.deepEqual(standingOf(state), { is: 'on', startup: 'ttheme-project@ttheme/juno' })
+  assert.deepEqual(standingOf({ ...state, off: true }), { is: 'off', startup: 'ttheme-project@ttheme/juno' })
+  assert.deepEqual(standingOf({ ...state, startup: 'ttheme-project@ttheme/gone' }), {
+    is: 'on',
+    startup: 'ttheme-project@ttheme/orla',
+  })
   assert.deepEqual(standingOf({ ...state, off: true, palettes: [] }), { is: 'empty' })
 })
 
@@ -1396,7 +1554,7 @@ test('a terminal dropped from the install gets its default profile back and lose
   const home = fixture()
   const homes = homesAt(configHome, home)
   const { host, writes } = defaultsAt('USER')
-  const both: Installed = { terminals: ['iterm2', 'ghostty'], palettes: ['ttheme/orla'] }
+  const both: Installed = { terminals: ['iterm2', 'ghostty'], palettes: ['ttheme-project@ttheme/orla'] }
   commit(homes, manifest, undefined, both, true, host, home)
   const taken = readInstalled(homes)
   assert.equal(taken.itermBase, 'USER')
@@ -1405,17 +1563,26 @@ test('a terminal dropped from the install gets its default profile back and lose
   assert.deepEqual(writes, ['ttheme-default', 'USER'])
   assert.ok(!existsSync(itermProfilesPath(home)))
   assert.deepEqual(readInstalled(homes).terminals, ['ghostty'])
-  assert.ok(existsSync(join(configHome, 'ghostty', 'themes', 'ttheme-ttheme--orla.dark')))
+  assert.ok(existsSync(join(configHome, 'ghostty', 'themes', 'ttheme-ttheme-project--ttheme--orla.dark')))
 })
 
 test('iTerm2 keeps its default profile when nothing is worn, it is not wired, or the user picked one ttheme did not take', () => {
   const { host, writes } = defaultsAt('USER')
   assert.equal(pointDefaults(nowhere, { terminals: ['iterm2'], palettes: [] }, false, host).size, 0)
-  assert.equal(pointDefaults(nowhere, { terminals: ['ghostty'], palettes: ['ttheme/orla'] }, true, host).size, 0)
-  assert.equal(pointDefaults(nowhere, { terminals: ['iterm2'], palettes: ['ttheme/orla'] }, false, host).size, 0)
   assert.equal(
-    withBases(nowhere, { terminals: ['iterm2'], palettes: ['ttheme/orla'] }, defaultsAt('ttheme-ttheme--orla').host)
-      .itermBase,
+    pointDefaults(nowhere, { terminals: ['ghostty'], palettes: ['ttheme-project@ttheme/orla'] }, true, host).size,
+    0,
+  )
+  assert.equal(
+    pointDefaults(nowhere, { terminals: ['iterm2'], palettes: ['ttheme-project@ttheme/orla'] }, false, host).size,
+    0,
+  )
+  assert.equal(
+    withBases(
+      nowhere,
+      { terminals: ['iterm2'], palettes: ['ttheme-project@ttheme/orla'] },
+      defaultsAt('ttheme-ttheme-project--ttheme--orla').host,
+    ).itermBase,
     undefined,
   )
   assert.deepEqual(writes, [])
@@ -1424,12 +1591,23 @@ test('iTerm2 keeps its default profile when nothing is worn, it is not wired, or
 test('a palette that leaves its marketplace keeps working from the copy the last sync kept', () => {
   const home = fixture()
   const homes = homesAt(home)
-  sync(homes, manifest, { terminals: ['ghostty'], palettes: ['ttheme/orla', 'ttheme/juno'] })
-  const without: Manifest = { ...manifest, palettes: manifest.palettes.filter((p) => p.name !== 'ttheme/juno') }
-  sync(homes, without, { terminals: ['ghostty'], palettes: ['ttheme/orla', 'ttheme/juno'] })
+  sync(homes, manifest, {
+    terminals: ['ghostty'],
+    palettes: ['ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'],
+  })
+
+  const without: Manifest = {
+    ...manifest,
+    palettes: manifest.palettes.filter((p) => p.name !== 'ttheme-project@ttheme/juno'),
+  }
+
+  sync(homes, without, {
+    terminals: ['ghostty'],
+    palettes: ['ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'],
+  })
   assert.match(
     readFileSync(join(ttShell(homes.dataHome), 'palettes.zsh'), 'utf8'),
-    /TTHEME_ORDER=\(ttheme\/juno ttheme\/orla\)/,
+    /TTHEME_ORDER=\(ttheme-project@ttheme\/juno ttheme-project@ttheme\/orla\)/,
   )
 })
 
@@ -1439,7 +1617,7 @@ test("a marketplace's palette gets theme files and a startup line with -- for th
 
   const shared: Manifest = {
     ...manifest,
-    palettes: [...manifest.palettes, entry('kai@dust/pip', { upstream: { palette: 'ttheme/orla' } })],
+    palettes: [...manifest.palettes, entry('kai@dust/pip', { upstream: { palette: 'ttheme-project@ttheme/orla' } })],
   }
 
   sync(homes, shared, { terminals: ['ghostty', 'kitty'], palettes: ['kai@dust/pip'] })
@@ -1459,7 +1637,7 @@ test('installed.json keeps every field it holds through a write and a read', () 
   const state: Required<Installed> = {
     terminals: ['ghostty', 'iterm2', 'windows-terminal'],
     author: 'kai',
-    startup: 'ttheme/orla',
+    startup: 'ttheme-project@ttheme/orla',
     off: true,
     itermBase: 'A1B2C3',
     konsoleBase: 'Mine.profile',
@@ -1471,7 +1649,7 @@ test('installed.json keeps every field it holds through a write and a read', () 
     colorsMoved: true,
     skills: ['agents', 'claude'],
     runner: 'bunx',
-    palettes: ['ttheme/orla', 'alice@pastel/dusk'],
+    palettes: ['ttheme-project@ttheme/orla', 'alice@pastel/dusk'],
   }
 
   writeInstalled(homes, state)

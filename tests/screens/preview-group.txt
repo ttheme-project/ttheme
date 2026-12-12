@@ -4,7 +4,7 @@
  │ ⌕ Search… ‹hint› │
  ╰──────────────────────────── │▶● marketplace │
                                ├─ Sort ────────┤
-   ▾ ttheme                    │ ● A-Z         │
+   ▾ ttheme-project@ttheme     │ ● A-Z         │
      ▾ Lumen☆Song  たい☆なみ   │ ○ Cast order  │
 ▌      ■ korund                ╰───────────────╯
    ▸ fix@shop                                 2

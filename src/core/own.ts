@@ -23,7 +23,7 @@ import { need } from './need.ts'
 import type { Colors } from './seeds.ts'
 import { readSet, SETS_DIR, type SetPalette } from './sets.ts'
 import { quoted } from './text.ts'
-import { nameProblem, slugOf, slugProblem, table as tableOf, themeOf, toml } from './theme.ts'
+import { nameIn, nameProblem, slugProblem, table as tableOf, themeOf, toml } from './theme.ts'
 
 const PACKS: ((bytes: Uint8Array) => Uint8Array)[] = [
   (bytes) => bytes,
@@ -94,7 +94,7 @@ function shelfOf(path: string, text: string, id: string, foreign: boolean): Shel
 
   for (const { slug, doc } of palettes) {
     try {
-      shelf.entries.push(paletteEntry(themeOf(slug, doc, { name: `${id}/${slug}`, ...place })))
+      shelf.entries.push(paletteEntry(themeOf(slug, doc, { name: nameIn(id, slug, doc), ...place })))
     } catch (error) {
       shelf.problems.push([path, messageOf(error)])
     }
@@ -130,16 +130,15 @@ export function readMarketplaceFiles(
     }
 
     return shelf.entries.filter((entry) => {
-      const slug = slugOf(entry.name)
-      const first = seen.get(slug)
+      const first = seen.get(entry.name)
 
       if (first !== undefined) {
-        report(file.path, `${slug} is in ${basename(first)} too: a slug is used once in a marketplace`)
+        report(file.path, `${entry.name} is in ${basename(first)} too: a name is used once in a marketplace`)
 
         return false
       }
 
-      seen.set(slug, file.path)
+      seen.set(entry.name, file.path)
 
       return true
     })

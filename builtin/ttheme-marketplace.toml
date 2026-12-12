@@ -1,3 +1,6 @@
 "$schema" = "https://www.schemastore.org/ttheme-marketplace.json"
 name = "ttheme"
 description = "The palettes that come with ttheme"
+
+[owner]
+name = "ttheme-project"

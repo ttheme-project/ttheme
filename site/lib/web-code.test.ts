@@ -27,7 +27,7 @@ const ansi = [
 const draft: Draft = {
   name: 'orla-tuned',
   subject: 'starfall/orla',
-  upstream: { palette: 'ttheme/orla' },
+  upstream: { palette: 'ttheme-project@ttheme/orla' },
   background: '#1b170c',
   foreground: '#ede2c6',
   cursor: '#e8d082',

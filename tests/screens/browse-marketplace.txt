@@ -6,7 +6,7 @@
     + Add marketplace   owner/repo or a folder      │ Always up to date                           │
     ⌕ Search marketplace   find one on GitHub       │                                             │
                                                     │    ▾ neon (1/2)                             │
-    ● ttheme                                        │ ▌    ● arcade                               │
+    ● ttheme-project@ttheme                         │ ▌    ● arcade                               │
       Built in                                      │      ○ volt                                 │
       6 available  1 installed                      │    ▸ pastel (0/1)                           │
                                                     │    ● dusk                                   │
@@ -15,7 +15,7 @@
       4 available  2 installed  Always up to date   │                                             │
                                                     │                                             │
                                                     ├─────────────────────────────────────────────┤
-                                                    │ fix@shop/arcade  Installed                  │
+                                                    │ fix@shop/neon/arcade  Installed             │
                                                     │ Contrast 10/13  ✗ accent hue outside its A… │
                                                     │                                             │
                                                     ├─────────────────────────────────────────────┤

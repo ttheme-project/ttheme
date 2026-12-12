@@ -30,13 +30,14 @@ import { decodeImage, encodeRgba, type Rgba, resample } from '../core/png.ts'
 import type { Colors } from '../core/seeds.ts'
 import { setNameOf } from '../core/sets.ts'
 import {
-  BUILTIN,
   characterIdOf,
+  fullName,
   MARKETPLACE_FILE,
+  marketplaceId,
+  OFFICIAL,
   type Shade,
   slugOf,
   textProblem,
-  toml,
   workIdOf,
 } from '../core/theme.ts'
 import {
@@ -118,6 +119,7 @@ import { localMarketplaces, ownIn, readMarketplaceDir, setsDir, warning, worksDi
 import { liveSource, nameIndex } from '../store/names.ts'
 import { type CacheHome, cacheHome, type Homes, homesOf } from '../store/paths.ts'
 import { corpusOf, fetchCorpus, readCorpus } from '../store/schemes.ts'
+import { readMarketplaceInfo } from '../store/sources.ts'
 import { normalize } from '../tui/find/attach.ts'
 import { EXIT, emit, InputError } from './answer.ts'
 import { loadCommons } from './build.ts'
@@ -466,9 +468,7 @@ function builtinIn(dir: string): boolean {
     return false
   }
 
-  const { name, owner } = toml(MARKETPLACE_FILE, readFileSync(path, 'utf8'))
-
-  return name === BUILTIN && owner === undefined
+  return marketplaceId(readMarketplaceInfo(readFileSync(path, 'utf8'), path)) === OFFICIAL
 }
 
 async function targetOf(into: string | undefined, dry: boolean): Promise<Target | undefined> {
@@ -478,7 +478,7 @@ async function targetOf(into: string | undefined, dry: boolean): Promise<Target 
   if (dir && builtinIn(dir)) {
     return {
       dir,
-      id: BUILTIN,
+      id: OFFICIAL,
       builtin: true,
       commons: loadCommons(),
       proposals: [],
@@ -734,7 +734,7 @@ async function make(only: string | undefined, flags: PaletteFlags): Promise<numb
 
     const other = target?.builtin ? colorsOfTheme(mirrored({ ...ranked.shade, name: anchors.name }).shade) : undefined
 
-    const name = target ? `${target.id}/${anchors.name}` : anchors.name
+    const name = target ? fullName(target.id, anchors.name, subject) : anchors.name
     const slots = anchors.slots.map(([slot]) => slot)
 
     const text = paletteToml({

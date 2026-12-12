@@ -4,7 +4,7 @@ import { faviconIco, touchIconPng } from '@/lib/tab-icon'
 import type { Theme } from '@/lib/themes'
 
 const theme: Theme = {
-  id: 'ttheme/orla',
+  id: 'ttheme-project@ttheme/orla',
   marketplace: 'ttheme',
   name: 'orla',
   subject: 'starfall/orla',

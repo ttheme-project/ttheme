@@ -13,9 +13,9 @@ import {
   type WorkFile,
   workLayout,
 } from '../core/own.ts'
-import { type Block, SETS_DIR, setBlocks, setNameFor, withPalette } from '../core/sets.ts'
+import { type Block, SETS_DIR, setBlocks, setNameFor, subjectFor, withPalette } from '../core/sets.ts'
 import { escaped } from '../core/text.ts'
-import { type Identity, isBuiltin, marketplaceId, publisherOf, slugOf } from '../core/theme.ts'
+import { type Identity, isBuiltin, marketplaceId, publisherOf, slugOf, tailFor, tailOf } from '../core/theme.ts'
 import { writeAtomic } from './edits.ts'
 import { isLocal, isSpecial, localIdentity, marketplaceSources } from './sources.ts'
 
@@ -93,8 +93,10 @@ export function ownIn(dir: string): Map<string, Own> {
 
   for (const file of setFiles(dir)) {
     for (const { slug, text } of blocksOf(file.path)) {
-      if (!found.has(slug)) {
-        found.set(slug, { path: file.path, text })
+      const tail = tailFor(slug, subjectIn(text))
+
+      if (!found.has(tail)) {
+        found.set(tail, { path: file.path, text })
       }
     }
   }
@@ -119,12 +121,20 @@ function localFor(configHome: string, name: string): LocalMarketplace {
   return local
 }
 
+function subjectIn(text: string): string | undefined {
+  try {
+    return subjectFor(text)
+  } catch {
+    return undefined
+  }
+}
+
 export function ownFile(configHome: string, name: string): Own | undefined {
-  return ownIn(localFor(configHome, name).dir).get(slugOf(name))
+  return ownIn(localFor(configHome, name).dir).get(tailOf(name))
 }
 
 export function writeOwnIn(dir: string, slug: string, text: string): string {
-  const path = ownIn(dir).get(slug)?.path ?? join(setsDir(dir), `${setNameFor(text)}.toml`)
+  const path = ownIn(dir).get(tailFor(slug, subjectIn(text)))?.path ?? join(setsDir(dir), `${setNameFor(text)}.toml`)
   const before = existsSync(path) ? readFileSync(path, 'utf8') : undefined
   const after = need(withPalette(basename(path), before, slug, text), 'the palette set to write')
   mkdirSync(dirname(path), { recursive: true })
@@ -137,14 +147,14 @@ export function writeOwn(configHome: string, name: string, text: string): string
   return writeOwnIn(localFor(configHome, name).dir, slugOf(name), text)
 }
 
-export function dropOwnIn(dir: string, slug: string): void {
-  const own = ownIn(dir).get(slug)
+export function dropOwnIn(dir: string, tail: string): void {
+  const own = ownIn(dir).get(tail)
 
   if (!own) {
     return
   }
 
-  const after = withPalette(basename(own.path), readFileSync(own.path, 'utf8'), slug, undefined)
+  const after = withPalette(basename(own.path), readFileSync(own.path, 'utf8'), slugOf(tail), undefined)
 
   if (after === undefined) {
     rmSync(own.path)

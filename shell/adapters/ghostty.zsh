@@ -314,8 +314,8 @@ __tt_shown() {
   __tt_bg_shown
   was=$REPLY
   [[ $was == $1 || ! -d $dir ]] && return 1
-  __tt_put $dir/shown.conf "config-file = ?${${1/@/--}/\//--}.conf" || return 1
-  [[ -r $dir/${${1/@/--}/\//--}.conf || ( -n $was && -r $dir/${${was/@/--}/\//--}.conf ) ]]
+  __tt_put $dir/shown.conf "config-file = ?${${1//@/--}//\//--}.conf" || return 1
+  [[ -r $dir/${${1//@/--}//\//--}.conf || ( -n $was && -r $dir/${${was//@/--}//\//--}.conf ) ]]
 }
 
 __tt_unworn() { [[ -z $TTHEME_STARTUP ]] && __tt_shown "" $1 }

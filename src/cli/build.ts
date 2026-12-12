@@ -5,7 +5,17 @@ import { checkAll } from '../core/contrast.ts'
 import { mirror } from '../core/mirror.ts'
 import { readSet, SETS_DIR, setNameOf } from '../core/sets.ts'
 import { WIRED } from '../core/terminals.ts'
-import { BUILTIN, fail, inOther, MARKETPLACE_FILE, type Shade, type Theme, themeOf, toml } from '../core/theme.ts'
+import {
+  fail,
+  inOther,
+  MARKETPLACE_FILE,
+  marketplaceId,
+  nameIn,
+  OFFICIAL,
+  type Shade,
+  type Theme,
+  themeOf,
+} from '../core/theme.ts'
 import {
   built,
   builtinName,
@@ -24,6 +34,7 @@ import {
   violationCount,
 } from '../messages/build.ts'
 import { ROOT } from '../root.ts'
+import { readMarketplaceInfo } from '../store/sources.ts'
 import type { Emitter } from '../terminals/emit/types.ts'
 import { WIRINGS } from '../terminals/index.ts'
 import { bundleJson, bundleOf } from './emit-manifest.ts'
@@ -60,10 +71,10 @@ export function loadCommons(path = AUTHORITY_PATH): Commons {
 }
 
 export function loadBuiltin(dir: string, commons: Commons): Theme[] {
-  const doc = toml(MARKETPLACE_FILE, readFileSync(join(dir, MARKETPLACE_FILE), 'utf8'))
-
-  if (doc.name !== BUILTIN) {
-    fail(MARKETPLACE_FILE, builtinName(BUILTIN))
+  if (
+    marketplaceId(readMarketplaceInfo(readFileSync(join(dir, MARKETPLACE_FILE), 'utf8'), MARKETPLACE_FILE)) !== OFFICIAL
+  ) {
+    fail(MARKETPLACE_FILE, builtinName(OFFICIAL))
   }
 
   const seen = new Map<string, string>()
@@ -72,14 +83,15 @@ export function loadBuiltin(dir: string, commons: Commons): Theme[] {
     const at = `${SETS_DIR}/${file}`
 
     return readSet(at, readFileSync(join(dir, SETS_DIR, file), 'utf8')).map(({ slug, doc }) => {
-      const first = seen.get(slug)
+      const name = nameIn(OFFICIAL, slug, doc)
+      const first = seen.get(name)
 
       if (first !== undefined) {
-        fail(at, slugHeldTwice(slug, first))
+        fail(at, slugHeldTwice(name, first))
       }
 
-      seen.set(slug, at)
-      const theme = themeOf(`${at}: ${slug}`, doc, { name: `${BUILTIN}/${slug}`, builtin: true })
+      seen.set(name, at)
+      const theme = themeOf(`${at}: ${slug}`, doc, { name, builtin: true })
 
       const about = aboutOf(commons.works, theme.subject)
 

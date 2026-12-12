@@ -160,7 +160,7 @@ __tt_shown() {
     return 1
   fi
   [[ $2 != force && $was == $1 ]] && return 1
-  [[ -r $dir/${${1/@/--}/\//--}.conf || ( -n $was && -r $dir/${${was/@/--}/\//--}.conf ) ]] || (( TTHEME_MUXED )) || return 1
+  [[ -r $dir/${${1//@/--}//\//--}.conf || ( -n $was && -r $dir/${${was//@/--}//\//--}.conf ) ]] || (( TTHEME_MUXED )) || return 1
   (( ${TTHEME_ORDER[(Ie)$1]} )) || return 1
   __tt_profile $1
   return 1

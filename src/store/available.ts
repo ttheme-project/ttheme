@@ -27,7 +27,7 @@ import { need } from '../core/need.ts'
 import { marketplaceLayout, type Report, readMarketplaceFiles, readWorkFiles, workLayout } from '../core/own.ts'
 import { isRecord } from '../core/record.ts'
 import { containsText } from '../core/text.ts'
-import { BUILTIN, type Identity, isBuiltin, MARKETPLACE_FILE, marketplaceId, slugOf } from '../core/theme.ts'
+import { BUILTIN, type Identity, isBuiltin, MARKETPLACE_FILE, marketplaceId, OFFICIAL, slugOf } from '../core/theme.ts'
 import { mark } from '../core/trace.ts'
 import { writeAtomic } from './edits.ts'
 import { readLocal, warning } from './local.ts'
@@ -229,7 +229,7 @@ export function archiveId(source: string, archive: Archive): string {
 
 export function idOf(homes: Homes, source: string): string {
   if (source === BUILTIN) {
-    return BUILTIN
+    return OFFICIAL
   }
 
   return isLocal(source)

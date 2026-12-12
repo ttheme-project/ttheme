@@ -4,7 +4,7 @@ import { BROWSE_PATH } from '@/lib/gallery'
 import { BUILTIN, faceOf, paint, type Shade, type Theme, type WorkRef } from '@/lib/themes'
 import { slugOf } from '../../src/core/theme.ts'
 
-const FIRST = 'ttheme/hatsune-miku'
+const FIRST = `${BUILTIN}/vocaloid/hatsune-miku`
 
 export const WORN_FACETS = '--k0:var(--bg);--k1:var(--a0);--k2:var(--se);--k3:var(--cu);--k4:var(--a1);--k5:var(--a5)'
 

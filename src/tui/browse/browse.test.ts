@@ -5,6 +5,7 @@ import cells from 'fast-string-width'
 import type { Work } from '../../core/commons.ts'
 import type { PaletteEntry } from '../../core/manifest.ts'
 import type { NameHit } from '../../core/names.ts'
+import { OFFICIAL } from '../../core/theme.ts'
 import type { Listed, ListedPalette, ListedWork, Listing } from '../../store/marketplace-index.ts'
 import { BrowsePanel } from './browse.ts'
 import type { BrowseIo, Marketplace } from './types.ts'
@@ -36,7 +37,7 @@ function marketplace(source: string, id: string, names: string[], auto = false):
     source,
     id,
     shown: source === 'ttheme' ? 'the built-in marketplace' : `github.com/${source}`,
-    entries: names.map((n) => entry(`${id}/${n}`, id === 'ttheme' ? `starfall/${n}` : undefined)),
+    entries: names.map((n) => (id === OFFICIAL ? entry(`${id}/starfall/${n}`, `starfall/${n}`) : entry(`${id}/${n}`))),
     works: [],
     auto,
     status: source === 'ttheme' ? 'updates with ttheme' : 'updated just now',
@@ -65,7 +66,7 @@ function listing(...marketplaces: Listed[]): Listing {
   return { marketplaces }
 }
 
-const builtin = marketplace('ttheme', 'ttheme', ['orla', 'quill'])
+const builtin = marketplace('ttheme', OFFICIAL, ['orla', 'quill'])
 const pastel = marketplace('alice/ttheme-pastel', 'alice@pastel', ['dusk', 'dawn'])
 
 const FRAME = '\u0001'
@@ -212,7 +213,7 @@ async function drive(
   const panel = new BrowsePanel({
     marketplaces: opts.marketplaces ?? [builtin, pastel],
     kept: [],
-    installed: opts.installed ?? ['ttheme/orla', 'alice@pastel/dusk'],
+    installed: opts.installed ?? ['ttheme-project@ttheme/starfall/orla', 'alice@pastel/dusk'],
     works,
     ...(opts.updates ? { updates: opts.updates } : {}),
     due: opts.due ?? [],
@@ -266,12 +267,12 @@ const AUTO = [DOWN, RIGHT, UP, UP, '\r']
 
 test('a marketplace opens in the panel beside the cards from 94 columns, and over them in a narrower window', async () => {
   const wide = await drive([...ORLA, '\x03'])
-  assert.match(wide.last, /╭─ ttheme ─+╮$/m)
-  assert.match(wide.last, /^ {4}● ttheme +│/m)
+  assert.match(wide.last, /╭─ ttheme-project@ttheme ─+╮$/m)
+  assert.match(wide.last, /^ {4}● ttheme-project@ttheme +│/m)
   assert.match(wide.last, /│ ▌ {4}● orla +│$/m)
   const narrow = await drive([...ORLA, '\x03'], { columns: 80 })
-  assert.doesNotMatch(narrow.last, /● ttheme/)
-  assert.match(narrow.last, /^ ╭─ ttheme ─+╮$/m)
+  assert.doesNotMatch(narrow.last, /● ttheme-project@ttheme/)
+  assert.match(narrow.last, /^ ╭─ ttheme-project@ttheme ─+╮$/m)
   assert.match(narrow.last, /^ │ ▌ {4}● orla +│$/m)
 })
 
@@ -290,10 +291,10 @@ test('the Remove marketplace row asks first, and on yes takes the marketplace of
   assert.deepEqual(panel.removes, ['alice/ttheme-pastel'])
   assert.ok(panel.picked.has('alice@pastel/dusk'))
   assert.match(frames, /Remove alice@pastel\? Its installed palettes stay installed {3}y remove {3}n keep +esc back/)
-  const gone = await drive([...REMOVE, '\x1b', 'n'], { installed: ['ttheme/orla'] })
+  const gone = await drive([...REMOVE, '\x1b', 'n'], { installed: ['ttheme-project@ttheme/starfall/orla'] })
   assert.deepEqual(gone.panel.removes, ['alice/ttheme-pastel'])
   assert.doesNotMatch(gone.last, /^ {4}[●○] alice@pastel/m)
-  assert.match(gone.last, /^ ▌ {2}● ttheme +│/m)
+  assert.match(gone.last, /^ ▌ {2}● ttheme-project@ttheme +│/m)
   const kept = await drive([DOWN, RIGHT, UP, '\r', 'n', '\x1b', '\x1b'])
   assert.deepEqual(kept.panel.removes, [])
   assert.match(kept.frames, /\[BROWSE\] alice@pastel kept {3}enter remove/)
@@ -739,7 +740,7 @@ test('enter with something staged opens a review of it, and esc goes back to the
   assert.match(frames, /Review changes/)
   assert.match(frames, /Marketplaces \(1\)/)
   assert.match(frames, /Palettes \(1 to install\)/)
-  assert.match(frames, /\+ ttheme\/quill +Starfall/)
+  assert.match(frames, /\+ ttheme-project@ttheme\/starfall\/quill +Starfall/)
   assert.match(frames, /\[BROWSE \(APPLY\)\] enter apply +esc back/)
   const first = frames.indexOf('Review changes')
   assert.ok(frames.indexOf('Browse (', first) > 0)
@@ -759,19 +760,19 @@ test('enter takes a marketplace into the panel, typing lands on the first match 
   const opened = await drive(['\r', '\x1b', '\x1b'])
   assert.equal(opened.result, 'cancel')
   assert.match(opened.frames, /│ ▌ {2}▸ Starfall \(1\/2\) +│$/m)
-  assert.match(opened.last, /^ ▌ {2}● ttheme +│/m)
+  assert.match(opened.last, /^ ▌ {2}● ttheme-project@ttheme +│/m)
   const filtered = await drive(['q', 'u', '\x1b', '\x1b', '\x1b'])
   assert.equal(filtered.result, 'cancel')
   assert.match(filtered.frames, /│ ⌕ qu_ +│[\s\S]*│ ▌ {4}○ quill +│$/m)
   assert.match(filtered.frames, /│ ⌕ Search…[^\n]*\n[\s\S]*│ ▌ {4}○ quill +│$/m)
-  assert.match(filtered.last, /^ ▌ {2}● ttheme +│/m)
+  assert.match(filtered.last, /^ ▌ {2}● ttheme-project@ttheme +│/m)
 })
 
 test('? shows the keys and marks over the list until ? or esc, typing filters them, and enter runs the one chosen', async () => {
   const { last, frames, panel } = await drive(['?', ' ', '?', '\x1b'], { rows: 30 })
   assert.match(frames, /Type to filter/)
   assert.doesNotMatch(last, /Type to filter/)
-  assert.deepEqual([...panel.picked].sort(), ['alice@pastel/dusk', 'ttheme/orla'])
+  assert.deepEqual([...panel.picked].sort(), ['alice@pastel/dusk', 'ttheme-project@ttheme/starfall/orla'])
   const ran = await drive(['?', ...'search'.split(''), '\r', '\x03'])
   assert.match(ran.frames, /▶ Marketplaces +enter on ⌕ Search +Find one on GitHub/)
   assert.doesNotMatch(ran.frames.split('\u0001').at(-2) ?? '', /space +Pick or unpick/)

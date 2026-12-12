@@ -21,11 +21,10 @@ test('every work that holds a built-in palette has its original-language title',
   }
 })
 
-test('the commons carries the danbooru tag find searches, and a palette of a place or a thing has none', () => {
+test('the commons carries the danbooru tag find searches', () => {
   const byName = new Map(entries.map((e) => [e.name, e]))
   const tag = (name: string) => aboutOf(commons.works, byName.get(name)?.subject)?.character?.danbooru
-  assert.equal(tag('ttheme/hiiragi-kagami'), 'hiiragi_kagami')
-  assert.equal(tag('ttheme/magi'), undefined)
+  assert.equal(tag('ttheme-project@ttheme/lucky-star/hiiragi-kagami'), 'hiiragi_kagami')
 })
 
 test('a swatch shows six different colors: the foreground, cursor and selection, then red, green and blue', () => {

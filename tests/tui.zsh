@@ -16,9 +16,9 @@ typeset -gi PAINTED=0
 
 typeset -gA STATES=(
   empty  ''
-  few    'ttheme/korund ttheme/kipa'
-  marketplace 'ttheme/korund fix@shop/arcade fix@shop/dusk'
-  pinned 'ttheme/korund ttheme/kipa'
+  few    'ttheme-project@ttheme/lumen-song/korund ttheme-project@ttheme/briarwood-rocks/kipa'
+  marketplace 'ttheme-project@ttheme/lumen-song/korund fix@shop/neon/arcade fix@shop/dusk'
+  pinned 'ttheme-project@ttheme/lumen-song/korund ttheme-project@ttheme/briarwood-rocks/kipa'
 )
 
 typeset -ga SCENARIOS=(
@@ -82,7 +82,7 @@ fixture_home() {
   fi
   if [[ $state == pinned ]]; then
     mkdir -p $home/work/.git $home/work/api/v2 $home/work/site $home/notes
-    print -l '~/work/**  ttheme/korund' '~/work/site  ttheme/kipa' '~/notes/**  ttheme/rue' '/nonexistent-ttheme/archive/**  ttheme/kipa' 'ssh:teal  ttheme/korund' 'ssh:*.prod  ttheme/kipa' > $home/ttheme/pins
+    print -l '~/work/**  ttheme-project@ttheme/lumen-song/korund' '~/work/site  ttheme-project@ttheme/briarwood-rocks/kipa' '~/notes/**  ttheme-project@ttheme/briarwood-rocks/rue' '/nonexistent-ttheme/archive/**  ttheme-project@ttheme/briarwood-rocks/kipa' 'ssh:teal  ttheme-project@ttheme/lumen-song/korund' 'ssh:*.prod  ttheme-project@ttheme/briarwood-rocks/kipa' > $home/ttheme/pins
   fi
   print -r -- $home
 }

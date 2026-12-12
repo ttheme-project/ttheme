@@ -317,7 +317,7 @@ __tt_pv_row() {
   fi
   name=${t##*/} ind="   "
   [[ ${rtop[$1]} == */* ]] && ind="     "
-  [[ ${t%%/*} != ttheme ]] && (( ${+TTHEME_WORK_NAME[${rtop[$1]}]} )) && by=${t%%/*}
+  [[ ${t%%/*} != $TTHEME_OFFICIAL ]] && (( ${+TTHEME_WORK_NAME[${rtop[$1]}]} )) && by=${t%%/*}
   (( ${TTHEME_TUNED[(Ie)$t]} )) && w=-2
   (( ${(m)#name} > lw - 17 - ${#ind} + w )) && name="${name[1,lw-18-${#ind}+w]}…"
   __tt_pv_hl "$name" "$base"
@@ -1852,8 +1852,8 @@ __tt_pv_draw() {
 
 __tt_pv_markets() {
   local LC_ALL=C
-  local -a rest=(${@:#ttheme})
-  reply=(${(M)@:#ttheme} ${(o)rest})
+  local -a rest=(${@:#$TTHEME_OFFICIAL})
+  reply=(${(M)@:#$TTHEME_OFFICIAL} ${(o)rest})
 }
 
 __tt_pv_tops() {

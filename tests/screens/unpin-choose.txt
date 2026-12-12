@@ -1,4 +1,4 @@
-ttheme: unknown palette 'ttheme/rue' pinned to ~/notes/**
+ttheme: unknown palette 'ttheme-project@ttheme/briarwood-rocks/rue' pinned to ~/notes/**
 [UNPIN]  This directory  [~/work]   ←→ choose   enter unpin   esc keep
 ~/work            korund  and below  × unpin
 └── site/ ← here  kipa    this directory

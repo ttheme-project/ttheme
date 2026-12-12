@@ -42,7 +42,7 @@ import {
 import { isRecord } from '../core/record.ts'
 import { CLOSED, paperOf, type Sides, STICKERING, sidesOf, stickered } from '../core/sticker.ts'
 import { inert } from '../core/text.ts'
-import { BUILTIN, echo, stem as fileStem, POSITIONS, type SharedPicture } from '../core/theme.ts'
+import { echo, stem as fileStem, POSITIONS, type SharedPicture } from '../core/theme.ts'
 import { listing, writeAtomic } from '../store/edits.ts'
 import { type DataHome, ttData } from '../store/paths.ts'
 import { CONF_FIT, CONF_IMAGE, CONF_INCLUDE, CONF_OPACITY, CONF_OPTIONAL, CONF_POSITION } from './conf.ts'
@@ -910,13 +910,11 @@ function legacyPicture(name: string, text: string | undefined, originals: string
 }
 
 function namedBy(stem: string): string {
-  const [first, second, third, ...more] = stem.split('--')
+  const [owner, marketplace, ...rest] = stem.split('--')
 
-  if (first && second && third && more.length === 0) {
-    return `${first}@${second}/${third}`
-  }
-
-  return first === BUILTIN && second && third === undefined ? `${first}/${second}` : stem
+  return owner && marketplace && (rest.length === 1 || rest.length === 2)
+    ? `${owner}@${marketplace}/${rest.join('/')}`
+    : stem
 }
 
 function listedPictures(dir: string, stem: string, text: string, originals: string[]): Rack | undefined {

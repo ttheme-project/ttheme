@@ -16,8 +16,8 @@ function shade(background: string, foreground: string): Shade {
 function theme(name: string): Theme {
   return {
     ...shade('#101010', '#f0f0f0'),
-    id: `ttheme/${name}`,
-    marketplace: 'ttheme',
+    id: `ttheme-project@ttheme/${name}`,
+    marketplace: 'ttheme-project@ttheme',
     name,
     subject: null,
     work: null,

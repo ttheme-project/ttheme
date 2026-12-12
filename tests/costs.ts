@@ -29,7 +29,7 @@ const ACTIONS: Action[] = [
   {
     id: 'pin',
     async run(p, tab) {
-      p.pin('work', 'ttheme/kita-ikuyo')
+      p.pin('work', 'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo')
       await p.type(tab, 'mkdir -p ~/work && cd ~/work')
     },
   },

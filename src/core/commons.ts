@@ -4,10 +4,10 @@ import { need } from './need.ts'
 import { isRecord } from './record.ts'
 import { escaped, quoted } from './text.ts'
 import {
-  BUILTIN,
   characterIdOf,
   echo,
   fail,
+  isBuiltin,
   oddKeys,
   publisherOf,
   slugOf,
@@ -187,7 +187,7 @@ function elsewhere(character: Character, home: string): Character {
 }
 
 export function workIdProblem(id: string): string | undefined {
-  return slugProblem(id) ?? (id === BUILTIN ? `cannot be ${BUILTIN}, the built-in marketplace's name` : undefined)
+  return slugProblem(id)
 }
 
 export function readWork(file: string, source: string, id: string, foreign = false): Work {
@@ -486,7 +486,7 @@ function cmp(a: string, b: string): number {
 }
 
 function publisherRank(name: string): number {
-  return publisherOf(name) === BUILTIN ? 0 : 1
+  return isBuiltin(name) ? 0 : 1
 }
 
 export function worldOrder<T extends { name: string; subject?: string }>(

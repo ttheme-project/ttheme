@@ -19,7 +19,7 @@ function theme(mode: 'dark' | 'light'): Theme {
 
   return {
     ...made,
-    id: 'ttheme/x',
+    id: 'ttheme-project@ttheme/x',
     marketplace: 'ttheme',
     name: 'x',
     subject: null,

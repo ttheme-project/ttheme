@@ -61,7 +61,7 @@ const SUBJECTS = [
   'starfall/wren',
   'glass-arcade/lumi',
   'ttheme',
-  'ttheme/wren',
+  'ttheme-project@ttheme/wren',
   'Starfall',
   'a--b',
   'a/b/c',
@@ -69,12 +69,14 @@ const SUBJECTS = [
 ]
 
 const NAMES = [
-  'ttheme/wren',
+  'ttheme-project@ttheme/wren',
   'alice@dust/wren',
   'wren',
   'ttheme@dust/wren',
   'alice/wren',
   'alice@dust/wren/x',
+  'alice@dust/wren/x/y',
+  'ttheme/wren',
   'Alice@dust/wren',
 ]
 

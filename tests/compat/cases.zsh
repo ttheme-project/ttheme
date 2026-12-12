@@ -301,7 +301,7 @@ __cc_profiled() {
     return
   fi
   for name in $names; do
-    files+=($dir/ttheme-${${name/@/--}/\//--}.colorscheme)
+    files+=($dir/ttheme-${${name//@/--}//\//--}.colorscheme)
     kept+=($CC_DIR/kept.${#files}.colorscheme)
     cp $files[-1] $kept[-1]
   done

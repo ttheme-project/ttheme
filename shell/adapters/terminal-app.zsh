@@ -80,7 +80,7 @@ __tt_terminal_switch() {
 
 __tt_terminal_version() {
   local -A v=(${=TTHEME_TERMINAL_VERSIONS})
-  REPLY="$1 ${v[${${1/@/--}/\//--}]:--}"
+  REPLY="$1 ${v[${${1//@/--}//\//--}]:--}"
 }
 
 __tt_terminal_wear() {
@@ -226,7 +226,7 @@ __tt_terminal_view() {
   local name=$1 pal=${1%:*} img out place stem key REPLY
   local -a wh fr held
   local -i W=$(( pw * bgcw )) H=$(( ph * bgch ))
-  stem=${${pal/@/--}/\//--}
+  stem=${${pal//@/--}//\//--}
   held=($TTHEME_DATA/terminals/terminal-app/ttheme-$stem.*.png(N))
   (( ${#held} && W && H )) || return 1
   __tt_bg_load $name

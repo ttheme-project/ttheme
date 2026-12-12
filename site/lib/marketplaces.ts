@@ -4,7 +4,7 @@ import type { Marketplace } from '@/lib/themes'
 import snapshot from '@/marketplaces.json' with { type: 'json' }
 import { mergeWorks, type Work, worldOrder } from '../../src/core/commons.ts'
 import type { PaletteEntry } from '../../src/core/manifest.ts'
-import { slugOf } from '../../src/core/theme.ts'
+import { tailOf } from '../../src/core/theme.ts'
 import type { ListedWork, Shown } from '../../src/store/marketplace-index.ts'
 
 interface Stock {
@@ -21,7 +21,7 @@ function stockOf({ palettes, works, ...shown }: Shown): Stock {
   const known: Shelves = { works: mergeWorks(commons.works, works.map(proposed)), commons: shelves.commons }
 
   const entries = worldOrder(
-    palettes.map((entry) => ({ ...entry, name: `${shown.id}/${slugOf(entry.name)}` })),
+    palettes.map((entry) => ({ ...entry, name: `${shown.id}/${tailOf(entry.name)}` })),
     known.works,
   )
 

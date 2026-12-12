@@ -17,7 +17,7 @@
       "type": "string"
     },
     "name": {
-      "description": "The marketplace's name: its palettes are <owner>@<name>/<palette>, where the owner is the repository's owner on GitHub. The built-in marketplace alone is named ttheme, and its palettes ttheme/<palette>\nhttps://ttheme.dev/docs/guide/make#publish-a-marketplace",
+      "description": "The marketplace's name: its palettes are <owner>@<name>/<work>/<palette>, or <owner>@<name>/<palette> for one of no work, where the owner is the repository's owner on GitHub\nhttps://ttheme.dev/docs/guide/make#publish-a-marketplace",
       "type": "string",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
       "maxLength": 40

@@ -245,7 +245,7 @@ measure() {
   hook=$(mktemp "${TMPDIR:-/tmp}/ttheme-compat.XXXXXX")
   print -rl -- "typeset -g CC_ADAPTER=$ADAPTER[$term] CC_TITLE=$title" "source ${(q)ROOT}/tests/compat/cases.zsh" > $hook
   MEASURING=($term $was)
-  if ! env $env zsh $ROOT/tests/sandbox.zsh --behind ${=FLAG[$term]} --zshenv $hook ttheme/hatsune-miku ttheme/souryuu-asuka-langley ttheme/ayanami-rei > /dev/null; then
+  if ! env $env zsh $ROOT/tests/sandbox.zsh --behind ${=FLAG[$term]} --zshenv $hook ttheme-project@ttheme/vocaloid/hatsune-miku ttheme-project@ttheme/evangelion/souryuu-asuka-langley ttheme-project@ttheme/evangelion/ayanami-rei > /dev/null; then
     rm -f $hook
     { quit $term $was } always { MEASURING=() }
     print -u2 "$term: the sandbox never started it"

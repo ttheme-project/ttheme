@@ -42,7 +42,7 @@ import { freshnessAt, localIdentity, readTries, WORKS_LIST } from './sources.ts'
 
 function entry(partial: Partial<PaletteEntry> = {}): PaletteEntry {
   return {
-    name: 'ttheme/tamsin',
+    name: 'ttheme-project@ttheme/tamsin',
     subject: 'tidewater/tamsin',
     background: '#11191c',
     foreground: '#e3e2e7',
@@ -72,7 +72,7 @@ test('parseBuiltin rejects a document without its version, gate or palettes, and
   assert.throws(() => parseBuiltin('{"version":"0.1.0","gate":[]}'), /no version, gate or palettes/)
   assert.throws(() => parseBuiltin('<html>'), /not valid JSON/)
   assert.throws(() => parseBuiltin(builtinJson([entry({ ansi: ['#808080'] })])), /16 ANSI colors/)
-  assert.equal(parseBuiltin(builtinJson([entry()])).palettes[0]?.name, 'ttheme/tamsin')
+  assert.equal(parseBuiltin(builtinJson([entry()])).palettes[0]?.name, 'ttheme-project@ttheme/tamsin')
 })
 
 test('parseBuiltin refuses an entry whose name or subject would reach a path or a config line', () => {
@@ -104,7 +104,7 @@ test('readMarketplaces can take the bundled palettes and works, so an upgrade ne
   const read = readMarketplaces(at, false, bundled)
   assert.deepEqual(
     read.palettes.map((p) => p.name),
-    ['ttheme/tamsin'],
+    ['ttheme-project@ttheme/tamsin'],
   )
   assert.deepEqual(
     read.works.map((w) => w.id),
@@ -132,7 +132,7 @@ test('an installed palette from a marketplace keeps its colors until its update 
   const view = new Map(untuned(at, manifest, false).palettes.map((e) => [e.name, e]))
   assert.equal(view.get('ann@pastel/dusk')?.background, '#11191c')
   assert.equal(view.get('ann@pastel/dusk')?.subject, 'pastel/dawn')
-  assert.equal(view.get('ttheme/tamsin')?.background, '#000000')
+  assert.equal(view.get('ttheme-project@ttheme/tamsin')?.background, '#000000')
   assert.equal(view.get('ann@pastel/dawn')?.background, '#000000')
   assert.deepEqual(
     updatesOf(at.dataHome, manifest).map((e) => e.name),
@@ -195,12 +195,12 @@ test('gateFailures measures the colors, never a gate stored before the rules it 
 
 test('search matches the palette, its work and its character’s names', () => {
   const works = [TIDEWATER, STARFALL]
-  const palettes = [entry(), entry({ name: 'ttheme/orla', subject: 'starfall/orla' })]
+  const palettes = [entry(), entry({ name: 'ttheme-project@ttheme/orla', subject: 'starfall/orla' })]
   const found = (query: string) => search(palettes, works, query).map((p) => p.name)
-  assert.deepEqual(found('tidewater'), ['ttheme/tamsin'])
-  assert.deepEqual(found('潮'), ['ttheme/tamsin'])
-  assert.deepEqual(found('白砂'), ['ttheme/tamsin'])
-  assert.deepEqual(found('starfall'), ['ttheme/orla'])
+  assert.deepEqual(found('tidewater'), ['ttheme-project@ttheme/tamsin'])
+  assert.deepEqual(found('潮'), ['ttheme-project@ttheme/tamsin'])
+  assert.deepEqual(found('白砂'), ['ttheme-project@ttheme/tamsin'])
+  assert.deepEqual(found('starfall'), ['ttheme-project@ttheme/orla'])
 })
 
 test('booruTags finds the characters whose danbooru tag holds what was typed, this palette and its work first', () => {
@@ -217,28 +217,42 @@ test('booruTags finds the characters whose danbooru tag holds what was typed, th
     { id: 'lantern-row', name: 'Lantern Row!', characters: [{ id: 'pip', danbooru: 'pip_quill' }] },
   ]
 
-  const at = (slug: string, work: string) => entry({ name: `ttheme/${slug}`, subject: `${work}/${slug}` })
+  const at = (slug: string, work: string) =>
+    entry({ name: `ttheme-project@ttheme/${work}/${slug}`, subject: `${work}/${slug}` })
+
   const quill = at('quill', 'moon-tide')
   const juno = at('juno', 'moon-tide')
   const pip = at('pip', 'lantern-row')
   const none = at('none', 'moon-tide')
   assert.deepEqual(
     booruTags([pip, juno, none, quill], works, quill, 'QUIL').map((p) => p.name),
-    ['ttheme/quill', 'ttheme/pip'],
+    ['ttheme-project@ttheme/moon-tide/quill', 'ttheme-project@ttheme/lantern-row/pip'],
   )
   assert.deepEqual(
     booruTags([pip, juno, quill], works, juno, 'u').map((p) => p.name),
-    ['ttheme/juno', 'ttheme/quill', 'ttheme/pip'],
+    [
+      'ttheme-project@ttheme/moon-tide/juno',
+      'ttheme-project@ttheme/moon-tide/quill',
+      'ttheme-project@ttheme/lantern-row/pip',
+    ],
   )
 })
 
 test('a palette typed without its marketplace is the one palette of that name, the installed one when there are several', () => {
-  const palettes = [entry({ name: 'ttheme/wren' }), entry({ name: 'kai@dust/wren' }), entry({ name: 'ttheme/pip' })]
+  const palettes = [
+    entry({ name: 'ttheme-project@ttheme/wren' }),
+    entry({ name: 'kai@dust/wren' }),
+    entry({ name: 'ttheme-project@ttheme/pip' }),
+  ]
+
   assert.equal(find(palettes, 'kai@dust/wren').name, 'kai@dust/wren')
-  assert.equal(find(palettes, 'pip').name, 'ttheme/pip')
+  assert.equal(find(palettes, 'pip').name, 'ttheme-project@ttheme/pip')
   assert.equal(find(palettes, 'wren', ['kai@dust/wren']).name, 'kai@dust/wren')
-  assert.throws(() => find(palettes, 'wren'), /wren is ttheme\/wren, kai@dust\/wren \(name the one you mean\)/)
-  assert.throws(() => find(palettes, 'wren', ['ttheme/wren', 'kai@dust/wren']), /name the one you mean/)
+  assert.throws(
+    () => find(palettes, 'wren'),
+    /wren is ttheme-project@ttheme\/wren, kai@dust\/wren \(name the one you mean\)/,
+  )
+  assert.throws(() => find(palettes, 'wren', ['ttheme-project@ttheme/wren', 'kai@dust/wren']), /name the one you mean/)
   assert.throws(() => find(palettes, 'orla'), /no palette named orla/)
 })
 
@@ -261,7 +275,7 @@ test('readMarketplaces lays the built-in palettes, each added marketplace and th
     builtin: {
       version: '0.1.0',
       gate: [],
-      palettes: [entry(), entry({ name: 'ttheme/bram', subject: 'tidewater/bram' })],
+      palettes: [entry(), entry({ name: 'ttheme-project@ttheme/bram', subject: 'tidewater/bram' })],
     },
     commons: { works: [TIDEWATER] },
   })
@@ -271,8 +285,8 @@ test('readMarketplaces lays the built-in palettes, each added marketplace and th
     JSON.stringify({
       files: {
         'ttheme-marketplace.toml': 'name = "pastel"\n\n[owner]\nname = "someone"\n',
-        'sets/pastel.toml': setText([{ slug: 'old', text: own('ann@pastel/old', 'pastel/old') }]),
-        'sets/ebb.toml': setText([{ slug: 'fan', text: own('ann@pastel/fan', 'tidewater/tamsin') }]),
+        'sets/pastel.toml': setText([{ slug: 'old', text: own('ann@pastel/pastel/old', 'pastel/old') }]),
+        'sets/ebb.toml': setText([{ slug: 'fan', text: own('ann@pastel/tidewater/fan', 'tidewater/tamsin') }]),
         'sets/night/deep.toml': setText([{ slug: 'deep', text: own('ann@pastel/deep') }]),
         'sets/broken.toml': 'not toml at all',
         'works/pastel.toml': 'name = "Pastel"\n[[character]]\nid = "old"\n',
@@ -286,7 +300,7 @@ test('readMarketplaces lays the built-in palettes, each added marketplace and th
   writeFileSync(join(local, 'ttheme-marketplace.toml'), 'name = "dust"\n\n[owner]\nname = "kai"\n')
   writeFileSync(
     join(local, 'sets', 'starfall.toml'),
-    setText([{ slug: 'wren', text: own('kai@dust/wren', 'starfall/wren') }]),
+    setText([{ slug: 'wren', text: own('kai@dust/starfall/wren', 'starfall/wren') }]),
   )
   writeFileSync(join(local, 'works', 'starfall.toml'), 'name = "Starfall"\n[[character]]\nid = "wren"\n')
   writeKept(at.dataHome, [entry({ name: 'bob@x/gone', subject: undefined })])
@@ -294,10 +308,10 @@ test('readMarketplaces lays the built-in palettes, each added marketplace and th
   assert.deepEqual(
     manifest.palettes.map((p) => [p.name, shelfOf(p, manifest.works)]),
     [
-      ['ttheme/tamsin', 'ttheme / Tidewater'],
-      ['ttheme/bram', 'ttheme / Tidewater'],
-      ['ann@pastel/fan', 'ann@pastel / Tidewater'],
-      ['ann@pastel/old', 'ann@pastel / Pastel'],
+      ['ttheme-project@ttheme/tamsin', 'ttheme-project@ttheme / Tidewater'],
+      ['ttheme-project@ttheme/bram', 'ttheme-project@ttheme / Tidewater'],
+      ['ann@pastel/tidewater/fan', 'ann@pastel / Tidewater'],
+      ['ann@pastel/pastel/old', 'ann@pastel / Pastel'],
     ],
   )
   assert.equal(manifest.works.find((w) => w.id === 'tidewater')?.name, 'Tidewater')
@@ -308,10 +322,17 @@ test('readMarketplaces lays the built-in palettes, each added marketplace and th
   const all = available(at, manifest)
   assert.deepEqual(
     all.palettes.map((p) => p.name),
-    ['ttheme/tamsin', 'ttheme/bram', 'ann@pastel/fan', 'ann@pastel/old', 'kai@dust/wren', 'bob@x/gone'],
+    [
+      'ttheme-project@ttheme/tamsin',
+      'ttheme-project@ttheme/bram',
+      'ann@pastel/tidewater/fan',
+      'ann@pastel/pastel/old',
+      'kai@dust/starfall/wren',
+      'bob@x/gone',
+    ],
   )
   assert.equal(
-    shelfOf(all.palettes.find((p) => p.name === 'kai@dust/wren') ?? { name: '' }, all.works),
+    shelfOf(all.palettes.find((p) => p.name === 'kai@dust/starfall/wren') ?? { name: '' }, all.works),
     'kai@dust / Starfall',
   )
   assert.equal(shelfOf(all.palettes.find((p) => p.name === 'bob@x/gone') ?? { name: '' }, all.works), 'bob@x')
@@ -375,9 +396,9 @@ test('a kept palette some code would trip on later is left out, and installed.js
 
   writeFileSync(
     join(at.configHome, 'ttheme', 'installed.json'),
-    '{"terminals":[],"palettes":["ttheme/orla",1,null,{}]}',
+    '{"terminals":[],"palettes":["ttheme-project@ttheme/orla",1,null,{}]}',
   )
-  assert.deepEqual(readInstalled(at).palettes, ['ttheme/orla'])
+  assert.deepEqual(readInstalled(at).palettes, ['ttheme-project@ttheme/orla'])
 
   writeFileSync(join(at.configHome, 'ttheme', 'installed.json'), '{')
   assert.throws(

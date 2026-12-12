@@ -71,9 +71,9 @@ export function filled(partial: Colors): Colors {
 }
 
 export function stemName(stemmed: string): string {
-  const parts = stemmed.split('--')
+  const [owner, marketplace, ...rest] = stemmed.split('--')
 
-  return parts.length === 3 ? `${parts[0]}@${parts[1]}/${parts[2]}` : parts.join('/')
+  return owner && marketplace && rest.length > 0 ? `${owner}@${marketplace}/${rest.join('/')}` : stemmed
 }
 
 const tables = new Map<string, { stamp: string; palettes: Map<string, Colors> }>()

@@ -76,7 +76,7 @@
   ],
   "palettes": [
     {
-      "name": "ttheme/briony",
+      "name": "ttheme-project@ttheme/briarwood-rocks/briony",
       "subject": "briarwood-rocks/briony",
       "background": "#201517",
       "foreground": "#fadbe1",
@@ -132,7 +132,7 @@
       }
     },
     {
-      "name": "ttheme/kestra",
+      "name": "ttheme-project@ttheme/lumen-song/kestra",
       "subject": "lumen-song/kestra",
       "background": "#19161e",
       "foreground": "#e8dff1",
@@ -188,7 +188,7 @@
       }
     },
     {
-      "name": "ttheme/kipa",
+      "name": "ttheme-project@ttheme/briarwood-rocks/kipa",
       "subject": "briarwood-rocks/kipa",
       "background": "#201513",
       "foreground": "#fddbd6",
@@ -244,7 +244,7 @@
       }
     },
     {
-      "name": "ttheme/korund",
+      "name": "ttheme-project@ttheme/lumen-song/korund",
       "subject": "lumen-song/korund",
       "background": "#13181e",
       "foreground": "#dae3f1",
@@ -300,7 +300,7 @@
       }
     },
     {
-      "name": "ttheme/rue",
+      "name": "ttheme-project@ttheme/briarwood-rocks/rue",
       "subject": "briarwood-rocks/rue",
       "background": "#19180d",
       "foreground": "#e7e3c8",
@@ -356,7 +356,7 @@
       }
     },
     {
-      "name": "ttheme/tamsine",
+      "name": "ttheme-project@ttheme/lumen-song/tamsine",
       "subject": "lumen-song/tamsine",
       "background": "#1b161d",
       "foreground": "#eddeef",

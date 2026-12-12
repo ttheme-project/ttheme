@@ -52,7 +52,7 @@ function bundleFixture() {
   return {
     version: '0.0.0',
     gate: [],
-    palettes: [palette('ttheme/ember'), palette('ttheme/juno', 'starfall/juno')],
+    palettes: [palette('ttheme-project@ttheme/ember'), palette('ttheme-project@ttheme/juno', 'starfall/juno')],
   }
 }
 
@@ -182,7 +182,7 @@ test('applyInit leaves a fresh install with an empty table and no terminal theme
   const bundled = readBundled(paths)
   assert.deepEqual(
     bundled.builtin.palettes.map((e) => e.name),
-    ['ttheme/ember', 'ttheme/juno'],
+    ['ttheme-project@ttheme/ember', 'ttheme-project@ttheme/juno'],
   )
   assert.deepEqual(
     bundled.commons.works.map((w) => w.id),
@@ -226,10 +226,10 @@ test('applyInit seeds config.zsh once and keeps user edits on rerun', () => {
 test('init wears the first palette and leaves the new-tab setting at its default', () => {
   const paths = makeFixture()
   const tab = /^(?:# )?: \$\{TTHEME_TAB_PALETTE:=(\w+)\}$/m
-  applyInit(planInit(options({ palettes: ['ttheme/ember', 'ttheme/juno'] }), paths))
+  applyInit(planInit(options({ palettes: ['ttheme-project@ttheme/ember', 'ttheme-project@ttheme/juno'] }), paths))
   assert.match(
     readFileSync(join(ttTerminals(paths.dataHome), 'ghostty.conf'), 'utf8'),
-    /^theme = ttheme-ttheme--ember\.dark$/m,
+    /^theme = ttheme-ttheme-project--ttheme--ember\.dark$/m,
   )
   assert.equal(readFileSync(join(paths.configHome, 'ttheme', 'config.zsh'), 'utf8').match(tab)?.[1], 'off')
 })
@@ -240,17 +240,17 @@ test('init writes the mode it was given, and every palette is worn in it from th
 
   const worn = () => {
     const [, background, foreground] =
-      /^ {2}ttheme\/ember +"(#[0-9a-f]{6}) (#[0-9a-f]{6})/m.exec(
+      /^ {2}ttheme-project@ttheme\/ember +"(#[0-9a-f]{6}) (#[0-9a-f]{6})/m.exec(
         readFileSync(join(ttShell(paths.dataHome), 'palettes.zsh'), 'utf8'),
       ) ?? []
 
     return modeOf({ background: background as string, foreground: foreground as string })
   }
 
-  applyInit(planInit(options({ palettes: ['ttheme/ember'] }), paths))
+  applyInit(planInit(options({ palettes: ['ttheme-project@ttheme/ember'] }), paths))
   assert.match(readFileSync(config, 'utf8'), /^# : \$\{TTHEME_MODE:=dark\}$/m)
   assert.equal(worn(), 'dark')
-  applyInit(planInit(options({ palettes: ['ttheme/ember'], mode: 'light' }), paths))
+  applyInit(planInit(options({ palettes: ['ttheme-project@ttheme/ember'], mode: 'light' }), paths))
   assert.match(readFileSync(config, 'utf8'), /^: \$\{TTHEME_MODE:=light\}$/m)
   assert.equal(worn(), 'light')
   applyInit(planUpgrade(installedState(paths) as Installed, paths))
@@ -352,9 +352,9 @@ test('init writes its own alacritty block but never edits an alacritty.toml that
 
 test('an upgrade keeps what is installed and only replaces the layer', () => {
   const paths = makeFixture()
-  applyInit(planInit(options({ palettes: ['ttheme/ember', 'ttheme/juno'] }), paths))
+  applyInit(planInit(options({ palettes: ['ttheme-project@ttheme/ember', 'ttheme-project@ttheme/juno'] }), paths))
   const installedPath = join(paths.configHome, 'ttheme', 'installed.json')
-  const state = { ...JSON.parse(readFileSync(installedPath, 'utf8')), startup: 'ttheme/juno', off: true }
+  const state = { ...JSON.parse(readFileSync(installedPath, 'utf8')), startup: 'ttheme-project@ttheme/juno', off: true }
   writeFileSync(installedPath, JSON.stringify(state))
   const configPath = join(paths.configHome, 'ttheme', 'config.zsh')
   writeFileSync(
@@ -368,9 +368,9 @@ test('an upgrade keeps what is installed and only replaces the layer', () => {
   applyInit(planUpgrade(current, paths))
   assert.deepEqual(installedState(paths), {
     terminals: ['ghostty'],
-    startup: 'ttheme/juno',
+    startup: 'ttheme-project@ttheme/juno',
     off: true,
-    palettes: ['ttheme/ember', 'ttheme/juno'],
+    palettes: ['ttheme-project@ttheme/ember', 'ttheme-project@ttheme/juno'],
   })
   assert.equal(readFileSync(configPath, 'utf8'), settings)
   assert.equal(
@@ -381,7 +381,7 @@ test('an upgrade keeps what is installed and only replaces the layer', () => {
 
 test('an upgrade lets the new layer ask again whether Ghostty names the terminal in front', () => {
   const paths = makeFixture()
-  applyInit(planInit(options({ palettes: ['ttheme/juno'] }), paths))
+  applyInit(planInit(options({ palettes: ['ttheme-project@ttheme/juno'] }), paths))
   const stateDir = ttState(paths.stateHome)
   const blind = join(stateDir, 'ghostty', '.blind')
   mkdirSync(join(stateDir, 'ghostty'), { recursive: true })
@@ -398,12 +398,16 @@ test('an upgrade drops palettes no marketplace has any more, and a default among
   const paths = makeFixture()
 
   const plan = planUpgrade(
-    { terminals: ['ghostty'], startup: 'ttheme/gone', palettes: ['ttheme/juno', 'ttheme/gone'] },
+    {
+      terminals: ['ghostty'],
+      startup: 'ttheme-project@ttheme/gone',
+      palettes: ['ttheme-project@ttheme/juno', 'ttheme-project@ttheme/gone'],
+    },
     paths,
   )
 
-  assert.deepEqual(plan.installed, { terminals: ['ghostty'], palettes: ['ttheme/juno'] })
-  assert.match(plan.notes[0] ?? '', /^Dropped ttheme\/gone/)
+  assert.deepEqual(plan.installed, { terminals: ['ghostty'], palettes: ['ttheme-project@ttheme/juno'] })
+  assert.match(plan.notes[0] ?? '', /^Dropped ttheme-project@ttheme\/gone/)
 })
 
 test('there is no install to upgrade before the first init', () => {
@@ -412,11 +416,11 @@ test('there is no install to upgrade before the first init', () => {
 
 test('setting it up again keeps the marketplaces, their auto-update, the handle and what was installed from them', () => {
   const paths = makeFixture()
-  applyInit(planInit(options({ palettes: ['ttheme/juno'] }), paths))
+  applyInit(planInit(options({ palettes: ['ttheme-project@ttheme/juno'] }), paths))
   const dust = withMarketplaces(paths)
   const installedPath = join(paths.configHome, 'ttheme', 'installed.json')
   const marketplaces = ['ttheme', 'alice/pastel#v1', dust]
-  const palettes = ['ttheme/juno', 'alice@pastel/dusk', 'kai@moss/fern']
+  const palettes = ['ttheme-project@ttheme/juno', 'alice@pastel/dusk', 'kai@moss/fern']
   writeFileSync(
     installedPath,
     JSON.stringify({
@@ -432,7 +436,7 @@ test('setting it up again keeps the marketplaces, their auto-update, the handle 
   assert.ok(state)
   assert.deepEqual(
     againManifest(state, paths).palettes.map((e) => e.name),
-    ['ttheme/ember', ...palettes],
+    ['ttheme-project@ttheme/ember', ...palettes],
   )
   applyInit(planAgain(state, options({ terminals: ['ghostty', 'kitty'], palettes }), paths))
   assert.deepEqual(installedState(paths), {
@@ -451,11 +455,11 @@ test('setting it up again keeps the marketplaces, their auto-update, the handle 
 
 test('an upgrade keeps what came from marketplaces when the caches it finds are in a shape this ttheme does not read', () => {
   const paths = makeFixture()
-  applyInit(planInit(options({ palettes: ['ttheme/juno'] }), paths))
+  applyInit(planInit(options({ palettes: ['ttheme-project@ttheme/juno'] }), paths))
   const dust = withMarketplaces(paths)
   const home = join(paths.configHome, 'ttheme')
   const data = ttData(paths.dataHome)
-  const palettes = ['ttheme/juno', 'alice@pastel/dusk', 'kai@moss/fern']
+  const palettes = ['ttheme-project@ttheme/juno', 'alice@pastel/dusk', 'kai@moss/fern']
   const state = { terminals: ['ghostty' as const], marketplaces: ['ttheme', 'alice/pastel', dust], palettes }
   writeFileSync(join(home, 'installed.json'), JSON.stringify(state))
   sync(paths, readMarketplaces(paths), state)
@@ -493,9 +497,9 @@ function intoOldLayout(paths: InitPaths): void {
 
 test('an upgrade from the one-folder layout keeps what came from marketplaces and moves every file to its folder', () => {
   const paths = makeFixture()
-  applyInit(planInit(options({ palettes: ['ttheme/juno'] }), paths))
+  applyInit(planInit(options({ palettes: ['ttheme-project@ttheme/juno'] }), paths))
   const dust = withMarketplaces(paths)
-  const palettes = ['ttheme/juno', 'alice@pastel/dusk', 'kai@moss/fern']
+  const palettes = ['ttheme-project@ttheme/juno', 'alice@pastel/dusk', 'kai@moss/fern']
 
   const state: Installed = {
     terminals: ['ghostty'],
@@ -538,7 +542,7 @@ test('setting it up again carries every setting it does not ask about again', ()
   const state: Required<Installed> = {
     terminals: ['ghostty', 'windows-terminal'],
     author: 'kai',
-    startup: 'ttheme/juno',
+    startup: 'ttheme-project@ttheme/juno',
     off: true,
     itermBase: 'A1B2C3',
     konsoleBase: 'Mine.profile',
@@ -550,10 +554,15 @@ test('setting it up again carries every setting it does not ask about again', ()
     colorsMoved: true,
     skills: ['agents', 'claude'],
     runner: 'bunx',
-    palettes: ['ttheme/juno'],
+    palettes: ['ttheme-project@ttheme/juno'],
   }
 
-  const { installed } = planAgain(state, options({ terminals: ['kitty'], palettes: ['ttheme/ember'] }), paths)
+  const { installed } = planAgain(
+    state,
+    options({ terminals: ['kitty'], palettes: ['ttheme-project@ttheme/ember'] }),
+    paths,
+  )
+
   const asked: (keyof Installed)[] = ['terminals', 'palettes', 'off', 'startup', 'skills', 'wtHome', 'wtProfile']
 
   for (const key of Object.keys(state) as (keyof Installed)[]) {
@@ -599,7 +608,10 @@ test('setting ttheme up again with fewer terminals and skills takes it out of th
   writeFileSync(join(themes, 'Mine.conf'), 'background #000000\n')
 
   applyInit(
-    planInit(options({ terminals: ['ghostty', 'kitty'], palettes: ['ttheme/ember'], skills: ['agents'] }), paths),
+    planInit(
+      options({ terminals: ['ghostty', 'kitty'], palettes: ['ttheme-project@ttheme/ember'], skills: ['agents'] }),
+      paths,
+    ),
   )
   assert.match(readFileSync(kitty, 'utf8'), /^# ttheme begin$/m)
   assert.ok(readdirSync(themes).some((file) => file.startsWith('ttheme-')))
@@ -607,18 +619,18 @@ test('setting ttheme up again with fewer terminals and skills takes it out of th
 
   const state = installedState(paths)
   assert.ok(state)
-  applyInit(planAgain(state, options({ terminals: ['ghostty'], palettes: ['ttheme/ember'] }), paths))
+  applyInit(planAgain(state, options({ terminals: ['ghostty'], palettes: ['ttheme-project@ttheme/ember'] }), paths))
   assert.equal(readFileSync(kitty, 'utf8'), 'font_size 13\n')
   assert.ok(!existsSync(`${kitty}.ttheme.bak`))
   assert.deepEqual(readdirSync(themes), ['Mine.conf'])
   assert.ok(!existsSync(skill))
   assert.deepEqual(installedState(paths), {
     terminals: ['ghostty'],
-    startup: 'ttheme/ember',
-    palettes: ['ttheme/ember'],
+    startup: 'ttheme-project@ttheme/ember',
+    palettes: ['ttheme-project@ttheme/ember'],
   })
   assert.match(readFileSync(join(paths.configHome, 'ghostty', 'config'), 'utf8'), /^# ttheme begin$/m)
-  assert.ok(existsSync(join(paths.configHome, 'ghostty', 'themes', 'ttheme-ttheme--ember.dark')))
+  assert.ok(existsSync(join(paths.configHome, 'ghostty', 'themes', 'ttheme-ttheme-project--ttheme--ember.dark')))
 })
 
 test('init under Bun finds the Node.js the tab layer runs past the node bunx puts first on PATH, and none where Bun is alone', () => {

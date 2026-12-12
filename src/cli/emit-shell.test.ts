@@ -30,13 +30,13 @@ const WORKS: Work[] = [
 ]
 
 const PALETTES = [
-  entry('ttheme/ember'),
+  entry('ttheme-project@ttheme/ember'),
   entry('kai@dust/glow'),
   entry('kai@dust/orla', 'starfall/orla'),
-  entry('ttheme/lumi', 'glass-arcade/lumi', {
+  entry('ttheme-project@ttheme/lumi', 'glass-arcade/lumi', {
     other: { background: '#f0f0f0', foreground: '#101010', cursor: '#806020', selection: '#c0c0e0', ansi: [] },
   }),
-  entry('ttheme/orla', 'starfall/orla'),
+  entry('ttheme-project@ttheme/orla', 'starfall/orla'),
 ]
 
 test('palettes.zsh tells the shell what each palette is of, which works hold them, and which palettes a bare name means', () => {
@@ -47,32 +47,35 @@ test('palettes.zsh tells the shell what each palette is of, which works hold the
 
   assert.equal(
     line('TTHEME_ORDER'),
-    'typeset -ga TTHEME_ORDER=(ttheme/lumi ttheme/orla kai@dust/orla ttheme/ember kai@dust/glow)',
+    'typeset -ga TTHEME_ORDER=(ttheme-project@ttheme/lumi ttheme-project@ttheme/orla kai@dust/orla ttheme-project@ttheme/ember kai@dust/glow)',
   )
   assert.equal(line('TTHEME_WORKS'), 'typeset -ga TTHEME_WORKS=(glass-arcade night-parade starfall)')
-  assert.match(table('TTHEME_SUBJECT'), /^ {2}ttheme\/lumi +"glass-arcade\/lumi"$/m)
+  assert.match(table('TTHEME_SUBJECT'), /^ {2}ttheme-project@ttheme\/lumi +"glass-arcade\/lumi"$/m)
   assert.doesNotMatch(table('TTHEME_SUBJECT'), /glow|ember/)
-  assert.match(table('TTHEME_ALSO'), /^ {2}ttheme\/lumi +"night-parade"$/m)
+  assert.match(table('TTHEME_ALSO'), /^ {2}ttheme-project@ttheme\/lumi +"night-parade"$/m)
   assert.match(table('TTHEME_WORK_NAME'), /^ {2}night-parade +"Night Parade's Eve"$/m)
   assert.match(table('TTHEME_WORK_NATIVE'), /^ {2}starfall +"スターフォール"$/m)
-  assert.match(table('TTHEME_SHORT'), /^ {2}orla +"kai@dust\/orla ttheme\/orla"$/m)
-  assert.match(table('TTHEME_SHORT'), /^ {2}ember +"ttheme\/ember"$/m)
-  assert.match(table('TTHEME_NATIVE_NAMES'), /^ {2}ttheme\/lumi +"ルミ"$/m)
-  assert.match(table('TTHEME_CHARACTER'), /^ {2}ttheme\/lumi +"lumi"$/m)
+  assert.match(table('TTHEME_SHORT'), /^ {2}orla +"kai@dust\/orla ttheme-project@ttheme\/orla"$/m)
+  assert.match(table('TTHEME_SHORT'), /^ {2}ember +"ttheme-project@ttheme\/ember"$/m)
+  assert.match(table('TTHEME_NATIVE_NAMES'), /^ {2}ttheme-project@ttheme\/lumi +"ルミ"$/m)
+  assert.match(table('TTHEME_CHARACTER'), /^ {2}ttheme-project@ttheme\/lumi +"lumi"$/m)
 })
 
 test('start.zsh holds what a new tab reads: the palettes, their order, and the startup palette in its other mode with the name and shelf it is shown with', () => {
-  const { palettes, start } = shellTables(PALETTES, WORKS, { startup: 'ttheme/lumi' })
+  const { palettes, start } = shellTables(PALETTES, WORKS, { startup: 'ttheme-project@ttheme/lumi' })
   const block = (text: string, name: string) => text.slice(text.indexOf(`typeset -gA ${name}=(`)).split('\n)')[0] ?? ''
   const line = (text: string, name: string) => text.split('\n').find((l) => l.startsWith(`typeset -ga ${name}=`))
 
   assert.equal(block(start, 'TTHEME_PALETTE'), block(palettes, 'TTHEME_PALETTE'))
   assert.equal(line(start, 'TTHEME_ORDER'), line(palettes, 'TTHEME_ORDER'))
-  assert.match(start, /^typeset -g TTHEME_STARTUP=ttheme\/lumi$/m)
+  assert.match(start, /^typeset -g TTHEME_STARTUP=ttheme-project@ttheme\/lumi$/m)
   assert.match(start, /^typeset -g TTHEME_STARTUP_OTHER="#f0f0f0 #101010 #806020 #c0c0e0"$/m)
-  assert.match(start, /^typeset -g TTHEME_STARTUP_LABEL="lumi" TTHEME_STARTUP_SHELF="ttheme \/ Glass Arcade"$/m)
-  assert.match(block(palettes, 'TTHEME_LABEL'), /^ {2}ttheme\/ember +"ember"$/m)
-  assert.match(block(palettes, 'TTHEME_LABEL'), /^ {2}ttheme\/orla +"ttheme\/orla"$/m)
+  assert.match(
+    start,
+    /^typeset -g TTHEME_STARTUP_LABEL="lumi" TTHEME_STARTUP_SHELF="ttheme-project@ttheme \/ Glass Arcade"$/m,
+  )
+  assert.match(block(palettes, 'TTHEME_LABEL'), /^ {2}ttheme-project@ttheme\/ember +"ember"$/m)
+  assert.match(block(palettes, 'TTHEME_LABEL'), /^ {2}ttheme-project@ttheme\/orla +"ttheme-project@ttheme\/orla"$/m)
   assert.match(block(palettes, 'TTHEME_LABEL'), /^ {2}kai@dust\/orla +"kai@dust\/orla"$/m)
   assert.match(block(palettes, 'TTHEME_SHELF'), /^ {2}kai@dust\/orla +"kai@dust \/ Starfall"$/m)
   assert.match(block(palettes, 'TTHEME_SHELF'), /^ {2}kai@dust\/glow +"kai@dust"$/m)

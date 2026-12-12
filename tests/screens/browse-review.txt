@@ -1,7 +1,7 @@
  Review changes
 
  Palettes (1 to install)
-   + ttheme/briony  Briarwood Rocks!
+   + ttheme-project@ttheme/briarwood-rocks/briony  Briarwood Rocks!
 
 
 

@@ -1,7 +1,7 @@
 import type { Mode } from '@/lib/mode'
-import type { BUILTIN as Builtin } from '../../src/core/theme.ts'
+import { OFFICIAL, slugOf } from '../../src/core/theme.ts'
 
-export const BUILTIN: typeof Builtin = 'ttheme'
+export const BUILTIN = OFFICIAL
 
 export interface GateRule {
   rule: string
@@ -62,7 +62,7 @@ export function isBuiltin(theme: Pick<Theme, 'marketplace'>): boolean {
 }
 
 export function shortName(name: string): string {
-  return name.startsWith(`${BUILTIN}/`) ? name.slice(BUILTIN.length + 1) : name
+  return name.startsWith(`${BUILTIN}/`) ? slugOf(name) : name
 }
 
 export function faceOf(shade: Pick<Shade, 'cursor' | 'selectionBackground' | 'foreground'>): string[] {

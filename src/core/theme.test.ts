@@ -17,33 +17,36 @@ import {
 const RLO = String.fromCodePoint(0x202e)
 const LRI = String.fromCodePoint(0x2066)
 
-test('a palette name is its marketplace and a slug, the built-in marketplace being ttheme', () => {
-  assert.equal(nameProblem('ttheme/orla'), undefined)
+test('a palette name is its marketplace, the work it is of if any, and a slug', () => {
+  assert.equal(nameProblem('ttheme-project@ttheme/orla'), undefined)
   assert.equal(nameProblem('kumquat09@dust/wren-2'), undefined)
+  assert.equal(nameProblem('kumquat09@dust/starfall/wren'), undefined)
 
   for (const bad of [
     'orla',
     'Orla',
     'ttheme/-orla',
-    'ttheme/a--b',
+    'ttheme-project@ttheme/a--b',
     'a/b',
     'a@b',
-    'a@b/c/d',
+    'a@b/c/d/e',
+    'ttheme/orla',
     '../x',
-    'ttheme/a b',
+    'ttheme-project@ttheme/a b',
     `${'a'.repeat(40)}@b/c`,
-    'ttheme/a"b',
+    'ttheme-project@ttheme/a"b',
   ]) {
     assert.notEqual(nameProblem(bad), undefined, bad)
   }
 
   assert.equal(stem('kumquat09@dust/wren'), 'kumquat09--dust--wren')
-  assert.equal(stem('ttheme/wren'), 'ttheme--wren')
+  assert.equal(stem('kumquat09@dust/starfall/wren'), 'kumquat09--dust--starfall--wren')
   assert.equal(publisherOf('kumquat09@dust/wren'), 'kumquat09@dust')
-  assert.equal(publisherOf('ttheme/orla'), 'ttheme')
-  assert.equal(isBuiltin('ttheme/orla'), true)
+  assert.equal(publisherOf('kumquat09@dust/starfall/wren'), 'kumquat09@dust')
+  assert.equal(isBuiltin('ttheme-project@ttheme/orla'), true)
   assert.equal(isBuiltin('ttheme@dust/orla'), false)
   assert.equal(slugOf('kumquat09@dust/wren'), 'wren')
+  assert.equal(slugOf('kumquat09@dust/starfall/wren'), 'wren')
 })
 
 test('a subject is a work, or a work and one of its characters', () => {
@@ -53,7 +56,7 @@ test('a subject is a work, or a work and one of its characters', () => {
   assert.equal(characterIdOf('starfall/wren'), 'wren')
   assert.equal(characterIdOf('starfall'), undefined)
 
-  for (const bad of ['', 'Starfall', 'a/b/c', 'ttheme', 'ttheme/wren', 'star wren', 'star/', '/wren']) {
+  for (const bad of ['', 'Starfall', 'a/b/c', 'ttheme-project@ttheme/wren', 'star wren', 'star/', '/wren']) {
     assert.notEqual(subjectProblem(bad), undefined, bad)
   }
 })
@@ -79,10 +82,15 @@ ansi = [${Array.from({ length: 16 }, () => '"#808080"').join(', ')}]
 const place = { name: 'kai@dust/dusk' }
 
 test('a palette names its subject and the palette it was copied from at the top', () => {
-  const theme = readTheme('dusk', palette('subject = "neon/dusk"\nupstream.palette = "ttheme/orla"'), place)
+  const theme = readTheme(
+    'dusk',
+    palette('subject = "neon/dusk"\nupstream.palette = "ttheme-project@ttheme/orla"'),
+    place,
+  )
+
   assert.equal(theme.name, 'kai@dust/dusk')
   assert.equal(theme.subject, 'neon/dusk')
-  assert.deepEqual(theme.upstream, { palette: 'ttheme/orla' })
+  assert.deepEqual(theme.upstream, { palette: 'ttheme-project@ttheme/orla' })
   assert.equal(readTheme('d', palette(''), place).subject, undefined)
   assert.throws(() => readTheme('d', palette('subject = "Neon"'), place), /names a work/)
   assert.throws(() => readTheme('d', palette('upstream.palette = "orla"'), place), /lowercase letters/)
@@ -134,7 +142,7 @@ test('a palette carries its other mode in [palette.colors.light] or [palette.col
 })
 
 test('a built-in palette carries its other mode', () => {
-  const builtin = { name: 'ttheme/dusk', builtin: true as const }
+  const builtin = { name: 'ttheme-project@ttheme/dusk', builtin: true as const }
   assert.throws(
     () => readTheme('d', palette(''), builtin),
     /built-in palette carries its other mode in \[palette\.colors\.light\]/,

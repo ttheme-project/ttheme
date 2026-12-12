@@ -34,10 +34,14 @@ export function setNameOf(subject: string | undefined): string {
   return subject ? workIdOf(subject) : ORIGINAL
 }
 
-export function setNameFor(text: string): string {
+export function subjectFor(text: string): string | undefined {
   const { subject } = toml('palette', text)
 
-  return setNameOf(typeof subject === 'string' ? subject : undefined)
+  return typeof subject === 'string' ? subject : undefined
+}
+
+export function setNameFor(text: string): string {
+  return setNameOf(subjectFor(text))
 }
 
 function tableOf(file: string, raw: unknown, at: number): Record<string, unknown> {
@@ -72,7 +76,7 @@ export function readSet(file: string, source: string): SetPalette[] {
     }
 
     if (seen.has(slug)) {
-      fail(file, `holds ${slug} twice: a slug is used once in a marketplace`)
+      fail(file, `holds ${slug} twice: a slug is used once in a set`)
     }
 
     seen.add(slug)

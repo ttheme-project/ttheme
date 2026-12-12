@@ -37,7 +37,7 @@ function entry(name: string): PaletteEntry {
 const manifest: Manifest = {
   version: '0.1.0',
   gate: [],
-  palettes: [entry('ttheme/orla'), entry('ttheme/juno')],
+  palettes: [entry('ttheme-project@ttheme/orla'), entry('ttheme-project@ttheme/juno')],
   works: [],
 }
 
@@ -72,13 +72,13 @@ test('uninstall gives every config back as it was and deletes only what ttheme w
   put(mine, 'background = #000000\n')
   install(p, {
     terminals: ['ghostty', 'kitty', 'alacritty', 'wezterm'],
-    palettes: ['ttheme/orla', 'ttheme/juno'],
-    startup: 'ttheme/orla',
+    palettes: ['ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'],
+    startup: 'ttheme-project@ttheme/orla',
   })
   install(p, {
     terminals: ['ghostty', 'kitty', 'alacritty', 'wezterm'],
-    palettes: ['ttheme/orla', 'ttheme/juno'],
-    startup: 'ttheme/juno',
+    palettes: ['ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'],
+    startup: 'ttheme-project@ttheme/juno',
   })
   assert.equal(readFileSync(backupPath(ghostty), 'utf8'), 'font-size = 13\ntheme = Dracula\n')
   assert.ok(!existsSync(backupPath(kitty)))
@@ -91,7 +91,7 @@ test('uninstall gives every config back as it was and deletes only what ttheme w
   assert.ok(!existsSync(join(p.configHome, 'alacritty', 'alacritty.toml')))
   assert.ok(!existsSync(join(p.configHome, 'wezterm', 'wezterm.lua')))
   assert.equal(readFileSync(mine, 'utf8'), 'background = #000000\n')
-  assert.ok(!existsSync(join(p.configHome, 'ghostty', 'themes', 'ttheme-ttheme--orla.dark')))
+  assert.ok(!existsSync(join(p.configHome, 'ghostty', 'themes', 'ttheme-ttheme-project--ttheme--orla.dark')))
   assert.ok(!existsSync(join(p.configHome, 'ttheme')))
   assert.ok(!existsSync(ttData(p.dataHome)))
   assert.ok(!existsSync(ttState(p.stateHome)))
@@ -104,8 +104,8 @@ test("uninstall also deletes the palette files ttheme 1.0.34 and older wrote wit
   const at = (...parts: string[]) => join(p.configHome, ...parts)
   install(p, {
     terminals: ['ghostty', 'kitty', 'alacritty', 'wezterm'],
-    palettes: ['ttheme/orla'],
-    startup: 'ttheme/orla',
+    palettes: ['ttheme-project@ttheme/orla'],
+    startup: 'ttheme-project@ttheme/orla',
   })
 
   const old = [
@@ -140,7 +140,7 @@ test('uninstall keeps the backup when the config changed after ttheme first edit
   const p = paths()
   const ghostty = join(p.configHome, 'ghostty', 'config')
   put(ghostty, 'font-size = 13\n')
-  install(p, { terminals: ['ghostty'], palettes: ['ttheme/orla'] })
+  install(p, { terminals: ['ghostty'], palettes: ['ttheme-project@ttheme/orla'] })
   writeFileSync(ghostty, `window-padding-x = 4\n${readFileSync(ghostty, 'utf8')}`)
 
   applyUninstall(planUninstall(p), p, host)
@@ -154,7 +154,7 @@ test('uninstall gives back a config that ended without a newline or with blank l
     const p = paths()
     const ghostty = join(p.configHome, 'ghostty', 'config')
     put(ghostty, mine)
-    install(p, { terminals: ['ghostty'], palettes: ['ttheme/orla'] })
+    install(p, { terminals: ['ghostty'], palettes: ['ttheme-project@ttheme/orla'] })
 
     applyUninstall(planUninstall(p), p, host)
 
@@ -184,7 +184,7 @@ test('a config kept as a symlink stays one through install and uninstall', () =>
   put(real, 'font-size = 13\n')
   mkdirSync(join(ghostty, '..'), { recursive: true })
   symlinkSync(real, ghostty)
-  install(p, { terminals: ['ghostty'], palettes: ['ttheme/orla'] })
+  install(p, { terminals: ['ghostty'], palettes: ['ttheme-project@ttheme/orla'] })
   assert.ok(lstatSync(ghostty).isSymbolicLink())
   assert.match(readFileSync(real, 'utf8'), /# ttheme begin/)
 
@@ -204,9 +204,9 @@ test('uninstall puts back the Warp theme ttheme replaced', () => {
 
   const before = '[appearance.themes]\ntheme = "Dracula"\n'
   put(settings, before)
-  install(p, { terminals: ['warp'], palettes: ['ttheme/orla'] })
-  install(p, { terminals: ['warp'], palettes: ['ttheme/orla'] })
-  assert.match(readFileSync(settings, 'utf8'), /ttheme-ttheme--orla\.dark\.[0-9a-f]{8}\.yaml/)
+  install(p, { terminals: ['warp'], palettes: ['ttheme-project@ttheme/orla'] })
+  install(p, { terminals: ['warp'], palettes: ['ttheme-project@ttheme/orla'] })
+  assert.match(readFileSync(settings, 'utf8'), /ttheme-ttheme-project--ttheme--orla\.dark\.[0-9a-f]{8}\.yaml/)
 
   applyUninstall(planUninstall(p), p, host)
 
@@ -227,9 +227,9 @@ test('uninstall puts back a linked Warp settings file through its link, which an
   put(real, before)
   mkdirSync(join(settings, '..'), { recursive: true })
   symlinkSync(real, settings)
-  install(p, { terminals: ['warp'], palettes: ['ttheme/orla'] })
-  install(p, { terminals: ['warp'], palettes: ['ttheme/orla'] })
-  assert.match(readFileSync(real, 'utf8'), /ttheme-ttheme--orla\.dark\.[0-9a-f]{8}\.yaml/)
+  install(p, { terminals: ['warp'], palettes: ['ttheme-project@ttheme/orla'] })
+  install(p, { terminals: ['warp'], palettes: ['ttheme-project@ttheme/orla'] })
+  assert.match(readFileSync(real, 'utf8'), /ttheme-ttheme-project--ttheme--orla\.dark\.[0-9a-f]{8}\.yaml/)
   const link = lstatSync(settings).ino
 
   applyUninstall(planUninstall(p), p, host)
@@ -249,9 +249,9 @@ test('uninstall drops the Warp backup that ttheme off already made true again', 
 
   const before = '[appearance.themes]\ntheme = "Dracula"\n'
   put(settings, before)
-  install(p, { terminals: ['warp'], palettes: ['ttheme/orla'], off: true })
-  install(p, { terminals: ['warp'], palettes: ['ttheme/orla'] })
-  install(p, { terminals: ['warp'], palettes: ['ttheme/orla'], off: true })
+  install(p, { terminals: ['warp'], palettes: ['ttheme-project@ttheme/orla'], off: true })
+  install(p, { terminals: ['warp'], palettes: ['ttheme-project@ttheme/orla'] })
+  install(p, { terminals: ['warp'], palettes: ['ttheme-project@ttheme/orla'], off: true })
   assert.equal(readFileSync(settings, 'utf8'), before)
   assert.ok(existsSync(backupPath(settings)))
 

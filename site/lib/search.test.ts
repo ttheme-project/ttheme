@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { marketsFor, type SearchPalette, type SearchWork, said, searchWorks } from '@/lib/search'
 
 function palette(slug: string): SearchPalette {
-  return { name: `ttheme/${slug}`, slug, look: [] }
+  return { name: `ttheme-project@ttheme/${slug}`, slug, look: [] }
 }
 
 function work(id: string, name: string, native: string | null, slugs: string[]): SearchWork {
@@ -39,7 +39,7 @@ test('a palette named in full or by its slug shows that palette, never a palette
 
   expect(hit?.work.id).toBe('lantern-days')
   expect(hit?.palette.slug).toBe('kurose-mio')
-  expect(searchWorks(WORKS, 'ttheme/kurose-mio')[0]?.palette.slug).toBe('kurose-mio')
+  expect(searchWorks(WORKS, 'ttheme-project@ttheme/kurose-mio')[0]?.palette.slug).toBe('kurose-mio')
   expect(ids('kurose')).toEqual([])
 })
 

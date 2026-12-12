@@ -53,12 +53,13 @@ interface Place {
 }
 
 export const BUILTIN = 'ttheme'
+export const OFFICIAL = 'ttheme-project@ttheme'
 export const MARKETPLACE_FILE = 'ttheme-marketplace.toml'
 const MAX_PICTURES = 255
 export const MAX_STRENGTH = 100
 const SLUG = '[a-z0-9]+(?:-[a-z0-9]+)*'
 const SLUG_ONLY = new RegExp(`^${SLUG}$`)
-const NAME = new RegExp(`^(?:${BUILTIN}|(${SLUG})@(${SLUG}))/(${SLUG})$`)
+const NAME = new RegExp(`^(${SLUG})@(${SLUG})/(?:(${SLUG})/)?(${SLUG})$`)
 const SUBJECT = new RegExp(`^(${SLUG})(?:/(${SLUG}))?$`)
 
 export function fail(file: string, message: string): never {
@@ -91,7 +92,7 @@ export const STEM_RULES = [
 ] as const
 
 export function stem(name: string): string {
-  return STEM_RULES.reduce((value, [from, to]) => value.replace(from, to), name)
+  return STEM_RULES.reduce((value, [from, to]) => value.replaceAll(from, to), name)
 }
 
 export function owned(name: string): string {
@@ -114,25 +115,41 @@ export function publisherOf(name: string): string {
 }
 
 export function slugOf(name: string): string {
+  return name.slice(name.lastIndexOf('/') + 1)
+}
+
+export function tailFor(slug: string, subject?: string): string {
+  return subject ? `${workIdOf(subject)}/${slug}` : slug
+}
+
+export function tailOf(name: string): string {
   return name.slice(name.indexOf('/') + 1)
 }
 
+export function fullName(id: string, slug: string, subject?: string): string {
+  return `${id}/${tailFor(slug, subject)}`
+}
+
+export function nameIn(id: string, slug: string, doc: Record<string, unknown>): string {
+  return fullName(id, slug, typeof doc.subject === 'string' ? doc.subject : undefined)
+}
+
 export function isBuiltin(name: string): boolean {
-  return publisherOf(name) === BUILTIN
+  return publisherOf(name) === OFFICIAL
 }
 
 export function nameProblem(name: string): string | undefined {
   const m = NAME.exec(name)
 
   if (!m) {
-    return `takes lowercase letters, digits and single hyphens, as ${BUILTIN}/<palette> or <owner>@<marketplace>/<palette>`
+    return 'takes lowercase letters, digits and single hyphens, as <owner>@<marketplace>/<palette> or <owner>@<marketplace>/<work>/<palette>'
   }
 
   if ((m[1]?.length ?? 0) > 39) {
     return 'has an owner longer than a GitHub handle can be'
   }
 
-  return (m[2]?.length ?? 0) > 40 || (m[3]?.length ?? 0) > 40 ? 'is longer than 40 characters' : undefined
+  return [m[2], m[3], m[4]].some((part) => (part?.length ?? 0) > 40) ? 'is longer than 40 characters' : undefined
 }
 
 export function slugProblem(slug: string): string | undefined {
@@ -148,10 +165,6 @@ export function subjectProblem(subject: string): string | undefined {
 
   if (!m) {
     return 'names a work or a work and its character, as <work> or <work>/<character>, in lowercase letters, digits and single hyphens'
-  }
-
-  if (m[1] === BUILTIN) {
-    return `cannot be ${BUILTIN}, the built-in marketplace's name`
   }
 
   return (m[1]?.length ?? 0) > 40 || (m[2]?.length ?? 0) > 40 ? 'is longer than 40 characters' : undefined

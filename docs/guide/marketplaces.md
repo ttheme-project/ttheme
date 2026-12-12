@@ -11,10 +11,11 @@ under its work, whichever marketplace it comes from. A palette of no work is an
 original, on a shelf per marketplace. `alt+g` in Preview groups the list by work
 or by marketplace and sorts a work's characters by name (`abc`) or by cast.
 
-Every palette has a full name: `ttheme/ayanami-rei` for a built-in one,
-`alice@pastel/ayanami-rei` for the ayanami-rei in alice's `pastel` marketplace.
-A name typed alone works when only one palette has it, and `tab` completes full
-names.
+Every palette has a full name: its marketplace, the work it is of, then its own
+name. `ttheme-project@ttheme/evangelion/ayanami-rei` is the built-in ayanami-rei,
+`alice@pastel/evangelion/ayanami-rei` the one in alice's `pastel` marketplace,
+and a palette of no work leaves the work out, as `alice@pastel/dusk`. A name
+typed alone works when only one palette has it, and `tab` completes full names.
 
 A palette is colors in a TOML file, never code. Nobody reviews a marketplace, and
 only the built-in palettes must pass every contrast check before they ship;

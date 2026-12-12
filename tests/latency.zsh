@@ -55,11 +55,11 @@ home() {
     cp -R $src/ttheme.zsh $src/preview.zsh(N) $src/adapters $tt/
   fi
   cp $ROOT/dist/shell/palettes.zsh $ROOT/dist/shell/start.zsh $sh/
-  setting $h 'typeset -ga TTHEME_TERMINALS=(konsole warp)' "typeset -g TTHEME_KONSOLE_BASE='ColorScheme=Breeze;UseCustomCursorColor=false'" 'typeset -g TTHEME_STARTUP=ttheme/izumi-konata'
+  setting $h 'typeset -ga TTHEME_TERMINALS=(konsole warp)' "typeset -g TTHEME_KONSOLE_BASE='ColorScheme=Breeze;UseCustomCursorColor=false'" 'typeset -g TTHEME_STARTUP=ttheme-project@ttheme/lucky-star/izumi-konata'
   mkdir -p $h/.warp/themes $h/.config/warp-terminal $h/.local/share/warp-terminal/themes
   print -rl -- '[appearance.themes]' 'theme = "dark"' | tee $h/.warp/settings.toml > $h/.config/warp-terminal/settings.toml
   ( source $sh/palettes.zsh
-    for n in $TTHEME_ORDER; do : > $h/.warp/themes/ttheme-${${n/@/--}/\//--}.yaml; done
+    for n in $TTHEME_ORDER; do : > $h/.warp/themes/ttheme-${${n//@/--}//\//--}.yaml; done
     setting $h "typeset -g TTHEME_STARTUP_OTHER=\"$TTHEME_PALETTE_OTHER[$TTHEME_STARTUP]\"" )
   cp $h/.warp/themes/*.yaml $h/.local/share/warp-terminal/themes/
   touch -t 202001010000 $h/.warp/themes/*.yaml $h/.local/share/warp-terminal/themes/*.yaml
@@ -528,7 +528,7 @@ check() {
   flow off
   home paste off
   mkdir -p $WORK/paste/a/b
-  print -rl -- "$WORK/paste/a ttheme/kita-ikuyo" "$WORK/paste/a/b ttheme/ayanami-rei" > $WORK/paste/.config/ttheme/pins
+  print -rl -- "$WORK/paste/a ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo" "$WORK/paste/a/b ttheme-project@ttheme/evangelion/ayanami-rei" > $WORK/paste/.config/ttheme/pins
   pasting paste
   home back off
   print -r -- "const { execSync } = require('node:child_process'); if (process.argv[2] === 'browse') { execSync('stty rows 10 cols 30', { stdio: 'inherit' }); process.exit(21) } process.exit(1)" > $WORK/back/.local/share/ttheme/current/ttheme.js

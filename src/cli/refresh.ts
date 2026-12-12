@@ -5,7 +5,7 @@ import { freshnessOf, REFRESH_AFTER, RETRY_AFTER } from '../core/freshness.ts'
 import type { PaletteEntry } from '../core/manifest.ts'
 import { SETS_DIR } from '../core/sets.ts'
 import { untar } from '../core/tarball.ts'
-import { BUILTIN, MARKETPLACE_FILE, marketplaceId } from '../core/theme.ts'
+import { BUILTIN, MARKETPLACE_FILE, marketplaceId, OFFICIAL } from '../core/theme.ts'
 import {
   answeredUnchanged,
   archiveTooLarge,
@@ -147,7 +147,7 @@ export async function fetchMarketplace(
       throw new Error(builtinMissing(initCommand()))
     }
 
-    return { source, id: BUILTIN, entries: cachedEntries(homes, BUILTIN), works: [] }
+    return { source, id: OFFICIAL, entries: cachedEntries(homes, BUILTIN), works: [] }
   }
 
   const archive = await fetchArchive(source, timeout, signal)

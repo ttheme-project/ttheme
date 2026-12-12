@@ -26,7 +26,7 @@ __tt_scheme() {
     return 0
   fi
   local -A v=(${=TTHEME_KONSOLE_SCHEMES})
-  local stem=${${1/@/--}/\//--}
+  local stem=${${1//@/--}//\//--}
   REPLY=ttheme-$stem
   [[ -n $v[$stem] && -r ${XDG_DATA_HOME:-$HOME/.local/share}/konsole/$REPLY.$v[$stem].colorscheme ]] && REPLY+=.$v[$stem]
   REPLY="ColorScheme=$REPLY;UseCustomCursorColor=true;customCursorColor=$p[3]"

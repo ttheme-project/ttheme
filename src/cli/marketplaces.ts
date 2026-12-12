@@ -18,6 +18,7 @@ import {
   marketplaceId,
   publisherOf,
   slugOf,
+  tailOf,
   workIdOf,
 } from '../core/theme.ts'
 import * as msg from '../messages/marketplaces.ts'
@@ -475,7 +476,10 @@ function againstCommons(
 ): Findings {
   const known = mergeWorks(commons.works, works)
   const findings: Findings = { errors: [], warnings: [] }
-  const sets = new Map([...ownIn(dir)].map(([slug, own]) => [slug, msg.at(escaped(relative(dir, own.path)), slug)]))
+
+  const sets = new Map(
+    [...ownIn(dir)].map(([tail, own]) => [tail, msg.at(escaped(relative(dir, own.path)), slugOf(tail))]),
+  )
 
   for (const entry of entries) {
     if (entry.subject === undefined) {
@@ -483,7 +487,7 @@ function againstCommons(
     }
 
     const slug = slugOf(entry.name)
-    const file = sets.get(slug) ?? slug
+    const file = sets.get(tailOf(entry.name)) ?? slug
     const { subject } = entry
 
     if (commons.works.length > 0 && !aboutOf(known, subject)?.known) {

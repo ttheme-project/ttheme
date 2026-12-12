@@ -12,13 +12,13 @@
 
 kipa  → ssh teal  while connected
 ~
-├── notes/                   ttheme/rue  and below  not installed
-└── work/ ← here             korund      and below
-    └── site/                kipa        this directory
-/nonexistent-ttheme/archive  kipa        and below  no such directory
+├── notes/                   ttheme-project@ttheme/briarwood-rocks/rue  below  not installed
+└── work/ ← here             korund                                     below
+    └── site/                kipa                                       only
+/nonexistent-ttheme/archive  kipa                                       below  no such directory
 ssh
-├── *.prod                   kipa        while connected
-└── teal                     kipa        while connected  new
+├── *.prod                   kipa                                       while connected
+└── teal                     kipa                                       while connected  new
 
 Replaces korund on ssh teal  while connected
  [PREVIEW (PIN)] kipa → [This host]   ssh teal   ←→ choose   enter confirm                 esc back

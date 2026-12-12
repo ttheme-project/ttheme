@@ -25,19 +25,19 @@ test('the rules turn a palette name into the file stem the terminals use', () =>
   assert.equal(stem('kumquat@marketplace/orla'), 'kumquat--marketplace--orla')
 })
 
-test('the rules replace the first match of each, as the shell does', () => {
-  assert.equal(stem('a@b@c'), 'a--b@c')
-  assert.equal(stem('a/b/c'), 'a--b/c')
+test('the rules replace every match of each, as the shell does', () => {
+  assert.equal(stem('a@b@c'), 'a--b--c')
+  assert.equal(stem('kumquat@marketplace/starfall/orla'), 'kumquat--marketplace--starfall--orla')
 })
 
 test('the generated Python and Lua stems carry every rule', () => {
   for (const [from, to] of STEM_RULES) {
-    assert.ok(stemPython('palette').includes(`replace('${from}', '${to}', 1)`))
-    assert.ok(stemLua('palette').includes(`gsub('${from}', '${to}', 1)`))
+    assert.ok(stemPython('palette').includes(`replace('${from}', '${to}')`))
+    assert.ok(stemLua('palette').includes(`gsub('${from}', '${to}')`))
   }
 
-  assert.equal(stemPython('palette'), "palette.replace('@', '--', 1).replace('/', '--', 1)")
-  assert.equal(stemLua('palette'), "((palette:gsub('@', '--', 1)):gsub('/', '--', 1))")
+  assert.equal(stemPython('palette'), "palette.replace('@', '--').replace('/', '--')")
+  assert.equal(stemLua('palette'), "((palette:gsub('@', '--')):gsub('/', '--'))")
 })
 
 test('every mangling in the shell layer is the canonical form the rules make', () => {
@@ -51,7 +51,7 @@ test('every mangling in the shell layer is the canonical form the rules make', (
 })
 
 test('the canonical form computes what the rules compute', () => {
-  const names = ['orla', 'kumquat@marketplace', 'kumquat@marketplace/orla', 'a@b@c']
+  const names = ['orla', 'kumquat@marketplace', 'kumquat@marketplace/orla', 'kumquat@marketplace/starfall/orla']
 
   const shell = spawnSync('zsh', ['-f', '-c', `for x in "$@"; do print -r -- ${stemZsh('x')}; done`, '--', ...names], {
     encoding: 'utf8',

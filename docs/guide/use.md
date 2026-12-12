@@ -151,8 +151,8 @@ A pin can carry one of the palette's pictures instead of the one the palette
 shows everywhere else. In `ttheme pin`, move along the panel's **Pictures** row
 with `,` and `.` before `enter`: the pin keeps the picture you land on, and `s`
 there keeps it for the pin rather than making it the palette's picture. In
-Konsole a newly pinned picture shows once Konsole restarts. A pin whose picture
-you delete shows the palette's own picture.
+Konsole and Terminal.app a newly pinned picture shows once the app restarts. A
+pin whose picture you delete shows the palette's own picture.
 
 Pins live in `~/.config/ttheme/pins`, one per line, and the file is yours to edit
 (`~/work/**  ttheme-project@ttheme/lucky-star/izumi-konata`, where `path/**` covers everything below the path).

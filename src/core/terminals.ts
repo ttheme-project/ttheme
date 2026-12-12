@@ -197,7 +197,10 @@ const ROWS = {
       resetless: true,
     },
     palette: { mark: '✓' },
-    picture: { mark: '✓' },
+    picture: {
+      mark: '✓',
+      note: 'A palette added or a picture pinned while Terminal runs shows its picture once Terminal restarts.',
+    },
   },
   'windows-terminal': {
     name: 'Windows Terminal',

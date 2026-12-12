@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.2.125
+
 - On ttheme.dev, the landing ends with two new parts before its footer. Special thanks is set like an anime's ending credits: James Brooks, who handed over the name `ttheme` on npm, everyone who has contributed, and you. Under it, a terminal window sums ttheme up the way a fetch tool would: the mark, a few facts, the palette's sixteen colors and a prompt where `npx ttheme init` types itself in when you point at it, or by itself on a touch screen.
 - A palette's picture no longer jumps when ttheme's own copy of it gives way to your terminal's. In Ghostty, preview leaves the picture the tab already shows alone, so switching between preview and Browse or leaving preview keeps it still, and a copy of another palette's picture sits where Ghostty would put it: its padding is now read through every file your config pulls in with `config-file`, and the half cell it used to add is gone. find lays its try-on across Ghostty's whole window, padding included, and installs a picture shaped to that window. In kitty a copy takes the size kitty gives the picture, in iTerm2 it keeps to the middle as iTerm2's own fill does, and WezTerm's preview fits a picture to the window the way WezTerm does. Before, a copy could sit up to about a cell off, or in kitty and iTerm2 at another size or place, and moved when the terminal's own picture took over.
 - A built-in palette no longer has to pass every contrast check to ship. The checks are advice for it as for any other palette: `ttheme check` and Browse show its numbers.

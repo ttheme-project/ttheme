@@ -133,6 +133,14 @@ export function probe(
       await app.until(() => tab.screen(fixture.place.home).includes(marker), 15000, `${marker} never showed`)
       await app.settle()
     },
+    async asked(tab, question) {
+      await app.until(
+        () => tab.screen(fixture.place.home).includes(question) || tab.xterm.buffer.active.type === 'normal',
+        15000,
+        `${question} never showed, and the TUI never left`,
+      )
+      await app.settle()
+    },
     async back(tab) {
       const mark = marks.get(tab) ?? 0
       await app.until(

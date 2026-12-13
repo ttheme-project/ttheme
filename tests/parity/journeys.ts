@@ -34,6 +34,7 @@ export interface Probe {
   launch(tab: Tab, line: string, marker?: string): Promise<void>
   keys(tab: Tab, ...keys: string[]): Promise<void>
   expect(tab: Tab, marker: string): Promise<void>
+  asked(tab: Tab, question: string): Promise<void>
   back(tab: Tab): Promise<void>
   answer(tab: Tab, line: string, question: string, keys: readonly string[]): Promise<void>
   quit(tab: Tab): Promise<void>
@@ -424,7 +425,9 @@ export const JOURNEYS: Journey[] = [
       const b = await p.open()
       await p.type(b, 'cd ~/work')
       await p.launch(b, 'ttheme pin')
-      await p.keys(b, 'r', 'e', 'i', 'enter', 'enter')
+      await p.keys(b, 'r', 'e', 'i', 'enter')
+      await p.asked(b, 'And below')
+      await p.keys(b, 'enter')
       await p.back(b)
       await p.look('behind', { want: 'ttheme-project@ttheme/vocaloid/hatsune-miku', at: a })
       await p.focus(a)
@@ -469,7 +472,9 @@ export const JOURNEYS: Journey[] = [
     async run(p) {
       const a = await p.open()
       await p.launch(a, 'ttheme')
-      await p.keys(a, 'k', 'i', 't', 'a', 'ctrl-u', 'k', 'o', 'n', 'a', 't', 'a', 'enter', 'enter')
+      await p.keys(a, 'k', 'i', 't', 'a', 'ctrl-u', 'k', 'o', 'n', 'a', 't', 'a', 'enter')
+      await p.asked(a, 'This tab')
+      await p.keys(a, 'enter')
       await p.back(a)
       const b = await p.open()
       await p.type(b, 'ttheme default ayanami-rei')
@@ -510,11 +515,26 @@ export const JOURNEYS: Journey[] = [
     async run(p) {
       const a = await p.open()
       await p.launch(a, 'ttheme')
-      await p.keys(a, 'm', 'i', 'k', 'u', 'enter', 'enter')
+      await p.keys(a, 'm', 'i', 'k', 'u', 'enter')
+      await p.asked(a, 'This tab')
+      await p.keys(a, 'enter')
       await p.back(a)
       await p.look('here', { want: 'ttheme-project@ttheme/vocaloid/hatsune-miku' })
       await p.open()
       await p.look('new', { want: 'ttheme-project@ttheme/vocaloid/hatsune-miku', unpainted: true })
+    },
+  },
+  {
+    id: 'preview-enter-twice',
+    about: 'an enter that reaches preview before its question is drawn does not answer it, so the default stays',
+    async run(p) {
+      const a = await p.open()
+      await p.launch(a, 'ttheme')
+      await p.keys(a, 'm', 'i', 'k', 'u', '\r\r')
+      await p.asked(a, 'This tab')
+      await p.quit(a)
+      await p.open()
+      await p.look('new', { want: 'ttheme-project@ttheme/lucky-star/izumi-konata', unpainted: true })
     },
   },
   {
@@ -613,7 +633,9 @@ export const JOURNEYS: Journey[] = [
       const a = await p.open()
       await p.type(a, 'mkdir -p ~/work && cd ~/work')
       await p.launch(a, 'ttheme pin')
-      await p.keys(a, 'k', 'i', 't', 'a', 'enter', 'enter')
+      await p.keys(a, 'k', 'i', 't', 'a', 'enter')
+      await p.asked(a, 'And below')
+      await p.keys(a, 'enter')
       await p.back(a)
       await p.look('pinned', { want: 'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo' })
       await p.type(a, 'cd ~')

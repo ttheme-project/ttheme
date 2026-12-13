@@ -221,6 +221,10 @@ preview-default.new.colors	ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=	=
 preview-default.new.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 preview-default.new.wears	ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=	=	=	=	=	=	=	=	none	=	=
 preview-default.new.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+preview-enter-twice.new.colors	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	own	=	=
+preview-enter-twice.new.picture	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none
+preview-enter-twice.new.wears	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	none	=	=
+preview-enter-twice.new.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 preview-tune.tune.colors	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	bg:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo fg:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo cursor:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo ansi:ttheme-project@ttheme/lucky-star/izumi-konata	=	=	bg:ttheme-project@ttheme/lucky-star/izumi-konata fg:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo cursor:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo ansi:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=
 preview-tune.tune.picture	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 preview-tune.tune.text	txt:db034b7b28	=	=	=	txt:2a68351c59	=	txt:2a68351c59	=	txt:6c9a125828	txt:f4ae046f02	txt:2a68351c59	txt:2a68351c59	txt:d5f6262639	txt:2a68351c59	txt:2a68351c59

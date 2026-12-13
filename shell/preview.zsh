@@ -2341,6 +2341,21 @@ __tt_pv_layer() {
   fi
 }
 
+__tt_pv_mode() {
+  __tt_pv_layer
+  REPLY+=:$tearm
+}
+
+__tt_pv_asks() { [[ -n $pick ]] || (( tearm )) }
+
+__tt_pv_unasked() {
+  pvask=0
+  while __tt_pv_read drain; do
+    [[ $key == mouse && $mact == release ]] && mzone=""
+  done
+  return 0
+}
+
 __tt_pv_hints() { [[ $screen != (edit|sample) ]] }
 
 __tt_pv_free() {
@@ -3500,8 +3515,8 @@ __tt_preview() {
   local tfocus=0 tetop=0 tbtn=0 tearm=0 tename=""
   local -i pvgone=0 mrow=0 mcol=0 mclick=0 mwheel=0 mlwheel=0 mlrow=0 mlcol=0
   local -F mlast=0 pvsized=0
-  local mact="" mzone="" pvmouse="" pasted="" pvrest="" mhov=""
-  local -i mhrow=0 mhcol=0 mhi=0 mhp=0 mhand=0 mhlive=0 pvquiet=0 pvagain=0
+  local mact="" mzone="" pvmouse="" pasted="" pvrest="" mhov="" pvwas=""
+  local -i mhrow=0 mhcol=0 mhi=0 mhp=0 mhand=0 mhlive=0 pvquiet=0 pvagain=0 pvask=0
   local -a pvz=()
   local -a cvars=(TTHEME_MODE TTHEME_TAB_PALETTE TTHEME_ANNOUNCE TTHEME_FX TTHEME_MOUSE TTHEME_HELP_BOX TTHEME_BG_BLUR TTHEME_BG_COLORS TTHEME_BG_STICKER) clabel=(Mode "New tabs" Announce "Search fx" Mouse Help Blur Pictures Sticker)
   local -a cchoice=("${(j: :)TTHEME_MODE_SETTINGS}" "off seq" "1 0" "typewriter decode glitch" "on off" "on off" "0 1 2 3 4" "original tone" "on off") cshow=("${(j: :)TTHEME_MODE_SETTINGS}" "off seq" "on off" "typewriter decode glitch" "on off" "on off" "off 1px 2px 3px 4px" "original tinted" "on off")
@@ -3554,6 +3569,7 @@ __tt_preview() {
         __tt_pv_focus
         __tt_pv_draw
         [[ -z ${TTHEME_TRACE-} ]] || __tt_mark frame.write
+        (( pvask )) && __tt_pv_unasked
       fi
       tick=0 mlwheel=0 pvquiet=1
       (( mhrow )) && __tt_pv_hovered
@@ -3571,7 +3587,15 @@ __tt_preview() {
         while :; do
           [[ $key == (mouse|nop) ]] || __tt_pv_unhover
           [[ -z ${TTHEME_TRACE-} || $key == nop || $key == mouse && $mact == move ]] || __tt_mark input.key ${key/#%mouse/mouse.$mact}
+          __tt_pv_mode
+          pvwas=$REPLY
           __tt_pv_handle || break 3
+          __tt_pv_mode
+          if [[ $REPLY != "$pvwas" ]]; then
+            __tt_pv_asks && pvask=1
+            pvquiet=0
+            break
+          fi
           __tt_pv_read drain || break
         done
       done

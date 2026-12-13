@@ -118,6 +118,7 @@ export interface Mock {
   ink: Hex
   body: Hex
   dark: boolean
+  lights?: false
 }
 
 export interface Art {
@@ -620,7 +621,7 @@ function stagePixels(mock: Mock, cell: Cell, box: Box, cols: number, rows: numbe
   const middle = s.y0 + cell.h
   const unit = Math.min(cell.h, cell.w * 2.5)
   const dot = 0.3 * unit
-  const lights = LIGHTS.map((hex, k) => ({ x: s.x0 + (1 + k) * unit, fill: rgb(hex) }))
+  const lights = mock.lights === false ? [] : LIGHTS.map((hex, k) => ({ x: s.x0 + (1 + k) * unit, fill: rgb(hex) }))
   const lift = cell.h * 0.3
   const spread = 2 * (cell.h * 0.42) ** 2
   const reach = cell.h * 1.5

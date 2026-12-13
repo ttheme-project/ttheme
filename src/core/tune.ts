@@ -33,7 +33,14 @@ export function placed(l: number, c: number, h: number): Placed {
   return { lch: { l, c: fits, h }, hex: inGamut(l, fits, h) }
 }
 
-export function parseColor(text: string): Hex | undefined {
+const LCH = /^oklch\(\s*([\d.]+)(%?)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:deg|°)?\s*\)$/
+
+export interface Shown {
+  text: string
+  at: Oklch
+}
+
+export function parseColor(text: string, was?: Shown): Hex | undefined {
   const t = text.trim().toLowerCase()
   const hex = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/.exec(t)
 
@@ -59,12 +66,16 @@ export function parseColor(text: string): Hex | undefined {
       .join('')}`
   }
 
-  const lch = /^oklch\(\s*([\d.]+)(%?)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:deg|°)?\s*\)$/.exec(t)
+  const lch = LCH.exec(t)
 
   if (lch) {
-    const l = Number(lch[1]) / (lch[2] ? 100 : 1)
+    const before = was ? LCH.exec(was.text.trim().toLowerCase()) : null
+    const kept = (i: number) => before !== null && before[i] === lch[i]
+    const l = kept(1) && kept(2) && was ? was.at.l : Number(lch[1]) / (lch[2] ? 100 : 1)
+    const c = kept(3) && was ? was.at.c : Number(lch[3])
+    const h = kept(4) && was ? was.at.h : Number(lch[4]) % 360
 
-    return inGamut(clamp(l, 0, 1), Number(lch[3]), Number(lch[4]) % 360)
+    return inGamut(clamp(l, 0, 1), c, h)
   }
 
   return undefined

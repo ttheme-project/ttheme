@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, renameSync } from 'node:fs'
 import { join } from 'node:path'
 import { type Hex, isHex } from '../core/color.ts'
 import type { Mode } from '../core/mode.ts'
@@ -45,7 +45,7 @@ function storedOf(value: Record<string, unknown>): Stored | undefined {
   return value.at !== undefined && Number.isFinite(at) ? { at, list } : { list }
 }
 
-function readAll(stateHome: StateHome): Record<string, Stored[]> {
+function readAll(stateHome: StateHome): Record<string, Stored[]> | undefined {
   const path = appliedPath(stateHome)
 
   if (!existsSync(path)) {
@@ -57,11 +57,11 @@ function readAll(stateHome: StateHome): Record<string, Stored[]> {
   try {
     parsed = JSON.parse(readFileSync(path, 'utf8'))
   } catch {
-    return {}
+    return undefined
   }
 
   if (!isRecord(parsed)) {
-    return {}
+    return undefined
   }
 
   return Object.fromEntries(
@@ -82,7 +82,7 @@ function readAll(stateHome: StateHome): Record<string, Stored[]> {
 }
 
 export function readApplied(stateHome: StateHome, name: string, mode: Mode): AppliedVersion[] {
-  return (readAll(stateHome)[keyOf(name, mode)] ?? []).map((one) => ({
+  return (readAll(stateHome)?.[keyOf(name, mode)] ?? []).map((one) => ({
     ...(one.at === undefined ? {} : { at: one.at }),
     colors: colorsOf(one.list),
   }))
@@ -100,7 +100,14 @@ export function keepApplied(
   after: Colors,
   at = Date.now(),
 ): void {
-  const all = readAll(stateHome)
+  const path = appliedPath(stateHome)
+  const read = readAll(stateHome)
+
+  if (!read) {
+    renameSync(path, `${path}.bad`)
+  }
+
+  const all = read ?? {}
   const key = keyOf(name, mode)
   const kept = all[key] ?? []
   const last = listOf(after)
@@ -118,5 +125,5 @@ export function keepApplied(
 
   kept.push({ at, list: last })
   all[key] = kept.slice(-KEEP)
-  writeAtomic(appliedPath(stateHome), `${JSON.stringify(all, undefined, 2)}\n`)
+  writeAtomic(path, `${JSON.stringify(all, undefined, 2)}\n`)
 }

@@ -1371,11 +1371,13 @@ class PaletteBuilder extends HTMLElement {
 
   #typed(input: HTMLInputElement) {
     const picker = this.#picker
-    const color = parseColor(input.value)
     const bad = this.querySelector<HTMLElement>('[data-bad]')
 
     if (!picker) return
     const { slot } = picker
+    const list = this.#list()
+    const was = this.#pickerView(slot).s.formats.oklch
+    const color = parseColor(input.value, { text: was, at: lchIn(list, list[slot] as Hex) })
 
     if (!color) {
       input.setAttribute('aria-invalid', 'true')

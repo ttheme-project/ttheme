@@ -2,8 +2,9 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { oklch, rgb } from '../core/color.ts'
 import { check } from '../core/contrast.ts'
+import { inGamut } from '../core/fix.ts'
 import { type Colors, grow, SEEDS } from '../core/seeds.ts'
-import { gatedOf, listOf } from '../core/slots.ts'
+import { colorText, gatedOf, listOf } from '../core/slots.ts'
 import { parseColor } from '../core/tune.ts'
 import { gateMisses } from './editor-paint.ts'
 import { pointEditor, renderEditor as render } from './editor-screen.ts'
@@ -676,4 +677,13 @@ test('a changed color that fails a check shows both marks side by side', () => {
   e.viewport(140, 40)
   const row = renderEditor(e, 140, 40, false).find((line) => /^│ +Yellow/.test(line)) ?? ''
   assert.match(row, /●✗/)
+})
+
+test('an OKLCH value edited in one channel keeps the others as they were, not as they were rounded', () => {
+  const hex = '#e46f7a'
+  const at = oklch(hex)
+  const shown = colorText('oklch', hex, at)
+  const edited = shown.replace(/ \d+\)$/, ' 20)')
+  assert.equal(parseColor(edited, { text: shown, at }), inGamut(at.l, at.c, 20))
+  assert.notEqual(parseColor(edited), inGamut(at.l, at.c, 20))
 })

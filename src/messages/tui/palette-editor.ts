@@ -78,10 +78,6 @@ export function nothingToRedo(): string {
   return 'Nothing to redo'
 }
 
-export function noVersions(): string {
-  return 'No applied versions yet'
-}
-
 export function baseMovesAlone(): string {
   return 'A base color moves alone'
 }

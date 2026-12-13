@@ -63,7 +63,6 @@ import {
   nothingCopied,
   nothingToRedo,
   nothingToUndo,
-  noVersions,
   passesEveryCheck,
   pasteShareCode,
   picturesNeed,
@@ -1810,6 +1809,7 @@ export class PaletteEditor {
     const versions = (this.options.versions ?? [])
       .toReversed()
       .map((version): Kept => ({ at: version.at, original: false, list: listOf(version.colors) }))
+      .filter((one) => one.at !== undefined || !same(one.list, this.original))
 
     const latest = versions[0]?.list
     const hide = latest !== undefined && same(latest, this.original)
@@ -1840,13 +1840,6 @@ export class PaletteEditor {
 
   private stepVersion(way: number): void {
     const count = this.kept().length
-
-    if (count === 0) {
-      this.say(noVersions())
-
-      return
-    }
-
     const at = this.keptAt()
     this.takeVersion(Math.max(0, Math.min(count - 1, at < 0 ? (way > 0 ? 0 : count - 1) : at + way)))
   }

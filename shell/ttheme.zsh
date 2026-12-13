@@ -2027,7 +2027,7 @@ __tt_installs() {
   (( rc )) && return rc
   [[ $1 == share ]] && return 0
   __tt_installs_done "$was"
-  [[ -n $name && $name != *[[:cntrl:]]* && -n ${TTHEME_PALETTE[$name]} && -t 1 ]] || return 0
+  [[ -n $name && $name != *[[:cntrl:]]* && -n ${TTHEME_PALETTE[$name]} && -t 1 ]] && __tt_paints || return 0
   __tt_wear "${TTHEME_PALETTE[$name]}" "$name" force
   __tt_announce
 }

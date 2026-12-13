@@ -924,19 +924,31 @@ function sceneAt(e: Editing): number {
   return ((e.scene % count) + count) % count
 }
 
+const LIGHTS_WIDTH = 2 * LIGHTS.length + 2
+
+function lightsFit(width: number): boolean {
+  return width >= 1 + LIGHTS_WIDTH + tabNames().reduce((n, name) => n + cells(name) + 3, 0)
+}
+
 function titleBar(e: Editing, p: Paint, ui: Colors, width: number, flat: boolean): Cellrow {
   const bar = p.color ? `${flat ? '' : p.bg(barOf(ui))}${p.fg(ui.foreground)}` : ''
   const at = sceneAt(e)
   const chosen = flat ? '' : p.bg(surfaceOf(ui.background, ui.foreground, 'tab'))
   const hover = p.bg(surfaceOf(ui.background, ui.foreground, 'selection'))
 
+  const lights: Cellrow = lightsFit(width)
+    ? [
+        ...LIGHTS.flatMap((hex) => [
+          { text: flat ? ' ' : '●', sgr: p.color ? `${bar}${p.fg(hex)}` : '' },
+          { text: ' ', sgr: bar },
+        ]),
+        { text: '  ', sgr: bar },
+      ]
+    : []
+
   const row: Cellrow = [
     { text: ' ', sgr: bar },
-    ...LIGHTS.flatMap((hex) => [
-      { text: flat ? ' ' : '●', sgr: p.color ? `${bar}${p.fg(hex)}` : '' },
-      { text: ' ', sgr: bar },
-    ]),
-    { text: '  ', sgr: bar },
+    ...lights,
     ...tabNames().flatMap((name, i): Cellrow => {
       const target: EditorSpot = { kind: 'scene', scene: i }
 
@@ -1058,6 +1070,7 @@ function mockOf(e: Editing, ui: Colors, ground: Hex, layout: Layout, title: Cell
     ink: ui.foreground,
     body: ground,
     dark: !isLight(ui),
+    ...(lightsFit(layout.title.cols) ? {} : { lights: false as const }),
   }
 }
 

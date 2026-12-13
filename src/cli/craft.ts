@@ -1,6 +1,6 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { basename, dirname, join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { Cancelled } from '../core/cancelled.ts'
 import { messageOf } from '../core/caught.ts'
 import { aboutOf, type Work } from '../core/commons.ts'
@@ -36,6 +36,7 @@ import {
   untuned,
   writeKept,
 } from '../store/available.ts'
+import { writeAtomic } from '../store/edits.ts'
 import { readInstalled } from '../store/installed.ts'
 import { localMarketplaces, type Own, ownFile, ownIn, writeOwn } from '../store/local.ts'
 import { type DataHome, type Homes, homesOf } from '../store/paths.ts'
@@ -346,8 +347,7 @@ function handOff(name: string): void {
   const to = process.env.TTHEME_APPLY
 
   if (to) {
-    mkdirSync(dirname(to), { recursive: true })
-    writeFileSync(to, `${name}\n`)
+    writeAtomic(to, `${name}\n`)
   }
 }
 
@@ -435,9 +435,9 @@ export async function runNew(name: string, from: string | undefined, into: strin
   }
 
   const path = writeOwn(homes.configHome, full, toml(edited))
-  keepApplied(homes.stateHome, full, modeOf(edited.colors), undefined, edited.colors)
   const proposed = writeProposals(homes, marketplace.dir, [rest.subject])
   const { state: now } = install(homes, manifest, [full])
+  keepApplied(homes.stateHome, full, modeOf(edited.colors), undefined, edited.colors)
   console.log(msg.made(full, source?.name, path))
   sayProposed(marketplace.id, proposed)
   await bringPictures(
@@ -550,11 +550,12 @@ export async function runEdit(name: string): Promise<number> {
   }
 
   writeOwn(homes.configHome, full, after)
-  keepApplied(homes.stateHome, full, mode, opened, edited.colors)
 
   if (state.palettes.includes(full)) {
     sync(homes, manifest, state)
   }
+
+  keepApplied(homes.stateHome, full, mode, opened, edited.colors)
 
   console.log(msg.savedOwn(full, state.palettes.includes(full)))
   const failing = failuresOf(full, after, mode)
@@ -604,9 +605,10 @@ export async function runTone(name: string, action: string): Promise<number> {
     return EXIT.unchanged
   }
 
-  if (toned.count !== undefined) {
-    process.stderr.write(toned.count === 0 ? msg.backToOriginalColors() : msg.toneSaved(toned.count))
-  }
+  const count = toned.count
+  process.stderr.write(
+    count === undefined ? msg.nothingChanged() : count === 0 ? msg.backToOriginalColors() : msg.toneSaved(count),
+  )
 
   return 0
 }
@@ -642,8 +644,8 @@ async function editTone(homes: Homes, name: string, hosted: boolean): Promise<{ 
   }
 
   writeTone(homes.configHome, withTone(tone, base.name, mode, over))
-  keepApplied(homes.stateHome, base.name, mode, worn, edited.colors)
   sync(homes, readMarketplaces(homes), readInstalled(homes))
+  keepApplied(homes.stateHome, base.name, mode, worn, edited.colors)
 
   return { count: Object.keys(over).length }
 }

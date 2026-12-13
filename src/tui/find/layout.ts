@@ -1,3 +1,5 @@
+import { STRIP } from '../../core/picture-panel.ts'
+
 export const SAMPLE_REACH = 68
 export const TILE = { pitch: 25, cols: 22, rows: 9, height: 13 }
 
@@ -22,3 +24,6 @@ export function gridLayout(cols: number, rows: number) {
     height,
   }
 }
+
+export const TUNE_PER_ROW = TILE.cols / TILE.rows
+export const TUNE_THUMB = Math.round(TUNE_PER_ROW * STRIP.rows)

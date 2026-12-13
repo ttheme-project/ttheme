@@ -1,14 +1,4 @@
-import {
-  firstSpot,
-  type Layout,
-  layoutOf,
-  moveSpot,
-  type Spot,
-  slotsAt,
-  TABS_COLS,
-  TABS_ROWS,
-  validSpot,
-} from '../../core/builder-layout.ts'
+import { type Layout, layoutOf, type Spot } from '../../core/builder-layout.ts'
 import { contrast, type Hex, isHex, type Oklch } from '../../core/color.ts'
 import { boundOf, check, GATE_RULES, measure, missedRules, shownOf } from '../../core/contrast.ts'
 import { fixGate } from '../../core/fix.ts'
@@ -39,18 +29,18 @@ import {
   picturesNeed,
   tookPalette,
   tookShareCode,
-  unbuilt,
 } from '../../messages/tui/palette-editor.ts'
 import type { Tone } from '../bar.ts'
 import { cycling } from '../behaviors.ts'
 import { pastedRefs, type Start } from '../find/attach.ts'
 import { Help } from '../help.ts'
 import { lineStep } from '../keys.ts'
-import { type Action, ANY, dispatch } from '../kit/action.ts'
+import { type Action, dispatch } from '../kit/action.ts'
 import type { Component, Item, Snapshot as ScreenSnapshot } from '../kit/component.ts'
 import { dialog, form, listbox, textbox } from '../kit/components.ts'
 import { Dialogs, NAME_CHAR } from './dialogs.ts'
 import { History } from './history.ts'
+import { Inspector, UNBUILT } from './inspect.ts'
 import { Swatches } from './swatches.ts'
 import { editorLegend, editorTopics } from './topics.ts'
 import { alongside, clamp, FAST, type Scope, Tuner } from './tuning.ts'
@@ -70,8 +60,6 @@ import type {
 } from './types.ts'
 
 const ROWS = BASE.length + PAIRS.length
-
-const UNBUILT = unbuilt(TABS_COLS, TABS_ROWS)
 
 function gridOrder(): number[] {
   return Array.from({ length: ROWS }, (_, row) => (row < BASE.length ? [row] : [row, row + 8])).flat()
@@ -114,13 +102,6 @@ export function gateRows(list: Hex[]): GateRow[] {
   })
 }
 
-const SPOT_WAYS = new Map<string, 'left' | 'right' | 'next' | 'previous'>([
-  ['left', 'left'],
-  ['right', 'right'],
-  ['tab', 'next'],
-  ['shift-tab', 'previous'],
-])
-
 function stepKey(key: string): string {
   const line = lineStep(key, true)
 
@@ -162,6 +143,7 @@ export class PaletteEditor {
   private readonly history: History
   private readonly tuner: Tuner
   private readonly dialogs: Dialogs
+  private readonly inspector: Inspector
 
   constructor(options: EditorOptions) {
     this.options = options
@@ -195,6 +177,16 @@ export class PaletteEditor {
       edited: () => this.edited(),
       openPalettes: () => this.openPalettes(),
       apply: () => this.apply(),
+    })
+    this.inspector = new Inspector({
+      state: this,
+      layout: () => this.layout(),
+      slot: () => this.slot(),
+      say: (text, tone) => this.say(text, tone),
+      open: (slot) => {
+        this.show(slot)
+        this.select(slot)
+      },
     })
     this.pictures = options.pictures ?? 0
     this.startPictures = this.pictures
@@ -493,7 +485,7 @@ export class PaletteEditor {
     return [
       { name: 'help', keys: ['?'], run: () => this.openHelp() },
       { name: 'uncompare', keys: ['esc'], enabled: () => this.compare, run: () => this.uncompare() },
-      ...(this.base() === 'inspect' ? this.inspectActions() : []),
+      ...(this.base() === 'inspect' ? this.inspector.actions() : []),
       { name: 'paste-picture', keys: ['ctrl-v', 'alt-v'], run: () => this.pastePicture() },
       { name: 'pictures', keys: ['p'], enabled: () => this.tone || this.mode !== 'tune', run: () => this.pictureKey() },
       { name: 'compare', keys: [' '], enabled: () => this.mode !== 'seeds', run: () => this.toggleCompare() },
@@ -531,7 +523,7 @@ export class PaletteEditor {
       { name: 'normal', keys: ['left'], run: () => this.column(0) },
       { name: 'bright', keys: ['right'], run: () => this.column(1) },
       { name: 'unbuilt', keys: ['i', 'm', 'w', 'x', 'I'], enabled: () => !this.roomy, run: () => this.unbuilt() },
-      { name: 'inspect', keys: ['i'], run: () => this.startInspect() },
+      { name: 'inspect', keys: ['i'], run: () => this.inspector.start() },
       { name: 'link', keys: ['l'], run: () => this.linkKey() },
       { name: 'changed', keys: ['m'], run: () => this.toggleChanged() },
       { name: 'picture', keys: ['b'], run: () => this.togglePicture() },
@@ -559,26 +551,6 @@ export class PaletteEditor {
       { name: 'version', keys: ['[', ']'], run: (key) => this.stepVersion(key === '[' ? 1 : -1) },
       { name: 'apply', keys: ['s', 'ctrl-s'], run: () => this.apply() },
       { name: 'back', keys: ['esc'], run: () => this.leave() },
-    ]
-  }
-
-  private inspectActions(): Action[] {
-    return [
-      { name: 'relayout', keys: [ANY], run: () => this.relayout() },
-      { name: 'close', keys: ['i', 'esc'], enabled: () => this.laid(), run: () => this.closeSpot() },
-      {
-        name: 'move',
-        keys: ['down', 'up', 'right', 'left', 'tab', 'shift-tab'],
-        enabled: () => this.laid(),
-        run: (key) => this.stepSpot(key),
-      },
-      {
-        name: 'scene',
-        keys: ['shift-right', 'shift-left'],
-        enabled: () => this.laid(),
-        run: (key) => this.spotScene(key),
-      },
-      { name: 'jump', keys: ['enter'], enabled: () => this.laid(), run: () => this.jump() },
     ]
   }
 
@@ -731,52 +703,6 @@ export class PaletteEditor {
   private resetAll(): void {
     this.history.remember('reset-all')
     this.swatches.take(this.original)
-  }
-
-  private laid(): boolean {
-    return this.layout() !== undefined
-  }
-
-  private relayout(): boolean {
-    if (!this.layout()) {
-      this.inspect = undefined
-    }
-
-    return false
-  }
-
-  private closeSpot(): void {
-    this.inspect = undefined
-  }
-
-  private stepSpot(key: string): boolean {
-    const layout = this.layout()
-
-    if (!layout) {
-      return false
-    }
-
-    const line = lineStep(key, true)
-    const way = line === undefined ? SPOT_WAYS.get(key) : line < 0 ? 'up' : 'down'
-
-    if (!way) {
-      return false
-    }
-
-    this.inspect = { spot: moveSpot(layout, validSpot(layout, this.inspect?.spot), way) }
-
-    return true
-  }
-
-  private spotScene(key: string): boolean {
-    if (!this.layout()) {
-      return false
-    }
-
-    this.scene += key === 'shift-left' ? -1 : 1
-    this.inspect = { spot: undefined }
-
-    return true
   }
 
   private adopt(choice: Choice): void {
@@ -989,52 +915,16 @@ export class PaletteEditor {
     this.dialogs.choose(entry)
   }
 
-  private startInspect(): void {
-    const layout = this.layout()
-
-    if (!layout) {
-      this.say(UNBUILT, 'warn')
-
-      return
-    }
-
-    this.inspect = { spot: firstSpot(layout, this.slot()) }
-  }
-
   point(spot: Spot): void {
-    if (this.mode === 'seeds' || this.modal || !this.layout()) {
-      return
-    }
-
-    const at = this.inspect?.spot
-    const again = at !== undefined && at.pane === spot.pane && at.line === spot.line && at.run === spot.run
-    this.inspect = again ? undefined : { spot }
+    this.inspector.point(spot)
   }
 
   closeInspect(): void {
-    if (!this.modal) {
-      this.inspect = undefined
-    }
+    this.inspector.close()
   }
 
   slotsHere(): { text: number; ground: number } | undefined {
-    const layout = this.layout()
-    const spot = this.inspect?.spot
-
-    return layout && spot ? slotsAt(layout, spot) : undefined
-  }
-
-  private jump(): void {
-    const here = this.slotsHere()
-
-    if (!here) {
-      return
-    }
-
-    const slot = here.ground !== 0 ? here.ground : here.text
-    this.inspect = undefined
-    this.show(slot)
-    this.select(slot)
+    return this.inspector.here()
   }
 
   private show(slot: number): void {

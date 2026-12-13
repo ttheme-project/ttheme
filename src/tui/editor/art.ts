@@ -1,11 +1,11 @@
-import { type Hex, luminance, mix, rgb } from '../core/color.ts'
-import { edgeChroma, srgb } from '../core/fix.ts'
-import { need } from '../core/need.ts'
-import { PLANE_BOTTOM, PLANE_TOP, RAINBOW_C, RAINBOW_L, reach, shareOf } from '../core/plane.ts'
-import { encodeRgba, type Rgba } from '../core/png.ts'
-import { graphic } from '../terminals/graphics.ts'
-import { colorless } from '../terminals/osc.ts'
-import { layersUnderCells, previewsPictures } from '../terminals/terminal.ts'
+import { type Hex, luminance, mix, rgb } from '../../core/color.ts'
+import { edgeChroma, srgb } from '../../core/fix.ts'
+import { need } from '../../core/need.ts'
+import { PLANE_BOTTOM, PLANE_TOP, RAINBOW_C, RAINBOW_L, reach, shareOf } from '../../core/plane.ts'
+import { encodeRgba, type Rgba } from '../../core/png.ts'
+import { graphic } from '../../terminals/graphics.ts'
+import { colorless } from '../../terminals/osc.ts'
+import { layersUnderCells, previewsPictures } from '../../terminals/terminal.ts'
 
 const STAGE_Z = -1073741836
 const TABS_Z = -1073741835

@@ -1,4 +1,4 @@
-import { BASE } from '../core/slots.ts'
+import { BASE } from '../../core/slots.ts'
 import {
   chromaMore,
   contrastDoes,
@@ -7,10 +7,10 @@ import {
   putBackDoes,
   putBackMore,
   topicWords as w,
-} from '../messages/tui/editor-topics.ts'
-import type { Legend, Topic } from './help.ts'
-import type { Editing } from './palette-editor.ts'
-import { MARKS } from './style.ts'
+} from '../../messages/tui/editor-topics.ts'
+import type { Legend, Topic } from '../help.ts'
+import { MARKS } from '../style.ts'
+import type { Editing } from './model.ts'
 
 const BOX_KEYS = new Set(['n  N', 'f', 'u', 'ctrl+r', 'space'])
 

@@ -9,15 +9,15 @@ import {
   usesSlot,
   VERSIONS,
   validSpot,
-} from '../core/builder-layout.ts'
-import type { Hex } from '../core/color.ts'
-import { isLight } from '../core/contrast.ts'
-import { srgb } from '../core/fix.ts'
-import { need } from '../core/need.ts'
-import { PLANE_BOTTOM, PLANE_TOP, reach, shareOf } from '../core/plane.ts'
-import type { Colors } from '../core/seeds.ts'
-import { BASE, colorsOf, colorText, type Format, lchText, PAIRS, slotLabel } from '../core/slots.ts'
-import { cells, printable } from '../core/text.ts'
+} from '../../core/builder-layout.ts'
+import type { Hex } from '../../core/color.ts'
+import { isLight } from '../../core/contrast.ts'
+import { srgb } from '../../core/fix.ts'
+import { need } from '../../core/need.ts'
+import { PLANE_BOTTOM, PLANE_TOP, reach, shareOf } from '../../core/plane.ts'
+import type { Colors } from '../../core/seeds.ts'
+import { BASE, colorsOf, colorText, type Format, lchText, PAIRS, slotLabel } from '../../core/slots.ts'
+import { cells, printable } from '../../core/text.ts'
 import {
   actionsTitle,
   ansiTitle,
@@ -50,9 +50,16 @@ import {
   unsavedLabel,
   versionsKeys,
   versionsTitle,
-} from '../messages/tui/builder.ts'
-import { fit, spread, wrapText } from './ansi.ts'
-import type { Area } from './editor-backdrop.ts'
+} from '../../messages/tui/builder.ts'
+import { fit, spread, wrapText } from '../ansi.ts'
+import { keysBox } from '../help.ts'
+import { cap, capped } from '../keycaps.ts'
+import { boxEdge, boxed, keyAfter, pillOf, SEP } from '../parts.ts'
+import { BG_RESET, FG_RESET, INK_RESET, LOOKS, MARKS, open, type Paint, painter, RESET, surfaceOf } from '../style.ts'
+import { cover, keyZone, zone } from '../zones.ts'
+import { type Art, type Box, type Drawn, LIGHTS, type Mock } from './art.ts'
+import type { Area } from './backdrop.ts'
+import { CHANNELS, CONTRAST, type Editing, type Modal } from './model.ts'
 import {
   baseButton,
   channelSamples,
@@ -69,15 +76,8 @@ import {
   roleSgr,
   slotMarks,
   spot,
-} from './editor-paint.ts'
-import { editorBoxTopics } from './editor-topics.ts'
-import { keysBox } from './help.ts'
-import { cap, capped } from './keycaps.ts'
-import { CHANNELS, CONTRAST, type Editing, type Modal } from './palette-editor.ts'
-import { boxEdge, boxed, keyAfter, pillOf, SEP } from './parts.ts'
-import { type Art, type Box, type Drawn, LIGHTS, type Mock } from './picker-art.ts'
-import { BG_RESET, FG_RESET, INK_RESET, LOOKS, MARKS, open, type Paint, painter, RESET, surfaceOf } from './style.ts'
-import { cover, keyZone, zone } from './zones.ts'
+} from './paint.ts'
+import { editorBoxTopics } from './topics.ts'
 
 const POPOVER = 37
 const GATE_LEAST = 5

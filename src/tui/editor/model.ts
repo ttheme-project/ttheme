@@ -8,14 +8,14 @@ import {
   TABS_COLS,
   TABS_ROWS,
   validSpot,
-} from '../core/builder-layout.ts'
-import { contrast, type Hex, isHex, type Oklch } from '../core/color.ts'
-import { boundOf, check, GATE_RULES, measure, missedRules, ROLES, shownOf } from '../core/contrast.ts'
-import { CODE } from '../core/draft.ts'
-import { fixGate } from '../core/fix.ts'
-import { need } from '../core/need.ts'
-import { PLANE_CHROMA } from '../core/plane.ts'
-import { type Colors, grow, nudge, SEED_FIELDS, SEEDS, type Seeds } from '../core/seeds.ts'
+} from '../../core/builder-layout.ts'
+import { contrast, type Hex, isHex, type Oklch } from '../../core/color.ts'
+import { boundOf, check, GATE_RULES, measure, missedRules, ROLES, shownOf } from '../../core/contrast.ts'
+import { CODE } from '../../core/draft.ts'
+import { fixGate } from '../../core/fix.ts'
+import { need } from '../../core/need.ts'
+import { PLANE_CHROMA } from '../../core/plane.ts'
+import { type Colors, grow, nudge, SEED_FIELDS, SEEDS, type Seeds } from '../../core/seeds.ts'
 import {
   BASE,
   colorsOf,
@@ -28,8 +28,8 @@ import {
   PAIRS,
   ruleSlots,
   slotLabel,
-} from '../core/slots.ts'
-import { characters, inert } from '../core/text.ts'
+} from '../../core/slots.ts'
+import { characters, inert } from '../../core/text.ts'
 import {
   brightLinks,
   following,
@@ -40,8 +40,8 @@ import {
   placed,
   room,
   solveLightness,
-} from '../core/tune.ts'
-import type { Copied } from '../messages/clip.ts'
+} from '../../core/tune.ts'
+import type { Copied } from '../../messages/clip.ts'
 import {
   alreadyPasses,
   backToBuilder,
@@ -72,17 +72,17 @@ import {
   tookPalette,
   tookShareCode,
   unbuilt,
-} from '../messages/tui/palette-editor.ts'
-import type { AppliedVersion } from '../store/applied.ts'
-import type { Tone } from './bar.ts'
-import { cycling, editing, LINE_KEYS } from './behaviors.ts'
-import { editorLegend, editorTopics } from './editor-topics.ts'
-import { pastedRefs, type Start } from './find/attach.ts'
-import { Help } from './help.ts'
-import { lineStep } from './keys.ts'
-import { type Action, ANY, dispatch } from './kit/action.ts'
-import type { Component, Item, Snapshot as ScreenSnapshot } from './kit/component.ts'
-import { dialog, form, listbox, textbox } from './kit/components.ts'
+} from '../../messages/tui/palette-editor.ts'
+import type { AppliedVersion } from '../../store/applied.ts'
+import type { Tone } from '../bar.ts'
+import { cycling, editing, LINE_KEYS } from '../behaviors.ts'
+import { pastedRefs, type Start } from '../find/attach.ts'
+import { Help } from '../help.ts'
+import { lineStep } from '../keys.ts'
+import { type Action, ANY, dispatch } from '../kit/action.ts'
+import type { Component, Item, Snapshot as ScreenSnapshot } from '../kit/component.ts'
+import { dialog, form, listbox, textbox } from '../kit/components.ts'
+import { editorLegend, editorTopics } from './topics.ts'
 
 const ROWS = BASE.length + PAIRS.length
 

@@ -1,11 +1,11 @@
-import { type Hex, type Oklch, oklch } from '../core/color.ts'
-import { brightDrift, confusions, hueGap, lookalikes, offRole, ROLE_HUES, roleOf } from '../core/contrast.ts'
-import { need } from '../core/need.ts'
-import { SCENES, sceneAt, sceneParts } from '../core/scenes.ts'
-import type { Colors } from '../core/seeds.ts'
-import { grow, SEED_FIELDS, type Seeds } from '../core/seeds.ts'
-import { BASE, colorsOf, gatedOf, lchText, PAIRS, slotLabel } from '../core/slots.ts'
-import { cells } from '../core/text.ts'
+import { type Hex, type Oklch, oklch } from '../../core/color.ts'
+import { brightDrift, confusions, hueGap, lookalikes, offRole, ROLE_HUES, roleOf } from '../../core/contrast.ts'
+import { need } from '../../core/need.ts'
+import { SCENES, sceneAt, sceneParts } from '../../core/scenes.ts'
+import type { Colors } from '../../core/seeds.ts'
+import { grow, SEED_FIELDS, type Seeds } from '../../core/seeds.ts'
+import { BASE, colorsOf, gatedOf, lchText, PAIRS, slotLabel } from '../../core/slots.ts'
+import { cells } from '../../core/text.ts'
 import {
   ANSI_SHORT,
   beforeFoot,
@@ -32,15 +32,35 @@ import {
   tuneRatio,
   typeFoot,
   editorWords as words,
-} from '../messages/tui/editor-screen.ts'
-import { WIPE } from '../terminals/graphics.ts'
-import { colorQuery, SLOT_CODES, slotColors } from '../terminals/osc.ts'
-import { CLEAR } from '../terminals/terminal.ts'
-import { fit, spread, wrapText } from './ansi.ts'
-import { barLine, type Hint, toned } from './bar.ts'
-import { type Look, onBase, pictureArea, planeAt, renderBuilder } from './builder-screen.ts'
-import { copyText } from './clip.ts'
-import type { Backdrop } from './editor-backdrop.ts'
+} from '../../messages/tui/editor-screen.ts'
+import { WIPE } from '../../terminals/graphics.ts'
+import { colorQuery, SLOT_CODES, slotColors } from '../../terminals/osc.ts'
+import { CLEAR } from '../../terminals/terminal.ts'
+import { fit, spread, wrapText } from '../ansi.ts'
+import { barLine, type Hint, toned } from '../bar.ts'
+import { copyText } from '../clip.ts'
+import { type Start, typedDrop } from '../find/attach.ts'
+import { type Help, isHelpSpot, overlay } from '../help.ts'
+import { cap, capped } from '../keycaps.ts'
+import { CELL_QUERY, type Cell, CellProbe, type Mouse, PIXEL_QUERY, PixelProbe } from '../keys.ts'
+import { boxEdge, boxed, checkOf, contrastOf, hintOf, moreOf, pillOf, SEP } from '../parts.ts'
+import { Screen } from '../screen.ts'
+import { FG_RESET, grounded, INK_RESET, LOOKS, MARKS, type Paint, painter, RESET, surfaceOf } from '../style.ts'
+import { ALT_SCREEN, HIDE_CURSOR, NO_WRAP, PASTES, pointing, within } from '../terminal.ts'
+import { cover, type Hit, keyZone, spotOf } from '../zones.ts'
+import type { Chart, Drawn, PickerLayer } from './art.ts'
+import type { Backdrop } from './backdrop.ts'
+import { type Look, onBase, pictureArea, planeAt, renderBuilder } from './builder.ts'
+import {
+  CHANNELS,
+  CONTRAST,
+  type Edited,
+  type Editing,
+  type EditorOptions,
+  type Modal,
+  PaletteEditor,
+  SCOPES,
+} from './model.ts'
 import {
   baseButton,
   channelSamples,
@@ -60,27 +80,7 @@ import {
   slotMarks,
   spot,
   used,
-} from './editor-paint.ts'
-import { type Start, typedDrop } from './find/attach.ts'
-import { type Help, isHelpSpot, overlay } from './help.ts'
-import { cap, capped } from './keycaps.ts'
-import { CELL_QUERY, type Cell, CellProbe, type Mouse, PIXEL_QUERY, PixelProbe } from './keys.ts'
-import {
-  CHANNELS,
-  CONTRAST,
-  type Edited,
-  type Editing,
-  type EditorOptions,
-  type Modal,
-  PaletteEditor,
-  SCOPES,
-} from './palette-editor.ts'
-import { boxEdge, boxed, checkOf, contrastOf, hintOf, moreOf, pillOf, SEP } from './parts.ts'
-import type { Chart, Drawn, PickerLayer } from './picker-art.ts'
-import { Screen } from './screen.ts'
-import { FG_RESET, grounded, INK_RESET, LOOKS, MARKS, type Paint, painter, RESET, surfaceOf } from './style.ts'
-import { ALT_SCREEN, HIDE_CURSOR, NO_WRAP, PASTES, pointing, within } from './terminal.ts'
-import { cover, type Hit, keyZone, spotOf } from './zones.ts'
+} from './paint.ts'
 
 const MIN_COLS = 80
 const MIN_ROWS = 24

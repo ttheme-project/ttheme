@@ -1,10 +1,10 @@
-import type { Spot } from '../core/builder-layout.ts'
-import { type Hex, luminance, type Oklch } from '../core/color.ts'
-import { inGamut, srgb } from '../core/fix.ts'
-import { need } from '../core/need.ts'
-import type { Colors } from '../core/seeds.ts'
-import { BASE, type Check, type Format, ruleSlots, slotAbbr, slotChecks } from '../core/slots.ts'
-import { cells } from '../core/text.ts'
+import type { Spot } from '../../core/builder-layout.ts'
+import { type Hex, luminance, type Oklch } from '../../core/color.ts'
+import { inGamut, srgb } from '../../core/fix.ts'
+import { need } from '../../core/need.ts'
+import type { Colors } from '../../core/seeds.ts'
+import { BASE, type Check, type Format, ruleSlots, slotAbbr, slotChecks } from '../../core/slots.ts'
+import { cells } from '../../core/text.ts'
 import {
   answerNo,
   answerYes,
@@ -18,12 +18,12 @@ import {
   quitKeep,
   quitTitle,
   quitUnsaved,
-} from '../messages/tui/palette-editor.ts'
-import { fit, spread } from './ansi.ts'
-import { type Channel, CONTRAST, type Editing, gateRows, type Scope } from './palette-editor.ts'
-import { boxEdge, boxed, boxTitle, buttonOf, checkOf, hintOf, moreOf, SEP } from './parts.ts'
-import { FG_RESET, INK_RESET, LOOKS, type Look, MARKS, open, type Paint } from './style.ts'
-import { type KeySpot, keyZone, spotGuard, zone } from './zones.ts'
+} from '../../messages/tui/palette-editor.ts'
+import { fit, spread } from '../ansi.ts'
+import { boxEdge, boxed, boxTitle, buttonOf, checkOf, hintOf, moreOf, SEP } from '../parts.ts'
+import { FG_RESET, INK_RESET, LOOKS, type Look, MARKS, open, type Paint } from '../style.ts'
+import { type KeySpot, keyZone, spotGuard, zone } from '../zones.ts'
+import { type Channel, CONTRAST, type Editing, gateRows, type Scope } from './model.ts'
 
 export const LEFT = 53
 

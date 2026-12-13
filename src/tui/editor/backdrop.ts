@@ -1,18 +1,18 @@
 import { mkdtempSync, rmSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type Hex, rgb } from '../core/color.ts'
-import { need } from '../core/need.ts'
-import { colorsOf } from '../core/slots.ts'
-import type { Fits } from '../core/terminals.ts'
-import { POSITIONS } from '../core/theme.ts'
-import { backgroundsDir, type Picture, rackIn, readStore } from '../pictures/backdrop.ts'
-import { readBackdrop } from '../pictures/conf.ts'
-import { Renderer } from '../pictures/render.ts'
-import { lawFrame } from '../pictures/stage.ts'
-import { drafted, pictureOf, Tints } from '../pictures/tints.ts'
-import type { DataHome } from '../store/paths.ts'
-import { colorless } from '../terminals/osc.ts'
+import { type Hex, rgb } from '../../core/color.ts'
+import { need } from '../../core/need.ts'
+import { colorsOf } from '../../core/slots.ts'
+import type { Fits } from '../../core/terminals.ts'
+import { POSITIONS } from '../../core/theme.ts'
+import { backgroundsDir, type Picture, rackIn, readStore } from '../../pictures/backdrop.ts'
+import { readBackdrop } from '../../pictures/conf.ts'
+import { Renderer } from '../../pictures/render.ts'
+import { lawFrame } from '../../pictures/stage.ts'
+import { drafted, pictureOf, Tints } from '../../pictures/tints.ts'
+import type { DataHome } from '../../store/paths.ts'
+import { colorless } from '../../terminals/osc.ts'
 import {
   cropsInBands,
   fitsIn,
@@ -21,8 +21,8 @@ import {
   readsFiles,
   viewsInWindow,
   viewVar,
-} from '../terminals/terminal.ts'
-import { pngSize, release, SOLID, solid, transmit } from './find/kitty.ts'
+} from '../../terminals/terminal.ts'
+import { pngSize, release, SOLID, solid, transmit } from '../find/kitty.ts'
 
 const COVER_ID = 2 ** 31 - 23
 const VEIL_ID = 2 ** 31 - 22

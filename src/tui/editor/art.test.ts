@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { grow, SEEDS } from '../core/seeds.ts'
-import { pieces } from './ansi.ts'
-import { drawEditor } from './editor-screen.ts'
-import { PaletteEditor } from './palette-editor.ts'
-import { type Chart, type Drawn, PickerLayer } from './picker-art.ts'
-import { MARKS } from './style.ts'
+import { grow, SEEDS } from '../../core/seeds.ts'
+import { pieces } from '../ansi.ts'
+import { MARKS } from '../style.ts'
+import { type Chart, type Drawn, PickerLayer } from './art.ts'
+import { PaletteEditor } from './model.ts'
+import { drawEditor } from './screen.ts'
 
 const sent = (out: string) => [...out.matchAll(/a=t,f=100,i=(\d+)/g)].map((m) => Number(m[1]))
 const placed = (out: string) => [...out.matchAll(/a=p,i=(\d+)/g)].map((m) => Number(m[1]))

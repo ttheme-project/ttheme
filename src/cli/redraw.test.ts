@@ -24,7 +24,7 @@ import { readAvailable } from '../store/available.ts'
 import { readInstalled, writeInstalled } from '../store/installed.ts'
 import { type Homes, homesOf } from '../store/paths.ts'
 import { shelfFor } from './craft.ts'
-import { moveColors } from './init.ts'
+import { moveColors } from './init/init.ts'
 import { bringPictures, owedPictures } from './pictures.ts'
 import { redrawColoring, redrawPictures } from './redraw.ts'
 

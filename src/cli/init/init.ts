@@ -2,19 +2,19 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
-import pkg from '../../package.json' with { type: 'json' }
-import { Cancelled } from '../core/cancelled.ts'
-import { aboutOf, worldOrder } from '../core/commons.ts'
-import { inMode, type Manifest } from '../core/manifest.ts'
-import type { Mode, Setting } from '../core/mode.ts'
-import { type Runner, runnerOf } from '../core/runner.ts'
-import type { Shell } from '../core/shell.ts'
-import { detectTerminal, type Terminal, terminalName, traitsOf, WIRED, type Wired } from '../core/terminals.ts'
-import { publisherOf } from '../core/theme.ts'
-import * as msg from '../messages/install.ts'
-import { decodable } from '../pictures/backdrop.ts'
-import { backgroundsDir, coloringOf, readStore } from '../pictures/store.ts'
-import { ROOT } from '../root.ts'
+import pkg from '../../../package.json' with { type: 'json' }
+import { Cancelled } from '../../core/cancelled.ts'
+import { aboutOf, worldOrder } from '../../core/commons.ts'
+import { inMode, type Manifest } from '../../core/manifest.ts'
+import type { Mode, Setting } from '../../core/mode.ts'
+import { type Runner, runnerOf } from '../../core/runner.ts'
+import type { Shell } from '../../core/shell.ts'
+import { detectTerminal, type Terminal, terminalName, traitsOf, WIRED, type Wired } from '../../core/terminals.ts'
+import { publisherOf } from '../../core/theme.ts'
+import * as msg from '../../messages/install.ts'
+import { decodable } from '../../pictures/backdrop.ts'
+import { backgroundsDir, coloringOf, readStore } from '../../pictures/store.ts'
+import { ROOT } from '../../root.ts'
 import {
   type AgentHomes,
   agentHomes,
@@ -27,8 +27,8 @@ import {
   SKILL_LABELS,
   type SkillTarget,
   skillPath,
-} from '../store/agent-skills.ts'
-import { readAppearance, systemAppearance } from '../store/appearance.ts'
+} from '../../store/agent-skills.ts'
+import { readAppearance, systemAppearance } from '../../store/appearance.ts'
 import {
   available,
   type Bundled,
@@ -37,15 +37,15 @@ import {
   readPackaged,
   refreshCommons,
   writeCommons,
-} from '../store/available.ts'
-import { compileZsh, editUserFile, writeAtomic } from '../store/edits.ts'
-import { type Host, systemHost } from '../store/host.ts'
-import { type Installed, readInstalled, startupPalette, worn, writeInstalled } from '../store/installed.ts'
-import { heldAt, heldHomes, moveLayout } from '../store/layout.ts'
-import { type DataHome, type Homes, homesOf, ttData, ttState } from '../store/paths.ts'
-import { moveNames, namesMoved, type Renames, renamedState, renamesWith, rewriter } from '../store/rename.ts'
-import { fromTilde, isLocal, marketplacesOf } from '../store/sources.ts'
-import { placeVersion, pointCurrent, pruneVersions, versionsDir } from '../store/versions.ts'
+} from '../../store/available.ts'
+import { compileZsh, editUserFile, writeAtomic } from '../../store/edits.ts'
+import { type Host, systemHost } from '../../store/host.ts'
+import { type Installed, readInstalled, startupPalette, worn, writeInstalled } from '../../store/installed.ts'
+import { heldAt, heldHomes, moveLayout } from '../../store/layout.ts'
+import { type DataHome, type Homes, homesOf, ttData, ttState } from '../../store/paths.ts'
+import { moveNames, namesMoved, type Renames, renamedState, renamesWith, rewriter } from '../../store/rename.ts'
+import { fromTilde, isLocal, marketplacesOf } from '../../store/sources.ts'
+import { placeVersion, pointCurrent, pruneVersions, versionsDir } from '../../store/versions.ts'
 import {
   BLOCK_BEGIN,
   CONFIG_SETTINGS,
@@ -56,11 +56,11 @@ import {
   upsertBlock,
   withSetting,
   zshrcBlock,
-} from '../store/wiring.ts'
-import { tilde } from '../terminals/common.ts'
-import { WIRINGS, wirings } from '../terminals/index.ts'
-import { liveOf } from '../terminals/live.ts'
-import { colorless } from '../terminals/osc.ts'
+} from '../../store/wiring.ts'
+import { tilde } from '../../terminals/common.ts'
+import { WIRINGS, wirings } from '../../terminals/index.ts'
+import { liveOf } from '../../terminals/live.ts'
+import { colorless } from '../../terminals/osc.ts'
 import {
   bashBlock,
   bashCandidates,
@@ -73,23 +73,23 @@ import {
   shellNamed,
   shellsOf,
   zdotdirOf,
-} from '../terminals/shells.ts'
-import { sendColors, settingsFor, startsAuto, tabsOnlyName } from '../terminals/terminal.ts'
-import type { Pointed, Setup } from '../terminals/types.ts'
-import { warpChannelOf, warpSettings } from '../terminals/warp.ts'
-import { windowsAppData } from '../terminals/windows-terminal.ts'
-import { type Card, deckFits, playDeck } from '../tui/deck.ts'
-import { cap } from '../tui/keycaps.ts'
-import { logoOf } from '../tui/parts.ts'
-import { painter } from '../tui/style.ts'
-import { interactive } from '../tui/terminal.ts'
-import * as p from './ask.ts'
-import { build } from './build.ts'
-import { pickPalettes } from './installs.ts'
-import { redrawPictures } from './redraw.ts'
-import { AUTO_TIMEOUT } from './refresh.ts'
-import { launch, noteUpdate } from './release.ts'
-import { commit, planUnwire, wiringNext, wiringNotes, wiringPlan } from './sync.ts'
+} from '../../terminals/shells.ts'
+import { sendColors, settingsFor, startsAuto, tabsOnlyName } from '../../terminals/terminal.ts'
+import type { Pointed, Setup } from '../../terminals/types.ts'
+import { warpChannelOf, warpSettings } from '../../terminals/warp.ts'
+import { windowsAppData } from '../../terminals/windows-terminal.ts'
+import { type Card, deckFits, playDeck } from '../../tui/deck.ts'
+import { cap } from '../../tui/keycaps.ts'
+import { logoOf } from '../../tui/parts.ts'
+import { painter } from '../../tui/style.ts'
+import { interactive } from '../../tui/terminal.ts'
+import * as p from '../ask.ts'
+import { build } from '../build.ts'
+import { pickPalettes } from '../installs.ts'
+import { redrawPictures } from '../redraw.ts'
+import { AUTO_TIMEOUT } from '../refresh.ts'
+import { launch, noteUpdate } from '../release.ts'
+import { commit, planUnwire, wiringNext, wiringNotes, wiringPlan } from '../sync.ts'
 
 export interface InitOptions {
   terminals: Wired[]

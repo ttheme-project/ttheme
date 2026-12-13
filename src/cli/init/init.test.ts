@@ -14,14 +14,16 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join, sep } from 'node:path'
 import { test } from 'node:test'
-import { modeOf } from '../core/mode.ts'
-import { setText } from '../core/sets.ts'
-import { readBundled, readMarketplaces } from '../store/available.ts'
-import type { Host } from '../store/host.ts'
-import type { Installed } from '../store/installed.ts'
-import { homesOf, ttCache, ttData, ttShell, ttState, ttTerminals } from '../store/paths.ts'
-import { renamedState } from '../store/rename.ts'
-import { MANAGED, withSetting } from '../store/wiring.ts'
+import { modeOf } from '../../core/mode.ts'
+import { setText } from '../../core/sets.ts'
+import { readBundled, readMarketplaces } from '../../store/available.ts'
+import type { Host } from '../../store/host.ts'
+import type { Installed } from '../../store/installed.ts'
+import { homesOf, ttCache, ttData, ttShell, ttState, ttTerminals } from '../../store/paths.ts'
+import { renamedState } from '../../store/rename.ts'
+import { MANAGED, withSetting } from '../../store/wiring.ts'
+import { sync } from '../sync.ts'
+import { applyUninstall, planUninstall } from '../uninstall.ts'
 import {
   againManifest,
   applyInit,
@@ -35,8 +37,6 @@ import {
   renamesFor,
   startingMode,
 } from './init.ts'
-import { sync } from './sync.ts'
-import { applyUninstall, planUninstall } from './uninstall.ts'
 
 function bundleFixture() {
   const palette = (name: string, subject?: string) => ({

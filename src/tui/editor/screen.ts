@@ -50,7 +50,7 @@ import { ALT_SCREEN, HIDE_CURSOR, NO_WRAP, PASTES, pointing, within } from '../t
 import { cover, type Hit, keyZone, spotOf } from '../zones.ts'
 import type { Chart, Drawn, PickerLayer } from './art.ts'
 import type { Backdrop } from './backdrop.ts'
-import { type Look, onBase, pictureArea, planeAt, renderBuilder } from './builder.ts'
+import { type Look, pictureArea, renderBuilder } from './builder.ts'
 import {
   CHANNELS,
   CONTRAST,
@@ -81,6 +81,7 @@ import {
   spot,
   used,
 } from './paint.ts'
+import { onBase, planeAt } from './picker.ts'
 
 const MIN_COLS = 80
 const MIN_ROWS = 24

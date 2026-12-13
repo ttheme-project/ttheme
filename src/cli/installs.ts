@@ -147,21 +147,20 @@ export function runDefault(asked: string): void {
 
 export async function runSync(): Promise<void> {
   const homes = homesOf()
-  const state = readInstalled(homes)
   const host = systemHost()
-  settle(homes.configHome, state, host)
-  const view = viewOf(homes)
+  settle(homes.configHome, readInstalled(homes), host)
   const wait = pending(msg.drawing())
 
   try {
     await redrawPictures(homes, wait.say, undefined, {
       emit: false,
-      view,
+      view: viewOf(homes),
       step: (done, of) => wait.set(msg.drawingStep(done, of), done / of),
     })
   } finally {
     wait.done()
-    sync(homes, view.manifest, state, undefined, host, view)
+    const view = viewOf(homes)
+    sync(homes, view.manifest, readInstalled(homes), undefined, host, view)
   }
 }
 

@@ -14,12 +14,13 @@ import { fromCode, shareCode } from '../core/own.ts'
 import { setText } from '../core/sets.ts'
 import { writeKept } from '../store/available.ts'
 import { readInstalled, writeInstalled } from '../store/installed.ts'
-import { ttTerminals } from '../store/paths.ts'
+import { ttShell, ttTerminals } from '../store/paths.ts'
 import { writeTone } from '../store/tone.ts'
 import * as terminal from '../tui/terminal.ts'
 import { runEdit } from './craft.ts'
-import { reload, runAdd, runDefault } from './installs.ts'
+import { reload, runAdd, runDefault, runSync } from './installs.ts'
 import { checkMarketplace, runMarketplace, withMarketplaces } from './marketplaces.ts'
+import * as redraw from './redraw.ts'
 import { runShare } from './share.ts'
 import { sync } from './sync.ts'
 
@@ -420,4 +421,28 @@ test('the note after an add counts one palette in the singular', () => {
 
   assert.match(said[0] ?? '', /^\n1 palette installed, /)
   assert.match(said[1] ?? '', /^\n2 palettes installed, /)
+})
+
+test('a sync writes the palettes installed when it ends, not the ones it read before it drew', async () => {
+  const home = installedHome(['ttheme-project@ttheme/orla'])
+
+  const drawing = spyOn(redraw, 'redrawPictures').mockImplementation(async () => {
+    writeInstalled(homesIn(home), {
+      ...readInstalled(homesIn(home)),
+      palettes: ['ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'],
+    })
+
+    return 0
+  })
+
+  try {
+    await withHome(home, () => runSync())
+  } finally {
+    drawing.mockRestore()
+  }
+
+  assert.match(
+    readFileSync(join(ttShell(homesIn(home).dataHome), 'palettes.zsh'), 'utf8'),
+    /TTHEME_ORDER=\(.*ttheme-project@ttheme\/juno/,
+  )
 })

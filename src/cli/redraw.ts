@@ -17,7 +17,6 @@ import {
   backgroundsDir,
   coloringOf,
   edgeOf,
-  type Paint,
   type Picture,
   paintFor,
   pinEdge,
@@ -30,6 +29,7 @@ import {
   writeThumb,
 } from '../pictures/backdrop.ts'
 import { CutError } from '../pictures/cutout.ts'
+import type { Paint } from '../pictures/drawing.ts'
 import { redrawOne } from '../pictures/redrawing.ts'
 import { Pool } from '../pictures/render.ts'
 import { type View, viewOf } from '../store/available.ts'

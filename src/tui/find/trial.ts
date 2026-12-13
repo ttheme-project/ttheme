@@ -7,7 +7,6 @@ import { need } from '../../core/need.ts'
 import { type Edge, type EdgeBlocks, TUNE, TUNE_SIZE_LEAST } from '../../core/picture-panel.ts'
 import { edgeBlocked } from '../../messages/images.ts'
 import * as say from '../../messages/tui/find.ts'
-import { fillSize, rescaled } from '../../pictures/backdrop.ts'
 import {
   CutError,
   type CutFail,
@@ -16,6 +15,7 @@ import {
   opaqueFile,
   removeBackground,
 } from '../../pictures/cutout.ts'
+import { fillSize, rescaled } from '../../pictures/drawing.ts'
 import type { Pick } from '../../pictures/fit.ts'
 import type { Lane, Renderer, Shown } from '../../pictures/render.ts'
 import { type Box, stageOf } from '../../pictures/stage.ts'

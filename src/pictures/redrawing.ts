@@ -7,17 +7,9 @@ import { need } from '../core/need.ts'
 import type { Edge } from '../core/picture-panel.ts'
 import { decodeImage, decodePng, type Rgba, transparency } from '../core/png.ts'
 import type { DataHome } from '../store/paths.ts'
-import {
-  backgroundsDir,
-  type Paint,
-  type Picture,
-  rackIn,
-  readStore,
-  redrawn,
-  standingOf,
-  stickerFor,
-} from './backdrop.ts'
+import { backgroundsDir, type Picture, rackIn, readStore, redrawn, standingOf, stickerFor } from './backdrop.ts'
 import { canRemoveBackground, keepable, removeBackground } from './cutout.ts'
+import type { Paint } from './drawing.ts'
 
 export const TIMEOUT = 90_000
 

@@ -1,5 +1,5 @@
 import type { Fits } from '../core/terminals.ts'
-import { frameAt } from './backdrop.ts'
+import { frameAt } from './drawing.ts'
 
 export interface Box {
   x: number

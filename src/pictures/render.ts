@@ -15,20 +15,16 @@ import type { DataHome } from '../store/paths.ts'
 import { answerFor } from './answers.ts'
 import {
   backgroundsDir,
-  type Framing,
   framedBy,
-  type Inked,
   imageKey,
-  inked,
   installBackdrop,
-  type Paint,
   type Picture,
   rackOf,
   type Tune,
-  tryOn,
   writeThumb,
   writeTune,
 } from './backdrop.ts'
+import { type Framing, type Inked, inked, type Paint, tryOn } from './drawing.ts'
 import { paletteMatch } from './fit.ts'
 import { redrawOne } from './redrawing.ts'
 import { dhash, sameArtwork } from './works.ts'

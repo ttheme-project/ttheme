@@ -36,29 +36,21 @@ import {
   backgroundsDir,
   coloringOf,
   dropImage,
-  fillFrame,
-  fillSize,
-  frameAt,
   freshenConfs,
-  inked,
   installBackdrop,
-  liftOf,
-  type Paint,
   type Picture,
-  peakOf,
   rackOf,
   readStore,
-  rescaled,
   retint,
   showImage,
   standingOf,
   thumbless,
-  tryOn,
   tuneOf,
   writeThumb,
   writeTune,
 } from './backdrop.ts'
 import { readBackdrop } from './conf.ts'
+import { fillFrame, fillSize, frameAt, inked, liftOf, type Paint, peakOf, rescaled, tryOn } from './drawing.ts'
 import { redrawOne } from './redrawing.ts'
 
 const TAMSIN: Colors = {

@@ -1,28 +1,9 @@
 import { BLOCKS, SITES, unsigned } from '../../core/booru.ts'
 import { unqualified } from '../../core/names.ts'
 import { need } from '../../core/need.ts'
-import {
-  type Edge,
-  type EdgeBlock,
-  type EdgeBlocks,
-  frameCells,
-  orbitLit,
-  STRIP,
-  type StripFit,
-  stripFirst,
-  stripFit,
-  TUNE,
-  TUNE_COLORINGS,
-  TUNE_EDGES,
-  TUNE_ROWS,
-  TUNE_SIZE_LEAST,
-  TUNE_SIZE_WHOLE,
-  TUNE_VALUE_AT,
-  tuneTrack,
-} from '../../core/picture-panel.ts'
+import { TUNE } from '../../core/picture-panel.ts'
 import { SCENES, sceneAt, sceneParts, WIDE } from '../../core/scenes.ts'
 import { cells as columns } from '../../core/text.ts'
-import { POSITIONS } from '../../core/theme.ts'
 import * as does from '../../messages/tui/find-help.ts'
 import * as say from '../../messages/tui/find-screen.ts'
 import { linked } from '../ansi.ts'
@@ -44,14 +25,12 @@ import {
   fg,
   findHovers,
   frameBox,
-  HEAVY,
   keyed,
   lineAt,
   lineOf,
   lit,
   OK,
   type Part,
-  ROUND,
   reference,
   type Seen,
   siteColor,
@@ -60,33 +39,21 @@ import {
   width,
   wrapped,
 } from './draw.ts'
-import {
-  GRID_TOP,
-  gridLayout,
-  HELD,
-  HELD_ID,
-  heldFit,
-  MIN,
-  SAMPLE_REACH,
-  STRIP_ID,
-  TILE,
-  TRY_ID,
-  TUNE_PER_ROW,
-} from './layout.ts'
-import { loader, loaderFade } from './loader.ts'
+import { GRID_TOP, gridLayout, HELD, HELD_ID, heldFit, MIN, SAMPLE_REACH, TILE, TRY_ID } from './layout.ts'
+import { loader } from './loader.ts'
 import {
   type Foot,
   failedOn,
   foot,
   noteLine,
   pictureBusy,
-  redrawing,
   stageCount,
   stageLabel,
   status,
   transparent,
   where,
 } from './notes.ts'
+import { edgePicked, type PanelDrawn, TUNE_BESIDE, TUNE_WIDEST, tunePanel } from './tune.ts'
 import {
   type AccountAsk,
   type Count,
@@ -100,7 +67,6 @@ import {
   type Query,
   type Row,
   type Tile,
-  type TunePanel,
 } from './types.ts'
 
 const NO_PREVIEW = say.noPreview()
@@ -294,332 +260,6 @@ function details(lines: FindLine[], row: number, col: number, room: number, maxR
       lines[r]?.run(at, parts)
       r++
     }
-  }
-}
-
-const TUNE_WIDE = 44
-const TUNE_WIDEST = 64
-const TUNE_BESIDE = SAMPLE_REACH + TUNE_WIDE + 4
-
-interface TuneView extends Pick<FindView, 'tune' | 'untuned' | 'coloring' | 'fill'> {
-  edge: Edge
-  picked: boolean
-  blocks: EdgeBlocks
-  tuning?: TunePanel
-}
-
-export function edgePicked(view: Pick<FindView, 'sticker' | 'stickerDefault' | 'shown'>): boolean {
-  return view.sticker !== view.stickerDefault || view.shown?.cut === 'off'
-}
-
-function tunedField(view: TuneView, field: number): boolean {
-  const { tune, untuned } = view
-
-  return field === TUNE.size
-    ? tune.size !== untuned.size
-    : field === TUNE.position
-      ? tune.at !== untuned.at
-      : field === TUNE.opacity && tune.opacity !== untuned.opacity
-}
-
-function opacityText(opacity: number): string {
-  return opacity.toFixed(2)
-}
-
-interface PanelDrawn {
-  spun: boolean
-  sourced: boolean
-}
-
-function tunePanel(
-  lines: FindLine[],
-  images: Placement[],
-  top: number,
-  left: number,
-  wide: number,
-  rows: number,
-  view: Seen,
-  accent: string,
-): PanelDrawn {
-  const tall = rows - top >= 24
-  const head = top + 1
-  const r0 = top + (tall ? STRIP.rows + 5 : 2)
-  const col = left + 2
-  const end = left + wide - 3
-  const tuning = view.mode.on === 'tune' ? view.mode : undefined
-  const onLinks = linkFocus(view) !== undefined
-  const browsing = tuning === undefined && !onLinks
-  const sourced = r0 + 13 < rows - 2
-
-  for (let r = head; r < r0 + 8; r++) {
-    lines[r]?.put(left + 1, ' '.repeat(wide - 2))
-  }
-
-  frameBox(lines, top, left, r0 + 9 - top, wide, onLinks ? D : accent)
-  lines[top]?.run(left + 2, [[' Picture ', onLinks ? D : B + accent]])
-
-  if (sourced) {
-    for (let r = r0 + 10; r < r0 + 13; r++) {
-      lines[r]?.put(left + 1, ' '.repeat(wide - 2))
-    }
-
-    frameBox(lines, r0 + 9, left, 5, wide, onLinks ? accent : D)
-    lines[r0 + 9]?.run(left + 2, [[' Source ', onLinks ? B + accent : D]])
-    credits(lines, r0 + 10, col, col + TUNE_VALUE_AT, end, view, accent)
-  }
-
-  lines[top]?.right(end + 1, [[` ${cut(view.palette, wide - 16)} `, accent]])
-
-  if (browsing) {
-    lines[head]?.put(col, MARKS.focus, accent, undefined, { kind: 'field', field: -1 })
-  }
-
-  lines[head]?.put(col + 2, 'Pictures', browsing ? B : D, undefined, { kind: 'field', field: -1 })
-  lines[head]?.right(end + 1, [[`${view.focus + 1}/${view.tiles.length}`, D]])
-  let spun = false
-
-  if (tall) {
-    const fit = stripFit(view.tiles.length, TUNE_PER_ROW, end - col)
-
-    for (let r = head + 1; r <= head + STRIP.rows + 2; r++) {
-      lines[r]?.mark(col, end - col + 1, { kind: 'field', field: -1 })
-    }
-
-    const over = findHovers(view, { kind: 'tile', index: 0 }) ? view.pointer : undefined
-    const shown = pictureStrip(lines, images, head, col, view.tiles, view.focus, fit, browsing, accent, over)
-
-    const tile = view.tiles[view.focus]
-
-    const lap = frameCells(fit.cols, fit.rows)
-
-    if (tile && pictureBusy(view, tile.key, lap) && (redrawing(view, tile.key, lap) || loaderFade(view) > 0)) {
-      frameSpinner(lines, head + 1, shown, fit, beat(view), accent)
-      spun = true
-    }
-  }
-
-  tuneRows(
-    lines,
-    r0,
-    col,
-    end,
-    {
-      tune: view.tune,
-      untuned: view.untuned,
-      coloring: view.coloring,
-      edge: view.shown?.outline ?? 'whole',
-      picked: edgePicked(view),
-      blocks: view.shown?.blocks ?? {},
-      fill: view.fill,
-      ...(tuning ? { tuning } : {}),
-    },
-    accent,
-  )
-
-  return { spun, sourced }
-}
-
-function frameEdge(w: number, h: number): [number, number, string][] {
-  const [topLeft, across, topRight, side, bottomLeft, bottomRight] = HEAVY
-
-  return [
-    ...Array.from({ length: w }, (_, c): [number, number, string] => [
-      0,
-      c,
-      c === 0 ? topLeft : c === w - 1 ? topRight : across,
-    ]),
-    ...Array.from({ length: h - 2 }, (_, r): [number, number, string] => [r + 1, w - 1, side]),
-    ...Array.from({ length: w }, (_, c): [number, number, string] => [
-      h - 1,
-      w - 1 - c,
-      c === 0 ? bottomRight : c === w - 1 ? bottomLeft : across,
-    ]),
-    ...Array.from({ length: h - 2 }, (_, r): [number, number, string] => [h - 2 - r, 0, side]),
-  ]
-}
-
-function frameSpinner(lines: FindLine[], row: number, col: number, fit: StripFit, tick: number, accent: string): void {
-  const edge = frameEdge(fit.cols + 2, fit.rows + 2)
-  const tip = (tick * STRIP.step) % edge.length
-
-  edge.forEach(([down, across, glyph], i) => {
-    lines[row + down]?.put(col + across, glyph, (orbitLit(i, tip, edge.length) ? B : D) + accent)
-  })
-}
-
-export function drawnFrameSpinner(
-  fit: StripFit,
-  tick: number,
-  cols: number,
-  rows: number,
-  row: number,
-  col: number,
-): string[] {
-  const lines = Array.from({ length: rows }, () => lineOf(cols))
-  frameSpinner(lines, row, col, fit, tick, open('accent'))
-
-  return lines.map((line) => line.render())
-}
-
-function pictureStrip(
-  lines: FindLine[],
-  images: Placement[],
-  head: number,
-  col: number,
-  tiles: readonly Pick<Tile, 'thumb'>[],
-  focus: number,
-  fit: StripFit,
-  lit: boolean,
-  accent: string,
-  over?: { row: number; col: number },
-): number {
-  const { show, cols: thumb, rows } = fit
-  const first = stripFirst(focus, tiles.length, show)
-  const pitch = thumb + STRIP.gap
-
-  for (let i = 0; i < show && first + i < tiles.length; i++) {
-    const x = col + i * pitch
-    const current = first + i === focus
-    const path = tiles[first + i]?.thumb
-
-    const hovered =
-      over !== undefined && over.row > head && over.row <= head + rows + 2 && over.col >= x && over.col <= x + thumb + 1
-
-    const sgr = current ? (lit ? B + accent : D) : hovered ? accent : D
-
-    frameBox(lines, head + 1, x, rows + 2, thumb + 2, sgr, current ? HEAVY : ROUND)
-
-    for (let r = head + 1; r <= head + rows + 2; r++) {
-      lines[r]?.mark(x, thumb + 2, { kind: 'tile', index: first + i })
-    }
-
-    if (path) {
-      images.push({ id: STRIP_ID + i, path, row: head + 2, col: x + 1, cols: thumb, rows, z: -1 })
-    }
-  }
-
-  return col + (focus - first) * pitch
-}
-
-export function drawnPictureStrip(
-  count: number,
-  focus: number,
-  perRow: number,
-  cols: number,
-  rows: number,
-  head: number,
-  col: number,
-  end: number,
-): string[] {
-  const lines = Array.from({ length: rows }, () => lineOf(cols))
-  const tiles = Array.from({ length: count }, () => ({}))
-  pictureStrip(lines, [], head, col, tiles, focus, stripFit(count, perRow, end - col), true, open('accent'))
-
-  return lines.map((line) => line.render())
-}
-
-export function drawnTuneRows(
-  view: TuneView,
-  cols: number,
-  rows: number,
-  r0: number,
-  col: number,
-  end: number,
-): string[] {
-  const lines = Array.from({ length: rows }, () => lineOf(cols))
-  tuneRows(lines, r0, col, end, view, open('accent'))
-
-  return lines.map((line) => line.render())
-}
-
-function tuneRows(lines: FindLine[], r0: number, col: number, end: number, view: TuneView, accent: string): void {
-  const track = tuneTrack(col, end)
-  const lo = TUNE_SIZE_LEAST
-  const hi = Math.max(TUNE_SIZE_WHOLE, view.fill ?? 0)
-  const valueAt = col + TUNE_VALUE_AT
-
-  for (const [k, { label, row }] of TUNE_ROWS.entries()) {
-    const r = r0 + row
-    const on = view.tuning?.field === k
-    const style = on ? B : D
-
-    if (on) {
-      lines[r]?.put(col, MARKS.focus, accent, undefined, { kind: 'field', field: k })
-    }
-
-    lines[r]?.put(col + 2, label, style, undefined, { kind: 'field', field: k })
-
-    if (k === TUNE.colors) {
-      choiceRow(lines[r], valueAt, TUNE_COLORINGS, view.coloring, on, (coloring) => ({ kind: 'coloring', coloring }))
-
-      continue
-    }
-
-    if (k === TUNE.edge) {
-      choiceRow(lines[r], valueAt, TUNE_EDGES, view.edge, on, (edge) => ({ kind: 'edge', edge }), view.blocks)
-
-      if (view.picked) {
-        lines[r]?.put(end, '↺', on ? B + accent : D)
-      }
-
-      continue
-    }
-
-    let value: string
-
-    if (k === TUNE.position) {
-      for (let i = 1; i <= 9; i++) {
-        const here = i === view.tune.at
-        const line = lines[r - 1 + Math.floor((i - 1) / 3)]
-        const at = valueAt + ((i - 1) % 3) * 3
-        line?.mark(at - 1, 3, { kind: 'place', at: i })
-        line?.put(at, here ? '■' : MARKS.spot, here ? B + accent : D, undefined, { kind: 'place', at: i })
-      }
-
-      value = POSITIONS[view.tune.at - 1] ?? 'center'
-    } else {
-      let knob: number
-
-      if (k === TUNE.size) {
-        const { size } = view.tune
-        knob = size === 'fill' ? track - 1 : Math.floor(((size - lo) * (track - 1)) / (hi - lo + 1))
-        value = size === 'fill' ? 'fill' : `${size}%`
-      } else {
-        knob = Math.floor((Math.round(view.tune.opacity * 100) * (track - 1)) / 100)
-        value = opacityText(view.tune.opacity)
-      }
-
-      knob = Math.max(0, Math.min(track - 1, knob))
-      lines[r]?.run(valueAt, [
-        ['━'.repeat(knob), accent],
-        [MARKS.on, B],
-        ['─'.repeat(track - 1 - knob), D, undefined, { kind: 'track', field: k }],
-      ])
-      lines[r]?.mark(valueAt, track, { kind: 'track', field: k })
-    }
-
-    lines[r]?.right(end - 1, [[value, style]])
-
-    if (tunedField(view, k)) {
-      lines[r]?.put(end, '↺', on ? B + accent : D)
-    }
-  }
-}
-
-function choiceRow<T extends string>(
-  line: FindLine | undefined,
-  from: number,
-  choices: readonly (readonly [T, string])[],
-  held: T,
-  on: boolean,
-  spot: (choice: T) => FindSpot,
-  blocks: Partial<Record<T, EdgeBlock>> = {},
-): void {
-  let at = from
-
-  for (const [choice, word] of choices) {
-    const sgr = choice !== held ? (blocks[choice] ? D + open('strike') : D) : on ? open('pill') : B
-    at = (line?.put(at, ` ${word} `, sgr, undefined, spot(choice)) ?? at) + 1
   }
 }
 

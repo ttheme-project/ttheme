@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { type PictureSize, resized, STRIP, stripFit, TUNE } from '../../core/picture-panel.ts'
 import { ROOT } from '../../root.ts'
-import { drawnFrameSpinner, drawnPictureStrip, drawnTuneRows } from '../../tui/find/screen.ts'
+import { drawnFrameSpinner, drawnPictureStrip, drawnTuneRows } from '../../tui/find/tune.ts'
 import { MARKS } from '../../tui/style.ts'
 import { panelTables } from '../emit-shell.ts'
 

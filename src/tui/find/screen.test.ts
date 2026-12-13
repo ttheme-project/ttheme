@@ -3,8 +3,9 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { findHovers } from './draw.ts'
 import { transmit } from './kitty.ts'
-import { findHovers, findTopics, renderFind, stepped } from './screen.ts'
+import { findTopics, renderFind, stepped } from './screen.ts'
 import type { FindView, Row } from './types.ts'
 
 test('a step from a typed value goes to the nearest step that way, and steps wrap around', () => {

@@ -1,0 +1,196 @@
+import { KEY_SPAN, SITES } from '../../core/booru.ts'
+import { need } from '../../core/need.ts'
+import { cells as columns } from '../../core/text.ts'
+import type { Tone } from '../bar.ts'
+import { cut, Line, type Part as LinePart, type Looks } from '../line.ts'
+import { ansiBg, ansiFg, LOOKS, type Look, MARKS, open, SPINNER, slotFg } from '../style.ts'
+import { hintKey, type KeySpot } from '../zones.ts'
+import { type FindSpot, type FindView, layerOf } from './types.ts'
+
+export const B = open('bold')
+export const D = open('dim')
+export const OK = open('ok')
+export const WARN = open('warn')
+export const TONED: Record<Tone, string> = { info: '', ok: OK, warn: WARN, error: open('error') }
+export const fg = ansiFg
+export const bg = ansiBg
+
+export interface Seen extends Readonly<FindView> {
+  reads: { beat: boolean }
+}
+
+export function beat(view: Seen): number {
+  view.reads.beat = true
+
+  return view.beat
+}
+
+export function lineAt(lines: FindLine[], row: number): FindLine {
+  return need(lines[row], 'a row of the screen')
+}
+
+export function spin(view: Seen): string {
+  return need(SPINNER[beat(view) % SPINNER.length], 'a frame of the spinner')
+}
+
+export function width(text: string): number {
+  return columns(text)
+}
+
+export type Part = LinePart<FindSpot>
+
+export type FindLine = Line<FindSpot>
+
+export function siteColor(ansi: number): string {
+  return slotFg(ansi)
+}
+
+export function lit(ansi: number): string {
+  return `${open('reverse')}${slotFg(ansi)}`
+}
+
+export function reference(text: string, sgr: string, url: string | undefined, mark: string): Part[] {
+  return url
+    ? [
+        [`${MARKS.link} `, mark, url],
+        [text, sgr, url, { kind: 'link', url }],
+      ]
+    : [[text, sgr]]
+}
+
+export function keyed(key: string): KeySpot | undefined {
+  const named = hintKey(key)
+
+  return named ? { kind: 'key', key: named } : undefined
+}
+
+export function clipParts(parts: readonly Part[], room: number): Part[] {
+  const out: Part[] = []
+  let left = room
+
+  for (const [text, sgr, link, spot] of parts) {
+    const w = width(text)
+
+    if (w <= left) {
+      out.push([text, sgr, link, spot])
+      left -= w
+      continue
+    }
+
+    out.push([`${cut(text, left)}…`, sgr, link, spot])
+    break
+  }
+
+  return out
+}
+
+const SPOT_LOOKS: Partial<Record<FindSpot['kind'], Look>> = {
+  key: LOOKS.flat,
+  site: LOOKS.flat,
+  chip: LOOKS.flat,
+  scene: LOOKS.flat,
+  choice: LOOKS.flat,
+  link: LOOKS.flat,
+  suggest: LOOKS.bold,
+  field: LOOKS.bold,
+  query: LOOKS.soft,
+  track: LOOKS.soft,
+  place: LOOKS.mark,
+  coloring: LOOKS.flat,
+  setting: LOOKS.topic,
+}
+
+function familyOf(spot: FindSpot): string | undefined {
+  return spot.kind === 'field' || spot.kind === 'track' ? `field ${spot.field}` : undefined
+}
+
+export function findHovers(view: FindView, spot: FindSpot | undefined): boolean {
+  const kind = spot?.kind
+  const layer = layerOf(view)
+
+  if (layer.on === 'closing') {
+    return false
+  }
+
+  if (layer.on === 'help') {
+    return kind === 'key' || kind === 'topic'
+  }
+
+  if (kind === 'key' || kind === 'link') {
+    return true
+  }
+
+  switch (layer.on) {
+    case 'account':
+      return kind === 'account'
+    case 'query':
+      return kind === 'suggest'
+    case 'panel':
+      return kind === 'setting' || kind === 'choice'
+    case 'try':
+    case 'tune':
+      return (
+        kind === 'tile' ||
+        kind === 'scene' ||
+        kind === 'field' ||
+        kind === 'track' ||
+        kind === 'place' ||
+        kind === 'coloring' ||
+        kind === 'edge'
+      )
+    case 'grid':
+      return kind === 'tile' || kind === 'query' || kind === 'site' || kind === 'chip'
+  }
+}
+
+const FIND_LOOKS: Looks<FindSpot> = { look: (spot) => SPOT_LOOKS[spot.kind], family: familyOf }
+
+export function lineOf(cols: number): FindLine {
+  return new Line<FindSpot>(cols, FIND_LOOKS)
+}
+
+export const ROUND = ['╭', '─', '╮', '│', '╰', '╯'] as const
+export const HEAVY = ['┏', '━', '┓', '┃', '┗', '┛'] as const
+
+export function frameBox(
+  lines: (FindLine | undefined)[],
+  r0: number,
+  c0: number,
+  h: number,
+  w: number,
+  sgr: string,
+  [topLeft, across, topRight, side, bottomLeft, bottomRight]: typeof ROUND | typeof HEAVY = ROUND,
+): void {
+  lines[r0]?.put(c0, `${topLeft}${across.repeat(w - 2)}${topRight}`, sgr)
+
+  for (let r = r0 + 1; r < r0 + h - 1; r++) {
+    lines[r]?.put(c0, side, sgr)
+    lines[r]?.put(c0 + w - 1, side, sgr)
+  }
+
+  lines[r0 + h - 1]?.put(c0, `${bottomLeft}${across.repeat(w - 2)}${bottomRight}`, sgr)
+}
+
+export function badge(view: Seen, label = view.site, ansi = view.siteAnsi): Part {
+  return [` ${label} `, lit(ansi)]
+}
+
+export function named(key: number): string {
+  return `${SITES[Math.floor(key / KEY_SPAN)]?.name ?? 'local'} ${key % KEY_SPAN}`
+}
+
+export function wrapped(text: string, room: number): string[] {
+  const out: string[] = []
+  let line = ''
+
+  for (const word of text.split(' ')) {
+    if (line && width(line) + 1 + width(word) > room) {
+      out.push(line)
+      line = word
+    } else {
+      line = line ? `${line} ${word}` : word
+    }
+  }
+
+  return line ? [...out, line] : out
+}

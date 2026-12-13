@@ -28,14 +28,42 @@ import { POSITIONS } from '../../core/theme.ts'
 import * as does from '../../messages/tui/find-help.ts'
 import * as say from '../../messages/tui/find-screen.ts'
 import { linked } from '../ansi.ts'
-import type { Tone } from '../bar.ts'
 import { type Help, keysBox, keysWidth, type Legend, overlay, type Topic } from '../help.ts'
 import { cap, capped } from '../keycaps.ts'
-import { cut, Line, type Part as LinePart, type Looks, partsWidth } from '../line.ts'
+import { cut, partsWidth } from '../line.ts'
 import { boxEdge, boxed, boxTitle, buttonOf, framed, moreOf, SEP } from '../parts.ts'
 import { megabytes, progress } from '../pending.ts'
-import { ansiBg, ansiFg, FG_RESET, LOOKS, type Look, MARKS, open, painter, SPINNER, slotBg, slotFg } from '../style.ts'
-import { cover, hintKey, type KeySpot, unzoned, type Zone, zone } from '../zones.ts'
+import { FG_RESET, LOOKS, MARKS, open, painter, slotBg, slotFg } from '../style.ts'
+import { cover, unzoned, type Zone, zone } from '../zones.ts'
+import {
+  B,
+  badge,
+  beat,
+  bg,
+  clipParts,
+  D,
+  type FindLine,
+  fg,
+  findHovers,
+  frameBox,
+  HEAVY,
+  keyed,
+  lineAt,
+  lineOf,
+  lit,
+  named,
+  OK,
+  type Part,
+  ROUND,
+  reference,
+  type Seen,
+  siteColor,
+  spin,
+  TONED,
+  WARN,
+  width,
+  wrapped,
+} from './draw.ts'
 import { GRID_TOP, gridLayout, HELD, HELD_ID, heldFit, MIN, SAMPLE_REACH, STRIP_ID, TILE, TRY_ID } from './layout.ts'
 import {
   type AccountAsk,
@@ -69,148 +97,6 @@ const SWEEP = 20
 const TIP_BEATS = 50
 
 const TIPS = ['space', 'o', 'c', 'a', '1-9', 'ctrl+v']
-
-const B = open('bold')
-const D = open('dim')
-const OK = open('ok')
-const WARN = open('warn')
-const TONED: Record<Tone, string> = { info: '', ok: OK, warn: WARN, error: open('error') }
-const fg = ansiFg
-const bg = ansiBg
-
-interface Seen extends Readonly<FindView> {
-  reads: { beat: boolean }
-}
-
-function beat(view: Seen): number {
-  view.reads.beat = true
-
-  return view.beat
-}
-
-function lineAt(lines: FindLine[], row: number): FindLine {
-  return need(lines[row], 'a row of the screen')
-}
-
-function spin(view: Seen): string {
-  return need(SPINNER[beat(view) % SPINNER.length], 'a frame of the spinner')
-}
-
-function width(text: string): number {
-  return columns(text)
-}
-
-type Part = LinePart<FindSpot>
-
-type FindLine = Line<FindSpot>
-
-function siteColor(ansi: number): string {
-  return slotFg(ansi)
-}
-
-function lit(ansi: number): string {
-  return `${open('reverse')}${slotFg(ansi)}`
-}
-
-function reference(text: string, sgr: string, url: string | undefined, mark: string): Part[] {
-  return url
-    ? [
-        [`${MARKS.link} `, mark, url],
-        [text, sgr, url, { kind: 'link', url }],
-      ]
-    : [[text, sgr]]
-}
-
-function keyed(key: string): KeySpot | undefined {
-  const named = hintKey(key)
-
-  return named ? { kind: 'key', key: named } : undefined
-}
-
-function clipParts(parts: readonly Part[], room: number): Part[] {
-  const out: Part[] = []
-  let left = room
-
-  for (const [text, sgr, link, spot] of parts) {
-    const w = width(text)
-
-    if (w <= left) {
-      out.push([text, sgr, link, spot])
-      left -= w
-      continue
-    }
-
-    out.push([`${cut(text, left)}…`, sgr, link, spot])
-    break
-  }
-
-  return out
-}
-
-const SPOT_LOOKS: Partial<Record<FindSpot['kind'], Look>> = {
-  key: LOOKS.flat,
-  site: LOOKS.flat,
-  chip: LOOKS.flat,
-  scene: LOOKS.flat,
-  choice: LOOKS.flat,
-  link: LOOKS.flat,
-  suggest: LOOKS.bold,
-  field: LOOKS.bold,
-  query: LOOKS.soft,
-  track: LOOKS.soft,
-  place: LOOKS.mark,
-  coloring: LOOKS.flat,
-  setting: LOOKS.topic,
-}
-
-function familyOf(spot: FindSpot): string | undefined {
-  return spot.kind === 'field' || spot.kind === 'track' ? `field ${spot.field}` : undefined
-}
-
-export function findHovers(view: FindView, spot: FindSpot | undefined): boolean {
-  const kind = spot?.kind
-  const layer = layerOf(view)
-
-  if (layer.on === 'closing') {
-    return false
-  }
-
-  if (layer.on === 'help') {
-    return kind === 'key' || kind === 'topic'
-  }
-
-  if (kind === 'key' || kind === 'link') {
-    return true
-  }
-
-  switch (layer.on) {
-    case 'account':
-      return kind === 'account'
-    case 'query':
-      return kind === 'suggest'
-    case 'panel':
-      return kind === 'setting' || kind === 'choice'
-    case 'try':
-    case 'tune':
-      return (
-        kind === 'tile' ||
-        kind === 'scene' ||
-        kind === 'field' ||
-        kind === 'track' ||
-        kind === 'place' ||
-        kind === 'coloring' ||
-        kind === 'edge'
-      )
-    case 'grid':
-      return kind === 'tile' || kind === 'query' || kind === 'site' || kind === 'chip'
-  }
-}
-
-const FIND_LOOKS: Looks<FindSpot> = { look: (spot) => SPOT_LOOKS[spot.kind], family: familyOf }
-
-function lineOf(cols: number): FindLine {
-  return new Line<FindSpot>(cols, FIND_LOOKS)
-}
 
 function dims(tile: Tile): Part {
   return [
@@ -569,8 +455,6 @@ const TUNE_WIDEST = 64
 const TUNE_BESIDE = SAMPLE_REACH + TUNE_WIDE + 4
 const TUNE_PER_ROW = TILE.cols / TILE.rows
 const TUNE_THUMB = Math.round(TUNE_PER_ROW * STRIP.rows)
-const ROUND = ['╭', '─', '╮', '│', '╰', '╯'] as const
-const HEAVY = ['┏', '━', '┓', '┃', '┗', '┛'] as const
 
 interface TuneView extends Pick<FindView, 'tune' | 'untuned' | 'coloring' | 'fill'> {
   edge: Edge
@@ -894,25 +778,6 @@ function choiceRow<T extends string>(
   }
 }
 
-function frameBox(
-  lines: (FindLine | undefined)[],
-  r0: number,
-  c0: number,
-  h: number,
-  w: number,
-  sgr: string,
-  [topLeft, across, topRight, side, bottomLeft, bottomRight]: typeof ROUND | typeof HEAVY = ROUND,
-): void {
-  lines[r0]?.put(c0, `${topLeft}${across.repeat(w - 2)}${topRight}`, sgr)
-
-  for (let r = r0 + 1; r < r0 + h - 1; r++) {
-    lines[r]?.put(c0, side, sgr)
-    lines[r]?.put(c0 + w - 1, side, sgr)
-  }
-
-  lines[r0 + h - 1]?.put(c0, `${bottomLeft}${across.repeat(w - 2)}${bottomRight}`, sgr)
-}
-
 function installMark(view: Seen, key: number): Part[] {
   const at = view.queue.indexOf(key)
 
@@ -935,14 +800,6 @@ function installState(view: Seen, key: number): Part[] {
   }
 
   return at > 0 ? [[`${SEP}${MARKS.queued} ${say.queued()}`, WARN]] : []
-}
-
-function badge(view: Seen, label = view.site, ansi = view.siteAnsi): Part {
-  return [` ${label} `, lit(ansi)]
-}
-
-function named(key: number): string {
-  return `${SITES[Math.floor(key / KEY_SPAN)]?.name ?? 'local'} ${key % KEY_SPAN}`
 }
 
 function mention(text: string, key: number, sgr: string): Part[] {
@@ -1893,22 +1750,6 @@ export function stepped(choices: readonly string[], value: string, step: 1 | -1)
   const next = step > 0 ? choices.find((c) => (Number(c) || 0) > n) : choices.findLast((c) => (Number(c) || 0) < n)
 
   return next ?? need(choices[step > 0 ? 0 : choices.length - 1], 'a choice')
-}
-
-function wrapped(text: string, room: number): string[] {
-  const out: string[] = []
-  let line = ''
-
-  for (const word of text.split(' ')) {
-    if (line && width(line) + 1 + width(word) > room) {
-      out.push(line)
-      line = word
-    } else {
-      line = line ? `${line} ${word}` : word
-    }
-  }
-
-  return line ? [...out, line] : out
 }
 
 interface Chip {

@@ -21,4 +21,4 @@
 │                                                                                                 │
 │                                                                                                 │
 ╰─────────────────────────────────────────────────────────────────────────────────────────────────╯
- [PREVIEW (SAMPLE)] ↑↓ move   shift+←→ sample   enter use   ? keys                         esc back
+ [PREVIEW (SAMPLE)] ←→ sample   shift+enter apply   ? keys                                 esc back

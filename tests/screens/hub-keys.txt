@@ -1,22 +1,22 @@
- [Preview]  Br╭─ Help ──────────────────────────────────────────────────────────────╮
- Preview (2/2)│                                                                     │
- ╭────────────│  Move                                                               │
+ [Preview]  Browse   tab Browse
+ Preview (2/2)╭─ Help ──────────────────────────────────────────────────────────────╮
+ ╭────────────│                                                                     │
  │ ⌕ Search… ‹hint› │
- ╰────────────│    pgup  pgdn  home  end  Move a page, or to either end             │
-              │    ←→ / space             Close or open a shelf                     │
-▌  ▸ Briarwood│  Filter                                                             │
-   ▸ Lumen☆Son│    type                   Filter by name or title                   │
+ ╰────────────│    ↑↓ / ctrl+j  ctrl+k    Move up or down                           │
+              │    pgup  pgdn  home  end  Move a page, or to either end             │
+▌  ▸ Briarwood│    enter / space          Close or open a shelf                     │
+   ▸ Lumen☆Son│  Filter                                                             │
+              │    type                   Filter by name or title                   │
               │    ctrl+u                 Clear the filter                          │
               │    enter                  Search marketplaces when nothing matches  │
               │  Palette                                                            │
-              │    enter                  Use it, choosing where                    │
-              │    → / ctrl+e             Edit its colors and picture               │
-              │    tab                    See the sample full screen                │
+              │    enter                  Edit its colors and picture               │
+              │    shift+enter            Use it, choosing where                    │
               │  Finish                                                             │
               │    esc                    Cancel and put the tab back               │
               │    alt+g                  Group and sort the list                   │
               │    alt+c                  Open the settings                         │
-              │    shift+tab              Switch to Browse                          │
+              │    ←→ / tab               Switch to Browse                          │
               │  Help                                                               │
               │    ? / esc                Close help                                │
               │                                                                     │

@@ -246,7 +246,7 @@ typing() {
   upto '[[ $BUF == *$'"'"'\e[?1049h'"'"'*$'"'"'\e[?2026l'"'"'* ]]' 5 $name || { fail "$name: preview never drew"; return 1 }
   [[ ${BUF%%$'\e[?2026h'*} == *$'\e[16t'* ]] ||
     { fail "$name: preview asked for its cell size inside a synchronized update, which WezTerm answers only once the update ends"; return 1 }
-  zpty -w -n sh $'\e[C'
+  zpty -w -n sh ' '
   repeat 40; do
     zpty -w -n sh $'\e[B'
     upto false 0.005 $name || :
@@ -341,7 +341,7 @@ hovering() {
   zpty -w -n sh $'ttheme\r'
   upto '[[ $BUF == *$'"'"'\e[?1049h'"'"'*$'"'"'\e[?2026l'"'"'* ]]' 5 $name || { fail "$name: preview never drew"; return 1 }
   from=${#BUF}
-  zpty -w -n sh $'\e[C'
+  zpty -w -n sh ' '
   repeat 8; do
     zpty -w -n sh $'\e[B'
     upto false 0.05 $name || :

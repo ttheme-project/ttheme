@@ -484,7 +484,7 @@ export const JOURNEYS: Journey[] = [
     async run(p) {
       const a = await p.open()
       await p.launch(a, 'ttheme')
-      await p.keys(a, 'k', 'i', 't', 'a', 'ctrl-u', 'k', 'o', 'n', 'a', 't', 'a', 'enter')
+      await p.keys(a, 'k', 'i', 't', 'a', 'ctrl-u', 'k', 'o', 'n', 'a', 't', 'a', 'shift-enter')
       await p.asked(a, 'This tab')
       await p.keys(a, 'enter')
       await p.back(a)
@@ -496,11 +496,11 @@ export const JOURNEYS: Journey[] = [
   },
   {
     id: 'preview-tab',
-    about: 'enter in preview asks where to keep the palette, and This tab keeps it for this tab',
+    about: 'shift+enter in preview asks where to keep the palette, and This tab keeps it for this tab',
     async run(p) {
       const a = await p.open()
       await p.launch(a, 'ttheme')
-      await p.keys(a, 'k', 'i', 't', 'a', 'enter')
+      await p.keys(a, 'k', 'i', 't', 'a', 'shift-enter')
       await p.look('pick', { want: 'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo', text: 'pictures', wears: false })
       await p.keys(a, 'right', 'enter')
       await p.back(a)
@@ -514,7 +514,7 @@ export const JOURNEYS: Journey[] = [
     async run(p) {
       const a = await p.open()
       await p.launch(a, 'ttheme')
-      await p.keys(a, 'k', 'o', 'n', 'a', 't', 'a', 'enter')
+      await p.keys(a, 'k', 'o', 'n', 'a', 't', 'a', 'shift-enter')
       await p.keys(a, 'right', 'enter')
       await p.back(a)
       await p.type(a, 'ttheme default hatsune-miku')
@@ -527,7 +527,7 @@ export const JOURNEYS: Journey[] = [
     async run(p) {
       const a = await p.open()
       await p.launch(a, 'ttheme')
-      await p.keys(a, 'm', 'i', 'k', 'u', 'enter')
+      await p.keys(a, 'm', 'i', 'k', 'u', 'shift-enter')
       await p.asked(a, 'This tab')
       await p.keys(a, 'enter')
       await p.back(a)
@@ -567,7 +567,7 @@ export const JOURNEYS: Journey[] = [
     async run(p) {
       const a = await p.open()
       await p.launch(a, 'ttheme')
-      await p.keys(a, 'm', 'i', 'k', 'u', '\r\r')
+      await p.keys(a, 'm', 'i', 'k', 'u', '\x1b[13;2u\r')
       await p.asked(a, 'This tab')
       await p.quit(a)
       await p.open()
@@ -577,11 +577,11 @@ export const JOURNEYS: Journey[] = [
   {
     id: 'preview-tune',
     about:
-      'right in preview opens the palette and its picture’s tuning beside the list, and esc leaves it all as it was',
+      'enter in preview opens the palette and its picture’s tuning beside the list, and esc leaves it all as it was',
     async run(p) {
       const a = await p.open()
       await p.launch(a, 'ttheme')
-      await p.keys(a, 'k', 'i', 't', 'a', 'right')
+      await p.keys(a, 'k', 'i', 't', 'a', 'enter')
       await p.expect(a, 'Palette')
       await p.look('tune', { want: 'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo', text: 'pictures', wears: false })
       await p.quit(a)
@@ -613,7 +613,7 @@ export const JOURNEYS: Journey[] = [
       await p.type(a, 'ttheme use kita-ikuyo')
       const b = await p.open()
       await p.launch(b, 'ttheme')
-      await p.keys(b, 'k', 'i', 't', 'a', 'right')
+      await p.keys(b, 'k', 'i', 't', 'a', 'enter')
       await p.expect(b, 'Palette')
       await p.keys(b, 'D', '1s')
       await p.quit(b)
@@ -630,7 +630,7 @@ export const JOURNEYS: Journey[] = [
       await p.type(a, 'ttheme use kita-ikuyo')
       const b = await p.open()
       await p.launch(b, 'ttheme')
-      await p.keys(b, 'k', 'i', 't', 'a', 'right')
+      await p.keys(b, 'k', 'i', 't', 'a', 'enter')
       await p.expect(b, 'Palette')
       await p.keys(b, 'down', 'down', 'down', 'down', 'down', 'right', 'right', 'right', 's', '1s')
       await p.quit(b)
@@ -670,7 +670,7 @@ export const JOURNEYS: Journey[] = [
       const a = await p.open()
       await p.type(a, 'mkdir -p ~/work && cd ~/work')
       await p.launch(a, 'ttheme pin')
-      await p.keys(a, 'k', 'i', 't', 'a', 'enter')
+      await p.keys(a, 'k', 'i', 't', 'a', 'shift-enter')
       await p.asked(a, 'And below')
       await p.keys(a, 'enter')
       await p.back(a)
@@ -836,7 +836,7 @@ export const JOURNEYS: Journey[] = [
       const ghostty = await p.wire('ghostty')
       const a = await p.open()
       await p.launch(a, 'ttheme')
-      await p.keys(a, 'k', 'i', 't', 'a', 'right')
+      await p.keys(a, 'k', 'i', 't', 'a', 'enter')
       await p.expect(a, 'Palette')
       await p.keys(a, 'down', 'down', 'down', 'down', 'down', 'right', 'right', 'right', 's', '1s')
       await p.quit(a)

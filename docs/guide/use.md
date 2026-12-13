@@ -29,22 +29,28 @@ installed as the cursor lands on it, so you choose by looking.
                                        │ White      ■ .87 .012 260°  ■ .95 .020 257°    │
                                        ├────────────────────────────────────────────────┤
                                        │    Edit palette                                │
+                                       │    Preview palette                             │
                                        ╰────────────────────────────────────────────────╯
                                             Apply   saves and uses it in this tab
-  PREVIEW   ↩ use   → edit   ⇥ sample   ⌥ + c settings   ? keys                  ⎋ cancel
+  PREVIEW   ↩ edit   ⇧ + ↩ apply   ⌥ + c settings   ? keys                     ⎋ cancel
 ```
 
 - `↑` `↓` move, and the tab shows each palette the moment the cursor lands on it.
-  `→` or `enter` opens a work, `←` closes it.
+  `enter` or `space` opens a work and closes it again.
+- `←` `→` or `tab` switch between Preview and Browse, and `←` in Browse's list
+  comes back.
 - Typing filters the list. It matches palette names, works and characters, and a
   character's names in their original language too, so `hitori` and `ひとり`
   both find `gotoh-hitori`.
 - From 86 columns on, the panel of the palette under the cursor sits beside the
-  list: its pictures, its colors with the contrast checks they fail, and Apply.
-  `→` moves into it to change them, and a click on it does too.
-- `tab` shows the palette full screen in a shell session, code, a diff, logs and
-  a process monitor. `⇧←` `⇧→` switch the scene, `↑` `↓` the palette, and `tab`
-  or `esc` go back to the list.
+  list: its pictures, its colors with the contrast checks they fail.
+  `enter` opens it as the EDIT panel to change them, and a click on it does too.
+  In EDIT, `enter` on a button presses it. Each link of the picture's credit
+  and its artist's pages takes the cursor too, `←` `→` move between them, and
+  `enter` or a click opens one in your browser.
+- **Preview palette** in EDIT shows the palette full screen in a shell session,
+  code, a diff, logs and a process monitor. `←` `→` switch the scene, and `enter`
+  or `esc` go back to EDIT.
 - `?` lists every key of the screen you are on, and the mouse works too: what a
   click would act on lights up under the pointer. Where the window has room, a
   Help box keeps the other keys on screen; `TTHEME_HELP_BOX=off`, or **Help** in
@@ -52,7 +58,10 @@ installed as the cursor lands on it, so you choose by looking.
 
 ## This Tab, New Tabs and the Default
 
-`enter` on a palette asks where it goes. **Default** makes it the palette new tabs
+In EDIT, `enter` on Apply, the palette's colors or a picture row saves and asks
+where the palette goes; EDIT opens there, so `enter` twice from the list asks.
+`shift+enter` asks from anywhere in EDIT, and on a palette in the list straight
+away. **Default** makes it the palette new tabs
 open with, in every terminal you wired; **This tab** uses it in this tab alone.
 `esc` leaves Preview and puts the tab back the way it was. When you know the
 name, skip Preview:
@@ -125,8 +134,9 @@ ttheme pin ssh:teal     # one host
 ttheme pin 'ssh:*.prod' # every host ending in .prod
 ```
 
-`ttheme pin` opens the palette list with the panel beside it; `tab` shows every pin
-you have, with the samples a `⇧←` `⇧→` away. Pick a palette with `enter`, then choose how far
+`ttheme pin` opens the palette list with the panel beside it; **Preview palette** in a
+palette's EDIT panel shows every pin you have, with the samples a `←` `→` away. Pick a
+palette with `enter` twice, or `shift+enter`, then choose how far
 the pin reaches with `←` `→`:
 
 | Reach | Covers |
@@ -169,7 +179,7 @@ readable.
 [Terminal Support](../reference/terminals.md) says which terminals draw them.
 
 In `ttheme`, the panel beside the list belongs to the palette under the cursor, and
-`→` moves into it. The **Pictures** row holds the palette's pictures; `enter` on an empty frame opens
+`enter` moves into it. The **Pictures** row holds the palette's pictures; `enter` on an empty frame opens
 **find**, and `f` does from anywhere in the panel.
 
 - **find** searches danbooru, konachan, yande.re and zerochan and lays the posts

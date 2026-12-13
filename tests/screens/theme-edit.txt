@@ -1,9 +1,8 @@
  ◆ korund  Lumen☆Song
 
- ╭─ Picture ─────────────────────────────────────────────────────╮
- │ This terminal shows no pictures                               │
- ╰───────────────────────────────────────────────────────────────╯
- ╭─ Palette ─────────────────────────── Fails 5 contrast checks ─╮
+
+
+ ╭▶ Palette ─────────────────────────── Fails 5 contrast checks ─╮
  │ Background   .21 .014 253°                                    │
  │ Foreground   .91 .021 259°                                    │
  │ Cursor       .65 .098 249°                                    │
@@ -18,7 +17,8 @@
  │ Cyan         .75 .124 231°    .86 .085 233°✗                  │
  │ White        .83 .012 260°✗   .95 .020 257°                   │
  ├───────────────────────────────────────────────────────────────┤
- │ ▶ [Edit palette]  changes its colors full screen              │
+ │    Edit palette   changes its colors full screen              │
+ │    Preview palette   shows it full screen in a sample         │
  ╰───────────────────────────────────────────────────────────────╯
       Apply   saves and uses it in this tab
- [EDIT] enter edit palette   ↑↓ move   s save   shift+enter apply   ? keys               esc cancel
+ [EDIT] enter apply   ↑↓ move   s save   ? keys                                          esc cancel

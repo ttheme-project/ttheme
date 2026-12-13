@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- In preview, `enter` on a palette now opens its EDIT panel on the palette's colors, and `enter` there, on a picture row or on **Apply**, saves and asks where the palette goes (**Default** or **This tab**). On a button such as **Edit palette**, `enter` presses it instead, and `shift+enter` asks where from anywhere in EDIT or straight from the list. `←` `→` and `tab` switch between Preview and Browse, `←` in Browse's list comes back, and `enter` or `space` opens and closes a work. The full-screen sample is now the **Preview palette** button in EDIT, where `←` `→` switch the scene and `enter` or `esc` go back to EDIT. Each link of the picture's credit and of its artist's pages in EDIT, such as pixiv, x or fanbox, now takes the cursor, `←` `→` move between them, and `enter` or a click opens it in your browser, in every terminal. Before, `enter` asked where at once, `→` or `ctrl+e` opened EDIT, `←` `→` folded works, `tab` opened the sample from the list, and those links opened only through your terminal's own link click, the artist's pages hidden where the terminal draws no links.
+
 ## 1.2.127
 
 - Applying your changes in Browse no longer uninstalls a palette you added in another tab while Browse was open. Browse now applies only what you picked or dropped in it, on top of what is installed at that moment. Before, it installed exactly the list it showed, so a palette added elsewhere in the meantime was taken off again and its theme files removed.

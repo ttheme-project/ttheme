@@ -882,7 +882,7 @@ __tt_pv_bg_redone() {
   bgload[$name]="" bgedit[$name]=1
   __tt_label $name
   msg=${err:-"Background  $REPLY"} msgt=$(( rc ? 300 : 200 ))
-  [[ $screen == edit && $tename == "$name" ]] || return 0
+  [[ $tename == "$name" ]] || return 0
   if [[ -r $TTHEME_DATA/backgrounds/${${name//@/--}//\//--}.conf ]]; then
     __tt_pv_bg_reopen $name "$tpick" $tf
   else

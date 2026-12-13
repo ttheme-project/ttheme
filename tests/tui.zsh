@@ -36,26 +36,26 @@ typeset -ga SCENARIOS=(
   'hub-empty       empty  hub'
   'hub-browse      few    hub      Tab@GitHub'
   'hub-ask         few    hub      Tab@GitHub Right Right Down Space Tab@Apply'
-  'hub-back        few    hub      Down Right Tab@GitHub BTab@PREVIEW'
+  'hub-back        few    hub      Down Enter Tab@GitHub BTab@PREVIEW'
   'hub-keys        few    hub      ?@Help'
   'hub-fold-hover  few    hub      move:4:7 Down'
-  'preview-open    few    hub  Down Right'
+  'preview-open    few    hub  Down Enter'
   'preview-config  few    hub  M-c'
   'preview-colors  few    hub  M-c Down Down Down Down Down Down Down Right'
   'preview-config-keys  few  hub  M-c ?@Help'
   'preview-group   marketplace hub  M-g Down Space'
-  'preview-sample  few    hub  Down Right Down Tab@SAMPLE'
-  'theme-edit      few    hub  Down Right Down Right@EDIT'
-  'theme-editor    few    hub  Down Right Down Right@EDIT Enter@Contrast'
-  'theme-keys      few    hub  Down Right Down Right@EDIT ?@Help'
-  'editor-keys     few    hub  Down Right Down Right@EDIT Enter@Contrast ?@Help'
+  'preview-sample  few    hub  Down Enter Down Enter@EDIT Down Down Enter@SAMPLE'
+  'theme-edit      few    hub  Down Enter Down Enter@EDIT'
+  'theme-editor    few    hub  Down Enter Down Enter@EDIT Down Enter@Contrast'
+  'theme-keys      few    hub  Down Enter Down Enter@EDIT ?@Help'
+  'editor-keys     few    hub  Down Enter Down Enter@EDIT Down Enter@Contrast ?@Help'
   'browse-marketplace   marketplace browse   Down Right Right Down'
-  'preview-marketplace  marketplace hub  Down Right Down'
+  'preview-marketplace  marketplace hub  Down Enter Down'
   'hub-marketplace      marketplace hub'
   'pins-map        pinned pins'
-  'pin-scope       pinned pin      Right Down Enter@PIN Left'
-  'pin-repo        pinned pin-deep Right Down Enter@PIN Right'
-  'pin-ssh         pinned pin-ssh  Right Down Enter@PIN'
+  'pin-scope       pinned pin      Enter Down S-Enter@PIN Left'
+  'pin-repo        pinned pin-deep Enter Down S-Enter@PIN Right'
+  'pin-ssh         pinned pin-ssh  Enter Down S-Enter@PIN'
   'unpin-choose    pinned unpin    Right'
 )
 
@@ -152,6 +152,8 @@ capture() {
       if [[ $key == move:* ]]; then
         at=(${(s.:.)key})
         tmux -L $SOCKET send-keys -- $'\e[<35;'$at[2]';'$at[3]'M'
+      elif [[ ${key%%@*} == S-Enter ]]; then
+        tmux -L $SOCKET send-keys -- $'\e[13;2u'
       else
         tmux -L $SOCKET send-keys -- "${key%%@*}"
       fi

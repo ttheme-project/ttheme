@@ -128,7 +128,9 @@ __tt_pv_want() {
 
 __tt_pv_focus() {
   local spec=""
-  if [[ $screen != edit && ${rtype[cur]} == thm ]]; then
+  if [[ $screen == sample ]]; then
+    an=$tename spec=${TTHEME_PALETTE[$tename]}
+  elif [[ $screen != edit && ${rtype[cur]} == thm ]]; then
     an=${rval[cur]} spec=${TTHEME_PALETTE[${rval[cur]}]}
   fi
   if (( ! resized )); then
@@ -149,23 +151,6 @@ __tt_pv_toggle() {
     exp[$g]=1
   fi
   __tt_pv_rows
-}
-
-__tt_pv_left() {
-  [[ -n $flt ]] && return 0
-  if [[ ${rtype[cur]} == (hdr|cat) ]]; then
-    if [[ -n ${exp[${rval[cur]}]} ]]; then
-      __tt_pv_toggle
-    elif [[ ${rtype[cur]} == cat ]]; then
-      __tt_pv_at ${rval[cur]%%/*}
-    fi
-    return 0
-  fi
-  local g=${rtop[cur]}
-  [[ -n $g ]] || return 0
-  exp[$g]=""
-  __tt_pv_rows
-  __tt_pv_at $g
 }
 
 typeset -gA TTHEME_GLYPHS=(
@@ -358,29 +343,98 @@ __tt_pv_bg_pickkey() {
 
 __tt_pv_bg_credit() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
-  local by=${bgby[$tpick]} ref=${bgfrom[$tpick]} url=${bgurl[$tpick]} page lab pu pmark="" smark="" sgr="" acc=""
-  local -i room=$1
-  local -a items
+  local by=${bgby[$tpick]} ref=${bgfrom[$tpick]} url=${bgurl[$tpick]} page pu lab sgr="" gap=""
+  local -a lead=() mo=() mc=() text=() link=()
   __tt_pv_bg_pickkey
   page=${bgpage[$tune:$REPLY]}
   pu=${page%% *} lab=${page#* }
   [[ $url == http(s|)://* ]] || url=""
-  if __tt_links; then
-    [[ -n $url ]] && pmark="$TTHEME_MARKS[link] "
-    [[ -n $pu ]] && smark="$TTHEME_MARKS[link] "
+  [[ $pu == http(s|)://* ]] || pu=""
+  if [[ -n $by ]]; then
+    lead+=("") mo+=("") mc+=("") text+=("by $by") link+=("") gap="  "
   fi
-  items=(${by:+"by $by"} ${lab:+"$smark$lab"} ${ref:+"$pmark$ref"})
-  while (( ${#items} )) && (( ${#${(j:  :)items}} > room )); do
-    items[-1]=()
+  if [[ -n $lab ]]; then
+    lead+=("$gap") mo+=("$ac") mc+=("${ac:+$TTHEME_SGR[/accent]}") text+=("$lab") link+=("$pu") gap="  "
+  fi
+  if [[ -n $ref ]]; then
+    (( color )) && [[ -n ${TTHEME_SITE_ANSI[${ref%% *}]} ]] && sgr=$TTHEME_SGR[fg${TTHEME_SITE_ANSI[${ref%% *}]}]
+    lead+=("$gap") mo+=("$sgr") mc+=("${sgr:+$TTHEME_SGR[/fg]}") text+=("$ref") link+=("$url")
+  fi
+  __tt_pv_te_linked $1 7
+}
+
+__tt_pv_bg_profiles() {
+  local k entry gap
+  local -a lead=() mo=() mc=() text=() link=() e ents
+  local -i i many
+  __tt_pv_bg_pickkey
+  k=$REPLY
+  ents=(${(f)bgprof[$tune:$k]})
+  many=$(( ${#ents} > 1 ))
+  for entry in $ents; do
+    e=(${=entry})
+    gap=""
+    (( ${#text} )) && gap="  "
+    if (( many )); then
+      lead+=("$gap") mo+=("") mc+=("") text+=("$e[1]") link+=("") gap=" "
+    fi
+    for (( i = 2; i < ${#e}; i += 2 )); do
+      lead+=("$gap") mo+=("$ac") mc+=("${ac:+$TTHEME_SGR[/accent]}") text+=("$e[i]") link+=("$e[i+1]") gap=" "
+    done
   done
-  REPLY=${(j:  :)items}
-  if [[ -n $smark && $REPLY == *"$smark$lab"* ]]; then
-    (( color )) && acc=$ac
-    REPLY=${REPLY/"$smark$lab"/$acc$TTHEME_MARKS[link]${acc:+$TTHEME_SGR[/accent]} $'\e]8;;'$pu$'\e\\'$lab$'\e]8;;\e\\'}
+  __tt_pv_te_linked $1 8
+}
+
+__tt_pv_te_linked() {
+  local plain="" step piece t hl hx
+  local -i room=$1 row=$2 i n=0 at
+  local -a urls=()
+  REPLY="" lz=()
+  hl=$TTHEME_SGR[chip] hx=$TTHEME_SGR[/chip]
+  for (( i = 1; i <= ${#text}; i++ )); do
+    t=$text[i]
+    if [[ -n $link[i] ]]; then
+      step=$lead[i]$TTHEME_MARKS[link]" "$t
+    else
+      step=$lead[i]$t
+    fi
+    (( ${(m)#plain} + ${(m)#step} > room )) && break
+    if [[ -z $link[i] ]]; then
+      piece=$lead[i]$t
+    else
+      (( ++n ))
+      urls+=("$link[i]")
+      at=$(( ${(m)#plain} + ${(m)#lead[i]} ))
+      lz+=("$at $(( at + ${(m)#step} - ${(m)#lead[i]} - 1 )) $n")
+      __tt_links && t=$'\e]8;;'$link[i]$'\e\\'$t$'\e]8;;\e\\'
+      if (( color && tfocus == 1 && tf == row && tl == n )); then
+        t=$pl$t$TTHEME_SGR[/pill]
+      elif (( color )) && [[ $mhov == "telink $row $n" ]]; then
+        t=$hl$t$hx
+      elif (( ! color && tfocus == 1 && tf == row && tl == n )); then
+        t="[$t]"
+      fi
+      piece=$lead[i]$mo[i]$TTHEME_MARKS[link]$mc[i]" "$t
+    fi
+    plain+=$step REPLY+=$piece
+  done
+  if (( row == 7 )); then
+    tel7=("${urls[@]}")
+  else
+    tel8=("${urls[@]}")
   fi
-  [[ -n $pmark && $REPLY == *"$pmark$ref"* ]] || return 0
-  (( color )) && [[ -n ${TTHEME_SITE_ANSI[${ref%% *}]} ]] && sgr=$TTHEME_SGR[fg${TTHEME_SITE_ANSI[${ref%% *}]}]
-  REPLY=${REPLY/"$pmark$ref"/$sgr$TTHEME_MARKS[link]${sgr:+$TTHEME_SGR[/fg]} $'\e]8;;'$url$'\e\\'$ref$'\e]8;;\e\\'}
+  return 0
+}
+
+__tt_pv_visit() {
+  [[ $1 == http(s|)://* ]] || return 0
+  if [[ -n $SSH_CONNECTION ]]; then
+    msg=$1 msgt=300
+  elif [[ $OSTYPE == darwin* ]]; then
+    open $1 </dev/null >/dev/null 2>&1 &!
+  else
+    xdg-open $1 </dev/null >/dev/null 2>&1 &!
+  fi
   return 0
 }
 
@@ -415,35 +469,6 @@ __tt_pv_bg_copy() {
   else
     msg="Sent the artist credit to your terminal's clipboard (if it does not paste, let your terminal write to the clipboard)" msgt=300
   fi
-}
-
-__tt_pv_bg_profiles() {
-  local k entry plain="" step piece acc="" lead
-  local -a ents e
-  local -i room=$1 i many
-  REPLY=""
-  __tt_links || return 0
-  __tt_pv_bg_pickkey
-  k=$REPLY REPLY=""
-  ents=(${(f)bgprof[$tune:$k]})
-  many=$(( ${#ents} > 1 ))
-  (( color )) && acc=$ac
-  for entry in $ents; do
-    e=(${=entry})
-    lead=""
-    [[ -n $plain ]] && lead="  "
-    if (( many )); then
-      (( ${#plain} + ${#lead} + ${#e[1]} > room )) && return 0
-      plain+=$lead$e[1] REPLY+=$lead$e[1] lead=" "
-    fi
-    for (( i = 2; i < ${#e}; i += 2 )); do
-      step="$TTHEME_MARKS[link] $e[i]"
-      (( ${#plain} + ${#lead} + ${#step} > room )) && return 0
-      piece=$acc$TTHEME_MARKS[link]${acc:+$TTHEME_SGR[/accent]}" "$'\e]8;;'$e[i+1]$'\e\\'$e[i]$'\e]8;;\e\\'
-      plain+=$lead$step REPLY+=$lead$piece lead=" "
-    done
-  done
-  return 0
 }
 
 __tt_pv_bar() {
@@ -549,17 +574,7 @@ __tt_pv_standing() {
   [[ $vline != "$was" ]]
 }
 
-__tt_pv_notes() {
-  local url=$TTHEME_RELEASES/tag/v$TTHEME_VERSION
-  if [[ -n $SSH_CONNECTION ]]; then
-    msg=$url msgt=300
-  elif [[ $OSTYPE == darwin* ]]; then
-    open $url </dev/null >/dev/null 2>&1 &!
-  else
-    xdg-open $url </dev/null >/dev/null 2>&1 &!
-  fi
-  return 0
-}
+__tt_pv_notes() { __tt_pv_visit $TTHEME_RELEASES/tag/v$TTHEME_VERSION }
 
 __tt_pv_foot() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
@@ -613,13 +628,18 @@ __tt_pv_foot() {
     (( tbtn )) && kl[1]="reset palette"
     (( ${TTHEME_TUNED[(Ie)$tename]} )) && kk[2]=↑↓←→
     rk=esc right=$b$ke$z$d" cancel"$z
-  elif [[ $screen == edit ]] && (( tfocus == 2 )); then
+  elif [[ $screen == edit ]] && (( tfocus == 3 || tfocus == 4 )); then
     badge=$tb kk=(enter ↑↓ s '?') kl=(apply move save keys)
+    rk=esc right=$b$ke$z$d" cancel"$z
+  elif [[ $screen == edit ]] && (( tfocus == 2 )); then
+    badge=$tb kk=(enter ↑↓ s shift+enter '?') kl=("preview palette" move save apply keys)
     rk=esc right=$b$ke$z$d" cancel"$z
   elif [[ $screen == edit ]]; then
     badge=$tb
     kk=(↑↓ ←→ s) kl=(move change save)
-    if [[ -n $tune ]] && (( tf == 6 )); then
+    if (( tf >= 7 )); then
+      kk=(enter ←→ ↑↓ s shift+enter) kl=(open link move save apply)
+    elif [[ -n $tune ]] && (( tf == 6 )); then
       __tt_pv_bg_images $tune
       kl[2]="picture ×$REPLY"
       (( REPLY > 1 )) || { kk[2]=() kl[2]=() }
@@ -636,12 +656,13 @@ __tt_pv_foot() {
       __tt_pv_bg_images $tune
       (( REPLY > 1 )) && { kk+=(', .' D); kl+=("picture ×$REPLY" remove) }
     else
-      kk=(enter ↑↓ s) kl=(find move save)
+      kk=(enter ↑↓ s shift+enter) kl=(find move save apply)
     fi
-    kk+=(shift+enter '?') kl+=(apply keys)
+    (( tf < 7 )) && [[ -n $tune ]] && { kk+=(shift+enter); kl+=(apply) }
+    kk+=('?') kl+=(keys)
     rk=esc right=$b$ke$z$d" cancel"$z
   elif [[ $screen == sample ]]; then
-    badge='PREVIEW (SAMPLE)' kk=(↑↓ shift+←→ enter '?') kl=(move sample use keys)
+    badge='PREVIEW (SAMPLE)' kk=(←→ shift+enter '?') kl=(sample apply keys)
     rk=esc right=$b$ke$z$d" back"$z
   elif [[ $screen == group ]]; then
     badge=GROUP kk=(↑↓ space) kl=(move pick)
@@ -657,12 +678,12 @@ __tt_pv_foot() {
       (( hub && ${TTHEME_HUB_TABS[(Ie)browse]} )) && [[ -n $flt ]] && kk=(enter bksp) kl=(search edit)
     elif [[ ${rtype[cur]} == (hdr|cat) ]]; then
       if [[ -z $flt && -n ${exp[${rval[cur]}]} ]]; then
-        kk=(←) kl=(close)
+        kk=(enter) kl=(close)
       elif [[ -z $flt ]]; then
-        kk=(→) kl=(open)
+        kk=(enter) kl=(open)
       fi
     else
-      kk=(enter → tab) kl=(use edit sample)
+      kk=(enter shift+enter) kl=(edit apply)
       [[ -n $flt ]] && { kk+=(bksp); kl+=(edit) }
     fi
     __tt_pv_alt && { kk+=(alt+c); kl+=(settings) }
@@ -2394,9 +2415,12 @@ __tt_pv_press() {
     conf) cf=$5 ;;
     gpick) gm=$5 ;;
     teimg) (( tfocus == 1 )) || __tt_te_to_image ;;
-    tepal) tfocus=0 ;;
+    tepal) tfocus=3 ;;
     teedit) tfocus=0 tbtn=0 ;;
     tereset) tfocus=0 tbtn=1 ;;
+    tesample) tfocus=2 ;;
+    teapply) tfocus=4 ;;
+    telink) tfocus=1 tf=$5 tl=$6 ;;
     tefield|track|place|colors|edge)
       (( tfocus == 1 )) || __tt_te_to_image
       case $4 in
@@ -2470,7 +2494,13 @@ __tt_pv_release() {
     tefind) __tt_te_find ;;
     teedit) __tt_te_edit ;;
     tereset) __tt_te_resetting ;;
+    tesample) screen=sample ;;
     teapply) __tt_te_apply || return 1 ;;
+    telink)
+      local -a urls=("${tel7[@]}")
+      (( $5 == 8 )) && urls=("${tel8[@]}")
+      __tt_pv_visit "${urls[$6]}"
+      ;;
     place) __tt_pv_bg_adjust at $5 ;;
     colors)
       __tt_bg_coloring $tpick
@@ -2511,8 +2541,8 @@ __tt_pv_wheel() {
       return
       ;;
     sample)
-      key=down
-      (( mwheel < 0 )) && key=up
+      key=right
+      (( mwheel < 0 )) && key=left
       __tt_pv_sampling
       return
       ;;
@@ -2701,9 +2731,9 @@ __tt_te_rows() {
 
 __tt_te_open() {
   local name=$1 REPLY
-  tename=$name tfocus=0 tetop=0 msgt=0 screen=edit tbtn=0 tearm=0
+  tename=$name tfocus=3 tetop=0 msgt=0 screen=edit tbtn=0 tearm=0
   (( bgcw )) && __tt_pv_bg_state $name && __tt_pv_tune_open $name
-  __tt_te_image && __tt_te_to_image 1
+  [[ -n $tune ]] && __tt_te_to_image 1
   resized=1
   return 0
 }
@@ -2725,7 +2755,7 @@ __tt_te_saved() {
     __tt_label $name
     msg="Could not save the background of $REPLY" msgt=300
   fi
-  if [[ $screen == edit && $tename == "$name" && -n $tune ]]; then
+  if [[ $tename == "$name" && -n $tune ]]; then
     __tt_pv_bg_reopen $name "$tpick" $tf
   fi
   return 0
@@ -2761,18 +2791,52 @@ __tt_te_image() {
   [[ -n $tune ]] || __tt_pv_bg_findable $tename
 }
 
+__tt_te_rows_of() {
+  reply=(6)
+  [[ -n $tune ]] || return 0
+  reply=(6 4 5 1 2 3)
+  (( ${#tel8} )) && reply=(8 $reply)
+  (( ${#tel7} )) && reply=(7 $reply)
+  return 0
+}
+
 __tt_te_to_image() {
-  tfocus=1 tf=6
+  local -a reply
+  tfocus=1 tf=6 tl=1
   [[ $1 == last && -n $tune ]] && tf=3
+  [[ $1 == first ]] && { __tt_te_rows_of; tf=$reply[1] }
   return 0
 }
 
 __tt_te_to_palette() {
-  tfocus=0
+  tfocus=3
+}
+
+__tt_te_colors() {
+  case $key in
+    $'\r') __tt_te_apply; return ;;
+    s) __tt_te_save ;;
+    esc) __tt_te_close ;;
+    up|k)
+      if __tt_te_image; then
+        __tt_te_to_image last
+      else
+        __tt_te_to_apply
+      fi
+      ;;
+    down|j) tfocus=0 tbtn=0 ;;
+    end) __tt_te_to_apply ;;
+    home) __tt_te_to_top ;;
+  esac
+  return 0
+}
+
+__tt_te_to_sample() {
+  tfocus=2
 }
 
 __tt_te_to_apply() {
-  tfocus=2
+  tfocus=4
 }
 
 __tt_te_to_top() {
@@ -2867,7 +2931,7 @@ __tt_te_was_reset() {
     __tt_label $name
     msg=${err:-"Could not reset the colors of $REPLY"} msgt=300
   fi
-  if [[ $screen == edit && $tename == "$name" ]] && __tt_pv_bg_state $name; then
+  if [[ $tename == "$name" ]] && __tt_pv_bg_state $name; then
     __tt_pv_bg_reopen $name "$tpick" $tf
   fi
   return 0
@@ -2898,25 +2962,24 @@ __tt_te_palette() {
     left|right|h|l) (( ${TTHEME_TUNED[(Ie)$tename]} )) && tbtn=$(( ! tbtn )) ;;
     s) __tt_te_save ;;
     esc) (( armed )) || __tt_te_close ;;
-    up|k)
-      if __tt_te_image; then
-        __tt_te_to_image last
-      else
-        __tt_te_to_apply
-      fi
-      ;;
-    down|j|end) __tt_te_to_apply ;;
+    up|k) __tt_te_to_palette ;;
+    down|j) __tt_te_to_sample ;;
+    end) __tt_te_to_apply ;;
     home) __tt_te_to_top ;;
   esac
   return 0
 }
 
 __tt_pv_te_image() {
-  local -a order=(6)
+  local -a order reply
+  local -a urls
   local -i i
-  [[ -n $tune ]] && order=(6 4 5 1 2 3)
+  __tt_te_rows_of
+  order=($reply)
   i=${order[(Ie)$tf]}
-  (( i )) || { tf=6; i=1 }
+  (( i )) || { tf=6; i=${order[(Ie)6]} }
+  (( tf == 7 )) && urls=("${tel7[@]}")
+  (( tf == 8 )) && urls=("${tel8[@]}")
   case $key in
     h) key=left ;;
     l) key=right ;;
@@ -2926,24 +2989,36 @@ __tt_pv_te_image() {
     esc) __tt_te_close ;;
     up|k)
       if (( i > 1 )); then
-        tf=${order[i-1]}
+        tf=${order[i-1]} tl=1
       else
         __tt_te_to_apply
       fi
       ;;
     down|j)
       if (( i < ${#order} )); then
-        tf=${order[i+1]}
+        tf=${order[i+1]} tl=1
       else
         __tt_te_to_palette
       fi
       ;;
-    home) tf=6 ;;
+    home) tf=${order[1]} tl=1 ;;
     end) __tt_te_to_apply ;;
-    $'\r') [[ -n $tune ]] || __tt_te_find ;;
+    $'\r')
+      if (( tf >= 7 )); then
+        __tt_pv_visit "${urls[tl]}"
+      elif [[ -z $tune ]] && __tt_pv_bg_findable $tename; then
+        __tt_te_find
+      else
+        __tt_te_apply
+        return
+      fi
+      ;;
     f) __tt_te_find ;;
     left|right|sleft|sright)
-      if (( tf == 6 )); then
+      if (( tf >= 7 )); then
+        [[ $key == *left ]] && (( tl > 1 )) && (( tl-- ))
+        [[ $key == *right ]] && (( tl < ${#urls} )) && (( tl++ ))
+      elif (( tf == 6 )); then
         if [[ -z $tune ]]; then
           :
         elif [[ $key == *left ]]; then
@@ -2955,7 +3030,7 @@ __tt_pv_te_image() {
         __tt_pv_tune
       fi
       ;;
-    '=') [[ -n $tune ]] && (( tf != 6 )) && __tt_pv_tune ;;
+    '=') [[ -n $tune ]] && (( tf < 6 )) && __tt_pv_tune ;;
     *) [[ -n $tune ]] && __tt_pv_tune ;;
   esac
   [[ -n $tune ]] || tf=6
@@ -2964,10 +3039,22 @@ __tt_pv_te_image() {
 
 __tt_te_button() {
   case $key in
-    $'\r') __tt_te_apply; return $? ;;
+    $'\r') screen=sample ;;
     s) __tt_te_save ;;
     esc) __tt_te_close ;;
-    up|k) __tt_te_to_palette ;;
+    up|k) tfocus=0 tbtn=0 ;;
+    down|j|end) __tt_te_to_apply ;;
+    home) __tt_te_to_top ;;
+  esac
+  return 0
+}
+
+__tt_te_applying() {
+  case $key in
+    $'\r') __tt_te_apply; return ;;
+    s) __tt_te_save ;;
+    esc) __tt_te_close ;;
+    up|k) __tt_te_to_sample ;;
     down|j|home) __tt_te_to_top ;;
   esac
   return 0
@@ -2977,14 +3064,15 @@ __tt_pv_te() {
   [[ $key == $'\r' ]] || tearm=0
   case $key in
     $'\x03') return 1 ;;
-    $'\x05') return 0 ;;
     senter) __tt_te_apply; return $? ;;
     '?') help=1; return 0 ;;
   esac
   case $tfocus in
     0) __tt_te_palette ;;
     1) __tt_pv_te_image ;;
-    *) __tt_te_button ;;
+    2) __tt_te_button ;;
+    3) __tt_te_colors ;;
+    *) __tt_te_applying ;;
   esac
   return $?
 }
@@ -3138,15 +3226,52 @@ __tt_pv_te_editrow() {
   (( ${#note} <= end - x - 3 )) && out+="  "$d$note$z
 }
 
+__tt_pv_te_linkrow() {
+  [[ -n $REPLY ]] || return 0
+  local z=$TTHEME_SGR[reset] cm="  " cs=$TTHEME_SGR[dim] one
+  local -a f
+  local -i y=$1 x=$2 row=$3
+  (( color )) || z= cs=
+  if (( tfocus == 1 && tf == row )); then
+    cm=$ac$TTHEME_MARKS[focus]$z" " cs=""
+  elif [[ $mhov == "telink $row "* ]]; then
+    cs=""
+  fi
+  out+=$'\e['$y';'$x'H'$cm$cs$REPLY$z
+  for one in $lz; do
+    f=(${=one})
+    pvz+=("$y $(( x + 2 + f[1] )) $(( x + 2 + f[2] )) telink $row $f[3]")
+  done
+  return 0
+}
+
+__tt_pv_te_samplerow() {
+  local z=$TTHEME_SGR[reset] d=$TTHEME_SGR[dim] b=$TTHEME_SGR[bold] note="shows it full screen in a sample"
+  local -i y=$1 col=$2 end=$3 x=$(( $2 + 2 ))
+  (( color )) || z= d= b=
+  out+=$'\e['$y';'$x'H'
+  if (( tfocus == 2 )); then
+    (( color )) && out+=$ac$TTHEME_MARKS[focus]$z" "$pl" Preview palette "$z || out+="$TTHEME_MARKS[focus] [Preview palette]"
+  elif (( color )) && [[ $mhov == tesample ]]; then
+    out+="  "$TTHEME_SGR[chip]" Preview palette "$TTHEME_SGR[/chip]
+  else
+    (( color )) && out+="  "$b" Preview palette "$z || out+="   Preview palette "
+  fi
+  pvz+=("$y $col $(( x + 18 )) tesample")
+  (( ${#note} <= end - x - 22 )) && out+="  "$d$note$z
+  return 0
+}
+
 __tt_pv_te_panel() {
   local z=$TTHEME_SGR[reset] d=$TTHEME_SGR[dim] b=$TTHEME_SGR[bold] dx=$TTHEME_SGR[/dim] bx=$TTHEME_SGR[/bold] ax=$TTHEME_SGR[/accent] fs hs st note row REPLY
   local -i col=$1 end=$2 r0=$3 r1=$4 ix=$(( $1 + 2 )) ie=$(( $2 - 2 )) R W T P I=3 V i y pics=0 tfs=$tf
   local -a frame
   (( color )) || z= d= b=
+  tel7=() tel8=()
   R=$(( r1 - r0 + 1 )) W=$(( end - col + 1 ))
   __tt_te_rows $tename $W
   frame=("${reply[@]}")
-  T=${#frame} P=$(( T + 2 ))
+  T=${#frame} P=$(( T + 3 ))
   __tt_te_image && pics=1
   (( pics && 19 <= R && (tfocus == 1 || 19 + P + 1 <= R) )) && I=19
   V=$(( I + P + 1 ))
@@ -3173,10 +3298,10 @@ __tt_pv_te_panel() {
     fi
     if (( I == 19 )); then
       if [[ -n $tune ]]; then
-        __tt_pv_bg_credit $(( ie - ix + 1 ))
-        [[ -n $REPLY ]] && out+=$'\e['$(( y + 1 ))';'$ix'H'$d$REPLY$z
-        __tt_pv_bg_profiles $(( ie - ix + 1 ))
-        [[ -n $REPLY ]] && out+=$'\e['$(( y + 2 ))';'$ix'H'$d$REPLY$z
+        __tt_pv_bg_credit $(( ie - ix - 1 ))
+        __tt_pv_te_linkrow $(( y + 1 )) $ix 7
+        __tt_pv_bg_profiles $(( ie - ix - 1 ))
+        __tt_pv_te_linkrow $(( y + 2 )) $ix 8
       fi
       __tt_pv_te_images $(( y + 3 )) $ix $ie
       if [[ -n $tune ]]; then
@@ -3200,8 +3325,8 @@ __tt_pv_te_panel() {
     fi
   fi
   fs=$d
-  (( tfocus == 0 )) && fs=$ac
-  (( tfocus != 0 && color )) && [[ $mhov == tepal ]] && fs=""
+  (( tfocus == 0 || tfocus == 2 || tfocus == 3 )) && fs=$ac
+  (( tfocus == 1 || tfocus == 4 || tfocus < 0 )) && (( color )) && [[ $mhov == tepal ]] && fs=""
   for (( i = 1; i <= P; i++ )); do
     y=$(( r0 + I + i - 1 - tetop ))
     (( y >= r0 && y <= r1 )) || continue
@@ -3210,14 +3335,18 @@ __tt_pv_te_panel() {
     elif (( i == T + 1 )); then
       __tt_pv_te_sides $y $y $col $W "$fs"
       __tt_pv_te_editrow $y $col $end
+    elif (( i == T + 2 )); then
+      __tt_pv_te_sides $y $y $col $W "$fs"
+      __tt_pv_te_samplerow $y $col $end
     else
       row=${frame[i == P ? T : i]}
-      if (( tfocus == 0 && color )); then
+      if (( (tfocus == 0 || tfocus == 2 || tfocus == 3) && color )); then
         row=${${row//$d/$ac}//$dx/$bx$ax}
         (( i == 1 )) && row=${row/ Palette /$b" Palette "$bx}
       elif (( color )) && [[ $mhov == tepal ]]; then
         row=${row//$d/}
       fi
+      (( i == 1 && tfocus == 3 )) && row=${row/"─"/$TTHEME_MARKS[focus]}
       out+=$'\e['$y';'$col'H'$row$z
       pvz+=("$y $col $end tepal")
     fi
@@ -3233,7 +3362,7 @@ __tt_pv_te_panel() {
     note="saves and uses it in this tab"
   fi
   out+=$'\e['$y';'$ix'H'
-  if (( tfocus == 2 )); then
+  if (( tfocus == 4 )); then
     (( color )) && out+=$ac$TTHEME_MARKS[focus]$z" "$pl" Apply "$z || out+="$TTHEME_MARKS[focus] [Apply]"
   elif (( color )) && [[ $mhov == teapply ]]; then
     out+="  "$TTHEME_SGR[chip]" Apply "$TTHEME_SGR[/chip]
@@ -3271,7 +3400,8 @@ __tt_pv_te_draw() {
 
 __tt_pv_te_glance() {
   local tename=$1 tune="" tpick="" REPLY
-  local -i tfocus=-1 tbtn=0 tearm=0 tetop=0 tf=0
+  local -i tfocus=-1 tbtn=0 tearm=0 tetop=0 tf=0 tl=0
+  local -a tel7 tel8
   local -A tsnaps=()
   if __tt_pv_bg_state $1; then
     __tt_pv_shows $1
@@ -3304,28 +3434,17 @@ __tt_pv_whole() {
 }
 
 __tt_pv_sampling() {
-  local -i i k n=${#rval} step=1
   case $key in
     $'\x03') return 1 ;;
-    esc|$'\t') screen=list ;;
-    '?') help=1 ;;
-    sleft) scene=$(( scene - 1 )) ;;
-    sright) scene=$(( scene + 1 )) ;;
-    up|down)
-      [[ $key == up ]] && step=-1
-      for (( i = 1; i < n; i++ )); do
-        k=$(( ((cur - 1 + step * i) % n + n) % n + 1 ))
-        if [[ ${rtype[k]} == thm ]]; then
-          cur=$k
-          break
-        fi
-      done
-      ;;
-    $'\r'|senter)
-      screen=list
-      __tt_pv_handle
+    esc|$'\r') screen=edit resized=1 ;;
+    senter)
+      screen=edit resized=1
+      __tt_te_apply
       return
       ;;
+    '?') help=1 ;;
+    left|sleft) scene=$(( scene - 1 )) ;;
+    right|sright) scene=$(( scene + 1 )) ;;
   esac
   return 0
 }
@@ -3394,6 +3513,8 @@ __tt_pv_handle() {
     $'\r'|senter)
       if (( ! ${#rval} )); then
         __tt_pv_to_search || return 1
+      elif [[ ${rtype[cur]} == thm && $key == $'\r' ]]; then
+        __tt_te_open ${rval[cur]}
       elif [[ ${rtype[cur]} == thm ]]; then
         if (( canpick )); then
           pick=${rval[cur]} pk=$pkdef
@@ -3421,15 +3542,8 @@ __tt_pv_handle() {
         cur=1
       fi
       ;;
-    right)
-      if [[ ${rtype[cur]} == thm ]]; then
-        __tt_te_open ${rval[cur]}
-      elif [[ ${rtype[cur]} == (hdr|cat) && -z ${exp[${rval[cur]}]} ]]; then
-        __tt_pv_toggle
-      fi
-      ;;
-    $'\x05') [[ ${rtype[cur]} == thm ]] && __tt_te_open ${rval[cur]} ;;
-    left) __tt_pv_left ;;
+    $'\t'|right) (( hub )) && { __tt_pv_screen 1 || return 1 } ;;
+    stab|left) (( hub )) && { __tt_pv_screen -1 || return 1 } ;;
     home) cur=1 ;;
     end) (( ${#rval} )) && cur=${#rval} ;;
     pgup)
@@ -3451,14 +3565,6 @@ __tt_pv_handle() {
       fi
       ;;
     ' ') [[ ${rtype[cur]} == (hdr|cat) ]] && __tt_pv_toggle ;;
-    $'\t')
-      if [[ ${rtype[cur]} == thm ]]; then
-        screen=sample
-      elif (( hub )); then
-        __tt_pv_screen 1 || return 1
-      fi
-      ;;
-    stab) (( hub )) && { __tt_pv_screen -1 || return 1 } ;;
     altu)
       [[ -z $pick ]] && (( hub && vnew )) && { pvupdate=1; return 1 }
       ;;
@@ -3530,7 +3636,8 @@ __tt_preview() {
   local -a gitems=(TTHEME_GROUP:work TTHEME_GROUP:marketplace TTHEME_SORT:abc TTHEME_SORT:cast)
   local -A gshow=(abc A-Z cast "Cast order")
   local -a plabel=(" Default " " This tab ") pkeys=() reach=() csnap=()
-  local tfocus=0 tetop=0 tbtn=0 tearm=0 tename=""
+  local tfocus=0 tetop=0 tbtn=0 tearm=0 tename="" tl=1
+  local -a tel7=() tel8=() lz=()
   local -i pvgone=0 mrow=0 mcol=0 mclick=0 mwheel=0 mlwheel=0 mlrow=0 mlcol=0
   local -F mlast=0 pvsized=0
   local mact="" mzone="" pvmouse="" pasted="" pvrest="" mhov="" pvwas=""

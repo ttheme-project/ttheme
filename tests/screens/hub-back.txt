@@ -21,4 +21,4 @@
 
 
 
- [PREVIEW] ← close   alt+c settings   ? keys    v‹version›
+ [PREVIEW] enter close   alt+c settings   ? keys    v‹version›

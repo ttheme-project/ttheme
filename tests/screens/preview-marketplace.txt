@@ -21,4 +21,4 @@
 
 
 
- [PREVIEW] enter use   → edit   tab sample   alt+c settings   ? keys    v‹version›
+ [PREVIEW] enter edit   shift+enter apply   alt+c settings   ? keys    v‹version›

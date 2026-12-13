@@ -29,7 +29,7 @@ export function browseTopics(host: TopicsHost): Topic[] {
     ? [
         {
           group: 'Help',
-          keys: 'tab  shift+tab',
+          keys: host.place() === 'cards' ? '← / tab  shift+tab' : 'tab  shift+tab',
           does: say.switchTo(hubNext(host.hub)),
           run: () => host.key('tab'),
           onBar: true,

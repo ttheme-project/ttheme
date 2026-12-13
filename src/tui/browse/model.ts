@@ -341,6 +341,8 @@ export class Browse {
         this.back()
       } else if (panel) {
         this.panel.inside.fold(false)
+      } else if (this.hub) {
+        this.leave(hubGoto(this.hub, -1))
       }
     } else if (key === 'tab' || key === 'shift-tab') {
       if (this.hub) {

@@ -1857,6 +1857,7 @@ const KEYS = new Map([
   ['ctrl-c', '\x03'],
   ['ctrl-u', '\x15'],
   ['shift-tab', '\x1b[Z'],
+  ['shift-enter', '\x1b[13;2u'],
   ['shift-left', '\x1b[1;2D'],
   ['shift-right', '\x1b[1;2C'],
   ['alt-c', '\x1bc'],

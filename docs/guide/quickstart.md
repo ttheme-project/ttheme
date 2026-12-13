@@ -47,9 +47,9 @@ changes until you confirm.
    ttheme
    ```
 
-   The tab shows each palette the cursor lands on. `enter` asks whether it
-   becomes the default for new tabs or stays in this tab, and `esc` leaves the
-   tab as it was.
+   The tab shows each palette the cursor lands on. `enter` opens its panel,
+   and `enter` again asks whether it becomes the default for new tabs or stays
+   in this tab. `esc` leaves the tab as it was.
 
 For everything else, see [How to Use ttheme](use.md), [Marketplaces](marketplaces.md),
 [Make a Palette](make.md) and [Commands](../cli/commands.md).

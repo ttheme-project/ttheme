@@ -143,8 +143,8 @@ TTHEME_ADAPTER=ghostty __tt_pv_bg_credit 40
 [[ $REPLY == "by inkwell, paperboat"*"⧉ $art" ]] ||
   { print -u2 "a narrower credit did not drop the post before the artwork: ${(q+)REPLY}"; exit 1 }
 TTHEME_ADAPTER=terminal-app __tt_pv_bg_credit 80
-[[ $REPLY == "by inkwell, paperboat"*"pixiv 123"*"safebooru 400001" ]] ||
-  { print -u2 "the picture's credit linked its pages where the terminal cannot open them: ${(q+)REPLY}"; exit 1 }
+[[ $REPLY == "by inkwell, paperboat  ⧉ pixiv 123  ⧉ safebooru 400001" ]] ||
+  { print -u2 "the picture's credit wrote terminal links where the terminal draws none, or dropped the pages preview opens itself: ${(q+)REPLY}"; exit 1 }
 TTHEME_ADAPTER=ghostty __tt_pv_bg_credit 30
 [[ $REPLY == "by inkwell, paperboat" ]] ||
   { print -u2 "a narrow credit did not keep the artist over the pages: ${(q+)REPLY}"; exit 1 }
@@ -155,7 +155,8 @@ TTHEME_ADAPTER=ghostty __tt_pv_bg_profiles 12
 [[ $REPLY == "inkwell ⧉ "$'\e]8;;https://x.com/inkwell\e\\x\e]8;;\e\\' ]] ||
   { print -u2 "a narrow profile line did not stop at the last link that fits: ${(q+)REPLY}"; exit 1 }
 TTHEME_ADAPTER=terminal-app __tt_pv_bg_profiles 80
-[[ -z $REPLY ]] || { print -u2 "the profiles showed where the terminal cannot open them: ${(q+)REPLY}"; exit 1 }
+[[ $REPLY == "inkwell ⧉ x  paperboat ⧉ pixiv ⧉ x" ]] ||
+  { print -u2 "the profiles wrote terminal links where the terminal draws none, or dropped the profiles preview opens itself: ${(q+)REPLY}"; exit 1 }
 [[ $bgcred[ttheme-project@ttheme/lucky-star/hiiragi-kagami:safebooru_400001] == "Background art by inkwell (x.com/inkwell), paperboat"*"https://www.pixiv.net/artworks/123" ]] ||
   { print -u2 "__tt_bg_load misread the credit to copy: ${(q+)bgcred[ttheme-project@ttheme/lucky-star/hiiragi-kagami:safebooru_400001]}"; exit 1 }
 tune="" tpick=""
@@ -396,10 +397,6 @@ plain=${out//$'\e[K'/}
       { print -u2 "preview's list did not read as works, the Originals rule and its publishers:"; print -rlu2 -- $rows; exit 1 }
     __tt_pv_goto kai@arcade/lumi
     [[ ${rval[cur]} == kai@arcade/lumi && ${rtop[cur]} == glass-arcade ]] || { print -u2 "preview did not land on a palette in its own work: ${rtop[cur]}"; exit 1 }
-    cur=8
-    __tt_pv_left
-    [[ ${rtype[cur]} == hdr && ${rval[cur]} == night-parade && -z ${exp[night-parade]} && -n ${exp[glass-arcade]} ]] ||
-      { print -u2 "← on a palette listed under a second work did not fold that work: ${rval[cur]}"; exit 1 }
     TTHEME_SORT=cast
     __tt_pv_tops
     [[ ${tmembers[evangelion]} == " ttheme-project@ttheme/evangelion/ayanami-rei kai@arcade/rei ttheme-project@ttheme/evangelion/souryuu-asuka-langley" ]] || { print -u2 "TTHEME_SORT=cast did not list a work's characters in their cast order: ${tmembers[evangelion]}"; exit 1 }

@@ -22,7 +22,7 @@ import {
   viewsInWindow,
   viewVar,
 } from '../terminals/terminal.ts'
-import { pngSize, release, SOLID, solid, transmit } from './find/screen.ts'
+import { pngSize, release, SOLID, solid, transmit } from './find/kitty.ts'
 
 const COVER_ID = 2 ** 31 - 23
 const VEIL_ID = 2 ** 31 - 22

@@ -157,7 +157,7 @@ export async function runSync(): Promise<void> {
     await redrawPictures(homes, wait.say, undefined, {
       emit: false,
       view,
-      step: (done, of) => wait.set(msg.drawingStep(done, of)),
+      step: (done, of) => wait.set(msg.drawingStep(done, of), done / of),
     })
   } finally {
     wait.done()
@@ -289,7 +289,10 @@ export async function runUpdate(asked: string[] = []): Promise<number> {
   const line = pending()
 
   const show = (): void =>
-    line.set(msg.updating([...waiting].map(shownSource), remote.length - waiting.size, remote.length))
+    line.set(
+      msg.updating([...waiting].map(shownSource), remote.length - waiting.size, remote.length),
+      (remote.length - waiting.size) / remote.length,
+    )
 
   show()
   await Promise.all(

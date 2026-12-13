@@ -22,6 +22,12 @@ interface Abilities {
   resetless?: true
   fits?: Fits
   pads?: true
+  progress?: Progress
+}
+
+interface Progress {
+  since?: readonly [name: string, version: string]
+  percent?: true
 }
 
 type Appearance = { appears: 'reports'; listens: true } | { appears?: 'hooks'; listens?: true }
@@ -65,6 +71,7 @@ const ROWS = {
       listens: true,
       appears: 'reports',
       pads: true,
+      progress: {},
     },
     palette: { mark: '✓' },
     picture: { mark: '△', note: 'One picture for the whole app, set by the tab in front.' },
@@ -89,6 +96,7 @@ const ROWS = {
       appears: 'reports',
       repaint: [0, 1],
       fits: 'center',
+      progress: { since: ['LC_TERMINAL_VERSION', '3.6.6'] },
     },
     palette: { mark: '✓' },
     picture: { mark: '✓', note: 'Needs iTerm2 3.7 or later.' },
@@ -132,6 +140,7 @@ const ROWS = {
       appears: 'hooks',
       wipes: true,
       views: true,
+      progress: { since: ['TERM_PROGRAM_VERSION', '20250210'] },
     },
     palette: { mark: '✓' },
     picture: { mark: '✓' },
@@ -217,6 +226,7 @@ const ROWS = {
       paints: true,
       focus: true,
       holds: false,
+      progress: {},
     },
     palette: { mark: '✓' },
     picture: { mark: '✗' },
@@ -241,6 +251,7 @@ const ROWS = {
       hex: true,
       schemes: true,
       resetless: true,
+      progress: { percent: true },
     },
     palette: {
       mark: '✓',
@@ -266,6 +277,7 @@ const ROWS = {
       paints: true,
       focus: true,
       holds: true,
+      progress: {},
     },
     palette: { mark: '✓' },
     picture: { mark: '✗' },
@@ -288,6 +300,7 @@ const ROWS = {
       listens: true,
       switchResets: true,
       appears: 'reports',
+      progress: {},
     },
     palette: {
       mark: '△',

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- While a command such as `add`, `update` or `sync` waits on a download or a redraw, the tab shows a progress bar where your terminal draws one: Ghostty 1.2 or later, iTerm2 3.6.6 or later, a WezTerm build from February 2025 or later, Windows Terminal, Rio, Contour and Konsole 26.04 or later. It fills as pictures download and marketplaces answer, and it goes away when the wait ends, even on `ctrl+c`. kitty gets none yet: it tells a program no version, and kitty 0.37 or earlier would post the bar as a notification.
 - `ttheme share` now shows the QR code first and the link under it, so the link is the last thing on the screen, and `c` copies it. For a marketplace, `c` copies the `ttheme marketplace add` command that adds it. The line under the link says whether it went to your clipboard, to tmux's buffer or, over SSH, to your terminal, which ttheme cannot see land, and `enter` or any other key closes. Before, the link came first and could scroll away above its QR code, and you selected it by hand.
 - `ttheme info` ends with `c` to copy the whole report for a bug report, and `enter` closes it. Into a pipe it prints the report as before.
 - In find, `y` copies a line that credits the artist of the post under the cursor, or of the picture you try on, the way it already does in the picture panel. There, `y` over SSH or inside tmux now says where the credit went, to your terminal's clipboard or to tmux's buffer, where it used to say "Copied" though ttheme could not tell it landed.

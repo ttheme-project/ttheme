@@ -1,12 +1,15 @@
+import type { SIGNALS } from '../core/cancelled.ts'
 import { colorless } from '../terminals/osc.ts'
+import { progressBar } from '../terminals/progress.ts'
 import { fit } from './ansi.ts'
 import { BEAT } from './screen.ts'
 import { close, open, SPINNER } from './style.ts'
 
 const DELAY = 300
+const SIGNAL_NAMES = ['SIGHUP', 'SIGINT', 'SIGQUIT', 'SIGTERM'] as const satisfies readonly (keyof typeof SIGNALS)[]
 
 interface Pending {
-  set(text: string): void
+  set(text: string, share?: number): void
   say(line: string): void
   done(): void
 }
@@ -65,9 +68,53 @@ export function pending(text = ''): Pending {
   }
 
   const [dim, undim] = colorless() ? ['', ''] : [open('dim'), close('dim')]
+  const bar = progressBar()
   let beat = 0
   let shown = false
   let ticker: NodeJS.Timeout | undefined
+  let share: number | undefined
+  let barred = ''
+
+  const unbar = (): void => {
+    if (barred && bar) {
+      barred = ''
+      out.write(bar.done)
+    }
+  }
+
+  const hook = (): void => {
+    process.once('exit', unbar)
+
+    for (const signal of SIGNAL_NAMES) {
+      process.once(signal, signalled)
+    }
+  }
+
+  const unhook = (): void => {
+    process.off('exit', unbar)
+
+    for (const signal of SIGNAL_NAMES) {
+      process.off(signal, signalled)
+    }
+  }
+
+  function signalled(signal: NodeJS.Signals): void {
+    unhook()
+    unbar()
+
+    if (process.listenerCount(signal) === 0) {
+      process.kill(process.pid, signal)
+    }
+  }
+
+  const showBar = (): void => {
+    const next = bar && (share === undefined ? bar.busy : bar.share(share))
+
+    if (next && next !== barred) {
+      barred = next
+      out.write(next)
+    }
+  }
 
   const draw = (): void => {
     out.write(
@@ -77,6 +124,12 @@ export function pending(text = ''): Pending {
 
   const start = setTimeout(() => {
     shown = true
+
+    if (bar) {
+      hook()
+    }
+
+    showBar()
     draw()
     ticker = setInterval(() => {
       beat++
@@ -88,10 +141,12 @@ export function pending(text = ''): Pending {
   start.unref()
 
   return {
-    set(next) {
+    set(next, fraction) {
       text = next
+      share = fraction
 
       if (shown) {
+        showBar()
         draw()
       }
     },
@@ -109,6 +164,8 @@ export function pending(text = ''): Pending {
     done() {
       clearTimeout(start)
       clearInterval(ticker)
+      unhook()
+      unbar()
 
       if (shown) {
         out.write('\r\x1b[2K')

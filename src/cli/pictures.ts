@@ -154,7 +154,7 @@ async function install(
   aligns: boolean,
   renders: Renderer,
   signal: AbortSignal,
-  step: (stage: BringStage, detail?: string) => void,
+  step: (stage: BringStage, detail?: string, share?: number) => void,
 ): Promise<void> {
   const site = SITES.find((s) => s.key === shared.site)
 
@@ -212,7 +212,11 @@ async function install(
 
   step('downloading')
   const from = fileOf(site, post, version)
-  const bytes = await fetchBytes(from.site, from.url, signal, (got, size) => step('downloading', progress(got, size)))
+
+  const bytes = await fetchBytes(from.site, from.url, signal, (got, size) =>
+    step('downloading', progress(got, size), size > 0 ? got / size : undefined),
+  )
+
   const scratch = mkdtempSync(join(tmpdir(), 'ttheme-picture-'))
 
   try {
@@ -300,7 +304,15 @@ export async function bringPictures(homes: Homes, entries: PaletteEntry[], termi
     const label = pictureLabel(entry.name, postRef(shared, links))
     const place = due.length > 1 ? { at: at + 1, of: due.length } : undefined
 
-    const step = (stage: BringStage, detail?: string): void => line.set(pictureBringing(stage, label, detail, place))
+    let inside = 0
+
+    const step = (stage: BringStage, detail?: string, share?: number): void => {
+      inside = Math.max(inside, share ?? 0)
+      line.set(
+        pictureBringing(stage, label, detail, place),
+        due.length > 1 ? (at + inside) / due.length : inside || undefined,
+      )
+    }
 
     try {
       await install(homes, entry, shared, aligns, renders, AbortSignal.timeout(TIMEOUT), step)

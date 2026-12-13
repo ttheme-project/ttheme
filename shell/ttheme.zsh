@@ -1117,6 +1117,7 @@ __tt_pin_scopes() {
 
 __tt_pin_save() {
   local name=$1 key=$2 k base spec=$3 REPLY bare=${4-$(( ! ${#TTHEME_PAINTED} ))}
+  __tt_pins_load
   if [[ $key == /* ]]; then
     __tt_pin_base "$key"
     base=$REPLY
@@ -1171,6 +1172,7 @@ __tt_unpin_drop() {
   local k REPLY where name
   local -a gone=()
   local -i dirs=0
+  __tt_pins_load
   for k in "$@"; do
     [[ -n ${TTHEME_PINS[$k]} ]] || continue
     [[ $k == /* ]] && dirs=1

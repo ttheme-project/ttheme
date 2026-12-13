@@ -604,6 +604,15 @@ cd $proj/sub
 __tt_pin_save ttheme-project@ttheme/vocaloid/kaito "$proj/sub" "$TTHEME_PALETTE[ttheme-project@ttheme/vocaloid/hatsune-miku]" > /dev/null || { print -u2 "__tt_pin_save (exact) failed"; exit 1 }
 TTHEME_PINS_RAW=; __tt_pins_load
 [[ ${#TTHEME_PINS} == 2 && $TTHEME_PINS[$proj/**] == ttheme-project@ttheme/madoka-magica/akemi-homura && $TTHEME_PINS[$proj/sub] == ttheme-project@ttheme/vocaloid/kaito ]] || { print -u2 "pins did not round-trip: ${(kv)TTHEME_PINS}"; cat $TTHEME_PINS_FILE; exit 1 }
+print -r -- "$proj-sibling  ttheme-project@ttheme/k-on/akiyama-mio" >> $TTHEME_PINS_FILE
+__tt_pin_save ttheme-project@ttheme/vocaloid/kaito "$proj/sub" "$TTHEME_PALETTE[ttheme-project@ttheme/vocaloid/hatsune-miku]" > /dev/null || { print -u2 "__tt_pin_save (again) failed"; exit 1 }
+TTHEME_PINS_RAW=; __tt_pins_load
+[[ ${#TTHEME_PINS} == 3 && $TTHEME_PINS[$proj-sibling] == ttheme-project@ttheme/k-on/akiyama-mio ]] || { print -u2 "a pin saved over a copy read before another tab pinned dropped that tab's pin: ${(kv)TTHEME_PINS}"; exit 1 }
+print -r -- "$XDG_CONFIG_HOME/other  ttheme-project@ttheme/vocaloid/megurine-luka" >> $TTHEME_PINS_FILE
+__tt_unpin_drop $proj-sibling > /dev/null || { print -u2 "__tt_unpin_drop failed"; exit 1 }
+TTHEME_PINS_RAW=; __tt_pins_load
+[[ ${#TTHEME_PINS} == 3 && $TTHEME_PINS[$XDG_CONFIG_HOME/other] == ttheme-project@ttheme/vocaloid/megurine-luka && -z $TTHEME_PINS[$proj-sibling] ]] || { print -u2 "an unpin over a copy read before another tab pinned dropped that tab's pin: ${(kv)TTHEME_PINS}"; exit 1 }
+__tt_unpin_drop $XDG_CONFIG_HOME/other > /dev/null || { print -u2 "__tt_unpin_drop (other) failed"; exit 1 }
 REPLY=; __tt_dir_rule $proj/sub/deep && [[ $REPLY == "$proj/**" ]] || { print -u2 "subtree rule broke: $REPLY"; exit 1 }
 REPLY=; __tt_dir_rule $proj/sub && [[ $REPLY == "$proj/sub" ]] || { print -u2 "nearest rule broke: $REPLY"; exit 1 }
 REPLY=; __tt_dir_rule $XDG_CONFIG_HOME/link && [[ $REPLY == "$proj/sub" ]] || { print -u2 "symlink did not resolve to its pin: $REPLY"; exit 1 }

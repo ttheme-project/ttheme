@@ -4,6 +4,7 @@
 
 - Applying your changes in Browse no longer uninstalls a palette you added in another tab while Browse was open. Browse now applies only what you picked or dropped in it, on top of what is installed at that moment. Before, it installed exactly the list it showed, so a palette added elsewhere in the meantime was taken off again and its theme files removed.
 - `ttheme sync`, which ttheme also runs by itself when your system switches between light and dark under `auto`, no longer puts back the palettes and default you had when it started. It now writes what is installed when its redraw of the pictures ends. Before, a default you set or a palette you added in another tab while it ran was undone in every tab and in new tabs until the next change.
+- Pinning or unpinning no longer drops a pin you set in another tab while `ttheme pin` or `ttheme unpin` was open. Both now read your pins again just before they save. Before, they saved the pins as they were when they opened.
 
 ## 1.2.126
 

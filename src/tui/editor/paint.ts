@@ -23,7 +23,8 @@ import { fit, spread } from '../ansi.ts'
 import { boxEdge, boxed, boxTitle, buttonOf, checkOf, hintOf, moreOf, SEP } from '../parts.ts'
 import { FG_RESET, INK_RESET, LOOKS, type Look, MARKS, open, type Paint } from '../style.ts'
 import { type KeySpot, keyZone, spotGuard, zone } from '../zones.ts'
-import { type Channel, CONTRAST, type Editing, gateRows, type Scope } from './model.ts'
+import { type Editing, gateRows } from './model.ts'
+import { type Channel, CONTRAST, type Scope } from './tuning.ts'
 
 export const LEFT = 53
 

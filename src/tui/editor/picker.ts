@@ -12,7 +12,7 @@ import { INK_RESET, MARKS, type Paint } from '../style.ts'
 import { cover, keyZone } from '../zones.ts'
 import type { Art, Drawn } from './art.ts'
 import { boxWidth, type Part, type Popup, slotShort } from './cells.ts'
-import { CHANNELS, CONTRAST, type Editing } from './model.ts'
+import type { Editing } from './model.ts'
 import {
   baseButton,
   channelSamples,
@@ -26,6 +26,7 @@ import {
   ratioAt,
   spot,
 } from './paint.ts'
+import { CHANNELS, CONTRAST } from './tuning.ts'
 
 export const PICKER_COL = 2
 const PLANE_MOST = 6

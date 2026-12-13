@@ -10,50 +10,24 @@ import {
   validSpot,
 } from '../../core/builder-layout.ts'
 import { contrast, type Hex, isHex, type Oklch } from '../../core/color.ts'
-import { boundOf, check, GATE_RULES, measure, missedRules, ROLES, shownOf } from '../../core/contrast.ts'
+import { boundOf, check, GATE_RULES, measure, missedRules, shownOf } from '../../core/contrast.ts'
 import { CODE } from '../../core/draft.ts'
 import { fixGate } from '../../core/fix.ts'
 import { need } from '../../core/need.ts'
-import { PLANE_CHROMA } from '../../core/plane.ts'
 import { type Colors, grow, nudge, SEED_FIELDS, SEEDS, type Seeds } from '../../core/seeds.ts'
-import {
-  BASE,
-  colorsOf,
-  type Format,
-  gatedOf,
-  grey,
-  lchIn,
-  listOf,
-  misses,
-  PAIRS,
-  ruleSlots,
-  slotLabel,
-} from '../../core/slots.ts'
+import { BASE, colorsOf, type Format, gatedOf, listOf, misses, PAIRS, ruleSlots, slotLabel } from '../../core/slots.ts'
 import { characters, inert } from '../../core/text.ts'
-import {
-  brightLinks,
-  following,
-  offsetOf,
-  type Partner,
-  parseColor,
-  partnerOf,
-  placed,
-  room,
-  solveLightness,
-} from '../../core/tune.ts'
+import { type Partner, parseColor, partnerOf } from '../../core/tune.ts'
 import type { Copied } from '../../messages/clip.ts'
 import {
   alreadyPasses,
   backToBuilder,
   based,
-  baseMovesAlone,
-  chromaStops,
   copiedColor,
   copiedExport,
   fixMoved,
   followNeedsAnsi,
   follows,
-  greyNeedsChroma,
   linkMoved,
   linkNeedsAnsi,
   noColorFixes,
@@ -66,8 +40,6 @@ import {
   passesEveryCheck,
   pasteShareCode,
   picturesNeed,
-  ratioStops,
-  scopeMoves,
   shareCodesUnread,
   tookPalette,
   tookShareCode,
@@ -81,7 +53,10 @@ import { lineStep } from '../keys.ts'
 import { type Action, ANY, dispatch } from '../kit/action.ts'
 import type { Component, Item, Snapshot as ScreenSnapshot } from '../kit/component.ts'
 import { dialog, form, listbox, textbox } from '../kit/components.ts'
+import { History } from './history.ts'
+import { Swatches } from './swatches.ts'
 import { editorLegend, editorTopics } from './topics.ts'
+import { alongside, clamp, FAST, type Scope, Tuner } from './tuning.ts'
 import type {
   Base,
   Choice,
@@ -91,64 +66,15 @@ import type {
   Found,
   Kept,
   Layer,
-  Links,
   Menu,
   Modal,
   Mode,
-  Snapshot,
-  Step,
   Tuning,
 } from './types.ts'
 
 const ROWS = BASE.length + PAIRS.length
 
 const UNBUILT = unbuilt(TABS_COLS, TABS_ROWS)
-
-export interface Channel {
-  key: keyof Oklch
-  label: string
-  min: number
-  max: number
-  step: number
-  digits: number
-  wraps?: true
-}
-
-export const CHANNELS: [Channel, Channel, Channel] = [
-  { key: 'l', label: 'Lightness', min: 0, max: 1, step: 0.01, digits: 2 },
-  { key: 'c', label: 'Chroma', min: 0, max: PLANE_CHROMA, step: 0.005, digits: 3 },
-  { key: 'h', label: 'Hue', min: 0, max: 360, step: 1, digits: 0, wraps: true },
-]
-
-export function channelOf(index: number): Channel {
-  return need(CHANNELS[index], 'a color channel')
-}
-
-const FAST = 5
-const HUE_STEP = 5
-export const CONTRAST = CHANNELS.length
-export const SCOPES = ['this', 'pair', 'normals', 'brights', 'accents'] as const
-
-export type Scope = (typeof SCOPES)[number]
-
-const NORMALS = ROLES.map((role) => BASE.length + role)
-const BRIGHTS = ROLES.map((role) => BASE.length + 8 + role)
-
-function scopeSlots(scope: Scope, slot: number): number[] {
-  const ansi = slot - BASE.length
-
-  if (ansi < 0 || scope === 'this') {
-    return [slot]
-  }
-
-  if (scope === 'pair') {
-    return [BASE.length + (ansi % 8), BASE.length + 8 + (ansi % 8)]
-  }
-
-  const set = scope === 'normals' ? NORMALS : scope === 'brights' ? BRIGHTS : [...NORMALS, ...BRIGHTS]
-
-  return set.includes(slot) ? set : [slot]
-}
 
 function gridOrder(): number[] {
   return Array.from({ length: ROWS }, (_, row) => (row < BASE.length ? [row] : [row, row + 8])).flat()
@@ -159,19 +85,6 @@ function isPicture(text: string): boolean {
 
   return /^https?:\/\/\S+$/i.test(trimmed) || pastedRefs(trimmed).length > 0
 }
-
-function sameLinks(one: Links, other: Links): boolean {
-  return (
-    one.size === other.size &&
-    one.entries().every(([bright, by]) => {
-      const there = other.get(bright)
-
-      return there !== undefined && there.l === by.l && there.c === by.c && there.h === by.h
-    })
-  )
-}
-
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
 function same(one: readonly Hex[], other: readonly Hex[]): boolean {
   return one.length === other.length && one.every((hex, i) => hex === other[i])
@@ -208,31 +121,7 @@ export function gateRows(list: Hex[]): GateRow[] {
   })
 }
 
-const ALWAYS = new Set(['reset', 'reset-all', 'hex', 'paste', 'fix', 'open', 'follow', 'version'])
-
-const JUMPS = new Set(['jump', 'hex', 'paste', 'reset'])
-
 const NAME_CHAR = /^[a-z0-9@/-]$/
-
-const C_MAX = CHANNELS[1].max
-
-function handleOf(key: string, contrast: boolean): string | undefined {
-  if (key === 'up' || key === 'down' || key === 'pgup' || key === 'pgdn') {
-    return 'l'
-  }
-
-  if (key === 'left' || key === 'right' || key === 'shift-left' || key === 'shift-right') {
-    return contrast ? 'ratio' : key.startsWith('shift') ? 'h' : 'c'
-  }
-
-  if (key === ',' || key === '.') {
-    return contrast ? undefined : 'h'
-  }
-
-  return key === 'home' || key === 'end' || /^[0-9]$/.test(key) ? 'jump' : undefined
-}
-
-const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']
 
 const SPOT_WAYS = new Map<string, 'left' | 'right' | 'next' | 'previous'>([
   ['left', 'left'],
@@ -247,25 +136,15 @@ function stepKey(key: string): string {
   return line === undefined ? key : line < 0 ? 'up' : 'down'
 }
 
-function alongside(range: { min: number; max: number; step: number; wraps?: boolean }, at: number): number {
-  const top = range.wraps ? range.max - range.step : range.max
-
-  return Math.min(top, Math.round((range.min + (range.max - range.min) * at) / range.step) * range.step)
-}
-
 export type Editing = Readonly<PaletteEditor>
 
 export class PaletteEditor {
   seeds: Seeds = SEEDS
   field = 0
-  list: Hex[]
-  lch: Oklch[]
   start: Hex[]
   original: Hex[]
   row = 0
   col = 0
-  channel = 0
-  scope: Scope = 'this'
   view: 'slot' | 'relations' = 'slot'
   scene = 0
   modal: Modal | undefined
@@ -287,32 +166,59 @@ export class PaletteEditor {
   readonly fresh: boolean
   readonly tone: boolean
   private seeded = false
-  private tuning: Tuning | undefined
   private clip: Hex | undefined
-  private history: Snapshot[] = []
-  private future: Snapshot[] = []
-  private lastEdit: string | undefined
-  private links: Links
+  private readonly swatches: Swatches
+  private readonly history: History
+  private readonly tuner: Tuner
 
   constructor(options: EditorOptions) {
     this.options = options
     this.tone = options.tone === true
     this.fresh = options.colors === undefined
-    this.list = listOf(options.colors ?? grow(this.seeds))
-    this.lch = this.lchs()
-    this.start = this.list
-    this.original = options.original ? listOf(options.original) : this.list
+    const list = listOf(options.colors ?? grow(this.seeds))
+    this.start = list
+    this.original = options.original ? listOf(options.original) : list
+    this.swatches = new Swatches(list, this.original)
+    this.history = new History(this.swatches)
+    this.tuner = new Tuner({
+      swatches: this.swatches,
+      history: this.history,
+      slot: () => this.slot(),
+      say: (text, tone) => this.say(text, tone),
+      partner: () => this.partner(),
+      ratio: () => this.ratio(),
+      originalAt: (slot) => this.originalAt(slot),
+      set: (slot, color, edit) => this.set(slot, color, edit),
+      openHex: () => this.openHex(),
+      linkKey: () => this.linkKey(),
+      apply: () => this.apply(),
+    })
     this.pictures = options.pictures ?? 0
     this.startPictures = this.pictures
-    this.links = brightLinks(this.original)
 
     if (options.notice) {
       this.say(options.notice)
     }
   }
 
+  get list(): Hex[] {
+    return this.swatches.list
+  }
+
+  get lch(): Oklch[] {
+    return this.swatches.lch
+  }
+
+  get channel(): number {
+    return this.tuner.channel
+  }
+
+  get scope(): Scope {
+    return this.tuner.scope
+  }
+
   get mode(): Mode {
-    return this.tuning ? 'tune' : this.fresh && !this.seeded ? 'seeds' : 'list'
+    return this.tuner.tuning ? 'tune' : this.fresh && !this.seeded ? 'seeds' : 'list'
   }
 
   base(): Base {
@@ -338,13 +244,13 @@ export class PaletteEditor {
     return {
       normal,
       bright,
-      on: this.links.has(bright),
+      on: this.swatches.links.has(bright),
       lift: this.lchAt(bright).l - this.lchAt(normal).l,
     }
   }
 
   linkOf(slot: number): number | undefined {
-    return this.links.has(slot) ? slot - 8 : undefined
+    return this.swatches.links.has(slot) ? slot - 8 : undefined
   }
 
   changed(slot: number): boolean {
@@ -386,7 +292,7 @@ export class PaletteEditor {
   }
 
   get held(): number | undefined {
-    return this.tuning?.holds.get(this.slot())
+    return this.tuner.held
   }
 
   colors(): Colors {
@@ -475,10 +381,8 @@ export class PaletteEditor {
     const drawn = this.options.decode?.(text)
 
     if (drawn) {
-      this.remember('open')
-      this.list = listOf(drawn)
-      this.lch = this.lchs()
-      this.links = brightLinks(this.list)
+      this.history.remember('open')
+      this.swatches.open(listOf(drawn))
       this.say(tookShareCode(), 'ok')
 
       return
@@ -493,7 +397,7 @@ export class PaletteEditor {
     }
 
     this.modal = undefined
-    this.take(color, 'paste')
+    this.tuner.take(color, 'paste')
   }
 
   press(key: string): void {
@@ -557,7 +461,7 @@ export class PaletteEditor {
   }
 
   private baseOf(actions: Action[]): Component {
-    if (this.tuning) {
+    if (this.tuner.tuning) {
       return form('tune', actions, { value: String(this.channel), text: this.hexAt(this.slot()) })
     }
 
@@ -595,8 +499,8 @@ export class PaletteEditor {
   }
 
   private modeActions(): Action[] {
-    if (this.tuning) {
-      return this.tuneActions(this.tuning)
+    if (this.tuner.tuning) {
+      return this.tuner.actions(this.tuner.tuning)
     }
 
     return this.mode === 'seeds' ? this.seedActions() : this.slotActions()
@@ -638,7 +542,7 @@ export class PaletteEditor {
       { name: 'import', keys: ['I'], run: () => this.openMenu('import') },
       { name: 'scene', keys: ['shift-right', 'shift-left'], run: (key) => this.nextScene(key) },
       { name: 'miss', keys: ['n', 'N'], run: (key) => this.nextMiss(key === 'n' ? 1 : -1) },
-      { name: 'tune', keys: ['enter', 'tab'], run: () => this.tune() },
+      { name: 'tune', keys: ['enter', 'tab'], run: () => this.tuner.start() },
       { name: 'hex', keys: ['#'], run: () => this.openHex() },
       { name: 'copy', keys: ['c'], run: () => this.copySlot() },
       { name: 'paste', keys: ['v'], run: () => this.pasteSlot() },
@@ -672,48 +576,6 @@ export class PaletteEditor {
         run: (key) => this.spotScene(key),
       },
       { name: 'jump', keys: ['enter'], enabled: () => this.laid(), run: () => this.jump() },
-    ]
-  }
-
-  private tuneActions(tuning: Tuning): Action[] {
-    return [
-      {
-        name: 'lightness',
-        keys: ['up', 'down', 'pgup', 'pgdn'],
-        run: (key) => this.adjust(tuning, key, () => this.stepLightness(tuning, key)),
-      },
-      {
-        name: 'chroma',
-        keys: ['right', 'left'],
-        run: (key) => this.adjust(tuning, key, () => this.stepChroma(tuning, key)),
-      },
-      {
-        name: 'hue',
-        keys: ['shift-right', 'shift-left'],
-        run: (key) => this.adjust(tuning, key, () => this.stepHue(tuning, key)),
-      },
-      {
-        name: 'nudge-hue',
-        keys: ['.', ','],
-        enabled: () => this.channel !== CONTRAST,
-        run: (key) => this.adjust(tuning, key, () => this.nudgeHue(tuning, key)),
-      },
-      {
-        name: 'edge',
-        keys: ['home', 'end'],
-        run: (key) => this.adjust(tuning, key, () => this.edgeValue(tuning, key)),
-      },
-      { name: 'level', keys: DIGITS, run: (key) => this.adjust(tuning, key, () => this.setLevel(tuning, key)) },
-      { name: 'channel', keys: ['tab', 'shift-tab'], run: () => this.flipChannel() },
-      { name: 'scope', keys: ['a'], run: () => this.rescope() },
-      { name: 'hex', keys: ['#'], run: () => this.openHex() },
-      { name: 'link', keys: ['l'], run: () => this.linkKey() },
-      { name: 'reset', keys: ['r'], run: () => this.take(this.originalAt(this.slot()), 'reset') },
-      { name: 'undo', keys: ['u'], run: () => this.unstep(tuning) },
-      { name: 'redo', keys: ['ctrl-r'], run: () => this.restep(tuning) },
-      { name: 'apply', keys: ['s', 'ctrl-s'], run: () => this.apply() },
-      { name: 'keep', keys: ['enter'], run: () => this.keep(tuning) },
-      { name: 'cancel', keys: ['esc'], run: () => this.cancel(tuning) },
     ]
   }
 
@@ -839,8 +701,7 @@ export class PaletteEditor {
     const field = need(SEED_FIELDS[this.field], 'a seed field')
     const steps = (key.endsWith('left') ? -1 : 1) * (key.startsWith('shift') ? (field.wraps ? 10 : FAST) : 1)
     this.seeds = nudge(this.seeds, field, steps)
-    this.list = listOf(grow(this.seeds))
-    this.lch = this.lchs()
+    this.swatches.take(listOf(grow(this.seeds)))
   }
 
   private fieldAt(field: number): void {
@@ -866,7 +727,7 @@ export class PaletteEditor {
   private moveRow(key: string): void {
     const step = key === 'up' ? -1 : 1
     this.land(this.row + step, step)
-    this.lastEdit = undefined
+    this.history.lastEdit = undefined
   }
 
   private edgeRow(key: string): void {
@@ -880,7 +741,7 @@ export class PaletteEditor {
   private column(col: number): void {
     if (this.row >= BASE.length && this.visible(this.slotAt(this.row, col))) {
       this.col = col
-      this.lastEdit = undefined
+      this.history.lastEdit = undefined
     }
   }
 
@@ -944,9 +805,8 @@ export class PaletteEditor {
   }
 
   private resetAll(): void {
-    this.remember('reset-all')
-    this.list = this.original
-    this.lch = this.lchs()
+    this.history.remember('reset-all')
+    this.swatches.take(this.original)
   }
 
   private laid(): boolean {
@@ -995,22 +855,6 @@ export class PaletteEditor {
     return true
   }
 
-  private adjust(tuning: Tuning, key: string, change: () => void): boolean {
-    const handle = handleOf(key, this.channel === CONTRAST)
-
-    if (!handle) {
-      return false
-    }
-
-    this.stepped(tuning, handle, change)
-
-    return true
-  }
-
-  private flipChannel(): void {
-    this.channel = this.channel === CONTRAST ? 0 : CONTRAST
-  }
-
   private closeModal(): void {
     this.modal = undefined
   }
@@ -1039,7 +883,7 @@ export class PaletteEditor {
     }
 
     this.modal = undefined
-    this.take(color, 'hex')
+    this.tuner.take(color, 'hex')
   }
 
   private takeChoice(modal: Modal & { kind: 'open' }): void {
@@ -1049,10 +893,8 @@ export class PaletteEditor {
       return
     }
 
-    this.remember('open')
-    this.list = listOf(choice.colors)
-    this.lch = this.lchs()
-    this.links = brightLinks(this.list)
+    this.history.remember('open')
+    this.swatches.open(listOf(choice.colors))
     this.modal = undefined
     this.say(tookPalette(choice.name), 'ok')
 
@@ -1066,17 +908,17 @@ export class PaletteEditor {
       return
     }
 
-    if (this.tuning) {
+    if (this.tuner.tuning) {
       if (slot === this.slot()) {
         return
       }
 
-      this.keep(this.tuning)
+      this.tuner.keep(this.tuner.tuning)
     }
 
     this.notice = undefined
     this.seat(slot)
-    this.lastEdit = undefined
+    this.history.lastEdit = undefined
   }
 
   private seat(slot: number): void {
@@ -1097,10 +939,8 @@ export class PaletteEditor {
     }
 
     this.notice = undefined
-    const tuning = this.tuning ?? this.tune()
-    this.channel = channel
 
-    return tuning
+    return this.tuner.grasp(channel)
   }
 
   slide(channel: number, fraction: number): void {
@@ -1110,21 +950,11 @@ export class PaletteEditor {
       return
     }
 
-    const at = Math.min(1, Math.max(0, fraction))
-
-    this.stepped(tuning, 'point', () => {
-      if (channel === CONTRAST) {
-        this.reach(tuning, 21 ** at)
-      } else {
-        this.put(tuning, alongside(channelOf(channel), at))
-      }
-    })
+    this.tuner.slide(tuning, channel, fraction)
   }
 
   touch(): void {
-    if (this.tuning) {
-      this.tuning.last = undefined
-    }
+    this.tuner.touch()
   }
 
   sow(field: number, fraction: number): void {
@@ -1138,33 +968,31 @@ export class PaletteEditor {
     this.field = field
     const at = Math.min(1, Math.max(0, fraction))
     this.seeds = nudge({ ...this.seeds, [seed.key]: alongside(seed, at) }, seed, 0)
-    this.list = listOf(grow(this.seeds))
-    this.lch = this.lchs()
+    this.swatches.take(listOf(grow(this.seeds)))
   }
 
   scroll(step: number): void {
     const clamp = (value: number, last: number) => Math.min(last, Math.max(0, value + step))
 
     const modal = this.modal
-    const tuning = this.tuning
+    const tuning = this.tuner.tuning
 
     if (modal?.kind === 'open') {
       this.modal = { ...modal, pick: clamp(modal.pick, Math.max(0, this.choices().length - 1)) }
     } else if (modal) {
       return
     } else if (tuning) {
-      this.channel = 0
-      this.stepped(tuning, 'l', () => this.step(tuning, -step))
+      this.tuner.scroll(tuning, step)
     } else if (this.mode === 'seeds') {
       this.field = clamp(this.field, SEED_FIELDS.length - 1)
     } else {
       this.row = clamp(this.row, ROWS - 1)
-      this.lastEdit = undefined
+      this.history.lastEdit = undefined
     }
   }
 
   hexAt(slot: number): Hex {
-    return need(this.list[slot], 'the color of a slot')
+    return this.swatches.hexAt(slot)
   }
 
   originalAt(slot: number): Hex {
@@ -1172,21 +1000,17 @@ export class PaletteEditor {
   }
 
   lchAt(slot: number): Oklch {
-    return need(this.lch[slot], 'the lightness, chroma and hue of a slot')
+    return this.swatches.lchAt(slot)
   }
 
   lchOf(hex: Hex): Oklch {
-    return lchIn(this.list, hex)
-  }
-
-  private lchs(): Oklch[] {
-    return this.list.map((hex) => this.lchOf(hex))
+    return this.swatches.lchOf(hex)
   }
 
   private leaveSeeds(): void {
     this.start = this.list
     this.original = this.list
-    this.links = brightLinks(this.original)
+    this.swatches.relink(this.original)
     this.seeded = true
   }
 
@@ -1211,8 +1035,8 @@ export class PaletteEditor {
     this.inspect = undefined
     this.compare = false
 
-    if (this.tuning) {
-      this.keep(this.tuning)
+    if (this.tuner.tuning) {
+      this.tuner.keep(this.tuner.tuning)
     }
 
     this.leave()
@@ -1371,11 +1195,11 @@ export class PaletteEditor {
       return
     }
 
-    const tuning = this.tuning
+    const tuning = this.tuner.tuning
     const again = tuning !== undefined && slot === this.slot()
 
     if (tuning) {
-      this.keep(tuning)
+      this.tuner.keep(tuning)
     }
 
     if (again) {
@@ -1385,18 +1209,18 @@ export class PaletteEditor {
     this.inspect = undefined
     this.show(slot)
     this.select(slot)
-    this.tune()
+    this.tuner.start()
   }
 
   dismiss(): void {
-    const tuning = this.tuning
+    const tuning = this.tuner.tuning
 
     if (!tuning || (this.modal && this.modal.kind !== 'type')) {
       return
     }
 
     this.modal = undefined
-    this.keep(tuning)
+    this.tuner.keep(tuning)
   }
 
   plane(lightness: number, chroma: number): void {
@@ -1406,12 +1230,7 @@ export class PaletteEditor {
       return
     }
 
-    this.stepped(tuning, 'point', () => {
-      this.channel = 0
-      this.put(tuning, lightness)
-      this.channel = 1
-      this.put(tuning, chroma)
-    })
+    this.tuner.plane(tuning, lightness, chroma)
   }
 
   private linkKey(): void {
@@ -1427,27 +1246,19 @@ export class PaletteEditor {
     const bright = normal + 8
     const names = [slotLabel(bright).name, slotLabel(normal).name] as const
 
-    if (!this.tuning) {
-      this.remember('link')
+    if (!this.tuner.tuning) {
+      this.history.remember('link')
     }
 
-    if (this.links.has(bright)) {
-      this.unlink(bright)
+    if (this.swatches.links.has(bright)) {
+      this.swatches.unlink(bright)
       this.say(linkMoved(...names, false))
 
       return
     }
 
-    this.link(normal, bright)
+    this.swatches.link(normal, bright)
     this.say(linkMoved(...names, true))
-  }
-
-  private link(normal: number, bright: number): void {
-    this.links = new Map(this.links).set(bright, offsetOf(this.lchAt(normal), this.lchAt(bright)))
-  }
-
-  private unlink(bright: number): void {
-    this.links = new Map(this.links.entries().filter(([slot]) => slot !== bright))
   }
 
   private nextMiss(way: number): void {
@@ -1473,189 +1284,18 @@ export class PaletteEditor {
     }
   }
 
-  private tune(): Tuning {
-    const tuning: Tuning = { from: this.record(), holds: new Map(), steps: [], redos: [], last: undefined }
-    this.lastEdit = 'tune'
-    this.tuning = tuning
-    this.hold(tuning)
-
-    return tuning
-  }
-
-  private keep(tuning: Tuning): void {
-    const { from } = tuning
-
-    if (this.list.every((c, i) => c === from.list[i]) && sameLinks(this.links, from.links)) {
-      this.history = this.history.filter((snap) => snap !== from)
-    }
-
-    this.tuning = undefined
-  }
-
-  private cancel(tuning: Tuning): void {
-    const { from } = tuning
-    const at = this.history.lastIndexOf(from)
-
-    if (at >= 0) {
-      this.history = this.history.slice(0, at)
-    }
-
-    this.restore(from)
-    this.tuning = undefined
-  }
-
-  private hold(tuning: Tuning): void {
-    for (const slot of this.scoped()) {
-      if (!tuning.holds.has(slot)) {
-        tuning.holds.set(slot, this.lchAt(slot).c)
-      }
-    }
-  }
-
   scoped(): number[] {
-    return scopeSlots(this.scope, this.slot())
-  }
-
-  private stepped(tuning: Tuning, handle: string, change: () => void): void {
-    const before: Step = { ...this.snapshot(), holds: new Map(tuning.holds) }
-
-    change()
-
-    if (this.list.every((c, i) => c === before.list[i])) {
-      return
-    }
-
-    if (handle !== tuning.last || JUMPS.has(handle)) {
-      tuning.steps.push(before)
-      tuning.redos = []
-    }
-
-    tuning.last = handle
-  }
-
-  private unstep(tuning: Tuning): void {
-    const last = tuning.steps.pop()
-
-    if (!last) {
-      this.say(nothingToUndo())
-
-      return
-    }
-
-    tuning.redos.push({ ...this.snapshot(), holds: tuning.holds })
-    this.lay(tuning, last)
-  }
-
-  private restep(tuning: Tuning): void {
-    const next = tuning.redos.pop()
-
-    if (!next) {
-      this.say(nothingToRedo())
-
-      return
-    }
-
-    tuning.steps.push({ ...this.snapshot(), holds: tuning.holds })
-    this.lay(tuning, next)
-  }
-
-  private lay(tuning: Tuning, step: Step): void {
-    this.list = step.list
-    this.lch = step.lch
-    this.links = step.links
-    tuning.holds = step.holds
-    tuning.last = undefined
-  }
-
-  private stepLightness(tuning: Tuning, key: string): void {
-    this.channel = 0
-    this.step(tuning, (key === 'up' || key === 'pgup' ? 1 : -1) * (key.startsWith('pg') ? FAST : 1))
-  }
-
-  private stepChroma(tuning: Tuning, key: string): void {
-    const sign = key === 'left' ? -1 : 1
-
-    if (this.channel === CONTRAST) {
-      this.reach(tuning, this.ratio() + sign * 0.1)
-    } else {
-      this.channel = 1
-      this.step(tuning, sign)
-    }
-  }
-
-  private stepHue(tuning: Tuning, key: string): void {
-    const sign = key === 'shift-left' ? -1 : 1
-
-    if (this.channel === CONTRAST) {
-      this.reach(tuning, this.ratio() + sign * 0.5)
-    } else {
-      this.channel = 2
-      this.step(tuning, sign * HUE_STEP)
-    }
-  }
-
-  private nudgeHue(tuning: Tuning, key: string): void {
-    if (this.channel !== CONTRAST) {
-      this.channel = 2
-      this.step(tuning, key === ',' ? -1 : 1)
-    }
-  }
-
-  private edgeValue(tuning: Tuning, key: string): void {
-    if (this.channel === CONTRAST) {
-      this.reach(tuning, key === 'home' ? (this.partner().floor ?? 1) : 21)
-    } else {
-      const channel = channelOf(this.channel)
-      this.put(tuning, key === 'home' ? channel.min : channel.wraps ? channel.max - channel.step : channel.max)
-    }
-  }
-
-  private setLevel(tuning: Tuning, key: string): void {
-    if (this.channel === CONTRAST) {
-      if (key !== '0') {
-        this.reach(tuning, Number(key))
-      }
-    } else {
-      const channel = channelOf(this.channel)
-      this.put(tuning, channel.min + ((channel.max - channel.min) * Number(key)) / 10)
-    }
-  }
-
-  private rescope(): void {
-    if (this.slot() < BASE.length) {
-      this.say(baseMovesAlone(), 'warn')
-
-      return
-    }
-
-    const at = SCOPES.indexOf(this.scope)
-
-    for (let i = 1; i <= SCOPES.length; i++) {
-      const next = need(SCOPES[(at + i) % SCOPES.length], 'a scope')
-
-      if (next === 'this' || scopeSlots(next, this.slot()).length > 1) {
-        this.scopeTo(next)
-
-        return
-      }
-    }
+    return this.tuner.scoped()
   }
 
   scopeTo(scope: Scope): void {
-    const tuning = this.tuning
+    const tuning = this.tuner.tuning
 
     if (!tuning || this.modal || this.slot() < BASE.length) {
       return
     }
 
-    if (scope !== 'this' && scopeSlots(scope, this.slot()).length <= 1) {
-      return
-    }
-
-    this.scope = scope
-    this.hold(tuning)
-    const n = this.scoped().length
-    this.say(scopeMoves(n))
+    this.tuner.scopeTo(tuning, scope)
   }
 
   entryTo(entry: number): void {
@@ -1735,157 +1375,14 @@ export class PaletteEditor {
     return { hex, lch: this.lchOf(hex), ratio: contrast(hex, this.originalAt(this.partner().against)) }
   }
 
-  private reach(tuning: Tuning, target: number): void {
-    const slot = this.slot()
-    const at = this.lchAt(slot)
-    const against = this.hexAt(this.partner().against)
-    const solved = solveLightness(this.hexAt(slot), at, tuning.holds.get(slot) ?? at.c, against, target)
-
-    if (solved.stops !== undefined) {
-      this.say(ratioStops(solved.stops.toFixed(2)), 'warn')
-    }
-
-    this.lch = this.lch.with(slot, solved.lch)
-    this.list = this.list.with(slot, solved.hex)
-  }
-
-  private step(tuning: Tuning, steps: number): void {
-    const channel = channelOf(this.channel)
-    const was = this.lchAt(this.slot())[channel.key]
-    this.put(tuning, was + channel.step * steps)
-  }
-
-  private put({ holds }: Tuning, raw: number): void {
-    const slot = this.slot()
-    const channel = channelOf(this.channel)
-
-    const value = channel.wraps
-      ? ((raw % channel.max) + channel.max) % channel.max
-      : clamp(raw, channel.min, channel.max)
-
-    const rounded = Math.round(value * 10_000) / 10_000
-    const at = this.lchAt(slot)
-    const others = this.scoped().filter((s) => s !== slot)
-    const round = (n: number) => Math.round(n * 10_000) / 10_000
-
-    if (channel.key === 'c') {
-      const most = room(at.l, at.h)
-
-      if (rounded > most) {
-        this.say(chromaStops(most.toFixed(3)), 'warn')
-      }
-
-      const next = Math.min(rounded, most)
-      const delta = next - at.c
-      holds.set(slot, next)
-      this.place(slot, at.l, next, at.h)
-
-      for (const s of others) {
-        const o = this.lchAt(s)
-        const want = round(clamp((holds.get(s) ?? o.c) + delta, 0, C_MAX))
-        holds.set(s, want)
-        this.place(s, o.l, want, o.h)
-      }
-
-      this.trail([slot, ...others])
-
-      return
-    }
-
-    const delta = channel.key === 'h' ? ((((rounded - at.h) % 360) + 540) % 360) - 180 : rounded - at.l
-    this.place(
-      slot,
-      channel.key === 'l' ? rounded : at.l,
-      holds.get(slot) ?? at.c,
-      channel.key === 'h' ? rounded : at.h,
-    )
-
-    if (channel.key === 'h' && grey(this.hexAt(slot))) {
-      this.say(greyNeedsChroma(), 'warn')
-    }
-
-    for (const s of others) {
-      const o = this.lchAt(s)
-      this.place(
-        s,
-        channel.key === 'l' ? round(clamp(o.l + delta, 0, 1)) : o.l,
-        holds.get(s) ?? o.c,
-        channel.key === 'h' ? round((((o.h + delta) % 360) + 360) % 360) : o.h,
-      )
-    }
-
-    this.trail([slot, ...others])
-  }
-
-  private trail(moved: number[]): void {
-    const among = new Set(moved)
-
-    for (const [bright, by] of this.links) {
-      const normal = bright - 8
-
-      if (among.has(bright) && !among.has(normal)) {
-        this.unlink(bright)
-      } else if (among.has(normal) && !among.has(bright)) {
-        const moved = following(this.lchAt(normal), by)
-        this.lch = this.lch.with(bright, moved.lch)
-        this.list = this.list.with(bright, moved.hex)
-      }
-    }
-  }
-
-  private place(slot: number, l: number, c: number, h: number): void {
-    const at = placed(l, c, h)
-    this.lch = this.lch.with(slot, at.lch)
-    this.list = this.list.with(slot, at.hex)
-  }
-
-  private take(color: Hex, edit: string): void {
-    const tuning = this.tuning
-    const slot = this.slot()
-
-    if (!tuning) {
-      this.set(slot, color, edit)
-
-      return
-    }
-
-    this.stepped(tuning, edit, () => {
-      this.list = this.list.with(slot, color)
-      this.lch = this.lch.with(slot, this.lchOf(color))
-      tuning.holds.set(slot, this.lchAt(slot).c)
-      this.trail([slot])
-    })
-  }
-
-  private snapshot(): Snapshot {
-    return { list: this.list, lch: this.lch, links: this.links }
-  }
-
-  private record(): Snapshot {
-    const now = this.snapshot()
-    this.history.push(now)
-    this.future = []
-
-    return now
-  }
-
-  private remember(edit: string): void {
-    if (edit !== this.lastEdit || ALWAYS.has(edit)) {
-      this.record()
-    }
-
-    this.lastEdit = edit
-  }
-
   private set(slot: number, color: Hex, edit: string): void {
     if (!isHex(color) || this.list[slot] === color) {
       return
     }
 
-    this.remember(edit)
-    this.list = this.list.with(slot, color)
-    this.lch = this.lch.with(slot, this.lchOf(color))
-    this.trail([slot])
+    this.history.remember(edit)
+    this.swatches.put(slot, color)
+    this.swatches.trail([slot])
   }
 
   private follow(): void {
@@ -1898,9 +1395,9 @@ export class PaletteEditor {
     const normal = this.row
     const bright = this.row + 8
     const from = this.lchAt(normal)
-    this.remember('follow')
-    this.place(bright, clamp(from.l + 0.06, 0, 1), from.c, from.h)
-    this.link(normal, bright)
+    this.history.remember('follow')
+    this.swatches.place(bright, clamp(from.l + 0.06, 0, 1), from.c, from.h)
+    this.swatches.link(normal, bright)
     this.seat(bright)
     this.say(follows(slotLabel(bright).name, slotLabel(normal).name), 'ok')
   }
@@ -1921,7 +1418,7 @@ export class PaletteEditor {
       return
     }
 
-    this.remember('fix')
+    this.history.remember('fix')
 
     const next = listOf({
       ...this.colors(),
@@ -1930,9 +1427,7 @@ export class PaletteEditor {
       ansi: fixed.ansi,
     })
 
-    const was = this.list
-    this.list = next
-    this.lch = next.map((c, i) => (c === was[i] ? this.lchAt(i) : this.lchOf(c)))
+    this.swatches.fixed(next)
     this.say(fixMoved(moves.length, left.length === 0), left.length === 0 ? 'ok' : 'info')
   }
 
@@ -1941,8 +1436,8 @@ export class PaletteEditor {
       return
     }
 
-    if (this.tuning) {
-      this.keep(this.tuning)
+    if (this.tuner.tuning) {
+      this.tuner.keep(this.tuner.tuning)
     }
 
     const problem = this.options.check(this.edited())
@@ -1979,14 +1474,12 @@ export class PaletteEditor {
       return
     }
 
-    if (this.tuning) {
-      this.keep(this.tuning)
+    if (this.tuner.tuning) {
+      this.tuner.keep(this.tuner.tuning)
     }
 
-    this.remember('version')
-    this.list = one.list
-    this.lch = this.lchs()
-    this.links = brightLinks(this.list)
+    this.history.remember('version')
+    this.swatches.open(one.list)
   }
 
   private stepVersion(way: number): void {
@@ -1996,35 +1489,14 @@ export class PaletteEditor {
   }
 
   private undo(): void {
-    const last = this.history.pop()
-
-    if (!last) {
+    if (!this.history.undo()) {
       this.say(nothingToUndo())
-
-      return
     }
-
-    this.future.push(this.snapshot())
-    this.restore(last)
   }
 
   private redo(): void {
-    const next = this.future.pop()
-
-    if (!next) {
+    if (!this.history.redo()) {
       this.say(nothingToRedo())
-
-      return
     }
-
-    this.history.push(this.snapshot())
-    this.restore(next)
-  }
-
-  private restore(snap: Snapshot): void {
-    this.list = snap.list
-    this.lch = snap.lch
-    this.links = snap.links
-    this.lastEdit = undefined
   }
 }

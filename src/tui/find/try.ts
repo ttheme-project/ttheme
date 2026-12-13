@@ -4,6 +4,7 @@ import * as say from '../../messages/tui/find-screen.ts'
 import { keysBox, keysWidth } from '../help.ts'
 import { lineStep } from '../keys.ts'
 import type { Action } from '../kit/action.ts'
+import type { Placement } from '../kitty.ts'
 import { partsWidth } from '../line.ts'
 import { SEP } from '../parts.ts'
 import { megabytes } from '../pending.ts'
@@ -35,7 +36,7 @@ import { KEYS, pictureHint } from './topics.ts'
 import type { TuneKeys } from './tune.ts'
 import { edgePicked, type PanelDrawn, TUNE_BESIDE, TUNE_WIDEST, tunePanel } from './tune.ts'
 import type { Notice, Owns, TrialView } from './types.ts'
-import { layerOf, type Placement } from './types.ts'
+import { layerOf } from './types.ts'
 
 const BELOW_BG = -1073741826
 

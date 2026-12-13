@@ -21,6 +21,7 @@ import {
 import { POSITIONS } from '../../core/theme.ts'
 import { lineStep } from '../keys.ts'
 import type { Action } from '../kit/action.ts'
+import type { Placement } from '../kitty.ts'
 import { cut } from '../line.ts'
 import { MARKS, open } from '../style.ts'
 import type { LinkKeys } from './credits.ts'
@@ -30,7 +31,7 @@ import { SAMPLE_REACH, STRIP_ID, TUNE_PER_ROW } from './layout.ts'
 import { loaderFade } from './loader.ts'
 import { pictureBusy, redrawing } from './notes.ts'
 import type { Paint } from './paint.ts'
-import type { FindSpot, FindView, Owns, Placement, Tile, TrialView, TunePanel } from './types.ts'
+import type { FindSpot, FindView, Owns, Tile, TrialView, TunePanel } from './types.ts'
 
 const TUNE_WIDE = 44
 export const TUNE_WIDEST = 64

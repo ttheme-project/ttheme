@@ -1,6 +1,7 @@
 import * as say from '../../messages/tui/find-screen.ts'
 import { type Help, overlay } from '../help.ts'
 import { capped } from '../keycaps.ts'
+import type { Placement } from '../kitty.ts'
 import { open, painter } from '../style.ts'
 import type { Zone } from '../zones.ts'
 import { accountOver } from './account.ts'
@@ -11,7 +12,7 @@ import { foot, pictureBusy } from './notes.ts'
 import { panel } from './panel.ts'
 import { suggestions } from './query.ts'
 import { trial, trialKeys } from './try.ts'
-import { type FindSpot, type FindView, type Frame, layerOf, type Placement } from './types.ts'
+import { type FindSpot, type FindView, type Frame, layerOf } from './types.ts'
 
 function helpOver(lines: FindLine[], cols: number, rows: number, help: Help) {
   const { badge, keys, right } = help.bar(PICTURE)

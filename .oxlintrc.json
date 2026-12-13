@@ -311,6 +311,7 @@
         "src/tui/screen.ts",
         "src/tui/style.ts",
         "src/tui/terminal.ts",
+        "src/tui/kitty.ts",
         "src/tui/zones.ts"
       ],
       "rules": {
@@ -337,6 +338,7 @@
                   "!./screen.ts",
                   "!./style.ts",
                   "!./terminal.ts",
+                  "!./kitty.ts",
                   "!./zones.ts",
                   "!./kit/**"
                 ],
@@ -380,6 +382,7 @@
                   "!./screen.ts",
                   "!./style.ts",
                   "!./terminal.ts",
+                  "!./kitty.ts",
                   "!./zones.ts",
                   "!./bar.ts",
                   "!./help.ts",

@@ -4,6 +4,7 @@ import * as say from '../../messages/tui/find-screen.ts'
 import { cap } from '../keycaps.ts'
 import { lineStep } from '../keys.ts'
 import { type Action, dispatch } from '../kit/action.ts'
+import type { Placement } from '../kitty.ts'
 import { partsWidth } from '../line.ts'
 import { moreOf, SEP } from '../parts.ts'
 import { MARKS } from '../style.ts'
@@ -40,7 +41,7 @@ import type { Settings } from './settings.ts'
 import type { Tags } from './tags.ts'
 import type { Trial } from './trial.ts'
 import type { FinderView, Owns } from './types.ts'
-import { type FindSpot, layerOf, type Placement, type Tile } from './types.ts'
+import { type FindSpot, layerOf, type Tile } from './types.ts'
 
 const NO_PREVIEW = say.noPreview()
 

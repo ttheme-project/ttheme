@@ -6,6 +6,7 @@ import type { Edge, EdgeBlocks } from '../../core/picture-panel.ts'
 import type { Framing } from '../../pictures/drawing.ts'
 import type { Tone } from '../bar.ts'
 import type { Help, HelpSpot } from '../help.ts'
+import type { Placement } from '../kitty.ts'
 import { type KeySpot, spotGuard, type Zone } from '../zones.ts'
 
 export type Preset = 'cutouts' | 'all'
@@ -288,18 +289,6 @@ export interface Held {
   up: boolean
   from: string
   thumb?: string
-}
-
-export interface Placement {
-  id: number
-  path: string
-  row: number
-  col: number
-  cols: number
-  rows: number
-  crop?: number
-  z: number
-  at?: number
 }
 
 export type FindSpot =

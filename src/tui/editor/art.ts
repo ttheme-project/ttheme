@@ -3,9 +3,9 @@ import { edgeChroma, srgb } from '../../core/fix.ts'
 import { need } from '../../core/need.ts'
 import { PLANE_BOTTOM, PLANE_TOP, RAINBOW_C, RAINBOW_L, reach, shareOf } from '../../core/plane.ts'
 import { encodeRgba, type Rgba } from '../../core/png.ts'
-import { graphic } from '../../terminals/graphics.ts'
 import { colorless } from '../../terminals/osc.ts'
 import { layersUnderCells, previewsPictures } from '../../terminals/terminal.ts'
+import { placeAt, release, sendPng } from '../kitty.ts'
 
 const STAGE_Z = -1073741836
 const TABS_Z = -1073741835
@@ -992,18 +992,6 @@ function chartPieces(charts: readonly Chart[], cell: Cell): Piece[] {
   })
 }
 
-function transmit(id: number, png: Buffer): string {
-  return graphic(`a=t,f=100,i=${id}`, png.toString('base64'))
-}
-
-function place(id: number, box: Box, z: number): string {
-  return `\x1b[${box.row + 1};${box.col + 1}H\x1b_Ga=p,i=${id},p=${id},c=${box.cols},r=${box.rows},C=1,z=${z},q=2\x1b\\`
-}
-
-function release(id: number): string {
-  return `\x1b_Ga=d,d=I,i=${id},q=2\x1b\\`
-}
-
 export class PickerLayer {
   private cell: Cell = { w: 0, h: 0 }
   private readonly shown = new Map<Name, Shown>()
@@ -1088,14 +1076,14 @@ export class PickerLayer {
 
       was.at = at
 
-      return place(was.id, piece.box, piece.z)
+      return placeAt(was.id, piece.box, piece.z)
     }
 
     const base = FIRST_ID + NAMES.indexOf(piece.name) * 2
     const id = was?.id === base ? base + 1 : base
     this.shown.set(piece.name, { key: piece.key, id, at })
 
-    return `${transmit(id, this.png(piece))}${place(id, piece.box, piece.z)}${was ? release(was.id) : ''}`
+    return `${sendPng(id, this.png(piece))}${placeAt(id, piece.box, piece.z)}${was ? release(was.id) : ''}`
   }
 
   private png(piece: Piece): Buffer {

@@ -15,15 +15,16 @@ import {
 } from '../../terminals/terminal.ts'
 import type { Mouse } from '../keys.ts'
 import type { Snapshot } from '../kit/component.ts'
+import type { Placement } from '../kitty.ts'
+import { place, pngSize, release, SOLID, solid, transmit, unplace } from '../kitty.ts'
 import { chase, GLIDE } from '../motion.ts'
 import { type Frame, Screen } from '../screen.ts'
 import type { Hit } from '../zones.ts'
 import { findHovers } from './draw.ts'
-import { place, pngSize, release, SOLID, solid, transmit, unplace } from './kitty.ts'
 import { gridLayout, TILE, TRY_ID } from './layout.ts'
 import { renderFind } from './screen.ts'
 import type { Grid } from './session.ts'
-import { isFindSpot, layerOf, type Owns, type PaintView, type Placement, type Query } from './types.ts'
+import { isFindSpot, layerOf, type Owns, type PaintView, type Query } from './types.ts'
 
 const COVER_ID = 2 ** 31 - 3
 const ANCHOR_ID = 2 ** 31 - 2

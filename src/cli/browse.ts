@@ -15,7 +15,7 @@ import {
   untuned,
   updatesOf,
 } from '../store/available.ts'
-import { type Installed, readInstalled, worn, writeInstalled } from '../store/installed.ts'
+import { type Installed, readInstalled, rebased, worn, writeInstalled } from '../store/installed.ts'
 import { readMarketplaceDir, warning } from '../store/local.ts'
 import { readIndex } from '../store/marketplace-index.ts'
 import { nameSearch } from '../store/names.ts'
@@ -197,6 +197,7 @@ async function applyBrowse(
   marketplaces: Marketplace[],
   result: BrowseResult,
   fetched: Map<string, Fetched>,
+  opened: readonly string[],
 ): Promise<void> {
   const current = readInstalled(homes)
   const moved = result.adds.length + result.removes.length + Object.keys(result.auto).length > 0
@@ -222,8 +223,10 @@ async function applyBrowse(
 
   const manifest = readMarketplaces(homes, false)
 
+  const kept = rebased(opened, result.picked, current.palettes)
+
   const wanted = available(homes, manifest, false)
-    .palettes.filter((e) => result.picked.has(e.name))
+    .palettes.filter((e) => kept.has(e.name))
     .map((e) => e.name)
 
   const dropped = current.palettes.filter((n) => !wanted.includes(n))
@@ -334,7 +337,9 @@ export async function runBrowse(): Promise<number> {
       : {}),
     due: auto ? dueSources(homes, state) : [],
     io: browseIo(homes, state, fetched, lookups.signal, (result, report) =>
-      into({ say: report.say, set: report.status }, () => applyBrowse(homes, marketplaces, result, fetched)),
+      into({ say: report.say, set: report.status }, () =>
+        applyBrowse(homes, marketplaces, result, fetched, state.palettes),
+      ),
     ),
     color: !colorless(),
     lookups: process.env.TTHEME_MARKETPLACE_LOOKUP !== 'off',

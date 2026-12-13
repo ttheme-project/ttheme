@@ -45,6 +45,15 @@ export function startupPalette(state: Installed): string | undefined {
   return standing.is === 'empty' ? undefined : standing.startup
 }
 
+export function rebased(opened: readonly string[], picked: ReadonlySet<string>, now: readonly string[]): Set<string> {
+  const was = new Set(opened)
+
+  return new Set([
+    ...now.filter((name) => !was.has(name) || picked.has(name)),
+    ...[...picked].filter((name) => !was.has(name)),
+  ])
+}
+
 export function worn(state: Installed): string | undefined {
   const standing = standingOf(state)
 

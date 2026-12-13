@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Applying your changes in Browse no longer uninstalls a palette you added in another tab while Browse was open. Browse now applies only what you picked or dropped in it, on top of what is installed at that moment. Before, it installed exactly the list it showed, so a palette added elsewhere in the meantime was taken off again and its theme files removed.
+
 ## 1.2.126
 
 - In kitty, WezTerm, iTerm2 and Contour, a tab wearing a palette other than your default now draws selected text in that palette's text color, and in kitty the letter under the cursor in its background, as the palette's own theme does. Before, both stayed in your default palette's colors, which could be hard to read on the other palette's selection or cursor. Ghostty and Rio take no selected text color from a program, so there a tab keeps your default palette's.

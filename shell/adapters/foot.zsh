@@ -17,11 +17,10 @@ __tt_reset_codes() {
   unset TTHEME_FOOT_SELECTED
 }
 
-__tt_reset_reloaded() {
+__tt_reset_landed() {
   local REPLY out bg
   local -a p
   integer i
-  __tt_osc_reset
   [[ -z $TTHEME_STARTUP ]] && __tt_foot_wired && (( ! TTHEME_TMUX )) || return 0
   __tt_query_bg || return 0
   bg=${(L)REPLY}

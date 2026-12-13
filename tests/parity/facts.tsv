@@ -87,6 +87,10 @@ off-behind.back.colors	own	=	=	=	=	=	=	=	=	=	=	ttheme-project@ttheme/lucky-star/
 off-behind.back.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 off-behind.back.wears	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 off-behind.back.issue	-	=	=	=	=	=	=	=	=	=	=	wears	=	wears	=
+off-preview.back.colors	own	=	=	=	=	=	=	=	=	=	=	ttheme-project@ttheme/lucky-star/izumi-konata	=	ttheme-project@ttheme/lucky-star/izumi-konata	=
+off-preview.back.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+off-preview.back.wears	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+off-preview.back.issue	-	=	=	=	=	=	=	=	=	=	=	wears	=	wears	=
 off-idle.behind.colors	own	=	=	=	=	=	=	=	=	=	=	ttheme-project@ttheme/lucky-star/izumi-konata	=	ttheme-project@ttheme/lucky-star/izumi-konata	=
 off-idle.behind.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 off-idle.behind.wears	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=

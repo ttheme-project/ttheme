@@ -217,6 +217,18 @@ export const JOURNEYS: Journey[] = [
     },
   },
   {
+    id: 'off-preview',
+    about: 'after ttheme off, a tab preview passed over palettes in gets back the colors off gave it',
+    async run(p) {
+      const a = await p.open()
+      await p.type(a, 'ttheme off')
+      await p.launch(a, 'ttheme', 'Browse')
+      await p.keys(a, 't', 'o', 'm')
+      await p.quit(a)
+      await p.look('back', { want: 'own' })
+    },
+  },
+  {
     id: 'off-idle',
     about:
       'ttheme off reaches a tab idle at its prompt behind the one that ran it at once, before it comes to the front',

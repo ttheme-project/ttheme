@@ -1993,6 +1993,7 @@ __tt_pv_behind_ended() {
   exec {pvjobfd}<&-
   [[ $pvjobbuf == *$'\x1e'* ]] && rc=${pvjobbuf##*$'\x1e'}
   pvjob="" pvjobpick="" pvjobwant="" pvjobdone="" pvjobnote="" pvjobbuf="" pvjobfd=0
+  [[ $1 == drop ]] && return 0
   text=${${text//$'\n'/ }## #}
   $done "$job" "$text" $rc
   return 0
@@ -2026,6 +2027,7 @@ __tt_pv_behind_tick() {
 __tt_pv_behind_wait() {
   local -a ready
   until [[ -z $pvjob ]] || __tt_pv_behind_tick; do
+    (( pvint )) && { __tt_pv_behind_ended drop; return 0 }
     zselect -a ready -t 8 -r $pvjobfd || :
   done
   return 0
@@ -3516,7 +3518,7 @@ __tt_preview() {
   local -i pvgone=0 mrow=0 mcol=0 mclick=0 mwheel=0 mlwheel=0 mlrow=0 mlcol=0
   local -F mlast=0 pvsized=0
   local mact="" mzone="" pvmouse="" pasted="" pvrest="" mhov="" pvwas=""
-  local -i mhrow=0 mhcol=0 mhi=0 mhp=0 mhand=0 mhlive=0 pvquiet=0 pvagain=0 pvask=0
+  local -i mhrow=0 mhcol=0 mhi=0 mhp=0 mhand=0 mhlive=0 pvquiet=0 pvagain=0 pvask=0 pvint=0
   local -a pvz=()
   local -a cvars=(TTHEME_MODE TTHEME_TAB_PALETTE TTHEME_ANNOUNCE TTHEME_FX TTHEME_MOUSE TTHEME_HELP_BOX TTHEME_BG_BLUR TTHEME_BG_COLORS TTHEME_BG_STICKER) clabel=(Mode "New tabs" Announce "Search fx" Mouse Help Blur Pictures Sticker)
   local -a cchoice=("${(j: :)TTHEME_MODE_SETTINGS}" "off seq" "1 0" "typewriter decode glitch" "on off" "on off" "0 1 2 3 4" "original tone" "on off") cshow=("${(j: :)TTHEME_MODE_SETTINGS}" "off seq" "on off" "typewriter decode glitch" "on off" "on off" "off 1px 2px 3px 4px" "original tinted" "on off")
@@ -3601,6 +3603,7 @@ __tt_preview() {
       done
     done
   } always {
+    trap 'pvint=1' INT
     __tt_pv_behind_wait
     local spec=${sel:+${TTHEME_PALETTE[$sel]}}
     [[ -n $spec && $mode != pin ]] && (( ! ${#bgedit} && ! ${#bgswap} )) && __tt_pv_claim "$sel"
@@ -3622,8 +3625,10 @@ __tt_preview() {
     (( hubleft )) || printf '\e[?1049l'
     printf '\e[?25h\e[?2026l'
     [[ -z ${TTHEME_TRACE-} ]] || __tt_mark frame.write leave
+    trap '' INT
     [[ -n $pointed ]] && __tt_ask ""
     [[ -n $tty ]] && stty "$tty" 2>/dev/null
+    trap 'pvint=1' INT
     TTHEME_RAW=0
     [[ -n $tune ]] && __tt_pv_untune
     __tt_pv_bg_save || :
@@ -3644,6 +3649,7 @@ __tt_preview() {
       (( ${#bgedit} + ${#bgswap} )) && [[ -n ${TTHEME_PALETTE[$cn]} ]] && { __tt_shown "$cn" && __tt_reload }
     fi
     (( hubleft )) && __tt_installs_done "$hubwas"
+    trap - INT
   }
   (( pvupdate )) && { __tt_installs update; return }
   return 0

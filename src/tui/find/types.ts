@@ -211,8 +211,11 @@ export interface AccountAsk {
   note?: string
 }
 
-export interface FinderView {
+export interface AccountView {
   account?: AccountAsk
+}
+
+export interface FinderView {
   palette: string
   site: string
   siteAnsi: number
@@ -235,6 +238,7 @@ export interface FindView
     InstallsView,
     TrialView,
     ThumbsView,
+    AccountView,
     FinderView {}
 
 export type Owns<Slice> = Readonly<FindView> & Slice

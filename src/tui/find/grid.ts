@@ -2,10 +2,14 @@ import { unqualified } from '../../core/names.ts'
 import { need } from '../../core/need.ts'
 import * as say from '../../messages/tui/find-screen.ts'
 import { cap } from '../keycaps.ts'
+import { lineStep } from '../keys.ts'
+import { type Action, dispatch } from '../kit/action.ts'
 import { partsWidth } from '../line.ts'
 import { moreOf, SEP } from '../parts.ts'
 import { MARKS } from '../style.ts'
 import type { Zone } from '../zones.ts'
+import type { Boards } from './boards.ts'
+import type { Credits } from './credits.ts'
 import {
   B,
   beat,
@@ -29,7 +33,13 @@ import {
 import { GRID_TOP, gridLayout, HELD, HELD_ID, heldFit, TILE } from './layout.ts'
 import { loader } from './loader.ts'
 import { foot, noteLine, stageCount, stageLabel, status, where } from './notes.ts'
+import type { Paint } from './paint.ts'
 import { query, tabs, tagRow } from './query.ts'
+import type { Grid } from './session.ts'
+import type { Settings } from './settings.ts'
+import type { Tags } from './tags.ts'
+import type { Trial } from './trial.ts'
+import type { FinderView, Owns } from './types.ts'
 import { type FindSpot, layerOf, type Placement, type Tile } from './types.ts'
 
 const NO_PREVIEW = say.noPreview()
@@ -336,4 +346,131 @@ export function grid(
   })
 
   return waiting
+}
+
+const CHIP_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
+
+interface Host {
+  view: Owns<FinderView>
+  grid: () => Grid
+  boards: Boards
+  tags: Tags
+  settings: Settings
+  trial: Trial
+  credits: Credits
+  paint: Paint
+  paste: () => void
+  turn: (key: string) => void
+  leave: () => void
+}
+
+export class GridKeys {
+  private readonly view: Owns<FinderView>
+  private readonly grid: () => Grid
+  private readonly boards: Boards
+  private readonly tags: Tags
+  private readonly settings: Settings
+  private readonly trial: Trial
+  private readonly credits: Credits
+  private readonly paint: Paint
+  private readonly paste: () => void
+  private readonly turn: (key: string) => void
+  private readonly leave: () => void
+
+  constructor(host: Host) {
+    this.view = host.view
+    this.grid = host.grid
+    this.boards = host.boards
+    this.tags = host.tags
+    this.settings = host.settings
+    this.trial = host.trial
+    this.credits = host.credits
+    this.paint = host.paint
+    this.paste = host.paste
+    this.turn = host.turn
+    this.leave = host.leave
+  }
+
+  key(key: string): void {
+    dispatch(this.actions(), key)
+  }
+
+  actions(): Action[] {
+    return [
+      {
+        name: 'move',
+        keys: ['down', 'up', 'ctrl-j', 'ctrl-k', 'j', 'k', 'right', 'left', 'l', 'h'],
+        run: (key) => this.move(key),
+      },
+      { name: 'page', keys: ['pgdn', 'pgup', 'home', 'end'], run: (key) => this.move(key) },
+      { name: 'toggle', keys: CHIP_KEYS, run: (key) => this.tags.toggle(Number(key) - 1) },
+      {
+        name: 'select',
+        keys: ['enter'],
+        enabled: () => this.view.tiles[this.view.focus] !== undefined,
+        run: () => this.select(),
+      },
+      { name: 'paste', keys: ['v'], run: () => this.paste() },
+      { name: 'swap', keys: ['c'], run: () => this.swap() },
+      { name: 'switch', keys: ['tab', 'shift-tab'], run: (key) => this.turn(key) },
+      { name: 'search', keys: ['/'], run: () => this.search() },
+      { name: 'unfold', keys: [' '], run: () => this.boards.unfold() },
+      { name: 'open', keys: ['o', 'O'], run: (key) => this.credits.openPage(key === 'O') },
+      { name: 'copy', keys: ['y'], run: () => this.credits.copy() },
+      { name: 'settings', keys: ['s', 'a'], run: (key) => this.openSettings(key) },
+      { name: 'back', keys: ['esc'], run: () => this.leave() },
+    ]
+  }
+
+  private move(key: string): void {
+    const view = this.view
+    const { cols, rows } = this.grid()
+    const { perRow, rowsVis } = gridLayout(cols, rows)
+
+    const moves = new Map([
+      ['left', -1],
+      ['right', 1],
+      ['h', -1],
+      ['l', 1],
+      ['pgup', -perRow * rowsVis],
+      ['pgdn', perRow * rowsVis],
+      ['home', -view.focus],
+      ['end', view.tiles.length],
+    ])
+
+    const line = lineStep(key, true)
+    const move = line === undefined ? moves.get(key) : line * perRow
+
+    if (move !== undefined) {
+      this.boards.focus(view.focus + move)
+    }
+  }
+
+  private select(): boolean {
+    const view = this.view
+
+    if (!view.tiles[view.focus]) {
+      return false
+    }
+
+    view.notice = undefined
+    this.trial.enter()
+
+    return true
+  }
+
+  private swap(): void {
+    this.settings.swap()
+    void this.boards.turn()
+  }
+
+  private search(): void {
+    this.tags.edit()
+    this.paint.draw()
+  }
+
+  private openSettings(key: string): void {
+    this.settings.open(key === 'a', this.boards.wanted())
+    this.paint.draw()
+  }
 }

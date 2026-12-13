@@ -2,53 +2,36 @@ import { mkdtempSync } from 'node:fs'
 import { rm } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
-import { creditLine, linksOf, safeUrl } from '../../core/artists.ts'
 import { backdropTone } from '../../core/backdrop-tone.ts'
-import {
-  blockSet,
-  kindSet,
-  postRef,
-  ratingOf,
-  ratingSet,
-  rendition,
-  SITES,
-  type Site,
-  siteSet,
-  sourcePage,
-  tagList,
-} from '../../core/booru.ts'
+import { blockSet, kindSet, postRef, ratingSet, SITES, type Site, siteSet, tagList } from '../../core/booru.ts'
 import type { Manifest, PaletteEntry } from '../../core/manifest.ts'
 import { need } from '../../core/need.ts'
 import { TUNE, TUNE_ROWS } from '../../core/picture-panel.ts'
 import { SCENES } from '../../core/scenes.ts'
-import { characters } from '../../core/text.ts'
 import { POSITIONS } from '../../core/theme.ts'
 import * as say from '../../messages/tui/find.ts'
-import type { Pick } from '../../pictures/fit.ts'
 import { Renderer } from '../../pictures/render.ts'
 import type { Padding } from '../../pictures/stage.ts'
 import type { Homes } from '../../store/paths.ts'
 import { blurOf, coloringFor, settingDefault, stickerOf } from '../../store/wiring.ts'
 import { WIPE } from '../../terminals/graphics.ts'
 import { CLEAR, paddingIn, reachProbe } from '../../terminals/terminal.ts'
-import type { Tone as NoticeTone } from '../bar.ts'
-import { editing } from '../behaviors.ts'
-import { copyText } from '../clip.ts'
-import { plain } from '../field.ts'
 import { Help } from '../help.ts'
-import { CELL_QUERY, CellProbe, type Inbound, lineStep, type Mouse } from '../keys.ts'
+import { CELL_QUERY, CellProbe, type Inbound, type Mouse } from '../keys.ts'
 import { type Action, ANY, dispatch } from '../kit/action.ts'
 import type { Component, Snapshot } from '../kit/component.ts'
 import { dialog, form, listbox, textbox } from '../kit/components.ts'
 import { FOCUS, HIDE_CURSOR, NO_WRAP, PASTES, pointing, type Terminal, within } from '../terminal.ts'
 import { type Hit, spotOf } from '../zones.ts'
-import { LOCAL, type Start, typedDrop } from './attach.ts'
+import { Account } from './account.ts'
+import { type Start, typedDrop } from './attach.ts'
 import { Boards } from './boards.ts'
-import { creditLinks, linkFocus } from './credits.ts'
+import { Credits, creditLinks, linkFocus } from './credits.ts'
+import { GridKeys } from './grid.ts'
 import { Installs } from './installs.ts'
 import { Kept } from './kept.ts'
 import { gridLayout, MIN } from './layout.ts'
+import { Notices } from './notices.ts'
 import { Own } from './own.ts'
 import { Paint } from './paint.ts'
 import { pageOf } from './panel.ts'
@@ -59,15 +42,12 @@ import { heldOf, Thumbs } from './thumbs.ts'
 import { FIND_MARKS, findTopics } from './topics.ts'
 import { Trial } from './trial.ts'
 import {
-  type AccountAsk,
   type FinderView,
   type FindSpot,
   type FindView,
-  type Info,
   isFindSpot,
   type Layer,
   layerOf,
-  type Notice,
   type Owns,
   type Panel,
   type Query,
@@ -76,14 +56,6 @@ import {
 
 const ALL_ANSI = 4
 const FEATURES = '\x1b[?5522$p\x1b]72;t=q\x1b\\\x1b[c'
-const NOTICE = 4000
-const ACCOUNT_MOST = 200
-const CHIP_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
-
-function siteOf(ask: AccountAsk): Site | undefined {
-  return SITES.find((site) => site.key === ask.key)
-}
-
 const TOP_RIGHT = POSITIONS.indexOf('top-right') + 1
 
 export interface FindIO {
@@ -106,9 +78,6 @@ export class Finder {
   private tab = 0
   private readonly renders = new Renderer()
   private terminal?: Terminal
-  private noticeTimer?: NodeJS.Timeout
-  private peekTimer?: NodeJS.Timeout
-  private readonly slowed = new Set<string>()
   private done?: (code: number) => void
   removed: Promise<void> = Promise.resolve()
   private readonly scratch = mkdtempSync(join(tmpdir(), 'ttheme-find-'))
@@ -126,6 +95,10 @@ export class Finder {
   private readonly trial: Trial
   private readonly installing: Installs
   private readonly own: Own
+  private readonly notices: Notices
+  private readonly account: Account
+  private readonly credits: Credits
+  private readonly gridKeys: GridKeys
 
   constructor(homes: Homes, manifest: Manifest, entry: PaletteEntry, tag: string, io: FindIO, start?: Start) {
     this.start = start
@@ -213,6 +186,7 @@ export class Finder {
       write: (text) => this.write(text),
       snapshot: () => this.describe(),
     })
+    this.notices = new Notices({ view: this.whole, paint: this.paint })
     this.kept = new Kept({
       homes,
       manifest,
@@ -221,10 +195,10 @@ export class Finder {
       net: this.net,
       credited: () => {
         this.boards.show()
-        this.inform()
+        this.credits.inform()
         this.paint.draw()
       },
-      quieted: (site) => this.slow(site),
+      quieted: (site) => this.notices.slow(site),
       arrived: (site) => this.thumbs.revive(site),
     })
     this.thumbs = new Thumbs({
@@ -253,7 +227,7 @@ export class Finder {
         this.trial.leave()
         void this.boards.search()
       },
-      tell: (notice) => this.tell(notice),
+      tell: (notice) => this.notices.tell(notice),
       keep: io.store,
     })
     this.tags = new Tags({
@@ -292,8 +266,8 @@ export class Finder {
       forget: () => this.trial.forget(),
       select: () => this.trial.select(),
       enter: () => this.trial.enter(),
-      tell: (notice) => this.tell(notice),
-      asks: (account) => this.ask(account),
+      tell: (notice) => this.notices.tell(notice),
+      asks: (account) => this.account.ask(account),
     })
     this.trial = new Trial({
       view: this.whole,
@@ -310,18 +284,18 @@ export class Finder {
       boards: this.boards,
       thumbs: this.thumbs,
       settings: this.settings,
-      inform: () => this.inform(),
-      tell: (notice) => this.tell(notice),
+      inform: () => this.credits.inform(),
+      tell: (notice) => this.notices.tell(notice),
       focus: (index) => this.boards.focus(index),
-      openPage: (post) => this.openPage(post),
+      openPage: (post) => this.credits.openPage(post),
       visit: (url) => {
         this.visit(url)
       },
-      copyCredit: () => this.copyCredit(),
+      copyCredit: () => this.credits.copy(),
       fromClipboard: () => this.own.fromClipboard(),
       install: () => this.installing.install(),
       landed: () => this.installing.landed(),
-      hint: (text) => this.hint(text, NOTICE),
+      hint: (text) => this.notices.hint(text),
     })
     this.installing = new Installs({
       view: this.whole,
@@ -337,8 +311,8 @@ export class Finder {
       boards: this.boards,
       thumbs: this.thumbs,
       trial: this.trial,
-      notice: (text, tone, ms) => this.notice(text, tone, ms),
-      tell: (notice) => this.tell(notice),
+      notice: (text, tone, ms) => this.notices.notice(text, tone, ms),
+      tell: (notice) => this.notices.tell(notice),
       finish: (code) => this.finish(code),
       aligns: io.aligns,
       refreshes: io.refreshes,
@@ -353,15 +327,47 @@ export class Finder {
       tags: this.tags,
       site: () => this.site,
       write: (text) => this.write(text),
-      notice: (text, tone, ms) => this.notice(text, tone, ms),
-      hint: (text, ms) => this.hint(text, ms),
-      unhint: () => this.unhint(),
+      notice: (text, tone, ms) => this.notices.notice(text, tone, ms),
+      hint: (text, ms) => this.notices.hint(text, ms),
+      unhint: () => this.notices.unhint(),
       unhelp: () => {
         this.view.help = undefined
       },
       unsave: () => this.installing.unsave(),
-      tell: (notice) => this.tell(notice),
-      fill: (said) => this.fillAccount(said),
+      tell: (notice) => this.notices.tell(notice),
+      fill: (said) => this.account.fill(said),
+    })
+    this.account = new Account({
+      view: this.whole,
+      paint: this.paint,
+      visit: this.visit,
+      paste: () => void this.own.fromClipboard(),
+      put: (setting, value) => this.settings.put(setting, value),
+    })
+    this.credits = new Credits({
+      view: this.whole,
+      boards: this.boards,
+      kept: this.kept,
+      signal: this.signal,
+      visit: (url) => {
+        this.visit(url)
+      },
+      write: (text) => this.write(text),
+      notice: (text, tone) => this.notices.notice(text, tone),
+      paint: this.paint,
+    })
+    this.gridKeys = new GridKeys({
+      view: this.whole,
+      grid: () => this.grid(),
+      boards: this.boards,
+      tags: this.tags,
+      settings: this.settings,
+      trial: this.trial,
+      credits: this.credits,
+      paint: this.paint,
+      paste: () => void this.own.fromClipboard(),
+      turn: (key) => this.turnTab(key),
+      leave: () => this.installing.leave(2),
     })
   }
 
@@ -483,8 +489,7 @@ export class Finder {
       } finally {
         this.session.abort()
         this.own.stop()
-        clearTimeout(this.noticeTimer)
-        clearTimeout(this.peekTimer)
+        this.notices.stop()
         this.trial.stop()
         this.tags.quiet()
         this.settings.quietCount()
@@ -535,50 +540,6 @@ export class Finder {
         this.own.grabber.take(event)
       }
     }
-  }
-
-  private notice(text: string, tone: NoticeTone = 'warn', ms = NOTICE): void {
-    const view = this.view
-    const told = { text, tone }
-    view.notice = told
-    clearTimeout(this.noticeTimer)
-    this.noticeTimer = setTimeout(() => {
-      if (view.notice === told) {
-        view.notice = undefined
-        this.paint.draw()
-      }
-    }, ms)
-    this.paint.draw()
-  }
-
-  private tell(notice?: Notice): void {
-    this.view.notice = notice
-  }
-
-  private slow(key: string): void {
-    if (this.slowed.has(key)) {
-      return
-    }
-
-    this.slowed.add(key)
-    const name = SITES.find((site) => site.key === key)?.name ?? key
-    this.notice(say.slowToSend(name, this.view.order === 'fit'))
-  }
-
-  private unhint(): void {
-    clearTimeout(this.peekTimer)
-    this.view.hint = undefined
-  }
-
-  private hint(text: string, ms: number): void {
-    const view = this.view
-    view.hint = text
-    clearTimeout(this.peekTimer)
-    this.peekTimer = setTimeout(() => {
-      view.hint = undefined
-      this.paint.draw()
-    }, ms)
-    this.paint.draw()
   }
 
   private readonly onClock = (): void => {
@@ -637,7 +598,7 @@ export class Finder {
       case 'closing':
         return dialog('closing', [this.quitAction(true)])
       case 'account':
-        return form('account', [...this.sessionActions(), ...this.accountActions(layer.account)], {
+        return form('account', [...this.sessionActions(), ...this.account.actions(layer.account)], {
           value: layer.account.focus,
           text: layer.account.typed,
         })
@@ -675,7 +636,7 @@ export class Finder {
         ...this.sessionActions(),
         this.pasteAction(),
         this.helpAction(),
-        ...this.gridActions(),
+        ...this.gridKeys.actions(),
       ])
     }
 
@@ -799,12 +760,7 @@ export class Finder {
       }
 
       if (spot?.kind === 'account') {
-        if (spot.act === 'save') {
-          this.saveAccount(layer.account)
-        } else {
-          layer.account.focus = 'field'
-          this.paint.draw()
-        }
+        this.account.point(layer.account, spot.act)
       } else if (spot?.kind === 'key' || spot?.kind === 'link') {
         this.released(layer, spot, event)
       }
@@ -875,7 +831,7 @@ export class Finder {
         if (spot.kind === 'tile') {
           this.boards.focus(spot.index)
         } else if (spot.kind === 'query') {
-          this.gridKey('/')
+          this.gridKeys.key('/')
         } else if (spot.kind === 'site') {
           this.tab = spot.tab
           this.syncSite()
@@ -935,7 +891,7 @@ export class Finder {
         break
       case 'grid':
         if (spot?.kind === 'tile' && event.count === 2) {
-          this.gridKey('enter')
+          this.gridKeys.key('enter')
         } else if (spot?.kind === 'chip') {
           this.tags.toggle(spot.index)
         }
@@ -974,93 +930,11 @@ export class Finder {
     }
   }
 
-  private gridKey(key: string): void {
-    dispatch(this.gridActions(), key)
-  }
-
-  private gridActions(): Action[] {
-    return [
-      {
-        name: 'move',
-        keys: ['down', 'up', 'ctrl-j', 'ctrl-k', 'j', 'k', 'right', 'left', 'l', 'h'],
-        run: (key) => this.moveTile(key),
-      },
-      { name: 'page', keys: ['pgdn', 'pgup', 'home', 'end'], run: (key) => this.moveTile(key) },
-      { name: 'toggle', keys: CHIP_KEYS, run: (key) => this.tags.toggle(Number(key) - 1) },
-      {
-        name: 'select',
-        keys: ['enter'],
-        enabled: () => this.view.tiles[this.view.focus] !== undefined,
-        run: () => this.tryTile(),
-      },
-      { name: 'paste', keys: ['v'], run: () => void this.own.fromClipboard() },
-      { name: 'swap', keys: ['c'], run: () => this.swapPreset() },
-      { name: 'switch', keys: ['tab', 'shift-tab'], run: (key) => this.turnTab(key) },
-      { name: 'search', keys: ['/'], run: () => this.editQuery() },
-      { name: 'unfold', keys: [' '], run: () => this.boards.unfold() },
-      { name: 'open', keys: ['o', 'O'], run: (key) => this.openPage(key === 'O') },
-      { name: 'copy', keys: ['y'], run: () => this.copyCredit() },
-      { name: 'settings', keys: ['s', 'a'], run: (key) => this.openSettings(key) },
-      { name: 'back', keys: ['esc'], run: () => this.installing.leave(2) },
-    ]
-  }
-
-  private moveTile(key: string): void {
-    const view = this.view
-    const { perRow, rowsVis } = gridLayout(this.cols, this.rows)
-
-    const moves = new Map([
-      ['left', -1],
-      ['right', 1],
-      ['h', -1],
-      ['l', 1],
-      ['pgup', -perRow * rowsVis],
-      ['pgdn', perRow * rowsVis],
-      ['home', -view.focus],
-      ['end', view.tiles.length],
-    ])
-
-    const line = lineStep(key, true)
-    const move = line === undefined ? moves.get(key) : line * perRow
-
-    if (move !== undefined) {
-      this.boards.focus(view.focus + move)
-    }
-  }
-
-  private tryTile(): boolean {
-    const view = this.view
-
-    if (!view.tiles[view.focus]) {
-      return false
-    }
-
-    view.notice = undefined
-    this.trial.enter()
-
-    return true
-  }
-
-  private swapPreset(): void {
-    this.settings.swap()
-    void this.boards.turn()
-  }
-
   private turnTab(key: string): void {
     const tabs = SITES.length + 1
     this.tab = (this.tab + (key === 'tab' ? 1 : tabs - 1)) % tabs
     this.syncSite()
     void this.boards.turn()
-  }
-
-  private editQuery(): void {
-    this.tags.edit()
-    this.paint.draw()
-  }
-
-  private openSettings(key: string): void {
-    this.settings.open(key === 'a', this.boards.wanted())
-    this.paint.draw()
   }
 
   private async commit(text: string): Promise<void> {
@@ -1082,187 +956,5 @@ export class Finder {
     void this.tags.relate(text)
     this.boards.clear()
     await this.boards.search()
-  }
-
-  private ask(setting: string): void {
-    const site = SITES.find((one) => one.account?.setting === setting)
-    const account = site?.account
-
-    if (!site || !account || layerOf(this.view).on !== 'grid') {
-      return
-    }
-
-    this.view.account = {
-      key: site.key,
-      site: site.name,
-      siteAnsi: site.ansi,
-      title: say.accountTitle(site.name, account.wants),
-      about: account.ask,
-      field: account.field,
-      link: account.profile(site.origin),
-      unread: account.unread,
-      typed: '',
-      read: '',
-      focus: 'field',
-    }
-    this.paint.draw()
-  }
-
-  private typeAccount(typed: string): void {
-    const ask = this.view.account
-    const account = ask && siteOf(ask)?.account
-
-    if (ask && account) {
-      ask.typed = typed
-      ask.read = account.read(typed)
-      ask.focus = 'field'
-      ask.note = undefined
-      this.paint.draw()
-    }
-  }
-
-  private accountActions(ask: AccountAsk): Action[] {
-    return [
-      { name: 'close', keys: ['esc'], run: () => this.closeAccount() },
-      { name: 'open', keys: ['ctrl-o'], run: () => this.visit(ask.link) },
-      { name: 'paste', keys: ['ctrl-v', 'alt-v'], run: () => void this.own.fromClipboard() },
-      { name: 'submit', keys: ['enter'], run: () => this.saveAccount(ask) },
-      {
-        name: 'move',
-        keys: ['down', 'up', 'ctrl-j', 'ctrl-k', 'tab', 'shift-tab'],
-        run: () => this.flipAccountFocus(ask),
-      },
-      editing({
-        text: () => ask.typed,
-        set: (typed) => this.typeAccount(typed),
-        accept: (ch) => /^[\x20-\x7e]$/.test(ch) && ask.typed.length < ACCOUNT_MOST,
-      }),
-    ]
-  }
-
-  private closeAccount(): void {
-    this.view.account = undefined
-    this.paint.draw()
-  }
-
-  private flipAccountFocus(ask: AccountAsk): void {
-    ask.focus = ask.read && ask.focus === 'field' ? 'save' : 'field'
-    this.paint.draw()
-  }
-
-  private fillAccount(said: { text: string } | { note: string }): void {
-    const ask = this.view.account
-
-    if (!ask) {
-      return
-    }
-
-    if ('text' in said) {
-      this.typeAccount(
-        characters(`${ask.typed}${plain(said.text).trim()}`)
-          .slice(0, ACCOUNT_MOST)
-          .join(''),
-      )
-    } else {
-      ask.note = said.note
-      this.paint.draw()
-    }
-  }
-
-  private saveAccount(ask: AccountAsk): void {
-    const account = siteOf(ask)?.account
-
-    if (ask.read && account) {
-      this.view.account = undefined
-      this.settings.put(account.setting, ask.read)
-    }
-  }
-
-  private openPage(post: boolean): void {
-    const tile = this.view.tiles[this.view.focus]
-    const pick = tile && this.boards.posts.get(tile.key)
-
-    if (!pick) {
-      return
-    }
-
-    const source = sourcePage(pick.post.source)
-    const page = pick.site === LOCAL ? '' : pick.site.pageUrl(pick.post.id)
-    const url = !post && safeUrl(source) ? source : page
-
-    if (url) {
-      this.visit(url)
-    }
-  }
-
-  private copyCredit(): void {
-    const tile = this.view.tiles[this.view.focus]
-    const pick = tile && this.boards.posts.get(tile.key)
-
-    if (!pick) {
-      return
-    }
-
-    const { site, post } = pick
-
-    const line = creditLine({
-      artist: post.named.artist,
-      profiles: this.kept.links(post.named.artist),
-      source: sourcePage(post.source),
-      ...(site === LOCAL ? {} : { from: `${site.name} ${post.id} ${site.pageUrl(post.id)}` }),
-    })
-
-    if (!line) {
-      this.notice(say.noCredit(), 'info')
-
-      return
-    }
-
-    void copyText(line, { write: (text) => this.write(text) }).then((how) => {
-      if (this.session.signal.aborted) {
-        return
-      }
-
-      this.notice(say.copiedCredit(how), how === 'copied' ? 'ok' : 'info')
-      this.paint.draw()
-    })
-  }
-
-  private inform(): void {
-    const view = this.view
-    const tile = view.tiles[view.focus]
-    const pick = tile && this.boards.posts.get(tile.key)
-    view.info = pick ? this.infoOf(pick) : undefined
-  }
-
-  private infoOf(pick: Pick): Info {
-    const { site, post } = pick
-    const named = post.named
-    const rating = ratingOf(site, post)
-    const listed = new Set([...named.artist, ...named.character, ...named.copyright])
-    const source = sourcePage(post.source)
-
-    const link = safeUrl(source)
-      ? source
-      : site === LOCAL && source.startsWith('/')
-        ? pathToFileURL(source).href
-        : undefined
-
-    return {
-      page: site === LOCAL ? '' : site.pageUrl(post.id),
-      source,
-      ...(link ? { link } : {}),
-      artists: named.artist,
-      profiles: Object.fromEntries(
-        Object.entries(this.kept.links(named.artist)).map(([name, urls]) => [name, linksOf(urls)]),
-      ),
-      characters: named.character,
-      series: named.copyright,
-      tags: post.tags.filter((tag) => !listed.has(tag)),
-      ...(rating ? { rating } : {}),
-      ...(post.posted ? { posted: post.posted } : {}),
-      ext: (rendition(post) ?? post).ext,
-      uploader: post.owner,
-    }
   }
 }

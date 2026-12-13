@@ -310,6 +310,9 @@ export class Finder {
       tell: (notice) => this.tell(notice),
       focus: (index) => this.boards.focus(index),
       openPage: (post) => this.openPage(post),
+      visit: (url) => {
+        this.visit(url)
+      },
       copyCredit: () => this.copyCredit(),
       fromClipboard: () => this.own.fromClipboard(),
       install: () => this.installing.install(),

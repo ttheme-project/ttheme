@@ -6,6 +6,14 @@ export function copyCredit(): string {
   return 'Copy the artist credit'
 }
 
+export function openLink(): string {
+  return 'Open it in your browser'
+}
+
+export function openLinkMore(): string {
+  return '↑ past Colors reaches the post, source and artist links, ←→ choose one'
+}
+
 export function openPageMore(): string {
   return 'O opens the post page'
 }

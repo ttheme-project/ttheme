@@ -24,7 +24,18 @@ import type { Hit } from '../zones.ts'
 import type { Boards } from './boards.ts'
 import type { Kept } from './kept.ts'
 import type { Paint } from './paint.ts'
-import type { FindSpot, FindView, Notice, Owns, Tile, TrialView, Tuning, Work } from './screen.ts'
+import {
+  creditLinks,
+  type FindSpot,
+  type FindView,
+  linkFocus,
+  type Notice,
+  type Owns,
+  type Tile,
+  type TrialView,
+  type Tuning,
+  type Work,
+} from './screen.ts'
 import { type Grid, heldPath, type Net, origPath, previewPath, reason } from './session.ts'
 import type { Settings } from './settings.ts'
 import type { Thumbs } from './thumbs.ts'
@@ -112,6 +123,7 @@ interface Host {
   tell: (notice?: Notice) => void
   focus: (index: number) => void
   openPage: (post: boolean) => void
+  visit: (url: string) => void
   copyCredit: () => void
   fromClipboard: () => Promise<void>
   install: () => void
@@ -161,6 +173,7 @@ export class Trial {
   private readonly tell: (notice?: Notice) => void
   private readonly focus: (index: number) => void
   private readonly openPage: (post: boolean) => void
+  private readonly visit: (url: string) => void
   private readonly copyCredit: () => void
   private readonly fromClipboard: () => Promise<void>
   private readonly install: () => void
@@ -186,6 +199,7 @@ export class Trial {
     this.tell = host.tell
     this.focus = host.focus
     this.openPage = host.openPage
+    this.visit = host.visit
     this.copyCredit = host.copyCredit
     this.fromClipboard = host.fromClipboard
     this.install = host.install
@@ -304,6 +318,10 @@ export class Trial {
     const view = this.view
     const tile = view.tiles[view.focus]
 
+    if (this.linkKey(key)) {
+      return
+    }
+
     if (key === 'enter' && tile && view.work?.step === 'failed' && view.work.key === tile.key) {
       view.work = undefined
       this.tell()
@@ -393,6 +411,41 @@ export class Trial {
     }
   }
 
+  private linkKey(key: string): boolean {
+    const view = this.view
+    const at = linkFocus(view)
+
+    if (at === undefined) {
+      return false
+    }
+
+    const links = creditLinks(view.info)
+    const line = lineStep(key)
+
+    if (key === 'left' || key === 'right' || key === 'h' || key === 'l') {
+      const step = key === 'left' || key === 'h' ? -1 : 1
+      view.mode = { on: 'try', link: Math.max(0, Math.min(links.length - 1, at + step)) }
+    } else if (key === 'enter') {
+      const url = links[at]
+
+      if (url) {
+        this.visit(url)
+      }
+
+      return true
+    } else if (key === 'esc' || (line !== undefined && line < 0)) {
+      view.mode = { on: 'try' }
+    } else if (line !== undefined) {
+      view.mode = { on: 'tune', field: TUNE.colors }
+    } else {
+      return false
+    }
+
+    this.paint.draw()
+
+    return true
+  }
+
   tuneKey(key: string): void {
     const view = this.view
     const panel = view.mode
@@ -420,7 +473,13 @@ export class Trial {
 
     if (line !== undefined) {
       const next = panel.field + (line < 0 ? -1 : 1)
-      view.mode = next < TUNE.colors || next > TUNE.opacity ? { on: 'try' } : { on: 'tune', field: next }
+
+      if (next < TUNE.colors && creditLinks(view.info).length > 0) {
+        view.mode = { on: 'try', link: 0 }
+      } else {
+        view.mode = next < TUNE.colors || next > TUNE.opacity ? { on: 'try' } : { on: 'tune', field: next }
+      }
+
       this.paint.draw()
 
       return

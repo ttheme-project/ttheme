@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- In find's try-on, the post, source and artist links at the top now take the cursor from the keys too: `↑` past the tuning's first row reaches them, `←` `→` choose one and `enter` opens it in your browser, as a click did. Before, only the mouse opened them.
+
 - In preview, `enter` on a palette now opens its EDIT panel on the palette's colors, and `enter` there, on a picture row or on **Apply**, saves and asks where the palette goes (**Default** or **This tab**). On a button such as **Edit palette**, `enter` presses it instead, and `shift+enter` asks where from anywhere in EDIT or straight from the list. `←` `→` and `tab` switch between Preview and Browse, `←` in Browse's list comes back, and `enter` or `space` opens and closes a work. The full-screen sample is now the **Preview palette** button in EDIT, where `←` `→` switch the scene and `enter` or `esc` go back to EDIT. Each link of the picture's credit and of its artist's pages in EDIT, such as pixiv, x or fanbox, now takes the cursor, `←` `→` move between them, and `enter` or a click opens it in your browser, in every terminal. Before, `enter` asked where at once, `→` or `ctrl+e` opened EDIT, `←` `→` folded works, `tab` opened the sample from the list, and those links opened only through your terminal's own link click, the artist's pages hidden where the terminal draws no links.
 
 ## 1.2.127

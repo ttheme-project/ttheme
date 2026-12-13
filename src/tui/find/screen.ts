@@ -141,7 +141,7 @@ export interface TunePanel {
   field: number
 }
 
-export type Mode = { on: 'grid' } | { on: 'try' } | { on: 'tune'; field: number }
+export type Mode = { on: 'grid' } | { on: 'try'; link?: number } | { on: 'tune'; field: number }
 
 export type Work =
   | { step: 'fetch'; key: number; got: number; size: number }
@@ -918,10 +918,27 @@ function artistParts(artists: readonly string[], profiles: Record<string, Profil
   ])
 }
 
+export function creditLinks(info: Info | undefined): string[] {
+  return [
+    info?.page,
+    info?.source ? info.link : undefined,
+    ...(info?.artists ?? []).flatMap((name) => (pagesOf(info?.profiles ?? {}, name) ?? []).map((link) => link.url)),
+  ].filter((url): url is string => Boolean(url))
+}
+
+export function linkFocus(view: Pick<Seen, 'mode' | 'info'>): number | undefined {
+  const at = view.mode.on === 'try' ? view.mode.link : undefined
+  const count = creditLinks(view.info).length
+
+  return at === undefined || count === 0 ? undefined : Math.min(at, count - 1)
+}
+
 function credits(lines: Line[], row: number, col: number, view: Seen, accent: string): void {
   const info = view.info
   const artists = info?.artists ?? []
   const site = siteColor(view.tiles[view.focus]?.siteAnsi ?? view.siteAnsi)
+  const focused = linkFocus(view)
+  let links = 0
 
   const said: [string, Part[]][] = [
     ['Post', info?.page ? reference(bare(info.page), '', info.page, site) : [['—', D]]],
@@ -930,8 +947,16 @@ function credits(lines: Line[], row: number, col: number, view: Seen, accent: st
   ]
 
   said.forEach(([label, value], i) => {
+    const parts = value.map((part): Part => {
+      if (part[2] === undefined) {
+        return part
+      }
+
+      return links++ === focused ? [part[0], open('pill'), part[2], part[3]] : part
+    })
+
     lines[row + i]?.put(col, label, D)
-    lines[row + i]?.run(col + 12, value)
+    lines[row + i]?.run(col + 12, parts)
   })
 }
 
@@ -2013,16 +2038,24 @@ function trial(lines: Line[], images: Placement[], cols: number, rows: number, v
     keys:
       layer.on === 'closing'
         ? []
-        : [
-            ...pictureHint('←→', view),
-            ['↑↓', 'move'],
-            ['enter', enter],
-            ['c', 'colors'],
-            ['i', 'details'],
-            ...(view.details ? [] : [['shift+←→', 'sample'] as [string, string]]),
-            ...(view.shown?.cut === 'on' || view.shown?.cut === 'off' ? [['x', 'cut out'] as [string, string]] : []),
-            ['?', 'keys'],
-          ],
+        : linkFocus(view) !== undefined
+          ? [
+              ['←→', 'link'],
+              ['enter', 'open'],
+              ['↑↓', 'move'],
+              ['y', 'copy credit'],
+              ['?', 'keys'],
+            ]
+          : [
+              ...pictureHint('←→', view),
+              ['↑↓', 'move'],
+              ['enter', enter],
+              ['c', 'colors'],
+              ['i', 'details'],
+              ...(view.details ? [] : [['shift+←→', 'sample'] as [string, string]]),
+              ...(view.shown?.cut === 'on' || view.shown?.cut === 'off' ? [['x', 'cut out'] as [string, string]] : []),
+              ['?', 'keys'],
+            ],
     right: layer.on === 'closing' ? undefined : ['esc', 'back'],
   })
 }
@@ -2139,6 +2172,12 @@ const KEYS: Record<Mode['on'], Key[]> = {
       does: does.moveToTuning(),
       more: does.tuningInstallsMore(),
       onBar: true,
+    },
+    {
+      group: 'Picture',
+      keys: 'enter on a link',
+      does: does.openLink(),
+      more: does.openLinkMore(),
     },
     {
       group: 'Picture',

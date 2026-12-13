@@ -198,7 +198,9 @@ In `ttheme`, the panel beside the list belongs to the palette under the cursor, 
   your Mac with nothing uploaded), `c` draws
   it in its original colors or tinted in one color of the palette, and `t` opens the
   tuning, whose **Edge** row also picks the cut-out with or without its white edge.
-  `enter` installs it with the artist and the artwork's page.
+  `enter` installs it with the artist and the artwork's page. `↑` past the
+  tuning's first row reaches the post, source and artist links at the top,
+  `←` `→` choose one and `enter` opens it in your browser.
 - Drop a picture file on the window while find is open, or paste one: a file, its
   path, a link, or a screenshot with `ctrl+v`. PNG and JPEG work everywhere.
 

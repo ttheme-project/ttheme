@@ -14,6 +14,7 @@
 - In Browse, a marketplace you add from Search with `space` and that arrives after you have left Search no longer takes the cursor, the panel and the tab's colors away from the card you went on to. It still joins the list. Before, a slow download pulled you back to it wherever you were.
 - In find, a post that joins a set you unfolded no longer moves the cursor onto another post. The cursor stays on the post it was on. Before, every later tile shifted one place while the cursor kept its place, so it landed on the next post, and the try view's `enter` then did nothing.
 - In find's try view, an `enter` pressed while the picture is still loading now installs it as soon as it shows, as long as the cursor stays on it. Before, that `enter` did nothing and said nothing, so opening a post and installing it with a quick `enter enter` installed nothing.
+- In preview, `esc` and a letter you type right after it are now `esc` and then that letter. Before, a letter within 50 ms of `esc` was read as alt with that letter: `u` started an update when one was waiting, `c` opened the settings and `g` the group menu, and any other letter was lost along with the `esc`, `O`, `P` and `X` with the keys you typed right after them too. alt with a letter, which your terminal sends in one go, works as before.
 
 ## 1.2.126
 

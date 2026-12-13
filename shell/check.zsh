@@ -584,6 +584,30 @@ tune= tpick= bgcw=0 out=
   [[ $msg == "Could not save the background of "* ]] || { print -u2 "a save that failed left the bar saying: $msg"; exit 1 }
 ) || exit 1
 (
+  typeset -a feed=()
+  __tt_pv_getch() {
+    [[ -n $pvrest ]] && { REPLY=$pvrest[1] pvrest=$pvrest[2,-1]; return 0 }
+    (( ${#feed} )) || return 1
+    [[ $1 == 0 && $feed[1] == late:* ]] && return 1
+    REPLY=${feed[1]#*:} feed=($feed[2,-1])
+    return 0
+  }
+  flt="" pvrest="" feed=(now:$'\e' late:u)
+  __tt_pv_read drain
+  [[ $key == esc && $pvrest == u ]] || { print -u2 "an esc and a key typed just after it read as $key with $pvrest left, not esc and then the key"; exit 1 }
+  __tt_pv_read drain
+  [[ $key == u ]] || { print -u2 "the key typed just after an esc read as $key"; exit 1 }
+  feed=(now:$'\e' now:u)
+  __tt_pv_read drain
+  [[ $key == altu ]] || { print -u2 "alt+u, an esc and a u the terminal wrote together, read as $key"; exit 1 }
+  feed=(now:$'\e' late:'[' now:B)
+  __tt_pv_read drain
+  [[ $key == down ]] || { print -u2 "an arrow whose bytes came apart read as $key"; exit 1 }
+  feed=(now:$'\e' late:P)
+  __tt_pv_read drain
+  [[ $key == esc && $pvrest == P ]] || { print -u2 "an esc and a P typed just after it read as $key with $pvrest left, not esc and then the P"; exit 1 }
+) || exit 1
+(
   old=$TTHEME_PALETTE[ttheme-project@ttheme/madoka-magica/akemi-homura] new=$TTHEME_PALETTE[ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo] base=$TTHEME_PALETTE[ttheme-project@ttheme/vocaloid/hatsune-miku]
   orig=$old TTHEME_SPEC=$old TTHEME_PIN_SPEC=$old TTHEME_BASE_SPEC=$base
   __tt_palettes_load() { TTHEME_PALETTE[ttheme-project@ttheme/madoka-magica/akemi-homura]=$new }

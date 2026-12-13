@@ -2099,12 +2099,21 @@ __tt_pv_read() {
   [[ $key == $'\n' ]] && key=down
   [[ $key == $'\v' ]] && key=up
   [[ $key == $'\e' ]] || return 0
-  local seq=""
-  if ! __tt_pv_getch 0.05; then
-    key=esc
-    return 0
+  local seq="" lead
+  local -i late=0
+  if ! __tt_pv_getch 0; then
+    late=1
+    if ! __tt_pv_getch 0.05; then
+      key=esc
+      return 0
+    fi
   fi
-  if [[ $REPLY == $'\e' ]]; then
+  if (( late )) && [[ $REPLY == [\[O\]P_^X] ]]; then
+    lead=$REPLY
+    __tt_pv_getch 0 && pvrest=$REPLY$pvrest late=0
+    REPLY=$lead
+  fi
+  if [[ $REPLY == $'\e' ]] || (( late )); then
     pvrest=$REPLY$pvrest key=esc
     return 0
   fi

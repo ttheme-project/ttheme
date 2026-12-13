@@ -9,7 +9,8 @@ import { parseColor } from '../../core/tune.ts'
 import type { Help } from '../help.ts'
 import { CONTRAST, type EditorOptions, PaletteEditor } from './model.ts'
 import { gateMisses } from './paint.ts'
-import { pointEditor, renderEditor as render } from './screen.ts'
+import { pointEditor } from './pointer.ts'
+import { renderEditor as render } from './screen.ts'
 
 const start: Colors = grow(SEEDS)
 const other: Colors = grow({ ...SEEDS, hue: 20, background: 0.15 })

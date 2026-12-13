@@ -18,6 +18,29 @@ __tt_osc_colors() {
   fi
   REPLY+=$'\e]10;'$p[2]$'\e\\\e]12;'$p[3]$'\e\\\e]17;'$p[4]$'\e\\'
   for i in {0..15}; do REPLY+=$'\e]4;'$i';'$p[i+5]$'\e\\'; done
+  local colors=$REPLY
+  __tt_more_colors $p[1] $p[2]
+  REPLY=$colors$REPLY
+}
+
+__tt_more_colors() {
+  local more=""
+  (( ${TTHEME_SELECTS[(Ie)$TTHEME_ADAPTER]:-0} )) && more+=$'\e]19;'$2$'\e\\'
+  if (( ${TTHEME_CURSOR_TEXTS[(Ie)$TTHEME_ADAPTER]:-0} )); then
+    if [[ $1 == - ]]; then
+      more+=$'\e]21;cursor_text\e\\'
+    else
+      more+=$'\e]21;cursor_text='$1$'\e\\'
+    fi
+  fi
+  REPLY=$more
+}
+
+__tt_more_resets() {
+  local more=""
+  (( ${TTHEME_SELECTS[(Ie)$TTHEME_ADAPTER]:-0} )) && more+=$'\e]119\e\\'
+  (( ${TTHEME_CURSOR_TEXTS[(Ie)$TTHEME_ADAPTER]:-0} )) && more+=$'\e]21;cursor_text\e\\'
+  REPLY=$more
 }
 
 __tt_osc_apply() {
@@ -34,8 +57,10 @@ __tt_osc_apply() {
 }
 
 __tt_osc_reset() {
+  local REPLY
   __tt_worn ""
-  __tt_out $'\e]104\e\\\e]110\e\\\e]111\e\\\e]112\e\\\e]117\e\\'
+  __tt_more_resets
+  __tt_out $'\e]104\e\\\e]110\e\\\e]111\e\\\e]112\e\\\e]117\e\\'$REPLY
   unset TTHEME_PAINTED
   (( TTHEME_TMUX )) && tmux set -qu @ttheme_bg 2>/dev/null
   return 0

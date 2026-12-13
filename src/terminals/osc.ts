@@ -1,6 +1,7 @@
 import { openSync, writeSync } from 'node:fs'
 import { ReadStream } from 'node:tty'
 import type { PaletteEntry } from '../core/manifest.ts'
+import type { Traits } from '../core/terminals.ts'
 
 export const SLOT_CODES: readonly string[] = ['11', '10', '12', '17', ...Array.from({ length: 16 }, (_, i) => `4;${i}`)]
 
@@ -12,10 +13,38 @@ function slotOsc(slot: number, color: string): string {
   return `\x1b]${SLOT_CODES[slot]};${color}\x1b\\`
 }
 
-export function paletteOsc(entry: PaletteEntry, slots?: readonly number[]): string {
-  return [entry.background, entry.foreground, entry.cursor, entry.selection, ...entry.ansi]
-    .map((color, slot) => (slots && !slots.includes(slot) ? '' : slotOsc(slot, color)))
+export type Texts = Pick<Traits, 'selects' | 'cursorText'>
+
+interface Text {
+  texts: Texts
+  background: string | undefined
+  foreground: string | undefined
+  slots: (code: string) => boolean
+}
+
+function textOsc(text: Text): string {
+  const { texts, background, foreground, slots } = text
+  const select = foreground === undefined ? '\x1b]119\x1b\\' : `\x1b]19;${foreground}\x1b\\`
+  const under = background === undefined ? '\x1b]21;cursor_text\x1b\\' : `\x1b]21;cursor_text=${background}\x1b\\`
+
+  return [texts.selects && slots('10') ? select : '', texts.cursorText && slots('11') ? under : ''].join('')
+}
+
+export function paletteOsc(entry: PaletteEntry, slots?: readonly number[], texts: Texts = {}): string {
+  const has = (slot: number) => !slots || slots.includes(slot)
+
+  const colors = [entry.background, entry.foreground, entry.cursor, entry.selection, ...entry.ansi]
+    .map((color, slot) => (has(slot) ? slotOsc(slot, color) : ''))
     .join('')
+
+  const text = textOsc({
+    texts,
+    background: entry.background,
+    foreground: entry.foreground,
+    slots: (code) => has(SLOT_CODES.indexOf(code)),
+  })
+
+  return `${colors}${text}`
 }
 
 function resetOsc(code: string): string {
@@ -73,14 +102,32 @@ export function restoreOsc(
   saved: ReadonlyMap<string, string>,
   codes: readonly string[] = [...saved.keys()],
   hex = false,
+  texts: Texts = {},
 ): string {
-  return codes
+  const colors = codes
     .map((code) => {
       const value = saved.get(code)
 
       return value ? `\x1b]${code};${hex ? hexOf(value) : value}\x1b\\` : resetOsc(code)
     })
     .join('')
+
+  const hexed = (code: string) => {
+    const value = saved.get(code)
+
+    return value === undefined ? undefined : hexOf(value)
+  }
+
+  const foreground = saved.get('10')
+
+  const text = textOsc({
+    texts,
+    background: hexed('11'),
+    foreground: foreground === undefined || !hex ? foreground : hexOf(foreground),
+    slots: (code) => codes.includes(code),
+  })
+
+  return `${colors}${text}`
 }
 
 export function schemeOsc(scheme: string, cursor: string): string {

@@ -9,7 +9,9 @@ __tt_osc_reset() {
   else
     __tt_worn ""
     __tt_reset_codes
-    __tt_out $'\e]104\e\\\e]110\e\\\e]111\e\\\e]112\e\\\e]117\e\\'$REPLY
+    local codes=$REPLY
+    __tt_more_resets
+    __tt_out $'\e]104\e\\\e]110\e\\\e]111\e\\\e]112\e\\\e]117\e\\'$codes$REPLY
   fi
   unset TTHEME_PAINTED
   (( TTHEME_TMUX )) && tmux set -qu @ttheme_bg 2>/dev/null

@@ -11,6 +11,7 @@ import {
   isKnown,
   isWired,
   type Terminal,
+  type Traits,
   terminalName,
   traitsOf,
   type Wired,
@@ -24,7 +25,16 @@ import type { Host } from '../store/host.ts'
 import { configHome, dataHome } from '../store/paths.ts'
 import { type SchemeColors, schemeLines } from './emit/konsole.ts'
 import { ghosttyPadding } from './ghostty.ts'
-import { colorless, paletteOsc, queryTerminalColors, restoreOsc, SLOT_CODES, schemeOsc, specColors } from './osc.ts'
+import {
+  colorless,
+  paletteOsc,
+  queryTerminalColors,
+  restoreOsc,
+  SLOT_CODES,
+  schemeOsc,
+  specColors,
+  type Texts,
+} from './osc.ts'
 import type { At } from './types.ts'
 
 type Env = Record<string, string | undefined>
@@ -155,8 +165,19 @@ function itermProfileOf(env: Env): string | undefined {
   return env.TTHEME_ITERM_SWITCH === '1' && env.TTHEME_ITERM_DYED === '0' && shown ? `ttheme: ${shown}` : undefined
 }
 
+function textsOf(traits: Traits): Texts {
+  const { selects, cursorText } = traits
+
+  return {
+    ...(selects ? { selects } : {}),
+    ...(cursorText ? { cursorText } : {}),
+  }
+}
+
 function itermLive(env: Env, write: (text: string) => void): Live {
-  const slots = traitsOf('iterm2').repaint ?? []
+  const traits = traitsOf('iterm2')
+  const texts = textsOf(traits)
+  const slots = traits.repaint ?? []
   const rest = [...SLOT_CODES.keys()].filter((slot) => !slots.includes(slot))
   const sent = new Set(slots)
   const profile = itermProfileOf(env)
@@ -184,7 +205,7 @@ function itermLive(env: Env, write: (text: string) => void): Live {
               sent.add(slot)
             }
 
-            write(paletteOsc(entry, part))
+            write(paletteOsc(entry, part, texts))
           },
           SETTLE_MS + (at / SLICE) * PACE_MS,
         )
@@ -193,9 +214,9 @@ function itermLive(env: Env, write: (text: string) => void): Live {
         timers.push(timer)
       }
 
-      return paletteOsc(entry, slots)
+      return paletteOsc(entry, slots, texts)
     },
-    wear: (entry) => paletteOsc(entry),
+    wear: (entry) => paletteOsc(entry, undefined, texts),
     saved: async (look) =>
       look !== undefined ? specColors(look) : env.TTHEME_PAINTED ? queryTerminalColors() : new Map(),
     restore(saved) {
@@ -203,8 +224,8 @@ function itermLive(env: Env, write: (text: string) => void): Live {
       const codes = SLOT_CODES.filter((_, slot) => sent.has(slot))
 
       return profile
-        ? `\x1b[?2026h${restoreOsc(new Map(), codes)}\x1b]1337;SetProfile=${profile}\x07\x1b[?2026l`
-        : restoreOsc(saved, codes)
+        ? `\x1b[?2026h${restoreOsc(new Map(), codes, false, texts)}\x1b]1337;SetProfile=${profile}\x07\x1b[?2026l`
+        : restoreOsc(saved, codes, false, texts)
     },
     stop,
   }
@@ -399,13 +420,14 @@ export function livePaint(env: Env, tty: boolean, write: (text: string) => void 
 
   const slots = traits.repaint ?? [...SLOT_CODES.keys()]
   const codes = SLOT_CODES.filter((_, slot) => slots.includes(slot))
+  const texts = textsOf(traits)
 
   return {
     slots,
-    paint: (entry) => paletteOsc(entry, slots),
+    paint: (entry) => paletteOsc(entry, slots, texts),
     wear: (entry, wired) =>
       !traits.schemes
-        ? paletteOsc(entry)
+        ? paletteOsc(entry, undefined, texts)
         : wired.includes(terminal)
           ? schemeOsc(owned(entry.name), entry.cursor)
           : undefined,
@@ -415,7 +437,7 @@ export function livePaint(env: Env, tty: boolean, write: (text: string) => void 
         : env.TTHEME_PAINTED || traits.resetless
           ? queryTerminalColors(codes)
           : new Map(),
-    restore: (saved) => restoreOsc(saved, codes, traits.hex === true),
+    restore: (saved) => restoreOsc(saved, codes, traits.hex === true, texts),
   }
 }
 

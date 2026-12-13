@@ -76,10 +76,11 @@ __tt_iterm_home() {
 __tt_profile() {
   local REPLY out=$'\e]1337;SetProfile='${1:+ttheme: $1}$'\a'
   if [[ $TTHEME_ITERM_SWITCH == 1 ]] && (( TTHEME_ITERM_DYED )); then
+    __tt_more_resets
     if (( TTHEME_ITERM_DYED == 1 )); then
-      out=$'\e]104;0;1;2;3;4;5;6;7;8;9;10;11;12;13;14;15\e\\\e]110\e\\\e]111\e\\\e]112\e\\\e]117\e\\'$out
+      out=$'\e]104;0;1;2;3;4;5;6;7;8;9;10;11;12;13;14;15\e\\\e]110\e\\\e]111\e\\\e]112\e\\\e]117\e\\'$REPLY$out
     else
-      out=$'\e]110\e\\\e]111\e\\'$out
+      out=$'\e]110\e\\\e]111\e\\'$REPLY$out
     fi
     (( TTHEME_RAW )) || out=$'\e[?2026h'$out$'\e[?2026l'
   fi
@@ -110,7 +111,8 @@ __tt_osc_reset() {
   local REPLY
   __tt_iterm_home
   if [[ $TTHEME_ITERM_SWITCH != 1 ]]; then
-    __tt_out $'\e]104\e\\\e]110\e\\\e]111\e\\\e]112\e\\\e]117\e\\'
+    __tt_more_resets
+    __tt_out $'\e]104\e\\\e]110\e\\\e]111\e\\\e]112\e\\\e]117\e\\'$REPLY
   elif (( TTHEME_TMUX || TTHEME_ITERM_DYED )) || [[ $TTHEME_ITERM_SHOWN != "$REPLY" ]]; then
     __tt_profile ""
   fi
@@ -128,7 +130,8 @@ __tt_pv_paint() {
     if [[ $TTHEME_ITERM_SWITCH == 1 ]]; then
       __tt_osc_reset
     else
-      __tt_out $'\e]110\e\\\e]111\e\\'
+      __tt_more_resets
+      __tt_out $'\e]110\e\\\e]111\e\\'$REPLY
     fi
     return 0
   fi
@@ -137,10 +140,11 @@ __tt_pv_paint() {
     return 0
   fi
   (( TTHEME_ITERM_DYED )) || TTHEME_ITERM_DYED=2
+  __tt_more_colors $p[1] $p[2]
   if [[ $p[1] == - ]]; then
-    __tt_out $'\e]111\e\\\e]10;'$p[2]$'\e\\'
+    __tt_out $'\e]111\e\\\e]10;'$p[2]$'\e\\'$REPLY
   else
-    __tt_out $'\e]11;'$p[1]$'\e\\\e]10;'$p[2]$'\e\\'
+    __tt_out $'\e]11;'$p[1]$'\e\\\e]10;'$p[2]$'\e\\'$REPLY
   fi
 }
 

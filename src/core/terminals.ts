@@ -22,6 +22,8 @@ interface Abilities {
   resetless?: true
   fits?: Fits
   pads?: true
+  selects?: true
+  cursorText?: true
   progress?: Progress
 }
 
@@ -96,6 +98,7 @@ const ROWS = {
       appears: 'reports',
       repaint: [0, 1],
       fits: 'center',
+      selects: true,
       progress: { since: ['LC_TERMINAL_VERSION', '3.6.6'] },
     },
     palette: { mark: '✓' },
@@ -118,6 +121,8 @@ const ROWS = {
       holds: true,
       appears: 'hooks',
       fits: 'logo',
+      selects: true,
+      cursorText: true,
     },
     palette: { mark: '✓' },
     picture: { mark: '✓' },
@@ -140,6 +145,7 @@ const ROWS = {
       appears: 'hooks',
       wipes: true,
       views: true,
+      selects: true,
       progress: { since: ['TERM_PROGRAM_VERSION', '20250210'] },
     },
     palette: { mark: '✓' },
@@ -300,6 +306,7 @@ const ROWS = {
       listens: true,
       switchResets: true,
       appears: 'reports',
+      selects: true,
       progress: {},
     },
     palette: {

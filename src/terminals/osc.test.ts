@@ -21,6 +21,27 @@ test('paletteOsc emits the same sequences as the zsh osc adapter', () => {
   assert.ok(osc.endsWith(orla.ansi.map((c, i) => `\x1b]4;${i};${c}\x1b\\`).join('')))
 })
 
+test('a tab on another palette takes its selected text and cursor text as its config would, and gives them back', () => {
+  const kitty = { selects: true, cursorText: true } as const
+  assert.ok(paletteOsc(orla, undefined, kitty).endsWith('\x1b]19;#e0f4f2\x1b\\\x1b]21;cursor_text=#0e2124\x1b\\'))
+  assert.equal(paletteOsc(orla, [3], kitty), '\x1b]17;#1b3b3e\x1b\\')
+  assert.ok(!paletteOsc(orla).includes('\x1b]19;'))
+
+  const saved = new Map([
+    ['11', 'rgb:1e1e/2222/2828'],
+    ['10', 'rgb:dddd/eeee/ffff'],
+  ])
+
+  assert.equal(
+    restoreOsc(saved, ['11', '10'], false, kitty),
+    '\x1b]11;rgb:1e1e/2222/2828\x1b\\\x1b]10;rgb:dddd/eeee/ffff\x1b\\\x1b]19;rgb:dddd/eeee/ffff\x1b\\\x1b]21;cursor_text=#1e2228\x1b\\',
+  )
+  assert.equal(
+    restoreOsc(new Map(), ['11', '10'], false, kitty),
+    '\x1b]111\x1b\\\x1b]110\x1b\\\x1b]119\x1b\\\x1b]21;cursor_text\x1b\\',
+  )
+})
+
 test('parseOscColors reads terminal replies with ST and BEL terminators', () => {
   const replies =
     '\x1b]11;rgb:1e1e/2222/2828\x1b\\\x1b]4;0;rgb:0000/0000/0000\x07noise\x1b]12;rgba:ffff/0000/0000/aaaa\x1b\\'

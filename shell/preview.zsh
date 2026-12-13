@@ -387,16 +387,19 @@ __tt_pv_bg_profiles() {
 
 __tt_pv_te_linked() {
   local plain="" step piece t hl hx
-  local -i room=$1 row=$2 i n=0 at
+  local -i room=$1 row=$2 i n=0 at on
   local -a urls=()
   REPLY="" lz=()
   hl=$TTHEME_SGR[chip] hx=$TTHEME_SGR[/chip]
   for (( i = 1; i <= ${#text}; i++ )); do
-    t=$text[i]
-    if [[ -n $link[i] ]]; then
-      step=$lead[i]$TTHEME_MARKS[link]" "$t
-    else
+    t=$text[i] on=0
+    [[ -n $link[i] ]] && (( tfocus == 1 && tf == row && tl == n + 1 )) && on=1
+    if [[ -z $link[i] ]]; then
       step=$lead[i]$t
+    elif (( on && ! color )); then
+      step=$lead[i]$TTHEME_MARKS[link]" [$t]"
+    else
+      step=$lead[i]$TTHEME_MARKS[link]" "$t
     fi
     (( ${(m)#plain} + ${(m)#step} > room )) && break
     if [[ -z $link[i] ]]; then
@@ -407,12 +410,12 @@ __tt_pv_te_linked() {
       at=$(( ${(m)#plain} + ${(m)#lead[i]} ))
       lz+=("$at $(( at + ${(m)#step} - ${(m)#lead[i]} - 1 )) $n")
       __tt_links && t=$'\e]8;;'$link[i]$'\e\\'$t$'\e]8;;\e\\'
-      if (( color && tfocus == 1 && tf == row && tl == n )); then
+      if (( on && color )); then
         t=$pl$t$TTHEME_SGR[/pill]
+      elif (( on )); then
+        t="[$t]"
       elif (( color )) && [[ $mhov == "telink $row $n" ]]; then
         t=$hl$t$hx
-      elif (( ! color && tfocus == 1 && tf == row && tl == n )); then
-        t="[$t]"
       fi
       piece=$lead[i]$mo[i]$TTHEME_MARKS[link]$mc[i]" "$t
     fi
@@ -3268,6 +3271,7 @@ __tt_pv_te_panel() {
   local -a frame
   (( color )) || z= d= b=
   tel7=() tel8=()
+  [[ $tlpick == "$tpick" ]] || tl=1 tlpick=$tpick
   R=$(( r1 - r0 + 1 )) W=$(( end - col + 1 ))
   __tt_te_rows $tename $W
   frame=("${reply[@]}")
@@ -3401,6 +3405,7 @@ __tt_pv_te_draw() {
 __tt_pv_te_glance() {
   local tename=$1 tune="" tpick="" REPLY
   local -i tfocus=-1 tbtn=0 tearm=0 tetop=0 tf=0 tl=0
+  local tlpick=""
   local -a tel7 tel8
   local -A tsnaps=()
   if __tt_pv_bg_state $1; then
@@ -3636,7 +3641,7 @@ __tt_preview() {
   local -a gitems=(TTHEME_GROUP:work TTHEME_GROUP:marketplace TTHEME_SORT:abc TTHEME_SORT:cast)
   local -A gshow=(abc A-Z cast "Cast order")
   local -a plabel=(" Default " " This tab ") pkeys=() reach=() csnap=()
-  local tfocus=0 tetop=0 tbtn=0 tearm=0 tename="" tl=1
+  local tfocus=0 tetop=0 tbtn=0 tearm=0 tename="" tl=1 tlpick=""
   local -a tel7=() tel8=() lz=()
   local -i pvgone=0 mrow=0 mcol=0 mclick=0 mwheel=0 mlwheel=0 mlrow=0 mlcol=0
   local -F mlast=0 pvsized=0

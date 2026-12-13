@@ -429,24 +429,27 @@ plain=${out//$'\e[K'/}
   (
     local seq p s
     local -i col far
-    out= tename=ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo tfocus=2 tune= tbtn=0 tearm=0 mode=hub canpick=0 bgcw=0 color=1 tetop=0
-    __tt_pv_te_panel 2 39 3 11
-    s=$out col=1 far=0
-    while [[ -n $s ]]; do
-      seq=${(M)s##$'\e['[0-9;?]#[A-Za-z]}
-      if [[ -n $seq ]]; then
-        s=${s#$seq} p=${${seq#$'\e['}%?}
-        case $seq in
-          *H) [[ $p == *\;* ]] && col=${p#*;} || col=1 ;;
-          *G) col=${p:-1} ;;
-        esac
-        continue
-      fi
-      (( col += ${(m)#s[1]} ))
-      (( col - 1 > far )) && far=$(( col - 1 ))
-      s=${s:1}
+    local -i focus
+    for focus in 2 4; do
+      out= tename=ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo tfocus=$focus tune= tbtn=0 tearm=0 mode=hub canpick=0 bgcw=0 color=1 tetop=0
+      __tt_pv_te_panel 2 39 3 11
+      s=$out col=1 far=0
+      while [[ -n $s ]]; do
+        seq=${(M)s##$'\e['[0-9;?]#[A-Za-z]}
+        if [[ -n $seq ]]; then
+          s=${s#$seq} p=${${seq#$'\e['}%?}
+          case $seq in
+            *H) [[ $p == *\;* ]] && col=${p#*;} || col=1 ;;
+            *G) col=${p:-1} ;;
+          esac
+          continue
+        fi
+        (( col += ${(m)#s[1]} ))
+        (( col - 1 > far )) && far=$(( col - 1 ))
+        s=${s:1}
+      done
+      (( far <= 39 )) || { print -u2 "the edit panel with focus $focus drew to column $far past its edge at 39"; exit 1 }
     done
-    (( far <= 39 )) || { print -u2 "the edit panel drew to column $far past its edge at 39"; exit 1 }
     local said
     said=$(__tt_pv_te_head 2 39)
     [[ -z $said ]] || { print -u2 "the edit panel's head wrote to the terminal itself: ${(q+)said}"; exit 1 }

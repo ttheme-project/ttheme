@@ -56,8 +56,8 @@ upstream's color.
 ttheme edit hatsune-miku   # a built-in palette: your changes are kept as its tuning
 ```
 
-In `ttheme`, the same editor opens from a palette's panel: `→`, then `enter` on
-**Edit palette**. Tuning is just the colors you moved, laid over the colors the
+In `ttheme`, the same editor opens from a palette's panel: `enter` on the palette,
+`↓` to **Edit palette**, then `enter`. Tuning is just the colors you moved, laid over the colors the
 palette's marketplace gives.
 
 - Every terminal you wired, the shell and the pictures' tint follow it at once.

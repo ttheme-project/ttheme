@@ -51,11 +51,12 @@ import { Kept } from './kept.ts'
 import { gridLayout, MIN } from './layout.ts'
 import { Own } from './own.ts'
 import { Paint } from './paint.ts'
-import { FIND_MARKS, findTopics, pageOf } from './screen.ts'
+import { pageOf } from './screen.ts'
 import type { Grid, Net } from './session.ts'
 import { initial, narrowedBy, orderOf, SETTINGS, Settings, settingValues } from './settings.ts'
 import { Tags } from './tags.ts'
 import { heldOf, Thumbs } from './thumbs.ts'
+import { FIND_MARKS, findTopics } from './topics.ts'
 import { Trial } from './trial.ts'
 import {
   type AccountAsk,

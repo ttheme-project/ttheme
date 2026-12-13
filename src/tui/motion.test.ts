@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { PaletteEntry } from '../core/manifest.ts'
 import { chase } from './motion.ts'
-import { PaletteList } from './palette-prompt.ts'
+import { PaletteList } from './palette-list.ts'
 
 function entry(name: string): PaletteEntry {
   return {

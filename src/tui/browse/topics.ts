@@ -1,7 +1,7 @@
 import * as say from '../../messages/tui/browse-help.ts'
 import type { Legend, Topic } from '../help.ts'
 import { type HubTab, hubNext } from '../hub.ts'
-import type { PaletteList } from '../palette-prompt.ts'
+import type { PaletteList } from '../palette-list.ts'
 import { MARKS } from '../style.ts'
 import type { Place } from './model.ts'
 import type { Review } from './review.ts'

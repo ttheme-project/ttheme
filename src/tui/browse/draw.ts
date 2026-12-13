@@ -1,7 +1,7 @@
 import { cells } from '../../core/text.ts'
 import { isRemote, parseSource, shownSource } from '../../store/sources.ts'
 import { fit } from '../ansi.ts'
-import { rowSpot } from '../palette-prompt.ts'
+import { rowSpot } from '../palette-rows.ts'
 import { buttonOf, CORNERS, moreOf } from '../parts.ts'
 import { LOOKS, MARKS, type Paint } from '../style.ts'
 import { zone } from '../zones.ts'

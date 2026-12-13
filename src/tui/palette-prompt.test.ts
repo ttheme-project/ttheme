@@ -3,16 +3,9 @@ import { PassThrough } from 'node:stream'
 import { test } from 'node:test'
 import { type Work, worldOrder } from '../core/commons.ts'
 import type { PaletteEntry } from '../core/manifest.ts'
-import {
-  firstPalette,
-  matchesPalette,
-  PaletteList,
-  PalettePrompt,
-  type PickerScope,
-  pickerRows,
-  stepRow,
-  workRows,
-} from './palette-prompt.ts'
+import { PaletteList } from './palette-list.ts'
+import { PalettePrompt } from './palette-prompt.ts'
+import { firstPalette, matchesPalette, type PickerScope, pickerRows, stepRow, workRows } from './palette-rows.ts'
 
 function entry(partial: Partial<PaletteEntry> & { name: string }): PaletteEntry {
   return {

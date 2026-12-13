@@ -55,7 +55,7 @@ typeset -gA TTHEME_KEYCAPS=(
 )
 typeset -ga TTHEME_KEYMODS=(ctrl ⌃ alt ⌥ shift ⇧ cmd ⌘)
 
-source "$TTHEME_CODE/layer/state.zsh"
+source "$TTHEME_CODE/layer/state.zsh" || return 1
 
 if [[ -r $TTHEME_HOME/shell/start.zsh ]]; then
   __tt_palettes_load || {
@@ -81,7 +81,7 @@ typeset -g TTHEME_SSH_SPEC="" TTHEME_SSH_BACK="" TTHEME_SSH_BARE=""
 typeset -g TTHEME_LOOKS_TRIED=""
 typeset -gi TTHEME_LOOKS_SEEN=0
 
-source "$TTHEME_CODE/layer/looks.zsh"
+source "$TTHEME_CODE/layer/looks.zsh" || return 1
 
 __tt_pins_load
 
@@ -149,33 +149,33 @@ typeset -g TTHEME_HEARD=""
 typeset -ga TTHEME_HOOKS=()
 typeset -gi TTHEME_RECHECK=0 TTHEME_FOCUS=0 TTHEME_FRONT=-1 TTHEME_RAN=0 TTHEME_APPEARANCE=0 TTHEME_APPEARANCE_RESETS=0 TTHEME_APPEARANCE_ON=0
 
-source "$TTHEME_CODE/layer/paint.zsh"
+source "$TTHEME_CODE/layer/paint.zsh" || return 1
 
 source "$TTHEME_CODE/adapters/_osc.zsh"
 source "$TTHEME_CODE/adapters/_wired.zsh"
 [[ -r $TTHEME_CODE/adapters/$TTHEME_ADAPTER.zsh ]] &&
   source "$TTHEME_CODE/adapters/$TTHEME_ADAPTER.zsh"
 
-source "$TTHEME_CODE/layer/wear.zsh"
+source "$TTHEME_CODE/layer/wear.zsh" || return 1
 
 typeset -g TTHEME_RELEASE_AT=-
 typeset -gi TTHEME_RELEASE_NEXT=0
 
-source "$TTHEME_CODE/layer/release.zsh"
+source "$TTHEME_CODE/layer/release.zsh" || return 1
 
-source "$TTHEME_CODE/layer/hooks.zsh"
+source "$TTHEME_CODE/layer/hooks.zsh" || return 1
 
-source "$TTHEME_CODE/layer/ssh.zsh"
+source "$TTHEME_CODE/layer/ssh.zsh" || return 1
 
-source "$TTHEME_CODE/layer/pins.zsh"
+source "$TTHEME_CODE/layer/pins.zsh" || return 1
 
-source "$TTHEME_CODE/layer/caps.zsh"
+source "$TTHEME_CODE/layer/caps.zsh" || return 1
 
-source "$TTHEME_CODE/layer/map.zsh"
+source "$TTHEME_CODE/layer/map.zsh" || return 1
 
-source "$TTHEME_CODE/layer/verbs.zsh"
+source "$TTHEME_CODE/layer/verbs.zsh" || return 1
 
-source "$TTHEME_CODE/preview.zsh"
+source "$TTHEME_CODE/preview.zsh" || return 1
 
 __tt_enlist() {
   local dir=$TTHEME_STATE_DIR/shells

@@ -1,18 +1,18 @@
-source "$TTHEME_CODE/preview/actions.zsh"
+source "$TTHEME_CODE/preview/actions.zsh" || return 1
 
-source "$TTHEME_CODE/preview/rows.zsh"
+source "$TTHEME_CODE/preview/rows.zsh" || return 1
 
-source "$TTHEME_CODE/preview/bar.zsh"
+source "$TTHEME_CODE/preview/bar.zsh" || return 1
 
-source "$TTHEME_CODE/preview/help.zsh"
+source "$TTHEME_CODE/preview/help.zsh" || return 1
 
-source "$TTHEME_CODE/preview/settings.zsh"
+source "$TTHEME_CODE/preview/settings.zsh" || return 1
 
-source "$TTHEME_CODE/preview/draw.zsh"
+source "$TTHEME_CODE/preview/draw.zsh" || return 1
 
-source "$TTHEME_CODE/preview/input.zsh"
+source "$TTHEME_CODE/preview/input.zsh" || return 1
 
-source "$TTHEME_CODE/preview/edit.zsh"
+source "$TTHEME_CODE/preview/edit.zsh" || return 1
 
 __tt_pv_whole() {
   local wk="" title="Terminal colors" REPLY

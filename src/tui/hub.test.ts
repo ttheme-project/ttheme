@@ -1,18 +1,10 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { test } from 'node:test'
-import { shellText } from '../../tests/shell.ts'
+import { shellFunction, shellText } from '../../tests/shell.ts'
 import { HUB_TABS, hubBar } from './hub.ts'
 import { useCaps } from './keycaps.ts'
 import { lifted, marking } from './zones.ts'
-
-function shellFunction(file: string, name: string): string {
-  const text = shellText(file)
-  const found = new RegExp(`^${name}\\(\\) \\{\\n[\\s\\S]*?\\n\\}$`, 'm').exec(text)
-  assert.ok(found, `${name} in shell/${file}`)
-
-  return found[0]
-}
 
 const layer = shellText('ttheme.zsh')
 

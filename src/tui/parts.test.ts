@@ -1,19 +1,11 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { test } from 'node:test'
-import { shellText } from '../../tests/shell.ts'
+import { shellFunction } from '../../tests/shell.ts'
 import { boxEdge, boxed } from './parts.ts'
 import { painter } from './style.ts'
 
 const p = painter(false)
-
-function shellFunction(file: string, name: string): string {
-  const text = shellText(file)
-  const found = new RegExp(`^${name}\\(\\) \\{\\n[\\s\\S]*?\\n\\}$`, 'm').exec(text)
-  assert.ok(found, `${name} in shell/${file}`)
-
-  return found[0]
-}
 
 function shell(script: string[], args: string[]): string[] {
   const ran = spawnSync('zsh', ['-f', '-c', script.join('\n'), '--', ...args], {

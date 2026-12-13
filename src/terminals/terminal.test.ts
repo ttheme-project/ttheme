@@ -117,6 +117,23 @@ test('the shell adapters open find and repaint in part exactly where the traits 
   )
 })
 
+test('the layer and preview source each of their parts once, stopping if it fails to load', () => {
+  for (const [file, dir] of [
+    ['ttheme.zsh', 'layer'],
+    ['preview.zsh', 'preview'],
+  ] as const) {
+    const lines = readFileSync(join(ROOT, 'shell', file), 'utf8').split('\n')
+
+    for (const part of readdirSync(join(ROOT, 'shell', dir))) {
+      assert.deepEqual(
+        lines.filter((line) => line.includes(`/${dir}/${part}`)),
+        [`source "$TTHEME_CODE/${dir}/${part}" || return 1`],
+        `shell/${file} sources shell/${dir}/${part}`,
+      )
+    }
+  }
+})
+
 test('the shared layer names no terminal, and an adapter names only itself', () => {
   const terminals = TERMINAL_KINDS.filter((t) => t !== 'unknown')
   const named = (text: string) => terminals.filter((t) => new RegExp(String.raw`(?<![\w-])${t}(?![\w-])`).test(text))

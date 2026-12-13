@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { test } from 'node:test'
-import { shellText } from '../../tests/shell.ts'
+import { shellFunction, shellText } from '../../tests/shell.ts'
 import { cells } from '../core/text.ts'
 import { barLine } from './bar.ts'
 import { useCaps } from './keycaps.ts'
@@ -48,14 +48,6 @@ test('a question gives up its long lead, its other keys and then its badge befor
   assert.equal(line(42), '[BROWSE] Apply 12?   y apply   n discard')
   assert.equal(line(39), 'Apply 12?   y apply   n discard')
 })
-
-function shellFunction(file: string, name: string): string {
-  const text = shellText(file)
-  const found = new RegExp(`^${name}\\(\\) \\{\\n[\\s\\S]*?\\n\\}$`, 'm').exec(text)
-  assert.ok(found, `${name} in shell/${file}`)
-
-  return found[0]
-}
 
 interface Held {
   badge: string

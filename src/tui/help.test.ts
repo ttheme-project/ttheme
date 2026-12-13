@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { test } from 'node:test'
-import { shellText } from '../../tests/shell.ts'
+import { shellFunction, shellText } from '../../tests/shell.ts'
 import { shellTables } from '../cli/emit-shell.ts'
 import { cells } from '../core/text.ts'
 import { fit } from './ansi.ts'
@@ -89,14 +89,6 @@ test("the help box blanks the column beside it only where another box's edge sta
   const laid = overlay(under, ['┌───┐', '│ x │', '└───┘'], 13, 4, 0)
   assert.deepEqual(laid.slice(0, 3), ['abc ┌───┐ ijk', 'abc7│ x │8ijk', 'abc └───┘ ijk'])
 })
-
-function shellFunction(file: string, name: string): string {
-  const text = shellText(file)
-  const found = new RegExp(`^${name}\\(\\) \\{\\n[\\s\\S]*?\\n\\}$`, 'm').exec(text)
-  assert.ok(found, `${name} in shell/${file}`)
-
-  return found[0]
-}
 
 test("preview's help wraps every line as the Node help does", () => {
   const texts = [

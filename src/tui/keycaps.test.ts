@@ -1,19 +1,12 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { afterEach, test } from 'node:test'
-import { shellText } from '../../tests/shell.ts'
+import { shellFunction, shellText } from '../../tests/shell.ts'
 import { cap, capped, capsFor, KEYCAPS, MODIFIERS, useCaps } from './keycaps.ts'
 
 afterEach(() => useCaps('text'))
 
 const layer = shellText('ttheme.zsh')
-
-function shellFunction(name: string): string {
-  const found = new RegExp(`^${name}\\(\\) \\{\\n[\\s\\S]*?\\n\\}$`, 'm').exec(layer)
-  assert.ok(found, `${name} in shell/ttheme.zsh`)
-
-  return found[0]
-}
 
 test('Mac key symbols only where ttheme runs on a Mac outside ssh, unless TTHEME_KEYS says otherwise', () => {
   assert.equal(capsFor({}, 'darwin'), 'mac')
@@ -38,7 +31,7 @@ test('in a line of help, a named key turns into its symbol only where a key stan
 
 test('the shell layer decides as the CLI does, on this machine, with and without ssh', () => {
   const { SSH_CONNECTION, SSH_CLIENT, SSH_TTY, TTHEME_KEYS, ...bare } = process.env
-  const script = `${shellFunction('__tt_caps')}\n__tt_caps && print mac || print text`
+  const script = `${shellFunction('ttheme.zsh', '__tt_caps')}\n__tt_caps && print mac || print text`
 
   for (const env of [
     {},
@@ -85,10 +78,10 @@ test('the shell layer draws every key and line of help as the Node screens do', 
   const script = [
     /^typeset -gA TTHEME_KEYCAPS=\([\s\S]*?^\)$/m.exec(layer)?.[0] ?? '',
     /^typeset -ga TTHEME_KEYMODS=\(.*\)$/m.exec(layer)?.[0] ?? '',
-    shellFunction('__tt_caps'),
-    shellFunction('__tt_chord'),
-    shellFunction('__tt_cap'),
-    shellFunction('__tt_capped'),
+    shellFunction('ttheme.zsh', '__tt_caps'),
+    shellFunction('ttheme.zsh', '__tt_chord'),
+    shellFunction('ttheme.zsh', '__tt_cap'),
+    shellFunction('ttheme.zsh', '__tt_capped'),
     'local REPLY',
     'for one in "$@"; do',
     '  if [[ $one == line:* ]]; then __tt_capped "${one#line:}"; else __tt_cap "${one#key:}"; fi',

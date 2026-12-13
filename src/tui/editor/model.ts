@@ -1,10 +1,10 @@
 import { type Layout, layoutOf, type Spot } from '../../core/builder-layout.ts'
 import { contrast, type Hex, isHex, type Oklch } from '../../core/color.ts'
-import { boundOf, check, GATE_RULES, measure, missedRules, shownOf } from '../../core/contrast.ts'
+import { check } from '../../core/contrast.ts'
 import { fixGate } from '../../core/fix.ts'
 import { need } from '../../core/need.ts'
 import { type Colors, grow, nudge, SEED_FIELDS, SEEDS, type Seeds } from '../../core/seeds.ts'
-import { BASE, colorsOf, type Format, gatedOf, listOf, misses, PAIRS, ruleSlots, slotLabel } from '../../core/slots.ts'
+import { BASE, colorsOf, type Format, gatedOf, listOf, misses, PAIRS, slotLabel } from '../../core/slots.ts'
 import { characters, inert } from '../../core/text.ts'
 import { type Partner, parseColor, partnerOf } from '../../core/tune.ts'
 import type { Copied } from '../../messages/clip.ts'
@@ -39,7 +39,7 @@ import { type Action, dispatch } from '../kit/action.ts'
 import type { Component, Item, Snapshot as ScreenSnapshot } from '../kit/component.ts'
 import { dialog, form, listbox, textbox } from '../kit/components.ts'
 import { Dialogs, NAME_CHAR } from './dialogs.ts'
-import { History } from './history.ts'
+import { History, keptOf, same } from './history.ts'
 import { Inspector, UNBUILT } from './inspect.ts'
 import { Swatches } from './swatches.ts'
 import { editorLegend, editorTopics } from './topics.ts'
@@ -69,37 +69,6 @@ function isPicture(text: string): boolean {
   const trimmed = text.trim()
 
   return /^https?:\/\/\S+$/i.test(trimmed) || pastedRefs(trimmed).length > 0
-}
-
-function same(one: readonly Hex[], other: readonly Hex[]): boolean {
-  return one.length === other.length && one.every((hex, i) => hex === other[i])
-}
-
-interface GateRow {
-  ok: boolean | undefined
-  label: string
-  value: string
-  bound: string
-  slots: number[]
-}
-
-export function gateRows(list: Hex[]): GateRow[] {
-  const theme = gatedOf(list)
-  const values = measure(theme)
-  const missed = new Set(missedRules(theme).map((rule) => rule.rule))
-
-  return GATE_RULES.map((rule, i) => {
-    const value = need(values[i], 'the measure of a contrast rule')
-    const ok = Number.isNaN(value) ? undefined : !missed.has(rule.rule)
-
-    return {
-      ok,
-      label: rule.short,
-      value: shownOf(value),
-      bound: boundOf(rule),
-      slots: ok === false ? ruleSlots(list, rule.rule) : [],
-    }
-  })
 }
 
 function stepKey(key: string): string {
@@ -1195,15 +1164,7 @@ export class PaletteEditor {
   }
 
   kept(): Kept[] {
-    const versions = (this.options.versions ?? [])
-      .toReversed()
-      .map((version): Kept => ({ at: version.at, original: false, list: listOf(version.colors) }))
-      .filter((one) => one.at !== undefined || !same(one.list, this.original))
-
-    const latest = versions[0]?.list
-    const hide = latest !== undefined && same(latest, this.original)
-
-    return [...versions, ...(hide ? [] : [{ at: undefined, original: true, list: this.original }])]
+    return keptOf(this.options.versions ?? [], this.original)
   }
 
   keptAt(): number {

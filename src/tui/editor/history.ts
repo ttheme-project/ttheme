@@ -1,7 +1,23 @@
+import type { Hex } from '../../core/color.ts'
+import { listOf } from '../../core/slots.ts'
+import type { AppliedVersion } from '../../store/applied.ts'
 import type { Swatches } from './swatches.ts'
-import type { Snapshot } from './types.ts'
+import type { Kept, Snapshot } from './types.ts'
 
 const ALWAYS = new Set(['reset', 'reset-all', 'hex', 'paste', 'fix', 'open', 'follow', 'version'])
+
+export function keptOf(versions: readonly AppliedVersion[], original: Hex[]): Kept[] {
+  const kept = versions.toReversed().flatMap((version): Kept[] => {
+    const one: Kept = { at: version.at, original: false, list: listOf(version.colors) }
+
+    return one.at !== undefined || !same(one.list, original) ? [one] : []
+  })
+
+  const latest = kept[0]?.list
+  const hide = latest !== undefined && same(latest, original)
+
+  return [...kept, ...(hide ? [] : [{ at: undefined, original: true, list: original }])]
+}
 
 export class History {
   lastEdit: string | undefined
@@ -71,4 +87,8 @@ export class History {
       this.past = this.past.slice(0, at)
     }
   }
+}
+
+export function same(one: readonly Hex[], other: readonly Hex[]): boolean {
+  return one.length === other.length && one.every((hex, i) => hex === other[i])
 }

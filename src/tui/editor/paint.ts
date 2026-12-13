@@ -1,9 +1,10 @@
 import type { Spot } from '../../core/builder-layout.ts'
 import { type Hex, luminance, type Oklch } from '../../core/color.ts'
+import { boundOf, GATE_RULES, measure, missedRules, shownOf } from '../../core/contrast.ts'
 import { inGamut, srgb } from '../../core/fix.ts'
 import { need } from '../../core/need.ts'
 import type { Colors } from '../../core/seeds.ts'
-import { BASE, type Check, type Format, ruleSlots, slotAbbr, slotChecks } from '../../core/slots.ts'
+import { BASE, type Check, type Format, gatedOf, ruleSlots, slotAbbr, slotChecks } from '../../core/slots.ts'
 import { cells } from '../../core/text.ts'
 import {
   answerNo,
@@ -23,7 +24,7 @@ import { fit, spread } from '../ansi.ts'
 import { boxEdge, boxed, boxTitle, buttonOf, checkOf, hintOf, moreOf, SEP } from '../parts.ts'
 import { FG_RESET, INK_RESET, LOOKS, type Look, MARKS, open, type Paint } from '../style.ts'
 import { type KeySpot, keyZone, spotGuard, zone } from '../zones.ts'
-import { type Editing, gateRows } from './model.ts'
+import type { Editing } from './model.ts'
 import { type Channel, CONTRAST, type Scope } from './tuning.ts'
 
 export const LEFT = 53
@@ -306,4 +307,31 @@ export function quitDialog(p: Paint, e: Editing, focus: 'yes' | 'no', cols: numb
     row(`  ${hints}`),
     p.dim(boxEdge(width, 'bottom')),
   ]
+}
+
+interface GateRow {
+  ok: boolean | undefined
+  label: string
+  value: string
+  bound: string
+  slots: number[]
+}
+
+export function gateRows(list: Hex[]): GateRow[] {
+  const theme = gatedOf(list)
+  const values = measure(theme)
+  const missed = new Set(missedRules(theme).map((rule) => rule.rule))
+
+  return GATE_RULES.map((rule, i) => {
+    const value = need(values[i], 'the measure of a contrast rule')
+    const ok = Number.isNaN(value) ? undefined : !missed.has(rule.rule)
+
+    return {
+      ok,
+      label: rule.short,
+      value: shownOf(value),
+      bound: boundOf(rule),
+      slots: ok === false ? ruleSlots(list, rule.rule) : [],
+    }
+  })
 }

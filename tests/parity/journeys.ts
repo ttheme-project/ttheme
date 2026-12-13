@@ -537,6 +537,31 @@ export const JOURNEYS: Journey[] = [
     },
   },
   {
+    id: 'preview-esc-arrow',
+    about:
+      'an arrow pressed right after the esc that closes preview reaches the prompt as a key, never as the text of its escape',
+    async run(p) {
+      const a = await p.open()
+      await p.launch(a, 'ttheme')
+      await p.keys(a, '\x1b\x1b[B')
+      await p.back(a)
+      await p.look('back', { want: 'ttheme-project@ttheme/lucky-star/izumi-konata', unpainted: true, text: true })
+    },
+  },
+  {
+    id: 'off-preview-esc-arrow',
+    about:
+      'after ttheme off, an arrow pressed right after the esc that closes preview reaches the prompt as a key, though closing asks the terminal where the tab landed',
+    async run(p) {
+      const a = await p.open()
+      await p.type(a, 'ttheme off')
+      await p.launch(a, 'ttheme', 'Browse')
+      await p.keys(a, 't', 'o', 'm', 'esc', '\x1b\x1b[B')
+      await p.back(a)
+      await p.look('back', { want: 'own', text: 'wired' })
+    },
+  },
+  {
     id: 'preview-enter-twice',
     about: 'an enter that reaches preview before its question is drawn does not answer it, so the default stays',
     async run(p) {

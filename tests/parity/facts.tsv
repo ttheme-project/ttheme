@@ -225,6 +225,16 @@ preview-default.new.colors	ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=	=
 preview-default.new.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 preview-default.new.wears	ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=	=	=	=	=	=	=	=	none	=	=
 preview-default.new.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+preview-esc-arrow.back.colors	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	own	=	=
+preview-esc-arrow.back.picture	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none
+preview-esc-arrow.back.wears	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	none	=	=
+preview-esc-arrow.back.text	txt:82bfc1baad	=	=	=	=	=	=	=	=	=	=	=	txt:ba8cec9a94	=	=
+preview-esc-arrow.back.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+off-preview-esc-arrow.back.colors	own	=	=	=	=	=	=	=	=	=	=	ttheme-project@ttheme/lucky-star/izumi-konata	=	ttheme-project@ttheme/lucky-star/izumi-konata	=
+off-preview-esc-arrow.back.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+off-preview-esc-arrow.back.wears	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+off-preview-esc-arrow.back.text	txt:57565b392b	=	=	=	=	=	=	=	=	=	=	=	txt:db4a258a06	=	=
+off-preview-esc-arrow.back.issue	-	=	=	=	=	=	=	=	=	=	=	wears	=	wears	=
 preview-enter-twice.new.colors	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	own	=	=
 preview-enter-twice.new.picture	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 preview-enter-twice.new.wears	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	none	=	=

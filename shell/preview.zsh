@@ -3620,6 +3620,7 @@ __tt_preview() {
     done
   } always {
     trap 'pvint=1' INT
+    TTHEME_TYPED=$pvrest$TTHEME_TYPED pvrest=""
     __tt_pv_behind_wait
     local spec=${sel:+${TTHEME_PALETTE[$sel]}}
     [[ -n $spec && $mode != pin ]] && (( ! ${#bgedit} && ! ${#bgswap} )) && __tt_pv_claim "$sel"

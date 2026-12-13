@@ -1,17 +1,20 @@
 import { pathToFileURL } from 'node:url'
 import { creditLine, linksOf, type Profile, pagesOf, safeUrl } from '../../core/artists.ts'
 import { ratingOf, rendition, sourcePage } from '../../core/booru.ts'
+import { TUNE } from '../../core/picture-panel.ts'
 import * as say from '../../messages/tui/find.ts'
 import type { Pick as Picked } from '../../pictures/fit.ts'
 import type { Tone } from '../bar.ts'
 import { copyText } from '../clip.ts'
+import { lineStep } from '../keys.ts'
+import type { Action } from '../kit/action.ts'
 import { MARKS, open } from '../style.ts'
 import { LOCAL } from './attach.ts'
 import type { Boards } from './boards.ts'
 import { B, clipParts, D, type FindLine, type Part, reference, type Seen, siteColor } from './draw.ts'
 import type { Kept } from './kept.ts'
 import type { Paint } from './paint.ts'
-import type { Info, Owns } from './types.ts'
+import type { Info, Mode, Owns, TrialView } from './types.ts'
 
 function bare(url: string): string {
   return url.replace(/^https?:\/\/(?:www\.)?/, '')
@@ -232,5 +235,88 @@ export class Credits {
       ext: (rendition(post) ?? post).ext,
       uploader: post.owner,
     }
+  }
+}
+
+interface LinkHost {
+  view: Owns<TrialView>
+  paint: Paint
+  visit: (url: string) => void
+}
+
+export class LinkKeys {
+  private readonly view: Owns<TrialView>
+  private readonly paint: Paint
+  private readonly visit: (url: string) => void
+
+  constructor(host: LinkHost) {
+    this.view = host.view
+    this.paint = host.paint
+    this.visit = host.visit
+  }
+
+  actions(): Action[] {
+    const at = linkFocus(this.view)
+
+    if (at === undefined) {
+      return []
+    }
+
+    return [
+      { name: 'move', keys: ['down', 'up', 'ctrl-j', 'ctrl-k'], run: (key) => this.line(at, key) },
+      { name: 'across', keys: ['right', 'left', 'l', 'h'], run: (key) => this.across(at, key) },
+      { name: 'visit', keys: ['enter'], run: () => this.open(at) },
+      { name: 'close', keys: ['esc'], run: () => this.unlink() },
+    ]
+  }
+
+  sources(otherwise: Mode, last = false): Mode {
+    const view = this.view
+    const tile = view.tiles[view.focus]
+    const rows = creditRows(view.info)
+    const at = last ? creditLinks(view.info).length - (rows.at(-1)?.length ?? 0) : 0
+
+    return tile && rows.length > 0 ? { on: 'try', link: { at, key: tile.key } } : otherwise
+  }
+
+  private across(at: number, key: string): void {
+    const view = this.view
+    const tile = view.tiles[view.focus]
+    const step = creditStep(view.info, at, 0, key === 'left' || key === 'h' ? -1 : 1)
+
+    if (tile && step !== undefined) {
+      view.mode = { on: 'try', link: { at: step, key: tile.key } }
+    }
+
+    this.paint.draw()
+  }
+
+  private line(at: number, key: string): void {
+    const view = this.view
+    const tile = view.tiles[view.focus]
+    const line = lineStep(key) ?? 0
+    const step = creditStep(view.info, at, line < 0 ? -1 : 1, 0)
+
+    view.mode =
+      tile && step !== undefined
+        ? { on: 'try', link: { at: step, key: tile.key } }
+        : line < 0
+          ? { on: 'tune', field: TUNE.opacity }
+          : { on: 'try' }
+    this.paint.draw()
+  }
+
+  private open(at: number): void {
+    const url = creditLinks(this.view.info)[at]
+
+    if (url) {
+      this.visit(url)
+    }
+  }
+
+  private unlink(): boolean {
+    this.view.mode = { on: 'try' }
+
+    return false
   }
 }

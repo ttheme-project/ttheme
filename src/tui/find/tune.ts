@@ -4,6 +4,7 @@ import {
   type EdgeBlocks,
   frameCells,
   orbitLit,
+  resized,
   STRIP,
   type StripFit,
   stripFirst,
@@ -18,14 +19,18 @@ import {
   tuneTrack,
 } from '../../core/picture-panel.ts'
 import { POSITIONS } from '../../core/theme.ts'
+import { lineStep } from '../keys.ts'
+import type { Action } from '../kit/action.ts'
 import { cut } from '../line.ts'
 import { MARKS, open } from '../style.ts'
+import type { LinkKeys } from './credits.ts'
 import { credits, linkFocus } from './credits.ts'
 import { B, beat, D, type FindLine, findHovers, frameBox, HEAVY, lineOf, ROUND, type Seen } from './draw.ts'
 import { SAMPLE_REACH, STRIP_ID, TUNE_PER_ROW } from './layout.ts'
 import { loaderFade } from './loader.ts'
 import { pictureBusy, redrawing } from './notes.ts'
-import type { FindSpot, FindView, Placement, Tile, TunePanel } from './types.ts'
+import type { Paint } from './paint.ts'
+import type { FindSpot, FindView, Owns, Placement, Tile, TrialView, TunePanel } from './types.ts'
 
 const TUNE_WIDE = 44
 export const TUNE_WIDEST = 64
@@ -350,5 +355,177 @@ function choiceRow<T extends string>(
   for (const [choice, word] of choices) {
     const sgr = choice !== held ? (blocks[choice] ? D + open('strike') : D) : on ? open('pill') : B
     at = (line?.put(at, ` ${word} `, sgr, undefined, spot(choice)) ?? at) + 1
+  }
+}
+
+const PLACE_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
+
+const STEPS = new Map([
+  ['left', -1],
+  ['right', 1],
+  ['shift-left', -10],
+  ['shift-right', 10],
+])
+
+interface Host {
+  view: Owns<TrialView>
+  paint: Paint
+  links: LinkKeys
+  step: (key: string) => void
+  swap: () => void
+  recolor: () => void
+  edge: (edge: Edge) => void
+  followEdge: () => void
+  retune: () => void
+  install: () => void
+  back: () => void
+}
+
+export class TuneKeys {
+  private readonly view: Owns<TrialView>
+  private readonly paint: Paint
+  private readonly links: LinkKeys
+  private readonly step: (key: string) => void
+  private readonly swap: () => void
+  private readonly recolor: () => void
+  private readonly edge: (edge: Edge) => void
+  private readonly followEdge: () => void
+  private readonly retune: () => void
+  private readonly install: () => void
+  private readonly back: () => void
+
+  constructor(host: Host) {
+    this.view = host.view
+    this.paint = host.paint
+    this.links = host.links
+    this.step = host.step
+    this.swap = host.swap
+    this.recolor = host.recolor
+    this.edge = host.edge
+    this.followEdge = host.followEdge
+    this.retune = host.retune
+    this.install = host.install
+    this.back = host.back
+  }
+
+  actions(): Action[] {
+    const panel = this.view.mode
+
+    if (panel.on !== 'tune') {
+      return []
+    }
+
+    const field = panel.field
+
+    return [
+      { name: 'next', keys: ['.', ','], run: (key) => this.step(key) },
+      { name: 'swap', keys: ['x'], run: () => this.swap() },
+      { name: 'move', keys: ['down', 'up', 'ctrl-j', 'ctrl-k'], run: (key) => this.move(field, key) },
+      { name: 'adjust', keys: ['right', 'left', 'shift-right', 'shift-left'], run: (key) => this.adjust(field, key) },
+      { name: 'place', keys: PLACE_KEYS, run: (key) => this.place(key) },
+      { name: 'reset', keys: ['='], run: () => this.reset(field) },
+      { name: 'reset-all', keys: ['+'], run: () => this.resetAll() },
+      { name: 'install', keys: ['enter'], run: () => this.installTuned() },
+      { name: 'recolor', keys: ['c'], run: () => this.recolor() },
+      { name: 'back', keys: ['esc'], run: () => this.close() },
+    ]
+  }
+
+  private move(field: number, key: string): void {
+    const next = field + ((lineStep(key) ?? 0) < 0 ? -1 : 1)
+    this.view.mode =
+      next < TUNE.colors
+        ? { on: 'try' }
+        : next > TUNE.opacity
+          ? this.links.sources({ on: 'try' })
+          : { on: 'tune', field: next }
+
+    this.paint.draw()
+  }
+
+  private adjust(field: number, key: string): void {
+    const view = this.view
+    const tune = view.tune
+    const step = STEPS.get(key) ?? 0
+
+    if (field === TUNE.colors) {
+      this.recolor()
+
+      return
+    }
+
+    if (field === TUNE.edge) {
+      const edges = TUNE_EDGES.map(([edge]) => edge)
+      const next = edges[edges.indexOf(view.shown?.outline ?? 'whole') + Math.sign(step)]
+
+      if (next) {
+        this.edge(next)
+      }
+
+      return
+    }
+
+    if (field === TUNE.size) {
+      tune.size = resized(tune.size, step, view.fill ?? 0)
+    } else if (field === TUNE.position) {
+      tune.at = ((tune.at - 1 + Math.sign(step) + 9) % 9) + 1
+    } else {
+      tune.opacity = Math.max(0, Math.min(100, Math.round(tune.opacity * 100) + step)) / 100
+      view.rescale = undefined
+    }
+
+    this.retune()
+  }
+
+  private place(key: string): void {
+    this.view.mode = { on: 'tune', field: TUNE.position }
+    this.view.tune.at = Number(key)
+    this.retune()
+  }
+
+  private reset(field: number): boolean {
+    if (field === TUNE.edge) {
+      this.followEdge()
+
+      return true
+    }
+
+    if (field === TUNE.colors) {
+      return false
+    }
+
+    const view = this.view
+    const tune = view.tune
+    const base = view.untuned
+
+    if (field === TUNE.size) {
+      tune.size = base.size
+    } else if (field === TUNE.position) {
+      tune.at = base.at
+    } else {
+      tune.opacity = base.opacity
+      view.rescale = undefined
+    }
+
+    this.retune()
+
+    return true
+  }
+
+  private resetAll(): void {
+    this.view.tune = { ...this.view.untuned }
+    this.view.rescale = undefined
+    this.retune()
+  }
+
+  private installTuned(): void {
+    this.view.mode = { on: 'try' }
+    this.install()
+    this.paint.draw()
+  }
+
+  private close(): void {
+    this.view.mode = { on: 'try' }
+    this.back()
   }
 }

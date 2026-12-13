@@ -4,7 +4,7 @@ import type { Tone } from '../../core/backdrop-tone.ts'
 import { extension, fileOf, type Post, postKey, type Rendition, rendition, type Site } from '../../core/booru.ts'
 import type { PaletteEntry } from '../../core/manifest.ts'
 import { need } from '../../core/need.ts'
-import { type Edge, type EdgeBlocks, resized, TUNE, TUNE_EDGES, TUNE_SIZE_LEAST } from '../../core/picture-panel.ts'
+import { type Edge, type EdgeBlocks, TUNE, TUNE_SIZE_LEAST } from '../../core/picture-panel.ts'
 import { edgeBlocked } from '../../messages/images.ts'
 import * as say from '../../messages/tui/find.ts'
 import { fillSize, rescaled } from '../../pictures/backdrop.ts'
@@ -19,17 +19,18 @@ import {
 import type { Pick } from '../../pictures/fit.ts'
 import type { Lane, Renderer, Shown } from '../../pictures/render.ts'
 import { type Box, stageOf } from '../../pictures/stage.ts'
-import { lineStep } from '../keys.ts'
 import { type Action, dispatch } from '../kit/action.ts'
 import type { Hit } from '../zones.ts'
 import type { Boards } from './boards.ts'
-import { creditLinks, creditRows, creditStep, linkFocus } from './credits.ts'
+import { LinkKeys } from './credits.ts'
 import type { Kept } from './kept.ts'
 import type { Paint } from './paint.ts'
 import { type Grid, heldPath, type Net, origPath, previewPath, reason } from './session.ts'
 import type { Settings } from './settings.ts'
 import type { Thumbs } from './thumbs.ts'
-import type { FindSpot, FindView, Mode, Notice, Owns, Tile, TrialView, Tuning, Work } from './types.ts'
+import { TryKeys } from './try.ts'
+import { TuneKeys } from './tune.ts'
+import type { FindSpot, FindView, Notice, Owns, Tile, TrialView, Tuning, Work } from './types.ts'
 
 const SETTLE = 150
 
@@ -40,15 +41,6 @@ const TRY_WIDTH = 1280
 const TUNED_HELD = 16
 
 const JPEG = new Set(['jpg', 'jpeg'])
-
-const PLACE_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
-
-const STEPS = new Map([
-  ['left', -1],
-  ['right', 1],
-  ['shift-left', -10],
-  ['shift-right', 10],
-])
 
 export function sameTuning(a: Tuning, b: Tuning): boolean {
   return a.size === b.size && a.at === b.at && a.opacity === b.opacity
@@ -165,13 +157,12 @@ export class Trial {
   private readonly inform: () => void
   private readonly tell: (notice?: Notice) => void
   private readonly focus: (index: number) => void
-  private readonly openPage: (post: boolean) => void
-  private readonly visit: (url: string) => void
-  private readonly copyCredit: () => void
-  private readonly fromClipboard: () => Promise<void>
   private readonly install: () => void
   private readonly landed: () => void
   private readonly hint: (text: string) => void
+  private readonly links: LinkKeys
+  private readonly tunes: TuneKeys
+  private readonly keys: TryKeys
 
   constructor(host: Host) {
     this.view = host.view
@@ -191,13 +182,40 @@ export class Trial {
     this.inform = host.inform
     this.tell = host.tell
     this.focus = host.focus
-    this.openPage = host.openPage
-    this.visit = host.visit
-    this.copyCredit = host.copyCredit
-    this.fromClipboard = host.fromClipboard
     this.install = host.install
     this.landed = host.landed
     this.hint = host.hint
+    this.links = new LinkKeys({ view: host.view, paint: host.paint, visit: host.visit })
+    this.tunes = new TuneKeys({
+      view: host.view,
+      paint: host.paint,
+      links: this.links,
+      step: (key) => this.step(key),
+      swap: () => this.swap(),
+      recolor: () => this.recolor(),
+      edge: (edge) => this.edge(edge),
+      followEdge: () => this.followEdge(),
+      retune: () => this.retune(),
+      install: () => this.install(),
+      back: () => this.tryKey('esc'),
+    })
+    this.keys = new TryKeys({
+      view: host.view,
+      paint: host.paint,
+      links: this.links,
+      tunes: this.tunes,
+      step: (key) => this.step(key),
+      retry: () => this.retry(),
+      inform: () => this.inform(),
+      tell: (notice) => this.tell(notice),
+      openPage: host.openPage,
+      copyCredit: host.copyCredit,
+      paste: () => void host.fromClipboard(),
+      recolor: () => this.recolor(),
+      swap: () => this.swap(),
+      install: () => this.install(),
+      leave: () => this.leave(),
+    })
   }
 
   get presenting(): boolean {
@@ -321,33 +339,12 @@ export class Trial {
   }
 
   tryActions(): Action[] {
-    return [
-      ...this.linkActions(),
-      { name: 'retry', keys: ['enter'], enabled: () => this.failedHere(), run: () => this.retry() },
-      { name: 'details', keys: ['i'], run: () => this.toggleDetails() },
-      { name: 'open', keys: ['o', 'O'], run: (key) => this.openPage(key === 'O') },
-      { name: 'copy', keys: ['y'], run: () => this.copyCredit() },
-      { name: 'paste', keys: ['v'], run: () => void this.fromClipboard() },
-      ...(this.view.mode.on === 'tune' ? this.tuneActions() : this.trialActions()),
-    ]
+    return this.keys.actions()
   }
 
-  private trialActions(): Action[] {
-    return [
-      { name: 'scene', keys: ['shift-right', 'shift-left'], run: (key) => this.turnScene(key) },
-      { name: 'next', keys: ['right', 'left', 'l', 'h', '.', ','], run: (key) => this.stepTile(key) },
-      { name: 'tune', keys: ['down', 'up', 'ctrl-j', 'ctrl-k'], run: (key) => this.tuneFrom(key) },
-      { name: 'recolor', keys: ['c'], run: () => this.recolor() },
-      { name: 'swap', keys: ['x'], run: () => this.swap() },
-      { name: 'install', keys: ['enter'], run: () => this.install() },
-      { name: 'back', keys: ['esc'], run: () => this.leaveTry() },
-    ]
-  }
-
-  private failedHere(): boolean {
-    const tile = this.view.tiles[this.view.focus]
-
-    return tile !== undefined && this.view.work?.step === 'failed' && this.view.work.key === tile.key
+  step(key: string): void {
+    this.direction = key === 'left' || key === 'h' || key === ',' ? -1 : 1
+    this.focus(this.view.focus + this.direction)
   }
 
   private retry(): boolean {
@@ -365,225 +362,8 @@ export class Trial {
     return true
   }
 
-  private toggleDetails(): void {
-    this.view.details = !this.view.details
-    this.inform()
-    this.paint.draw()
-  }
-
-  private turnScene(key: string): void {
-    this.view.scene += key === 'shift-left' ? -1 : 1
-    this.view.details = false
-    this.paint.draw()
-  }
-
-  private stepTile(key: string): void {
-    this.direction = key === 'left' || key === 'h' || key === ',' ? -1 : 1
-    this.focus(this.view.focus + this.direction)
-  }
-
-  private tuneFrom(key: string): void {
-    this.view.mode =
-      (lineStep(key) ?? 0) < 0
-        ? this.sources({ on: 'tune', field: TUNE.opacity }, true)
-        : { on: 'tune', field: TUNE.colors }
-    this.paint.draw()
-  }
-
-  private leaveTry(): void {
-    this.leave()
-    this.tell()
-    this.paint.draw()
-  }
-
-  private sources(otherwise: Mode, last = false): Mode {
-    const view = this.view
-    const tile = view.tiles[view.focus]
-    const rows = creditRows(view.info)
-    const at = last ? creditLinks(view.info).length - (rows.at(-1)?.length ?? 0) : 0
-
-    return tile && rows.length > 0 ? { on: 'try', link: { at, key: tile.key } } : otherwise
-  }
-
-  private linkActions(): Action[] {
-    const at = linkFocus(this.view)
-
-    if (at === undefined) {
-      return []
-    }
-
-    return [
-      { name: 'move', keys: ['down', 'up', 'ctrl-j', 'ctrl-k'], run: (key) => this.linkLine(at, key) },
-      { name: 'across', keys: ['right', 'left', 'l', 'h'], run: (key) => this.linkAcross(at, key) },
-      { name: 'visit', keys: ['enter'], run: () => this.visitLink(at) },
-      { name: 'close', keys: ['esc'], run: () => this.unlink() },
-    ]
-  }
-
-  private linkAcross(at: number, key: string): void {
-    const view = this.view
-    const tile = view.tiles[view.focus]
-    const step = creditStep(view.info, at, 0, key === 'left' || key === 'h' ? -1 : 1)
-
-    if (tile && step !== undefined) {
-      view.mode = { on: 'try', link: { at: step, key: tile.key } }
-    }
-
-    this.paint.draw()
-  }
-
-  private linkLine(at: number, key: string): void {
-    const view = this.view
-    const tile = view.tiles[view.focus]
-    const line = lineStep(key) ?? 0
-    const step = creditStep(view.info, at, line < 0 ? -1 : 1, 0)
-
-    view.mode =
-      tile && step !== undefined
-        ? { on: 'try', link: { at: step, key: tile.key } }
-        : line < 0
-          ? { on: 'tune', field: TUNE.opacity }
-          : { on: 'try' }
-    this.paint.draw()
-  }
-
-  private visitLink(at: number): void {
-    const url = creditLinks(this.view.info)[at]
-
-    if (url) {
-      this.visit(url)
-    }
-  }
-
-  private unlink(): boolean {
-    this.view.mode = { on: 'try' }
-
-    return false
-  }
-
   tuneKey(key: string): void {
-    dispatch(this.tuneActions(), key)
-  }
-
-  private tuneActions(): Action[] {
-    const panel = this.view.mode
-
-    if (panel.on !== 'tune') {
-      return []
-    }
-
-    const field = panel.field
-
-    return [
-      { name: 'next', keys: ['.', ','], run: (key) => this.stepTile(key) },
-      { name: 'swap', keys: ['x'], run: () => this.swap() },
-      { name: 'move', keys: ['down', 'up', 'ctrl-j', 'ctrl-k'], run: (key) => this.moveField(field, key) },
-      { name: 'adjust', keys: ['right', 'left', 'shift-right', 'shift-left'], run: (key) => this.adjust(field, key) },
-      { name: 'place', keys: PLACE_KEYS, run: (key) => this.placeAt(key) },
-      { name: 'reset', keys: ['='], run: () => this.resetField(field) },
-      { name: 'reset-all', keys: ['+'], run: () => this.resetTune() },
-      { name: 'install', keys: ['enter'], run: () => this.installTuned() },
-      { name: 'recolor', keys: ['c'], run: () => this.recolor() },
-      { name: 'back', keys: ['esc'], run: () => this.closeTune() },
-    ]
-  }
-
-  private moveField(field: number, key: string): void {
-    const next = field + ((lineStep(key) ?? 0) < 0 ? -1 : 1)
-    this.view.mode =
-      next < TUNE.colors
-        ? { on: 'try' }
-        : next > TUNE.opacity
-          ? this.sources({ on: 'try' })
-          : { on: 'tune', field: next }
-
-    this.paint.draw()
-  }
-
-  private adjust(field: number, key: string): void {
-    const view = this.view
-    const tune = view.tune
-    const step = STEPS.get(key) ?? 0
-
-    if (field === TUNE.colors) {
-      this.recolor()
-
-      return
-    }
-
-    if (field === TUNE.edge) {
-      const edges = TUNE_EDGES.map(([edge]) => edge)
-      const next = edges[edges.indexOf(view.shown?.outline ?? 'whole') + Math.sign(step)]
-
-      if (next) {
-        this.edge(next)
-      }
-
-      return
-    }
-
-    if (field === TUNE.size) {
-      tune.size = resized(tune.size, step, view.fill ?? 0)
-    } else if (field === TUNE.position) {
-      tune.at = ((tune.at - 1 + Math.sign(step) + 9) % 9) + 1
-    } else {
-      tune.opacity = Math.max(0, Math.min(100, Math.round(tune.opacity * 100) + step)) / 100
-      view.rescale = undefined
-    }
-
-    this.retune()
-  }
-
-  private placeAt(key: string): void {
-    this.view.mode = { on: 'tune', field: TUNE.position }
-    this.view.tune.at = Number(key)
-    this.retune()
-  }
-
-  private resetField(field: number): boolean {
-    if (field === TUNE.edge) {
-      this.followEdge()
-
-      return true
-    }
-
-    if (field === TUNE.colors) {
-      return false
-    }
-
-    const view = this.view
-    const tune = view.tune
-    const base = view.untuned
-
-    if (field === TUNE.size) {
-      tune.size = base.size
-    } else if (field === TUNE.position) {
-      tune.at = base.at
-    } else {
-      tune.opacity = base.opacity
-      view.rescale = undefined
-    }
-
-    this.retune()
-
-    return true
-  }
-
-  private resetTune(): void {
-    this.view.tune = { ...this.view.untuned }
-    this.view.rescale = undefined
-    this.retune()
-  }
-
-  private installTuned(): void {
-    this.view.mode = { on: 'try' }
-    this.install()
-    this.paint.draw()
-  }
-
-  private closeTune(): void {
-    this.view.mode = { on: 'try' }
-    this.tryKey('esc')
+    dispatch(this.tunes.actions(), key)
   }
 
   recolor(): void {

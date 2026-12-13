@@ -2,11 +2,14 @@ import { TUNE } from '../../core/picture-panel.ts'
 import { SCENES, sceneAt, sceneParts, WIDE } from '../../core/scenes.ts'
 import * as say from '../../messages/tui/find-screen.ts'
 import { keysBox, keysWidth } from '../help.ts'
+import { lineStep } from '../keys.ts'
+import type { Action } from '../kit/action.ts'
 import { partsWidth } from '../line.ts'
 import { SEP } from '../parts.ts'
 import { megabytes } from '../pending.ts'
 import { painter, slotBg, slotFg } from '../style.ts'
 import { cover } from '../zones.ts'
+import type { LinkKeys } from './credits.ts'
 import { credits, linkFocus } from './credits.ts'
 import {
   B,
@@ -27,8 +30,11 @@ import {
 } from './draw.ts'
 import { SAMPLE_REACH, TRY_ID } from './layout.ts'
 import { failedOn, foot, noteLine, status, transparent } from './notes.ts'
+import type { Paint } from './paint.ts'
 import { KEYS, pictureHint } from './topics.ts'
+import type { TuneKeys } from './tune.ts'
 import { edgePicked, type PanelDrawn, TUNE_BESIDE, TUNE_WIDEST, tunePanel } from './tune.ts'
+import type { Notice, Owns, TrialView } from './types.ts'
 import { layerOf, type Placement } from './types.ts'
 
 const BELOW_BG = -1073741826
@@ -363,4 +369,114 @@ export function trialKeys(drawn: string[], cols: number, rows: number, view: See
 
     return part === undefined ? line : cover(line, cols - 1 - wide, part)
   })
+}
+
+interface Host {
+  view: Owns<TrialView>
+  paint: Paint
+  links: LinkKeys
+  tunes: TuneKeys
+  step: (key: string) => void
+  retry: () => boolean
+  inform: () => void
+  tell: (notice?: Notice) => void
+  openPage: (post: boolean) => void
+  copyCredit: () => void
+  paste: () => void
+  recolor: () => void
+  swap: () => void
+  install: () => void
+  leave: () => void
+}
+
+export class TryKeys {
+  private readonly view: Owns<TrialView>
+  private readonly paint: Paint
+  private readonly links: LinkKeys
+  private readonly tunes: TuneKeys
+  private readonly step: (key: string) => void
+  private readonly retry: () => boolean
+  private readonly inform: () => void
+  private readonly tell: (notice?: Notice) => void
+  private readonly openPage: (post: boolean) => void
+  private readonly copyCredit: () => void
+  private readonly paste: () => void
+  private readonly recolor: () => void
+  private readonly swap: () => void
+  private readonly install: () => void
+  private readonly leave: () => void
+
+  constructor(host: Host) {
+    this.view = host.view
+    this.paint = host.paint
+    this.links = host.links
+    this.tunes = host.tunes
+    this.step = host.step
+    this.retry = host.retry
+    this.inform = host.inform
+    this.tell = host.tell
+    this.openPage = host.openPage
+    this.copyCredit = host.copyCredit
+    this.paste = host.paste
+    this.recolor = host.recolor
+    this.swap = host.swap
+    this.install = host.install
+    this.leave = host.leave
+  }
+
+  actions(): Action[] {
+    return [
+      ...this.links.actions(),
+      { name: 'retry', keys: ['enter'], enabled: () => this.failedHere(), run: () => this.retry() },
+      { name: 'details', keys: ['i'], run: () => this.toggleDetails() },
+      { name: 'open', keys: ['o', 'O'], run: (key) => this.openPage(key === 'O') },
+      { name: 'copy', keys: ['y'], run: () => this.copyCredit() },
+      { name: 'paste', keys: ['v'], run: () => this.paste() },
+      ...(this.view.mode.on === 'tune' ? this.tunes.actions() : this.trialActions()),
+    ]
+  }
+
+  private trialActions(): Action[] {
+    return [
+      { name: 'scene', keys: ['shift-right', 'shift-left'], run: (key) => this.turnScene(key) },
+      { name: 'next', keys: ['right', 'left', 'l', 'h', '.', ','], run: (key) => this.step(key) },
+      { name: 'tune', keys: ['down', 'up', 'ctrl-j', 'ctrl-k'], run: (key) => this.tuneFrom(key) },
+      { name: 'recolor', keys: ['c'], run: () => this.recolor() },
+      { name: 'swap', keys: ['x'], run: () => this.swap() },
+      { name: 'install', keys: ['enter'], run: () => this.install() },
+      { name: 'back', keys: ['esc'], run: () => this.back() },
+    ]
+  }
+
+  private failedHere(): boolean {
+    const tile = this.view.tiles[this.view.focus]
+
+    return tile !== undefined && this.view.work?.step === 'failed' && this.view.work.key === tile.key
+  }
+
+  private toggleDetails(): void {
+    this.view.details = !this.view.details
+    this.inform()
+    this.paint.draw()
+  }
+
+  private turnScene(key: string): void {
+    this.view.scene += key === 'shift-left' ? -1 : 1
+    this.view.details = false
+    this.paint.draw()
+  }
+
+  private tuneFrom(key: string): void {
+    this.view.mode =
+      (lineStep(key) ?? 0) < 0
+        ? this.links.sources({ on: 'tune', field: TUNE.opacity }, true)
+        : { on: 'tune', field: TUNE.colors }
+    this.paint.draw()
+  }
+
+  private back(): void {
+    this.leave()
+    this.tell()
+    this.paint.draw()
+  }
 }

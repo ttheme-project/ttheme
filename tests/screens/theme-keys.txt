@@ -1,24 +1,24 @@
  ◆ korund  Lumen☆Song
          ╭─ Help ────────────────────────────────────────────────────────────────────────╮
          │                                                                               │
-         │  Move                                                                         │
- ╭▶ Palet│    ↑↓ / j k           Move between rows                                       │
- │ Backgr│    home  end          Go to the first or last row                             │
- │ Foregr│  Picture                                                                      │
- │ Cursor│    ←→ / , .           Choose a picture                                        │
- │ Select│    f                  Find a picture online                                   │
- ├─ ANSI │    D                  Remove the picture                                      │
- │ Black │    ←→ / h l           Change size, position, opacity or edge                  │
- │ Red   │    shift+←→           Change it by 10                                         │
- │ Green │    1-9                Place it                                                │
- │ Yellow│    =  +               Reset this row, or every row                            │
- │ Blue  │    space              Hide or show the picture                                │
- │ Magent│    c                  Original or tinted                                      │
- │ Cyan  │    y                  Copy the artist credit                                  │
- │ White │    enter on a link    Open it in your browser, ←→ for the next                │
- ├───────│  Palette                                                                      │
- │    Edi│    enter on a button  Press it                                                │
- │    Pre│  ↓ 5 more                                                                     │
- ╰───────│                                                                               │
-      App╰───────────────────────────────────────────────────────────────────────────────╯
- [HELP]                                                                               ? / esc close
+ ╭▶ Palet│  Move                                                                         │
+ │ Backgr│    ↑↓ / j k           Move between rows                                       │
+ │ Foregr│    home  end          Go to the first or last row                             │
+ │ Cursor│  Picture                                                                      │
+ │ Select│    ←→ / , .           Choose a picture                                        │
+ ├─ ANSI │    f                  Find a picture online                                   │
+ │ Black │    D                  Remove the picture                                      │
+ │ Red   │    ←→ / h l           Change size, position, opacity or edge                  │
+ │ Green │    shift+←→           Change it by 10                                         │
+ │ Yellow│    1-9                Place it                                                │
+ │ Blue  │    =  +               Reset this row, or every row                            │
+ │ Magent│    space              Hide or show the picture                                │
+ │ Cyan  │    c                  Original or tinted                                      │
+ │ White │    y                  Copy the artist credit                                  │
+ ├───────│    enter on a link    Open it in your browser, ←→ for the next                │
+ │    Edi│  Palette                                                                      │
+ │    Pre│    enter on a button  Press it                                                │
+ ╰───────│  ↓ 5 more                                                                     │
+      App│                                                                               │
+         ╰───────────────────────────────────────────────────────────────────────────────╯
+ [EDIT (HELP)]                                                                        ? / esc close

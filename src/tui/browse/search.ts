@@ -14,7 +14,7 @@ import { capped } from '../keycaps.ts'
 import { byWorkName, PaletteList, rowSpot } from '../palette-prompt.ts'
 import { SEP, tabOf } from '../parts.ts'
 import { ansiSquares, MARKS, type Paint } from '../style.ts'
-import { button, EMPTY, lit, whereOf } from './draw.ts'
+import { BROWSE, button, EMPTY, lit, whereOf } from './draw.ts'
 import type { Network } from './network.ts'
 import type { Staged } from './staged.ts'
 import type { Detail, Found, Marketplace, Offer, Row } from './types.ts'
@@ -158,7 +158,7 @@ export class Search {
     const typed = this.query.value
 
     return {
-      badge: 'SEARCH',
+      badge: `${BROWSE} (SEARCH)`,
       keys: [...this.keys(), ...(typed ? [['bksp', 'edit'] as Hint] : []), ['?', 'keys']],
       right: typed ? ['esc', 'clear'] : ['esc', 'back'],
     }

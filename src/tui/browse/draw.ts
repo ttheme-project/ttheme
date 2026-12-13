@@ -10,6 +10,7 @@ import type { Detail, Spot } from './types.ts'
 export const EMPTY: Detail = { title: '', lines: [], brief: '' }
 
 export const MIN_ITEMS = 3
+export const BROWSE = 'BROWSE'
 
 export function more(p: Paint, step: number, count: number, pane?: string): string {
   return zone({ kind: 'page', step, ...(pane ? { pane } : {}) } satisfies Spot, p.dim(moreOf(step, count)), LOOKS.flat)

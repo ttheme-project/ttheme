@@ -32,7 +32,7 @@ export const TUNE_SPARE = 21
 export const TUNE_TRACK_LEAST = 8
 export const TUNE_SIZE_LEAST = 20
 export const TUNE_SIZE_WHOLE = 100
-export const STRIP = { rows: 3, gap: 3, most: 3, step: 2 } as const
+export const STRIP = { rows: 3, short: 2, gap: 3, most: 5, step: 2, narrowest: 4, widest: 16 } as const
 
 export function tuneTrack(col: number, end: number): number {
   return Math.max(TUNE_TRACK_LEAST, end - col - TUNE_SPARE)
@@ -42,12 +42,31 @@ export function stripShown(count: number, cols: number, room: number): number {
   return Math.max(1, Math.min(count, STRIP.most, Math.floor((room + 1) / (cols + STRIP.gap))))
 }
 
+export interface StripFit {
+  rows: number
+  cols: number
+  show: number
+}
+
+function fitAt(rows: number, count: number, perRow: number, room: number): StripFit {
+  const cols = Math.max(STRIP.narrowest, Math.min(STRIP.widest, Math.round(rows * perRow)))
+
+  return { rows, cols, show: stripShown(count, cols, room) }
+}
+
+export function stripFit(count: number, perRow: number, room: number): StripFit {
+  const tall = fitAt(STRIP.rows, count, perRow, room)
+  const short = fitAt(STRIP.short, count, perRow, room)
+
+  return short.show > tall.show ? short : tall
+}
+
 export function stripFirst(focus: number, count: number, show: number): number {
   return Math.max(0, Math.min(count - show, focus - Math.floor(show / 2)))
 }
 
-export function frameCells(cols: number): number {
-  return 2 * (cols + 2) + 2 * STRIP.rows
+export function frameCells(cols: number, rows: number): number {
+  return 2 * (cols + 2) + 2 * rows
 }
 
 export function orbitLit(cell: number, tip: number, cells: number): boolean {

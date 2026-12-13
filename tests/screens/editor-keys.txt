@@ -21,4 +21,4 @@
 │  ↓ 12 mo│                                                                             │
 ╰──────── │                                                                             │
           ╰─────────────────────────────────────────────────────────────────────────────╯
-[HELP] ↑↓ choose   enter run   type to filter                                          ? / esc close
+[EDIT (HELP)] ↑↓ choose   enter run   type to filter                                   ? / esc close

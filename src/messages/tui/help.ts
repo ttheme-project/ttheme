@@ -2,8 +2,8 @@ export function helpTitle(): string {
   return ' Help '
 }
 
-export function helpBadge(): string {
-  return 'HELP'
+export function helpBadge(area: string): string {
+  return `${area} (HELP)`
 }
 
 export function helpChoose(): string {

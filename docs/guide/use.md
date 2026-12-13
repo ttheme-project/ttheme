@@ -45,9 +45,10 @@ installed as the cursor lands on it, so you choose by looking.
 - From 86 columns on, the panel of the palette under the cursor sits beside the
   list: its pictures, its colors with the contrast checks they fail.
   `enter` opens it as the EDIT panel to change them, and a click on it does too.
-  In EDIT, `enter` on a button presses it. Each link of the picture's credit
-  and its artist's pages takes the cursor too, `←` `→` move between them, and
-  `enter` or a click opens one in your browser.
+  In EDIT, `enter` on a button presses it. The **Source** row holds the
+  picture's page and post and the **Artist** row its artist's pages: each row
+  takes the cursor, `←` `→` move between its links, and `enter` or a click opens
+  one in your browser. A click on a picture in the **Pictures** row picks it.
 - **Preview palette** in EDIT shows the palette full screen in a shell session,
   code, a diff, logs and a process monitor. `←` `→` switch the scene, and `enter`
   or `esc` go back to EDIT.
@@ -179,8 +180,9 @@ readable.
 [Terminal Support](../reference/terminals.md) says which terminals draw them.
 
 In `ttheme`, the panel beside the list belongs to the palette under the cursor, and
-`enter` moves into it. The **Pictures** row holds the palette's pictures; `enter` on an empty frame opens
-**find**, and `f` does from anywhere in the panel.
+`enter` moves into it. The **Pictures** row holds up to five of the palette's
+pictures, smaller where the panel is narrow, and a click picks one. **Search
+picture** right under it opens **find**, and `f` does from anywhere in the panel.
 
 - **find** searches danbooru, konachan, yande.re and zerochan and lays the posts
   out as a grid of thumbnails. `tab` moves between all and each site, `c` narrows
@@ -198,9 +200,11 @@ In `ttheme`, the panel beside the list belongs to the palette under the cursor, 
   your Mac with nothing uploaded), `c` draws
   it in its original colors or tinted in one color of the palette, and `t` opens the
   tuning, whose **Edge** row also picks the cut-out with or without its white edge.
-  `enter` installs it with the artist and the artwork's page. `↑` past the
-  tuning's first row reaches the post, source and artist links at the top,
-  `←` `→` choose one and `enter` opens it in your browser.
+  `enter` installs it with the artist and the artwork's page. The **Source**
+  panel under the tuning holds the post, source and artist links: `↓` past
+  **Opacity** reaches them, `↑` `↓` move between the rows, `←` `→` choose a
+  link and `enter` or a click opens it in your browser. A click on a picture in
+  the **Pictures** row tries it on.
 - Drop a picture file on the window while find is open, or paste one: a file, its
   path, a link, or a screenshot with `ctrl+v`. PNG and JPEG work everywhere.
 

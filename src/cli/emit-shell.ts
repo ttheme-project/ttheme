@@ -77,7 +77,7 @@ export function panelTables(): string[] {
     `typeset -ga TTHEME_PANEL_COLORINGS=(${TUNE_COLORINGS.flat().join(' ')})`,
     `typeset -ga TTHEME_PANEL_EDGES=(${TUNE_EDGES.flat().join(' ')})`,
     `typeset -gA TTHEME_EDGE_WHY=(${blocks.map((why) => `${why} '${edgeBlocked(why).replaceAll("'", "'\\''")}'`).join(' ')})`,
-    `typeset -gA TTHEME_PANEL=(value ${TUNE_VALUE_AT} spare ${TUNE_SPARE} least ${TUNE_TRACK_LEAST} low ${TUNE_SIZE_LEAST} whole ${TUNE_SIZE_WHOLE} strip ${STRIP.rows} gap ${STRIP.gap} most ${STRIP.most} step ${STRIP.step})`,
+    `typeset -gA TTHEME_PANEL=(value ${TUNE_VALUE_AT} spare ${TUNE_SPARE} least ${TUNE_TRACK_LEAST} low ${TUNE_SIZE_LEAST} whole ${TUNE_SIZE_WHOLE} strip ${STRIP.rows} short ${STRIP.short} gap ${STRIP.gap} most ${STRIP.most} step ${STRIP.step} narrowest ${STRIP.narrowest} widest ${STRIP.widest})`,
   ]
 }
 

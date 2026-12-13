@@ -21,4 +21,4 @@
       │                                                                                      │    │
       │                                                                                      │    │
       ╰──────────────────────────────────────────────────────────────────────────────────────╯ ───╯
- [HELP] ↑↓ choose   enter run   type to filter                                        ? / esc close
+ [BROWSE (HELP)] ↑↓ choose   enter run   type to filter                               ? / esc close

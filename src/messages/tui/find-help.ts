@@ -11,7 +11,7 @@ export function openLink(): string {
 }
 
 export function openLinkMore(): string {
-  return '↑ past Colors reaches the post, source and artist links, ←→ choose one'
+  return '↓ past Opacity reaches the post, source and artist links in the Source panel, ←→ choose one'
 }
 
 export function openPageMore(): string {

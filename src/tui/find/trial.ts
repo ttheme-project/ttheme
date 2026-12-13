@@ -26,9 +26,12 @@ import type { Kept } from './kept.ts'
 import type { Paint } from './paint.ts'
 import {
   creditLinks,
+  creditRows,
+  creditStep,
   type FindSpot,
   type FindView,
   linkFocus,
+  type Mode,
   type Notice,
   type Owns,
   type Tile,
@@ -289,6 +292,15 @@ export class Trial {
     } else if (spot.kind === 'field') {
       view.mode = spot.field < 0 ? { on: 'try' } : { on: 'tune', field: spot.field }
       this.paint.draw()
+    } else if (spot.kind === 'tile') {
+      view.mode = { on: 'try' }
+
+      if (spot.index === view.focus) {
+        this.paint.draw()
+      } else {
+        this.direction = spot.index < view.focus ? -1 : 1
+        this.focus(spot.index)
+      }
     }
   }
 
@@ -330,46 +342,10 @@ export class Trial {
       return
     }
 
-    if (view.mode.on === 'tune') {
-      this.tuneKey(key)
-
-      return
-    }
-
-    if (key === 'left' || key === 'right' || key === 'h' || key === 'l' || key === ',' || key === '.') {
-      this.direction = key === 'left' || key === 'h' || key === ',' ? -1 : 1
-      this.focus(view.focus + this.direction)
-
-      return
-    }
-
-    if (key === 'shift-left' || key === 'shift-right') {
-      view.scene += key === 'shift-left' ? -1 : 1
-      view.details = false
-      this.paint.draw()
-
-      return
-    }
-
     if (key === 'i') {
       view.details = !view.details
       this.inform()
       this.paint.draw()
-
-      return
-    }
-
-    const line = lineStep(key)
-
-    if (line !== undefined) {
-      view.mode = { on: 'tune', field: line < 0 ? TUNE.opacity : TUNE.colors }
-      this.paint.draw()
-
-      return
-    }
-
-    if (key === 'c') {
-      this.recolor()
 
       return
     }
@@ -386,14 +362,51 @@ export class Trial {
       return
     }
 
-    if (key === 'x') {
-      this.swap()
+    if (key === 'v') {
+      void this.fromClipboard()
 
       return
     }
 
-    if (key === 'v') {
-      void this.fromClipboard()
+    if (view.mode.on === 'tune') {
+      this.tuneKey(key)
+
+      return
+    }
+
+    if (key === 'shift-left' || key === 'shift-right') {
+      view.scene += key === 'shift-left' ? -1 : 1
+      view.details = false
+      this.paint.draw()
+
+      return
+    }
+
+    if (key === 'left' || key === 'right' || key === 'h' || key === 'l' || key === ',' || key === '.') {
+      this.direction = key === 'left' || key === 'h' || key === ',' ? -1 : 1
+      this.focus(view.focus + this.direction)
+
+      return
+    }
+
+    const line = lineStep(key)
+
+    if (line !== undefined) {
+      view.mode =
+        line < 0 ? this.sources({ on: 'tune', field: TUNE.opacity }, true) : { on: 'tune', field: TUNE.colors }
+      this.paint.draw()
+
+      return
+    }
+
+    if (key === 'c') {
+      this.recolor()
+
+      return
+    }
+
+    if (key === 'x') {
+      this.swap()
 
       return
     }
@@ -411,6 +424,15 @@ export class Trial {
     }
   }
 
+  private sources(otherwise: Mode, last = false): Mode {
+    const view = this.view
+    const tile = view.tiles[view.focus]
+    const rows = creditRows(view.info)
+    const at = last ? creditLinks(view.info).length - (rows.at(-1)?.length ?? 0) : 0
+
+    return tile && rows.length > 0 ? { on: 'try', link: { at, key: tile.key } } : otherwise
+  }
+
   private linkKey(key: string): boolean {
     const view = this.view
     const at = linkFocus(view)
@@ -421,13 +443,13 @@ export class Trial {
 
     const links = creditLinks(view.info)
     const line = lineStep(key)
+    const tile = view.tiles[view.focus]
 
     if (key === 'left' || key === 'right' || key === 'h' || key === 'l') {
-      const step = key === 'left' || key === 'h' ? -1 : 1
-      const tile = view.tiles[view.focus]
+      const step = creditStep(view.info, at, 0, key === 'left' || key === 'h' ? -1 : 1)
 
-      if (tile) {
-        view.mode = { on: 'try', link: { at: Math.max(0, Math.min(links.length - 1, at + step)), key: tile.key } }
+      if (tile && step !== undefined) {
+        view.mode = { on: 'try', link: { at: step, key: tile.key } }
       }
     } else if (key === 'enter') {
       const url = links[at]
@@ -437,10 +459,19 @@ export class Trial {
       }
 
       return true
-    } else if (key === 'esc' || (line !== undefined && line < 0)) {
+    } else if (key === 'esc') {
       view.mode = { on: 'try' }
+
+      return false
     } else if (line !== undefined) {
-      view.mode = { on: 'tune', field: TUNE.colors }
+      const step = creditStep(view.info, at, line < 0 ? -1 : 1, 0)
+
+      view.mode =
+        tile && step !== undefined
+          ? { on: 'try', link: { at: step, key: tile.key } }
+          : line < 0
+            ? { on: 'tune', field: TUNE.opacity }
+            : { on: 'try' }
     } else {
       return false
     }
@@ -477,14 +508,12 @@ export class Trial {
 
     if (line !== undefined) {
       const next = panel.field + (line < 0 ? -1 : 1)
-
-      const tile = view.tiles[view.focus]
-
-      if (next < TUNE.colors && tile && creditLinks(view.info).length > 0) {
-        view.mode = { on: 'try', link: { at: 0, key: tile.key } }
-      } else {
-        view.mode = next < TUNE.colors || next > TUNE.opacity ? { on: 'try' } : { on: 'tune', field: next }
-      }
+      view.mode =
+        next < TUNE.colors
+          ? { on: 'try' }
+          : next > TUNE.opacity
+            ? this.sources({ on: 'try' })
+            : { on: 'tune', field: next }
 
       this.paint.draw()
 

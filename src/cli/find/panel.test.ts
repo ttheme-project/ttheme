@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { type PictureSize, resized, stripShown, TUNE } from '../../core/picture-panel.ts'
+import { type PictureSize, resized, STRIP, stripFit, TUNE } from '../../core/picture-panel.ts'
 import { ROOT } from '../../root.ts'
 import { drawnFrameSpinner, drawnPictureStrip, drawnTuneRows } from '../../tui/find/screen.ts'
 import { MARKS } from '../../tui/style.ts'
@@ -192,7 +192,7 @@ test("preview's strip of pictures frames what find's does", () => {
     [40, 50, 60].flatMap((end) =>
       Array.from({ length: 8 }, (_, n) => n + 1).flatMap((count) =>
         Array.from({ length: count }, (_, focus) => ({ thumb, end, count, focus })).filter(({ focus }) => {
-          const show = stripShown(count, thumb, end - COL)
+          const { show } = stripFit(count, thumb / 3, end - COL)
           const first = focus - Math.floor(show / 2)
 
           return count <= show || (first >= 0 && first + show <= count)
@@ -207,6 +207,7 @@ test("preview's strip of pictures frames what find's does", () => {
     'typeset -g TTHEME_DATA=/x',
     '__tt_bg_dim() { : }',
     '__tt_pv_bg_strip_off() { : }',
+    shellFunction('__tt_pv_bg_fit'),
     shellFunction('__tt_pv_bg_strip'),
     'while (( $# )); do',
     '  bgdim[/x/backgrounds/f]="$1 3"',
@@ -231,7 +232,7 @@ test("preview's strip of pictures frames what find's does", () => {
   ).split('\x1e')
 
   states.forEach(({ thumb, end, count, focus }, i) => {
-    const rows = drawnPictureStrip(count, focus, thumb, COLS, ROWS, R0, COL, end)
+    const rows = drawnPictureStrip(count, focus, thumb / 3, COLS, ROWS, R0, COL, end)
 
     assert.deepEqual(
       cellsOf((drawn[i] as string).replace(PICTURE, '')),
@@ -242,29 +243,37 @@ test("preview's strip of pictures frames what find's does", () => {
 })
 
 test("preview's spinner lights the frame where find's does", () => {
-  const states = [4, 7, 11, 16].flatMap((thumb) => Array.from({ length: 30 }, (_, tick) => ({ thumb, tick })))
+  const states = [4, 7, 11, 16].flatMap((thumb) =>
+    [STRIP.rows, STRIP.short].flatMap((high) => Array.from({ length: 30 }, (_, tick) => ({ thumb, high, tick }))),
+  )
 
   const script = shellScript([
     "TTHEME_SGR[bold]=$'\\e[1m' TTHEME_SGR[dim]=$'\\e[2m' TTHEME_SGR[accent]=$'\\e[36m'",
     'typeset -g bgframe',
     shellFunction('__tt_pv_bg_orbit'),
     'while (( $# )); do',
-    '  bgframe="$3 $4 $1"',
-    '  __tt_pv_bg_orbit $2',
+    '  bgframe="$4 $5 $1 $2"',
+    '  __tt_pv_bg_orbit $3',
     "  print -rn -- $'\\x1e'",
-    '  shift 4',
+    '  shift 5',
     'done',
   ])
 
   const drawn = runShell(
     script,
-    states.flatMap(({ thumb, tick }) => [String(thumb), String(tick), String(R0 + 1), String(COL + 1)]),
+    states.flatMap(({ thumb, high, tick }) => [
+      String(thumb),
+      String(high),
+      String(tick),
+      String(R0 + 1),
+      String(COL + 1),
+    ]),
   ).split('\x1e')
 
   const lit = (text: string): string[] => cellsOf(text.replace(LIT, '@'))
 
-  states.forEach(({ thumb, tick }, i) => {
-    const rows = drawnFrameSpinner(thumb, tick, COLS, ROWS, R0, COL)
+  states.forEach(({ thumb, high, tick }, i) => {
+    const rows = drawnFrameSpinner({ rows: high, cols: thumb, show: 1 }, tick, COLS, ROWS, R0, COL)
 
     assert.deepEqual(
       lit(drawn[i] as string),

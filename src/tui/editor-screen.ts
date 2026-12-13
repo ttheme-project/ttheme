@@ -795,7 +795,7 @@ function footer(p: Paint, e: Editing, width: number): string {
   const modal = e.modal
 
   if (modal?.kind === 'help') {
-    return barLine(p, modal.help.bar(), width)
+    return barLine(p, modal.help.bar(listFoot.badge), width)
   }
 
   const foot = modal ? askFoot(p, modal) : groundFoot(e)

@@ -11,6 +11,7 @@ import { lineStep } from '../keys.ts'
 import { pageStep } from '../palette-prompt.ts'
 import { SEP } from '../parts.ts'
 import { MARKS, type Paint, SPINNER } from '../style.ts'
+import { BROWSE } from './draw.ts'
 import type { Staged } from './staged.ts'
 import type { BrowseResult, Report } from './types.ts'
 
@@ -135,10 +136,10 @@ export class Review {
     const bar: Bar =
       asked ??
       (review
-        ? { badge: 'BROWSE (APPLY)', keys: [...scroll, ['enter', 'apply']], right: ['esc', 'back'] }
+        ? { badge: `${BROWSE} (APPLY)`, keys: [...scroll, ['enter', 'apply']], right: ['esc', 'back'] }
         : this.phase === 'applying'
-          ? { badge: 'BROWSE (APPLY)', note: say.applyingNote(), keys: [] }
-          : { badge: 'BROWSE (APPLY)', keys: scroll, right: ['enter', 'close'] })
+          ? { badge: `${BROWSE} (APPLY)`, note: say.applyingNote(), keys: [] }
+          : { badge: `${BROWSE} (APPLY)`, keys: scroll, right: ['enter', 'close'] })
 
     const text = [
       ...(hub ? [fit(hubBar(hub, this.host.color, this.host.inks()), width, false)] : []),

@@ -137,17 +137,14 @@ __tt_bg_load ttheme-project@ttheme/lucky-star/hiiragi-kagami
 tune=ttheme-project@ttheme/lucky-star/hiiragi-kagami tpick=ttheme-project@ttheme/lucky-star/hiiragi-kagami color=0
 art=$'\e]8;;https://www.pixiv.net/artworks/123\e\\pixiv 123\e]8;;\e\\'
 TTHEME_ADAPTER=ghostty __tt_pv_bg_credit 80
-[[ $REPLY == "by inkwell, paperboat"*"⧉ $art"*"⧉ "$'\e]8;;'"$bgurl[ttheme-project@ttheme/lucky-star/hiiragi-kagami]"$'\e\\'"safebooru 400001"$'\e]8;;\e\\' ]] ||
+[[ $REPLY == "⧉ $art"*"⧉ "$'\e]8;;'"$bgurl[ttheme-project@ttheme/lucky-star/hiiragi-kagami]"$'\e\\'"safebooru 400001"$'\e]8;;\e\\' ]] ||
   { print -u2 "the picture's credit did not link its artwork and its post: ${(q+)REPLY}"; exit 1 }
-TTHEME_ADAPTER=ghostty __tt_pv_bg_credit 40
-[[ $REPLY == "by inkwell, paperboat"*"⧉ $art" ]] ||
+TTHEME_ADAPTER=ghostty __tt_pv_bg_credit 20
+[[ $REPLY == "⧉ $art" ]] ||
   { print -u2 "a narrower credit did not drop the post before the artwork: ${(q+)REPLY}"; exit 1 }
 TTHEME_ADAPTER=terminal-app __tt_pv_bg_credit 80
-[[ $REPLY == "by inkwell, paperboat  ⧉ pixiv 123  ⧉ safebooru 400001" ]] ||
+[[ $REPLY == "⧉ pixiv 123  ⧉ safebooru 400001" ]] ||
   { print -u2 "the picture's credit wrote terminal links where the terminal draws none, or dropped the pages preview opens itself: ${(q+)REPLY}"; exit 1 }
-TTHEME_ADAPTER=ghostty __tt_pv_bg_credit 30
-[[ $REPLY == "by inkwell, paperboat" ]] ||
-  { print -u2 "a narrow credit did not keep the artist over the pages: ${(q+)REPLY}"; exit 1 }
 TTHEME_ADAPTER=ghostty __tt_pv_bg_profiles 80
 [[ $REPLY == "inkwell ⧉ "$'\e]8;;https://x.com/inkwell\e\\x\e]8;;\e\\'*"paperboat ⧉ "$'\e]8;;https://www.pixiv.net/users/9\e\\pixiv\e]8;;\e\\'" ⧉ "$'\e]8;;https://x.com/paperboatart\e\\x\e]8;;\e\\' ]] ||
   { print -u2 "the picture's artists did not link their profiles: ${(q+)REPLY}"; exit 1 }
@@ -304,9 +301,10 @@ out=; __tt_pv_foot 200
   __tt_pv_focus
   [[ $shown == ttheme-project@ttheme/lucky-star/hiiragi-kagami ]] || { print -u2 "a size or position step in the panel never showed the picture again: '$shown'"; exit 1 }
 ) || exit 1
-msg=${(l:200::x:)} msgt=100 out=; __tt_pv_foot 80
-plain=${out//$'\e[K'/}
-(( ${(m)#plain} <= 80 )) || { print -u2 "a long preview message overran the bar: ${(m)#plain} columns"; exit 1 }
+msg=${(l:200::x:)} msgt=100 out=; __tt_pv_note 80
+plain=${out#*$'\e[K'}
+(( ${(m)#plain} <= 80 )) || { print -u2 "a long preview message overran its line: ${(m)#plain} columns"; exit 1 }
+msgt=0
 () {
   setopt localoptions extendedglob
   local row text

@@ -21,4 +21,4 @@ Settings                     │    ←→        Change the value          │
   Sticker    [on]  off
 
 Every palette in its dark mode
- [HELP]                                                                               ? / esc close
+ [PREVIEW (HELP)]                                                                     ? / esc close

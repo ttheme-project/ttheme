@@ -10,7 +10,7 @@ import { capped } from '../keycaps.ts'
 import type { Card, Scrolled } from '../palette-prompt.ts'
 import { framed, SEP } from '../parts.ts'
 import { MARKS } from '../style.ts'
-import { button, cap, EMPTY, MIN_ITEMS, more, whereOf } from './draw.ts'
+import { BROWSE, button, cap, EMPTY, MIN_ITEMS, more, whereOf } from './draw.ts'
 import type { Laid, Modal, Shown } from './model.ts'
 import { browseTopics } from './topics.ts'
 import type { Detail, Found, Row } from './types.ts'
@@ -184,7 +184,7 @@ export function foundDetail(b: Shown, row: Found, width: number): Detail {
 function question(b: Shown, modal: Exclude<Modal, { kind: 'help' }>): Bar {
   if (modal.kind === 'remove') {
     return {
-      badge: 'BROWSE',
+      badge: `${BROWSE} (REMOVE)`,
       lead: say.removeLead(modal.marketplace.id),
       short: say.removeShort(modal.marketplace.id),
       keys: [
@@ -199,7 +199,7 @@ function question(b: Shown, modal: Exclude<Modal, { kind: 'help' }>): Bar {
   const count = b.staged.count()
 
   return {
-    badge: 'BROWSE',
+    badge: `${BROWSE} (LEAVE)`,
     lead: say.leaveLead(count),
     short: say.leaveShort(count),
     keys: [
@@ -215,7 +215,7 @@ export function footer(b: Shown): Bar {
   const modal = b.modal
 
   if (modal) {
-    return modal.kind === 'help' ? modal.help.bar() : question(b, modal)
+    return modal.kind === 'help' ? modal.help.bar(BROWSE) : question(b, modal)
   }
 
   if (b.place === 'search') {
@@ -223,7 +223,7 @@ export function footer(b: Shown): Bar {
   }
 
   if (b.place === 'form') {
-    return { badge: 'BROWSE (ADD)', keys: [...b.form.keys(), ['?', 'keys']], right: ['esc', 'cancel'] }
+    return { badge: `${BROWSE} (ADD)`, keys: [...b.form.keys(), ['?', 'keys']], right: ['esc', 'cancel'] }
   }
 
   const filter = b.field.value
@@ -231,7 +231,7 @@ export function footer(b: Shown): Bar {
   const tail: Hint[] = [...(filter ? [['bksp', 'edit'] as Hint] : []), ['?', 'keys']]
 
   return {
-    badge: filter ? 'BROWSE (FILTER)' : 'BROWSE',
+    badge: filter ? `${BROWSE} (FILTER)` : BROWSE,
     ...(b.notice ? { lead: toned(b.p, b.notice.tone, b.notice.text) } : {}),
     keys: [...(b.place === 'panel' ? b.panel.keys(apply) : cardKeys(b, apply)), ...tail],
     ...(!filter && b.place === 'panel'

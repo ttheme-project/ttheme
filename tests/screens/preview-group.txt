@@ -20,5 +20,5 @@
 
 
 
-
- [GROUP] Saved  ~/ttheme/config.zsh                                                       esc close
+ Saved  ~/ttheme/config.zsh
+ [PREVIEW (GROUP)] ↑↓ move   space pick                                                   esc close

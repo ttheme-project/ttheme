@@ -27,10 +27,6 @@ export function tip(key: string): string {
   }
 }
 
-export function queryKeys(suggesting: boolean): string {
-  return suggesting ? '↑↓ pick  enter searches' : 'enter searches'
-}
-
 export function queryAsk(): string {
   return 'A tag, a post URL or an id, or drop a picture or ctrl+v'
 }

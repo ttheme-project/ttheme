@@ -397,7 +397,10 @@ test('a marketplace the form asked for and left, then added from Search, is adde
     ['bob@neon'],
   )
   assert.match(frames, /^ ▌ {2}● bob@neon .*Will add/m)
-  assert.match(frames.split(FRAME).findLast((frame) => frame.includes('[SEARCH]')) ?? '', /\[SEARCH\] enter back/)
+  assert.match(
+    frames.split(FRAME).findLast((frame) => frame.includes('[BROWSE (SEARCH)]')) ?? '',
+    /\[BROWSE \(SEARCH\)\] enter back/,
+  )
 })
 
 test('a failed update says so on its marketplace’s card, and the panel gives the reason', async () => {
@@ -527,7 +530,7 @@ test('Search marketplace opens a screen of its own that loads the marketplace li
   assert.match(frames, /^ +← Back +│ bob\/ttheme-neon +│$/m)
   assert.match(frames, /│ Neon palettes +│/)
   assert.match(frames, /│ {3}glow +│\n.*│ {3}haze +│/)
-  assert.match(frames, /\[SEARCH\] space add {3}enter add and go back {3}\? keys +esc back$/m)
+  assert.match(frames, /\[BROWSE \(SEARCH\)\] space add {3}enter add and go back {3}\? keys +esc back$/m)
 })
 
 test('a filter that matches no palette says so under the head rows', async () => {
@@ -631,7 +634,7 @@ test('a name lookup that failed stops saying so once the search text changes', a
     }),
   })
 
-  const last = frames.split(FRAME).findLast((frame) => frame.includes('[SEARCH]')) ?? ''
+  const last = frames.split(FRAME).findLast((frame) => frame.includes('[BROWSE (SEARCH)]')) ?? ''
   assert.match(frames, /│ the name service is away +│/)
   assert.match(last, /│ cannot reach the list +│/)
   assert.doesNotMatch(last, /the name service is away/)
@@ -696,7 +699,7 @@ test('enter on a listed marketplace adds it and goes back to its card, and ← B
   )
   const back = await drive([...SEARCH, 20, UP, '\r', 20, '\x1b'], { io: io({ index }) })
   assert.match(back.frames, /^ +\[← Back\] +│ Back to your marketplaces +│$/m)
-  assert.match(back.frames, /\[SEARCH\] enter back {3}\? keys +esc back$/m)
+  assert.match(back.frames, /\[BROWSE \(SEARCH\)\] enter back {3}\? keys +esc back$/m)
   assert.deepEqual(back.panel.adds, [])
 })
 
@@ -776,7 +779,7 @@ test('? shows the keys and marks over the list until ? or esc, typing filters th
   const ran = await drive(['?', ...'search'.split(''), '\r', '\x03'])
   assert.match(ran.frames, /▶ Marketplaces +enter on ⌕ Search +Find one on GitHub/)
   assert.doesNotMatch(ran.frames.split('\u0001').at(-2) ?? '', /space +Pick or unpick/)
-  assert.match(ran.last, /\[SEARCH\]/)
+  assert.match(ran.last, /\[BROWSE \(SEARCH\)\]/)
 })
 
 test('applying shows what the work reports and waits for it, and done stays until enter', async () => {
@@ -892,7 +895,7 @@ test('a marketplace added from Search that arrives after you went on to another 
 
   const after = frames
     .split(FRAME)
-    .filter((frame) => frame.includes('bob@neon') && !frame.includes('[SEARCH]'))
+    .filter((frame) => frame.includes('bob@neon') && !frame.includes('[BROWSE (SEARCH)]'))
     .at(-1)
 
   assert.match(after ?? '', /^ ▌ {2}● alice@pastel/m)

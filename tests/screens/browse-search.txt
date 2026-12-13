@@ -21,4 +21,4 @@
                                                    │                                              │
                                                    │                                              │
                                                    ╰──────────────────────────────────────────────╯
- [SEARCH] space load   ? keys                                                              esc back
+ [BROWSE (SEARCH)] space load   ? keys                                                     esc back

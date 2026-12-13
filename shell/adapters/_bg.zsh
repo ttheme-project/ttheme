@@ -765,7 +765,13 @@ __tt_pv_bg_pick() {
   at=${keys[(Ie)$cur]}
   (( at )) || at=1
   at=$(( (at - 1 + $1 + n) % n + 1 ))
-  __tt_pv_img $tune $keys[at]
+  __tt_pv_bg_take $keys[at]
+}
+
+__tt_pv_bg_take() {
+  local REPLY
+  (( ${${=bgpics[$tune]}[(Ie)$1]} )) || return 0
+  __tt_pv_img $tune $1
   tpick=$REPLY
   __tt_bg_load $tpick
   (( ${+tsnaps[$tpick]} )) || tsnaps[$tpick]="${bgsize[$tpick]} ${bgpos[$tpick]} ${bgop[$tpick]} ${bgoff[$tpick]}"
@@ -826,7 +832,7 @@ __tt_pv_bg_recolor() {
   __tt_pv_tune_stage
   __tt_pv_bg_commit $name
   __tt_pv_bg_reopen $name $was $row
-  __tt_pv_behind $name $was __tt_pv_bg_redone "$note" __tt_cli image $name $want $key
+  __tt_pv_behind $name $was __tt_pv_bg_restyled "$note" __tt_cli image $name $want $key
   pvjobwant=$want
 }
 
@@ -858,7 +864,7 @@ __tt_pv_bg_reedge() {
   __tt_pv_tune_stage
   __tt_pv_bg_commit $name
   __tt_pv_bg_reopen $name $was $row
-  __tt_pv_behind $name $was __tt_pv_bg_redone "$note" __tt_cli image $name $want $key
+  __tt_pv_behind $name $was __tt_pv_bg_restyled "$note" __tt_cli image $name $want $key
   [[ $want == follow ]] || pvjobwant=edge:$want
 }
 
@@ -888,6 +894,12 @@ __tt_pv_bg_redone() {
   else
     tune="" tpick="" tsnaps=() bgname=""
   fi
+  return 0
+}
+
+__tt_pv_bg_restyled() {
+  __tt_pv_bg_redone "$@"
+  (( $3 )) || msg="" msgt=0
   return 0
 }
 
@@ -1025,11 +1037,23 @@ __tt_pv_bg_panel() {
   done
 }
 
+__tt_pv_bg_fit() {
+  local -i tr=$1 tc show
+  tc=$(( (2 * tr * bgch * $2 + $3 * bgcw) / (2 * $3 * bgcw) ))
+  (( tc < TTHEME_PANEL[narrowest] )) && tc=$TTHEME_PANEL[narrowest]
+  (( tc > TTHEME_PANEL[widest] )) && tc=$TTHEME_PANEL[widest]
+  show=$(( $5 < TTHEME_PANEL[most] ? $5 : TTHEME_PANEL[most] ))
+  while (( show > 1 && show * (tc + TTHEME_PANEL[gap]) - 1 > $4 )); do
+    (( show-- ))
+  done
+  reply=($tc $show)
+}
+
 __tt_pv_bg_strip() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
   __tt_pv_bg_fresh $5
   local pal=$4 pick=$5 dir=$TTHEME_DATA/backgrounds cur thumb want sty top side bot cmd buf="" z=$TTHEME_SGR[reset] d=$TTHEME_SGR[dim] REPLY
-  local -a keys=(${=bgpics[$4]}) wh pd
+  local -a keys=(${=bgpics[$4]}) wh pd reply
   local -i r0=$1 col=$2 end=$3 n=${#keys} at show tc tr=$TTHEME_PANEL[strip] gap=$TTHEME_PANEL[gap] i k x r id slot first
   bgframe=""
   if (( n < 1 )); then
@@ -1046,13 +1070,10 @@ __tt_pv_bg_strip() {
     return 0
   fi
   wh=(${=bgdim[$dir/$pd[2]]})
-  tc=$(( (2 * tr * bgch * wh[1] + wh[2] * bgcw) / (2 * wh[2] * bgcw) ))
-  (( tc < 4 )) && tc=4
-  (( tc > 16 )) && tc=16
-  show=$(( n < TTHEME_PANEL[most] ? n : TTHEME_PANEL[most] ))
-  while (( show > 1 && show * (tc + gap) - 1 > end - col )); do
-    (( show-- ))
-  done
+  __tt_pv_bg_fit $tr $wh[1] $wh[2] $(( end - col )) $n
+  tc=$reply[1] show=$reply[2]
+  __tt_pv_bg_fit $TTHEME_PANEL[short] $wh[1] $wh[2] $(( end - col )) $n
+  (( reply[2] > show )) && tr=$TTHEME_PANEL[short] tc=$reply[1] show=$reply[2]
   first=1
   (( n > show )) && first=$(( ((at - 1 - show / 2) % n + n) % n + 1 ))
   for (( i = 0; i < show; i++ )); do
@@ -1060,12 +1081,18 @@ __tt_pv_bg_strip() {
     x=$(( col + i * (tc + gap) ))
     slot=$(( i + 1 ))
     if (( k == at )); then
-      sty=$TTHEME_SGR[bold]$ac top="┏${(l:tc::━:)}┓" side="┃" bot="┗${(l:tc::━:)}┛"
-      bgframe="$(( r0 + 1 )) $x $tc $pick"
+      sty=$d top="┏${(l:tc::━:)}┓" side="┃" bot="┗${(l:tc::━:)}┛"
+      (( tfocus == 1 && tf == 6 )) && sty=$TTHEME_SGR[bold]$ac
+    elif [[ $mhov == "tepic $keys[k]" ]]; then
+      sty=$ac top="╭${(l:tc::─:)}╮" side="│" bot="╰${(l:tc::─:)}╯"
+      bgframe="$(( r0 + 1 )) $x $tc $tr $pick"
     else
       sty=$d top="╭${(l:tc::─:)}╮" side="│" bot="╰${(l:tc::─:)}╯"
     fi
     buf+=$'\e['$(( r0 + 1 ))';'$x'H'$sty$top$z$'\e['$(( r0 + tr + 2 ))';'$x'H'$sty$bot$z
+    for (( r = 1; r <= tr + 2; r++ )); do
+      pvz+=("$(( r0 + r )) $x $(( x + tc + 1 )) tepic $keys[k]")
+    done
     for (( r = 0; r < tr; r++ )); do
       buf+=$'\e['$(( r0 + 2 + r ))';'$x'H'$sty$side$z$'\e['$(( r0 + 2 + r ))';'$(( x + tc + 1 ))'H'$sty$side$z
     done
@@ -1105,7 +1132,7 @@ __tt_pv_bg_orbit() {
   [[ -n $bgframe ]] || return 0
   (( TTHEME_PALETTES_IN )) || __tt_palettes
   local -a at=(${=bgframe})
-  local -i r=$at[1] c=$at[2] w=$(( at[3] + 2 )) h=$(( TTHEME_PANEL[strip] + 2 )) n tip i y x
+  local -i r=$at[1] c=$at[2] w=$(( at[3] + 2 )) h=$(( at[4] + 2 )) n tip i y x
   local buf="" z=$TTHEME_SGR[reset] on=$TTHEME_SGR[bold]$TTHEME_SGR[accent] off=$TTHEME_SGR[dim]$TTHEME_SGR[accent] sty g
   n=$(( 2 * w + 2 * h - 4 ))
   tip=$(( $1 * TTHEME_PANEL[step] % n ))

@@ -21,4 +21,4 @@ Settings
   Sticker    [on]  off
 
 Every palette in its dark mode
- [SETTINGS] ↑↓ move   ←→ change   enter save                                             esc cancel
+ [PREVIEW (SETTINGS)] ↑↓ move   ←→ change   enter save                                   esc cancel

@@ -194,7 +194,7 @@ test('a picture forgotten while it is being prepared takes its Preparing line wi
   assert.equal(view.shown, undefined)
 })
 
-test('a picture that failed to arrive keeps its reason on the foot after another notice came and went', async () => {
+test('a picture that failed to arrive keeps its reason above the bar after another notice came and went', async () => {
   const { view, trial, drawn } = bench([7], () => Promise.reject(new Error('connection reset')))
   trial.select()
 
@@ -205,8 +205,8 @@ test('a picture that failed to arrive keeps its reason on the foot after another
   assert.deepEqual(view.work, { step: 'failed', key: postKey(LOCAL, 7), reason: 'local: connection reset' })
   view.notice = { text: 'Already in the queue', tone: 'info' }
   view.notice = undefined
-  const foot = renderFind(view, 100, 30).lines.at(-1) ?? ''
-  assert.match(foot, /local: connection reset, enter tries again/)
+  const note = renderFind(view, 100, 30).lines.at(-2) ?? ''
+  assert.match(note, /local: connection reset, enter tries again/)
 })
 
 test('a picture that failed to arrive lands like one that showed, so nothing waits on it', async () => {

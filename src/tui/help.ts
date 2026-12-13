@@ -161,14 +161,14 @@ export class Help {
     this.step(step, false)
   }
 
-  bar(): Bar {
+  bar(area: string): Bar {
     const keys: Hint[] = [
       ...(this.shown().length > 1 ? [['↑↓', helpChoose()] as Hint] : []),
       ...(this.chosen() ? [['enter', helpRun()] as Hint] : []),
     ]
 
     return {
-      badge: helpBadge(),
+      badge: helpBadge(area),
       keys: [...keys, ['type', helpToFilter()]],
       right: this.filter.value ? ['esc', helpClear()] : ['? / esc', helpClose()],
     }

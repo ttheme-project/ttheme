@@ -12,8 +12,9 @@ import {
   frameCells,
   orbitLit,
   STRIP,
+  type StripFit,
   stripFirst,
-  stripShown,
+  stripFit,
   TUNE,
   TUNE_COLORINGS,
   TUNE_EDGES,
@@ -400,6 +401,9 @@ export const HELD = { cols: 10, rows: 3, pitch: 12, top: 4 }
 const GRID_TOP = HELD.top + HELD.rows + 1
 const HELD_ID = 2 ** 30
 const STRIP_ID = HELD_ID + 2 ** 20
+const PICTURE = 'PICTURE'
+const TRY_BADGE = `${PICTURE} (PREVIEW)`
+const SEARCH_BADGE = `${PICTURE} (SEARCH)`
 export const TRY_ID = 2 ** 31
 const BELOW_BG = -1073741826
 const SMALL = 1600
@@ -538,8 +542,8 @@ function lit(ansi: number): string {
 function reference(text: string, sgr: string, url: string | undefined, mark: string): Part[] {
   return url
     ? [
-        [`${MARKS.link} `, mark, undefined, { kind: 'link', url }],
-        [text, sgr, url],
+        [`${MARKS.link} `, mark, url],
+        [text, sgr, url, { kind: 'link', url }],
       ]
     : [[text, sgr]]
 }
@@ -580,7 +584,7 @@ const SPOT_LOOKS: Partial<Record<FindSpot['kind'], Look>> = {
   chip: LOOKS.flat,
   scene: LOOKS.flat,
   choice: LOOKS.flat,
-  link: LOOKS.bold,
+  link: LOOKS.flat,
   suggest: LOOKS.bold,
   field: LOOKS.bold,
   query: LOOKS.soft,
@@ -620,6 +624,7 @@ export function findHovers(view: FindView, spot: FindSpot | undefined): boolean 
     case 'try':
     case 'tune':
       return (
+        kind === 'tile' ||
         kind === 'scene' ||
         kind === 'field' ||
         kind === 'track' ||
@@ -778,6 +783,14 @@ function foot(line: Line, cols: number, spec: Foot): void {
   }
 }
 
+function noteLine(lines: Line[], rows: number, cols: number, note: Part[] | undefined): number {
+  if (!note) {
+    return 0
+  }
+
+  return (lines[rows - 2]?.run(0, clipParts(note, cols - 1)) ?? 0) + 3
+}
+
 function roleSgr(role: string, view: Seen): string {
   if (role === 'd') {
     return D
@@ -918,12 +931,34 @@ function artistParts(artists: readonly string[], profiles: Record<string, Profil
   ])
 }
 
-export function creditLinks(info: Info | undefined): string[] {
+export function creditRows(info: Info | undefined): string[][] {
   return [
-    info?.page,
-    info?.source ? info.link : undefined,
-    ...(info?.artists ?? []).flatMap((name) => (pagesOf(info?.profiles ?? {}, name) ?? []).map((link) => link.url)),
-  ].filter((url): url is string => Boolean(url))
+    info?.page ? [info.page] : [],
+    info?.source && info.link ? [info.link] : [],
+    (info?.artists ?? []).flatMap((name) => (pagesOf(info?.profiles ?? {}, name) ?? []).map((link) => link.url)),
+  ].filter((row) => row.length > 0)
+}
+
+export function creditLinks(info: Info | undefined): string[] {
+  return creditRows(info).flat()
+}
+
+export function creditStep(info: Info | undefined, at: number, down: number, across: number): number | undefined {
+  const rows = creditRows(info)
+  const starts = rows.map((_, r) => rows.slice(0, r).reduce((n, row) => n + row.length, 0))
+
+  const row = Math.max(
+    0,
+    starts.findLastIndex((start) => start <= at),
+  )
+
+  const length = rows[row]?.length ?? 0
+
+  if (down !== 0) {
+    return starts[row + down]
+  }
+
+  return (starts[row] ?? 0) + Math.max(0, Math.min(length - 1, at - (starts[row] ?? 0) + across))
 }
 
 export function linkFocus(view: Pick<Seen, 'mode' | 'info' | 'tiles' | 'focus'>): number | undefined {
@@ -937,7 +972,7 @@ export function linkFocus(view: Pick<Seen, 'mode' | 'info' | 'tiles' | 'focus'>)
   return Math.min(link.at, count - 1)
 }
 
-function credits(lines: Line[], row: number, col: number, view: Seen, accent: string): void {
+function credits(lines: Line[], row: number, mark: number, at: number, end: number, view: Seen, accent: string): void {
   const info = view.info
   const artists = info?.artists ?? []
   const site = siteColor(view.tiles[view.focus]?.siteAnsi ?? view.siteAnsi)
@@ -951,16 +986,24 @@ function credits(lines: Line[], row: number, col: number, view: Seen, accent: st
   ]
 
   said.forEach(([label, value], i) => {
+    const before = links
+
     const parts = value.map((part): Part => {
-      if (part[2] === undefined) {
+      if (part[3]?.kind !== 'link') {
         return part
       }
 
       return links++ === focused ? [part[0], open('pill'), part[2], part[3]] : part
     })
 
-    lines[row + i]?.put(col, label, D)
-    lines[row + i]?.run(col + 12, parts)
+    const here = focused !== undefined && focused >= before && focused < links
+
+    if (here) {
+      lines[row + i]?.put(mark, MARKS.focus, accent)
+    }
+
+    lines[row + i]?.put(mark + 2, label, here ? B : D)
+    lines[row + i]?.run(at, clipParts(parts, end - at + 1))
   })
 }
 
@@ -1016,7 +1059,8 @@ function details(lines: Line[], row: number, col: number, room: number, maxRow: 
 const TUNE_WIDE = 44
 const TUNE_WIDEST = 64
 const TUNE_BESIDE = SAMPLE_REACH + TUNE_WIDE + 4
-const TUNE_THUMB = Math.round((TILE.cols * STRIP.rows) / TILE.rows)
+const TUNE_PER_ROW = TILE.cols / TILE.rows
+const TUNE_THUMB = Math.round(TUNE_PER_ROW * STRIP.rows)
 const ROUND = ['╭', '─', '╮', '│', '╰', '╯'] as const
 const HEAVY = ['┏', '━', '┓', '┃', '┗', '┛'] as const
 
@@ -1045,6 +1089,11 @@ function opacityText(opacity: number): string {
   return opacity.toFixed(2)
 }
 
+interface PanelDrawn {
+  spun: boolean
+  sourced: boolean
+}
+
 function tunePanel(
   lines: Line[],
   images: Placement[],
@@ -1054,21 +1103,34 @@ function tunePanel(
   rows: number,
   view: Seen,
   accent: string,
-): void {
+): PanelDrawn {
   const tall = rows - top >= 24
   const head = top + 1
   const r0 = top + (tall ? STRIP.rows + 5 : 2)
   const col = left + 2
   const end = left + wide - 3
   const tuning = view.mode.on === 'tune' ? view.mode : undefined
-  const browsing = tuning === undefined
+  const onLinks = linkFocus(view) !== undefined
+  const browsing = tuning === undefined && !onLinks
+  const sourced = r0 + 13 < rows - 2
 
   for (let r = head; r < r0 + 8; r++) {
     lines[r]?.put(left + 1, ' '.repeat(wide - 2))
   }
 
-  frameBox(lines, top, left, r0 + 9 - top, wide, accent)
-  lines[top]?.run(left + 2, [[' Picture ', B + accent]])
+  frameBox(lines, top, left, r0 + 9 - top, wide, onLinks ? D : accent)
+  lines[top]?.run(left + 2, [[' Picture ', onLinks ? D : B + accent]])
+
+  if (sourced) {
+    for (let r = r0 + 10; r < r0 + 13; r++) {
+      lines[r]?.put(left + 1, ' '.repeat(wide - 2))
+    }
+
+    frameBox(lines, r0 + 9, left, 5, wide, onLinks ? accent : D)
+    lines[r0 + 9]?.run(left + 2, [[' Source ', onLinks ? B + accent : D]])
+    credits(lines, r0 + 10, col, col + TUNE_VALUE_AT, end, view, accent)
+  }
+
   lines[top]?.right(end + 1, [[` ${clip(view.palette, wide - 16)} `, accent]])
 
   if (browsing) {
@@ -1077,18 +1139,23 @@ function tunePanel(
 
   lines[head]?.put(col + 2, 'Pictures', browsing ? B : D, undefined, { kind: 'field', field: -1 })
   lines[head]?.right(end + 1, [[`${view.focus + 1}/${view.tiles.length}`, D]])
+  let spun = false
 
   if (tall) {
-    const shown = pictureStrip(lines, images, head, col, end, view.tiles, view.focus, TUNE_THUMB, accent)
+    const fit = stripFit(view.tiles.length, TUNE_PER_ROW, end - col)
 
     for (let r = head + 1; r <= head + STRIP.rows + 2; r++) {
       lines[r]?.mark(col, end - col + 1, { kind: 'field', field: -1 })
     }
 
+    const over = findHovers(view, { kind: 'tile', index: 0 }) ? view.pointer : undefined
+    const shown = pictureStrip(lines, images, head, col, view.tiles, view.focus, fit, browsing, accent, over)
+
     const tile = view.tiles[view.focus]
 
     if (tile && pictureBusy(view, tile.key) && (redrawing(view, tile.key) || loaderFade(view) > 0)) {
-      frameSpinner(lines, head + 1, shown, TUNE_THUMB, beat(view), accent)
+      frameSpinner(lines, head + 1, shown, fit, beat(view), accent)
+      spun = true
     }
   }
 
@@ -1109,6 +1176,8 @@ function tunePanel(
     },
     accent,
   )
+
+  return { spun, sourced }
 }
 
 function frameEdge(w: number, h: number): [number, number, string][] {
@@ -1130,8 +1199,8 @@ function frameEdge(w: number, h: number): [number, number, string][] {
   ]
 }
 
-function frameSpinner(lines: Line[], row: number, col: number, thumb: number, tick: number, accent: string): void {
-  const edge = frameEdge(thumb + 2, STRIP.rows + 2)
+function frameSpinner(lines: Line[], row: number, col: number, fit: StripFit, tick: number, accent: string): void {
+  const edge = frameEdge(fit.cols + 2, fit.rows + 2)
   const tip = (tick * STRIP.step) % edge.length
 
   edge.forEach(([down, across, glyph], i) => {
@@ -1140,7 +1209,7 @@ function frameSpinner(lines: Line[], row: number, col: number, thumb: number, ti
 }
 
 export function drawnFrameSpinner(
-  thumb: number,
+  fit: StripFit,
   tick: number,
   cols: number,
   rows: number,
@@ -1148,7 +1217,7 @@ export function drawnFrameSpinner(
   col: number,
 ): string[] {
   const lines = Array.from({ length: rows }, () => new Line(cols))
-  frameSpinner(lines, row, col, thumb, tick, open('accent'))
+  frameSpinner(lines, row, col, fit, tick, open('accent'))
 
   return lines.map((line) => line.render())
 }
@@ -1158,13 +1227,14 @@ function pictureStrip(
   images: Placement[],
   head: number,
   col: number,
-  end: number,
   tiles: readonly Pick<Tile, 'thumb'>[],
   focus: number,
-  thumb: number,
+  fit: StripFit,
+  lit: boolean,
   accent: string,
+  over?: { row: number; col: number },
 ): number {
-  const show = stripShown(tiles.length, thumb, end - col)
+  const { show, cols: thumb, rows } = fit
   const first = stripFirst(focus, tiles.length, show)
   const pitch = thumb + STRIP.gap
 
@@ -1173,10 +1243,19 @@ function pictureStrip(
     const current = first + i === focus
     const path = tiles[first + i]?.thumb
 
-    frameBox(lines, head + 1, x, STRIP.rows + 2, thumb + 2, current ? B + accent : D, current ? HEAVY : ROUND)
+    const hovered =
+      over !== undefined && over.row > head && over.row <= head + rows + 2 && over.col >= x && over.col <= x + thumb + 1
+
+    const sgr = current ? (lit ? B + accent : D) : hovered ? accent : D
+
+    frameBox(lines, head + 1, x, rows + 2, thumb + 2, sgr, current ? HEAVY : ROUND)
+
+    for (let r = head + 1; r <= head + rows + 2; r++) {
+      lines[r]?.mark(x, thumb + 2, { kind: 'tile', index: first + i })
+    }
 
     if (path) {
-      images.push({ id: STRIP_ID + i, path, row: head + 2, col: x + 1, cols: thumb, rows: STRIP.rows, z: -1 })
+      images.push({ id: STRIP_ID + i, path, row: head + 2, col: x + 1, cols: thumb, rows, z: -1 })
     }
   }
 
@@ -1186,7 +1265,7 @@ function pictureStrip(
 export function drawnPictureStrip(
   count: number,
   focus: number,
-  thumb: number,
+  perRow: number,
   cols: number,
   rows: number,
   head: number,
@@ -1195,7 +1274,7 @@ export function drawnPictureStrip(
 ): string[] {
   const lines = Array.from({ length: rows }, () => new Line(cols))
   const tiles = Array.from({ length: count }, () => ({}))
-  pictureStrip(lines, [], head, col, end, tiles, focus, thumb, open('accent'))
+  pictureStrip(lines, [], head, col, tiles, focus, stripFit(count, perRow, end - col), true, open('accent'))
 
   return lines.map((line) => line.render())
 }
@@ -1474,12 +1553,9 @@ function query(line: Line, cols: number, view: Seen, accent: string): void {
       ['█', accent],
     ])
 
-    const hint = capped(`${SEP}${say.queryKeys(Boolean(view.query.suggest))}`)
-    line.put(
-      c,
-      view.query.text ? hint : `${capped(`${SEP}${say.queryAsk()}${SEP}`)}${view.tag || capped('esc back')}`,
-      D,
-    )
+    if (!view.query.text) {
+      line.put(c, capped(`${SEP}${say.queryAsk()}${view.tag ? SEP : ''}`) + view.tag, D)
+    }
 
     return
   }
@@ -1548,7 +1624,7 @@ function failedOn(view: Seen, key: number): boolean {
   return view.work?.step === 'failed' && view.work.key === key
 }
 
-function status(view: Seen, loading?: Part): Part[] | undefined {
+function status(view: Seen, loading?: Part, spun = false): Part[] | undefined {
   const { work } = view
   const [installing] = view.queue
 
@@ -1578,11 +1654,11 @@ function status(view: Seen, loading?: Part): Part[] | undefined {
     )
   }
 
-  if (work?.step === 'cut') {
+  if (work?.step === 'cut' && !spun) {
     return mention(`${spin(view)} ${say.cuttingOut(named(work.key))}${behind}`, work.key, WARN)
   }
 
-  if (work?.step === 'prepare') {
+  if (work?.step === 'prepare' && !spun) {
     return mention(`${spin(view)} ${say.preparing(named(work.key))}${behind}`, work.key, WARN)
   }
 
@@ -1686,7 +1762,9 @@ function loader(lines: (Line | undefined)[], top: number, height: number, room: 
 function redrawing(view: Seen, key: number): boolean {
   const { redraw } = view
 
-  return redraw?.key === key && (!redraw.done || view.beat - redraw.from < frameCells(TUNE_THUMB) / STRIP.step)
+  return (
+    redraw?.key === key && (!redraw.done || view.beat - redraw.from < frameCells(TUNE_THUMB, STRIP.rows) / STRIP.step)
+  )
 }
 
 function pictureBusy(view: Seen, key: number): boolean {
@@ -1847,7 +1925,9 @@ function grid(
       const room = TILE.cols - (tile.mates.length > 0 ? 1 : 0)
       inside[r0 + 10]?.run(
         c0 + 1,
-        partsWidth(row) > room ? row.map(([text, sgr, link]): Part => [text.replace(/^(\S) $/, '$1'), sgr, link]) : row,
+        partsWidth(row) > room
+          ? row.map(([text, sgr, link, spot]): Part => [text.replace(/^(\S) $/, '$1'), sgr, link, spot])
+          : row,
       )
 
       if (tile.mates.length > 0) {
@@ -1882,26 +1962,18 @@ function grid(
   }
 
   const quiet = view.hunt !== undefined && view.tiles.length === 0
-
-  if (quiet && !view.notice) {
-    const key = need(TIPS[Math.floor(beat(view) / TIP_BEATS) % TIPS.length], 'a tip')
-    lines[rows - 2]?.run(0, [
-      [say.tipLead(), D],
-      [cap(key), B],
-      [` ${say.tip(key)}`, D],
-    ])
-  }
-
+  const stage = loading(view, waiting, shown)
+  const used = noteLine(lines, rows, cols, status(view, stage))
   const above = view.top * perRow
   const more = view.tiles.length - (view.top + rowsVis) * perRow
-  const scroll = [...(above > 0 ? [moreOf(-1, above)] : []), ...(more > 0 ? [moreOf(1, more)] : [])]
+  const scroll = [...(above > 0 ? [moreOf(-1, above)] : []), ...(more > 0 ? [moreOf(1, more)] : [])].join('   ')
 
-  if (scroll.length > 0) {
-    lines[rows - 2]?.put(0, scroll.join('   '), D)
+  if (scroll && used + width(scroll) <= cols) {
+    lines[rows - 2]?.put(used, scroll, D)
   }
 
   if (view.keyed && !quiet && !view.query) {
-    gridKeys(lineAt(lines, rows - 2), cols, width(scroll.join('   ')), view)
+    gridKeys(lineAt(lines, rows - 2), cols, used + width(scroll), view)
   }
 
   if (!view.hunt && view.tiles.length === 0 && !view.notice && view.tag) {
@@ -1914,14 +1986,34 @@ function grid(
     )
   }
 
-  const stage = loading(view, waiting, shown)
-  const lead = status(view, stage)
   const closing = layerOf(view).on === 'closing'
+  const tip = need(TIPS[Math.floor(beat(view) / TIP_BEATS) % TIPS.length], 'a tip')
+
+  const tipParts: Part[] = [
+    [say.tipLead(), D],
+    [cap(tip), B],
+    [` ${say.tip(tip)}`, D],
+  ]
+
+  if (view.query && !closing) {
+    foot(lineAt(lines, rows - 1), cols, {
+      badge: `${PICTURE} (TAG)`,
+      keys: [
+        ...(view.query.suggest ? ([['↑↓', 'pick']] as [string, string][]) : []),
+        ['enter', 'search'],
+        ['ctrl+v', 'paste'],
+      ],
+      right: ['esc', 'back'],
+    })
+
+    return waiting
+  }
+
   foot(lineAt(lines, rows - 1), cols, {
-    badge: 'PICTURE SEARCH',
-    lead,
+    badge: SEARCH_BADGE,
+    ...(quiet && !closing ? { lead: tipParts } : {}),
     keys:
-      closing || (quiet && lead?.[0] === stage)
+      closing || quiet
         ? []
         : [
             ['←↑↓→', 'move'],
@@ -1981,26 +2073,41 @@ function trial(lines: Line[], images: Placement[], cols: number, rows: number, v
     ])
   }
 
-  credits(lines, 1, 2, view, accent)
-
   const beside = cols >= TUNE_BESIDE
   const wide = Math.min(TUNE_WIDEST, cols - SAMPLE_REACH - 4)
-
-  if (beside) {
-    tunePanel(lines, images, 1, cols - 2 - wide, wide, rows, view, accent)
-  }
-
   const layer = layerOf(view)
   const tuning = view.mode.on === 'tune' ? view.mode : undefined
   const enter = failedOn(view, tile.key) ? 'try again' : 'install'
 
-  if (tuning && !beside) {
-    tunePanel(lines, images, 5, 2, Math.min(cols - 4, 60), rows, view, accent)
-  } else if (view.details) {
-    details(lines, 5, 2, Math.min(cols - 4, Math.max(48, Math.floor(cols * 0.55))), rows - 2, view)
-  } else {
-    specimen(lines, 7, 2, (beside ? cols - wide - 2 : cols) - 4, rows - 2, view, accent)
+  const panel =
+    beside || tuning
+      ? tunePanel(
+          lines,
+          images,
+          beside ? 1 : 5,
+          beside ? cols - 2 - wide : 2,
+          beside ? wide : Math.min(cols - 4, 60),
+          rows,
+          view,
+          accent,
+        )
+      : ({ spun: false, sourced: false } satisfies PanelDrawn)
+
+  const lift = panel.sourced && beside ? 3 : 0
+
+  if (!panel.sourced) {
+    credits(lines, 1, 0, 14, cols - 1, view, accent)
   }
+
+  if (view.details && (beside || !tuning)) {
+    details(lines, 5 - lift, 2, Math.min(cols - 4, Math.max(48, Math.floor(cols * 0.55))), rows - 3, view)
+  } else if (beside || !tuning) {
+    specimen(lines, 7 - lift, 2, (beside ? cols - wide - 2 : cols) - 4, rows - 3, view, accent)
+  }
+
+  const { spun } = panel
+
+  noteLine(lines, rows, cols, status(view, undefined, spun))
 
   const laid = shown ?? (view.sketch?.id === tile.key ? view.sketch : view.shown)
 
@@ -2010,8 +2117,7 @@ function trial(lines: Line[], images: Placement[], cols: number, rows: number, v
 
   if (tuning) {
     foot(lineAt(lines, rows - 1), cols, {
-      badge: 'PICTURE EDIT',
-      lead: status(view),
+      badge: TRY_BADGE,
       keys: [
         ['↑↓', 'move'],
         ['←→', 'change'],
@@ -2035,10 +2141,8 @@ function trial(lines: Line[], images: Placement[], cols: number, rows: number, v
     return
   }
 
-  const lead = status(view)
   foot(lineAt(lines, rows - 1), cols, {
-    badge: 'PICTURE PREVIEW',
-    lead,
+    badge: TRY_BADGE,
     keys:
       layer.on === 'closing'
         ? []
@@ -2559,7 +2663,7 @@ function panel(lines: Line[], cols: number, rows: number, view: Seen, shown: Pan
   })
   lines[y + h - 1]?.put(x, `╰${'─'.repeat(w - 2)}╯`)
   const { keys, right } = panelKeys(shown, view.settings[at])
-  foot(lineAt(lines, rows - 1), cols, { keys, right })
+  foot(lineAt(lines, rows - 1), cols, { badge: `${PICTURE} (SETTINGS)`, keys, right })
 }
 
 function accountDialog(ask: AccountAsk, cols: number): string[] {
@@ -2610,7 +2714,7 @@ function accountDialog(ask: AccountAsk, cols: number): string[] {
 }
 
 function helpOver(lines: Line[], cols: number, rows: number, help: Help) {
-  const { badge, keys, right } = help.bar()
+  const { badge, keys, right } = help.bar(PICTURE)
   foot(lineAt(lines, rows - 1), cols, { badge, keys, ...(right ? { right } : {}) })
   const box = help.box(painter(true), cols, rows - 1)
 
@@ -2703,7 +2807,7 @@ export function renderFind(told: FindView, cols: number, rows: number): Frame {
     lines[rows - 2] = new Line(cols)
     lines[rows - 1] = new Line(cols)
     foot(lineAt(lines, rows - 1), cols, {
-      badge: 'PICTURE SEARCH',
+      badge: `${PICTURE} (ACCOUNT)`,
       keys: [
         ['↑↓', 'move'],
         ['enter', 'save'],

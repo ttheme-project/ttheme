@@ -21,4 +21,4 @@
                                                          │    ↻ Auto-update           on          │
                                                          │    × Remove marketplace                │
                                                          ╰────────────────────────────────────────╯
- [BROWSE] Apply 1 change before you leave?   y apply   n discard                           esc stay
+ [BROWSE (LEAVE)] Apply 1 change before you leave?   y apply   n discard                   esc stay

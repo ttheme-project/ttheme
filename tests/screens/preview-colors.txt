@@ -21,4 +21,4 @@ Settings
   Sticker    [on]  off
 
 New pictures are tinted in the palette's color
- [SETTINGS] ↑↓ move   ←→ change   enter save                                             esc cancel
+ [PREVIEW (SETTINGS)] ↑↓ move   ←→ change   enter save                                   esc cancel

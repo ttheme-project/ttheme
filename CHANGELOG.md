@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.2.126
+
 - In kitty, WezTerm, iTerm2 and Contour, a tab wearing a palette other than your default now draws selected text in that palette's text color, and in kitty the letter under the cursor in its background, as the palette's own theme does. Before, both stayed in your default palette's colors, which could be hard to read on the other palette's selection or cursor. Ghostty and Rio take no selected text color from a program, so there a tab keeps your default palette's.
 - In iTerm2, kitty, Konsole 26.08.3 or later and Windows Terminal, each tab in the tab bar now takes the cursor color of the palette it wears, so you can tell your tabs' palettes apart at a glance. iTerm2 and Konsole carry it in each `ttheme:` profile and kitty in ttheme's watcher, so turning it off gives your own tab colors back exactly; Konsole takes a change once it restarts. In Windows Terminal a tab whose profile sets its own `tabColor` keeps it, and a color you pick by hand always wins. Set `TTHEME_TAB_COLOR` to `off` in `ttheme config` to leave tabs to your profile and config.
 - While a command such as `add`, `update` or `sync` waits on a download or a redraw, the tab shows a progress bar where your terminal draws one: Ghostty 1.2 or later, iTerm2 3.6.6 or later, a WezTerm build from February 2025 or later, Windows Terminal, Rio, Contour and Konsole 26.04 or later. It fills as pictures download and marketplaces answer, and it goes away when the wait ends, even on `ctrl+c`. kitty gets none yet: it tells a program no version, and kitty 0.37 or earlier would post the bar as a notification.

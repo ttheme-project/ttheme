@@ -11,7 +11,6 @@ import {
 } from '../../core/builder-layout.ts'
 import { contrast, type Hex, isHex, type Oklch } from '../../core/color.ts'
 import { boundOf, check, GATE_RULES, measure, missedRules, shownOf } from '../../core/contrast.ts'
-import { CODE } from '../../core/draft.ts'
 import { fixGate } from '../../core/fix.ts'
 import { need } from '../../core/need.ts'
 import { type Colors, grow, nudge, SEED_FIELDS, SEEDS, type Seeds } from '../../core/seeds.ts'
@@ -24,7 +23,6 @@ import {
   backToBuilder,
   based,
   copiedColor,
-  copiedExport,
   fixMoved,
   followNeedsAnsi,
   follows,
@@ -38,21 +36,20 @@ import {
   nothingToRedo,
   nothingToUndo,
   passesEveryCheck,
-  pasteShareCode,
   picturesNeed,
-  shareCodesUnread,
   tookPalette,
   tookShareCode,
   unbuilt,
 } from '../../messages/tui/palette-editor.ts'
 import type { Tone } from '../bar.ts'
-import { cycling, editing, LINE_KEYS } from '../behaviors.ts'
+import { cycling } from '../behaviors.ts'
 import { pastedRefs, type Start } from '../find/attach.ts'
 import { Help } from '../help.ts'
 import { lineStep } from '../keys.ts'
 import { type Action, ANY, dispatch } from '../kit/action.ts'
 import type { Component, Item, Snapshot as ScreenSnapshot } from '../kit/component.ts'
 import { dialog, form, listbox, textbox } from '../kit/components.ts'
+import { Dialogs, NAME_CHAR } from './dialogs.ts'
 import { History } from './history.ts'
 import { Swatches } from './swatches.ts'
 import { editorLegend, editorTopics } from './topics.ts'
@@ -90,10 +87,6 @@ function same(one: readonly Hex[], other: readonly Hex[]): boolean {
   return one.length === other.length && one.every((hex, i) => hex === other[i])
 }
 
-function lowered(key: string): string {
-  return key.length === 1 ? key.toLowerCase() : key
-}
-
 interface GateRow {
   ok: boolean | undefined
   label: string
@@ -120,8 +113,6 @@ export function gateRows(list: Hex[]): GateRow[] {
     }
   })
 }
-
-const NAME_CHAR = /^[a-z0-9@/-]$/
 
 const SPOT_WAYS = new Map<string, 'left' | 'right' | 'next' | 'previous'>([
   ['left', 'left'],
@@ -170,6 +161,7 @@ export class PaletteEditor {
   private readonly swatches: Swatches
   private readonly history: History
   private readonly tuner: Tuner
+  private readonly dialogs: Dialogs
 
   constructor(options: EditorOptions) {
     this.options = options
@@ -191,6 +183,17 @@ export class PaletteEditor {
       set: (slot, color, edit) => this.set(slot, color, edit),
       openHex: () => this.openHex(),
       linkKey: () => this.linkKey(),
+      apply: () => this.apply(),
+    })
+    this.dialogs = new Dialogs({
+      state: this,
+      options,
+      choices: () => this.choices(),
+      say: (text, tone) => this.say(text, tone),
+      take: (color, edit) => this.tuner.take(color, edit),
+      adopt: (choice) => this.adopt(choice),
+      edited: () => this.edited(),
+      openPalettes: () => this.openPalettes(),
       apply: () => this.apply(),
     })
     this.pictures = options.pictures ?? 0
@@ -439,9 +442,9 @@ export class PaletteEditor {
       case 'help':
         return modal.help.component()
       case 'quit':
-        return dialog('quit', this.quitActions(modal.focus), { value: modal.focus })
+        return dialog('quit', this.dialogs.quitActions(modal.focus), { value: modal.focus })
       case 'type':
-        return textbox('hex', modal.text, this.hexActions(modal.text))
+        return textbox('hex', modal.text, this.dialogs.hexActions(modal.text))
       case 'open': {
         const choices = this.choices()
 
@@ -450,11 +453,11 @@ export class PaletteEditor {
           items: () => choices.map(({ name }) => ({ value: name, label: name })),
         }
 
-        return listbox('open', names, this.openActions(modal), { text: modal.filter })
+        return listbox('open', names, this.dialogs.openActions(modal), { text: modal.filter })
       }
 
       case 'menu':
-        return dialog(modal.menu, this.menuActions(modal), { value: String(modal.entry) })
+        return dialog(modal.menu, this.dialogs.menuActions(modal), { value: String(modal.entry) })
       default:
         return this.baseOf([...this.preludeActions(), ...this.modeActions()])
     }
@@ -579,69 +582,6 @@ export class PaletteEditor {
     ]
   }
 
-  private quitActions(focus: 'yes' | 'no'): Action[] {
-    return [
-      { name: 'cancel', keys: ['esc'], run: () => this.closeModal() },
-      {
-        name: 'switch',
-        keys: ['tab', 'shift-tab', 'left', 'right', 'h', 'l'],
-        run: () => this.focusQuit(focus === 'yes' ? 'no' : 'yes'),
-      },
-      { name: 'yes', keys: ['y', 'Y'], run: () => this.quit(true) },
-      { name: 'no', keys: ['n', 'N'], run: () => this.quit(false) },
-      { name: 'confirm', keys: ['enter'], run: () => this.quit(focus === 'yes') },
-    ]
-  }
-
-  private hexActions(typed: string): Action[] {
-    return [
-      { name: 'cancel', keys: ['esc'], run: () => this.closeModal() },
-      { name: 'submit', keys: ['enter'], run: () => this.submitHex(typed) },
-      editing({
-        text: () => typed,
-        set: (text) => this.typing(text),
-        accept: (ch) => /^[0-9a-z#(),.% ]$/.test(ch) && typed.length < 28,
-        typed: lowered,
-      }),
-    ]
-  }
-
-  private openActions(modal: Modal & { kind: 'open' }): Action[] {
-    return [
-      { name: 'cancel', keys: ['esc'], run: () => this.closeModal() },
-      ...cycling(
-        { at: () => modal.pick, count: () => this.choices().length, to: (pick) => this.pickChoice(modal, pick) },
-        LINE_KEYS,
-        true,
-      ),
-      { name: 'choose', keys: ['enter'], run: () => this.takeChoice(modal) },
-      editing(
-        {
-          text: () => modal.filter,
-          set: (filter) => this.filterTo(filter),
-          accept: (ch) => NAME_CHAR.test(ch),
-          typed: lowered,
-        },
-        'filter',
-      ),
-    ]
-  }
-
-  private menuActions(modal: Modal & { kind: 'menu' }): Action[] {
-    return [
-      { name: 'close', keys: ['esc'], run: () => this.closeModal() },
-      ...cycling(
-        {
-          at: () => modal.entry,
-          count: () => (modal.menu === 'export' ? 3 : 2),
-          to: (entry) => this.entryAt(modal, entry),
-        },
-        ['down', 'up', 'j', 'k', 'ctrl-j', 'ctrl-k'],
-      ),
-      { name: 'choose', keys: ['enter'], run: () => this.choose(modal.entry) },
-    ]
-  }
-
   private openHelp(): void {
     this.modal = { kind: 'help', help: new Help(editorTopics(this), editorLegend(this)) }
   }
@@ -706,22 +646,6 @@ export class PaletteEditor {
 
   private fieldAt(field: number): void {
     this.field = field
-  }
-
-  private typing(text: string): void {
-    this.modal = { kind: 'type', text }
-  }
-
-  private pickChoice(modal: Modal & { kind: 'open' }, pick: number): void {
-    this.modal = { ...modal, pick }
-  }
-
-  private filterTo(filter: string): void {
-    this.modal = { kind: 'open', filter, pick: 0 }
-  }
-
-  private entryAt(modal: Modal & { kind: 'menu' }, entry: number): void {
-    this.modal = { ...modal, entry }
   }
 
   private moveRow(key: string): void {
@@ -855,44 +779,7 @@ export class PaletteEditor {
     return true
   }
 
-  private closeModal(): void {
-    this.modal = undefined
-  }
-
-  private focusQuit(focus: 'yes' | 'no'): void {
-    this.modal = { kind: 'quit', focus }
-  }
-
-  private quit(yes: boolean): void {
-    this.modal = undefined
-
-    if (yes) {
-      this.apply()
-    } else {
-      this.result = 'cancelled'
-    }
-  }
-
-  private submitHex(typed: string): void {
-    const color = parseColor(typed)
-
-    if (!color) {
-      this.say(notAColor(), 'error')
-
-      return
-    }
-
-    this.modal = undefined
-    this.tuner.take(color, 'hex')
-  }
-
-  private takeChoice(modal: Modal & { kind: 'open' }): void {
-    const choice = this.choices()[modal.pick]
-
-    if (!choice) {
-      return
-    }
-
+  private adopt(choice: Choice): void {
     this.history.remember('open')
     this.swatches.open(listOf(choice.colors))
     this.modal = undefined
@@ -1099,41 +986,7 @@ export class PaletteEditor {
   }
 
   choose(entry: number): void {
-    if (this.modal?.kind !== 'menu') {
-      return
-    }
-
-    const menu = this.modal.menu
-    this.modal = undefined
-
-    if (menu === 'import') {
-      if (entry === 0) {
-        this.openPalettes()
-      } else {
-        this.say(this.options.decode ? pasteShareCode(CODE) : shareCodesUnread(), this.options.decode ? 'info' : 'warn')
-      }
-
-      return
-    }
-
-    const exports = this.options.exports
-
-    if (!exports) {
-      return
-    }
-
-    try {
-      const edited = this.edited()
-      const code = exports.code(edited)
-      const what = entry === 0 ? 'code' : entry === 1 ? 'command' : 'file'
-
-      this.copied = {
-        text: entry === 0 ? code : entry === 1 ? `${exports.command} ${code}` : exports.toml(edited),
-        told: (how) => copiedExport(what, how),
-      }
-    } catch (error) {
-      this.say(error instanceof Error ? error.message : String(error), 'error')
-    }
+    this.dialogs.choose(entry)
   }
 
   private startInspect(): void {

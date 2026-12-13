@@ -424,7 +424,11 @@ export class Trial {
 
     if (key === 'left' || key === 'right' || key === 'h' || key === 'l') {
       const step = key === 'left' || key === 'h' ? -1 : 1
-      view.mode = { on: 'try', link: Math.max(0, Math.min(links.length - 1, at + step)) }
+      const tile = view.tiles[view.focus]
+
+      if (tile) {
+        view.mode = { on: 'try', link: { at: Math.max(0, Math.min(links.length - 1, at + step)), key: tile.key } }
+      }
     } else if (key === 'enter') {
       const url = links[at]
 
@@ -474,8 +478,10 @@ export class Trial {
     if (line !== undefined) {
       const next = panel.field + (line < 0 ? -1 : 1)
 
-      if (next < TUNE.colors && creditLinks(view.info).length > 0) {
-        view.mode = { on: 'try', link: 0 }
+      const tile = view.tiles[view.focus]
+
+      if (next < TUNE.colors && tile && creditLinks(view.info).length > 0) {
+        view.mode = { on: 'try', link: { at: 0, key: tile.key } }
       } else {
         view.mode = next < TUNE.colors || next > TUNE.opacity ? { on: 'try' } : { on: 'tune', field: next }
       }

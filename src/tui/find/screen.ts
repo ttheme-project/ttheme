@@ -141,7 +141,7 @@ export interface TunePanel {
   field: number
 }
 
-export type Mode = { on: 'grid' } | { on: 'try'; link?: number } | { on: 'tune'; field: number }
+export type Mode = { on: 'grid' } | { on: 'try'; link?: { at: number; key: number } } | { on: 'tune'; field: number }
 
 export type Work =
   | { step: 'fetch'; key: number; got: number; size: number }
@@ -926,11 +926,15 @@ export function creditLinks(info: Info | undefined): string[] {
   ].filter((url): url is string => Boolean(url))
 }
 
-export function linkFocus(view: Pick<Seen, 'mode' | 'info'>): number | undefined {
-  const at = view.mode.on === 'try' ? view.mode.link : undefined
+export function linkFocus(view: Pick<Seen, 'mode' | 'info' | 'tiles' | 'focus'>): number | undefined {
+  const link = view.mode.on === 'try' ? view.mode.link : undefined
   const count = creditLinks(view.info).length
 
-  return at === undefined || count === 0 ? undefined : Math.min(at, count - 1)
+  if (!link || count === 0 || link.key !== view.tiles[view.focus]?.key) {
+    return undefined
+  }
+
+  return Math.min(link.at, count - 1)
 }
 
 function credits(lines: Line[], row: number, col: number, view: Seen, accent: string): void {

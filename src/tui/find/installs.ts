@@ -120,7 +120,7 @@ export class Installs {
   }
 
   leave(code: number): void {
-    if (this.queue.length === 0 && !this.asked) {
+    if (this.queue.length === 0 && !this.waiting()) {
       this.finish(code)
 
       return
@@ -145,9 +145,15 @@ export class Installs {
   private rest(): void {
     const closing = this.view.closing
 
-    if (closing && this.queue.length === 0 && !this.asked && !this.signal.aborted) {
+    if (closing && this.queue.length === 0 && !this.waiting() && !this.signal.aborted) {
       this.finish(closing.code)
     }
+  }
+
+  private waiting(): boolean {
+    const asked = this.asked
+
+    return asked !== undefined && this.view.tiles[this.view.focus]?.key === asked.key && this.trial.bringing(asked.key)
   }
 
   install(touches = this.touches): void {
@@ -155,12 +161,14 @@ export class Installs {
     const tile = view.tiles[view.focus]
     const current = this.trial.current
 
-    if (!tile || current?.key !== tile.key || view.shown?.id !== tile.key) {
+    if (!tile) {
       return
     }
 
-    if (this.trial.presenting) {
-      this.asked = { key: tile.key, touches }
+    if (this.trial.presenting || current?.key !== tile.key || view.shown?.id !== tile.key) {
+      if (this.trial.bringing(tile.key)) {
+        this.asked = { key: tile.key, touches }
+      }
 
       return
     }

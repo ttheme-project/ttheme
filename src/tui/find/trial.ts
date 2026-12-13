@@ -120,6 +120,7 @@ interface Host {
 }
 
 interface Job {
+  key: number
   control: AbortController
   timer?: NodeJS.Timeout
   work?: Work
@@ -194,6 +195,10 @@ export class Trial {
 
   get presenting(): boolean {
     return this.showing !== undefined
+  }
+
+  bringing(key: number): boolean {
+    return this.job?.key === key || (this.showing !== undefined && this.current?.key === key)
   }
 
   enter(): void {
@@ -566,7 +571,7 @@ export class Trial {
   private begin(tile: Tile, wait: number): void {
     this.cancel()
     this.view.sticker = this.view.stickerDefault
-    const job: Job = { control: new AbortController() }
+    const job: Job = { key: tile.key, control: new AbortController() }
     this.job = job
 
     if (wait > 0) {
@@ -613,12 +618,12 @@ export class Trial {
       instead = await this.loaded(tile, pick, job)
     } catch (error) {
       if (this.job === job && !this.signal.aborted) {
-        this.job = undefined
         view.work = {
           step: 'failed',
           key: tile.key,
           reason: reason(site.name, error instanceof Error ? error : String(error)),
         }
+        this.ended(job)
       }
     }
 
@@ -636,6 +641,7 @@ export class Trial {
   private ended(job: Job): void {
     if (this.job === job) {
       this.job = undefined
+      this.landed()
     }
   }
 

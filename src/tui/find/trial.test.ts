@@ -208,6 +208,14 @@ test('a picture that failed to arrive keeps its reason on the foot after another
   assert.match(foot, /local: connection reset, enter tries again/)
 })
 
+test('a picture that failed to arrive lands like one that showed, so nothing waits on it', async () => {
+  const { view, trial, landed } = bench([7], () => Promise.reject(new Error('connection reset')))
+  trial.select()
+  await landed.take()
+  assert.equal(view.work?.step, 'failed')
+  assert.equal(trial.bringing(postKey(LOCAL, 7)), false)
+})
+
 test('a tuning changed while a picture is drawn for the first time is drawn again', async () => {
   const { view, trial, asked, landed } = bench([7])
   trial.select()

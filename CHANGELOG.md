@@ -7,6 +7,7 @@
 - Pinning or unpinning no longer drops a pin you set in another tab while `ttheme pin` or `ttheme unpin` was open. Both now read your pins again just before they save. Before, they saved the pins as they were when they opened.
 - In preview, an `enter` that arrives before the **Default** / **This tab** question is on the screen, such as the second of two quick presses, no longer answers it: the question waits for a key you press once you can see it. The **Reset?** confirmation in preview's EDIT panel works the same way. Before, two quick presses made the palette the default for every new tab, or reset a tuning, without the question ever showing.
 - Pressing `ctrl+c` again while preview is closing no longer leaves your terminal stuck in preview's modes, with the mouse reporting, the cursor hidden and what you type not echoed. That `ctrl+c` now only stops preview waiting, such as for a settings change still being applied, and preview still finishes closing. Before, a second `ctrl+c` during a slow close stopped the close halfway.
+- In Orca and Windows Terminal, keys you type in preview right after you change the mode or edit a palette from it, while ttheme waits for the terminal's reload, now go to preview. Before, preview never saw them: they were typed at your prompt once preview closed, where an `enter` among them ran the line.
 
 ## 1.2.126
 

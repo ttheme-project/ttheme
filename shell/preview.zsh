@@ -2034,6 +2034,7 @@ __tt_pv_behind_wait() {
 }
 
 __tt_pv_getch() {
+  [[ -z $TTHEME_TYPED ]] || pvrest+=$TTHEME_TYPED TTHEME_TYPED=""
   if [[ -n $pvrest ]]; then
     REPLY=$pvrest[1] pvrest=$pvrest[2,-1]
     return 0

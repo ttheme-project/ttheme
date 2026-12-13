@@ -570,6 +570,11 @@ screen=list tune= tpick= bgcw=0 out=
 ) || exit 1
 tune= tpick= bgcw=0 out=
 (
+  flt="" pvrest="" TTHEME_TYPED=j
+  __tt_pv_read drain < /dev/null
+  [[ $key == j && -z $TTHEME_TYPED ]] || { print -u2 "a key typed while preview asked the terminal something was kept for the prompt, not read by preview: $key, $TTHEME_TYPED left"; exit 1 }
+) || exit 1
+(
   __tt_bg_write() { return 1 }
   __tt_bg_settle() { : }
   bgedit=(ttheme-project@ttheme/lucky-star/hiiragi-kagami 1) bgswap=()

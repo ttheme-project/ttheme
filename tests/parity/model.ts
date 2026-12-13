@@ -1084,6 +1084,7 @@ export class App {
   front: Tab | undefined
   appearance: Mode = 'dark'
   jitter: (() => number) | undefined
+  typing: (() => number) | undefined
   activity = performance.now()
   private away = false
   private later = 0
@@ -1709,7 +1710,7 @@ export class App {
       }
 
       tab.write(KEYS.get(key) ?? key)
-      await Bun.sleep(key === 'esc' ? 160 : gap)
+      await Bun.sleep(this.typing?.() ?? (key === 'esc' ? 160 : gap))
     }
 
     await this.settle()

@@ -228,9 +228,11 @@ async function walked(fixture: Fixture, steps: readonly Step[], seed: number): P
   const extra: App[] = []
   const facts: Facts = {}
   const shake = random(seed ^ 0x9e3779b9)
+  const tap = random(seed ^ 0x85ebca6b)
 
   if (values.jitter) {
     app.jitter = () => Math.floor(shake() * 300)
+    app.typing = () => Math.floor(tap() * 90)
   }
 
   const recorder: Recorder = {
@@ -456,7 +458,7 @@ async function main(): Promise<void> {
 
   const real = found.filter((one) => one.reproduced)
   console.log(
-    `\n${real.length === 0 ? '✓' : '✗'} walk — ${total} walks of ${count} steps in ${terms.length} terminals from seed ${first}${values.jitter ? ', reloads jittered' : ''}: ${real.length} failed twice, ${found.length - real.length} once`,
+    `\n${real.length === 0 ? '✓' : '✗'} walk — ${total} walks of ${count} steps in ${terms.length} terminals from seed ${first}${values.jitter ? ', reloads and keys jittered' : ''}: ${real.length} failed twice, ${found.length - real.length} once`,
   )
 
   if (real.length > 0) {

@@ -1,4 +1,3 @@
-import { type Profile, pagesOf } from '../../core/artists.ts'
 import { BLOCKS, SITES, unsigned } from '../../core/booru.ts'
 import { unqualified } from '../../core/names.ts'
 import { need } from '../../core/need.ts'
@@ -34,12 +33,12 @@ import { boxEdge, boxed, boxTitle, buttonOf, framed, moreOf, SEP } from '../part
 import { megabytes } from '../pending.ts'
 import { FG_RESET, LOOKS, MARKS, open, painter, slotBg, slotFg } from '../style.ts'
 import { cover, unzoned, type Zone, zone } from '../zones.ts'
+import { credits, linkFocus } from './credits.ts'
 import {
   B,
   badge,
   beat,
   bg,
-  clipParts,
   D,
   type FindLine,
   fg,
@@ -94,7 +93,6 @@ import {
   type FindSpot,
   type FindView,
   type Frame,
-  type Info,
   layerOf,
   type Mode,
   type Panel,
@@ -248,105 +246,6 @@ function tagLines(tags: string[], room: number, most: number): string[] {
   }
 
   return out.flatMap((line) => (line.length > 0 ? [line.join('  ')] : []))
-}
-
-function bare(url: string): string {
-  return url.replace(/^https?:\/\/(?:www\.)?/, '')
-}
-
-function artistParts(artists: readonly string[], profiles: Record<string, Profile[]>, accent: string): Part[] {
-  return artists.flatMap((name, i): Part[] => [
-    ...(i > 0 ? ([['  ', '']] as Part[]) : []),
-    [name, ''],
-    ...(pagesOf(profiles, name) ?? []).flatMap((link): Part[] => [
-      [' ', ''],
-      ...reference(link.kind, '', link.url, accent),
-    ]),
-  ])
-}
-
-export function creditRows(info: Info | undefined): string[][] {
-  return [
-    info?.page ? [info.page] : [],
-    info?.source && info.link ? [info.link] : [],
-    (info?.artists ?? []).flatMap((name) => (pagesOf(info?.profiles ?? {}, name) ?? []).map((link) => link.url)),
-  ].filter((row) => row.length > 0)
-}
-
-export function creditLinks(info: Info | undefined): string[] {
-  return creditRows(info).flat()
-}
-
-export function creditStep(info: Info | undefined, at: number, down: number, across: number): number | undefined {
-  const rows = creditRows(info)
-  const starts = rows.map((_, r) => rows.slice(0, r).reduce((n, row) => n + row.length, 0))
-
-  const row = Math.max(
-    0,
-    starts.findLastIndex((start) => start <= at),
-  )
-
-  const length = rows[row]?.length ?? 0
-
-  if (down !== 0) {
-    return starts[row + down]
-  }
-
-  return (starts[row] ?? 0) + Math.max(0, Math.min(length - 1, at - (starts[row] ?? 0) + across))
-}
-
-export function linkFocus(view: Pick<Seen, 'mode' | 'info' | 'tiles' | 'focus'>): number | undefined {
-  const link = view.mode.on === 'try' ? view.mode.link : undefined
-  const count = creditLinks(view.info).length
-
-  if (!link || count === 0 || link.key !== view.tiles[view.focus]?.key) {
-    return undefined
-  }
-
-  return Math.min(link.at, count - 1)
-}
-
-function credits(
-  lines: FindLine[],
-  row: number,
-  mark: number,
-  at: number,
-  end: number,
-  view: Seen,
-  accent: string,
-): void {
-  const info = view.info
-  const artists = info?.artists ?? []
-  const site = siteColor(view.tiles[view.focus]?.siteAnsi ?? view.siteAnsi)
-  const focused = linkFocus(view)
-  let links = 0
-
-  const said: [string, Part[]][] = [
-    ['Post', info?.page ? reference(bare(info.page), '', info.page, site) : [['—', D]]],
-    ['Source', info?.source ? reference(bare(info.source), '', info.link, accent) : [['—', D]]],
-    ['Artist', artists.length > 0 ? artistParts(artists, info?.profiles ?? {}, accent) : [['—', D]]],
-  ]
-
-  said.forEach(([label, value], i) => {
-    const before = links
-
-    const parts = value.map((part): Part => {
-      if (part[3]?.kind !== 'link') {
-        return part
-      }
-
-      return links++ === focused ? [part[0], open('pill'), part[2], part[3]] : part
-    })
-
-    const here = focused !== undefined && focused >= before && focused < links
-
-    if (here) {
-      lines[row + i]?.put(mark, MARKS.focus, accent)
-    }
-
-    lines[row + i]?.put(mark + 2, label, here ? B : D)
-    lines[row + i]?.run(at, clipParts(parts, end - at + 1))
-  })
 }
 
 function details(lines: FindLine[], row: number, col: number, room: number, maxRow: number, view: Seen): void {

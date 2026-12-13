@@ -21,7 +21,7 @@ import { canRemoveBackground } from '../../pictures/cutout.ts'
 import { cycling, editing } from '../behaviors.ts'
 import { type Action, dispatch } from '../kit/action.ts'
 import type { Paint } from './paint.ts'
-import { DIGITS, pageOf, stepped } from './screen.ts'
+import { DIGITS, pageOf, stepped } from './panel.ts'
 import type { Net } from './session.ts'
 import type { Count, FindSpot, FindView, Notice, Order, Owns, Panel, Row, Setting, SettingsView } from './types.ts'
 

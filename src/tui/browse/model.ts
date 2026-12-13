@@ -895,7 +895,9 @@ export class Browse {
       return
     }
 
-    this.list.select(`top ${marketplace.id}`)
+    if (this.place === 'search') {
+      this.list.select(`top ${marketplace.id}`)
+    }
 
     if (this.search.lands(marketplace.source)) {
       this.closeSearch()

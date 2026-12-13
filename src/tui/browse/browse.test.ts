@@ -880,3 +880,21 @@ test('Search marketplace describes a listed marketplace’s palettes under their
   const { frames } = await drive([...SEARCH, 20, '\x1b', '\x1b'], { io: io({ index }), rows: 30 })
   assert.match(frames, /│ Neon City +│\n.*│ {3}glow +│\n.*│ Starfall +│\n.*│ {3}orla +│\n.*│ {3}haze +│/)
 })
+
+test('a marketplace added from Search that arrives after you went on to another card leaves the cursor and the panel on that card', async () => {
+  const neon = marketplace('bob/ttheme-neon', 'bob@neon', ['glow'])
+  const index = () => Promise.resolve(listing(listedOf('bob/ttheme-neon', 'bob@neon', 12, 'Neon palettes', ['glow'])))
+  const fetch = () => new Promise<Marketplace>((resolve) => setTimeout(() => resolve(neon), 150))
+
+  const { frames } = await drive([...SEARCH, 40, ' ', 10, '\x1b', 40, DOWN, DOWN, 300, '\x03', '\x03'], {
+    io: io({ index, fetch }),
+  })
+
+  const after = frames
+    .split(FRAME)
+    .filter((frame) => frame.includes('bob@neon') && !frame.includes('[SEARCH]'))
+    .at(-1)
+
+  assert.match(after ?? '', /^ ▌ {2}● alice@pastel/m)
+  assert.match(after ?? '', /╭─ alice@pastel /)
+})

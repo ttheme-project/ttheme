@@ -336,7 +336,7 @@ export class Trial {
   tryActions(): Action[] {
     return [
       ...this.linkActions(),
-      { name: 'retry', keys: ['enter'], run: () => this.retry() },
+      { name: 'retry', keys: ['enter'], enabled: () => this.failedHere(), run: () => this.retry() },
       { name: 'details', keys: ['i'], run: () => this.toggleDetails() },
       { name: 'open', keys: ['o', 'O'], run: (key) => this.openPage(key === 'O') },
       { name: 'copy', keys: ['y'], run: () => this.copyCredit() },
@@ -355,6 +355,12 @@ export class Trial {
       { name: 'install', keys: ['enter'], run: () => this.install() },
       { name: 'back', keys: ['esc'], run: () => this.leaveTry() },
     ]
+  }
+
+  private failedHere(): boolean {
+    const tile = this.view.tiles[this.view.focus]
+
+    return tile !== undefined && this.view.work?.step === 'failed' && this.view.work.key === tile.key
   }
 
   private retry(): boolean {

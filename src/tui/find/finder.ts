@@ -679,7 +679,7 @@ export class Finder {
         id: 'grid',
         role: 'listbox',
         value,
-        items: view.tiles.map((one) => ({ value: String(one.key), label: `${one.site} ${one.id}` })),
+        items: () => view.tiles.map((one) => ({ value: String(one.key), label: `${one.site} ${one.id}` })),
         actions: [...this.sessionActions(), this.pasteAction(), this.helpAction(), ...this.gridActions()],
       }
     }
@@ -697,7 +697,7 @@ export class Finder {
         id: 'tune',
         role: 'form',
         value: String(layer.field),
-        items: TUNE_ROWS.map(({ label }, field) => ({ value: String(field), label })),
+        items: () => TUNE_ROWS.map(({ label }, field) => ({ value: String(field), label })),
         actions,
       }
     }
@@ -710,7 +710,7 @@ export class Finder {
         id: 'links',
         role: 'listbox',
         value: links[at],
-        items: links.map((url) => ({ value: url, label: url })),
+        items: () => links.map((url) => ({ value: url, label: url })),
         actions,
       }
     }
@@ -727,7 +727,7 @@ export class Finder {
       role: 'textbox',
       value: picked?.value,
       text: query.text,
-      items: (shown?.list ?? []).map((suggestion) => ({ value: suggestion.value, label: suggestion.value })),
+      items: () => (shown?.list ?? []).map((suggestion) => ({ value: suggestion.value, label: suggestion.value })),
       actions: [...this.sessionActions(), this.pasteAction(), ...this.tags.editActions()],
     }
   }
@@ -740,11 +740,12 @@ export class Finder {
       role: 'form',
       value: String(panel.at),
       text: panel.typing,
-      items: pageOf(settings, panel.advanced).flatMap((index) => {
-        const row = settings[index]
+      items: () =>
+        pageOf(settings, panel.advanced).flatMap((index) => {
+          const row = settings[index]
 
-        return row ? [{ value: String(index), label: row.label }] : []
-      }),
+          return row ? [{ value: String(index), label: row.label }] : []
+        }),
       actions: [...this.sessionActions(), ...this.settings.panelActions()],
     }
   }
@@ -1005,7 +1006,12 @@ export class Finder {
       },
       { name: 'page', keys: ['pgdn', 'pgup', 'home', 'end'], run: (key) => this.moveTile(key) },
       { name: 'toggle', keys: CHIP_KEYS, run: (key) => this.tags.toggle(Number(key) - 1) },
-      { name: 'select', keys: ['enter'], run: () => this.tryTile() },
+      {
+        name: 'select',
+        keys: ['enter'],
+        enabled: () => this.view.tiles[this.view.focus] !== undefined,
+        run: () => this.tryTile(),
+      },
       { name: 'paste', keys: ['v'], run: () => void this.own.fromClipboard() },
       { name: 'swap', keys: ['c'], run: () => this.swapPreset() },
       { name: 'switch', keys: ['tab', 'shift-tab'], run: (key) => this.turnTab(key) },

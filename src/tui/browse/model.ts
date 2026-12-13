@@ -291,7 +291,7 @@ export class Browse {
           role: 'listbox',
           value: this.search.results.value(),
           text: this.search.query.value,
-          items: this.search.results.items(),
+          items: () => this.search.results.items(),
           actions: this.searchActions(),
         }
       case 'form':
@@ -309,7 +309,7 @@ export class Browse {
       role: 'listbox',
       value: list.value(),
       text: this.field.value,
-      items: list.items(),
+      items: () => list.items(),
       actions: this.listActions(panel),
     }
   }
@@ -318,7 +318,7 @@ export class Browse {
     return [
       this.updateAction(),
       { name: 'select', keys: ['enter'], run: () => this.select(panel) },
-      { name: 'clear', keys: ['esc', 'ctrl-u'], run: () => this.clearFilter() },
+      { name: 'clear', keys: ['esc', 'ctrl-u'], enabled: () => this.field.value !== '', run: () => this.clear() },
       { name: 'back', keys: ['esc'], run: () => (panel ? this.back() : this.leave(undefined)) },
       this.helpAction(),
       this.pageAction(panel ? this.panel.inside : this.list),
@@ -337,7 +337,12 @@ export class Browse {
       this.updateAction(),
       { name: 'select', keys: ['enter'], run: () => this.take(true) },
       { name: 'pick', keys: [' '], run: () => this.take(false) },
-      { name: 'clear', keys: ['esc', 'ctrl-u'], run: () => this.clearQuery() },
+      {
+        name: 'clear',
+        keys: ['esc', 'ctrl-u'],
+        enabled: () => this.search.query.value !== '',
+        run: () => this.search.clear(),
+      },
       { name: 'back', keys: ['esc', 'left'], run: () => this.closeSearch() },
       this.helpAction(),
       this.pageAction(this.search.results),
@@ -354,7 +359,7 @@ export class Browse {
       { name: 'back', keys: ['esc', 'left'], run: () => this.back() },
       this.helpAction(),
       this.switchAction(),
-      { name: 'busy', keys: [ANY], run: () => this.form.fetching() },
+      { name: 'busy', keys: [ANY], enabled: () => this.form.fetching(), run: () => true },
       { name: 'submit', keys: ['enter'], run: () => this.submit() },
       { name: 'type', keys: [ANY], run: (key) => this.typeAddress(key) },
     ]
@@ -394,7 +399,12 @@ export class Browse {
   }
 
   private updateAction(): Action {
-    return { name: 'update', keys: ['alt-u'], run: () => this.updateHub() }
+    return {
+      name: 'update',
+      keys: ['alt-u'],
+      enabled: () => this.hub !== undefined && this.standing?.standing === 'newer',
+      run: () => this.leave(HUB_UPDATE),
+    }
   }
 
   private helpAction(): Action {
@@ -423,16 +433,6 @@ export class Browse {
         }
       },
     }
-  }
-
-  private updateHub(): boolean {
-    if (!this.hub || this.standing?.standing !== 'newer') {
-      return false
-    }
-
-    this.leave(HUB_UPDATE)
-
-    return true
   }
 
   private select(panel: boolean): void {
@@ -487,32 +487,12 @@ export class Browse {
     }
   }
 
-  private clearFilter(): boolean {
-    if (!this.field.value) {
-      return false
-    }
-
-    this.clear()
-
-    return true
-  }
-
   private typeFilter(key: string): boolean {
     if (!this.field.key(key)) {
       return false
     }
 
     this.typed()
-
-    return true
-  }
-
-  private clearQuery(): boolean {
-    if (!this.search.query.value) {
-      return false
-    }
-
-    this.search.clear()
 
     return true
   }

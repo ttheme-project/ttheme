@@ -98,7 +98,7 @@ export class Help {
   private said: Answer = 'stay'
 
   readonly actions: readonly Action[] = [
-    { name: 'clear', keys: ['esc'], run: () => this.clear() },
+    { name: 'clear', keys: ['esc'], enabled: () => this.filter.value !== '', run: () => this.clear() },
     { name: 'close', keys: ['?', 'esc'], run: () => this.say('close') },
     { name: 'move', keys: ['down', 'up', 'ctrl-j', 'ctrl-k'], run: (key) => this.step(lineStep(key) ?? 0) },
     { name: 'run', keys: ['enter'], run: () => this.say(this.chosen() ? 'run' : 'stay') },
@@ -146,15 +146,9 @@ export class Help {
     return true
   }
 
-  private clear(): boolean {
-    if (!this.filter.value) {
-      return false
-    }
-
+  private clear(): void {
     this.filter.value = ''
     this.settle()
-
-    return true
   }
 
   paste(text: string): void {

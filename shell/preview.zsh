@@ -14,7 +14,7 @@ typeset -ga __tt_pv_acts_edit_colors=('select enter' 'save s' 'close esc' 'previ
 typeset -ga __tt_pv_acts_edit_apply=('select enter' 'save s' 'close esc' 'previous up k' 'next down j home')
 typeset -ga __tt_pv_acts_tune=('quit ctrl-c' 'up up' 'down down' 'recolor c' 'adjust left right shift-left shift-right' 'place [1-9]' 'toggle space' 'default =' 'reset +' 'previous ,' 'next .' 'drop D' 'copy y')
 typeset -ga __tt_pv_areas=(palette picture sample colors apply)
-typeset -gi __tt_pv_snaps=0
+typeset -gi __tt_pv_snaps=0 __tt_pv_keys=0
 
 __tt_pv_kname() {
   case $key in
@@ -35,11 +35,12 @@ __tt_pv_kname() {
 
 __tt_pv_act() {
   local kn entry t
+  (( ++__tt_pv_keys ))
   __tt_pv_kname
   kn=$REPLY
   for entry in "${(@P)${:-__tt_pv_acts_$1}}"; do
     for t in ${=entry#* }; do
-      if [[ $t == "$kn" || $t == any ]] || [[ $t == \[* && $key == ${~t} ]]; then
+      if [[ $t == "$kn" || $t == any ]] || [[ $t == \[?*\] && $key == ${~t} ]]; then
         REPLY=${entry%% *}
         return 0
       fi
@@ -103,7 +104,7 @@ __tt_pv_snap() {
   esac
   local where=preview
   [[ $mode == pin ]] && where=pin
-  local line="{\"seq\":$(( ++__tt_pv_snaps )),\"screen\":\"$where\""
+  local line="{\"seq\":$(( ++__tt_pv_snaps )),\"pid\":$$,\"keys\":$__tt_pv_keys,\"screen\":\"$where\""
   __tt_pv_js $id; line+=",\"focused\":$REPLY,\"components\":[{\"id\":$REPLY,\"role\":\"$role\""
   [[ -n $value ]] && { __tt_pv_js $value; line+=",\"value\":$REPLY" }
   [[ -n $text ]] && { __tt_pv_js $text; line+=",\"text\":$REPLY" }

@@ -81,7 +81,7 @@ import { pastedRefs, type Start } from './find/attach.ts'
 import { Help } from './help.ts'
 import { lineStep } from './keys.ts'
 import { type Action, ANY, dispatch } from './kit/action.ts'
-import type { Component, Snapshot as ScreenSnapshot } from './kit/component.ts'
+import type { Component, Item, Snapshot as ScreenSnapshot } from './kit/component.ts'
 
 const ROWS = BASE.length + PAIRS.length
 
@@ -613,7 +613,7 @@ export class PaletteEditor {
           role: 'listbox',
           value: choices[modal.pick]?.name ?? '',
           text: modal.filter,
-          items: choices.map(({ name }) => ({ value: name, label: name })),
+          items: () => choices.map(({ name }) => ({ value: name, label: name })),
           actions: this.openActions(modal),
         }
       }
@@ -635,36 +635,39 @@ export class PaletteEditor {
         id: 'seeds',
         role: 'form',
         value: SEED_FIELDS[this.field]?.key ?? '',
-        items: SEED_FIELDS.map(({ key, label }) => ({ value: key, label })),
+        items: () => SEED_FIELDS.map(({ key, label }) => ({ value: key, label })),
         actions,
       }
     }
-
-    const items = Array.from({ length: ROWS }, (_, row) =>
-      row < BASE.length ? [row] : [this.slotAt(row, 0), this.slotAt(row, 1)],
-    )
-      .flat()
-      .filter((slot) => this.visible(slot))
-      .map((slot) => ({ value: String(slot), label: slotLabel(slot).name }))
 
     return {
       id: this.base() === 'inspect' ? 'inspect' : 'slots',
       role: 'listbox',
       value: String(this.slot()),
-      items,
+      items: () => this.slotItems(),
+      seek: ['bright', 'normal'],
       actions,
     }
+  }
+
+  private slotItems(): Item[] {
+    return Array.from({ length: ROWS }, (_, row) =>
+      row < BASE.length ? [row] : [this.slotAt(row, 0), this.slotAt(row, 1)],
+    )
+      .flat()
+      .filter((slot) => this.visible(slot))
+      .map((slot) => ({ value: String(slot), label: slotLabel(slot).name }))
   }
 
   private preludeActions(): Action[] {
     return [
       { name: 'help', keys: ['?'], run: () => this.openHelp() },
-      { name: 'uncompare', keys: ['esc'], run: () => this.uncompare() },
+      { name: 'uncompare', keys: ['esc'], enabled: () => this.compare, run: () => this.uncompare() },
       ...(this.base() === 'inspect' ? this.inspectActions() : []),
       { name: 'paste-picture', keys: ['ctrl-v', 'alt-v'], run: () => this.pastePicture() },
-      { name: 'pictures', keys: ['p'], run: () => this.pictureKey() },
-      { name: 'compare', keys: [' '], run: () => this.toggleCompare() },
-      { name: 'view', keys: ['g'], run: () => this.toggleView() },
+      { name: 'pictures', keys: ['p'], enabled: () => this.tone || this.mode !== 'tune', run: () => this.pictureKey() },
+      { name: 'compare', keys: [' '], enabled: () => this.mode !== 'seeds', run: () => this.toggleCompare() },
+      { name: 'view', keys: ['g'], enabled: () => this.mode !== 'seeds', run: () => this.toggleView() },
     ]
   }
 
@@ -678,7 +681,7 @@ export class PaletteEditor {
 
   private seedActions(): Action[] {
     return [
-      { name: 'field', keys: ['down', 'up', 'home', 'end'], run: (key) => this.seedField(key) },
+      { name: 'move', keys: ['down', 'up', 'home', 'end'], run: (key) => this.seedField(key) },
       { name: 'nudge', keys: ['right', 'left', 'shift-right', 'shift-left'], run: (key) => this.seedNudge(key) },
       { name: 'start', keys: ['enter'], run: () => this.leaveSeeds() },
       { name: 'open', keys: ['o'], run: () => this.openPalettes() },
@@ -693,13 +696,18 @@ export class PaletteEditor {
       { name: 'page', keys: ['pgdn', 'pgup'], run: (key) => this.pageRow(key) },
       { name: 'normal', keys: ['left'], run: () => this.column(0) },
       { name: 'bright', keys: ['right'], run: () => this.column(1) },
-      { name: 'unbuilt', keys: ['i', 'm', 'w', 'x', 'I'], run: () => this.unbuilt() },
+      { name: 'unbuilt', keys: ['i', 'm', 'w', 'x', 'I'], enabled: () => !this.roomy, run: () => this.unbuilt() },
       { name: 'inspect', keys: ['i'], run: () => this.startInspect() },
       { name: 'link', keys: ['l'], run: () => this.linkKey() },
       { name: 'changed', keys: ['m'], run: () => this.toggleChanged() },
       { name: 'picture', keys: ['b'], run: () => this.togglePicture() },
       { name: 'where', keys: ['w'], run: () => this.toggleWhere() },
-      { name: 'export', keys: ['x'], run: () => this.openMenu('export') },
+      {
+        name: 'export',
+        keys: ['x'],
+        enabled: () => this.options.exports !== undefined,
+        run: () => this.openMenu('export'),
+      },
       { name: 'import', keys: ['I'], run: () => this.openMenu('import') },
       { name: 'scene', keys: ['shift-right', 'shift-left'], run: (key) => this.nextScene(key) },
       { name: 'miss', keys: ['n', 'N'], run: (key) => this.nextMiss(key === 'n' ? 1 : -1) },
@@ -711,7 +719,7 @@ export class PaletteEditor {
       { name: 'reset-all', keys: ['R'], run: () => this.resetAll() },
       { name: 'follow', keys: ['='], run: () => this.follow() },
       { name: 'fix', keys: ['f'], run: () => this.fix() },
-      { name: 'open', keys: ['o'], run: () => this.openOthers() },
+      { name: 'open', keys: ['o'], enabled: () => !this.tone, run: () => this.openPalettes() },
       { name: 'undo', keys: ['u'], run: () => this.undo() },
       { name: 'redo', keys: ['ctrl-r'], run: () => this.redo() },
       { name: 'version', keys: ['[', ']'], run: (key) => this.stepVersion(key === '[' ? 1 : -1) },
@@ -723,14 +731,20 @@ export class PaletteEditor {
   private inspectActions(): Action[] {
     return [
       { name: 'relayout', keys: [ANY], run: () => this.relayout() },
-      { name: 'close', keys: ['i', 'esc'], run: () => this.closeSpot() },
+      { name: 'close', keys: ['i', 'esc'], enabled: () => this.laid(), run: () => this.closeSpot() },
       {
         name: 'move',
         keys: ['down', 'up', 'right', 'left', 'tab', 'shift-tab'],
+        enabled: () => this.laid(),
         run: (key) => this.stepSpot(key),
       },
-      { name: 'scene', keys: ['shift-right', 'shift-left'], run: (key) => this.spotScene(key) },
-      { name: 'jump', keys: ['enter'], run: () => this.jumpSpot() },
+      {
+        name: 'scene',
+        keys: ['shift-right', 'shift-left'],
+        enabled: () => this.laid(),
+        run: (key) => this.spotScene(key),
+      },
+      { name: 'jump', keys: ['enter'], enabled: () => this.laid(), run: () => this.jump() },
     ]
   }
 
@@ -751,7 +765,12 @@ export class PaletteEditor {
         keys: ['shift-right', 'shift-left'],
         run: (key) => this.adjust(tuning, key, () => this.stepHue(tuning, key)),
       },
-      { name: 'nudge-hue', keys: ['.', ','], run: (key) => this.adjust(tuning, key, () => this.nudgeHue(tuning, key)) },
+      {
+        name: 'nudge-hue',
+        keys: ['.', ','],
+        enabled: () => this.channel !== CONTRAST,
+        run: (key) => this.adjust(tuning, key, () => this.nudgeHue(tuning, key)),
+      },
       {
         name: 'edge',
         keys: ['home', 'end'],
@@ -970,6 +989,10 @@ export class PaletteEditor {
     this.lch = this.lchs()
   }
 
+  private laid(): boolean {
+    return this.layout() !== undefined
+  }
+
   private relayout(): boolean {
     if (!this.layout()) {
       this.inspect = undefined
@@ -978,14 +1001,8 @@ export class PaletteEditor {
     return false
   }
 
-  private closeSpot(): boolean {
-    if (!this.layout()) {
-      return false
-    }
-
+  private closeSpot(): void {
     this.inspect = undefined
-
-    return true
   }
 
   private stepSpot(key: string): boolean {
@@ -1014,26 +1031,6 @@ export class PaletteEditor {
 
     this.scene += key === 'shift-left' ? -1 : 1
     this.inspect = { spot: undefined }
-
-    return true
-  }
-
-  private jumpSpot(): boolean {
-    if (!this.layout()) {
-      return false
-    }
-
-    this.jump()
-
-    return true
-  }
-
-  private openOthers(): boolean {
-    if (this.tone) {
-      return false
-    }
-
-    this.openPalettes()
 
     return true
   }

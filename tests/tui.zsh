@@ -165,12 +165,25 @@ last_frame() {
   [[ -f $SNAP ]] && tail -n 1 $SNAP
 }
 
+typeset -g FREE_KEYS='[$c.actions[0:$i][] | .keys[]] as $taken | [$c.actions[$i].keys[] | select(. != "any" and (test("^\\[.+\\]$") | not)) | select(. as $k | $taken | index($k) | not)]'
+
+keys_of() {
+  last_frame | jq -r --arg id $1 --arg name $2 "
+    first(.components[] | select(.id == \$id)) as \$c
+    | (\$c.actions | map(.name) | index(\$name)) as \$i
+    | if \$i == null then empty else ${FREE_KEYS}[] end"
+}
+
 press() {
-  local before i
-  before=$(frames)
+  local n i was
+  n=$(frames)
+  was=$(last_frame | jq -c '{pid: (.pid // 0), keys: (.keys // 0)}')
   tmux -L $SOCKET send-keys -- "$(tmux_key $1)"
   for i in {1..150}; do
-    (( $(frames) > before )) && return 0
+    if (( $(frames) > n )) &&
+      tail -n +$(( n + 1 )) $SNAP | jq -e --argjson was ${was:-'{"pid":0,"keys":0}'} 'select(.pid != $was.pid or .keys > $was.keys)' > /dev/null; then
+      return 0
+    fi
     sleep 0.05
   done
   print -u2 "      no frame came after the key $1"
@@ -187,38 +200,74 @@ wait_focus() {
   return 1
 }
 
-reach() {
-  local id=${1%%=*} want=${1#*=} i state
+spot() {
+  last_frame | jq -r --arg id $1 --arg want $2 '
+    if .focused != $id then "focus \(.focused)" else
+      (first(.components[] | select(.id == $id)) // null) as $c
+      | if $c == null then "missing"
+        else [$c.items[]? | select(.value == $want or .label == $want)] as $hits
+        | if ($hits | length) == 0 then "none"
+          elif ($hits | length) > 1 then "ambiguous"
+          elif $hits[0].value == $c.value then "here"
+          else "away \($c.value // "")" end end end'
+}
+
+walk() {
+  local id=$1 want=$2 key=$3 state i
+  local -a seen
   for i in {1..300}; do
-    state=$(last_frame | jq -r --arg id $id --arg want $want '
-      if .focused != $id then "focus \(.focused)" else
-        (first(.components[] | select(.id == $id)) // null) as $c
-        | if $c == null then "missing"
-          else [$c.items[]? | select(.value == $want or .label == $want)] as $hits
-          | if ($hits | length) == 0 then "none"
-            elif ($hits | length) > 1 then "ambiguous"
-            elif $hits[0].value == $c.value then "here"
-            else "away \(first($c.actions[] | select(.name == "move") | .keys[0]) // "")" end end end')
-    case $state in
-      here) return 0 ;;
-      'away '?*) press ${state#away } || return 1 ;;
-      away*) print -u2 "      to:$1 — $id has no move action"; return 1 ;;
-      focus*) print -u2 "      to:$1 — ${state#focus } has the focus, not $id: reach it first with do: or wait: for it"; return 1 ;;
-      none) print -u2 "      to:$1 — $id lists no item whose value or label is $want"; return 1 ;;
-      ambiguous) print -u2 "      to:$1 — several items in $id are labelled $want: name one by its value"; return 1 ;;
-      *) print -u2 "      to:$1 — the screen gives no snapshot of $id"; return 1 ;;
-    esac
+    state=$(spot $id $want)
+    [[ $state == here ]] && return 0
+    [[ $state == 'away '* ]] || return 2
+    (( ${seen[(Ie)${state#away }]} )) && return 1
+    seen+=(${state#away })
+    press $key || return 2
   done
-  print -u2 "      to:$1 — moving through $id never reached $want"
+  return 1
+}
+
+reach() {
+  local id=${1%%=*} want=${1#*=} state key across
+  local -a moves crosses
+  state=$(spot $id $want)
+  case $state in
+    here) return 0 ;;
+    focus*) print -u2 "      to:$1 — ${state#focus } has the focus, not $id: reach it first with do: or wait: for it"; return 1 ;;
+    none) print -u2 "      to:$1 — $id lists no item whose value or label is $want"; return 1 ;;
+    ambiguous) print -u2 "      to:$1 — several items in $id are labelled $want: name one by its value"; return 1 ;;
+    away*) ;;
+    *) print -u2 "      to:$1 — the screen gives no snapshot of $id"; return 1 ;;
+  esac
+  moves=(${(f)"$(keys_of $id move)"})
+  (( ${#moves} )) || { print -u2 "      to:$1 — $id has no move action with a key of its own"; return 1 }
+  crosses=(${(f)"$(last_frame | jq -r --arg id $id 'first(.components[] | select(.id == $id)) | .seek[]?')"})
+  for across in '' $crosses; do
+    if [[ -n $across ]]; then
+      key=$(keys_of $id $across | head -n 1)
+      [[ -n $key ]] && { press $key || return 1 }
+    fi
+    for key in $moves; do
+      walk $id $want $key
+      case $? in
+        0) return 0 ;;
+        2) print -u2 "      to:$1 — $id lost the focus on the way"; return 1 ;;
+      esac
+    done
+  done
+  print -u2 "      to:$1 — moving through $id with ${(j:, :)moves}${crosses:+ across ${(j:, :)crosses}} never reached $want"
   return 1
 }
 
 act() {
   local key focused
   focused=$(last_frame | jq -r '.focused // empty')
-  key=$(last_frame | jq -r --arg name $1 '.focused as $f | first(.components[] | select(.id == $f) | .actions[] | select(.name == $name) | .keys[0]) // empty')
-  if [[ -z $key || $key == any || $key == \[* ]]; then
-    print -u2 "      do:$1 — ${focused:-the screen} has no action $1 with a key of its own"
+  key=$(keys_of "$focused" $1 | head -n 1)
+  if [[ -z $key ]]; then
+    if last_frame | jq -e --arg f "$focused" --arg name $1 'first(.components[] | select(.id == $f)) | .actions | map(.name) | index($name) != null' > /dev/null; then
+      print -u2 "      do:$1 — every key of $1 in $focused is taken by an action before it now: press that one first or name the key"
+    else
+      print -u2 "      do:$1 — ${focused:-the screen} has no action $1 now"
+    fi
     return 1
   fi
   press $key
@@ -239,12 +288,14 @@ capture() {
       "env -u GHOSTTY_RESOURCES_DIR -u KITTY_WINDOW_ID -u WEZTERM_PANE -u ALACRITTY_WINDOW_ID -u ITERM_SESSION_ID -u NO_COLOR $reply $paint zsh -f -c '${cmd}; sleep 60'"
     settle
     for key in "$@"; do
-      if [[ $key == to:?* ]]; then
-        reach ${key#to:} || return 1
-      elif [[ $key == do:?* ]]; then
-        act ${key#do:} || return 1
-      elif [[ $key == wait:?* ]]; then
-        wait_focus ${key#wait:} || return 1
+      if [[ $key == (to|do|wait):?* ]]; then
+        case $key in
+          to:*) reach ${key#to:} || return 1 ;;
+          do:*) act ${key#do:} || return 1 ;;
+          wait:*) wait_focus ${key#wait:} || return 1 ;;
+        esac
+        settle
+        continue
       elif [[ $key == move:* ]]; then
         at=(${(s.:.)key})
         tmux -L $SOCKET send-keys -- $'\e[<35;'$at[2]';'$at[3]'M'
@@ -373,7 +424,10 @@ look() {
       ( cd $old && bun src/bin.ts build > /dev/null && bun build src/bin.ts --target=node --sourcemap=linked --outdir=bin --entry-naming=ttheme.js > /dev/null )
       print '{"type":"module"}' > $old/bin/package.json
       ROOT=$old
-      capture $state $target $keys > $out.before.ansi
+      if ! capture $state $target $keys > $out.before.ansi; then
+        print -u2 "look: $against could not replay these keys — a build from before the screens wrote snapshots takes no to:, do: or wait:, so give the keys themselves"
+        return 1
+      fi
     } always {
       ROOT=$here
       rm -rf $old

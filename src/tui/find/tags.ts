@@ -129,7 +129,12 @@ export class Tags {
     }
 
     return [
-      { name: 'suggest', keys: ['down', 'up', 'ctrl-j', 'ctrl-k'], run: (key) => this.cycleSuggestion(query, key) },
+      {
+        name: 'suggest',
+        keys: ['down', 'up', 'ctrl-j', 'ctrl-k'],
+        enabled: () => query.suggest !== undefined,
+        run: (key) => this.cycleSuggestion(query, key),
+      },
       { name: 'submit', keys: ['enter'], run: () => this.closeQuery(query, true) },
       { name: 'close', keys: ['esc'], run: () => this.closeQuery(query, false) },
       { name: 'type', keys: [ANY], run: (key) => this.typeQuery(query, key) },

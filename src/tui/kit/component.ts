@@ -1,5 +1,5 @@
 import { appendFileSync } from 'node:fs'
-import type { Action } from './action.ts'
+import { type Action, keysHandled, live } from './action.ts'
 
 export type Role = 'listbox' | 'textbox' | 'dialog' | 'form'
 
@@ -13,7 +13,8 @@ export interface Component {
   role: Role
   value?: string
   text?: string
-  items?: readonly Item[]
+  items?: () => readonly Item[]
+  seek?: readonly string[]
   actions: readonly Action[]
 }
 
@@ -29,11 +30,16 @@ interface Shown {
   value?: string
   text?: string
   items?: readonly Item[]
+  seek?: readonly string[]
   actions: { name: string; keys: readonly string[] }[]
 }
 
-function shown({ actions, ...rest }: Component): Shown {
-  return { ...rest, actions: actions.map(({ name, keys }) => ({ name, keys })) }
+function shown({ actions, items, ...rest }: Component): Shown {
+  return {
+    ...rest,
+    ...(items ? { items: items() } : {}),
+    actions: actions.filter((action) => live(action)).map(({ name, keys }) => ({ name, keys })),
+  }
 }
 
 let seq = 0
@@ -50,6 +56,8 @@ export function record(file: string | undefined, snapshot: Snapshot): void {
       file,
       `${JSON.stringify({
         seq,
+        pid: process.pid,
+        keys: keysHandled(),
         screen: snapshot.screen,
         focused: snapshot.focused,
         components: snapshot.components.map(shown),

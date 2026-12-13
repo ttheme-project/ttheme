@@ -353,8 +353,13 @@ export class Settings {
       { name: 'move', keys: ['down', 'up', 'ctrl-j', 'ctrl-k'], run: (key) => this.moveRow(panel, key) },
       { name: 'switch', keys: ['a', 'enter'], run: (key) => this.flipPage(panel, key) },
       { name: 'edit', keys: ['enter', ...DIGIT_KEYS], run: (key) => this.startTyping(panel, row, key) },
-      { name: 'choose', keys: ['right', 'left'], run: (key) => this.stepChoice(row, key) },
-      { name: 'toggle', keys: [' '], run: () => this.toggleChoice(row) },
+      {
+        name: 'choose',
+        keys: ['right', 'left'],
+        enabled: () => row !== undefined && row.entry !== 'text',
+        run: (key) => this.stepChoice(row, key),
+      },
+      { name: 'toggle', keys: [' '], enabled: () => row?.multi !== undefined, run: () => this.toggleChoice(row) },
       { name: 'cancel', keys: ['esc'], run: () => this.revert() },
       { name: 'submit', keys: ['enter', 's', 'alt-c'], run: () => this.submitPanel() },
     ]

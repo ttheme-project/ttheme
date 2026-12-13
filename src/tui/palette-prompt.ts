@@ -1231,7 +1231,7 @@ export class PalettePrompt {
           role: 'listbox',
           value: this.list.value(),
           text: this.field.value,
-          items: this.list.items(),
+          items: () => this.list.items(),
           actions: this.actions,
         },
       ],

@@ -1467,12 +1467,18 @@ __tt_pv_reread() {
   held=($reply)
   __tt_name_of "$orig"
   o=$REPLY
-  __tt_palettes_load && __tt_reloaded
+  __tt_palettes_load && __tt_pv_reloaded
   for v n in $held; do
     [[ -n ${TTHEME_PALETTE[$n]} ]] && typeset -g $v=${TTHEME_PALETTE[$n]}
   done
   [[ -n ${TTHEME_PALETTE[$o]} ]] && orig=${TTHEME_PALETTE[$o]}
   return 0
+}
+
+__tt_pv_reloaded() {
+  local TTHEME_SPEC=$TTHEME_SPEC
+  [[ $painted == '?' ]] || TTHEME_SPEC=$painted
+  __tt_reloaded
 }
 
 __tt_pv_remoded() {

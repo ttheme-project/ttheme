@@ -1104,6 +1104,20 @@ __tt_fresh
     { print -u2 "a Windows Terminal tab that ran the command did not wait for the settings reload's reset before it painted again: $naps waits, $shown"; exit 1 }
 ) || exit 1
 (
+  source $TTHEME_CODE/adapters/windows-terminal.zsh
+  integer naps=0
+  hovered=$TTHEME_PALETTE[ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo]
+  orig=$TTHEME_PALETTE[ttheme-project@ttheme/vocaloid/hatsune-miku] TTHEME_SPEC=$orig painted=$hovered shown=${hovered%% *}
+  export TTHEME_PAINTED=1
+  __tt_palettes_load() { : }
+  __tt_osc_apply() { shown=${1%% *}; export TTHEME_PAINTED=1 }
+  __tt_query_bg() { REPLY=$shown }
+  zselect() { (( ++naps )); (( naps < 3 )) || shown=reset }
+  __tt_pv_reread
+  (( naps == 3 )) && [[ $shown == ${hovered%% *} ]] ||
+    { print -u2 "preview, after a settings reload, did not wait for its reset over the palette it painted, or painted another back: $naps waits, $shown"; exit 1 }
+) || exit 1
+(
   source $TTHEME_CODE/adapters/terminal-app.zsh
   typeset -a switched=()
   __tt_terminal_switch() { switched+=("$1"); REPLY=worn }

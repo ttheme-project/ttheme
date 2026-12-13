@@ -10,6 +10,7 @@
 - In Orca and Windows Terminal, keys you type in preview right after you change the mode or edit a palette from it, while ttheme waits for the terminal's reload, now go to preview. Before, preview never saw them: they were typed at your prompt once preview closed, where an `enter` among them ran the line.
 - In foot, after `ttheme off`, a tab preview passed over palettes in, or a pinned folder you left, now gets back the colors `off` gave it. Before, it went back to the palette foot's config held when the window opened, while ttheme believed the tab wore none.
 - In Terminal.app, moving on in preview or `ttheme pin` while a picture is still being laid out no longer switches the tab back to the palette you left, and one slow answer from Terminal, such as while macOS asks you to allow automation, no longer makes every later switch act on the answer meant for the one before. Before, the tab could end on the palette you moved away from while ttheme believed it wore the one you picked.
+- In Orca, Windows Terminal, Rio and Konsole, after you save a setting such as the mode in preview, or edit a palette from it, the tab now shows the palette preview is on. Before, preview painted back the palette you had opened it on, and in Orca and Windows Terminal the terminal's reload then dropped the tab to the terminal's own theme while preview believed it still showed its palette.
 
 ## 1.2.126
 

@@ -33,8 +33,9 @@ import { blurOf, coloringFor, settingDefault, stickerOf } from '../../store/wiri
 import { WIPE } from '../../terminals/graphics.ts'
 import { CLEAR, paddingIn, reachProbe } from '../../terminals/terminal.ts'
 import type { Tone as NoticeTone } from '../bar.ts'
+import { editing } from '../behaviors.ts'
 import { copyText } from '../clip.ts'
-import { edit, plain } from '../field.ts'
+import { plain } from '../field.ts'
 import { Help } from '../help.ts'
 import { CELL_QUERY, CellProbe, type Inbound, lineStep, type Mouse } from '../keys.ts'
 import { type Action, ANY, dispatch } from '../kit/action.ts'
@@ -1134,7 +1135,11 @@ export class Finder {
         keys: ['down', 'up', 'ctrl-j', 'ctrl-k', 'tab', 'shift-tab'],
         run: () => this.flipAccountFocus(ask),
       },
-      { name: 'type', keys: [ANY], run: (key) => this.typeAccountKey(ask, key) },
+      editing({
+        text: () => ask.typed,
+        set: (typed) => this.typeAccount(typed),
+        accept: (ch) => /^[\x20-\x7e]$/.test(ch) && ask.typed.length < ACCOUNT_MOST,
+      }),
     ]
   }
 
@@ -1146,14 +1151,6 @@ export class Finder {
   private flipAccountFocus(ask: AccountAsk): void {
     ask.focus = ask.read && ask.focus === 'field' ? 'save' : 'field'
     this.paint.draw()
-  }
-
-  private typeAccountKey(ask: AccountAsk, key: string): void {
-    const next = edit(ask.typed, key, (ch) => /^[\x20-\x7e]$/.test(ch) && ask.typed.length < ACCOUNT_MOST)
-
-    if (next !== undefined) {
-      this.typeAccount(next)
-    }
   }
 
   private fillAccount(said: { text: string } | { note: string }): void {

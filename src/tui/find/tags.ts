@@ -4,9 +4,9 @@ import type { Manifest, PaletteEntry } from '../../core/manifest.ts'
 import { need } from '../../core/need.ts'
 import * as say from '../../messages/tui/find.ts'
 import { booruTags } from '../../store/available.ts'
-import { edit } from '../field.ts'
+import { editing } from '../behaviors.ts'
 import { lineStep } from '../keys.ts'
-import { type Action, ANY, dispatch } from '../kit/action.ts'
+import { type Action, dispatch } from '../kit/action.ts'
 import type { Paint } from './paint.ts'
 import type { Owns, Query, TagsView } from './screen.ts'
 import type { Net } from './session.ts'
@@ -137,7 +137,7 @@ export class Tags {
       },
       { name: 'submit', keys: ['enter'], run: () => this.closeQuery(query, true) },
       { name: 'close', keys: ['esc'], run: () => this.closeQuery(query, false) },
-      { name: 'type', keys: [ANY], run: (key) => this.typeQuery(query, key) },
+      editing({ text: () => query.text, set: (text) => this.retext(query, text) }),
     ]
   }
 
@@ -173,18 +173,10 @@ export class Tags {
     }
   }
 
-  private typeQuery(query: Query, key: string): boolean {
-    const next = edit(query.text, key)
-
-    if (next === undefined) {
-      return false
-    }
-
-    query.text = next
+  private retext(query: Query, text: string): void {
+    query.text = text
     this.suggest()
     this.paint.draw()
-
-    return true
   }
 
   quiet(): void {

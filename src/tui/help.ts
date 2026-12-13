@@ -13,7 +13,7 @@ import {
 } from '../messages/tui/help.ts'
 import { fit, pieces } from './ansi.ts'
 import type { Bar, Hint } from './bar.ts'
-import { clearing, navigation, typing } from './behaviors.ts'
+import { clearing, editing, into, navigation } from './behaviors.ts'
 import { Field } from './field.ts'
 import { capped } from './keycaps.ts'
 import { type Action, dispatch } from './kit/action.ts'
@@ -108,9 +108,8 @@ export class Help {
     ),
     { name: 'close', keys: ['?', 'esc'], run: () => this.say('close') },
     { name: 'run', keys: ['enter'], run: () => this.say(this.chosen() ? 'run' : 'stay') },
-    typing(
-      (key) => this.filter.key(key),
-      () => this.settle(),
+    editing(
+      into(this.filter, () => this.settle()),
       'filter',
     ),
   ]

@@ -75,8 +75,8 @@ import {
 } from '../messages/tui/palette-editor.ts'
 import type { AppliedVersion } from '../store/applied.ts'
 import type { Tone } from './bar.ts'
+import { cycling, editing, LINE_KEYS } from './behaviors.ts'
 import { editorLegend, editorTopics } from './editor-topics.ts'
-import { edit } from './field.ts'
 import { pastedRefs, type Start } from './find/attach.ts'
 import { Help } from './help.ts'
 import { lineStep } from './keys.ts'
@@ -672,7 +672,11 @@ export class PaletteEditor {
 
   private seedActions(): Action[] {
     return [
-      { name: 'move', keys: ['down', 'up', 'home', 'end'], run: (key) => this.seedField(key) },
+      ...cycling(
+        { at: () => this.field, count: () => SEED_FIELDS.length, to: (field) => this.fieldAt(field) },
+        ['down', 'up'],
+        true,
+      ),
       { name: 'nudge', keys: ['right', 'left', 'shift-right', 'shift-left'], run: (key) => this.seedNudge(key) },
       { name: 'start', keys: ['enter'], run: () => this.leaveSeeds() },
       { name: 'open', keys: ['o'], run: () => this.openPalettes() },
@@ -799,24 +803,47 @@ export class PaletteEditor {
     return [
       { name: 'cancel', keys: ['esc'], run: () => this.closeModal() },
       { name: 'submit', keys: ['enter'], run: () => this.submitHex(typed) },
-      { name: 'type', keys: [ANY], run: (key) => this.typeHex(typed, key) },
+      editing({
+        text: () => typed,
+        set: (text) => this.typing(text),
+        accept: (ch) => /^[0-9a-z#(),.% ]$/.test(ch) && typed.length < 28,
+        typed: lowered,
+      }),
     ]
   }
 
   private openActions(modal: Modal & { kind: 'open' }): Action[] {
     return [
       { name: 'cancel', keys: ['esc'], run: () => this.closeModal() },
-      { name: 'move', keys: ['down', 'up', 'ctrl-j', 'ctrl-k'], run: (key) => this.stepChoice(modal, key) },
-      { name: 'edge', keys: ['home', 'end'], run: (key) => this.edgeChoice(modal, key) },
+      ...cycling(
+        { at: () => modal.pick, count: () => this.choices().length, to: (pick) => this.pickChoice(modal, pick) },
+        LINE_KEYS,
+        true,
+      ),
       { name: 'choose', keys: ['enter'], run: () => this.takeChoice(modal) },
-      { name: 'filter', keys: [ANY], run: (key) => this.filterChoices(modal, key) },
+      editing(
+        {
+          text: () => modal.filter,
+          set: (filter) => this.filterTo(filter),
+          accept: (ch) => NAME_CHAR.test(ch),
+          typed: lowered,
+        },
+        'filter',
+      ),
     ]
   }
 
   private menuActions(modal: Modal & { kind: 'menu' }): Action[] {
     return [
       { name: 'close', keys: ['esc'], run: () => this.closeModal() },
-      { name: 'move', keys: ['down', 'up', 'j', 'k', 'ctrl-j', 'ctrl-k'], run: (key) => this.stepMenu(modal, key) },
+      ...cycling(
+        {
+          at: () => modal.entry,
+          count: () => (modal.menu === 'export' ? 3 : 2),
+          to: (entry) => this.entryAt(modal, entry),
+        },
+        ['down', 'up', 'j', 'k', 'ctrl-j', 'ctrl-k'],
+      ),
       { name: 'choose', keys: ['enter'], run: () => this.choose(modal.entry) },
     ]
   }
@@ -876,22 +903,32 @@ export class PaletteEditor {
     return true
   }
 
-  private seedField(key: string): void {
-    const count = SEED_FIELDS.length
-
-    if (key === 'up' || key === 'down') {
-      this.field = (this.field + (key === 'up' ? count - 1 : 1)) % count
-    } else {
-      this.field = key === 'home' ? 0 : count - 1
-    }
-  }
-
   private seedNudge(key: string): void {
     const field = need(SEED_FIELDS[this.field], 'a seed field')
     const steps = (key.endsWith('left') ? -1 : 1) * (key.startsWith('shift') ? (field.wraps ? 10 : FAST) : 1)
     this.seeds = nudge(this.seeds, field, steps)
     this.list = listOf(grow(this.seeds))
     this.lch = this.lchs()
+  }
+
+  private fieldAt(field: number): void {
+    this.field = field
+  }
+
+  private typing(text: string): void {
+    this.modal = { kind: 'type', text }
+  }
+
+  private pickChoice(modal: Modal & { kind: 'open' }, pick: number): void {
+    this.modal = { ...modal, pick }
+  }
+
+  private filterTo(filter: string): void {
+    this.modal = { kind: 'open', filter, pick: 0 }
+  }
+
+  private entryAt(modal: Modal & { kind: 'menu' }, entry: number): void {
+    this.modal = { ...modal, entry }
   }
 
   private moveRow(key: string): void {
@@ -1073,23 +1110,6 @@ export class PaletteEditor {
     this.take(color, 'hex')
   }
 
-  private typeHex(typed: string, key: string): void {
-    const next = edit(typed, lowered(key), (ch) => /^[0-9a-z#(),.% ]$/.test(ch) && typed.length < 28)
-
-    if (next !== undefined) {
-      this.modal = { kind: 'type', text: next }
-    }
-  }
-
-  private stepChoice(modal: Modal & { kind: 'open' }, key: string): void {
-    const n = Math.max(1, this.choices().length)
-    this.modal = { ...modal, pick: (modal.pick + ((lineStep(key) ?? 1) < 0 ? n - 1 : 1)) % n }
-  }
-
-  private edgeChoice(modal: Modal & { kind: 'open' }, key: string): void {
-    this.modal = { ...modal, pick: key === 'home' ? 0 : Math.max(0, this.choices().length - 1) }
-  }
-
   private takeChoice(modal: Modal & { kind: 'open' }): void {
     const choice = this.choices()[modal.pick]
 
@@ -1107,19 +1127,6 @@ export class PaletteEditor {
     if (this.mode === 'seeds') {
       this.leaveSeeds()
     }
-  }
-
-  private filterChoices(modal: Modal & { kind: 'open' }, key: string): void {
-    const next = edit(modal.filter, lowered(key), (ch) => NAME_CHAR.test(ch))
-
-    if (next !== undefined) {
-      this.modal = { kind: 'open', filter: next, pick: 0 }
-    }
-  }
-
-  private stepMenu(modal: Modal & { kind: 'menu' }, key: string): void {
-    const count = modal.menu === 'export' ? 3 : 2
-    this.modal = { ...modal, entry: (modal.entry + ((lineStep(key, true) ?? 1) < 0 ? count - 1 : 1)) % count }
   }
 
   select(slot: number): void {

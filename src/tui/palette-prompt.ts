@@ -5,7 +5,7 @@ import { need } from '../core/need.ts'
 import { cells, characters, containsText } from '../core/text.ts'
 import { isBuiltin, OFFICIAL, publisherOf, slugOf } from '../core/theme.ts'
 import * as wording from '../messages/tui/palette-prompt.ts'
-import { navigation, typing } from './behaviors.ts'
+import { editing, into, navigation } from './behaviors.ts'
 import { Field } from './field.ts'
 import { capped } from './keycaps.ts'
 import type { Inbound } from './keys.ts'
@@ -1204,10 +1204,7 @@ export class PalettePrompt {
     { name: 'open', keys: ['right'], run: () => this.list.fold(true) },
     { name: 'collapse', keys: ['left'], run: () => this.list.fold(false) },
     { name: 'pick', keys: [' '], run: () => this.list.pick() },
-    typing(
-      (key) => this.field.key(key),
-      () => this.list.setFilter(this.field.value),
-    ),
+    editing(into(this.field, () => this.list.setFilter(this.field.value))),
   ]
 
   describe(): Snapshot {

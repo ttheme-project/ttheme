@@ -5,7 +5,7 @@ import { marksOf } from '../../core/mark.ts'
 import { inert } from '../../core/text.ts'
 import * as say from '../../messages/tui/browse.ts'
 import type { Tone } from '../bar.ts'
-import { clearing, navigation, typing } from '../behaviors.ts'
+import { clearing, editing, into, navigation } from '../behaviors.ts'
 import { Field } from '../field.ts'
 import { Help } from '../help.ts'
 import { HUB_UPDATE, type HubTab, hubGoto, hubTo } from '../hub.ts'
@@ -318,10 +318,7 @@ export class Browse {
       this.switchAction(),
       { name: 'pick', keys: [' '], run: () => this.pickRow(panel) },
       { name: 'renew', keys: ['ctrl-r'], run: () => this.renew(panel) },
-      typing(
-        (key) => this.field.key(key),
-        () => this.typed(),
-      ),
+      editing(into(this.field, () => this.typed())),
     ]
   }
 
@@ -341,10 +338,7 @@ export class Browse {
       this.helpAction(),
       this.switchAction(),
       { name: 'reload', keys: ['ctrl-r'], run: () => this.search.load() },
-      typing(
-        (key) => this.search.query.key(key),
-        () => this.search.typed(),
-      ),
+      editing(into(this.search.query, () => this.search.typed())),
     ]
   }
 
@@ -356,10 +350,7 @@ export class Browse {
       this.switchAction(),
       { name: 'busy', keys: [ANY], enabled: () => this.form.fetching(), run: () => true },
       { name: 'submit', keys: ['enter'], run: () => this.submit() },
-      typing(
-        (key) => this.form.address.key(key),
-        () => this.form.edited(),
-      ),
+      editing(into(this.form.address, () => this.form.edited())),
     ]
   }
 

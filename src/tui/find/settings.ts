@@ -18,9 +18,8 @@ import { need } from '../../core/need.ts'
 import * as say from '../../messages/tui/find.ts'
 import * as about from '../../messages/tui/find-settings.ts'
 import { canRemoveBackground } from '../../pictures/cutout.ts'
-import { edit } from '../field.ts'
-import { lineStep } from '../keys.ts'
-import { type Action, ANY, dispatch } from '../kit/action.ts'
+import { cycling, editing } from '../behaviors.ts'
+import { type Action, dispatch } from '../kit/action.ts'
 import type { Paint } from './paint.ts'
 import {
   type Count,
@@ -350,7 +349,11 @@ export class Settings {
     }
 
     return [
-      { name: 'move', keys: ['down', 'up', 'ctrl-j', 'ctrl-k'], run: (key) => this.moveRow(panel, key) },
+      ...cycling({
+        at: () => this.rowsOf(panel).indexOf(panel.at),
+        count: () => this.rowsOf(panel).length,
+        to: (at) => this.rowAt(panel, at),
+      }),
       { name: 'switch', keys: ['a', 'enter'], run: (key) => this.flipPage(panel, key) },
       { name: 'edit', keys: ['enter', ...DIGIT_KEYS], run: (key) => this.startTyping(panel, row, key) },
       {
@@ -365,10 +368,17 @@ export class Settings {
     ]
   }
 
-  private moveRow(panel: Panel, key: string): void {
-    const page = pageOf(this.view.settings, panel.advanced)
-    const k = page.indexOf(panel.at) + (lineStep(key) ?? 0)
-    panel.at = page[(k + page.length) % page.length] ?? panel.at
+  private rowsOf(panel: Panel): number[] {
+    return pageOf(this.view.settings, panel.advanced)
+  }
+
+  private rowAt(panel: Panel, at: number): void {
+    panel.at = this.rowsOf(panel)[at] ?? panel.at
+    this.paint.draw()
+  }
+
+  private typed(panel: Panel, typed: string): void {
+    panel.typing = typed
     this.paint.draw()
   }
 
@@ -454,7 +464,14 @@ export class Settings {
       { name: 'cancel', keys: ['esc'], run: () => this.stopTyping(panel) },
       { name: 'submit', keys: ['enter'], run: () => this.commitTyping(panel, row, 'enter') },
       { name: 'move', keys: ['down', 'up'], run: (key) => this.commitTyping(panel, row, key) },
-      { name: 'type', keys: [ANY], run: (key) => this.typeInto(panel, row, key) },
+      editing({
+        text: () => panel.typing ?? '',
+        set: (typed) => this.typed(panel, typed),
+        accept: (ch) =>
+          row.entry === 'number'
+            ? /^[0-9]$/.test(ch) && (panel.typing ?? '').length < DIGITS
+            : /^[\x20-\x7e]$/.test(ch),
+      }),
     ]
   }
 
@@ -483,23 +500,6 @@ export class Settings {
     }
 
     this.panelKey(key)
-  }
-
-  private typeInto(panel: Panel, row: Row, key: string): boolean {
-    const typed = panel.typing ?? ''
-
-    const next = edit(typed, key, (ch) =>
-      row.entry === 'number' ? /^[0-9]$/.test(ch) && typed.length < DIGITS : /^[\x20-\x7e]$/.test(ch),
-    )
-
-    if (next === undefined) {
-      return false
-    }
-
-    panel.typing = next
-    this.paint.draw()
-
-    return true
   }
 
   quietCount(): void {

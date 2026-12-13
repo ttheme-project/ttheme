@@ -1,3 +1,4 @@
+import { edit } from './field.ts'
 import { lineStep, pageStep } from './keys.ts'
 import { type Action, ANY } from './kit/action.ts'
 
@@ -22,15 +23,64 @@ export function navigation(list: Moving): Action[] {
   return [{ name: 'page', keys: PAGE_KEYS, run: (key) => list.move(pageStep(key, size()) ?? 0) }, move]
 }
 
-export function typing(edit: (key: string) => boolean, after: () => void, name = 'type'): Action {
+export interface Cycle {
+  at(): number
+  count(): number
+  to(index: number): void
+}
+
+export function cycling(cycle: Cycle, keys: readonly string[] = LINE_KEYS, edges = false): Action[] {
+  const move: Action = {
+    name: 'move',
+    keys,
+    run: (key) => {
+      const count = Math.max(1, cycle.count())
+      cycle.to((cycle.at() + ((lineStep(key, true) ?? 1) < 0 ? count - 1 : 1)) % count)
+    },
+  }
+
+  if (!edges) {
+    return [move]
+  }
+
+  return [
+    move,
+    {
+      name: 'edge',
+      keys: ['home', 'end'],
+      run: (key) => cycle.to(key === 'home' ? 0 : Math.max(0, cycle.count() - 1)),
+    },
+  ]
+}
+
+export interface Editing {
+  text(): string
+  set(next: string): void
+  accept?(ch: string): boolean
+  typed?(key: string): string
+}
+
+export function editing(input: Editing, name = 'type'): Action {
   return {
     name,
     keys: [ANY],
     run: (key) => {
-      if (!edit(key)) {
+      const next = edit(input.text(), input.typed ? input.typed(key) : key, (ch) => input.accept?.(ch) ?? true)
+
+      if (next === undefined) {
         return false
       }
 
+      input.set(next)
+    },
+  }
+}
+
+export function into(field: { value: string }, after: () => void): Editing {
+  return {
+    text: () => field.value,
+    set: (next) => {
+      field.value = next
       after()
     },
   }

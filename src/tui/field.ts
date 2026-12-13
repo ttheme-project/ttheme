@@ -37,18 +37,6 @@ export class Field {
     this.value = value
   }
 
-  key(key: string): boolean {
-    const next = edit(this.value, key)
-
-    if (next === undefined) {
-      return false
-    }
-
-    this.value = next
-
-    return true
-  }
-
   paste(text: string): void {
     this.value = characters(this.value + plain(text))
       .slice(0, PASTE_MOST)

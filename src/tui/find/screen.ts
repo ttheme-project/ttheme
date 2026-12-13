@@ -1,8 +1,7 @@
 import { closeSync, openSync, readFileSync, readSync } from 'node:fs'
 import { type Profile, pagesOf } from '../../core/artists.ts'
-import type { Coloring } from '../../core/backdrop-tone.ts'
-import { BLOCKS, type Block, KEY_SPAN, type Kind, type Narrow, type Rating, SITES, unsigned } from '../../core/booru.ts'
-import { type Hex, mix } from '../../core/color.ts'
+import { BLOCKS, KEY_SPAN, SITES, unsigned } from '../../core/booru.ts'
+import { mix } from '../../core/color.ts'
 import { unqualified } from '../../core/names.ts'
 import { need } from '../../core/need.ts'
 import {
@@ -29,356 +28,33 @@ import { cells as columns } from '../../core/text.ts'
 import { POSITIONS } from '../../core/theme.ts'
 import * as does from '../../messages/tui/find-help.ts'
 import * as say from '../../messages/tui/find-screen.ts'
-import type { Framing } from '../../pictures/backdrop.ts'
 import { graphic } from '../../terminals/graphics.ts'
 import { linked } from '../ansi.ts'
 import type { Tone } from '../bar.ts'
-import { type Help, type HelpSpot, keysBox, keysWidth, type Legend, overlay, type Topic } from '../help.ts'
+import { type Help, keysBox, keysWidth, type Legend, overlay, type Topic } from '../help.ts'
 import { cap, capped } from '../keycaps.ts'
 import { cut, Line, type Part as LinePart, type Looks, partsWidth } from '../line.ts'
 import { boxEdge, boxed, boxTitle, buttonOf, framed, moreOf, SEP } from '../parts.ts'
 import { megabytes, progress } from '../pending.ts'
 import { ansiBg, ansiFg, FG_RESET, LOOKS, type Look, MARKS, open, painter, SPINNER, slotBg, slotFg } from '../style.ts'
-import { cover, hintKey, type KeySpot, spotGuard, unzoned, type Zone, zone } from '../zones.ts'
-
-export type Preset = 'cutouts' | 'all'
-
-export type Order = 'fit' | 'newest' | 'score'
-
-export type Sets = 'fold' | 'show'
-
-export type Entry = 'number' | 'text'
-
-export interface Setting {
-  name: string
-  label: string
-  about: string
-  choices: string[]
-  multi?: { read(raw: string | undefined): string[]; none?: string }
-  entry?: Entry
-  read?: (raw: string | undefined) => string
-  unread?: string
-  advanced?: boolean
-}
-
-export interface Row {
-  label: string
-  about: string
-  choices: string[]
-  value: string
-  default: string
-  multi?: { none?: string }
-  entry?: Entry
-  read?: (raw: string | undefined) => string
-  unread?: string
-  advanced?: boolean
-  cursor: number
-}
-
-export interface Count {
-  site: string
-  count?: number
-}
-
-export interface Tile {
-  id: number
-  key: number
-  site: string
-  siteAnsi: number
-  width: number
-  height: number
-  reduced: boolean
-  page: string
-  artist: string
-  score: number
-  variants: number
-  mates: string[]
-  thumb?: string
-  missing?: boolean
-}
-
-export type Stage = { step: 'fetch' } | { step: 'rank'; done: number; total: number } | { step: 'check' }
-
-export interface Shown {
-  id: number
-  clear: number
-  bytes: number
-  path: string
-  cut: 'on' | 'off' | 'failed' | 'none'
-  outline: Edge
-  blocks: EdgeBlocks
-}
-
-export interface Info {
-  page: string
-  source: string
-  link?: string
-  artists: string[]
-  profiles: Record<string, Profile[]>
-  characters: string[]
-  series: string[]
-  tags: string[]
-  rating?: string
-  posted?: string
-  ext: string
-  uploader: string
-}
-
-export type Tuning = Framing
-
-export interface TunePanel {
-  field: number
-}
-
-export type Mode = { on: 'grid' } | { on: 'try'; link?: { at: number; key: number } } | { on: 'tune'; field: number }
-
-export type Work =
-  | { step: 'fetch'; key: number; got: number; size: number }
-  | { step: 'prepare'; key: number }
-  | { step: 'cut'; key: number }
-  | { step: 'failed'; key: number; reason: string }
-
-export interface Panel {
-  at: number
-  advanced: boolean
-  typing?: string
-  counts?: Count[]
-}
-
-export interface Suggestion {
-  value: string
-  count: number
-  palette?: string
-}
-
-export interface Query {
-  text: string
-  suggest?: { list: Suggestion[]; pick?: number }
-}
-
-export interface PaintView {
-  scroll: number
-  beat: number
-  loaderFrom?: number
-  pointer?: { row: number; col: number } | undefined
-}
-
-export interface SettingsView {
-  preset: Preset
-  order: Order
-  solo: boolean
-  rating: Rating[]
-  block: Block[]
-  sets: Sets
-  narrow: Narrow
-  enabled: string[]
-  hide: Kind[]
-  hideTags: string[]
-  settings: Row[]
-  panel?: Panel
-}
-
-export interface BoardsView {
-  tiles: Tile[]
-  checked: number
-  total: number
-  hunt?: Stage
-  sites: { name: string; arrived: boolean }[]
-  focus: number
-  top: number
-  note?: string
-}
-
-export interface TagsView {
-  tag: string
-  query?: Query
-  chosen?: string[]
-  chips: TagChip[]
-}
-
-export interface InstallsView {
-  installed: number[]
-  queue: number[]
-  closing?: { code: number }
-  saved?: { text: string; key: number }
-}
-
-export interface TrialView {
-  mode: Mode
-  scene: number
-  details: boolean
-  tune: Tuning
-  untuned: Tuning
-  rescale?: number
-  coloring: Coloring
-  sticker: boolean
-  stickerDefault: boolean
-  fill?: number
-  work?: Work
-  redraw?: { key: number; from: number; done: boolean }
-  shown?: Shown
-  sketch?: { id: number; path: string }
-}
-
-export interface ThumbsView {
-  held: Held[]
-}
-
-export interface Notice {
-  text: string
-  tone: Tone
-}
-
-export interface AccountAsk {
-  key: string
-  site: string
-  siteAnsi: number
-  title: string
-  about: string
-  field: string
-  link: string
-  unread: string
-  typed: string
-  read: string
-  focus: 'field' | 'save'
-  note?: string
-}
-
-export interface FinderView {
-  account?: AccountAsk
-  palette: string
-  site: string
-  siteAnsi: number
-  nextSite: string
-  colors: { cursor: Hex; selection: Hex; background: Hex; foreground: Hex; ansi: Hex[] }
-  help: Help | undefined
-  info?: Info
-  hint?: string
-  notice?: Notice
-  waiting?: number
-  slow?: string
-  keyed?: boolean
-}
-
-export interface FindView
-  extends PaintView,
-    SettingsView,
-    BoardsView,
-    TagsView,
-    InstallsView,
-    TrialView,
-    ThumbsView,
-    FinderView {}
-
-export type Owns<Slice> = Readonly<FindView> & Slice
-
-export type Layer =
-  | { on: 'closing' }
-  | { on: 'account'; account: AccountAsk }
-  | { on: 'help'; help: Help }
-  | { on: 'query'; query: Query }
-  | { on: 'panel'; panel: Panel }
-  | Mode
-
-export function layerOf(view: Pick<FindView, 'closing' | 'account' | 'help' | 'query' | 'panel' | 'mode'>): Layer {
-  if (view.closing) {
-    return { on: 'closing' }
-  }
-
-  if (view.account) {
-    return { on: 'account', account: view.account }
-  }
-
-  if (view.help) {
-    return { on: 'help', help: view.help }
-  }
-
-  if (view.query) {
-    return { on: 'query', query: view.query }
-  }
-
-  if (view.panel) {
-    return { on: 'panel', panel: view.panel }
-  }
-
-  return view.mode
-}
-
-export interface TagChip {
-  name: string
-  on: boolean
-}
-
-export interface Held {
-  key: string
-  id: number
-  ansi: number
-  page?: string
-  up: boolean
-  from: string
-  thumb?: string
-}
-
-export interface Placement {
-  id: number
-  path: string
-  row: number
-  col: number
-  cols: number
-  rows: number
-  crop?: number
-  z: number
-  at?: number
-}
-
-export type FindSpot =
-  | KeySpot
-  | HelpSpot
-  | { kind: 'link'; url: string }
-  | { kind: 'account'; act: 'field' | 'save' }
-  | { kind: 'tile'; index: number }
-  | { kind: 'query' }
-  | { kind: 'site'; tab: number }
-  | { kind: 'chip'; index: number }
-  | { kind: 'setting'; index: number }
-  | { kind: 'choice'; index: number; choice: string | undefined }
-  | { kind: 'suggest'; index: number }
-  | { kind: 'field'; field: number }
-  | { kind: 'track'; field: number }
-  | { kind: 'place'; at: number }
-  | { kind: 'coloring'; coloring: Coloring }
-  | { kind: 'edge'; edge: Edge }
-  | { kind: 'scene'; scene: number }
-
-export const isFindSpot = spotGuard<FindSpot>({
-  key: true,
-  topic: true,
-  help: true,
-  link: true,
-  account: true,
-  tile: true,
-  query: true,
-  site: true,
-  chip: true,
-  setting: true,
-  choice: true,
-  suggest: true,
-  field: true,
-  track: true,
-  place: true,
-  coloring: true,
-  edge: true,
-  scene: true,
-})
-
-interface Frame {
-  lines: string[]
-  images: Placement[]
-  zones: Zone[]
-  loader: boolean
-  tick: boolean
-  helpTop?: number
-}
+import { cover, hintKey, type KeySpot, unzoned, type Zone, zone } from '../zones.ts'
+import {
+  type AccountAsk,
+  type Count,
+  type FindSpot,
+  type FindView,
+  type Frame,
+  type Info,
+  layerOf,
+  type Mode,
+  type Panel,
+  type Placement,
+  type Query,
+  type Row,
+  type Shown,
+  type Tile,
+  type TunePanel,
+} from './types.ts'
 
 const SAMPLE_REACH = 68
 export const TILE = { pitch: 25, cols: 22, rows: 9, height: 13 }

@@ -25,24 +25,11 @@ import type { Hit } from '../zones.ts'
 import type { Boards } from './boards.ts'
 import type { Kept } from './kept.ts'
 import type { Paint } from './paint.ts'
-import {
-  creditLinks,
-  creditRows,
-  creditStep,
-  type FindSpot,
-  type FindView,
-  linkFocus,
-  type Mode,
-  type Notice,
-  type Owns,
-  type Tile,
-  type TrialView,
-  type Tuning,
-  type Work,
-} from './screen.ts'
+import { creditLinks, creditRows, creditStep, linkFocus } from './screen.ts'
 import { type Grid, heldPath, type Net, origPath, previewPath, reason } from './session.ts'
 import type { Settings } from './settings.ts'
 import type { Thumbs } from './thumbs.ts'
+import type { FindSpot, FindView, Mode, Notice, Owns, Tile, TrialView, Tuning, Work } from './types.ts'
 
 const SETTLE = 150
 

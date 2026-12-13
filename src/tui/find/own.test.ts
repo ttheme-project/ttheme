@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { decode } from '../keys.ts'
 import { Own } from './own.ts'
-import type { Mode, Panel } from './screen.ts'
+import type { Mode, Panel } from './types.ts'
 
 const b64 = (text: string) => Buffer.from(text).toString('base64')
 

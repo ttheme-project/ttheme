@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { type Post, SITES, type Site } from '../../core/booru.ts'
 import { Boards } from './boards.ts'
-import type { Stage, Tile } from './screen.ts'
+import type { Stage, Tile } from './types.ts'
 
 const [ONE, TWO] = SITES.filter((site) => !site.account?.needed) as [Site, Site]
 

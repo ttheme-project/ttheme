@@ -8,8 +8,9 @@ import { TUNE } from '../../core/picture-panel.ts'
 import type { Pick } from '../../pictures/fit.ts'
 import type { Shown } from '../../pictures/render.ts'
 import { LOCAL } from './attach.ts'
-import { type FindView, renderFind, type Tile } from './screen.ts'
+import { renderFind } from './screen.ts'
 import { Trial } from './trial.ts'
+import type { FindView, Tile } from './types.ts'
 
 interface Asked {
   job: { job: string; from?: string; tune?: { opacity?: number } }

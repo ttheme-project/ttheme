@@ -25,10 +25,11 @@ import { kinKeys, near, type Size, sameKeys, sameSet } from '../../pictures/work
 import { LOCAL, sourceLabel } from './attach.ts'
 import type { Kept } from './kept.ts'
 import type { Paint } from './paint.ts'
-import { type BoardsView, gridLayout, type Notice, type Owns, type Stage, type Tile } from './screen.ts'
+import { gridLayout } from './screen.ts'
 import { type Grid, type Net, previewPath, reason } from './session.ts'
 import type { Tags } from './tags.ts'
 import { THUMB, type Thumbs } from './thumbs.ts'
+import type { BoardsView, Notice, Owns, Stage, Tile } from './types.ts'
 
 const PROBE = 12
 

@@ -21,14 +21,8 @@ import type { Hit } from '../zones.ts'
 import {
   findHovers,
   gridLayout,
-  isFindSpot,
-  layerOf,
-  type Owns,
-  type PaintView,
-  type Placement,
   place,
   pngSize,
-  type Query,
   release,
   renderFind,
   SOLID,
@@ -39,6 +33,7 @@ import {
   unplace,
 } from './screen.ts'
 import type { Grid } from './session.ts'
+import { isFindSpot, layerOf, type Owns, type PaintView, type Placement, type Query } from './types.ts'
 
 const COVER_ID = 2 ** 31 - 3
 const ANCHOR_ID = 2 ** 31 - 2

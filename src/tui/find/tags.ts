@@ -8,9 +8,9 @@ import { editing } from '../behaviors.ts'
 import { lineStep } from '../keys.ts'
 import { type Action, dispatch } from '../kit/action.ts'
 import type { Paint } from './paint.ts'
-import type { Owns, Query, TagsView } from './screen.ts'
 import type { Net } from './session.ts'
 import type { Terms } from './settings.ts'
+import type { Owns, Query, TagsView } from './types.ts'
 
 const SUGGEST_WAIT = 150
 const KNOWN = 3

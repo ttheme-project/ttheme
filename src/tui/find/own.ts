@@ -25,9 +25,9 @@ import {
 } from './attach.ts'
 import type { Boards } from './boards.ts'
 import type { Paint } from './paint.ts'
-import { type FindView, layerOf, type Notice } from './screen.ts'
 import { describe, origPath, previewPath } from './session.ts'
 import type { Tags } from './tags.ts'
+import { type FindView, layerOf, type Notice } from './types.ts'
 
 const PEEK = 8000
 const PICTURE = /\.(png|jpe?g|gif|webp|heic|tiff?|bmp)$/i

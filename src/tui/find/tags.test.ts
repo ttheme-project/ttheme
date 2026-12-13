@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Query } from './screen.ts'
 import { Tags } from './tags.ts'
+import type { Query } from './types.ts'
 
 function field() {
   const view = { tag: 'tamsin_(tidewater)', chips: [], query: undefined as Query | undefined }

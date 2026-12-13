@@ -10,8 +10,9 @@ import type { DataHome, Homes } from '../../store/paths.ts'
 import { LOCAL } from './attach.ts'
 import type { Kept } from './kept.ts'
 import type { Paint } from './paint.ts'
-import { HELD, type Held, heldFit, type Owns, type ThumbsView, TILE } from './screen.ts'
+import { HELD, heldFit, TILE } from './screen.ts'
 import { type Grid, heldPath, previewPath, previewStem } from './session.ts'
+import type { Held, Owns, ThumbsView } from './types.ts'
 
 export const THUMB = 12
 

@@ -21,22 +21,9 @@ import { canRemoveBackground } from '../../pictures/cutout.ts'
 import { cycling, editing } from '../behaviors.ts'
 import { type Action, dispatch } from '../kit/action.ts'
 import type { Paint } from './paint.ts'
-import {
-  type Count,
-  DIGITS,
-  type FindSpot,
-  type FindView,
-  type Notice,
-  type Order,
-  type Owns,
-  type Panel,
-  pageOf,
-  type Row,
-  type Setting,
-  type SettingsView,
-  stepped,
-} from './screen.ts'
+import { DIGITS, pageOf, stepped } from './screen.ts'
 import type { Net } from './session.ts'
+import type { Count, FindSpot, FindView, Notice, Order, Owns, Panel, Row, Setting, SettingsView } from './types.ts'
 
 export const SETTINGS: Setting[] = [
   {

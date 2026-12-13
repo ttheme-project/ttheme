@@ -15,10 +15,10 @@ import type { Tone as NoticeTone } from '../bar.ts'
 import type { Boards } from './boards.ts'
 import type { Kept } from './kept.ts'
 import type { Paint } from './paint.ts'
-import { type FindView, type InstallsView, layerOf, type Notice, type Owns, type Tuning } from './screen.ts'
 import type { Grid } from './session.ts'
 import type { Thumbs } from './thumbs.ts'
 import { type Current, sameTuning, type Trial } from './trial.ts'
+import { type FindView, type InstallsView, layerOf, type Notice, type Owns, type Tuning } from './types.ts'
 
 const PROFILE_WAIT = 5000
 

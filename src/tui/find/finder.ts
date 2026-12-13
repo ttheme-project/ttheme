@@ -49,33 +49,27 @@ import { Installs } from './installs.ts'
 import { Kept } from './kept.ts'
 import { Own } from './own.ts'
 import { Paint } from './paint.ts'
-import {
-  type AccountAsk,
-  creditLinks,
-  FIND_MARKS,
-  type FinderView,
-  type FindSpot,
-  type FindView,
-  findTopics,
-  gridLayout,
-  type Info,
-  isFindSpot,
-  type Layer,
-  layerOf,
-  linkFocus,
-  MIN,
-  type Notice,
-  type Owns,
-  type Panel,
-  pageOf,
-  type Query,
-  type Tuning,
-} from './screen.ts'
+import { creditLinks, FIND_MARKS, findTopics, gridLayout, linkFocus, MIN, pageOf } from './screen.ts'
 import type { Grid, Net } from './session.ts'
 import { initial, narrowedBy, orderOf, SETTINGS, Settings, settingValues } from './settings.ts'
 import { Tags } from './tags.ts'
 import { heldOf, Thumbs } from './thumbs.ts'
 import { Trial } from './trial.ts'
+import {
+  type AccountAsk,
+  type FinderView,
+  type FindSpot,
+  type FindView,
+  type Info,
+  isFindSpot,
+  type Layer,
+  layerOf,
+  type Notice,
+  type Owns,
+  type Panel,
+  type Query,
+  type Tuning,
+} from './types.ts'
 
 const ALL_ANSI = 4
 const FEATURES = '\x1b[?5522$p\x1b]72;t=q\x1b\\\x1b[c'

@@ -14,7 +14,7 @@ ttheme edit dusk                                   # change it later
 `ttheme new` opens the palette editor. You tune twenty colors while a mock
 terminal shows them in a shell, an editor and a process monitor. The editor needs
 a window of 80×24; from 96×28 it becomes the builder, with the colors on the
-left and the mock terminal on the right.
+left, the mock terminal in the middle and the applied versions on the right.
 
 A blank palette starts on the seeds: the background and foreground lightness, a
 hue and tint for the neutrals and the cursor, one lightness and chroma the
@@ -34,12 +34,16 @@ hue (OKLCH).
   `enter` keeps the color, `esc` puts it back, and `u` takes back one step.
 - A bright starts linked to its normal when their hues are close; `l` links and
   unlinks a pair.
-- `✗` marks a color that fails a check, `n` and `N` walk them, and `f` moves the
-  failing colors until they pass. `i` names the colors a spot of the mock
-  terminal is drawn with.
+- `●` marks a changed color and `✗` one that fails a check, side by side when
+  both hold; `n` and `N` walk the failing ones, and `f` moves them until they
+  pass. `i` or a click names the colors a spot of the mock terminal is drawn
+  with; `i`, `esc`, a second click on the spot or a click elsewhere closes it.
 - `p` opens find on the colors being edited, so you can try a picture on at once.
-- `s` saves, and `esc` leaves, asking first when something changed. `?` lists
-  every key of the mode you are in.
+- `s` or **Apply** in the Colors panel saves the colors, keeps them as a version
+  and uses the palette in this tab; `esc` leaves, asking first when something
+  changed. `?` lists every key of the mode you are in.
+- **Versions** on the right lists the colors you applied before, newest first,
+  and the original. `[` and `]` or a click load one, and `u` takes it back.
 
 Your palettes live in a marketplace of your own on your machine. The first `new`
 asks for its name and creates `~/.config/ttheme/marketplace/<name>`. Each palette

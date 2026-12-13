@@ -63,6 +63,7 @@ import {
   nothingCopied,
   nothingToRedo,
   nothingToUndo,
+  noVersions,
   passesEveryCheck,
   pasteShareCode,
   picturesNeed,
@@ -73,6 +74,7 @@ import {
   tookShareCode,
   unbuilt,
 } from '../messages/tui/palette-editor.ts'
+import type { AppliedVersion } from '../store/applied.ts'
 import type { Tone } from './bar.ts'
 import { editorLegend, editorTopics } from './editor-topics.ts'
 import { edit } from './field.ts'
@@ -143,6 +145,12 @@ export interface Edited {
   colors: Colors
 }
 
+export interface Kept {
+  at: number | undefined
+  original: boolean
+  list: Hex[]
+}
+
 export interface Found {
   note?: string
   count: number
@@ -175,6 +183,7 @@ export interface EditorOptions {
   decode?: (text: string) => Colors | undefined
   find?: (edited: Edited, start?: Start) => Promise<Found>
   check: (edited: Edited) => string | undefined
+  versions?: AppliedVersion[]
   help?: boolean
 }
 
@@ -230,6 +239,10 @@ function sameLinks(one: Links, other: Links): boolean {
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
+function same(one: readonly Hex[], other: readonly Hex[]): boolean {
+  return one.length === other.length && one.every((hex, i) => hex === other[i])
+}
+
 function lowered(key: string): string {
   return key.length === 1 ? key.toLowerCase() : key
 }
@@ -253,7 +266,7 @@ export function gateRows(list: Hex[]): GateRow[] {
 
     return {
       ok,
-      label: rule.label,
+      label: rule.short,
       value: shownOf(value),
       bound: boundOf(rule),
       slots: ok === false ? ruleSlots(list, rule.rule) : [],
@@ -261,7 +274,7 @@ export function gateRows(list: Hex[]): GateRow[] {
   })
 }
 
-const ALWAYS = new Set(['reset', 'reset-all', 'hex', 'paste', 'fix', 'open', 'follow'])
+const ALWAYS = new Set(['reset', 'reset-all', 'hex', 'paste', 'fix', 'open', 'follow', 'version'])
 
 const JUMPS = new Set(['jump', 'hex', 'paste', 'reset'])
 
@@ -311,7 +324,7 @@ export class PaletteEditor {
   compare = false
   notice: string | undefined
   noticeTone: Tone = 'info'
-  result: 'saved' | 'cancelled' | undefined
+  result: 'applied' | 'cancelled' | undefined
   wants: { start?: Start } | undefined
   pictures: number
   format: Format = 'hex'
@@ -826,7 +839,7 @@ export class PaletteEditor {
       this.modal = undefined
 
       if (yes) {
-        this.save()
+        this.apply()
       } else {
         this.result = 'cancelled'
       }
@@ -906,8 +919,10 @@ export class PaletteEditor {
       this.undo()
     } else if (key === 'ctrl-r') {
       this.redo()
+    } else if (key === '[' || key === ']') {
+      this.stepVersion(key === '[' ? 1 : -1)
     } else if (key === 's' || key === 'ctrl-s') {
-      this.save()
+      this.apply()
     } else if (key === 'esc') {
       this.leave()
     }
@@ -1080,8 +1095,18 @@ export class PaletteEditor {
   }
 
   point(spot: Spot): void {
-    if (this.mode !== 'seeds' && !this.modal && this.layout()) {
-      this.inspect = { spot }
+    if (this.mode === 'seeds' || this.modal || !this.layout()) {
+      return
+    }
+
+    const at = this.inspect?.spot
+    const again = at !== undefined && at.pane === spot.pane && at.line === spot.line && at.run === spot.run
+    this.inspect = again ? undefined : { spot }
+  }
+
+  closeInspect(): void {
+    if (!this.modal) {
+      this.inspect = undefined
     }
   }
 
@@ -1117,16 +1142,17 @@ export class PaletteEditor {
     }
 
     const tuning = this.tuning
-    const same = tuning !== undefined && slot === this.slot()
+    const again = tuning !== undefined && slot === this.slot()
 
     if (tuning) {
       this.keep(tuning)
     }
 
-    if (same) {
+    if (again) {
       return
     }
 
+    this.inspect = undefined
     this.show(slot)
     this.select(slot)
     this.tune()
@@ -1280,8 +1306,7 @@ export class PaletteEditor {
     } else if (key === 'ctrl-r') {
       this.restep(tuning)
     } else if (key === 's' || key === 'ctrl-s') {
-      this.keep(tuning)
-      this.save()
+      this.apply()
     } else if (key === 'enter') {
       this.keep(tuning)
     } else if (key === 'esc') {
@@ -1761,7 +1786,15 @@ export class PaletteEditor {
     this.say(fixMoved(moves.length, left.length === 0), left.length === 0 ? 'ok' : 'info')
   }
 
-  private save(): void {
+  apply(): void {
+    if (this.modal) {
+      return
+    }
+
+    if (this.tuning) {
+      this.keep(this.tuning)
+    }
+
     const problem = this.options.check(this.edited())
 
     if (problem) {
@@ -1770,7 +1803,52 @@ export class PaletteEditor {
       return
     }
 
-    this.result = 'saved'
+    this.result = 'applied'
+  }
+
+  kept(): Kept[] {
+    const versions = (this.options.versions ?? [])
+      .toReversed()
+      .map((version): Kept => ({ at: version.at, original: false, list: listOf(version.colors) }))
+
+    const latest = versions[0]?.list
+    const hide = latest !== undefined && same(latest, this.original)
+
+    return [...versions, ...(hide ? [] : [{ at: undefined, original: true, list: this.original }])]
+  }
+
+  keptAt(): number {
+    return this.kept().findIndex((one) => same(one.list, this.list))
+  }
+
+  takeVersion(index: number): void {
+    const one = this.kept()[index]
+
+    if (!one || this.mode === 'seeds' || this.modal || same(one.list, this.list)) {
+      return
+    }
+
+    if (this.tuning) {
+      this.keep(this.tuning)
+    }
+
+    this.remember('version')
+    this.list = one.list
+    this.lch = this.lchs()
+    this.links = brightLinks(this.list)
+  }
+
+  private stepVersion(way: number): void {
+    const count = this.kept().length
+
+    if (count === 0) {
+      this.say(noVersions())
+
+      return
+    }
+
+    const at = this.keptAt()
+    this.takeVersion(Math.max(0, Math.min(count - 1, at < 0 ? (way > 0 ? 0 : count - 1) : at + way)))
   }
 
   private undo(): void {

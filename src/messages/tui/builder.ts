@@ -1,5 +1,3 @@
-const STROKES = ['mouth', 'upper arm', 'lower arm']
-
 export function baseTitle(): string {
   return ' Base '
 }
@@ -14,38 +12,6 @@ export function normalTitle(roomy: boolean): string {
 
 export function brightTitle(roomy: boolean): string {
   return roomy ? ' Bright 8–15 ' : ' Bright '
-}
-
-export function markTitle(at: number): string {
-  return `Mark color ${at + 1} of 3`
-}
-
-export function markStroke(at: number): string {
-  return `The mark's ${STROKES[at]}`
-}
-
-export function markWhere(): string {
-  return 'Tab icon, share card'
-}
-
-export function markLifted(): string {
-  return 'Lifted to 3:1 there'
-}
-
-export function shownIn(): string {
-  return 'Shown in'
-}
-
-export function shownNowhere(): string {
-  return 'none'
-}
-
-export function whereToggle(): string {
-  return 'w where'
-}
-
-export function readsNear(lightness: string, ground: boolean): string {
-  return `L ${lightness} reads near ${ground ? 'the background' : 'the text'}`
 }
 
 export function linkChoices(bright: boolean, on: boolean, other: string, lift: string, sep: string): string[] {
@@ -98,12 +64,36 @@ export function changedCount(count: number): string {
   return `${count} changed`
 }
 
-export function resetButton(): string {
-  return 'Reset'
+export function applyButton(): string {
+  return 'Apply'
 }
 
-export function saveButton(): string {
-  return 'Save'
+export function actionsTitle(): string {
+  return ' Actions '
+}
+
+export function versionsTitle(): string {
+  return 'Versions'
+}
+
+export function originalLabel(): string {
+  return 'original'
+}
+
+export function earlierLabel(): string {
+  return 'earlier'
+}
+
+export function noVersionsYet(): string {
+  return 'Apply keeps a version'
+}
+
+export function versionsKeys(): string {
+  return '[ ] step'
+}
+
+export function resetButton(): string {
+  return 'Reset'
 }
 
 export function pictureButton(mark: string, count: number): string {

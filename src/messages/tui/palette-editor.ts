@@ -78,6 +78,10 @@ export function nothingToRedo(): string {
   return 'Nothing to redo'
 }
 
+export function noVersions(): string {
+  return 'No applied versions yet'
+}
+
 export function baseMovesAlone(): string {
   return 'A base color moves alone'
 }
@@ -135,7 +139,7 @@ export function gateTitle(failing: number, ok: string, miss: string): string {
 }
 
 export function quitTitle(): string {
-  return ' Save changes? '
+  return ' Apply changes? '
 }
 
 export function quitChanges(edits: number, added: number): string[] {
@@ -157,8 +161,8 @@ export function answerNo(): string {
   return 'No'
 }
 
-export function quitSave(): string {
-  return 'save'
+export function quitApply(): string {
+  return 'apply'
 }
 
 export function quitDiscard(): string {

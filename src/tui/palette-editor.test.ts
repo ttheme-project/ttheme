@@ -54,7 +54,7 @@ function screen(e: PaletteEditor, cols = 95, rows = 30): string {
 
 const RED = ['down', 'down', 'down', 'down', 'down']
 
-test('new starts on the seeds, enter leaves them for the slots for good, and s saves', () => {
+test('new starts on the seeds, enter leaves them for the slots for good, and s applies', () => {
   const e = editor({ title: 'New palette', colors: undefined })
   assert.match(screen(e), /\[EDIT \(SEEDS\)\]/)
   press(e, 'down', 'right', 'enter')
@@ -64,7 +64,7 @@ test('new starts on the seeds, enter leaves them for the slots for good, and s s
   assert.equal(e.mode, 'tune')
   press(e, 'esc', 's')
   assert.equal(e.mode, 'list')
-  assert.equal(e.result, 'saved')
+  assert.equal(e.result, 'applied')
 })
 
 test('edit opens on the slots and no key takes it back to the seeds', () => {
@@ -72,7 +72,7 @@ test('edit opens on the slots and no key takes it back to the seeds', () => {
   assert.equal(e.mode, 'list')
   assert.deepEqual(e.colors(), start)
   press(e, 's')
-  assert.equal(e.result, 'saved')
+  assert.equal(e.result, 'applied')
 })
 
 test('tab tunes a slot and the bright linked to it, enter keeps them, and u takes the whole tune back', () => {
@@ -185,13 +185,13 @@ test('f moves the colors the gate misses', () => {
   assert.match(e.notice ?? '', /Moved \d+ colors?, and every check passes/)
 })
 
-test('esc asks to save changes: y saves, n leaves without saving, esc and other keys keep editing', () => {
+test('esc asks to apply changes: y applies, n leaves without applying, esc and other keys keep editing', () => {
   const e = press(editor({ check: () => 'colors.ansi must hold exactly 16 colors, got 15' }), 'tab', '9')
   press(e, 'enter', 's')
   assert.equal(e.result, undefined)
   assert.match(e.notice ?? '', /16 colors/)
   press(e, 'esc')
-  assert.match(screen(e), /\[EDIT \(QUIT\)\] Save changes\?/)
+  assert.match(screen(e), /\[EDIT \(QUIT\)\] Apply changes\?/)
   assert.match(renderEditor(e, 80, 24, false).join('\n'), /1 color changed/)
   press(e, 'x', 'q')
   assert.equal(e.modal?.kind, 'quit')
@@ -208,19 +208,19 @@ test('esc asks to save changes: y saves, n leaves without saving, esc and other 
 
 test('the dialog’s enter takes the focused choice, and arrows move the focus', () => {
   const yes = press(editor(), 'tab', '9', 'enter', 'esc', 'enter')
-  assert.equal(yes.result, 'saved')
+  assert.equal(yes.result, 'applied')
   const no = press(editor(), 'tab', '9', 'enter', 'esc', 'right', 'enter')
   assert.equal(no.result, 'cancelled')
   const back = press(editor(), 'tab', '9', 'enter', 'esc', 'right', 'left', 'enter')
-  assert.equal(back.result, 'saved')
+  assert.equal(back.result, 'applied')
 })
 
-test('a window too small for the editor still asks whether to save when esc leaves with changes', () => {
+test('a window too small for the editor still asks whether to apply when esc leaves with changes', () => {
   const e = press(editor(), 'tab', '9', 'enter', 'esc')
   assert.equal(e.modal?.kind, 'quit')
   const small = renderEditor(e, 120, 20, false).join('\n')
   assert.match(small, /Needs 80×24, now 120×20/)
-  assert.match(small, /Save changes\? {3}y save {3}n discard {3}esc keep editing/)
+  assert.match(small, /Apply changes\? {3}y apply {3}n discard {3}esc keep editing/)
   assert.doesNotMatch(small, /esc cancels/)
   press(e, 'n')
   assert.equal(e.result, 'cancelled')
@@ -295,23 +295,25 @@ test('the footer keeps enter and s at 80 columns, and names the tune', () => {
   const foot = renderEditor(e, 80, 24, false).at(-1) ?? ''
   assert.match(foot, /^\[EDIT\] /)
   assert.match(foot, /enter tune/)
-  assert.match(foot, /s save/)
+  assert.match(foot, /s apply/)
   assert.match(renderEditor(press(e, 'tab'), 80, 24, false).at(-1) ?? '', /^\[EDIT \(TUNE\)\] /)
 })
 
-test('the top bar keeps Reset and Save however long the name, giving up the count, then the word, then the title', () => {
+test('Apply and Reset sit in the Colors panel, and the top bar gives up the count, then the word, then the title', () => {
   const e = press(editor({ name: 'kai@dust/a-rather-long-palette-name' }), 'tab', '9', 'enter')
-  const top = (cols: number) => renderEditor(e, cols, 40, false)[0] ?? ''
+  const shown = (cols: number) => renderEditor(e, cols, 40, false)
+  const top = (cols: number) => shown(cols)[0] ?? ''
 
   for (const cols of [96, 100, 112, 120, 140, 200]) {
-    assert.match(top(cols), /Reset(?: R)? {2}\S*Save/)
+    assert.ok(shown(cols).some((line) => /^│ +\[Apply\](?: s)? {2}Reset/.test(line)))
+    assert.doesNotMatch(top(cols), /Reset|Apply|Save/)
   }
 
-  assert.match(top(120), /◆ Edit palette {2}kai@dust\/a-rather-long-palette-name {3}● unsaved {3}Reset/)
-  assert.match(top(112), /◆ Edit palette {2}kai@dust\/a-rather-long-palette-name {3}● {3}Reset/)
-  assert.match(top(108), /│◆ kai@dust\/a-rather-long-palette-name {3}● unsaved {3}Reset/)
-  assert.match(top(100), /│◆ kai@dust\/a-rather-long-palette-name {3}● {3}Reset/)
-  assert.match(top(96), /│◆ kai@dust\/a-rather-long-palette-\S+… {3}● {3}Reset/)
+  assert.match(top(200), /◆ Edit palette {2}kai@dust\/a-rather-long-palette-name {3}● unsaved {2}1 changed/)
+  assert.match(top(140), /◆ Edit palette {2}kai@dust\/a-rather-long-palette-name {3}● +│/)
+  assert.match(top(120), /│◆ kai@dust\/a-rather-long-palette-name {3}● unsaved +│/)
+  assert.match(top(112), /│◆ kai@dust\/a-rather-long-palette-name {3}● +│/)
+  assert.match(top(96), /│◆ kai@dust\/a-rather-\S+… {3}● │/)
 })
 
 test('←→ on a base row leaves the column alone, and ↑↓ through the base rows keep it', () => {
@@ -405,7 +407,7 @@ test('n and N walk the slots the gate misses, and each gate miss names its slots
   assert.equal(e.slot(), 15)
   press(e, 'N')
   assert.equal(e.slot(), 7)
-  assert.match(screen(e), /Yellow, Bright yellow/)
+  assert.match(screen(e), /yellow, br yellow/)
   assert.match(press(editor(), 'n').notice ?? '', /Passes every contrast check/)
 })
 
@@ -632,8 +634,8 @@ test('the picker floats over the slot list under its slot, and the rows under it
   assert.equal(open[at], list[at])
   assert.match(open[at + 1] ?? '', /^│ ╭─ L × C/)
   assert.deepEqual(
-    open.slice(at + 1, end + 1).map((line) => line.slice(44, 46)),
-    list.slice(at + 1, end + 1).map((line) => line.slice(44, 46)),
+    open.slice(at + 1, end + 1).map((line) => line.slice(50, 52)),
+    list.slice(at + 1, end + 1).map((line) => line.slice(50, 52)),
   )
   assert.deepEqual(open.slice(end + 1, 39), list.slice(end + 1, 39))
 })
@@ -644,4 +646,34 @@ test('a picture behind the builder shows through its preview, which leaves the b
   const clear = renderEditor(editor(), 140, 40, true, { behind: true })
   assert.ok(opaque.slice(6, 20).some((line) => line.includes(ground)))
   assert.ok(!clear.slice(6, 20).some((line) => line.includes(ground)))
+})
+
+test('the help box stays beside the colors while inspecting and tuning', () => {
+  const e = editor()
+  e.viewport(140, 40)
+  const help = () => renderEditor(e, 140, 40, false).some((line) => line.startsWith('╭─ Help'))
+  assert.ok(help())
+  press(e, 'i')
+  assert.equal(e.layer(), 'inspect')
+  assert.ok(help())
+  press(e, 'esc', 'enter')
+  assert.equal(e.layer(), 'tune')
+  assert.ok(help())
+})
+
+test('pointing at the inspected spot again closes the inspector', () => {
+  const e = editor()
+  e.viewport(140, 40)
+  e.point({ pane: 'shell', line: 16, run: 3 })
+  e.point({ pane: 'shell', line: 16, run: 4 })
+  assert.deepEqual(e.inspect, { spot: { pane: 'shell', line: 16, run: 4 } })
+  e.point({ pane: 'shell', line: 16, run: 4 })
+  assert.equal(e.inspect, undefined)
+})
+
+test('a changed color that fails a check shows both marks side by side', () => {
+  const e = editor({ colors: drifted, original: start })
+  e.viewport(140, 40)
+  const row = renderEditor(e, 140, 40, false).find((line) => /^│ +Yellow/.test(line)) ?? ''
+  assert.match(row, /●✗/)
 })

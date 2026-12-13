@@ -26,11 +26,24 @@ const PICKS = new Map([
   ['Logs', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]],
 ])
 
-const SWATCHES = (from: number) => Array.from({ length: 8 }, (_, i) => `«K${from + i}»   «»`).join(' ')
+const SWATCHES = (from: number, tight: boolean) =>
+  Array.from({ length: 8 }, (_, i) => `«K${from + i}»${tight ? '  ' : '   '}«»`).join(tight ? '' : ' ')
 
-const COLORTEST = ['«2»❯ «»colortest', `«d»0-7   ${SWATCHES(0)}`, `«d»8-15  ${SWATCHES(8)}`]
+const COLORTEST_WIDE = 40
+
+function colortest(width: number): string[] {
+  const tight = width < COLORTEST_WIDE
+
+  return [
+    '«2»❯ «»colortest',
+    `«d»0-7 ${tight ? '' : '  '}${SWATCHES(0, tight)}`,
+    `«d»8-15 ${tight ? '' : ' '}${SWATCHES(8, tight)}`,
+  ]
+}
 
 const MARGIN = 2
+
+export const VERSIONS = 24
 
 interface Part {
   text: string
@@ -101,8 +114,8 @@ export function layoutOf(cols: number, rows: number, scene: number): Layout | un
     return undefined
   }
 
-  const side = tier === 'full' ? (cols >= 140 ? 47 : 38) : 37
-  const width = cols - side - 1
+  const side = tier === 'full' && cols >= 140 ? 53 : 41
+  const width = cols - side - 2 - VERSIONS
   const left = side + 1 + MARGIN
   const right = side + width - MARGIN
   const top = 3
@@ -295,7 +308,7 @@ function sceneLines(name: string, picked: boolean, width: number): string[] {
   const pick = picked ? PICKS.get(name) : undefined
   const chosen = pick ? pick.map((i) => lines[i] ?? '') : lines
 
-  return name === 'Shell' ? [...chosen.slice(0, -1), ...COLORTEST, ...chosen.slice(-1)] : chosen
+  return name === 'Shell' ? [...chosen.slice(0, -1), ...colortest(width), ...chosen.slice(-1)] : chosen
 }
 
 function parsed(markup: string[], width: number): Part[][] {
@@ -388,17 +401,6 @@ export function lights(role: string, slot: number): boolean {
   const { text, ground } = slotsOfRole(role)
 
   return text === slot || ground === slot
-}
-
-export function usesOf(layout: Layout, slot: number): { name: string; count: number }[] {
-  const box = layout.inner
-
-  return PANES.map((pane) => ({
-    name: pane.name,
-    count: paneLines({ id: pane.id, name: pane.name, col: box.col, row: box.row, width: box.cols, rows: box.rows })
-      .flat()
-      .filter((part) => lights(part.role, slot)).length,
-  }))
 }
 
 export function slotsOfRole(role: string): Slots {

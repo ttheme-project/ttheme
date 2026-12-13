@@ -52,6 +52,7 @@ export type Readable = Pick<Theme, 'name' | 'background' | 'foreground' | 'ansi'
 export interface GateRule {
   rule: string
   label: string
+  short: string
   unit: 'ratio' | 'luminance' | 'degrees' | 'pairs'
   min?: number
   max?: number
@@ -246,6 +247,7 @@ const READABILITY: Check[] = [
   {
     rule: 'foreground',
     label: 'foreground on background',
+    short: 'fg on bg',
     unit: 'ratio',
     min: BODY_MIN,
     measure: (s) => ratioOf(s, FG, BG),
@@ -258,6 +260,7 @@ const READABILITY: Check[] = [
   {
     rule: 'accents',
     label: 'weakest accent on background',
+    short: 'min accent on bg',
     unit: 'ratio',
     min: ACCENT_MIN,
     measure: (s) => weakestOf(s, ACCENT_SLOTS),
@@ -267,6 +270,7 @@ const READABILITY: Check[] = [
   {
     rule: 'ansi0-dark',
     label: 'ansi0 luminance',
+    short: 'ansi0 luminance',
     unit: 'luminance',
     max: ANSI0_MAX_LUMINANCE,
     measure: (s) => (lightSheet(s) ? Number.NaN : lumAt(s, 0)),
@@ -279,6 +283,7 @@ const READABILITY: Check[] = [
   {
     rule: 'light-ansi',
     label: 'ansi7 and ansi15 on background',
+    short: 'ansi7/15 on bg',
     unit: 'ratio',
     min: BODY_MIN,
     measure: (s) => weakestOf(s, LIGHT_SLOTS),
@@ -288,6 +293,7 @@ const READABILITY: Check[] = [
   {
     rule: 'ansi8-visible',
     label: 'ansi8 on background',
+    short: 'ansi8 on bg',
     unit: 'ratio',
     min: ANSI8_MIN,
     measure: (s) => ratioOf(s, 8, BG),
@@ -297,6 +303,7 @@ const READABILITY: Check[] = [
   {
     rule: 'selection',
     label: 'foreground on selection',
+    short: 'fg on selection',
     unit: 'ratio',
     min: BODY_MIN,
     measure: (s) => (rgbAt(s, SELECTION) < 0 ? Number.NaN : ratioOf(s, FG, SELECTION)),
@@ -314,6 +321,7 @@ const ROLE_CHECKS: Check[] = [
   {
     rule: 'ansi-role',
     label: 'accent hue outside its ANSI role',
+    short: 'hue off ANSI role',
     unit: 'degrees',
     max: 0,
     measure: (s) => Math.max(0, ...offRoleOf(s).map((o) => o.over)),
@@ -328,6 +336,7 @@ const ROLE_CHECKS: Check[] = [
   {
     rule: 'bright-follows',
     label: 'widest normal to bright hue gap',
+    short: 'normal→bright ΔH',
     unit: 'degrees',
     max: BRIGHT_GAP,
     measure: (s) => Math.max(0, ...brightDriftOf(s).map((d) => d.gap)),
@@ -342,6 +351,7 @@ const ROLE_CHECKS: Check[] = [
   {
     rule: 'distinct',
     label: 'accent pairs that read as one color',
+    short: 'look-alike accents',
     unit: 'pairs',
     max: 0,
     measure: (s) => lookalikesOf(s).length,
@@ -369,6 +379,7 @@ const PAIR_CHECKS: Check[] = [
   {
     rule: 'ansi0-on-accents',
     label: 'ansi0 on the weakest accent',
+    short: 'ansi0 on min accent',
     unit: 'ratio',
     min: ON_ACCENT_MIN,
     measure: onAccents,
@@ -385,6 +396,7 @@ const PAIR_CHECKS: Check[] = [
   {
     rule: 'ansi7-on-ansi8',
     label: 'ansi7 on ansi8',
+    short: 'ansi7 on ansi8',
     unit: 'ratio',
     min: ANSI7_ON_ANSI8_MIN,
     measure: (s) => ratioOf(s, 7, 8),
@@ -399,6 +411,7 @@ const PAIR_CHECKS: Check[] = [
   {
     rule: 'cvd-red-green',
     label: 'red and green a deuteranope confuses',
+    short: 'red/green deutan',
     unit: 'pairs',
     max: 0,
     measure: (s) => confusionsOf(s).length,
@@ -412,6 +425,7 @@ const PAIR_CHECKS: Check[] = [
   {
     rule: 'cursor',
     label: 'cursor on background',
+    short: 'cursor on bg',
     unit: 'ratio',
     min: CURSOR_MIN,
     measure: (s) => (rgbAt(s, CURSOR) < 0 ? Number.NaN : ratioOf(s, CURSOR, BG)),
@@ -425,9 +439,10 @@ const PAIR_CHECKS: Check[] = [
 
 const CHECKS: Check[] = [...READABILITY, ...ROLE_CHECKS, ...PAIR_CHECKS]
 
-export const GATE_RULES: GateRule[] = CHECKS.map(({ rule, label, unit, min, max }) => ({
+export const GATE_RULES: GateRule[] = CHECKS.map(({ rule, label, short, unit, min, max }) => ({
   rule,
   label,
+  short,
   unit,
   ...(min === undefined ? {} : { min }),
   ...(max === undefined ? {} : { max }),

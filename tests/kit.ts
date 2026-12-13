@@ -131,18 +131,18 @@ function boxes(): string[] {
   return [
     heading('a box, its title and a labelled divider'),
     p.dim(boxEdge(at, 'top', [[2, ' Base ']])),
-    boxed(p, `${MARKS.gutter} Background  ${MARKS.swatch} .21 253°`, at),
+    boxed(p, `${MARKS.gutter} Background  ${MARKS.swatch} 0.21 253`, at),
     p.dim(
       boxEdge(at, 'mid', [
         [2, ' ANSI '],
         [13, ' Normal '],
       ]),
     ),
-    boxed(p, '  Black      ■ .26 253°', at),
+    boxed(p, '  Black      ■ 0.26 253', at),
     p.dim(boxEdge(at, 'bottom')),
     '',
     boxTitle(at, ` Gate ${MARKS.miss} 5  n next `, p.dim, p.dim),
-    boxed(p, `  ${checkOf(p, false)} accent hue outside its ANSI role 41.56 ≤ 0`, at),
+    boxed(p, `  ${checkOf(p, false)} hue off ANSI role 41.56 ≤ 0`, at),
     boxed(p, `  ${p.dim(moreOf(1, 8))}`, at),
     p.dim(boxEdge(at, 'bottom')),
   ]

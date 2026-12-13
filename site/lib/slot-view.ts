@@ -8,7 +8,7 @@ import {
   colorText,
   gatedOf,
   lchIn,
-  lchTight,
+  lchText,
   ruleSlots,
   SLOT_NAMES,
   slotChecks,
@@ -43,13 +43,13 @@ export function slotViewOf(list: Hex[], missed: ReadonlySet<number>, slot: numbe
   const hex = list[slot] as Hex
   const at = lchIn(list, hex)
   const key = SLOT_NAMES[slot] as string
-  const [l = '', c = '', h = ''] = lchTight(at).trim().split(/\s+/)
+  const [l = '', c = '', h = ''] = lchText(at, false).split(' ')
 
   return {
     key,
     name: slotLabel(slot).name,
     hex,
-    formats: { hex, rgb: colorText('rgb', hex, at), oklch: colorText('oklch', hex, at) },
+    formats: { hex, oklch: colorText('oklch', hex, at) },
     lch: [l, c, h],
     hue: round(at.h, 1),
     edges: LEVELS.map((level) => round(reach(level, at.h), 4)),

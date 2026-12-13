@@ -1,6 +1,6 @@
-import { readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { basename, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { Cancelled } from '../core/cancelled.ts'
 import { messageOf } from '../core/caught.ts'
 import { aboutOf, type Work } from '../core/commons.ts'
@@ -25,6 +25,7 @@ import { fullName, isBuiltin, nameProblem, publisherOf, type SharedPicture, slug
 import { upstreamFrom } from '../core/upstream.ts'
 import * as msg from '../messages/craft.ts'
 import { dropImage, imageKey, rackOf, showImage } from '../pictures/backdrop.ts'
+import { keepApplied, readApplied } from '../store/applied.ts'
 import {
   available,
   find,
@@ -341,6 +342,15 @@ function finder(homes: Homes, name: string, text: (edited: Edited) => string): E
   }
 }
 
+function handOff(name: string): void {
+  const to = process.env.TTHEME_APPLY
+
+  if (to) {
+    mkdirSync(dirname(to), { recursive: true })
+    writeFileSync(to, `${name}\n`)
+  }
+}
+
 async function editColors(options: EditorOptions, hosted = false): Promise<Edited | undefined> {
   const tty = process.stdout.isTTY === true
   const homes = homesOf()
@@ -425,6 +435,7 @@ export async function runNew(name: string, from: string | undefined, into: strin
   }
 
   const path = writeOwn(homes.configHome, full, toml(edited))
+  keepApplied(homes.stateHome, full, modeOf(edited.colors), undefined, edited.colors)
   const proposed = writeProposals(homes, marketplace.dir, [rest.subject])
   const { state: now } = install(homes, manifest, [full])
   console.log(msg.made(full, source?.name, path))
@@ -435,6 +446,7 @@ export async function runNew(name: string, from: string | undefined, into: strin
     now.terminals,
   )
   console.log(msg.madeHint(full))
+  handOff(full)
 
   return EXIT.done
 }
@@ -457,7 +469,8 @@ export async function runEdit(name: string): Promise<number> {
   }
 
   if (!own) {
-    const count = await editTone(homes, full, false)
+    const toned = await editTone(homes, full, false)
+    const count = toned?.count
     console.log(
       count === undefined
         ? msg.nothingChanged()
@@ -466,7 +479,13 @@ export async function runEdit(name: string): Promise<number> {
           : msg.savedTuning(full, count),
     )
 
-    return count === undefined ? EXIT.unchanged : EXIT.done
+    if (!toned) {
+      return EXIT.unchanged
+    }
+
+    handOff(full)
+
+    return EXIT.done
   }
 
   const before = own.text
@@ -498,10 +517,12 @@ export async function runEdit(name: string): Promise<number> {
     return clash ? settled(text, clash) : text
   }
 
+  const opened = colorsOfTheme(shade)
+
   const edited = await editColors({
     title: msg.editTitle(),
     name: full,
-    colors: colorsOfTheme(shade),
+    colors: opened,
     ...(clash ? { original: clash.original, against: clash.against, notice: clashNote(clash) } : {}),
     palettes: choicesOf(homes, manifest, full),
     pictures: shelf.count(),
@@ -509,6 +530,7 @@ export async function runEdit(name: string): Promise<number> {
     exports: exportsFor(homes, full, rewrite),
     decode: decoded,
     check: (e) => problemOf(() => readOwnText(full, rewrite(e))),
+    versions: readApplied(homes.stateHome, full, mode),
   })
 
   if (!edited) {
@@ -521,13 +543,14 @@ export async function runEdit(name: string): Promise<number> {
   const after = rewrite(edited)
 
   if (after === before) {
-    const kept = shelf.added() > 0
-    console.log(kept ? msg.keptPictures(full) : msg.nothingChanged())
+    console.log(shelf.added() > 0 ? msg.keptPictures(full) : msg.nothingChanged())
+    handOff(full)
 
-    return kept ? EXIT.done : EXIT.unchanged
+    return EXIT.done
   }
 
   writeOwn(homes.configHome, full, after)
+  keepApplied(homes.stateHome, full, mode, opened, edited.colors)
 
   if (state.palettes.includes(full)) {
     sync(homes, manifest, state)
@@ -539,6 +562,8 @@ export async function runEdit(name: string): Promise<number> {
   if (failing.length > 0) {
     console.log(msg.failsChecks(full, failing))
   }
+
+  handOff(full)
 
   return EXIT.done
 }
@@ -573,30 +598,34 @@ export async function runTone(name: string, action: string): Promise<number> {
     throw new Error('needs a terminal')
   }
 
-  const count = await editTone(homes, name, true)
+  const toned = await editTone(homes, name, true)
 
-  if (count === undefined) {
+  if (!toned) {
     return EXIT.unchanged
   }
 
-  process.stderr.write(count === 0 ? msg.backToOriginalColors() : msg.toneSaved(count))
+  if (toned.count !== undefined) {
+    process.stderr.write(toned.count === 0 ? msg.backToOriginalColors() : msg.toneSaved(toned.count))
+  }
 
   return 0
 }
 
-async function editTone(homes: Homes, name: string, hosted: boolean): Promise<number | undefined> {
+async function editTone(homes: Homes, name: string, hosted: boolean): Promise<{ count?: number } | undefined> {
   const base = shownNamed(homes, name)
-  const worn = tonedEntry(base, toneOf(readTone(homes.configHome), base))
+  const worn = colorsOfTheme(toTheme(tonedEntry(base, toneOf(readTone(homes.configHome), base))))
+  const mode = modeOf(base)
 
   const edited = await editColors(
     {
       title: msg.editTitle(),
       name: base.name,
-      colors: colorsOfTheme(toTheme(worn)),
+      colors: worn,
       original: colorsOfTheme(toTheme(base)),
       tone: true,
       decode: decoded,
-      check: (e) => (modeOf(e.colors) === modeOf(base) ? undefined : msg.toneKeepsMode(modeOf(base))),
+      check: (e) => (modeOf(e.colors) === mode ? undefined : msg.toneKeepsMode(mode)),
+      versions: readApplied(homes.stateHome, base.name, mode),
     },
     hosted,
   )
@@ -609,13 +638,14 @@ async function editTone(homes: Homes, name: string, hosted: boolean): Promise<nu
   const over = overrideOf(base, listOf(edited.colors))
 
   if (JSON.stringify(over) === JSON.stringify(toneOf(tone, base) ?? {})) {
-    return undefined
+    return {}
   }
 
-  writeTone(homes.configHome, withTone(tone, base.name, modeOf(base), over))
+  writeTone(homes.configHome, withTone(tone, base.name, mode, over))
+  keepApplied(homes.stateHome, base.name, mode, worn, edited.colors)
   sync(homes, readMarketplaces(homes), readInstalled(homes))
 
-  return Object.keys(over).length
+  return { count: Object.keys(over).length }
 }
 
 export function runCheck(name: string, fix = false): number {

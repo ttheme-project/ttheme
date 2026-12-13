@@ -3,7 +3,7 @@ import { type Hex, luminance, type Oklch } from '../core/color.ts'
 import { inGamut, srgb } from '../core/fix.ts'
 import { need } from '../core/need.ts'
 import type { Colors } from '../core/seeds.ts'
-import { BASE, type Check, type Format, ruleSlots, slotChecks, slotLabel } from '../core/slots.ts'
+import { BASE, type Check, type Format, ruleSlots, slotAbbr, slotChecks } from '../core/slots.ts'
 import { cells } from '../core/text.ts'
 import {
   answerNo,
@@ -12,10 +12,10 @@ import {
   fixHintMove,
   gateTitle,
   heldChroma,
+  quitApply,
   quitChanges,
   quitDiscard,
   quitKeep,
-  quitSave,
   quitTitle,
   quitUnsaved,
 } from '../messages/tui/palette-editor.ts'
@@ -25,7 +25,7 @@ import { boxEdge, boxed, boxTitle, buttonOf, checkOf, hintOf, moreOf, SEP } from
 import { FG_RESET, INK_RESET, LOOKS, type Look, MARKS, open, type Paint } from './style.ts'
 import { type KeySpot, keyZone, spotGuard, zone } from './zones.ts'
 
-export const LEFT = 50
+export const LEFT = 53
 
 export type EditorSpot =
   | KeySpot
@@ -42,6 +42,8 @@ export type EditorSpot =
   | { kind: 'format'; format: Format }
   | { kind: 'run'; spot: Spot }
   | { kind: 'open'; slot: number }
+  | { kind: 'place'; slot: number }
+  | { kind: 'version'; index: number }
   | { kind: 'entry'; index: number }
   | { kind: 'picker' }
 
@@ -60,6 +62,8 @@ export const isEditorSpot = spotGuard<EditorSpot>({
   format: true,
   run: true,
   open: true,
+  place: true,
+  version: true,
   entry: true,
   picker: true,
 })
@@ -148,8 +152,10 @@ export function detailChecks(e: Editing, slot: number, at: Oklch): Check[] {
   return checks
 }
 
-export function lchShort(at: Oklch): string {
-  return `${at.l.toFixed(2)} ${at.c.toFixed(3)} ${at.h.toFixed(0).padStart(3)}°`
+export function slotMarks(e: Editing, p: Paint, slot: number, missed: Set<number>, restore: string = FG_RESET): string {
+  const dirty = e.changed(slot) ? (p.color ? `${open('warn')}${MARKS.on}${restore}` : MARKS.on) : ' '
+
+  return `${dirty}${missed.has(slot) ? p.bold(MARKS.miss) : ' '}`
 }
 
 function gateLines(p: Paint, e: Editing, room: number, wide = LEFT): string[] {
@@ -161,7 +167,7 @@ function gateLines(p: Paint, e: Editing, room: number, wide = LEFT): string[] {
   const rules = rows.map((r) => {
     const tail = `${r.value} ${r.bound}`
     const row = `  ${checked(r.ok)} ${spread(r.ok === false ? r.label : p.dim(r.label), p.dim(tail), width - 2)}`
-    const names = [...new Set(r.slots)].map((slot) => slotLabel(slot).name)
+    const names = [...new Set(r.slots)].map((slot) => slotAbbr(slot))
     const first = r.slots[0]
     const to = (line: string) => (first === undefined ? line : spot({ kind: 'slot', slot: first }, line))
 
@@ -286,7 +292,7 @@ export function quitDialog(p: Paint, e: Editing, focus: 'yes' | 'no', cols: numb
   const yes = keyZone('y', buttonOf(p, answerYes(), focus === 'yes' ? 'focus' : 'idle'))
   const no = keyZone('n', buttonOf(p, answerNo(), focus === 'no' ? 'focus' : 'idle', true))
   const buttons = `${yes}  ${no}`
-  const hints = [hintOf(p, 'y', quitSave()), hintOf(p, 'n', quitDiscard()), hintOf(p, 'esc', quitKeep())].join('   ')
+  const hints = [hintOf(p, 'y', quitApply()), hintOf(p, 'n', quitDiscard()), hintOf(p, 'esc', quitKeep())].join('   ')
   const row = (content: string) => boxed(p, content, width)
 
   return [

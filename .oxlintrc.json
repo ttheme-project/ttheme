@@ -154,6 +154,7 @@
         "src/core/sets.ts",
         "src/core/theme.ts",
         "src/pictures/booru-net.ts",
+        "src/store/applied.ts",
         "src/store/available.ts",
         "src/store/installed.ts",
         "src/store/marketplace-index.ts",

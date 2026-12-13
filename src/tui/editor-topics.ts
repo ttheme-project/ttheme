@@ -14,8 +14,10 @@ import { MARKS } from './style.ts'
 
 const BOX_KEYS = new Set(['n  N', 'f', 'u', 'ctrl+r', 'space'])
 
+const BOX_LAYERS = new Set(['list', 'inspect', 'tune'])
+
 export function editorBoxTopics(e: Editing): Topic[] {
-  const quiet = e.options.help !== false && e.layer() === 'list'
+  const quiet = e.options.help !== false && BOX_LAYERS.has(e.layer())
 
   return quiet ? editorTopics(e).filter((t) => BOX_KEYS.has(t.keys)) : []
 }
@@ -89,6 +91,7 @@ export function editorTopics(e: Editing): Topic[] {
     { group: g.edit, keys: 'r', does: putBackDoes(e.based()), more: putBackMore(e.roomy, MARKS.off) },
     { group: g.edit, keys: 'R', ...w.resetAll },
     { group: g.edit, keys: '#', ...w.type, ...when(true, '#') },
+    { group: g.edit, keys: '[  ]', ...w.versions, ...when(list && e.kept().length > 0, '[') },
     { group: g.link, keys: 'l', ...w.link, ...when(ansi, 'l') },
     { group: g.link, keys: '=', ...w.snap },
     { group: g.view, keys: 'g', ...w.relations, ...when(true, 'g') },
@@ -105,7 +108,7 @@ export function editorTopics(e: Editing): Topic[] {
         ]),
     ...(e.options.exports ? [{ group: g.palette, keys: 'x', ...w.exportColors, ...when(roomy, 'x') }] : []),
     ...pictures,
-    { group: g.finish, keys: 's', ...w.save, ...when(true, 's') },
+    { group: g.finish, keys: 's', ...w.apply, ...when(true, 's') },
     leave(plain && !e.compare),
     close,
   ]

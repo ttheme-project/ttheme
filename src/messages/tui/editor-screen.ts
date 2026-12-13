@@ -67,8 +67,8 @@ export function tooSmall(minCols: number, minRows: number, cols: number, rows: n
 }
 
 export const smallWords = {
-  question: 'Save changes?',
-  save: 'save',
+  question: 'Apply changes?',
+  apply: 'apply',
   discard: 'discard',
   keep: 'keep editing',
   cancel: 'esc cancel',
@@ -76,17 +76,17 @@ export const smallWords = {
 
 export const quitFoot = {
   badge: 'EDIT (QUIT)',
-  lead: 'Save changes?',
+  lead: 'Apply changes?',
   choose: 'choose',
   confirm: 'confirm',
-  save: 'save',
+  apply: 'apply',
   discard: 'discard',
   keep: 'keep editing',
 }
 
 export const typeFoot = {
   badge: 'EDIT (TYPE)',
-  lead: '#rrggbb, rgb(r g b) or oklch(l c h)',
+  lead: '#rrggbb or oklch(l c h)',
   set: 'set',
   clear: 'clear',
   back: 'back',
@@ -158,7 +158,7 @@ export const listFoot = {
   tune: 'tune',
   type: 'type',
   find: 'find picture',
-  save: 'save',
+  apply: 'apply',
   keys: 'keys',
   cancel: 'cancel',
 }

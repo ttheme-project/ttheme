@@ -1,7 +1,7 @@
 import type { Line } from '@/lib/terminal'
 import type { GateRule } from '@/lib/themes'
 
-export const FORMATS = ['hex', 'rgb', 'oklch'] as const
+export const FORMATS = ['hex', 'oklch'] as const
 
 export type SlotFormat = (typeof FORMATS)[number]
 

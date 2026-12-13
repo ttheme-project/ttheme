@@ -16,7 +16,7 @@ export const topicWords = {
   closeHelp: { does: 'Close help' },
   leave: {
     does: 'Leave',
-    more: 'Asks first when something changed: y saves, n discards, esc keeps editing, and a second ctrl+c discards',
+    more: 'Asks first when something changed: y applies, n discards, esc keeps editing, and a second ctrl+c discards',
   },
   findPicture: {
     does: 'Find a picture',
@@ -88,7 +88,7 @@ export const topicWords = {
   dim: { does: 'Dim what does not use this color' },
   inspect: {
     does: 'Inspect the sample',
-    more: 'A click on the sample does the same, arrows move, enter goes to the color, esc goes back',
+    more: 'A click on the sample does the same and a second click or one elsewhere closes it, arrows move, enter goes to the color, esc goes back',
   },
   changedOnly: { does: 'Show only the changed colors' },
   compare: {
@@ -98,7 +98,14 @@ export const topicWords = {
   takePalette: { does: 'Take another palette’s colors' },
   importColors: { does: 'Import colors from a palette or a share code' },
   exportColors: { does: 'Copy the share code, an add command or the set file' },
-  save: { does: 'Save' },
+  apply: {
+    does: 'Apply',
+    more: 'Saves the colors, keeps them as a version and uses the palette in this tab',
+  },
+  versions: {
+    does: 'Step through applied versions',
+    more: 'Loads an older or newer applied version, or the original, and u takes it back',
+  },
 }
 
 export function chromaMore(off: string): string {

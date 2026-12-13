@@ -2514,7 +2514,7 @@ __tt_pv_release() {
       ;;
     scene) __tt_pv_free && scene=$(( $5 - 1 )) ;;
     tefind|tesearch) __tt_te_find ;;
-    teedit) __tt_te_edit ;;
+    teedit) __tt_te_edit || return 1 ;;
     tereset) __tt_te_resetting ;;
     tesample) screen=sample ;;
     teapply) __tt_te_apply || return 1 ;;
@@ -2717,15 +2717,17 @@ __tt_te_rows() {
   (( color )) || d= dx= b= bx= y= yx= fx=
   for (( i = 1; i <= 20; i++ )); do
     cell=${f[i + 2]} mark=" "
-    case ${cell[-1]} in
-      x) mark=$b$TTHEME_MARKS[miss]$bx ;;
-      t) mark=$y$TTHEME_MARKS[on]$yx ;;
-    esac
-    cell=${cell%?} hex=${hx[i]#\#}
-    if (( color )) && [[ ${#hex} == 6 ]]; then
-      cells+=(" "$'\e[38;2;'$((16#${hex:0:2}))';'$((16#${hex:2:2}))';'$((16#${hex:4:2}))'m'$TTHEME_MARKS[swatch]$fx" $cell$mark")
+    [[ ${cell[-2]} == t ]] && mark=$y$TTHEME_MARKS[on]$yx
+    if [[ ${cell[-1]} == x ]]; then
+      mark+=$b$TTHEME_MARKS[miss]$bx
     else
-      cells+=("   $cell$mark")
+      mark+=" "
+    fi
+    cell=${cell%??} hex=${hx[i]#\#}
+    if (( color )) && [[ ${#hex} == 6 ]]; then
+      cells+=(" "$'\e[38;2;'$((16#${hex:0:2}))';'$((16#${hex:2:2}))';'$((16#${hex:4:2}))'m'$TTHEME_MARKS[swatch]$fx" $cell $mark")
+    else
+      cells+=("   $cell $mark")
     fi
   done
   for note in "$f[1]" "$f[2]"; do
@@ -2923,7 +2925,8 @@ __tt_te_edit() {
     msg=${err:-"Could not tune the colors of $REPLY"} msgt=300
   fi
   __tt_pv_bg_state $name && __tt_pv_tune_open $name
-  return 0
+  (( rc == 0 )) || return 0
+  __tt_te_apply
 }
 
 __tt_te_reset_job() { __tt_cli tone $1 reset 2>&1 >/dev/null }
@@ -2981,7 +2984,7 @@ __tt_te_palette() {
         tearm=$armed
         __tt_te_resetting
       else
-        __tt_te_edit
+        __tt_te_edit || return 1
       fi
       ;;
     left|right|h|l) (( ${TTHEME_TUNED[(Ie)$tename]} )) && tbtn=$(( ! tbtn )) ;;

@@ -47,6 +47,19 @@ export function slotLabel(slot: number) {
     : { name: `Bright ${pair.toLowerCase()}`, about: `ANSI ${ansi}` }
 }
 
+const BASE_ABBR = ['bg', 'fg', 'cursor', 'sel']
+
+export function slotAbbr(slot: number): string {
+  if (slot < BASE.length) {
+    return need(BASE_ABBR[slot], 'the short name of a color')
+  }
+
+  const ansi = slot - BASE.length
+  const pair = need(PAIRS[ansi % 8], 'the name of an ANSI pair').toLowerCase()
+
+  return ansi < 8 ? pair : `br ${pair}`
+}
+
 export function slotUse(slot: number): string {
   const ansi = slot - BASE.length
 
@@ -241,23 +254,17 @@ export function lchIn(list: Hex[], hex: Hex): Oklch {
 }
 
 export function colorText(format: Format, hex: Hex, at: Oklch): string {
-  if (format === 'rgb') {
-    const [r, g, b] = rgb(hex)
-
-    return `rgb(${r} ${g} ${b})`
-  }
-
   if (format === 'oklch') {
-    return `oklch(${at.l.toFixed(3)} ${at.c.toFixed(3)} ${at.h.toFixed(0)})`
+    return `oklch(${lchText(at, false)})`
   }
 
   return hex
 }
 
-export function lchTight(at: Oklch): string {
-  const short = (n: number, digits: number) => n.toFixed(digits).replace(/^0(?=\.)/, '')
+export function lchText(at: Oklch, aligned = true): string {
+  const hue = at.h.toFixed(0)
 
-  return `${short(at.l, 2)} ${short(at.c, 3)} ${at.h.toFixed(0).padStart(3)}°`
+  return `${at.l.toFixed(2)} ${at.c.toFixed(3)} ${aligned ? hue.padStart(3) : hue}`
 }
 
 export function bound(rule: string): number {
@@ -322,7 +329,7 @@ export function colorsOf(list: Hex[]): Colors {
   }
 }
 
-export type Format = 'hex' | 'rgb' | 'oklch'
+export type Format = 'hex' | 'oklch'
 
 export function gatedOf(list: Hex[]): Readable {
   const c = colorsOf(list)

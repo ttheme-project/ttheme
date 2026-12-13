@@ -2015,13 +2015,21 @@ __tt_cli() {
 }
 
 __tt_installs() {
-  local was="$TTHEME_STARTUP ${TTHEME_PALETTE[$TTHEME_STARTUP]}"
+  local was="$TTHEME_STARTUP ${TTHEME_PALETTE[$TTHEME_STARTUP]}" hand="" name=""
   local -i rc
-  __tt_cli "$@"
+  [[ $1 == (edit|new) ]] && hand=$TTHEME_STATE_DIR/apply.$$
+  TTHEME_APPLY=$hand __tt_cli "$@"
   rc=$?
+  if [[ -n $hand && -r $hand ]]; then
+    name=$(<$hand)
+    rm -f -- $hand
+  fi
   (( rc )) && return rc
   [[ $1 == share ]] && return 0
   __tt_installs_done "$was"
+  [[ -n $name && $name != *[[:cntrl:]]* && -n ${TTHEME_PALETTE[$name]} && -t 1 ]] || return 0
+  __tt_wear "${TTHEME_PALETTE[$name]}" "$name" force
+  __tt_announce
 }
 
 __tt_installs_done() {

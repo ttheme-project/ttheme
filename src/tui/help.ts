@@ -50,11 +50,11 @@ const MORE_MOST = 2
 const LEAST = 3
 const KEYS_BOX_ROOM = 16
 
-function keysRows(topics: readonly Topic[]): [string, string][] {
+function keysRows(topics: readonly Topic[]): [string, string, boolean][] {
   return topics
     .values()
     .filter((t) => !t.onBar)
-    .map((t): [string, string] => [capped(t.keys), t.does])
+    .map((t): [string, string, boolean] => [capped(t.keys), t.does, t.run !== undefined])
     .toArray()
 }
 
@@ -64,7 +64,7 @@ export function keysWidth(topics: readonly Topic[]): number {
   return Math.max(0, ...rows.map(([keys]) => cells(keys))) + Math.max(0, ...rows.map(([, does]) => cells(does))) + 6
 }
 
-export function keysBox(p: Paint, topics: readonly Topic[], width: number): string[] {
+export function keysBox(p: Paint, topics: readonly Topic[], width: number, dimIdle = false): string[] {
   const rows = keysRows(topics)
   const kw = Math.max(0, ...rows.map(([keys]) => cells(keys)))
   const room = width - kw - 6
@@ -75,7 +75,15 @@ export function keysBox(p: Paint, topics: readonly Topic[], width: number): stri
 
   return [
     boxTitle(width, helpTitle(), p.dim, p.bold),
-    ...rows.map(([keys, does]) => boxed(p, ` ${p.bold(fit(keys, kw))}  ${fit(does, room, false)}`, width)),
+    ...rows.map(([keys, does, runs]) =>
+      boxed(
+        p,
+        dimIdle && !runs
+          ? p.dim(` ${fit(keys, kw)}  ${fit(does, room, false)}`)
+          : ` ${p.bold(fit(keys, kw))}  ${fit(does, room, false)}`,
+        width,
+      ),
+    ),
     p.dim(boxEdge(width, 'bottom')),
   ]
 }

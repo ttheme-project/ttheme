@@ -2,7 +2,7 @@ import { oklch } from '../core/color.ts'
 import { missedRules } from '../core/contrast.ts'
 import type { PaletteEntry } from '../core/manifest.ts'
 import type { Colors } from '../core/seeds.ts'
-import { gatedOf, lchTight, listOf, misses } from '../core/slots.ts'
+import { gatedOf, lchText, listOf, misses } from '../core/slots.ts'
 import { toneTuned } from '../messages/tui/tone-view.ts'
 import { slotColors } from '../store/tone.ts'
 import { contrastOf } from './parts.ts'
@@ -10,7 +10,7 @@ import { contrastOf } from './parts.ts'
 export const TONE_RULE: readonly [number, string][] = [
   [2, ' ANSI '],
   [12, ' Normal 0–7 '],
-  [29, ' Bright 8–15 '],
+  [32, ' Bright 8–15 '],
 ]
 
 function colorsOfEntry(entry: PaletteEntry): Colors {
@@ -31,7 +31,7 @@ export function toneLine(base: PaletteEntry, worn: PaletteEntry): string {
   const tuned = list.filter((_, slot) => off(slot)).length
   const gate = contrastOf(missedRules(gatedOf(list)).length)
   const notes = tuned > 0 ? [toneTuned(tuned, gate), gate] : ['', gate]
-  const cells = list.map((hex, slot) => `${lchTight(oklch(hex))}${bad.has(slot) ? 'x' : off(slot) ? 't' : '-'}`)
+  const cells = list.map((hex, slot) => `${lchText(oklch(hex))}${off(slot) ? 't' : '-'}${bad.has(slot) ? 'x' : '-'}`)
 
   return [...notes, ...cells].join('|')
 }

@@ -6,38 +6,38 @@ import {
   paneLines,
   type Tile,
   tabNames,
-  usesOf,
   usesSlot,
+  VERSIONS,
   validSpot,
 } from '../core/builder-layout.ts'
-import { type Hex, mix } from '../core/color.ts'
+import type { Hex } from '../core/color.ts'
 import { isLight } from '../core/contrast.ts'
 import { srgb } from '../core/fix.ts'
-import { marksOf, PIXELS } from '../core/mark.ts'
 import { need } from '../core/need.ts'
 import { PLANE_BOTTOM, PLANE_TOP, reach, shareOf } from '../core/plane.ts'
 import type { Colors } from '../core/seeds.ts'
-import { BASE, colorsOf, colorText, FACE, type Format, PAIRS, SLOT_NAMES, slotLabel, slotUse } from '../core/slots.ts'
+import { BASE, colorsOf, colorText, type Format, lchText, PAIRS, slotLabel } from '../core/slots.ts'
 import { cells, printable } from '../core/text.ts'
 import {
+  actionsTitle,
   ansiTitle,
+  applyButton,
   baseTitle,
   brightTitle,
   changedCount,
   changedFilter,
   contrastMissed,
   contrastOk,
+  earlierLabel,
   exportButton,
   hueLabel,
   linkChoices,
   linkVerb,
-  markLifted,
-  markStroke,
-  markTitle,
-  markWhere,
   menuItems,
   menuTitle,
   normalTitle,
+  noVersionsYet,
+  originalLabel,
   pickerHints,
   pictureButton,
   placeGround,
@@ -45,14 +45,11 @@ import {
   placesTitle,
   placeText,
   planeLabel,
-  readsNear,
   resetButton,
-  saveButton,
-  shownIn,
-  shownNowhere,
   sidebarTitle,
   unsavedLabel,
-  whereToggle,
+  versionsKeys,
+  versionsTitle,
 } from '../messages/tui/builder.ts'
 import { fit, spread, wrapText } from './ansi.ts'
 import type { Area } from './editor-backdrop.ts'
@@ -67,10 +64,10 @@ import {
   gateMisses,
   gradient,
   ink,
-  lchShort,
   position,
   ratioAt,
   roleSgr,
+  slotMarks,
   spot,
 } from './editor-paint.ts'
 import { editorBoxTopics } from './editor-topics.ts'
@@ -82,7 +79,8 @@ import { type Art, type Box, type Drawn, LIGHTS, type Mock } from './picker-art.
 import { BG_RESET, FG_RESET, INK_RESET, LOOKS, MARKS, open, type Paint, painter, RESET, surfaceOf } from './style.ts'
 import { cover, keyZone, zone } from './zones.ts'
 
-const POPOVER = 34
+const POPOVER = 37
+const GATE_LEAST = 5
 const PICKER_COL = 2
 const PLANE_MOST = 6
 const PLANE_LEAST = 3
@@ -207,16 +205,6 @@ function swatch(e: Editing, p: Paint, slot: number, restore: string): string {
   return p.color ? `${p.fg(e.hexAt(slot))}${glyph}${restore}` : glyph
 }
 
-function markOf(e: Editing, p: Paint, slot: number, missed: Set<number>, restore: string): string {
-  return missed.has(slot)
-    ? p.bold(MARKS.miss)
-    : e.changed(slot)
-      ? p.color
-        ? `${open('warn')}${MARKS.on}${restore}`
-        : MARKS.on
-      : ' '
-}
-
 function gutterOf(p: Paint, c: Colors, here: boolean): string {
   return here ? (p.color ? `${p.fg(c.cursor)}${MARKS.gutter}${FG_RESET} ` : `${MARKS.gutter} `) : '  '
 }
@@ -226,7 +214,7 @@ function baseRow(e: Editing, p: Paint, c: Colors, slot: number, inner: number, m
   const restore = here ? p.fg(c.foreground) : FG_RESET
   const name = slotShort(slot).padEnd(12)
   const at = e.lchAt(slot)
-  const body = `${gutterOf(p, c, here)}${swatch(e, p, slot, restore)} ${here ? p.bold(name) : name}${lchShort(at)} ${markOf(e, p, slot, missed, restore)}`
+  const body = `${gutterOf(p, c, here)}${swatch(e, p, slot, restore)} ${here ? p.bold(name) : name}${lchText(at)} ${slotMarks(e, p, slot, missed, restore)}`
   const line = fit(body, inner)
 
   return spot(
@@ -240,7 +228,7 @@ const NAME = 8
 const FULL_SIDE = 44
 
 function cellWidth(side: number): number {
-  return side >= FULL_SIDE ? 16 : 11
+  return side >= FULL_SIDE ? 19 : 13
 }
 
 function cellText(e: Editing, p: Paint, c: Colors, slot: number, side: number, missed: Set<number>): string {
@@ -253,10 +241,8 @@ function cellText(e: Editing, p: Paint, c: Colors, slot: number, side: number, m
   const here = slot === e.slot()
   const restore = here && p.color ? p.fg(c.foreground) : FG_RESET
   const at = e.lchAt(slot)
-  const short = (n: number, digits: number) => n.toFixed(digits).replace(/^0(?=\.)/, '')
-  const hue = `${at.h.toFixed(0).padStart(3)}°`
-  const value = side >= FULL_SIDE ? `${short(at.l, 2)} ${short(at.c, 3)} ${hue}` : `${short(at.l, 2)} ${hue}`
-  const text = `${swatch(e, p, slot, restore)} ${value}${markOf(e, p, slot, missed, restore)}`
+  const value = side >= FULL_SIDE ? lchText(at) : `${at.l.toFixed(2)} ${at.h.toFixed(0).padStart(3)}`
+  const text = `${swatch(e, p, slot, restore)} ${value} ${slotMarks(e, p, slot, missed, restore)}`
   const shown = here && p.color ? `${p.bg(c.selection)}${p.fg(c.foreground)}${text}${INK_RESET}` : text
 
   return spot({ kind: 'open', slot }, shown, here ? LOOKS.still : LOOKS.bold)
@@ -268,6 +254,7 @@ function pairRow(e: Editing, p: Paint, c: Colors, row: number, side: number, mis
   const here = e.row === normal
   const name = need(PAIRS[row], 'the name of an ANSI pair').padEnd(NAME)
   const link = e.linkOf(bright) !== undefined ? p.dim(MARKS.linked) : ' '
+
   const first = spot({ kind: 'open', slot: normal }, `${gutterOf(p, c, here)}${here ? p.bold(name) : name}`, LOOKS.row)
 
   return `${first}${cellText(e, p, c, normal, side, missed)}${link} ${cellText(e, p, c, bright, side, missed)}`
@@ -278,104 +265,12 @@ function boxWidth(side: number): number {
 }
 
 function ansiLabels(side: number): [number, string][] {
-  const roomy = cellWidth(side) >= 16
+  const roomy = side >= FULL_SIDE
 
   return [
     [2, ansiTitle()],
     [2 + NAME, normalTitle(roomy)],
     [4 + NAME + cellWidth(side), brightTitle(roomy)],
-  ]
-}
-
-const FADED = 0.28
-
-function markLines(e: Editing, p: Paint, c: Colors, slot: number): string[] {
-  const at = (FACE as readonly string[]).indexOf(need(SLOT_NAMES[slot], 'the name of a slot'))
-
-  if (!p.color || at < 0) {
-    return []
-  }
-
-  const made = marksOf(e.hexAt(0), e.hexAt(1), e.hexAt(2), e.hexAt(3))
-
-  const inks = [
-    need(made[0], 'the cursor mark'),
-    need(made[1], 'the selection mark'),
-    need(made[2], 'the foreground mark'),
-  ] as const
-
-  const own = FACE.map((name) => e.list[(SLOT_NAMES as readonly string[]).indexOf(name)])
-
-  const dots = new Map(
-    PIXELS.map(([x, y, tone, alpha]) => {
-      const ink = inks[tone]
-
-      return [`${x},${y}`, mix(c.background, tone === at ? ink : mix(c.background, ink, FADED), alpha)]
-    }),
-  )
-
-  const xs = PIXELS.map(([x]) => x)
-  const left = Math.min(...xs)
-  const top = Math.min(...PIXELS.map(([, y]) => y))
-
-  const cell = (x: number, y: number) => {
-    const upper = dots.get(`${x},${y}`)
-    const lower = dots.get(`${x},${y + 1}`)
-
-    if (upper && lower) {
-      return `${p.fg(upper)}${p.bg(lower)}▀${BG_RESET}`
-    }
-
-    return upper ? `${p.fg(upper)}▀` : lower ? `${p.fg(lower)}▄` : ' '
-  }
-
-  const notes = [
-    p.bold(markTitle(at)),
-    p.dim(markStroke(at)),
-    p.dim(markWhere()),
-    inks[at] === own[at] ? '' : p.dim(markLifted()),
-  ]
-
-  return [
-    '',
-    ...notes.map((note, row) => {
-      const cells = Array.from({ length: Math.max(...xs) - left + 1 }, (_, i) => cell(left + i, top + row * 2))
-
-      return ` ${cells.join('')}${FG_RESET}  ${note}`
-    }),
-  ]
-}
-
-function aboutBox(e: Editing, p: Paint, c: Colors, layout: Layout, side: number): string[] {
-  const slot = e.slot()
-  const label = slotLabel(slot)
-  const width = boxWidth(side)
-  const inner = width - 2
-  const title = ` ${label.name}${slot >= BASE.length ? ` (${label.about})` : ''} `
-  const lines = [` ${p.dim(slotUse(slot))}`]
-
-  if (slot >= 2) {
-    const uses = usesOf(layout, slot).filter((use) => use.count > 0)
-    const here = uses.length > 0 ? uses.map((use) => `${use.name} ${use.count}`).join(SEP) : shownNowhere()
-    const toggle = keyZone('w', e.where ? pillOf(p, whereToggle()) : p.dim(whereToggle()))
-    lines.push(spread(` ${p.dim(shownIn())} ${here}`, `${toggle} `, inner))
-  }
-
-  const ansi = slot - BASE.length
-
-  if (ansi === 0 || ansi === 7 || ansi === 8 || ansi === 15) {
-    const at = e.lchAt(slot).l
-    const ground = e.lchAt(0).l
-    const ink = e.lchAt(1).l
-    lines.push(` ${p.dim(readsNear(at.toFixed(2), Math.abs(at - ground) <= Math.abs(at - ink)))}`)
-  }
-
-  lines.push(...markLines(e, p, c, slot))
-
-  return [
-    p.dim(boxEdge(width, 'top', [[2, title]])),
-    ...lines.map((line) => boxed(p, line, width)),
-    p.dim(boxEdge(width, 'bottom')),
   ]
 }
 
@@ -551,7 +446,7 @@ function pickerLines(e: Editing, p: Paint, outer: number, room: number): Popup {
       ),
     ),
     boxed(contrastLine(p, e, Math.max(8, width - 11), origin?.ratio)),
-    boxed(`${tab('Hex', 'hex')} ${tab('RGB', 'rgb')} ${tab('OKLCH', 'oklch')}`),
+    boxed(FORMATS.map(([label, format]) => tab(label, format)).join(' ')),
     boxed(valueLine(e, p, width)),
     ...(link ? [boxed(link)] : []),
     ...extra.map((line) => boxed(line)),
@@ -563,7 +458,6 @@ function pickerLines(e: Editing, p: Paint, outer: number, room: number): Popup {
 
 const FORMATS: [string, Format][] = [
   ['Hex', 'hex'],
-  ['RGB', 'rgb'],
   ['OKLCH', 'oklch'],
 ]
 
@@ -681,7 +575,7 @@ function picker(
   const at = anchor ?? top - 1
   const below = height - 1 - at
   const above = at - top
-  const outer = 12 + 2 * cellWidth(side) - PICKER_COL
+  const outer = boxWidth(side) - 2 - PICKER_COL
   const make = drawn ? artLines : pickerLines
   const natural = make(e, p, outer, Number.POSITIVE_INFINITY)
   const down = natural.lines.length <= below || (natural.lines.length > above && below >= above)
@@ -701,8 +595,35 @@ function picker(
   return { lines: out, art: pop.parts && artOf(e, c, pop.parts, first, PICKER_COL, pop.lines.length) }
 }
 
-function sidebar(e: Editing, p: Paint, c: Colors, layout: Layout, height: number) {
-  const side = layout.side
+function actionsRow(e: Editing, p: Paint, width: number): string {
+  const pictures = e.options.find || e.pictures > 0
+
+  const button = (key: string, label: string, on: boolean, keyed: boolean) => {
+    const shown = on ? pillOf(p, label) : p.dim(label)
+
+    return keyZone(key, keyed ? keyAfter(p, shown, key) : shown)
+  }
+
+  const row = (keyed: boolean) =>
+    [
+      button('s', applyButton(), true, keyed),
+      e.resettable() ? button('R', resetButton(), false, keyed) : '',
+      pictures
+        ? button('b', pictureButton(MARKS.pictures, e.pictures), e.pic && (e.pictures > 0 || !!e.options.find), keyed)
+        : '',
+      e.options.exports
+        ? button('x', exportButton(), e.modal?.kind === 'menu' && e.modal.menu === 'export', keyed)
+        : '',
+    ]
+      .filter(Boolean)
+      .join('  ')
+
+  const keyed = ` ${row(true)}`
+
+  return cells(keyed) <= width ? keyed : ` ${row(false)}`
+}
+
+function sidebar(e: Editing, p: Paint, c: Colors, side: number, height: number) {
   const failing = gateMisses(e)
   const dot = e.changedOnly ? p.warn(MARKS.on) : ' '
   const gate = failing === 0 ? p.ok(contrastOk(MARKS.ok)) : p.bold(contrastMissed(MARKS.miss, failing))
@@ -745,79 +666,104 @@ function sidebar(e: Editing, p: Paint, c: Colors, layout: Layout, height: number
     }
   }
 
-  if (bases.length > 0 || pairs.length > 0) {
-    rows.push(p.dim(boxEdge(width, 'bottom')))
+  rows.push(p.dim(boxEdge(width, rows.length > 0 ? 'mid' : 'top', [[2, actionsTitle()]])))
+  const actions = rows.length
+  rows.push(boxed(p, actionsRow(e, p, width - 2), width), p.dim(boxEdge(width, 'bottom')))
+
+  const keys = keysBox(p, editorBoxTopics(e), width, true)
+  const help = body - rows.length - keys.length >= GATE_LEAST ? keys : []
+  const rules = gateBox(p, e, body - rows.length - help.length, width)
+  const gap = body - rows.length - rules.length - help.length
+  rows.push(...rules, ...Array.from({ length: Math.max(0, gap) }, () => ''), ...help)
+
+  return {
+    lines: [tabs, ...rows.slice(0, body)],
+    anchor: anchor === undefined ? undefined : anchor + 1,
+    actions: actions + 1,
   }
-
-  if (e.visible(e.slot())) {
-    rows.push(...aboutBox(e, p, c, layout, side))
-  }
-
-  const rules = gateBox(p, e, body - rows.length, width)
-  const gap = body - rows.length - rules.length
-  const keys = keysBox(p, editorBoxTopics(e), width)
-  const help = keys.length <= gap ? keys : []
-  rows.push(...Array.from({ length: Math.max(0, gap - help.length) }, () => ''), ...rules, ...help)
-
-  return { lines: [tabs, ...rows.slice(0, body)], anchor: anchor === undefined ? undefined : anchor + 1 }
 }
-
-type Side = [buttons: string, right: string]
 
 function topBar(e: Editing, p: Paint, width: number): string {
   const mark = p.accent(MARKS.current)
   const titled = `${mark} ${p.bold(e.options.title)}  ${p.dim(e.options.name)}`
-  const dirty = e.dirty()
   const changes = e.changes()
   const dot = p.warn(MARKS.on)
   const unsaved = `${dot} ${p.dim(unsavedLabel())}`
   const counted = changes > 0 ? `${dot} ${p.dim(`${unsavedLabel()}${SEP}${changedCount(changes)}`)}` : unsaved
-  const states = dirty ? [counted, unsaved, dot] : ['']
-  const pictures = e.options.find || e.pictures > 0
-
-  const button = (word: string, label: string, on: boolean, keyed: boolean) => {
-    const shown = on ? pillOf(p, label) : p.dim(label)
-
-    return keyZone(word, keyed ? keyAfter(p, shown, word) : shown)
-  }
-
-  const sideOf = (keyed: boolean): Side => [
-    [e.resettable() ? button('R', resetButton(), false, keyed) : '', dirty ? keyZone('s', pillOf(p, saveButton())) : '']
-      .filter(Boolean)
-      .join('  '),
-    [
-      ...(pictures
-        ? [button('b', pictureButton(MARKS.pictures, e.pictures), e.pic && (e.pictures > 0 || !!e.options.find), keyed)]
-        : []),
-      ...(e.options.exports
-        ? [button('x', exportButton(), e.modal?.kind === 'menu' && e.modal.menu === 'export', keyed)]
-        : []),
-    ].join('  '),
-  ]
-
-  const lean = sideOf(false)
-  const line = (head: string, state: string, [buttons]: Side) => [head, state, buttons].filter(Boolean).join('   ')
-  const room = ([, right]: Side) => width - cells(`${right} `) - 1
-
-  const tries: [string, Side][] = [
-    [states[0] ?? '', sideOf(true)],
-    ...states.map((state): [string, Side] => [state, lean]),
-  ]
+  const states = e.dirty() ? [counted, unsaved, dot] : ['']
 
   for (const head of [titled, `${mark} ${p.dim(e.options.name)}`]) {
-    for (const [state, side] of tries) {
-      const bar = line(head, state, side)
+    for (const state of states) {
+      const bar = [head, state].filter(Boolean).join('   ')
 
-      if (cells(bar) <= room(side)) {
-        return spread(bar, `${side[1]} `, width)
+      if (cells(bar) < width) {
+        return fit(bar, width)
       }
     }
   }
 
   const last = states.at(-1) ?? ''
-  const named = `${mark} ${p.dim(fit(e.options.name, room(lean) - cells(line(mark, last, lean)) - 1, false))}`
+  const room = width - cells(last) - 6
 
-  return spread(line(named, last, lean), `${lean[1]} `, width)
+  return fit([`${mark} ${p.dim(fit(e.options.name, room, false))}`, last].filter(Boolean).join('   '), width)
+}
+
+function stampOf(at: number | undefined, now: Date): string {
+  if (at === undefined) {
+    return earlierLabel()
+  }
+
+  const day = new Date(at)
+  const two = (n: number) => String(n).padStart(2, '0')
+  const date = `${two(day.getMonth() + 1)}-${two(day.getDate())}`
+
+  return day.getFullYear() === now.getFullYear()
+    ? `${date} ${two(day.getHours())}:${two(day.getMinutes())}`
+    : `${day.getFullYear()}-${date}`
+}
+
+function stripOf(p: Paint, list: readonly Hex[]): string {
+  if (!p.color) {
+    return ''
+  }
+
+  const c = colorsOf([...list])
+  const accents = c.ansi.slice(1, 7).map((hex) => `${p.fg(hex)}${MARKS.swatch}`)
+
+  return `${p.bg(c.background)}${accents.join('')}${p.fg(c.foreground)}Aa${INK_RESET}`
+}
+
+function versionsPane(e: Editing, p: Paint, ui: Colors, height: number): string[] {
+  const kept = e.kept()
+  const at = e.keptAt()
+  const now = new Date()
+  const inner = VERSIONS - 1
+
+  const head = [` ${p.bold(versionsTitle())}`, p.dim('─'.repeat(VERSIONS))]
+  const pending = at < 0 ? [` ${p.warn(MARKS.on)} ${p.dim(unsavedLabel())}`] : []
+
+  const rows = kept.map((one, i) => {
+    const here = i === at
+    const label = (one.original ? originalLabel() : stampOf(one.at, now)).padEnd(12)
+    const line = fit(`${gutterOf(p, ui, here)}${here ? p.bold(label) : label}${stripOf(p, one.list)}`, inner)
+
+    return spot(
+      { kind: 'version', index: i },
+      here && p.color ? `${p.bg(ui.selection)}${p.fg(ui.foreground)}${line}${INK_RESET}` : line,
+      LOOKS.row,
+    )
+  })
+
+  const foot = [
+    ...(kept.every((one) => one.original) ? [` ${p.dim(fit(noVersionsYet(), inner - 1))}`] : []),
+    ` ${p.dim(capped(versionsKeys()))}`,
+  ]
+
+  const room = Math.max(0, height - head.length - pending.length - foot.length - 1)
+  const top = Math.max(0, Math.min(at - Math.floor(room / 2), rows.length - room))
+  const shown = rows.slice(top, top + room)
+
+  return [...head, ...pending, ...shown, '', ...foot]
 }
 
 const GROUND: EditorSpot = { kind: 'open', slot: 0 }
@@ -866,80 +812,110 @@ function contentRows(
   })
 }
 
-function popoverRows(e: Editing, p: Paint, c: Colors): Cellrow[] | undefined {
+function popupInks(p: Paint, ui: Colors) {
+  const base = p.color ? `${p.bg(ui.background)}${p.fg(ui.foreground)}` : ''
+
+  return {
+    base,
+    dim: p.color ? `${base}${open('dim')}` : '',
+    lit: p.color ? `${base}${p.bg(ui.selection)}${p.fg(ui.foreground)}` : '',
+    warn: p.color ? `${base}${open('warn')}` : '',
+    bold: p.color ? `${base}${open('bold')}` : '',
+  }
+}
+
+function popoverRows(e: Editing, p: Paint, ui: Colors, width: number): Cellrow[] | undefined {
   const here = e.slotsHere()
 
   if (!here) {
     return undefined
   }
 
-  const base = p.color ? `${p.bg(c.background)}${p.fg(c.foreground)}` : ''
-  const dim = p.color ? `${base}${open('dim')}` : ''
-  const edge = (text: string): Piece => ({ text, sgr: dim })
+  const ink = popupInks(p, ui)
+  const edge = (text: string): Piece => ({ text, sgr: ink.dim })
   const top = `┌ ${placesTitle()} `
-  const foot = `└ ${capped(placesKeys())} `
+  const shut = fit(`└ ${capped(placesKeys())} `, width - 1, false)
   const slots: [string, number][] = [[placeText(), here.text]]
+  const missed = e.misses()
+  const room = width - 15
+  const name = Math.min(14, room)
+  const tail = room - name
 
   if (here.ground !== here.text) {
     slots.push([placeGround(), here.ground])
   }
 
   const rows: Cellrow[] = [
-    [edge(`${top}${'─'.repeat(POPOVER - cells(top) - 1)}┐`)],
+    [edge(`${top}${'─'.repeat(Math.max(0, width - cells(top) - 1))}┐`)],
     ...slots.map(([label, slot]): Cellrow => {
-      const target: EditorSpot = { kind: 'open', slot }
+      const target: EditorSpot = { kind: 'place', slot }
       const hex = need(e.shown()[slot], 'the shown color of a slot')
       const about = slot < BASE.length ? '' : slotLabel(slot).about
-      const lit = p.color ? `${base}${p.bg(c.selection)}${p.fg(c.foreground)}` : ''
 
       return [
-        { text: '│ ', sgr: dim, target },
-        { text: label.padEnd(7), sgr: dim, target, lit },
+        { text: '│ ', sgr: ink.dim, target },
+        { text: label.padEnd(7), sgr: ink.dim, target, lit: ink.lit },
         {
           text: MARKS.swatch,
-          sgr: p.color ? `${base}${p.fg(hex)}` : '',
+          sgr: p.color ? `${ink.base}${p.fg(hex)}` : '',
           target,
-          lit: p.color ? `${lit}${p.fg(hex)}` : '',
+          lit: p.color ? `${ink.lit}${p.fg(hex)}` : '',
         },
-        { text: ' ', sgr: base, target, lit },
-        { text: slotLabel(slot).name.slice(0, 14).padEnd(14), sgr: base, target, lit },
-        { text: about.padEnd(POPOVER - 27), sgr: dim, target, lit },
-        { text: ' │', sgr: dim, target },
+        { text: ' ', sgr: ink.base, target, lit: ink.lit },
+        { text: slotLabel(slot).name.slice(0, name).padEnd(name), sgr: ink.base, target, lit: ink.lit },
+        { text: e.changed(slot) ? MARKS.on : ' ', sgr: ink.warn, target, lit: ink.lit },
+        { text: missed.has(slot) ? MARKS.miss : ' ', sgr: ink.bold, target, lit: ink.lit },
+        { text: (tail > about.length ? ` ${about}` : '').padEnd(tail), sgr: ink.dim, target, lit: ink.lit },
+        { text: ' │', sgr: ink.dim, target },
       ]
     }),
-    [edge(`${foot}${'─'.repeat(POPOVER - cells(foot) - 1)}┘`)],
+    [edge(`${shut}${'─'.repeat(Math.max(0, width - cells(shut) - 1))}┘`)],
   ]
 
-  return rows.map((row) => crop(row, 0, POPOVER))
+  return rows.map((row) => crop(row, 0, width))
 }
 
-function menuRows({ menu, entry }: Modal & { kind: 'menu' }, p: Paint, c: Colors): Cellrow[] {
+function menuRows({ menu, entry }: Modal & { kind: 'menu' }, p: Paint, ui: Colors): Cellrow[] {
   const items = menuItems(menu)
-
   const width = 24
-  const base = p.color ? `${p.bg(c.background)}${p.fg(c.foreground)}` : ''
-  const dim = p.color ? `${base}${open('dim')}` : ''
+  const ink = popupInks(p, ui)
   const title = `${menuTitle(menu)} `
 
   return [
-    [{ text: `┌ ${title}${'─'.repeat(Math.max(0, width - 3 - title.length))}┐`, sgr: dim }],
+    [{ text: `┌ ${title}${'─'.repeat(Math.max(0, width - 3 - title.length))}┐`, sgr: ink.dim }],
     ...items.map((item, index): Cellrow => {
       const here = index === entry
       const target: EditorSpot = { kind: 'entry', index }
 
       return [
-        { text: '│', sgr: dim },
+        { text: '│', sgr: ink.dim },
         {
           text: ` ${here ? MARKS.gutter : ' '} ${item.padEnd(width - 6)}`,
-          sgr: here && p.color ? `${p.bg(c.selection)}${p.fg(c.foreground)}${open('bold')}` : base,
+          sgr: here && p.color ? `${ink.lit}${open('bold')}` : ink.base,
           target,
-          ...(p.color && !here ? { lit: `${p.bg(c.selection)}${p.fg(c.foreground)}` } : {}),
+          ...(p.color && !here ? { lit: ink.lit } : {}),
         },
-        { text: '│', sgr: dim },
+        { text: '│', sgr: ink.dim },
       ]
     }),
-    [{ text: `└${'─'.repeat(width - 2)}┘`, sgr: dim }],
+    [{ text: `└${'─'.repeat(width - 2)}┘`, sgr: ink.dim }],
   ]
+}
+
+function withMenu(lines: string[], menu: Cellrow[], actions: number, color: boolean): string[] {
+  const below = actions + 1 + menu.length <= lines.length
+  const first = below ? actions + 1 : Math.max(0, actions - menu.length)
+  const out = [...lines]
+
+  menu.forEach((row, i) => {
+    const current = out[first + i]
+
+    if (current !== undefined) {
+      out[first + i] = cover(current, PICKER_COL, drawn(row, color))
+    }
+  })
+
+  return out
 }
 
 function sceneAt(e: Editing): number {
@@ -979,10 +955,15 @@ function titleBar(e: Editing, p: Paint, ui: Colors, width: number, flat: boolean
   ]
 
   const hint = `${cap('shift+←→')} `
+  const room = width - widthOf(row)
+
+  if (room < cells(hint)) {
+    return crop([...row, { text: ' '.repeat(Math.max(0, room)), sgr: bar }], 0, width)
+  }
 
   return [
     ...row,
-    { text: ' '.repeat(Math.max(0, width - widthOf(row) - cells(hint))), sgr: bar },
+    { text: ' '.repeat(room - cells(hint)), sgr: bar },
     { text: hint, sgr: p.color ? `${bar}${open('dim')}` : '' },
   ]
 }
@@ -1097,14 +1078,16 @@ export function renderBuilder(
   const shown = e.shown()
   const c = colorsOf(shown)
   const ui = colorsOf(look.chrome ? [...look.chrome] : e.list)
-  const bar = sidebar(e, p, ui, layout, rows - 1)
+  const bar = sidebar(e, p, ui, layout.side, rows - 1)
 
   const popped =
     e.mode === 'tune'
       ? picker(e, p, ui, layout.side, bar.lines, bar.anchor, rows - 1, color && look.art === true)
       : { lines: bar.lines, art: undefined }
 
-  const side = popped.lines
+  const side =
+    e.modal?.kind === 'menu' ? withMenu(popped.lines, menuRows(e.modal, p, ui), bar.actions, color) : popped.lines
+
   const behind = look.behind === true
   const pinned = e.inspect ? validSpot(layout, e.inspect.spot) : undefined
   const pictured = p.color && look.mock === true
@@ -1137,7 +1120,8 @@ export function renderBuilder(
 
   const title = titleBar(e, p, ui, layout.title.cols, pictured)
   put(layout.title.row, layout.title.col - origin, title)
-  const pop = pinned ? popoverRows(e, p, c) : undefined
+  const wide = Math.min(POPOVER, layout.width)
+  const pop = pinned ? popoverRows(e, p, ui, wide) : undefined
 
   if (pinned && pop) {
     const tile = need(
@@ -1148,7 +1132,7 @@ export function renderBuilder(
     const part = paneLines(tile)[pinned.line]?.[pinned.run]
 
     if (part) {
-      const col = Math.max(0, Math.min(tile.col - origin + 1 + part.col, layout.width - POPOVER))
+      const col = Math.max(0, Math.min(tile.col - origin + 1 + part.col, layout.width - wide))
       const line = tile.row + pinned.line
       const below = line + 1
       const top = below + pop.length - 2 > rows - 2 ? line - pop.length : below
@@ -1158,21 +1142,15 @@ export function renderBuilder(
     }
   }
 
-  if (e.modal?.kind === 'menu') {
-    const col = Math.max(0, layout.width - 24 - (e.modal.menu === 'import' ? 12 : 2))
-    menuRows(e.modal, p, c).forEach((row, i) => {
-      put(2 + i, col, row)
-    })
-  }
-
   const top = topBar(e, p, layout.width)
   const rule = p.dim('─'.repeat(layout.width))
   const divider = p.dim('│')
+  const versions = versionsPane(e, p, ui, rows - 1)
 
   const lines = Array.from({ length: rows - 1 }, (_, r) => {
-    const right = r === 0 ? top : r === 1 ? rule : drawn(grid[r - 2] ?? [], color)
+    const right = r === 0 ? top : r === 1 ? rule : drawn(crop(grid[r - 2] ?? [], 0, layout.width), color)
 
-    return `${fit(side[r] ?? '', layout.side)}${r === 1 ? p.dim('├') : divider}${right}`
+    return `${fit(side[r] ?? '', layout.side)}${r === 1 ? p.dim('├') : divider}${fit(right, layout.width)}${p.dim(r === 1 ? '┼' : '│')}${fit(versions[r] ?? '', VERSIONS)}`
   })
 
   return pictured

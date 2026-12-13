@@ -23,7 +23,7 @@ import { PLANE_BOTTOM, PLANE_TOP, shareOf } from '../../src/core/plane.ts'
 import { repoFor } from '../../src/core/scaffold.ts'
 import { SEED_FIELDS, SEEDS, type Seeds } from '../../src/core/seeds.ts'
 import { readSet, setNameOf, setText } from '../../src/core/sets.ts'
-import { lchIn, lchTight, PAIRS, SLOT_NAMES, slotLabel } from '../../src/core/slots.ts'
+import { lchIn, lchText, PAIRS, SLOT_NAMES, slotLabel } from '../../src/core/slots.ts'
 import { ago } from '../../src/core/text.ts'
 import { nameProblem, themeOf } from '../../src/core/theme.ts'
 import { partnerOf } from '../../src/core/tune.ts'
@@ -115,7 +115,7 @@ function rowOf(
     slot,
     name: slotLabel(slot).name,
     hex,
-    value: format === 'hex' ? hex : lchTight(lchIn(list, hex)).trim(),
+    value: format === 'hex' ? hex : lchText(lchIn(list, hex)),
     miss: missed.has(slot),
     changed: changed.has(slot),
     open: open === slot,

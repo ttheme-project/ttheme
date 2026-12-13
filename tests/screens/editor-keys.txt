@@ -15,9 +15,9 @@
 │  Cyan   │                 shift+←→ / , .  Hue by 5, or by 1                           │
 │  White  │                 pgup  pgdn      Lightness by 5                              │
 ╰──────── │                 home  end  0-9  Jump the channel moved last                 │
-╭─ Contras│ ↓ 22 more                                                                   │   shift+←→
-│  ✗ accen│                                                                             │
-│    Red, │                                                                             │
+╭─ Contras│ ↓ 23 more                                                                   │   shift+←→
+│  ✗ hue o│                                                                             │
+│    red, │                                                                             │
 │  ↓ 12 mo│                                                                             │
 ╰──────── │                                                                             │
           ╰─────────────────────────────────────────────────────────────────────────────╯

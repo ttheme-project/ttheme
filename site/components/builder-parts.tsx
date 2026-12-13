@@ -716,7 +716,7 @@ export function Picker({ p, track, panes }: { p: PickerView; track: string; pane
           ))}
         </div>
       </div>
-      <RadioGroup label="value format" class="grid w-full grid-cols-3">
+      <RadioGroup label="value format" class="grid w-full grid-cols-2">
         {FORMATS.map((name) => (
           <RadioGroupItem name="slot-format" value={name} checked={name === p.format}>
             {name}
@@ -748,7 +748,7 @@ export function Picker({ p, track, panes }: { p: PickerView; track: string; pane
         </Button>
       </div>
       <p data-bad hidden class="-mt-1.5 text-xs text-destructive">
-        Reads as #rrggbb, rgb(r g b) or oklch(l c h)
+        Reads as #rrggbb or oklch(l c h)
       </p>
       <ul data-checks class="grid gap-1.5">
         <Checks s={s} />

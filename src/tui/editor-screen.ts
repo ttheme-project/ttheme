@@ -1,10 +1,10 @@
-import { type Hex, type Oklch, oklch, rgb } from '../core/color.ts'
+import { type Hex, type Oklch, oklch } from '../core/color.ts'
 import { brightDrift, confusions, hueGap, lookalikes, offRole, ROLE_HUES, roleOf } from '../core/contrast.ts'
 import { need } from '../core/need.ts'
 import { SCENES, sceneAt, sceneParts } from '../core/scenes.ts'
 import type { Colors } from '../core/seeds.ts'
 import { grow, SEED_FIELDS, type Seeds } from '../core/seeds.ts'
-import { BASE, colorsOf, gatedOf, lchTight, PAIRS, slotLabel } from '../core/slots.ts'
+import { BASE, colorsOf, gatedOf, lchText, PAIRS, slotLabel } from '../core/slots.ts'
 import { cells } from '../core/text.ts'
 import {
   ANSI_SHORT,
@@ -57,6 +57,7 @@ import {
   position,
   quitDialog,
   roleSgr,
+  slotMarks,
   spot,
   used,
 } from './editor-paint.ts'
@@ -132,12 +133,8 @@ const SEED_SHOWS: Record<keyof Seeds, (c: Colors) => Hex> = {
   brights: (c) => need(c.ansi[12], 'an ANSI color'),
 }
 
-function oklchText(at: Oklch): string {
-  return `oklch ${at.l.toFixed(3)} ${at.c.toFixed(3)} ${at.h.toFixed(0)}°`
-}
-
 function lchLine(p: Paint, at: Oklch): string {
-  return `${p.dim('oklch')} ${p.bold(`${at.l.toFixed(3)} ${at.c.toFixed(3)} ${at.h.toFixed(0)}°`)}`
+  return `${p.dim('oklch')} ${p.bold(lchText(at, false))}`
 }
 
 function slotPane(p: Paint, e: Editing, height: number, wide = LEFT): string[] {
@@ -149,9 +146,10 @@ function slotPane(p: Paint, e: Editing, height: number, wide = LEFT): string[] {
     const hex = e.hexAt(slot)
     const focused = slot === focus
     const glyph = p.color ? MARKS.swatch : ' '
-    const mark = bad.has(slot) ? MARKS.miss : e.tone && e.changed(slot) ? MARKS.on : ' '
-    const sw = p.color ? `${p.fg(hex)}${glyph}${focused ? p.fg(c.foreground) : FG_RESET} ` : `${glyph} `
-    const text = `${sw}${lchTight(e.lchAt(slot))}${mark}`
+    const restore = focused ? p.fg(c.foreground) : FG_RESET
+    const mark = slotMarks(e, p, slot, bad, restore)
+    const sw = p.color ? `${p.fg(hex)}${glyph}${restore} ` : `${glyph} `
+    const text = `${sw}${lchText(e.lchAt(slot))}${mark}`
 
     if (!focused) {
       return spot({ kind: 'slot', slot }, ` ${text}`, LOOKS.bold)
@@ -182,7 +180,7 @@ function slotPane(p: Paint, e: Editing, height: number, wide = LEFT): string[] {
       boxEdge(wide, 'mid', [
         [2, ` ${words.ansi} `],
         [13, ` ${words.normal} `],
-        [30, ` ${words.bright} `],
+        [32, ` ${words.bright} `],
       ]),
     ),
     ...PAIRS.map((name, k) => {
@@ -578,12 +576,11 @@ function detailPane(p: Paint, e: Editing, width: number, height: number, ink: He
   const lines = [spread(`${p.bold(name)}  ${p.dim(about)}`, e.view === 'relations' ? '' : right, width), '']
   const block = p.color ? `${p.fg(hex)}${'█'.repeat(8)}${FG_RESET}  ` : ''
   const typed = e.modal?.kind === 'type' ? `${p.bold(`${e.modal.text}▏`)}` : undefined
-  const [r, g, b] = rgb(hex)
-  lines.push(`${block}${typed ?? lchLine(p, at)}`, `${block}${p.dim(`${hex}${SEP}rgb ${r} ${g} ${b}`)}`)
+  lines.push(`${block}${typed ?? lchLine(p, at)}`, `${block}${p.dim(hex)}`)
 
   if (e.view !== 'relations') {
     const room = width - cells(block)
-    const value = `${oklchText(e.lchOf(base)).slice(6)}${SEP}${base}`
+    const value = `${lchText(e.lchOf(base), false)}${SEP}${base}`
     lines.push(`${block}${e.changed(slot) ? baseButton(p, e, room, value) : p.dim(e.based())}`)
   }
 
@@ -685,7 +682,7 @@ function askFoot(p: Paint, modal: Exclude<Modal, { kind: 'help' }>): Foot {
         keys: [
           ['←→', quitFoot.choose],
           ['enter', quitFoot.confirm],
-          ['y', quitFoot.save],
+          ['y', quitFoot.apply],
           ['n', quitFoot.discard],
         ],
         right: ['esc', quitFoot.keep],
@@ -783,7 +780,7 @@ function groundFoot(e: Editing): Foot {
           ['#', listFoot.type],
           ['g', listView(e.view === 'slot')],
           ['p', listFoot.find],
-          ['s', listFoot.save],
+          ['s', listFoot.apply],
           ['?', listFoot.keys],
         ],
         right: ['esc', listFoot.cancel],
@@ -859,7 +856,7 @@ function drawFrame(e: Editing, cols: number, rows: number, color: boolean, look:
       p.bold(words.title),
       tooSmall(MIN_COLS, MIN_ROWS, cols, rows),
       e.modal?.kind === 'quit'
-        ? `${smallWords.question}   ${[hintOf(p, 'y', smallWords.save), hintOf(p, 'n', smallWords.discard), hintOf(p, 'esc', smallWords.keep)].join('   ')}`
+        ? `${smallWords.question}   ${[hintOf(p, 'y', smallWords.apply), hintOf(p, 'n', smallWords.discard), hintOf(p, 'esc', smallWords.keep)].join('   ')}`
         : p.dim(capped(smallWords.cancel)),
     ]
 
@@ -917,6 +914,8 @@ function drawFrame(e: Editing, cols: number, rows: number, color: boolean, look:
 
 const PICKER_KEYS = new Set(['tab', 'a', '#', 'l', 'u', 'r', 'enter', 'esc'])
 const PICKER_SPOTS = new Set(['picker', 'plane', 'bar', 'channel', 'format', 'scope', 'open', 'slot'])
+
+const KEEPS_INSPECT = new Set(['run', 'place', 'key'])
 
 function closesPicker(target: EditorSpot | undefined): boolean {
   if (!target) {
@@ -984,6 +983,12 @@ export function pointEditor(e: Editing, hit: Hit | undefined, event: Mouse): voi
     e.dismiss()
   }
 
+  if (event.action === 'press' && e.layer() === 'inspect' && !KEEPS_INSPECT.has(target?.kind ?? '')) {
+    e.closeInspect()
+
+    return
+  }
+
   if (!hit || !target || !reaches(e, target)) {
     return
   }
@@ -1029,8 +1034,10 @@ export function pointEditor(e: Editing, hit: Hit | undefined, event: Mouse): voi
     return
   } else if (target.kind === 'slot') {
     e.select(target.slot)
-  } else if (target.kind === 'open') {
+  } else if (target.kind === 'open' || target.kind === 'place') {
     e.openSlot(target.slot)
+  } else if (target.kind === 'version') {
+    e.takeVersion(target.index)
   } else if (target.kind === 'run') {
     e.point(target.spot)
   } else if (target.kind === 'entry') {
@@ -1242,7 +1249,7 @@ export async function runEditor(options: EditorOptions, surface: Surface): Promi
           }
 
           if (editor.result) {
-            return { edited: editor.result === 'saved' ? editor.edited() : undefined }
+            return { edited: editor.result === 'applied' ? editor.edited() : undefined }
           }
 
           const wants = editor.takeWants()

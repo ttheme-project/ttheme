@@ -8,6 +8,8 @@ import * as wording from '../messages/tui/palette-prompt.ts'
 import { Field } from './field.ts'
 import { capped } from './keycaps.ts'
 import { type Inbound, lineStep } from './keys.ts'
+import { type Action, ANY, dispatch } from './kit/action.ts'
+import type { Item, Snapshot } from './kit/component.ts'
 import { chase } from './motion.ts'
 import { moreOf, SEP } from './parts.ts'
 import { Inline } from './screen.ts'
@@ -130,6 +132,21 @@ function rowKey(row: Row | undefined): string {
   }
 
   return row?.kind ?? ''
+}
+
+function rowLabel(row: Row): string {
+  switch (row.kind) {
+    case 'palette':
+      return slugOf(row.entry.name)
+    case 'top':
+      return row.name
+    case 'shelf':
+      return row.title
+    case 'extra':
+      return row.extra.key
+    default:
+      return row.kind
+  }
 }
 
 function passed(row: Row | undefined): boolean {
@@ -513,6 +530,14 @@ export class PaletteList<X extends Extra = Extra> {
 
   focusedRow(): Row<X> | undefined {
     return this.rows[this.cursor]
+  }
+
+  value(): string {
+    return rowKey(this.rows[this.cursor])
+  }
+
+  items(): Item[] {
+    return this.rows.filter((row) => row.kind !== 'rule').map((row) => ({ value: rowKey(row), label: rowLabel(row) }))
   }
 
   refocus(): void {
@@ -1126,6 +1151,7 @@ export class PalettePrompt {
       const inline = new Inline(
         (text) => terminal.write(text),
         () => terminal.cols,
+        () => this.describe(),
       )
 
       const fit = () => {
@@ -1173,35 +1199,66 @@ export class PalettePrompt {
       return
     }
 
-    const key = event.key
-
     if (this.state === 'error') {
       this.state = 'active'
     }
 
-    const page = pageStep(key, this.list.maxItems)
-    const line = lineStep(key)
+    dispatch(this.actions, event.key)
+  }
 
-    if (key === 'esc' || key === 'ctrl-c') {
-      this.state = 'cancel'
-    } else if (key === 'enter') {
-      if (this.required && this.picked.size === 0) {
-        this.error = wording.pickAtLeastOne(this.scope)
-        this.state = 'error'
-      } else {
-        this.state = 'submit'
-      }
-    } else if (line !== undefined) {
-      this.list.move(line)
-    } else if (key === 'left' || key === 'right') {
-      this.list.fold(key === 'right')
-    } else if (page !== undefined) {
-      this.list.move(page)
-    } else if (key === ' ') {
-      this.list.pick()
-    } else if (this.field.key(key)) {
-      this.list.setFilter(this.field.value)
+  private readonly actions: readonly Action[] = [
+    { name: 'cancel', keys: ['esc', 'ctrl-c'], run: () => this.end('cancel') },
+    { name: 'submit', keys: ['enter'], run: () => this.submit() },
+    { name: 'move', keys: ['down', 'up', 'ctrl-j', 'ctrl-k'], run: (key) => this.list.move(lineStep(key) ?? 0) },
+    { name: 'open', keys: ['right'], run: () => this.list.fold(true) },
+    { name: 'collapse', keys: ['left'], run: () => this.list.fold(false) },
+    {
+      name: 'page',
+      keys: ['pgdn', 'pgup', 'home', 'end'],
+      run: (key) => this.list.move(pageStep(key, this.list.maxItems) ?? 0),
+    },
+    { name: 'pick', keys: [' '], run: () => this.list.pick() },
+    { name: 'type', keys: [ANY], run: (key) => this.typed(key) },
+  ]
+
+  describe(): Snapshot {
+    return {
+      screen: 'pick',
+      focused: 'palettes',
+      components: [
+        {
+          id: 'palettes',
+          role: 'listbox',
+          value: this.list.value(),
+          text: this.field.value,
+          items: this.list.items(),
+          actions: this.actions,
+        },
+      ],
     }
+  }
+
+  private end(state: 'submit' | 'cancel'): void {
+    this.state = state
+  }
+
+  private submit(): void {
+    if (this.required && this.picked.size === 0) {
+      this.error = wording.pickAtLeastOne(this.scope)
+      this.state = 'error'
+    } else {
+      this.state = 'submit'
+    }
+  }
+
+  private typed(key: string): boolean {
+    if (!this.field.key(key)) {
+      return false
+    }
+
+    this.list.setFilter(this.field.value)
+
+    return true
   }
 
   private frame(): string[] {

@@ -304,6 +304,7 @@
         "src/tui/field.ts",
         "src/tui/keycaps.ts",
         "src/tui/keys.ts",
+        "src/tui/line.ts",
         "src/tui/motion.ts",
         "src/tui/pending.ts",
         "src/tui/screen.ts",
@@ -328,14 +329,16 @@
                   "!./field.ts",
                   "!./keycaps.ts",
                   "!./keys.ts",
+                  "!./line.ts",
                   "!./motion.ts",
                   "!./pending.ts",
                   "!./screen.ts",
                   "!./style.ts",
                   "!./terminal.ts",
-                  "!./zones.ts"
+                  "!./zones.ts",
+                  "!./kit/**"
                 ],
-                "message": "the runtime imports no part and no screen: runtime < parts < screens"
+                "message": "the runtime imports no part and no screen: kit < runtime < parts < screens"
               }
             ]
           }
@@ -368,6 +371,7 @@
                   "!./field.ts",
                   "!./keycaps.ts",
                   "!./keys.ts",
+                  "!./line.ts",
                   "!./motion.ts",
                   "!./pending.ts",
                   "!./screen.ts",
@@ -379,9 +383,32 @@
                   "!./hub.ts",
                   "!./notice.ts",
                   "!./parts.ts",
-                  "!./qr.ts"
+                  "!./qr.ts",
+                  "!./kit/**"
                 ],
-                "message": "a part imports no screen: runtime < parts < screens"
+                "message": "a part imports no screen: kit < runtime < parts < screens"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/tui/**"],
+      "rules": {
+        "ttheme/one-key": "error"
+      }
+    },
+    {
+      "files": ["src/tui/kit/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["../*", "../**"],
+                "message": "the kit imports nothing else in tui: kit < runtime < parts < screens"
               }
             ]
           }

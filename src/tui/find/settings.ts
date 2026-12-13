@@ -20,6 +20,7 @@ import * as about from '../../messages/tui/find-settings.ts'
 import { canRemoveBackground } from '../../pictures/cutout.ts'
 import { edit } from '../field.ts'
 import { lineStep } from '../keys.ts'
+import { type Action, ANY, dispatch } from '../kit/action.ts'
 import type { Paint } from './paint.ts'
 import {
   type Count,
@@ -198,6 +199,8 @@ export function orderOf(value: string): Order {
 
 const COUNT_WAIT = 300
 
+const DIGIT_KEYS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']
+
 export function settingValues(env: NodeJS.ProcessEnv): Map<string, string> {
   return new Map<string, string>(SETTINGS.map((setting) => [setting.name, initial(setting, env[setting.name])]))
 }
@@ -330,134 +333,168 @@ export class Settings {
   }
 
   panelKey(key: string): void {
-    const view = this.view
-    const panel = view.panel
+    dispatch(this.panelActions(), key)
+  }
+
+  panelActions(): Action[] {
+    const panel = this.view.panel
 
     if (!panel) {
-      return
+      return []
     }
 
-    const at = panel.at
-    const row = view.settings[at]
+    const row = this.view.settings[panel.at]
 
     if (panel.typing !== undefined && row) {
-      this.typeKey(panel, row, key)
-
-      return
+      return this.typingActions(panel, row)
     }
 
-    const page = pageOf(view.settings, panel.advanced)
-    const line = lineStep(key)
+    return [
+      { name: 'move', keys: ['down', 'up', 'ctrl-j', 'ctrl-k'], run: (key) => this.moveRow(panel, key) },
+      { name: 'switch', keys: ['a', 'enter'], run: (key) => this.flipPage(panel, key) },
+      { name: 'edit', keys: ['enter', ...DIGIT_KEYS], run: (key) => this.startTyping(panel, row, key) },
+      { name: 'choose', keys: ['right', 'left'], run: (key) => this.stepChoice(row, key) },
+      { name: 'toggle', keys: [' '], run: () => this.toggleChoice(row) },
+      { name: 'cancel', keys: ['esc'], run: () => this.revert() },
+      { name: 'submit', keys: ['enter', 's', 'alt-c'], run: () => this.submitPanel() },
+    ]
+  }
 
-    if (line !== undefined) {
-      const k = page.indexOf(at) + line
-      panel.at = page[(k + page.length) % page.length] ?? at
+  private moveRow(panel: Panel, key: string): void {
+    const page = pageOf(this.view.settings, panel.advanced)
+    const k = page.indexOf(panel.at) + (lineStep(key) ?? 0)
+    panel.at = page[(k + page.length) % page.length] ?? panel.at
+    this.paint.draw()
+  }
+
+  private flipPage(panel: Panel, key: string): boolean {
+    if (key !== 'a' && panel.at !== this.view.settings.length) {
+      return false
+    }
+
+    panel.advanced = !panel.advanced
+    panel.at = pageOf(this.view.settings, panel.advanced)[0] ?? 0
+    this.paint.draw()
+
+    return true
+  }
+
+  private startTyping(panel: Panel, row: Row | undefined, key: string): boolean {
+    if (!row?.entry || (key !== 'enter' && row.entry !== 'number')) {
+      return false
+    }
+
+    panel.typing = key === 'enter' ? (row.entry === 'text' ? row.value : '') : key
+    this.paint.draw()
+
+    return true
+  }
+
+  private stepChoice(row: Row | undefined, key: string): boolean {
+    if (!row || row.entry === 'text') {
+      return false
+    }
+
+    const step = key === 'left' ? -1 : 1
+
+    if (row.multi) {
+      row.cursor = (row.cursor + step + row.choices.length) % row.choices.length
+    } else {
+      row.value = stepped(row.choices, row.value, step)
+      this.recount()
+    }
+
+    this.paint.draw()
+
+    return true
+  }
+
+  private toggleChoice(row: Row | undefined): boolean {
+    if (!row?.multi) {
+      return false
+    }
+
+    const on = row.value.split(' ')
+    const next = row.choices.filter((choice, k) => (k === row.cursor ? !on.includes(choice) : on.includes(choice)))
+    const value = next.length > 0 ? next.join(' ') : row.multi.none
+
+    if (value !== undefined) {
+      row.value = value
+      this.recount()
       this.paint.draw()
-
-      return
     }
 
-    if (key === 'a' || (key === 'enter' && at === view.settings.length)) {
-      panel.advanced = !panel.advanced
-      panel.at = pageOf(view.settings, panel.advanced)[0] ?? 0
-      this.paint.draw()
+    return true
+  }
 
-      return
-    }
+  private revert(): void {
+    this.view.settings.forEach((setting, i) => {
+      setting.value = this.setting(SETTINGS[i]?.name ?? '')
+    })
+    this.shut()
+    this.paint.draw()
+  }
 
-    if (row?.entry && (key === 'enter' || (row.entry === 'number' && /^[0-9]$/.test(key)))) {
-      panel.typing = key === 'enter' ? (row.entry === 'text' ? row.value : '') : key
-      this.paint.draw()
-
-      return
-    }
-
-    if ((key === 'left' || key === 'right') && row && row.entry !== 'text') {
-      const step = key === 'left' ? -1 : 1
-
-      if (row.multi) {
-        row.cursor = (row.cursor + step + row.choices.length) % row.choices.length
-      } else {
-        row.value = stepped(row.choices, row.value, step)
-        this.recount()
-      }
-
-      this.paint.draw()
-
-      return
-    }
-
-    if (key === ' ' && row?.multi) {
-      const on = row.value.split(' ')
-      const next = row.choices.filter((choice, k) => (k === row.cursor ? !on.includes(choice) : on.includes(choice)))
-      const value = next.length > 0 ? next.join(' ') : row.multi.none
-
-      if (value !== undefined) {
-        row.value = value
-        this.recount()
-        this.paint.draw()
-      }
-
-      return
-    }
-
-    if (key === 'esc') {
-      view.settings.forEach((setting, i) => {
-        setting.value = this.setting(SETTINGS[i]?.name ?? '')
-      })
-      this.shut()
-      this.paint.draw()
-
-      return
-    }
-
-    if (key === 'enter' || key === 's' || key === 'alt-c') {
-      this.shut()
-      this.adopt()
-    }
+  private submitPanel(): void {
+    this.shut()
+    this.adopt()
   }
 
   private typeKey(panel: Panel, row: Row, key: string): void {
-    const typed = panel.typing ?? ''
+    dispatch(this.typingActions(panel, row), key)
+  }
 
-    if (key === 'esc') {
-      panel.typing = undefined
+  private typingActions(panel: Panel, row: Row): Action[] {
+    return [
+      { name: 'cancel', keys: ['esc'], run: () => this.stopTyping(panel) },
+      { name: 'submit', keys: ['enter'], run: () => this.commitTyping(panel, row, 'enter') },
+      { name: 'move', keys: ['down', 'up'], run: (key) => this.commitTyping(panel, row, key) },
+      { name: 'type', keys: [ANY], run: (key) => this.typeInto(panel, row, key) },
+    ]
+  }
+
+  private stopTyping(panel: Panel): void {
+    panel.typing = undefined
+    this.paint.draw()
+  }
+
+  private commitTyping(panel: Panel, row: Row, key: string): void {
+    const typed = panel.typing ?? ''
+    const value = committed(row, typed)
+
+    if (row.read && typed.trim() && !value) {
+      this.tell({ text: row.unread ?? say.notAValue(row.label), tone: 'warn' })
+    } else {
+      row.value = value
+    }
+
+    panel.typing = undefined
+    this.recount()
+
+    if (key === 'enter') {
       this.paint.draw()
 
       return
     }
 
-    if (key === 'enter' || key === 'up' || key === 'down') {
-      const value = committed(row, typed)
+    this.panelKey(key)
+  }
 
-      if (row.read && typed.trim() && !value) {
-        this.tell({ text: row.unread ?? say.notAValue(row.label), tone: 'warn' })
-      } else {
-        row.value = value
-      }
-
-      panel.typing = undefined
-      this.recount()
-
-      if (key === 'enter') {
-        this.paint.draw()
-
-        return
-      }
-
-      this.panelKey(key)
-
-      return
-    }
+  private typeInto(panel: Panel, row: Row, key: string): boolean {
+    const typed = panel.typing ?? ''
 
     const next = edit(typed, key, (ch) =>
       row.entry === 'number' ? /^[0-9]$/.test(ch) && typed.length < DIGITS : /^[\x20-\x7e]$/.test(ch),
     )
 
-    if (next !== undefined) {
-      panel.typing = next
-      this.paint.draw()
+    if (next === undefined) {
+      return false
     }
+
+    panel.typing = next
+    this.paint.draw()
+
+    return true
   }
 
   quietCount(): void {

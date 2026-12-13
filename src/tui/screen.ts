@@ -4,6 +4,7 @@ import { mark } from '../core/trace.ts'
 import { colorless } from '../terminals/osc.ts'
 import { fit } from './ansi.ts'
 import type { Mouse } from './keys.ts'
+import { record, type Snapshot } from './kit/component.ts'
 import { RESET } from './style.ts'
 import { HAND, IDLE } from './terminal.ts'
 import { type Hit, lift, lifted, marking, Pointer, relit, type Target, type Zone } from './zones.ts'
@@ -21,6 +22,7 @@ export interface Frame {
   ticking?: boolean
   zones?: Zone[]
   hovers?: (target: Target) => boolean
+  snapshot?: () => Snapshot
 }
 
 interface ScreenOptions {
@@ -43,6 +45,7 @@ export class Screen {
   private readonly write: (text: string) => void
   private readonly view: () => Frame | undefined
   private readonly beat: () => void
+  private readonly snapshots = process.env.TTHEME_SNAPSHOT
 
   constructor(options: ScreenOptions) {
     this.write = options.write
@@ -175,6 +178,10 @@ export class Screen {
       mark(frame.ticking ? 'frame.tick' : 'frame.write', String(rewritten.size))
     }
 
+    if (this.snapshots && frame.snapshot) {
+      record(this.snapshots, frame.snapshot())
+    }
+
     this.tick(frame.ticking === true)
   }
 
@@ -195,20 +202,31 @@ export class Inline {
   private shown: string[] = []
   private readonly write: (text: string) => void
   private readonly cols: () => number
+  private readonly snapshot: (() => Snapshot) | undefined
+  private readonly snapshots = process.env.TTHEME_SNAPSHOT
 
-  constructor(write: (text: string) => void, cols: () => number) {
+  constructor(write: (text: string) => void, cols: () => number, snapshot?: () => Snapshot) {
     this.write = write
     this.cols = cols
+    this.snapshot = snapshot
   }
 
   draw(frame: string[]): void {
     this.put(frame, '')
+    this.record()
   }
 
   redraw(frame: string[]): void {
     const back = `${this.shown.length > 1 ? `\x1b[${this.shown.length - 1}A` : ''}${this.shown.length > 0 ? '\r\x1b[J' : ''}`
     this.shown = []
     this.put(frame, back)
+    this.record()
+  }
+
+  private record(): void {
+    if (this.snapshots && this.snapshot) {
+      record(this.snapshots, this.snapshot())
+    }
   }
 
   end(frame: string[]): void {

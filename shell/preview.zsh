@@ -1,5 +1,118 @@
 __tt_pv_norm() { REPLY=${(L)1//[^[:alnum:]]/} }
 
+typeset -ga __tt_pv_acts_help=('quit ctrl-c' 'close ? esc')
+typeset -ga __tt_pv_acts_palettes=('quit ctrl-c' 'clear esc ctrl-u' 'select enter shift-enter' 'move down up' 'next tab right' 'previous shift-tab left' 'edge home end' 'page pgdn pgup' 'toggle space' 'update alt-u' 'group alt-g' 'settings alt-c' 'help ?' 'erase backspace' 'type [[:print:]]' 'paste paste')
+typeset -ga __tt_pv_acts_pick=('quit ctrl-c' 'cancel esc' 'previous left shift-tab' 'next right tab' 'select enter shift-enter')
+typeset -ga __tt_pv_acts_group=('quit ctrl-c' 'move down up j k' 'pick space enter' 'close esc alt-g ©' 'help ?')
+typeset -ga __tt_pv_acts_settings=('quit ctrl-c' 'move down up j k' 'previous left shift-left' 'next right shift-right' 'save enter' 'close esc' 'help ?')
+typeset -ga __tt_pv_acts_sample=('quit ctrl-c' 'close esc enter' 'apply shift-enter' 'help ?' 'previous left shift-left' 'next right shift-right')
+typeset -ga __tt_pv_acts_edit=('quit ctrl-c' 'apply shift-enter' 'help ?')
+typeset -ga __tt_pv_acts_edit_palette=('select enter' 'switch left right h l' 'save s' 'close esc' 'previous up k' 'next down j' 'last end' 'first home')
+typeset -ga __tt_pv_acts_edit_picture=('save s' 'close esc' 'previous up k' 'next down j' 'first home' 'last end' 'select enter' 'find f' 'adjust left right shift-left shift-right' 'default =' 'tune any')
+typeset -ga __tt_pv_acts_edit_sample=('select enter' 'save s' 'close esc' 'previous up k' 'next down j end' 'first home')
+typeset -ga __tt_pv_acts_edit_colors=('select enter' 'save s' 'close esc' 'previous up k' 'next down j' 'last end' 'first home')
+typeset -ga __tt_pv_acts_edit_apply=('select enter' 'save s' 'close esc' 'previous up k' 'next down j home')
+typeset -ga __tt_pv_acts_tune=('quit ctrl-c' 'up up' 'down down' 'recolor c' 'adjust left right shift-left shift-right' 'place [1-9]' 'toggle space' 'default =' 'reset +' 'previous ,' 'next .' 'drop D' 'copy y')
+typeset -ga __tt_pv_areas=(palette picture sample colors apply)
+typeset -gi __tt_pv_snaps=0
+
+__tt_pv_kname() {
+  case $key in
+    $'\r') REPLY=enter ;;
+    $'\x03') REPLY=ctrl-c ;;
+    $'\x15') REPLY=ctrl-u ;;
+    $'\t') REPLY=tab ;;
+    $'\x7f'|$'\x08') REPLY=backspace ;;
+    ' ') REPLY=space ;;
+    stab) REPLY=shift-tab ;;
+    senter) REPLY=shift-enter ;;
+    sleft) REPLY=shift-left ;;
+    sright) REPLY=shift-right ;;
+    alt?) REPLY=alt-${key#alt} ;;
+    *) REPLY=$key ;;
+  esac
+}
+
+__tt_pv_act() {
+  local kn entry t
+  __tt_pv_kname
+  kn=$REPLY
+  for entry in "${(@P)${:-__tt_pv_acts_$1}}"; do
+    for t in ${=entry#* }; do
+      if [[ $t == "$kn" || $t == any ]] || [[ $t == \[* && $key == ${~t} ]]; then
+        REPLY=${entry%% *}
+        return 0
+      fi
+    done
+  done
+  REPLY=''
+}
+
+__tt_pv_js() {
+  REPLY=${${1//\\/\\\\}//\"/\\\"}
+  REPLY=\"${REPLY//[[:cntrl:]]/}\"
+}
+
+__tt_pv_js_acts() {
+  local entry t out="" keys
+  for entry in "$@"; do
+    keys=""
+    for t in ${=entry#* }; do
+      __tt_pv_js $t
+      keys+=${keys:+,}$REPLY
+    done
+    __tt_pv_js ${entry%% *}
+    out+=${out:+,}"{\"name\":$REPLY,\"keys\":[$keys]}"
+  done
+  REPLY=$out
+}
+
+__tt_pv_snap() {
+  local id role="dialog" value="" items="" text="" i label REPLY
+  local -a acts
+  __tt_pv_layer
+  case $REPLY in
+    help) id=help acts=($__tt_pv_acts_help) ;;
+    pick) id=pick acts=($__tt_pv_acts_pick) value=${pkeys[pk]-} ;;
+    sample) id=sample acts=($__tt_pv_acts_sample) ;;
+    settings) id=settings role=form acts=($__tt_pv_acts_settings) value=${cvars[cf]-}
+      for i in {1..${#cvars}}; do
+        __tt_pv_js ${cvars[i]}; label=$REPLY
+        __tt_pv_js ${clabel[i]-}
+        items+=${items:+,}"{\"value\":$label,\"label\":$REPLY}"
+      done ;;
+    group) id=group role=listbox acts=($__tt_pv_acts_group) value=${gitems[gm]-}
+      for i in $gitems; do
+        __tt_pv_js $i
+        items+=${items:+,}"{\"value\":$REPLY,\"label\":$REPLY}"
+      done ;;
+    edit)
+      label=${__tt_pv_areas[tfocus + 1]:-apply}
+      id=edit-$label role=form text=$tename
+      acts=($__tt_pv_acts_edit "${(@P)${:-__tt_pv_acts_edit_$label}}")
+      [[ $label == picture && -n $tune ]] && acts+=($__tt_pv_acts_tune) ;;
+    *) id=palettes role=listbox acts=($__tt_pv_acts_palettes) value=${rval[cur]-} text=$flt
+      for i in {1..${#rval}}; do
+        [[ ${rtype[i]} == rule ]] && continue
+        label=${rval[i]:t}
+        [[ ${rtype[i]} == cat ]] && label=${rval[i]#*/}
+        __tt_pv_js $label; label=$REPLY
+        __tt_pv_js ${rval[i]}
+        items+=${items:+,}"{\"value\":$REPLY,\"label\":$label}"
+      done ;;
+  esac
+  local where=preview
+  [[ $mode == pin ]] && where=pin
+  local line="{\"seq\":$(( ++__tt_pv_snaps )),\"screen\":\"$where\""
+  __tt_pv_js $id; line+=",\"focused\":$REPLY,\"components\":[{\"id\":$REPLY,\"role\":\"$role\""
+  [[ -n $value ]] && { __tt_pv_js $value; line+=",\"value\":$REPLY" }
+  [[ -n $text ]] && { __tt_pv_js $text; line+=",\"text\":$REPLY" }
+  [[ -n $items ]] && line+=",\"items\":[$items]"
+  __tt_pv_js_acts $acts
+  line+=",\"actions\":[$REPLY]}]}"
+  print -r -- $line >> $TTHEME_SNAPSHOT 2>/dev/null
+}
+
 __tt_pv_seek() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
   local t s w part key REPLY
@@ -1169,13 +1282,14 @@ __tt_pv_specimen() {
 __tt_pv_tune() {
   local -a fields=(size pos op)
   local -i n=1
-  local name
-  case $key in
-    $'\x03') return 1 ;;
+  local name REPLY
+  __tt_pv_act tune
+  case $REPLY in
+    quit) return 1 ;;
     up) tf=$(( tf > 1 ? tf - 1 : 5 )) ;;
     down) tf=$(( tf < 5 ? tf + 1 : 1 )) ;;
-    c) (( bgoff[$tpick] )) || __tt_pv_bg_recolor ;;
-    left|right|sleft|sright)
+    recolor) (( bgoff[$tpick] )) || __tt_pv_bg_recolor ;;
+    adjust)
       [[ $key == *left ]] && n=-1
       if (( tf == 4 )); then
         (( bgoff[$tpick] )) || __tt_pv_bg_recolor
@@ -1186,23 +1300,23 @@ __tt_pv_tune() {
         __tt_pv_bg_adjust ${fields[tf]} $n
       fi
       ;;
-    [1-9])
+    place)
       tf=2
       __tt_pv_bg_adjust at $key
       ;;
-    ' ') __tt_pv_bg_adjust on ;;
-    '=')
+    toggle) __tt_pv_bg_adjust on ;;
+    default)
       if (( tf == 5 )); then
         (( bgoff[$tpick] )) || __tt_pv_bg_reedge follow
       elif (( tf < 4 )); then
         __tt_pv_bg_adjust def $tf
       fi
       ;;
-    '+') __tt_pv_bg_adjust def ;;
-    ',') __tt_pv_bg_pick -1 ;;
-    '.') __tt_pv_bg_pick 1 ;;
-    D) __tt_pv_bg_drop ;;
-    y) __tt_pv_bg_copy ;;
+    reset) __tt_pv_bg_adjust def ;;
+    previous) __tt_pv_bg_pick -1 ;;
+    next) __tt_pv_bg_pick 1 ;;
+    drop) __tt_pv_bg_drop ;;
+    copy) __tt_pv_bg_copy ;;
   esac
   return 0
 }
@@ -1290,13 +1404,20 @@ __tt_pv_gpick() {
 }
 
 __tt_pv_gmenu() {
-  case $key in
-    $'\x03') return 1 ;;
-    up|k) __tt_pv_gstep -1 ;;
-    down|j) __tt_pv_gstep 1 ;;
-    ' '|$'\r') __tt_pv_gpick $gm ;;
-    esc|altg|©) screen=list ;;
-    '?') help=1 ;;
+  local REPLY
+  __tt_pv_act group
+  case $REPLY in
+    quit) return 1 ;;
+    move)
+      if [[ $key == (up|k) ]]; then
+        __tt_pv_gstep -1
+      else
+        __tt_pv_gstep 1
+      fi
+      ;;
+    pick) __tt_pv_gpick $gm ;;
+    close) screen=list ;;
+    help) help=1 ;;
   esac
   return 0
 }
@@ -1370,15 +1491,22 @@ __tt_pv_gdraw() {
 }
 
 __tt_pv_conf() {
-  case $key in
-    $'\x03') return 1 ;;
-    up|k) cf=$(( cf > 1 ? cf - 1 : ${#cvars} )) ;;
-    down|j) cf=$(( cf < ${#cvars} ? cf + 1 : 1 )) ;;
-    left|sleft) __tt_pv_conf_step -1 ;;
-    right|sright) __tt_pv_conf_step 1 ;;
-    $'\r') __tt_pv_conf_save ;;
-    esc) __tt_pv_unconf ;;
-    '?') help=1 ;;
+  local REPLY
+  __tt_pv_act settings
+  case $REPLY in
+    quit) return 1 ;;
+    move)
+      if [[ $key == (up|k) ]]; then
+        cf=$(( cf > 1 ? cf - 1 : ${#cvars} ))
+      else
+        cf=$(( cf < ${#cvars} ? cf + 1 : 1 ))
+      fi
+      ;;
+    previous) __tt_pv_conf_step -1 ;;
+    next) __tt_pv_conf_step 1 ;;
+    save) __tt_pv_conf_save ;;
+    close) __tt_pv_unconf ;;
+    help) help=1 ;;
   esac
   return 0
 }
@@ -2579,12 +2707,14 @@ __tt_pv_wheel() {
 }
 
 __tt_pv_pick() {
-  case $key in
-    $'\x03') return 1 ;;
-    esc) pick="" ;;
-    left|stab) pk=$(( (pk + ${#plabel} - 2) % ${#plabel} + 1 )) ;;
-    right|$'\t') pk=$(( pk % ${#plabel} + 1 )) ;;
-    $'\r'|senter)
+  local REPLY
+  __tt_pv_act pick
+  case $REPLY in
+    quit) return 1 ;;
+    cancel) pick="" ;;
+    previous) pk=$(( (pk + ${#plabel} - 2) % ${#plabel} + 1 )) ;;
+    next) pk=$(( pk % ${#plabel} + 1 )) ;;
+    select)
       sel=$pick picked=$pk
       return 1
       ;;
@@ -2840,20 +2970,22 @@ __tt_te_to_palette() {
 }
 
 __tt_te_colors() {
-  case $key in
-    $'\r') __tt_te_apply; return ;;
-    s) __tt_te_save ;;
-    esc) __tt_te_close ;;
-    up|k)
+  local REPLY
+  __tt_pv_act edit_colors
+  case $REPLY in
+    select) __tt_te_apply; return ;;
+    save) __tt_te_save ;;
+    close) __tt_te_close ;;
+    previous)
       if __tt_te_image; then
         __tt_te_to_image last
       else
         __tt_te_to_apply
       fi
       ;;
-    down|j) tfocus=0 tbtn=0 ;;
-    end) __tt_te_to_apply ;;
-    home) __tt_te_to_top ;;
+    next) tfocus=0 tbtn=0 ;;
+    last) __tt_te_to_apply ;;
+    first) __tt_te_to_top ;;
   esac
   return 0
 }
@@ -2978,8 +3110,10 @@ __tt_te_palette() {
   local -i armed=$tearm
   tearm=0
   (( ${TTHEME_TUNED[(Ie)$tename]} )) || tbtn=0
-  case $key in
-    $'\r')
+  local REPLY
+  __tt_pv_act edit_palette
+  case $REPLY in
+    select)
       if (( tbtn )); then
         tearm=$armed
         __tt_te_resetting
@@ -2987,13 +3121,13 @@ __tt_te_palette() {
         __tt_te_edit || return 1
       fi
       ;;
-    left|right|h|l) (( ${TTHEME_TUNED[(Ie)$tename]} )) && tbtn=$(( ! tbtn )) ;;
-    s) __tt_te_save ;;
-    esc) (( armed )) || __tt_te_close ;;
-    up|k) __tt_te_to_palette ;;
-    down|j) __tt_te_to_sample ;;
-    end) __tt_te_to_apply ;;
-    home) __tt_te_to_top ;;
+    switch) (( ${TTHEME_TUNED[(Ie)$tename]} )) && tbtn=$(( ! tbtn )) ;;
+    save) __tt_te_save ;;
+    close) (( armed )) || __tt_te_close ;;
+    previous) __tt_te_to_palette ;;
+    next) __tt_te_to_sample ;;
+    last) __tt_te_to_apply ;;
+    first) __tt_te_to_top ;;
   esac
   return 0
 }
@@ -3002,6 +3136,7 @@ __tt_pv_te_image() {
   local -a order reply
   local -a urls
   local -i i
+  local REPLY
   __tt_te_rows_of
   order=($reply)
   i=${order[(Ie)$tf]}
@@ -3012,26 +3147,27 @@ __tt_pv_te_image() {
     h) key=left ;;
     l) key=right ;;
   esac
-  case $key in
-    s) __tt_te_save ;;
-    esc) __tt_te_close ;;
-    up|k)
+  __tt_pv_act edit_picture
+  case $REPLY in
+    save) __tt_te_save ;;
+    close) __tt_te_close ;;
+    previous)
       if (( i > 1 )); then
         tf=${order[i-1]} tl=1
       else
         __tt_te_to_apply
       fi
       ;;
-    down|j)
+    next)
       if (( i < ${#order} )); then
         tf=${order[i+1]} tl=1
       else
         __tt_te_to_palette
       fi
       ;;
-    home) tf=${order[1]} tl=1 ;;
-    end) __tt_te_to_apply ;;
-    $'\r')
+    first) tf=${order[1]} tl=1 ;;
+    last) __tt_te_to_apply ;;
+    select)
       if (( tf == 9 )) || [[ -z $tune ]] && __tt_pv_bg_findable; then
         __tt_te_find
       elif (( tf >= 7 )); then
@@ -3041,8 +3177,8 @@ __tt_pv_te_image() {
         return
       fi
       ;;
-    f) __tt_te_find ;;
-    left|right|sleft|sright)
+    find) __tt_te_find ;;
+    adjust)
       if (( tf == 9 )); then
         :
       elif (( tf >= 7 )); then
@@ -3060,42 +3196,48 @@ __tt_pv_te_image() {
         __tt_pv_tune
       fi
       ;;
-    '=') [[ -n $tune ]] && (( tf < 6 )) && __tt_pv_tune ;;
-    *) [[ -n $tune ]] && __tt_pv_tune ;;
+    default) [[ -n $tune ]] && (( tf < 6 )) && __tt_pv_tune ;;
+    tune) [[ -n $tune ]] && __tt_pv_tune ;;
   esac
   [[ -n $tune ]] || { __tt_te_rows_of; tf=$reply[1] }
   return 0
 }
 
 __tt_te_button() {
-  case $key in
-    $'\r') screen=sample ;;
-    s) __tt_te_save ;;
-    esc) __tt_te_close ;;
-    up|k) tfocus=0 tbtn=0 ;;
-    down|j|end) __tt_te_to_apply ;;
-    home) __tt_te_to_top ;;
+  local REPLY
+  __tt_pv_act edit_sample
+  case $REPLY in
+    select) screen=sample ;;
+    save) __tt_te_save ;;
+    close) __tt_te_close ;;
+    previous) tfocus=0 tbtn=0 ;;
+    next) __tt_te_to_apply ;;
+    first) __tt_te_to_top ;;
   esac
   return 0
 }
 
 __tt_te_applying() {
-  case $key in
-    $'\r') __tt_te_apply; return ;;
-    s) __tt_te_save ;;
-    esc) __tt_te_close ;;
-    up|k) __tt_te_to_sample ;;
-    down|j|home) __tt_te_to_top ;;
+  local REPLY
+  __tt_pv_act edit_apply
+  case $REPLY in
+    select) __tt_te_apply; return ;;
+    save) __tt_te_save ;;
+    close) __tt_te_close ;;
+    previous) __tt_te_to_sample ;;
+    next) __tt_te_to_top ;;
   esac
   return 0
 }
 
 __tt_pv_te() {
   [[ $key == $'\r' ]] || tearm=0
-  case $key in
-    $'\x03') return 1 ;;
-    senter) __tt_te_apply; return $? ;;
-    '?') help=1; return 0 ;;
+  local REPLY
+  __tt_pv_act edit
+  case $REPLY in
+    quit) return 1 ;;
+    apply) __tt_te_apply; return $? ;;
+    help) help=1; return 0 ;;
   esac
   case $tfocus in
     0) __tt_te_palette ;;
@@ -3458,17 +3600,19 @@ __tt_pv_whole() {
 }
 
 __tt_pv_sampling() {
-  case $key in
-    $'\x03') return 1 ;;
-    esc|$'\r') screen=edit resized=1 ;;
-    senter)
+  local REPLY
+  __tt_pv_act sample
+  case $REPLY in
+    quit) return 1 ;;
+    close) screen=edit resized=1 ;;
+    apply)
       screen=edit resized=1
       __tt_te_apply
       return
       ;;
-    '?') help=1 ;;
-    left|sleft) scene=$(( scene - 1 )) ;;
-    right|sright) scene=$(( scene + 1 )) ;;
+    help) help=1 ;;
+    previous) scene=$(( scene - 1 )) ;;
+    next) scene=$(( scene + 1 )) ;;
   esac
   return 0
 }
@@ -3489,9 +3633,10 @@ __tt_pv_handle() {
   __tt_pv_layer
   case $REPLY in
     help)
-      case $key in
-        $'\x03') return 1 ;;
-        '?'|esc) help=0 ;;
+      __tt_pv_act help
+      case $REPLY in
+        quit) return 1 ;;
+        close) help=0 ;;
       esac
       return 0
       ;;
@@ -3516,9 +3661,10 @@ __tt_pv_handle() {
       return
       ;;
   esac
-  case $key in
-    $'\x03') return 1 ;;
-    esc|$'\x15')
+  __tt_pv_act palettes
+  case $REPLY in
+    quit) return 1 ;;
+    clear)
       if [[ -z $flt ]]; then
         [[ $key == esc ]] && return 1
       else
@@ -3534,7 +3680,7 @@ __tt_pv_handle() {
         fi
       fi
       ;;
-    $'\r'|senter)
+    select)
       if (( ! ${#rval} )); then
         __tt_pv_to_search || return 1
       elif [[ ${rtype[cur]} == thm && $key == $'\r' ]]; then
@@ -3550,28 +3696,40 @@ __tt_pv_handle() {
         __tt_pv_toggle
       fi
       ;;
-    up)
-      if (( cur > 1 )); then
-        cur=$(( cur - 1 ))
-        [[ ${rtype[cur]} == rule ]] && cur=$(( cur - 1 ))
-      elif (( ${#rval} )); then
-        cur=${#rval}
-      fi
-      ;;
-    down)
-      if (( cur < ${#rval} )); then
+    move)
+      if [[ $key == up ]]; then
+        if (( cur > 1 )); then
+          cur=$(( cur - 1 ))
+          [[ ${rtype[cur]} == rule ]] && cur=$(( cur - 1 ))
+        elif (( ${#rval} )); then
+          cur=${#rval}
+        fi
+      elif (( cur < ${#rval} )); then
         cur=$(( cur + 1 ))
         [[ ${rtype[cur]} == rule ]] && cur=$(( cur + 1 ))
       elif (( ${#rval} )); then
         cur=1
       fi
       ;;
-    $'\t'|right) (( hub )) && { __tt_pv_screen 1 || return 1 } ;;
-    stab|left) (( hub )) && { __tt_pv_screen -1 || return 1 } ;;
-    home) cur=1 ;;
-    end) (( ${#rval} )) && cur=${#rval} ;;
-    pgup)
-      if (( cur <= 1 )); then
+    next) (( hub )) && { __tt_pv_screen 1 || return 1 } ;;
+    previous) (( hub )) && { __tt_pv_screen -1 || return 1 } ;;
+    edge)
+      if [[ $key == home ]]; then
+        cur=1
+      elif (( ${#rval} )); then
+        cur=${#rval}
+      fi
+      ;;
+    page)
+      if [[ $key == pgdn ]]; then
+        if (( cur >= ${#rval} )); then
+          cur=1
+        else
+          cur=$(( cur + ph - pvhd - 3 ))
+          (( cur > ${#rval} )) && cur=${#rval}
+          [[ ${rtype[cur]} == rule ]] && cur=$(( cur + 1 ))
+        fi
+      elif (( cur <= 1 )); then
         (( ${#rval} )) && cur=${#rval}
       else
         cur=$(( cur - ph + pvhd + 3 ))
@@ -3579,28 +3737,19 @@ __tt_pv_handle() {
         [[ ${rtype[cur]} == rule ]] && cur=$(( cur - 1 ))
       fi
       ;;
-    pgdn)
-      if (( cur >= ${#rval} )); then
-        cur=1
-      else
-        cur=$(( cur + ph - pvhd - 3 ))
-        (( cur > ${#rval} )) && cur=${#rval}
-        [[ ${rtype[cur]} == rule ]] && cur=$(( cur + 1 ))
-      fi
-      ;;
-    ' ') [[ ${rtype[cur]} == (hdr|cat) ]] && __tt_pv_toggle ;;
-    altu)
+    toggle) [[ ${rtype[cur]} == (hdr|cat) ]] && __tt_pv_toggle ;;
+    update)
       [[ -z $pick ]] && (( hub && vnew )) && { pvupdate=1; return 1 }
       ;;
-    altg) __tt_pv_gopen ;;
-    altc)
+    group) __tt_pv_gopen ;;
+    settings)
       screen=settings cf=1 csnap=()
       for name in $cvars; do
         csnap+=("${(P)name}")
       done
       ;;
-    '?') help=1 ;;
-    $'\x7f'|$'\x08')
+    help) help=1 ;;
+    erase)
       if [[ -n $flt ]]; then
         name=""
         [[ ${rtype[cur]} == thm ]] && name=${rval[cur]}
@@ -3609,7 +3758,7 @@ __tt_pv_handle() {
         __tt_pv_first "$name"
       fi
       ;;
-    [[:print:]])
+    type)
       __tt_pv_plain "$key"
       [[ -n $REPLY ]] || return 0
       __tt_pv_lw
@@ -3718,6 +3867,7 @@ __tt_preview() {
         __tt_pv_focus
         __tt_pv_draw
         [[ -z ${TTHEME_TRACE-} ]] || __tt_mark frame.write
+        [[ -z ${TTHEME_SNAPSHOT-} ]] || __tt_pv_snap
         (( pvask )) && __tt_pv_unasked
       fi
       tick=0 mlwheel=0 pvquiet=1

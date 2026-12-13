@@ -24,32 +24,32 @@ typeset -gA STATES=(
 typeset -ga SCENARIOS=(
   'browse-empty    empty  browse'
   'browse-filter   few    browse   k i@(1/6'
-  'browse-picked   few    browse   Right Right Down Space'
-  'browse-review   few    browse   Right Right Down Space Enter'
-  'browse-series   few    browse   Right Space'
-  'browse-panel   marketplace browse   Down Right'
+  'browse-picked   few    browse   do:open do:open to:palettes=briony do:pick'
+  'browse-review   few    browse   do:open do:open to:palettes=briony do:pick do:select wait:review'
+  'browse-series   few    browse   do:open do:pick'
+  'browse-panel   marketplace browse   to:marketplaces=fix@shop do:open'
   'browse-marketplaces  marketplace browse   Down DC'
-  'browse-keys     few    browse   ?@Help'
-  'browse-search   few    browse   Up Enter@SEARCH'
-  'browse-add      few    browse   Up Up Enter@ADD b o b Enter@give'
+  'browse-keys     few    browse   do:help wait:help'
+  'browse-search   few    browse   to:marketplaces=search do:select wait:search'
+  'browse-add      few    browse   to:marketplaces=new do:select wait:add b o b Enter@give'
   'hub-few         few    hub'
   'hub-empty       empty  hub'
-  'hub-browse      few    hub      Tab@GitHub'
-  'hub-ask         few    hub      Tab@GitHub Right Right Down Space Tab@Apply'
-  'hub-back        few    hub      Down Enter Tab@GitHub BTab@PREVIEW'
-  'hub-keys        few    hub      ?@Help'
+  'hub-browse      few    hub      do:next wait:marketplaces'
+  'hub-ask         few    hub      do:next wait:marketplaces do:open do:open to:palettes=briony do:pick Tab@Apply'
+  'hub-back        few    hub      to:palettes=lumen-song do:select do:next wait:marketplaces BTab wait:palettes'
+  'hub-keys        few    hub      do:help wait:help'
   'hub-fold-hover  few    hub      move:4:7 Down'
-  'preview-open    few    hub  Down Enter'
-  'preview-config  few    hub  M-c'
-  'preview-colors  few    hub  M-c Down Down Down Down Down Down Down Right'
-  'preview-config-keys  few  hub  M-c ?@Help'
-  'preview-group   marketplace hub  M-g Down Space'
-  'preview-sample  few    hub  Down Enter Down Enter@EDIT Down Down Enter@SAMPLE'
-  'theme-edit      few    hub  Down Enter Down Enter@EDIT'
-  'theme-editor    few    hub  Down Enter Down Enter@EDIT Down Enter@Contrast'
-  'theme-keys      few    hub  Down Enter Down Enter@EDIT ?@Help'
-  'editor-keys     few    hub  Down Enter Down Enter@EDIT Down Enter@Contrast ?@Help'
-  'browse-marketplace   marketplace browse   Down Right Right Down'
+  'preview-open    few    hub  to:palettes=lumen-song do:select'
+  'preview-config  few    hub  do:settings wait:settings'
+  'preview-colors  few    hub  do:settings to:settings=Pictures do:next'
+  'preview-config-keys  few  hub  do:settings do:help wait:help'
+  'preview-group   marketplace hub  do:group to:group=TTHEME_GROUP:marketplace do:pick'
+  'preview-sample  few    hub  to:palettes=lumen-song do:select to:palettes=korund do:select wait:edit-colors do:next do:next do:select wait:sample'
+  'theme-edit      few    hub  to:palettes=lumen-song do:select to:palettes=korund do:select wait:edit-colors'
+  'theme-editor    few    hub  to:palettes=lumen-song do:select to:palettes=korund do:select wait:edit-colors do:next do:select wait:slots'
+  'theme-keys      few    hub  to:palettes=lumen-song do:select to:palettes=korund do:select wait:edit-colors do:help wait:help'
+  'editor-keys     few    hub  to:palettes=lumen-song do:select to:palettes=korund do:select wait:edit-colors do:next do:select wait:slots do:help wait:help'
+  'browse-marketplace   marketplace browse   to:marketplaces=fix@shop do:open do:open to:palettes=arcade'
   'preview-marketplace  marketplace hub  Down Enter Down'
   'hub-marketplace      marketplace hub'
   'pins-map        pinned pins'
@@ -104,7 +104,7 @@ command_for() {
 }
 
 scenario_env() {
-  reply=(XDG_CONFIG_HOME=$1 XDG_DATA_HOME=$1/.local/share XDG_STATE_HOME=$1/.local/state XDG_CACHE_HOME=$1/.cache HOME=$1 TTHEME_FORCE=1 TTHEME_GROUP=work TTHEME_SORT=abc TTHEME_ANNOUNCE=0 TTHEME_MARKETPLACE_LOOKUP=off TTHEME_NAME_LOOKUP=off TTHEME_AUTO_UPDATE=off TTHEME_KEYS=${KEYS:-text})
+  reply=(XDG_CONFIG_HOME=$1 XDG_DATA_HOME=$1/.local/share XDG_STATE_HOME=$1/.local/state XDG_CACHE_HOME=$1/.cache HOME=$1 TTHEME_FORCE=1 TTHEME_GROUP=work TTHEME_SORT=abc TTHEME_ANNOUNCE=0 TTHEME_MARKETPLACE_LOOKUP=off TTHEME_NAME_LOOKUP=off TTHEME_AUTO_UPDATE=off TTHEME_KEYS=${KEYS:-text} TTHEME_SNAPSHOT=$1/snapshots.jsonl)
 }
 
 settle() {
@@ -135,12 +135,102 @@ normalize() {
     awk 'BEGIN{n=0} {lines[n++]=$0} END{while(n>0 && lines[n-1]=="") n--; for(i=0;i<n;i++) print lines[i]}'
 }
 
+typeset -gA TMUX_KEYS=(
+  ' ' Space space Space enter Enter esc Escape tab Tab shift-tab BTab backspace BSpace
+  up Up down Down left Left right Right shift-left S-Left shift-right S-Right
+  pgup PPage pgdn NPage home Home end End shift-enter $'\e[13;2u'
+)
+
+tmux_key() {
+  if (( ${+TMUX_KEYS[$1]} )); then
+    print -r -- $TMUX_KEYS[$1]
+  elif [[ $1 == ctrl-? ]]; then
+    print -r -- C-${1#ctrl-}
+  elif [[ $1 == alt-? ]]; then
+    print -r -- M-${1#alt-}
+  else
+    print -r -- $1
+  fi
+}
+
+frames() {
+  if [[ -f $SNAP ]]; then
+    print -r -- $(( $(wc -l < $SNAP) ))
+  else
+    print 0
+  fi
+}
+
+last_frame() {
+  [[ -f $SNAP ]] && tail -n 1 $SNAP
+}
+
+press() {
+  local before i
+  before=$(frames)
+  tmux -L $SOCKET send-keys -- "$(tmux_key $1)"
+  for i in {1..150}; do
+    (( $(frames) > before )) && return 0
+    sleep 0.05
+  done
+  print -u2 "      no frame came after the key $1"
+  return 1
+}
+
+wait_focus() {
+  local i
+  for i in {1..150}; do
+    [[ $(last_frame | jq -r '.focused // empty') == $1 ]] && return 0
+    sleep 0.05
+  done
+  print -u2 "      wait:$1 — $1 never took the focus, $(last_frame | jq -r '.focused // "no screen"') has it"
+  return 1
+}
+
+reach() {
+  local id=${1%%=*} want=${1#*=} i state
+  for i in {1..300}; do
+    state=$(last_frame | jq -r --arg id $id --arg want $want '
+      if .focused != $id then "focus \(.focused)" else
+        (first(.components[] | select(.id == $id)) // null) as $c
+        | if $c == null then "missing"
+          else [$c.items[]? | select(.value == $want or .label == $want)] as $hits
+          | if ($hits | length) == 0 then "none"
+            elif ($hits | length) > 1 then "ambiguous"
+            elif $hits[0].value == $c.value then "here"
+            else "away \(first($c.actions[] | select(.name == "move") | .keys[0]) // "")" end end end')
+    case $state in
+      here) return 0 ;;
+      'away '?*) press ${state#away } || return 1 ;;
+      away*) print -u2 "      to:$1 — $id has no move action"; return 1 ;;
+      focus*) print -u2 "      to:$1 — ${state#focus } has the focus, not $id: reach it first with do: or wait: for it"; return 1 ;;
+      none) print -u2 "      to:$1 — $id lists no item whose value or label is $want"; return 1 ;;
+      ambiguous) print -u2 "      to:$1 — several items in $id are labelled $want: name one by its value"; return 1 ;;
+      *) print -u2 "      to:$1 — the screen gives no snapshot of $id"; return 1 ;;
+    esac
+  done
+  print -u2 "      to:$1 — moving through $id never reached $want"
+  return 1
+}
+
+act() {
+  local key focused
+  focused=$(last_frame | jq -r '.focused // empty')
+  key=$(last_frame | jq -r --arg name $1 '.focused as $f | first(.components[] | select(.id == $f) | .actions[] | select(.name == $name) | .keys[0]) // empty')
+  if [[ -z $key || $key == any || $key == \[* ]]; then
+    print -u2 "      do:$1 — ${focused:-the screen} has no action $1 with a key of its own"
+    return 1
+  fi
+  press $key
+}
+
 capture() {
   local state=$1 target=$2; shift 2
   local home cmd key
   local -a reply paint=(NO_COLOR=1) at
   (( PAINTED )) && paint=(COLORTERM=truecolor)
   home=$(fixture_home $state)
+  typeset -g SNAP=$home/snapshots.jsonl
   {
     cmd=$(command_for $target $home)
     scenario_env $home
@@ -149,7 +239,13 @@ capture() {
       "env -u GHOSTTY_RESOURCES_DIR -u KITTY_WINDOW_ID -u WEZTERM_PANE -u ALACRITTY_WINDOW_ID -u ITERM_SESSION_ID -u NO_COLOR $reply $paint zsh -f -c '${cmd}; sleep 60'"
     settle
     for key in "$@"; do
-      if [[ $key == move:* ]]; then
+      if [[ $key == to:?* ]]; then
+        reach ${key#to:} || return 1
+      elif [[ $key == do:?* ]]; then
+        act ${key#do:} || return 1
+      elif [[ $key == wait:?* ]]; then
+        wait_focus ${key#wait:} || return 1
+      elif [[ $key == move:* ]]; then
         at=(${(s.:.)key})
         tmux -L $SOCKET send-keys -- $'\e[<35;'$at[2]';'$at[3]'M'
       elif [[ ${key%%@*} == S-Enter ]]; then

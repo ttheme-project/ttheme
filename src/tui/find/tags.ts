@@ -6,8 +6,9 @@ import * as say from '../../messages/tui/find.ts'
 import { booruTags } from '../../store/available.ts'
 import { edit } from '../field.ts'
 import { lineStep } from '../keys.ts'
+import { type Action, ANY, dispatch } from '../kit/action.ts'
 import type { Paint } from './paint.ts'
-import type { Owns, TagsView } from './screen.ts'
+import type { Owns, Query, TagsView } from './screen.ts'
 import type { Net } from './session.ts'
 import type { Terms } from './settings.ts'
 
@@ -117,49 +118,68 @@ export class Tags {
   }
 
   editKey(key: string): void {
-    const view = this.view
-    const query = view.query
+    dispatch(this.editActions(), key)
+  }
+
+  editActions(): Action[] {
+    const query = this.view.query
 
     if (!query) {
-      return
+      return []
     }
 
+    return [
+      { name: 'suggest', keys: ['down', 'up', 'ctrl-j', 'ctrl-k'], run: (key) => this.cycleSuggestion(query, key) },
+      { name: 'submit', keys: ['enter'], run: () => this.closeQuery(query, true) },
+      { name: 'close', keys: ['esc'], run: () => this.closeQuery(query, false) },
+      { name: 'type', keys: [ANY], run: (key) => this.typeQuery(query, key) },
+    ]
+  }
+
+  private cycleSuggestion(query: Query, key: string): boolean {
     const shown = query.suggest
     const line = lineStep(key)
 
-    if (line !== undefined && shown) {
-      const count = shown.list.length
-      const next = ((shown.pick ?? count) + (line > 0 ? 1 : count)) % (count + 1)
-      shown.pick = next === count ? undefined : next
+    if (line === undefined || !shown) {
+      return false
+    }
+
+    const count = shown.list.length
+    const next = ((shown.pick ?? count) + (line > 0 ? 1 : count)) % (count + 1)
+    shown.pick = next === count ? undefined : next
+    this.paint.draw()
+
+    return true
+  }
+
+  private closeQuery(query: Query, submit: boolean): void {
+    const shown = query.suggest
+    const picked = shown?.pick === undefined ? undefined : shown.list[shown.pick]
+    const typed = picked ? query.text.replace(/\S*$/, () => picked.value) : query.text
+    const chosen = submit ? typed.trim() : ''
+    this.shut()
+
+    if (chosen) {
+      void this.commit(chosen)
+    } else if (this.view.tag === '') {
+      this.leave(2)
+    } else {
       this.paint.draw()
-
-      return
     }
+  }
 
-    if (key === 'esc' || key === 'enter') {
-      const picked = shown?.pick === undefined ? undefined : shown.list[shown.pick]
-      const typed = picked ? query.text.replace(/\S*$/, () => picked.value) : query.text
-      const chosen = key === 'enter' ? typed.trim() : ''
-      this.shut()
-
-      if (chosen) {
-        void this.commit(chosen)
-      } else if (view.tag === '') {
-        this.leave(2)
-      } else {
-        this.paint.draw()
-      }
-
-      return
-    }
-
+  private typeQuery(query: Query, key: string): boolean {
     const next = edit(query.text, key)
 
-    if (next !== undefined) {
-      query.text = next
-      this.suggest()
-      this.paint.draw()
+    if (next === undefined) {
+      return false
     }
+
+    query.text = next
+    this.suggest()
+    this.paint.draw()
+
+    return true
   }
 
   quiet(): void {

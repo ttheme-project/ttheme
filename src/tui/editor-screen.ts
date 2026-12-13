@@ -1137,6 +1137,7 @@ export async function runEditor(options: EditorOptions, surface: Surface): Promi
         return {
           lines,
           hovers: (target) => reaches(editor, isEditorSpot(target) ? target : undefined),
+          snapshot: () => editor.describe(),
           after: () =>
             `${
               (editor.pic

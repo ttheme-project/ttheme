@@ -9,6 +9,8 @@ import { Field } from '../field.ts'
 import { Help } from '../help.ts'
 import { HUB_UPDATE, type HubTab, hubGoto, hubTo } from '../hub.ts'
 import { lineStep, type Mouse } from '../keys.ts'
+import { type Action, ANY, dispatch } from '../kit/action.ts'
+import type { Component, Snapshot } from '../kit/component.ts'
 import type { ReleaseLine } from '../notice.ts'
 import { PaletteList, pageStep, paletteExample, type RowSpot, type Scroll, SearchHint } from '../palette-prompt.ts'
 import { type Paint, painter } from '../style.ts'
@@ -237,181 +239,317 @@ export class Browse {
 
     const modal = this.modal
 
-    switch (modal?.kind) {
-      case 'help': {
-        const answer = modal.help.key(key)
+    if (modal?.kind === 'help') {
+      const answer = modal.help.key(key)
 
-        if (answer !== 'stay') {
-          const run = answer === 'run' ? modal.help.chosen()?.run : undefined
-          this.modal = undefined
-          run?.()
-        }
-
-        return
-      }
-
-      case 'leave':
-        if (key === 'esc') {
-          this.modal = undefined
-        } else if (/^[yn]$/i.test(key)) {
-          this.modal = undefined
-
-          if (key.toLowerCase() === 'y') {
-            this.review.begin()
-          } else {
-            this.goto = modal.to
-            this.state = 'cancel'
-          }
-        }
-
-        return
-      case 'remove':
-        if (key === 'esc' || /^[yn]$/i.test(key)) {
-          this.answer(modal.marketplace, key.toLowerCase() === 'y')
-        }
-
-        return
-      default:
-        this.underKey(key)
-    }
-  }
-
-  private underKey(key: string): void {
-    if (this.reviewing()) {
-      if (this.review.steer(key)) {
-        this.state = 'submit'
+      if (answer !== 'stay') {
+        const run = answer === 'run' ? modal.help.chosen()?.run : undefined
+        this.modal = undefined
+        run?.()
       }
 
       return
     }
 
-    if (key === 'alt-u' && this.hub && this.standing?.standing === 'newer') {
-      this.leave(HUB_UPDATE)
-    } else if (this.place === 'search') {
-      this.searchKey(key)
-    } else if (this.place === 'form') {
-      this.formKey(key)
-    } else {
-      this.listKey(key, this.place === 'panel')
+    dispatch(this.focused().actions, key)
+  }
+
+  describe(): Snapshot {
+    const focused = this.focused()
+    const lists = this.modal === undefined && !this.reviewing() && (this.place === 'cards' || this.place === 'panel')
+
+    return {
+      screen: 'browse',
+      focused: focused.id,
+      components: lists ? [this.listOf(false), this.listOf(true)] : [focused],
     }
   }
 
-  private listKey(key: string, panel: boolean): void {
-    const found = panel ? undefined : this.focusedFound()
-    const opens = found?.kind === 'new' || found?.kind === 'search'
-    const page = pageStep(key, (panel ? this.panel.inside : this.list).page())
-    const line = lineStep(key)
+  private focused(): Component {
+    const modal = this.modal
 
-    if (key === 'enter') {
-      if (this.onAction()) {
-        this.act()
-      } else if (panel && this.panel.inside.foldable()) {
-        this.panel.inside.flip()
-      } else if (!panel && this.list.focusedRow()?.kind === 'top') {
-        this.enter()
-      } else if (opens) {
-        this.activate()
-      } else {
-        this.review.open()
-      }
-    } else if ((key === 'esc' || key === 'ctrl-u') && this.field.value) {
-      this.clear()
-    } else if (key === 'esc') {
-      if (panel) {
-        this.back()
-      } else {
-        this.leave(undefined)
-      }
-    } else if (key === '?') {
-      this.openHelp()
-    } else if (page !== undefined) {
-      this.move(page)
-    } else if (line !== undefined) {
-      this.move(line)
-    } else if (key === 'right') {
-      if (panel) {
-        this.panel.inside.fold(true)
-      } else if (opens) {
-        this.activate()
-      } else {
-        this.enter()
-      }
-    } else if (key === 'left') {
-      if (panel && this.panel.inside.outer()) {
-        this.back()
-      } else if (panel) {
-        this.panel.inside.fold(false)
-      } else if (this.hub) {
-        this.leave(hubGoto(this.hub, -1))
-      }
-    } else if (key === 'tab' || key === 'shift-tab') {
-      if (this.hub) {
-        this.leave(hubGoto(this.hub, key === 'tab' ? 1 : -1))
-      }
-    } else if (key === ' ') {
-      if (this.onAction()) {
-        this.act()
-      } else if (panel) {
-        this.panel.inside.pick()
-      } else {
-        this.activate()
-      }
-    } else if (key === 'ctrl-r') {
-      if (panel) {
-        this.panel.renew()
-      }
-    } else if (this.field.key(key)) {
-      this.typed()
+    if (modal?.kind === 'help') {
+      return { id: 'help', role: 'dialog', text: modal.help.filter.value, actions: modal.help.actions }
+    }
+
+    if (modal?.kind === 'leave') {
+      return { id: 'leave', role: 'dialog', actions: this.leaveActions(modal.to) }
+    }
+
+    if (modal?.kind === 'remove') {
+      return { id: 'remove', role: 'dialog', actions: this.removeActions(modal.marketplace) }
+    }
+
+    if (this.reviewing()) {
+      return { id: 'review', role: 'dialog', actions: this.reviewActions() }
+    }
+
+    switch (this.place) {
+      case 'search':
+        return {
+          id: 'search',
+          role: 'listbox',
+          value: this.search.results.value(),
+          text: this.search.query.value,
+          items: this.search.results.items(),
+          actions: this.searchActions(),
+        }
+      case 'form':
+        return { id: 'add', role: 'form', text: this.form.address.value, actions: this.formActions() }
+      default:
+        return this.listOf(this.place === 'panel')
+    }
+  }
+
+  private listOf(panel: boolean): Component {
+    const list = panel ? this.panel.inside : this.list
+
+    return {
+      id: panel ? 'palettes' : 'marketplaces',
+      role: 'listbox',
+      value: list.value(),
+      text: this.field.value,
+      items: list.items(),
+      actions: this.listActions(panel),
+    }
+  }
+
+  private listActions(panel: boolean): Action[] {
+    return [
+      this.updateAction(),
+      { name: 'select', keys: ['enter'], run: () => this.select(panel) },
+      { name: 'clear', keys: ['esc', 'ctrl-u'], run: () => this.clearFilter() },
+      { name: 'back', keys: ['esc'], run: () => (panel ? this.back() : this.leave(undefined)) },
+      this.helpAction(),
+      this.pageAction(panel ? this.panel.inside : this.list),
+      this.moveAction(),
+      { name: 'open', keys: ['right'], run: () => this.forward(panel) },
+      { name: 'collapse', keys: ['left'], run: () => this.collapse(panel) },
+      this.switchAction(),
+      { name: 'pick', keys: [' '], run: () => this.pickRow(panel) },
+      { name: 'renew', keys: ['ctrl-r'], run: () => this.renew(panel) },
+      { name: 'type', keys: [ANY], run: (key) => this.typeFilter(key) },
+    ]
+  }
+
+  private searchActions(): Action[] {
+    return [
+      this.updateAction(),
+      { name: 'select', keys: ['enter'], run: () => this.take(true) },
+      { name: 'pick', keys: [' '], run: () => this.take(false) },
+      { name: 'clear', keys: ['esc', 'ctrl-u'], run: () => this.clearQuery() },
+      { name: 'back', keys: ['esc', 'left'], run: () => this.closeSearch() },
+      this.helpAction(),
+      this.pageAction(this.search.results),
+      this.moveAction(),
+      this.switchAction(),
+      { name: 'reload', keys: ['ctrl-r'], run: () => this.search.load() },
+      { name: 'type', keys: [ANY], run: (key) => this.typeQuery(key) },
+    ]
+  }
+
+  private formActions(): Action[] {
+    return [
+      this.updateAction(),
+      { name: 'back', keys: ['esc', 'left'], run: () => this.back() },
+      this.helpAction(),
+      this.switchAction(),
+      { name: 'busy', keys: [ANY], run: () => this.form.fetching() },
+      { name: 'submit', keys: ['enter'], run: () => this.submit() },
+      { name: 'type', keys: [ANY], run: (key) => this.typeAddress(key) },
+    ]
+  }
+
+  private leaveActions(to: number | undefined): Action[] {
+    return [
+      { name: 'cancel', keys: ['esc'], run: () => this.answerLeave(undefined, to) },
+      { name: 'yes', keys: ['y', 'Y'], run: () => this.answerLeave(true, to) },
+      { name: 'no', keys: ['n', 'N'], run: () => this.answerLeave(false, to) },
+    ]
+  }
+
+  private removeActions(marketplace: Marketplace): Action[] {
+    return [
+      { name: 'yes', keys: ['y', 'Y'], run: () => this.answer(marketplace, true) },
+      { name: 'no', keys: ['n', 'N', 'esc'], run: () => this.answer(marketplace, false) },
+    ]
+  }
+
+  private reviewActions(): Action[] {
+    return [
+      { name: 'apply', keys: ['enter'], run: () => this.closeReview(this.review.confirm()) },
+      { name: 'cancel', keys: ['esc'], run: () => this.closeReview(this.review.dismiss()) },
+      {
+        name: 'scroll',
+        keys: ['down', 'up', 'ctrl-j', 'ctrl-k', 'pgdn', 'pgup', 'home', 'end'],
+        run: (key) => this.review.page(key),
+      },
+    ]
+  }
+
+  private closeReview(closed: boolean): void {
+    if (closed) {
+      this.state = 'submit'
+    }
+  }
+
+  private updateAction(): Action {
+    return { name: 'update', keys: ['alt-u'], run: () => this.updateHub() }
+  }
+
+  private helpAction(): Action {
+    return { name: 'help', keys: ['?'], run: () => this.openHelp() }
+  }
+
+  private pageAction(list: PaletteList<Row>): Action {
+    return {
+      name: 'page',
+      keys: ['pgdn', 'pgup', 'home', 'end'],
+      run: (key) => this.move(pageStep(key, list.page()) ?? 0),
+    }
+  }
+
+  private moveAction(): Action {
+    return { name: 'move', keys: ['down', 'up', 'ctrl-j', 'ctrl-k'], run: (key) => this.move(lineStep(key) ?? 0) }
+  }
+
+  private switchAction(): Action {
+    return {
+      name: 'switch',
+      keys: ['tab', 'shift-tab'],
+      run: (key) => {
+        if (this.hub) {
+          this.leave(hubGoto(this.hub, key === 'tab' ? 1 : -1))
+        }
+      },
+    }
+  }
+
+  private updateHub(): boolean {
+    if (!this.hub || this.standing?.standing !== 'newer') {
+      return false
+    }
+
+    this.leave(HUB_UPDATE)
+
+    return true
+  }
+
+  private select(panel: boolean): void {
+    const found = panel ? undefined : this.focusedFound()
+
+    if (this.onAction()) {
+      this.act()
+    } else if (panel && this.panel.inside.foldable()) {
+      this.panel.inside.flip()
+    } else if (!panel && this.list.focusedRow()?.kind === 'top') {
+      this.enter()
+    } else if (opens(found)) {
+      this.activate()
+    } else {
+      this.review.open()
+    }
+  }
+
+  private forward(panel: boolean): void {
+    if (panel) {
+      this.panel.inside.fold(true)
+    } else if (opens(this.focusedFound())) {
+      this.activate()
+    } else {
+      this.enter()
+    }
+  }
+
+  private collapse(panel: boolean): void {
+    if (panel && this.panel.inside.outer()) {
+      this.back()
+    } else if (panel) {
+      this.panel.inside.fold(false)
+    } else if (this.hub) {
+      this.leave(hubGoto(this.hub, -1))
+    }
+  }
+
+  private pickRow(panel: boolean): void {
+    if (this.onAction()) {
+      this.act()
+    } else if (panel) {
+      this.panel.inside.pick()
+    } else {
+      this.activate()
+    }
+  }
+
+  private renew(panel: boolean): void {
+    if (panel) {
+      this.panel.renew()
+    }
+  }
+
+  private clearFilter(): boolean {
+    if (!this.field.value) {
+      return false
+    }
+
+    this.clear()
+
+    return true
+  }
+
+  private typeFilter(key: string): boolean {
+    if (!this.field.key(key)) {
+      return false
+    }
+
+    this.typed()
+
+    return true
+  }
+
+  private clearQuery(): boolean {
+    if (!this.search.query.value) {
+      return false
+    }
+
+    this.search.clear()
+
+    return true
+  }
+
+  private typeQuery(key: string): boolean {
+    if (!this.search.query.key(key)) {
+      return false
+    }
+
+    this.search.typed()
+
+    return true
+  }
+
+  private typeAddress(key: string): boolean {
+    if (!this.form.address.key(key)) {
+      return false
+    }
+
+    this.form.edited()
+
+    return true
+  }
+
+  private answerLeave(yes: boolean | undefined, to: number | undefined): void {
+    this.modal = undefined
+
+    if (yes === true) {
+      this.review.begin()
+    } else if (yes === false) {
+      this.goto = to
+      this.state = 'cancel'
     }
   }
 
   private openHelp(): void {
     this.modal = { kind: 'help', help: new Help(browseTopics(this.topicsHost), browseLegend()) }
-  }
-
-  private searchKey(key: string): void {
-    const page = pageStep(key, this.search.results.page())
-    const line = lineStep(key)
-
-    if (key === 'enter' || key === ' ') {
-      this.take(key === 'enter')
-    } else if ((key === 'esc' || key === 'ctrl-u') && this.search.query.value) {
-      this.search.clear()
-    } else if (key === 'esc' || key === 'left') {
-      this.closeSearch()
-    } else if (key === '?') {
-      this.openHelp()
-    } else if (page !== undefined) {
-      this.move(page)
-    } else if (line !== undefined) {
-      this.move(line)
-    } else if (key === 'tab' || key === 'shift-tab') {
-      if (this.hub) {
-        this.leave(hubGoto(this.hub, key === 'tab' ? 1 : -1))
-      }
-    } else if (key === 'ctrl-r') {
-      this.search.load()
-    } else if (this.search.query.key(key)) {
-      this.search.typed()
-    }
-  }
-
-  private formKey(key: string): void {
-    if (key === 'esc' || key === 'left') {
-      this.back()
-    } else if (key === '?') {
-      this.openHelp()
-    } else if (key === 'tab' || key === 'shift-tab') {
-      if (this.hub) {
-        this.leave(hubGoto(this.hub, key === 'tab' ? 1 : -1))
-      }
-    } else if (this.form.fetching()) {
-      return
-    } else if (key === 'enter') {
-      this.submit()
-    } else if (this.form.address.key(key)) {
-      this.form.edited()
-    }
   }
 
   private openForm(): void {
@@ -991,4 +1129,8 @@ export class Browse {
       list.scrolled(scroll)
     }
   }
+}
+
+function opens(found: Found | undefined): boolean {
+  return found?.kind === 'new' || found?.kind === 'search'
 }

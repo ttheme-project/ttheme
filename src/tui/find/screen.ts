@@ -35,22 +35,10 @@ import { linked } from '../ansi.ts'
 import type { Tone } from '../bar.ts'
 import { type Help, type HelpSpot, keysBox, keysWidth, type Legend, overlay, type Topic } from '../help.ts'
 import { cap, capped } from '../keycaps.ts'
+import { cut, Line, type Part as LinePart, type Looks, partsWidth } from '../line.ts'
 import { boxEdge, boxed, boxTitle, buttonOf, framed, moreOf, SEP } from '../parts.ts'
 import { megabytes, progress } from '../pending.ts'
-import {
-  ansiBg,
-  ansiFg,
-  FG_RESET,
-  LOOKS,
-  type Look,
-  MARKS,
-  open,
-  painter,
-  RESET as R,
-  SPINNER,
-  slotBg,
-  slotFg,
-} from '../style.ts'
+import { ansiBg, ansiFg, FG_RESET, LOOKS, type Look, MARKS, open, painter, SPINNER, slotBg, slotFg } from '../style.ts'
 import { cover, hintKey, type KeySpot, spotGuard, unzoned, type Zone, zone } from '../zones.ts'
 
 export type Preset = 'cutouts' | 'all'
@@ -499,7 +487,7 @@ function beat(view: Seen): number {
   return view.beat
 }
 
-function lineAt(lines: Line[], row: number): Line {
+function lineAt(lines: FindLine[], row: number): FindLine {
   return need(lines[row], 'a row of the screen')
 }
 
@@ -511,25 +499,9 @@ function width(text: string): number {
   return columns(text)
 }
 
-function clip(text: string, room: number): string {
-  if (columns(text) <= room) {
-    return text
-  }
+type Part = LinePart<FindSpot>
 
-  let out = ''
-
-  for (const ch of text) {
-    if (columns(out + ch) > room) {
-      break
-    }
-
-    out += ch
-  }
-
-  return out
-}
-
-type Part = [string, string, string?, FindSpot?]
+type FindLine = Line<FindSpot>
 
 function siteColor(ansi: number): string {
   return slotFg(ansi)
@@ -554,10 +526,6 @@ function keyed(key: string): KeySpot | undefined {
   return named ? { kind: 'key', key: named } : undefined
 }
 
-function partsWidth(parts: readonly Part[]): number {
-  return parts.reduce((n, [text]) => n + width(text), 0)
-}
-
 function clipParts(parts: readonly Part[], room: number): Part[] {
   const out: Part[] = []
   let left = room
@@ -571,7 +539,7 @@ function clipParts(parts: readonly Part[], room: number): Part[] {
       continue
     }
 
-    out.push([`${clip(text, left)}…`, sgr, link, spot])
+    out.push([`${cut(text, left)}…`, sgr, link, spot])
     break
   }
 
@@ -637,79 +605,10 @@ export function findHovers(view: FindView, spot: FindSpot | undefined): boolean 
   }
 }
 
-class Line {
-  private readonly parts: {
-    col: number
-    text: string
-    sgr: string
-    link?: string
-    spot?: FindSpot
-    hidden?: true
-  }[] = []
-  private readonly cols: number
+const FIND_LOOKS: Looks<FindSpot> = { look: (spot) => SPOT_LOOKS[spot.kind], family: familyOf }
 
-  constructor(cols: number) {
-    this.cols = cols
-  }
-
-  put(col: number, text: string, sgr = '', link?: string, spot?: FindSpot): number {
-    const shown = text.replace(/[\p{Cc}\p{Bidi_Control}]/gu, '')
-    this.parts.push({ col, text: shown, sgr, ...(link ? { link } : {}), ...(spot ? { spot } : {}) })
-
-    return col + width(shown)
-  }
-
-  run(col: number, parts: Part[]): number {
-    let c = col
-
-    for (const [text, sgr, link, spot] of parts) {
-      c = this.put(c, text, sgr, link, spot)
-    }
-
-    return c
-  }
-
-  mark(col: number, span: number, spot: FindSpot): void {
-    this.parts.push({ col, text: ' '.repeat(Math.max(0, span)), sgr: '', spot, hidden: true })
-  }
-
-  zones(row: number): Zone[] {
-    return this.parts.flatMap(({ col, text, link, spot }): Zone[] => {
-      const target = spot ?? (link ? { kind: 'link', url: link } : undefined)
-      const shown = col >= 0 && col < this.cols ? width(clip(text, this.cols - col)) : 0
-
-      const family = spot && familyOf(spot)
-
-      return target && shown > 0
-        ? [{ row, col, width: shown, height: 1, target, hot: true, ...(family ? { family } : {}) }]
-        : []
-    })
-  }
-
-  right(end: number, parts: Part[]): void {
-    this.run(end - partsWidth(parts), parts)
-  }
-
-  center(room: number, parts: Part[]): void {
-    this.run(Math.floor((room - partsWidth(parts)) / 2), parts)
-  }
-
-  render(): string {
-    let out = ''
-
-    for (const { col, text, sgr, link, spot, hidden } of this.parts) {
-      if (hidden || col >= this.cols || col < 0) {
-        continue
-      }
-
-      const shown = clip(text, this.cols - col)
-      const body = `${sgr}${linked(shown, link)}${sgr ? R : ''}`
-      const look = spot && SPOT_LOOKS[spot.kind]
-      out += `\x1b[${col + 1}G${spot && look ? zone(spot, body, look, familyOf(spot)) : body}`
-    }
-
-    return out
-  }
+function lineOf(cols: number): FindLine {
+  return new Line<FindSpot>(cols, FIND_LOOKS)
 }
 
 function dims(tile: Tile): Part {
@@ -726,7 +625,7 @@ interface Foot {
   right?: [string, string]
 }
 
-function foot(line: Line, cols: number, spec: Foot): void {
+function foot(line: FindLine, cols: number, spec: Foot): void {
   const keys = [...(spec.keys ?? [])]
   let lead = spec.lead
   let right = spec.right
@@ -783,7 +682,7 @@ function foot(line: Line, cols: number, spec: Foot): void {
   }
 }
 
-function noteLine(lines: Line[], rows: number, cols: number, note: Part[] | undefined): number {
+function noteLine(lines: FindLine[], rows: number, cols: number, note: Part[] | undefined): number {
   if (!note) {
     return 0
   }
@@ -823,7 +722,7 @@ function roleSgr(role: string, view: Seen): string {
   return `${m[1] === 'B' ? B : ''}${slotFg(n)}`
 }
 
-function sceneTabs(line: Line | undefined, col: number, room: number, view: Seen, accent: string): void {
+function sceneTabs(line: FindLine | undefined, col: number, room: number, view: Seen, accent: string): void {
   const at = SCENES.indexOf(sceneAt(view.scene))
 
   const strip = SCENES.flatMap((scene, i): Part[] => [
@@ -844,7 +743,7 @@ function sceneTabs(line: Line | undefined, col: number, room: number, view: Seen
 }
 
 function specimen(
-  lines: Line[],
+  lines: FindLine[],
   row: number,
   col: number,
   sw: number,
@@ -972,7 +871,15 @@ export function linkFocus(view: Pick<Seen, 'mode' | 'info' | 'tiles' | 'focus'>)
   return Math.min(link.at, count - 1)
 }
 
-function credits(lines: Line[], row: number, mark: number, at: number, end: number, view: Seen, accent: string): void {
+function credits(
+  lines: FindLine[],
+  row: number,
+  mark: number,
+  at: number,
+  end: number,
+  view: Seen,
+  accent: string,
+): void {
   const info = view.info
   const artists = info?.artists ?? []
   const site = siteColor(view.tiles[view.focus]?.siteAnsi ?? view.siteAnsi)
@@ -1007,7 +914,7 @@ function credits(lines: Line[], row: number, mark: number, at: number, end: numb
   })
 }
 
-function details(lines: Line[], row: number, col: number, room: number, maxRow: number, view: Seen): void {
+function details(lines: FindLine[], row: number, col: number, room: number, maxRow: number, view: Seen): void {
   const info = view.info
   const tile = view.tiles[view.focus]
 
@@ -1095,7 +1002,7 @@ interface PanelDrawn {
 }
 
 function tunePanel(
-  lines: Line[],
+  lines: FindLine[],
   images: Placement[],
   top: number,
   left: number,
@@ -1131,7 +1038,7 @@ function tunePanel(
     credits(lines, r0 + 10, col, col + TUNE_VALUE_AT, end, view, accent)
   }
 
-  lines[top]?.right(end + 1, [[` ${clip(view.palette, wide - 16)} `, accent]])
+  lines[top]?.right(end + 1, [[` ${cut(view.palette, wide - 16)} `, accent]])
 
   if (browsing) {
     lines[head]?.put(col, MARKS.focus, accent, undefined, { kind: 'field', field: -1 })
@@ -1201,7 +1108,7 @@ function frameEdge(w: number, h: number): [number, number, string][] {
   ]
 }
 
-function frameSpinner(lines: Line[], row: number, col: number, fit: StripFit, tick: number, accent: string): void {
+function frameSpinner(lines: FindLine[], row: number, col: number, fit: StripFit, tick: number, accent: string): void {
   const edge = frameEdge(fit.cols + 2, fit.rows + 2)
   const tip = (tick * STRIP.step) % edge.length
 
@@ -1218,14 +1125,14 @@ export function drawnFrameSpinner(
   row: number,
   col: number,
 ): string[] {
-  const lines = Array.from({ length: rows }, () => new Line(cols))
+  const lines = Array.from({ length: rows }, () => lineOf(cols))
   frameSpinner(lines, row, col, fit, tick, open('accent'))
 
   return lines.map((line) => line.render())
 }
 
 function pictureStrip(
-  lines: Line[],
+  lines: FindLine[],
   images: Placement[],
   head: number,
   col: number,
@@ -1274,7 +1181,7 @@ export function drawnPictureStrip(
   col: number,
   end: number,
 ): string[] {
-  const lines = Array.from({ length: rows }, () => new Line(cols))
+  const lines = Array.from({ length: rows }, () => lineOf(cols))
   const tiles = Array.from({ length: count }, () => ({}))
   pictureStrip(lines, [], head, col, tiles, focus, stripFit(count, perRow, end - col), true, open('accent'))
 
@@ -1289,13 +1196,13 @@ export function drawnTuneRows(
   col: number,
   end: number,
 ): string[] {
-  const lines = Array.from({ length: rows }, () => new Line(cols))
+  const lines = Array.from({ length: rows }, () => lineOf(cols))
   tuneRows(lines, r0, col, end, view, open('accent'))
 
   return lines.map((line) => line.render())
 }
 
-function tuneRows(lines: Line[], r0: number, col: number, end: number, view: TuneView, accent: string): void {
+function tuneRows(lines: FindLine[], r0: number, col: number, end: number, view: TuneView, accent: string): void {
   const track = tuneTrack(col, end)
   const lo = TUNE_SIZE_LEAST
   const hi = Math.max(TUNE_SIZE_WHOLE, view.fill ?? 0)
@@ -1370,7 +1277,7 @@ function tuneRows(lines: Line[], r0: number, col: number, end: number, view: Tun
 }
 
 function choiceRow<T extends string>(
-  line: Line | undefined,
+  line: FindLine | undefined,
   from: number,
   choices: readonly (readonly [T, string])[],
   held: T,
@@ -1387,7 +1294,7 @@ function choiceRow<T extends string>(
 }
 
 function frameBox(
-  lines: (Line | undefined)[],
+  lines: (FindLine | undefined)[],
   r0: number,
   c0: number,
   h: number,
@@ -1455,7 +1362,7 @@ function mention(text: string, key: number, sgr: string): Part[] {
   return parts.filter(([part]) => part !== '')
 }
 
-function tabs(line: Line, cols: number, view: Seen): void {
+function tabs(line: FindLine, cols: number, view: Seen): void {
   const strip = [undefined, ...SITES].flatMap((site, i): Part[] => {
     const name = site?.name ?? 'all'
     const label = `${name}${site?.moved ? '*' : ''}`
@@ -1476,7 +1383,7 @@ function tabs(line: Line, cols: number, view: Seen): void {
   line.run(0, fits ? strip : [badge(view)])
 }
 
-function tagRow(line: Line, cols: number, view: Seen, accent: string): void {
+function tagRow(line: FindLine, cols: number, view: Seen, accent: string): void {
   if (view.chips.length === 0) {
     return
   }
@@ -1504,7 +1411,7 @@ function tagRow(line: Line, cols: number, view: Seen, accent: string): void {
   line.run(0, parts)
 }
 
-function shelf(lines: Line[], images: Placement[], cols: number, view: Seen, accent: string): void {
+function shelf(lines: FindLine[], images: Placement[], cols: number, view: Seen, accent: string): void {
   lines[GRID_TOP - 1]?.put(0, '─'.repeat(cols - 1), D)
   const head = lineAt(lines, HELD.top - 1)
   const fit = heldFit(cols)
@@ -1547,7 +1454,7 @@ function shelf(lines: Line[], images: Placement[], cols: number, view: Seen, acc
   }
 }
 
-function query(line: Line, cols: number, view: Seen, accent: string): void {
+function query(line: FindLine, cols: number, view: Seen, accent: string): void {
   if (view.query) {
     const c = line.run(0, [
       ['⌕ ', accent],
@@ -1705,7 +1612,7 @@ function stageCount(view: Seen, gap: string): string {
   return view.hunt?.step === 'rank' ? `${gap}${view.hunt.done}/${view.hunt.total}` : ''
 }
 
-function bar(line: Line | undefined, x: number, w: number, view: Seen, k: number, ratio?: number): void {
+function bar(line: FindLine | undefined, x: number, w: number, view: Seen, k: number, ratio?: number): void {
   const { background, cursor, selection } = view.colors
   const fillTo = ratio === undefined ? -1 : Math.round(w * ratio)
   const seg = Math.max(6, Math.round(w * 0.22))
@@ -1736,7 +1643,7 @@ function loaderFade(view: Seen): number {
   return view.loaderFrom === undefined ? 0 : Math.min(1, (beat(view) - view.loaderFrom) / FADE)
 }
 
-function loader(lines: (Line | undefined)[], top: number, height: number, room: number, view: Seen): void {
+function loader(lines: (FindLine | undefined)[], top: number, height: number, room: number, view: Seen): void {
   const { background, foreground } = view.colors
   const k = loaderFade(view)
   const row0 = top + (height >= 5 ? Math.floor((height - 5) / 2) : 0)
@@ -1773,7 +1680,7 @@ function pictureBusy(view: Seen, key: number, lap?: number): boolean {
   return redrawing(view, key, lap) || (view.shown?.id !== key && work?.key === key && work.step !== 'failed')
 }
 
-function rail(lines: Line[], cols: number, view: Seen, height: number, content: number, accent: string): void {
+function rail(lines: FindLine[], cols: number, view: Seen, height: number, content: number, accent: string): void {
   if (content <= height) {
     return
   }
@@ -1798,7 +1705,7 @@ function loading(view: Seen, waiting: boolean, shown: Tile[]): Part | undefined 
   return ready < due.length ? [`${spin(view)} ${say.loadingThumbnails()}${SEP}${ready}/${due.length}`, D] : undefined
 }
 
-function gridKeys(line: Line, cols: number, used: number, view: Seen): void {
+function gridKeys(line: FindLine, cols: number, used: number, view: Seen): void {
   const hints: [string, string][] = [
     ['space', 'unfold'],
     ['o', 'open'],
@@ -1825,7 +1732,7 @@ function gridKeys(line: Line, cols: number, used: number, view: Seen): void {
 }
 
 function grid(
-  lines: Line[],
+  lines: FindLine[],
   images: Placement[],
   tiles: Zone<FindSpot>[],
   cols: number,
@@ -2030,7 +1937,7 @@ function grid(
   return waiting
 }
 
-function trial(lines: Line[], images: Placement[], cols: number, rows: number, view: Seen, accent: string): void {
+function trial(lines: FindLine[], images: Placement[], cols: number, rows: number, view: Seen, accent: string): void {
   const tile = view.tiles[view.focus]
 
   if (!tile) {
@@ -2559,7 +2466,7 @@ function panelKeys(shown: Panel, row: Row | undefined): Foot {
   }
 }
 
-function panel(lines: Line[], cols: number, rows: number, view: Seen, shown: Panel, accent: string): void {
+function panel(lines: FindLine[], cols: number, rows: number, view: Seen, shown: Panel, accent: string): void {
   const { at } = shown
   const link = view.settings.length
   const label = Math.max(...view.settings.map((row) => width(row.label)))
@@ -2672,7 +2579,7 @@ function accountDialog(ask: AccountAsk, cols: number): string[] {
   const row = (content: string) => boxed(p, content, w)
   const room = w - 6
   const ink = slotFg(ask.siteAnsi)
-  const shown = clip(ask.link.replace(/^https?:\/\//, ''), room - 2)
+  const shown = cut(ask.link.replace(/^https?:\/\//, ''), room - 2)
 
   const link = zone(
     { kind: 'link', url: ask.link } satisfies FindSpot,
@@ -2681,7 +2588,7 @@ function accountDialog(ask: AccountAsk, cols: number): string[] {
   )
 
   const told = ask.note
-    ? p.warn(clip(ask.note, room))
+    ? p.warn(cut(ask.note, room))
     : ask.read
       ? p.dim(`→ ${ask.read}`)
       : ask.typed.trim()
@@ -2713,7 +2620,7 @@ function accountDialog(ask: AccountAsk, cols: number): string[] {
   ]
 }
 
-function helpOver(lines: Line[], cols: number, rows: number, help: Help) {
+function helpOver(lines: FindLine[], cols: number, rows: number, help: Help) {
   const { badge, keys, right } = help.bar(PICTURE)
   foot(lineAt(lines, rows - 1), cols, { badge, keys, ...(right ? { right } : {}) })
   const box = help.box(painter(true), cols, rows - 1)
@@ -2730,7 +2637,7 @@ function helpOver(lines: Line[], cols: number, rows: number, help: Help) {
   }
 }
 
-function suggestions(lines: Line[], { list, pick }: NonNullable<Query['suggest']>, accent: string): void {
+function suggestions(lines: FindLine[], { list, pick }: NonNullable<Query['suggest']>, accent: string): void {
   const sayOf = (item: (typeof list)[number]) => (item.count > 0 ? String(item.count) : (item.palette ?? '0'))
   const said = list.map(sayOf)
   const wide = Math.max(...list.map((item) => width(item.value)))
@@ -2759,12 +2666,12 @@ function trialKeys(drawn: string[], cols: number, rows: number, view: Seen): str
   })
 }
 
-function zonesOf(lines: Line[], under: Zone[] = []): Zone[] {
+function zonesOf(lines: FindLine[], under: Zone[] = []): Zone[] {
   return [...under, ...lines.flatMap((line, row) => line.zones(row))]
 }
 
 export function renderFind(told: FindView, cols: number, rows: number): Frame {
-  const lines = Array.from({ length: rows }, () => new Line(cols))
+  const lines = Array.from({ length: rows }, () => lineOf(cols))
   const images: Placement[] = []
   const tiles: Zone<FindSpot>[] = []
   const accent = open('accent')
@@ -2791,7 +2698,7 @@ export function renderFind(told: FindView, cols: number, rows: number): Frame {
 
   if (layer.on === 'query' && layer.query.suggest) {
     for (let r = 1; r < rows - 1; r++) {
-      lines[r] = new Line(cols)
+      lines[r] = lineOf(cols)
     }
 
     suggestions(lines, layer.query.suggest, accent)
@@ -2804,8 +2711,8 @@ export function renderFind(told: FindView, cols: number, rows: number): Frame {
     const w = Math.max(...dialog.map((line) => columns(unzoned(line))))
     const x = Math.floor((cols - w) / 2)
     const y = Math.max(0, Math.min(Math.max(1, Math.floor((rows - dialog.length) / 2)), rows - 1 - dialog.length))
-    lines[rows - 2] = new Line(cols)
-    lines[rows - 1] = new Line(cols)
+    lines[rows - 2] = lineOf(cols)
+    lines[rows - 1] = lineOf(cols)
     foot(lineAt(lines, rows - 1), cols, {
       badge: `${PICTURE} (ACCOUNT)`,
       keys: [
@@ -2842,7 +2749,7 @@ export function renderFind(told: FindView, cols: number, rows: number): Frame {
     const keep = view.mode.on === 'grid' ? [] : images
 
     for (let r = 0; r < rows; r++) {
-      lines[r] = new Line(cols)
+      lines[r] = lineOf(cols)
     }
 
     if (layer.on === 'help') {

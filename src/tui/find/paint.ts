@@ -14,6 +14,7 @@ import {
   wipesPlacements,
 } from '../../terminals/terminal.ts'
 import type { Mouse } from '../keys.ts'
+import type { Snapshot } from '../kit/component.ts'
 import { chase, GLIDE } from '../motion.ts'
 import { type Frame, Screen } from '../screen.ts'
 import type { Hit } from '../zones.ts'
@@ -54,6 +55,7 @@ interface Canvas {
   scratch: string
   signal: AbortSignal
   write: (text: string) => void
+  snapshot: () => Snapshot
 }
 
 export class Paint {
@@ -81,6 +83,7 @@ export class Paint {
   private readonly scratch: string
   private readonly signal: AbortSignal
   private readonly write: (text: string) => void
+  private readonly snapshot: () => Snapshot
 
   constructor(canvas: Canvas) {
     this.view = canvas.view
@@ -90,6 +93,7 @@ export class Paint {
     this.scratch = canvas.scratch
     this.signal = canvas.signal
     this.write = canvas.write
+    this.snapshot = canvas.snapshot
     this.screen = new Screen({
       write: (text) => this.write(text),
       view: () => this.frame(),
@@ -153,6 +157,7 @@ export class Paint {
       after: (wiped) => this.images(frame.images, wiped, cell),
       ...(layer.on === 'query' ? { cursor: this.caret(layer.query) } : {}),
       ticking: frame.tick,
+      snapshot: this.snapshot,
     }
   }
 

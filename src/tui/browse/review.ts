@@ -51,24 +51,32 @@ export class Review {
     }
   }
 
-  steer(key: string): boolean {
-    const closed = this.phase === 'done' && (key === 'enter' || key === 'esc')
+  confirm(): boolean {
+    const closed = this.phase === 'done'
 
     if (this.phase === 'review') {
-      if (key === 'enter') {
-        this.begin()
-      } else if (key === 'esc') {
-        this.phase = 'browse'
-      }
+      this.begin()
     }
 
+    return closed
+  }
+
+  dismiss(): boolean {
+    const closed = this.phase === 'done'
+
+    if (this.phase === 'review') {
+      this.phase = 'browse'
+    }
+
+    return closed
+  }
+
+  page(key: string): void {
     const page = lineStep(key) ?? pageStep(key, this.host.span())
 
     if (page !== undefined) {
       this.scroll(page)
     }
-
-    return closed
   }
 
   scroll(delta: number): void {

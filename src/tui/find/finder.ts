@@ -20,7 +20,7 @@ import {
 } from '../../core/booru.ts'
 import type { Manifest, PaletteEntry } from '../../core/manifest.ts'
 import { need } from '../../core/need.ts'
-import { TUNE } from '../../core/picture-panel.ts'
+import { TUNE, TUNE_ROWS } from '../../core/picture-panel.ts'
 import { SCENES } from '../../core/scenes.ts'
 import { characters } from '../../core/text.ts'
 import { POSITIONS } from '../../core/theme.ts'
@@ -37,6 +37,8 @@ import { copyText } from '../clip.ts'
 import { edit, plain } from '../field.ts'
 import { Help } from '../help.ts'
 import { CELL_QUERY, CellProbe, type Inbound, lineStep, type Mouse } from '../keys.ts'
+import { type Action, ANY, dispatch } from '../kit/action.ts'
+import type { Component, Snapshot } from '../kit/component.ts'
 import { FOCUS, HIDE_CURSOR, NO_WRAP, PASTES, pointing, type Terminal, within } from '../terminal.ts'
 import { type Hit, spotOf } from '../zones.ts'
 import { LOCAL, type Start, typedDrop } from './attach.ts'
@@ -47,6 +49,7 @@ import { Own } from './own.ts'
 import { Paint } from './paint.ts'
 import {
   type AccountAsk,
+  creditLinks,
   FIND_MARKS,
   type FinderView,
   type FindSpot,
@@ -57,9 +60,13 @@ import {
   isFindSpot,
   type Layer,
   layerOf,
+  linkFocus,
   MIN,
   type Notice,
   type Owns,
+  type Panel,
+  pageOf,
+  type Query,
   type Tuning,
 } from './screen.ts'
 import type { Grid, Net } from './session.ts'
@@ -72,10 +79,7 @@ const ALL_ANSI = 4
 const FEATURES = '\x1b[?5522$p\x1b]72;t=q\x1b\\\x1b[c'
 const NOTICE = 4000
 const ACCOUNT_MOST = 200
-
-function moves(key: string): boolean {
-  return lineStep(key) !== undefined || key === 'tab' || key === 'shift-tab'
-}
+const CHIP_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
 
 function siteOf(ask: AccountAsk): Site | undefined {
   return SITES.find((site) => site.key === ask.key)
@@ -208,6 +212,7 @@ export class Finder {
       scratch: this.scratch,
       signal: this.signal,
       write: (text) => this.write(text),
+      snapshot: () => this.describe(),
     })
     this.kept = new Kept({
       homes,
@@ -606,93 +611,189 @@ export class Finder {
   }
 
   private key(key: string): void {
+    const layer = layerOf(this.view)
+
+    if (layer.on === 'help') {
+      if (!dispatch(this.sessionActions(), key)) {
+        this.answerHelp(layer.help, key)
+      }
+
+      return
+    }
+
+    dispatch(this.focused().actions, key)
+  }
+
+  describe(): Snapshot {
+    const focused = this.focused()
+
+    return { screen: 'find', focused: focused.id, components: [focused] }
+  }
+
+  private focused(): Component {
     const view = this.view
     const layer = layerOf(view)
 
-    if (key === 'ctrl-c') {
-      if (layer.on === 'closing') {
-        this.finish(2)
-      } else {
-        this.installing.leave(2)
-      }
-
-      return
-    }
-
-    if (layer.on === 'closing' || key === 'focus-out') {
-      return
-    }
-
-    if (key === 'focus-in') {
-      void this.own.peek()
-
-      return
-    }
-
-    if (layer.on === 'account') {
-      this.accountKey(layer.account, key)
-
-      return
-    }
-
-    if (layer.on === 'help') {
-      const answer = layer.help.key(key)
-
-      if (answer !== 'stay') {
-        const run = answer === 'run' ? layer.help.chosen()?.run : undefined
-        view.help = undefined
-        run?.()
-      }
-
-      this.paint.draw()
-
-      return
-    }
-
-    if ((key === 'ctrl-v' || key === 'alt-v') && layer.on !== 'panel') {
-      void this.own.fromClipboard()
-
-      return
-    }
-
-    if (layer.on === 'query') {
-      this.tags.editKey(key)
-
-      return
-    }
-
-    if (layer.on === 'panel') {
-      this.settings.panelKey(key)
-
-      return
+    switch (layer.on) {
+      case 'closing':
+        return { id: 'closing', role: 'dialog', actions: [this.quitAction(true)] }
+      case 'account':
+        return {
+          id: 'account',
+          role: 'form',
+          value: layer.account.focus,
+          text: layer.account.typed,
+          actions: [...this.sessionActions(), ...this.accountActions(layer.account)],
+        }
+      case 'help':
+        return {
+          id: 'help',
+          role: 'dialog',
+          text: layer.help.filter.value,
+          actions: [...this.sessionActions(), ...layer.help.actions],
+        }
+      case 'query':
+        return this.queryOf(layer.query)
+      case 'panel':
+        return this.settingsOf(layer.panel)
+      default:
     }
 
     if (this.cols < MIN.cols || this.rows < MIN.rows) {
-      if (key === 'esc') {
-        this.installing.leave(2)
+      return {
+        id: 'small',
+        role: 'dialog',
+        actions: [
+          ...this.sessionActions(),
+          this.pasteAction(),
+          { name: 'back', keys: ['esc'], run: () => this.installing.leave(2) },
+        ],
       }
-
-      return
     }
 
-    if (key === '?') {
-      view.help = new Help(
-        findTopics(view, (pressed) => this.key(pressed)),
-        FIND_MARKS,
-      )
-      this.paint.draw()
-
-      return
-    }
+    const tile = view.tiles[view.focus]
+    const value = tile ? String(tile.key) : undefined
 
     if (layer.on === 'grid') {
-      this.gridKey(key)
-
-      return
+      return {
+        id: 'grid',
+        role: 'listbox',
+        value,
+        items: view.tiles.map((one) => ({ value: String(one.key), label: `${one.site} ${one.id}` })),
+        actions: [...this.sessionActions(), this.pasteAction(), this.helpAction(), ...this.gridActions()],
+      }
     }
 
+    const actions = [
+      ...this.sessionActions(),
+      this.pasteAction(),
+      this.helpAction(),
+      { name: 'touch', keys: [ANY], run: () => this.touch() },
+      ...this.trial.tryActions(),
+    ]
+
+    if (layer.on === 'tune') {
+      return {
+        id: 'tune',
+        role: 'form',
+        value: String(layer.field),
+        items: TUNE_ROWS.map(({ label }, field) => ({ value: String(field), label })),
+        actions,
+      }
+    }
+
+    const at = linkFocus(view)
+    const links = creditLinks(view.info)
+
+    if (at !== undefined) {
+      return {
+        id: 'links',
+        role: 'listbox',
+        value: links[at],
+        items: links.map((url) => ({ value: url, label: url })),
+        actions,
+      }
+    }
+
+    return { id: 'try', role: 'form', value, actions }
+  }
+
+  private queryOf(query: Query): Component {
+    const shown = query.suggest
+    const picked = shown?.pick === undefined ? undefined : shown.list[shown.pick]
+
+    return {
+      id: 'query',
+      role: 'textbox',
+      value: picked?.value,
+      text: query.text,
+      items: (shown?.list ?? []).map((suggestion) => ({ value: suggestion.value, label: suggestion.value })),
+      actions: [...this.sessionActions(), this.pasteAction(), ...this.tags.editActions()],
+    }
+  }
+
+  private settingsOf(panel: Panel): Component {
+    const settings = this.view.settings
+
+    return {
+      id: 'settings',
+      role: 'form',
+      value: String(panel.at),
+      text: panel.typing,
+      items: pageOf(settings, panel.advanced).flatMap((index) => {
+        const row = settings[index]
+
+        return row ? [{ value: String(index), label: row.label }] : []
+      }),
+      actions: [...this.sessionActions(), ...this.settings.panelActions()],
+    }
+  }
+
+  private sessionActions(): Action[] {
+    return [
+      this.quitAction(false),
+      { name: 'blur', keys: ['focus-out'], run: () => undefined },
+      { name: 'focus', keys: ['focus-in'], run: () => void this.own.peek() },
+    ]
+  }
+
+  private quitAction(closing: boolean): Action {
+    return { name: 'quit', keys: ['ctrl-c'], run: () => (closing ? this.finish(2) : this.installing.leave(2)) }
+  }
+
+  private pasteAction(): Action {
+    return { name: 'paste-picture', keys: ['ctrl-v', 'alt-v'], run: () => void this.own.fromClipboard() }
+  }
+
+  private helpAction(): Action {
+    return { name: 'help', keys: ['?'], run: () => this.openHelp() }
+  }
+
+  private answerHelp(help: Help, key: string): void {
+    const answer = help.key(key)
+
+    if (answer !== 'stay') {
+      const run = answer === 'run' ? help.chosen()?.run : undefined
+      this.view.help = undefined
+      run?.()
+    }
+
+    this.paint.draw()
+  }
+
+  private openHelp(): void {
+    const view = this.view
+    view.help = new Help(
+      findTopics(view, (pressed) => this.key(pressed)),
+      FIND_MARKS,
+    )
+    this.paint.draw()
+  }
+
+  private touch(): boolean {
     this.installing.touches++
-    this.trial.tryKey(key)
+
+    return false
   }
 
   private pointer(event: Mouse): void {
@@ -892,6 +993,32 @@ export class Finder {
   }
 
   private gridKey(key: string): void {
+    dispatch(this.gridActions(), key)
+  }
+
+  private gridActions(): Action[] {
+    return [
+      {
+        name: 'move',
+        keys: ['down', 'up', 'ctrl-j', 'ctrl-k', 'j', 'k', 'right', 'left', 'l', 'h'],
+        run: (key) => this.moveTile(key),
+      },
+      { name: 'page', keys: ['pgdn', 'pgup', 'home', 'end'], run: (key) => this.moveTile(key) },
+      { name: 'toggle', keys: CHIP_KEYS, run: (key) => this.tags.toggle(Number(key) - 1) },
+      { name: 'select', keys: ['enter'], run: () => this.tryTile() },
+      { name: 'paste', keys: ['v'], run: () => void this.own.fromClipboard() },
+      { name: 'swap', keys: ['c'], run: () => this.swapPreset() },
+      { name: 'switch', keys: ['tab', 'shift-tab'], run: (key) => this.turnTab(key) },
+      { name: 'search', keys: ['/'], run: () => this.editQuery() },
+      { name: 'unfold', keys: [' '], run: () => this.boards.unfold() },
+      { name: 'open', keys: ['o', 'O'], run: (key) => this.openPage(key === 'O') },
+      { name: 'copy', keys: ['y'], run: () => this.copyCredit() },
+      { name: 'settings', keys: ['s', 'a'], run: (key) => this.openSettings(key) },
+      { name: 'back', keys: ['esc'], run: () => this.installing.leave(2) },
+    ]
+  }
+
+  private moveTile(key: string): void {
     const view = this.view
     const { perRow, rowsVis } = gridLayout(this.cols, this.rows)
 
@@ -911,80 +1038,42 @@ export class Finder {
 
     if (move !== undefined) {
       this.boards.focus(view.focus + move)
+    }
+  }
 
-      return
+  private tryTile(): boolean {
+    const view = this.view
+
+    if (!view.tiles[view.focus]) {
+      return false
     }
 
-    if (/^[1-9]$/.test(key)) {
-      this.tags.toggle(Number(key) - 1)
+    view.notice = undefined
+    this.trial.enter()
 
-      return
-    }
+    return true
+  }
 
-    if (key === 'enter' && view.tiles[view.focus]) {
-      view.notice = undefined
-      this.trial.enter()
+  private swapPreset(): void {
+    this.settings.swap()
+    void this.boards.turn()
+  }
 
-      return
-    }
+  private turnTab(key: string): void {
+    const tabs = SITES.length + 1
+    this.tab = (this.tab + (key === 'tab' ? 1 : tabs - 1)) % tabs
+    this.syncSite()
+    void this.boards.turn()
+  }
 
-    if (key === 'v') {
-      void this.own.fromClipboard()
+  private editQuery(): void {
+    this.tags.edit()
+    this.paint.draw()
+  }
 
-      return
-    }
-
-    if (key === 'c') {
-      this.settings.swap()
-      void this.boards.turn()
-
-      return
-    }
-
-    if (key === 'tab' || key === 'shift-tab') {
-      const tabs = SITES.length + 1
-      this.tab = (this.tab + (key === 'tab' ? 1 : tabs - 1)) % tabs
-      this.syncSite()
-      void this.boards.turn()
-
-      return
-    }
-
-    if (key === '/') {
-      this.tags.edit()
-      this.paint.draw()
-
-      return
-    }
-
-    if (key === ' ') {
-      this.boards.unfold()
-
-      return
-    }
-
-    if (key === 'o' || key === 'O') {
-      this.openPage(key === 'O')
-
-      return
-    }
-
-    if (key === 'y') {
-      this.copyCredit()
-
-      return
-    }
-
-    if (key === 's' || key === 'a') {
-      this.settings.open(key === 'a', this.boards.wanted())
-      this.paint.draw()
-
-      return
-    }
-
-    if (key === 'esc') {
-      this.installing.leave(2)
-    }
+  private openSettings(key: string): void {
+    this.settings.open(key === 'a', this.boards.wanted())
+    this.paint.draw()
   }
 
   private async commit(text: string): Promise<void> {
@@ -1045,39 +1134,32 @@ export class Finder {
     }
   }
 
-  private accountKey(ask: AccountAsk, key: string): void {
-    if (key === 'esc') {
-      this.view.account = undefined
-      this.paint.draw()
+  private accountActions(ask: AccountAsk): Action[] {
+    return [
+      { name: 'close', keys: ['esc'], run: () => this.closeAccount() },
+      { name: 'open', keys: ['ctrl-o'], run: () => this.visit(ask.link) },
+      { name: 'paste', keys: ['ctrl-v', 'alt-v'], run: () => void this.own.fromClipboard() },
+      { name: 'submit', keys: ['enter'], run: () => this.saveAccount(ask) },
+      {
+        name: 'move',
+        keys: ['down', 'up', 'ctrl-j', 'ctrl-k', 'tab', 'shift-tab'],
+        run: () => this.flipAccountFocus(ask),
+      },
+      { name: 'type', keys: [ANY], run: (key) => this.typeAccountKey(ask, key) },
+    ]
+  }
 
-      return
-    }
+  private closeAccount(): void {
+    this.view.account = undefined
+    this.paint.draw()
+  }
 
-    if (key === 'ctrl-o') {
-      this.visit(ask.link)
+  private flipAccountFocus(ask: AccountAsk): void {
+    ask.focus = ask.read && ask.focus === 'field' ? 'save' : 'field'
+    this.paint.draw()
+  }
 
-      return
-    }
-
-    if (key === 'ctrl-v' || key === 'alt-v') {
-      void this.own.fromClipboard()
-
-      return
-    }
-
-    if (key === 'enter') {
-      this.saveAccount(ask)
-
-      return
-    }
-
-    if (moves(key)) {
-      ask.focus = ask.read && ask.focus === 'field' ? 'save' : 'field'
-      this.paint.draw()
-
-      return
-    }
-
+  private typeAccountKey(ask: AccountAsk, key: string): void {
     const next = edit(ask.typed, key, (ch) => /^[\x20-\x7e]$/.test(ch) && ask.typed.length < ACCOUNT_MOST)
 
     if (next !== undefined) {

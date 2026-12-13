@@ -82,11 +82,84 @@ const oneWidth = defineRule({
   },
 })
 
+const KEY_HOMES = ['src/tui/kit/', 'src/tui/keys.ts', 'src/tui/field.ts']
+
+const keyHome = (context: { physicalFilename: string }) => {
+  const file = context.physicalFilename.replaceAll('\\', '/')
+
+  return KEY_HOMES.some((home) => file.includes(`/${home}`))
+}
+
+interface Tested {
+  type: string
+  operator?: string
+  left?: Tested
+  right?: Tested
+  name?: string
+  raw?: string
+}
+
+const namedKey = (node: Tested | undefined) => node?.type === 'Identifier' && node.name === 'key'
+
+const literal = (node: Tested | undefined) => node?.type === 'Literal' && /^['"]/.test(node.raw ?? '')
+
+function testsKey(node: Tested | undefined): boolean {
+  if (!node) {
+    return false
+  }
+
+  if (node.type === 'LogicalExpression') {
+    return testsKey(node.left) || testsKey(node.right)
+  }
+
+  return (
+    node.type === 'BinaryExpression' &&
+    (node.operator === '===' || node.operator === '!==') &&
+    ((namedKey(node.left) && literal(node.right)) || (literal(node.left) && namedKey(node.right)))
+  )
+}
+
+const oneKey = defineRule({
+  meta: {
+    type: 'problem',
+    docs: { description: 'Keys reach a screen through the Action list of the component that owns them.' },
+    messages: {
+      chain:
+        'Bind these keys as Actions on the component that owns them (src/tui/kit/action.ts) and dispatch them: an if/else or switch on `key` hides them from the snapshot, `mise run tui`, `mise run look` and the agents that read them.',
+    },
+  },
+  createOnce(context) {
+    return {
+      IfStatement(node) {
+        const alternate = node.alternate as { type: string; test?: Tested } | null
+
+        if (
+          !keyHome(context) &&
+          !testFile(context) &&
+          testsKey(node.test as Tested) &&
+          alternate?.type === 'IfStatement' &&
+          testsKey(alternate.test)
+        ) {
+          context.report({ node, messageId: 'chain' })
+        }
+      },
+      SwitchStatement(node) {
+        const cases = node.cases.filter((one) => literal(one.test as Tested | undefined))
+
+        if (!keyHome(context) && !testFile(context) && namedKey(node.discriminant as Tested) && cases.length > 1) {
+          context.report({ node, messageId: 'chain' })
+        }
+      },
+    }
+  },
+})
+
 export default eslintCompatPlugin({
   meta: { name: 'ttheme' },
   rules: {
     'no-comments': noComments,
     'package-root': packageRoot,
     'one-width': oneWidth,
+    'one-key': oneKey,
   },
 })

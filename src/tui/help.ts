@@ -16,6 +16,7 @@ import type { Bar, Hint } from './bar.ts'
 import { Field } from './field.ts'
 import { capped } from './keycaps.ts'
 import { lineStep } from './keys.ts'
+import { type Action, ANY, dispatch } from './kit/action.ts'
 import { boxEdge, boxed, boxTitle, moreOf } from './parts.ts'
 import { LOOKS, MARKS, type Paint } from './style.ts'
 import { cover, spotGuard, unzoned, zone } from './zones.ts'
@@ -94,6 +95,15 @@ export class Help {
   private top = 0
   private readonly topics: Topic[]
   private readonly legend: Legend
+  private said: Answer = 'stay'
+
+  readonly actions: readonly Action[] = [
+    { name: 'clear', keys: ['esc'], run: () => this.clear() },
+    { name: 'close', keys: ['?', 'esc'], run: () => this.say('close') },
+    { name: 'move', keys: ['down', 'up', 'ctrl-j', 'ctrl-k'], run: (key) => this.step(lineStep(key) ?? 0) },
+    { name: 'run', keys: ['enter'], run: () => this.say(this.chosen() ? 'run' : 'stay') },
+    { name: 'filter', keys: [ANY], run: (key) => this.type(key) },
+  ]
 
   constructor(topics: Topic[], legend: Legend = []) {
     this.topics = topics
@@ -116,38 +126,35 @@ export class Help {
   }
 
   key(key: string): Answer {
-    if (key === '?') {
-      return 'close'
+    this.said = 'stay'
+    dispatch(this.actions, key)
+
+    return this.said
+  }
+
+  private say(answer: Answer): void {
+    this.said = answer
+  }
+
+  private type(key: string): boolean {
+    if (!this.filter.key(key)) {
+      return false
     }
 
-    if (key === 'esc') {
-      if (!this.filter.value) {
-        return 'close'
-      }
+    this.settle()
 
-      this.filter.value = ''
-      this.settle()
+    return true
+  }
 
-      return 'stay'
+  private clear(): boolean {
+    if (!this.filter.value) {
+      return false
     }
 
-    const line = lineStep(key)
+    this.filter.value = ''
+    this.settle()
 
-    if (line !== undefined) {
-      this.step(line)
-
-      return 'stay'
-    }
-
-    if (key === 'enter') {
-      return this.chosen() ? 'run' : 'stay'
-    }
-
-    if (this.filter.key(key)) {
-      this.settle()
-    }
-
-    return 'stay'
+    return true
   }
 
   paste(text: string): void {

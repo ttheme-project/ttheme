@@ -53,6 +53,7 @@ export class BrowsePanel {
             ticking:
               model.review.phase === 'applying' || model.form.fetching() || model.standing?.standing === 'checking',
             hovers: (target) => model.free() || !isSpot(target) || !['row', 'hub', 'form'].includes(target.kind),
+            snapshot: () => model.describe(),
           }
         },
         beat: () => model.tick(),

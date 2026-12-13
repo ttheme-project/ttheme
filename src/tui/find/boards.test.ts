@@ -149,3 +149,21 @@ test('posts being checked when the site tab turns away are on the board when it 
   planned.get(TWO)?.()
   await second
 })
+
+test('a post that joins an open set before the cursor leaves the cursor on the post it was on', async () => {
+  const { view, boards, planned } = shelf()
+  const searching = boards.search()
+  await until(() => planned.has(ONE))
+  planned.get(ONE)?.()
+  await searching
+  const set = boards.board.groups[0]
+  assert.ok(set)
+  set.open = true
+  set.posts.push({ site: ONE, post: postOf(ONE, 3) })
+  boards.show()
+  boards.focus(2)
+  assert.equal(view.tiles[view.focus]?.id, 2)
+  set.posts.push({ site: ONE, post: postOf(ONE, 4) })
+  boards.show()
+  assert.equal(view.tiles[view.focus]?.id, 2)
+})

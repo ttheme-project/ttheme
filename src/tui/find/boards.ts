@@ -292,6 +292,7 @@ export class Boards {
   show(): void {
     const view = this.view
     const board = this.board
+    const held = this.showing === board && view.focus === board.focus ? view.tiles[view.focus]?.key : undefined
     view.tiles = board.groups.flatMap((group) =>
       group.open
         ? group.posts.map((pick) => this.tileOf(pick, 0))
@@ -301,8 +302,16 @@ export class Boards {
     view.total = board.total
     this.stageOf(board)
     view.note = board.note
-    view.focus = Math.max(0, Math.min(board.focus, view.tiles.length - 1))
-    view.top = board.top
+    const kept = held === undefined ? -1 : view.tiles.findIndex((tile) => tile.key === held)
+
+    if (kept >= 0 && kept !== board.focus) {
+      board.focus = kept
+      view.focus = kept
+      this.scroll()
+    } else {
+      view.focus = Math.max(0, Math.min(board.focus, view.tiles.length - 1))
+      view.top = board.top
+    }
 
     if (this.showing !== board) {
       this.showing = board

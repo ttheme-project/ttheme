@@ -12,6 +12,7 @@
 - In Terminal.app, moving on in preview or `ttheme pin` while a picture is still being laid out no longer switches the tab back to the palette you left, and one slow answer from Terminal, such as while macOS asks you to allow automation, no longer makes every later switch act on the answer meant for the one before. Before, the tab could end on the palette you moved away from while ttheme believed it wore the one you picked.
 - In Orca, Windows Terminal, Rio and Konsole, after you save a setting such as the mode in preview, or edit a palette from it, the tab now shows the palette preview is on. Before, preview painted back the palette you had opened it on, and in Orca and Windows Terminal the terminal's reload then dropped the tab to the terminal's own theme while preview believed it still showed its palette.
 - In Browse, a marketplace you add from Search with `space` and that arrives after you have left Search no longer takes the cursor, the panel and the tab's colors away from the card you went on to. It still joins the list. Before, a slow download pulled you back to it wherever you were.
+- In find, a post that joins a set you unfolded no longer moves the cursor onto another post. The cursor stays on the post it was on. Before, every later tile shifted one place while the cursor kept its place, so it landed on the next post, and the try view's `enter` then did nothing.
 
 ## 1.2.126
 

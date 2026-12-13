@@ -4,7 +4,7 @@ import type { Mode } from '../core/mode.ts'
 import { owned } from '../core/theme.ts'
 import { row } from '../messages/row.ts'
 import { editBlock, writeFile } from '../messages/terminals.ts'
-import { backgroundsDir } from '../pictures/backdrop.ts'
+import { backgroundsDir } from '../pictures/store.ts'
 import { appearancePath } from '../store/appearance.ts'
 import { type DataHome, ttTerminals } from '../store/paths.ts'
 import {

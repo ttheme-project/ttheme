@@ -9,23 +9,17 @@ import { inMode, type Manifest, type PaletteEntry } from '../core/manifest.ts'
 import { encodeRgba, type Rgba } from '../core/png.ts'
 import { STICKERING } from '../core/sticker.ts'
 import {
-  backgroundsDir,
-  colorsOf,
   dropImage,
-  edgeBlocks,
-  edgeOf,
   installBackdrop,
   owedOf,
-  type Picture,
-  paintFor,
   rackOf,
-  readStore,
   staleBy,
   standingOf,
   triedAs,
   type Work,
   workFor,
 } from '../pictures/backdrop.ts'
+import { backgroundsDir, colorsOf, edgeBlocks, edgeOf, type Picture, paintFor, readStore } from '../pictures/store.ts'
 import { readAvailable } from '../store/available.ts'
 import { readInstalled, writeInstalled } from '../store/installed.ts'
 import { type Homes, homesOf } from '../store/paths.ts'

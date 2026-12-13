@@ -11,9 +11,13 @@ import {
   redrawNoSubject,
   redrawVisionFailed,
 } from '../messages/redraw.ts'
+import { applyRedraw, swapped, triedAs, workFor } from '../pictures/backdrop.ts'
+import { CutError } from '../pictures/cutout.ts'
+import type { Paint } from '../pictures/drawing.ts'
+import { redrawOne } from '../pictures/redrawing.ts'
+import { Pool } from '../pictures/render.ts'
 import {
   type Attempt,
-  applyRedraw,
   backgroundsDir,
   coloringOf,
   edgeOf,
@@ -22,16 +26,9 @@ import {
   pinEdge,
   rackIn,
   readStore,
-  swapped,
   thumbless,
-  triedAs,
-  workFor,
   writeThumb,
-} from '../pictures/backdrop.ts'
-import { CutError } from '../pictures/cutout.ts'
-import type { Paint } from '../pictures/drawing.ts'
-import { redrawOne } from '../pictures/redrawing.ts'
-import { Pool } from '../pictures/render.ts'
+} from '../pictures/store.ts'
 import { type View, viewOf } from '../store/available.ts'
 import { readInstalled } from '../store/installed.ts'
 import { type DataHome, type Homes, homesOf } from '../store/paths.ts'

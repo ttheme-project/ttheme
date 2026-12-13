@@ -33,25 +33,19 @@ import { ROOT } from '../root.ts'
 import { type DataHome, dataHome } from '../store/paths.ts'
 import {
   applyRedraw,
-  backgroundsDir,
-  coloringOf,
   dropImage,
-  freshenConfs,
   installBackdrop,
-  type Picture,
   rackOf,
-  readStore,
   retint,
   showImage,
   standingOf,
-  thumbless,
   tuneOf,
-  writeThumb,
   writeTune,
 } from './backdrop.ts'
 import { readBackdrop } from './conf.ts'
 import { fillFrame, fillSize, frameAt, inked, liftOf, type Paint, peakOf, rescaled, tryOn } from './drawing.ts'
 import { redrawOne } from './redrawing.ts'
+import { backgroundsDir, coloringOf, freshenConfs, type Picture, readStore, thumbless, writeThumb } from './store.ts'
 
 const TAMSIN: Colors = {
   name: 'tamsin',

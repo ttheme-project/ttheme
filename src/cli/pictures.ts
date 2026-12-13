@@ -32,18 +32,13 @@ import {
   pictureTooLarge,
 } from '../messages/pictures.ts'
 import {
-  backgroundsDir,
-  colorsOf,
   DEFAULT_POSITION,
   dropImage,
   framedBy,
   imageKey,
   owedOf,
   oweImages,
-  type Picture,
-  rackIn,
   rackOf,
-  readStore,
   showImage,
   type Tune,
   tuneOf,
@@ -53,6 +48,7 @@ import { fetchBytes, fetchCredits, fetchLent, fetchPost, fetchProfiles } from '.
 import { canRemoveBackground, keepable, removeBackground } from '../pictures/cutout.ts'
 import { TIMEOUT } from '../pictures/redrawing.ts'
 import { Renderer } from '../pictures/render.ts'
+import { backgroundsDir, colorsOf, type Picture, rackIn, readStore } from '../pictures/store.ts'
 import type { DataHome, Homes } from '../store/paths.ts'
 import { blurOf, coloringFor, stickerOf } from '../store/wiring.ts'
 import { colorless } from '../terminals/osc.ts'

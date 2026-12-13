@@ -8,7 +8,7 @@ import { rgb } from '../../core/color.ts'
 import { encodeMask } from '../../core/png.ts'
 import { grow, SEEDS } from '../../core/seeds.ts'
 import { listOf } from '../../core/slots.ts'
-import { backgroundsDir } from '../../pictures/backdrop.ts'
+import { backgroundsDir } from '../../pictures/store.ts'
 import { dataHome } from '../../store/paths.ts'
 import { Backdrop } from './backdrop.ts'
 

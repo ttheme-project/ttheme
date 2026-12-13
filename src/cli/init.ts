@@ -12,7 +12,8 @@ import type { Shell } from '../core/shell.ts'
 import { detectTerminal, type Terminal, terminalName, traitsOf, WIRED, type Wired } from '../core/terminals.ts'
 import { publisherOf } from '../core/theme.ts'
 import * as msg from '../messages/install.ts'
-import { backgroundsDir, coloringOf, decodable, readStore } from '../pictures/backdrop.ts'
+import { decodable } from '../pictures/backdrop.ts'
+import { backgroundsDir, coloringOf, readStore } from '../pictures/store.ts'
 import { ROOT } from '../root.ts'
 import {
   type AgentHomes,

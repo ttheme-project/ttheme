@@ -5,7 +5,8 @@ import { backdropTone, type Colors } from '../core/backdrop-tone.ts'
 import type { Hex } from '../core/color.ts'
 import { need } from '../core/need.ts'
 import { alphaOf, decodePng, encodeMask, retone } from '../core/png.ts'
-import { coloringOf, type Picture } from './backdrop.ts'
+import type { Picture } from './store.ts'
+import { coloringOf } from './store.ts'
 
 const HELD = 6
 

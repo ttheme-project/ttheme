@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { editBlock, leftAlone, reloads } from '../messages/terminals.ts'
-import { backgroundsDir } from '../pictures/backdrop.ts'
+import { backgroundsDir } from '../pictures/store.ts'
 import { appearancePath } from '../store/appearance.ts'
 import { backupPath } from '../store/edits.ts'
 import { ttTerminals } from '../store/paths.ts'

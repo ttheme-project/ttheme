@@ -1,7 +1,8 @@
 import { join } from 'node:path'
 import { toneFor } from '../src/core/backdrop-tone.ts'
 import type { PaletteEntry } from '../src/core/manifest.ts'
-import { colorsOf, installBackdrop } from '../src/pictures/backdrop.ts'
+import { installBackdrop } from '../src/pictures/backdrop.ts'
+import { colorsOf } from '../src/pictures/store.ts'
 import { find, readPackaged } from '../src/store/available.ts'
 import { type DataHome, dataHome } from '../src/store/paths.ts'
 

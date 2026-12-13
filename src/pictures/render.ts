@@ -13,20 +13,11 @@ import { mark } from '../core/trace.ts'
 import { writeAtomic } from '../store/edits.ts'
 import type { DataHome } from '../store/paths.ts'
 import { answerFor } from './answers.ts'
-import {
-  backgroundsDir,
-  framedBy,
-  imageKey,
-  installBackdrop,
-  type Picture,
-  rackOf,
-  type Tune,
-  writeThumb,
-  writeTune,
-} from './backdrop.ts'
+import { framedBy, imageKey, installBackdrop, rackOf, type Tune, writeTune } from './backdrop.ts'
 import { type Framing, type Inked, inked, type Paint, tryOn } from './drawing.ts'
 import { paletteMatch } from './fit.ts'
 import { redrawOne } from './redrawing.ts'
+import { backgroundsDir, type Picture, writeThumb } from './store.ts'
 import { dhash, sameArtwork } from './works.ts'
 
 interface Thumb {

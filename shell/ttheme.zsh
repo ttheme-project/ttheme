@@ -283,6 +283,8 @@ __tt_pins_load
 
 : ${TTHEME_TAB_PALETTE:=off}
 
+: ${TTHEME_TAB_COLOR:=on}
+
 : ${TTHEME_ANNOUNCE:=1}
 
 : ${TTHEME_FX:=typewriter}
@@ -2055,7 +2057,7 @@ __tt_switch() {
 
 __tt_config() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
-  local blur sticker tab mode
+  local blur sticker tab tint mode
   if [[ ! -e $TTHEME_CONFIG ]]; then
     mkdir -p ${TTHEME_CONFIG:h} || return 1
     __tt_put $TTHEME_CONFIG "$TTHEME_CONFIG_TEMPLATE"
@@ -2063,10 +2065,11 @@ __tt_config() {
   blur=${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_BG_BLUR:='*}
   sticker=${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_BG_STICKER:='*}
   tab=${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_TAB_PALETTE:='*}
+  tint=${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_TAB_COLOR:='*}
   mode=${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_MODE:='*}
   ${=${VISUAL:-${EDITOR:-vi}}} $TTHEME_CONFIG || return
   [[ ${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_BG_BLUR:='*} == "$blur" && ${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_BG_STICKER:='*} == "$sticker" ]] || __tt_redraw
-  [[ ${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_TAB_PALETTE:='*} == "$tab" ]] || { __tt_cli sync && __tt_reload }
+  [[ ${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_TAB_PALETTE:='*} == "$tab" && ${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_TAB_COLOR:='*} == "$tint" ]] || { __tt_cli sync && __tt_reload }
   if [[ ${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_MODE:='*} != "$mode" ]]; then
     __tt_resync here
     print -r -- "Open tabs take the new mode; other settings apply in new tabs ($TTHEME_CONFIG)"

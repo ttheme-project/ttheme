@@ -14,6 +14,7 @@ import {
   modeFor,
   modeSetting,
   removeBlock,
+  settingValue,
   upsertBlock,
   userSets,
 } from '../store/wiring.ts'
@@ -33,11 +34,13 @@ export function kittyOwnText(
   mode: Mode,
   user = '',
   appearance?: string,
+  tabbed = true,
 ): string {
   return [
     `# ${GENERATED}`,
     `# mode ${mode}`,
     ...(appearance ? [`# appearance ${appearance}`] : []),
+    ...(tabbed ? [] : ['# tab off']),
     ...(theme ? [`include ${theme}`] : []),
     `watcher ${watcher}`,
     ...(
@@ -75,6 +78,7 @@ function ownText(now: Now): string {
     mode,
     readText(kittyConfig(now.configHome)),
     modeSetting(now.configHome) === 'auto' ? appearancePath() : undefined,
+    settingValue(now.configHome, 'TTHEME_TAB_COLOR') !== 'off',
   )
 }
 

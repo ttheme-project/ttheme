@@ -54,6 +54,20 @@ __tt_takes_default() {
 
 __tt_cli_env() { pass+=(TTHEME_ITERM_SWITCH=$TTHEME_ITERM_SWITCH) }
 
+__tt_tab_color() {
+  REPLY=""
+  [[ $TTHEME_TAB_COLOR != off && $1 == '#'?????? ]] || return 0
+  typeset -gx TTHEME_TAB_TINTED=1
+  REPLY=$'\e]1337;SetColors=tab=p3:'${1#\#}$'\a'
+}
+
+__tt_tab_reset() {
+  REPLY=""
+  [[ -n $TTHEME_TAB_TINTED ]] || { [[ $TTHEME_ITERM_SWITCH != 1 ]] && (( TTHEME_ITERM_DYED == 1 )) } || return 0
+  unset TTHEME_TAB_TINTED
+  REPLY=$'\e]1337;SetColors=tab=default\a'
+}
+
 __tt_switchable() {
   local -a at
   [[ $TTHEME_ITERM_SWITCH == 1 ]] && { (( ${TTHEME_ORDER[(Ie)$1]} )) || [[ -n ${TTHEME_LOOK[$1]} ]] } || return 1
@@ -76,6 +90,7 @@ __tt_iterm_home() {
 __tt_profile() {
   local REPLY out=$'\e]1337;SetProfile='${1:+ttheme: $1}$'\a'
   if [[ $TTHEME_ITERM_SWITCH == 1 ]] && (( TTHEME_ITERM_DYED )); then
+    unset TTHEME_TAB_TINTED
     __tt_more_resets
     if (( TTHEME_ITERM_DYED == 1 )); then
       out=$'\e]104;0;1;2;3;4;5;6;7;8;9;10;11;12;13;14;15\e\\\e]110\e\\\e]111\e\\\e]112\e\\\e]117\e\\'$REPLY$out
@@ -85,6 +100,7 @@ __tt_profile() {
     (( TTHEME_RAW )) || out=$'\e[?2026h'$out$'\e[?2026l'
   fi
   __tt_out "$out"
+  unset TTHEME_TAB_TINTED
   __tt_iterm_home
   TTHEME_ITERM_SHOWN=${1:-$REPLY} TTHEME_ITERM_DYED=0
   (( TTHEME_TMUX )) && tmux set -q @ttheme_shown "$TTHEME_ITERM_SHOWN" 2>/dev/null

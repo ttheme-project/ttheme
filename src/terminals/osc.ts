@@ -13,21 +13,38 @@ function slotOsc(slot: number, color: string): string {
   return `\x1b]${SLOT_CODES[slot]};${color}\x1b\\`
 }
 
-export type Texts = Pick<Traits, 'selects' | 'cursorText'>
+export type Texts = Pick<Traits, 'selects' | 'cursorText' | 'tabs'>
 
 interface Text {
   texts: Texts
   background: string | undefined
   foreground: string | undefined
+  cursor: string | undefined
   slots: (code: string) => boolean
 }
 
+function tabOsc(tabs: Texts['tabs'], cursor: string | undefined): string {
+  if (tabs === 'setcolors') {
+    return `\x1b]1337;SetColors=tab=${cursor === undefined ? 'default' : `p3:${cursor.slice(1)}`}\x07`
+  }
+
+  if (tabs === 'frame') {
+    return cursor === undefined ? '\x1b]104;264\x1b\\' : `\x1b]4;264;${cursor}\x1b\\`
+  }
+
+  return ''
+}
+
 function textOsc(text: Text): string {
-  const { texts, background, foreground, slots } = text
+  const { texts, background, foreground, cursor, slots } = text
   const select = foreground === undefined ? '\x1b]119\x1b\\' : `\x1b]19;${foreground}\x1b\\`
   const under = background === undefined ? '\x1b]21;cursor_text\x1b\\' : `\x1b]21;cursor_text=${background}\x1b\\`
 
-  return [texts.selects && slots('10') ? select : '', texts.cursorText && slots('11') ? under : ''].join('')
+  return [
+    texts.selects && slots('10') ? select : '',
+    texts.cursorText && slots('11') ? under : '',
+    slots('12') ? tabOsc(texts.tabs, cursor) : '',
+  ].join('')
 }
 
 export function paletteOsc(entry: PaletteEntry, slots?: readonly number[], texts: Texts = {}): string {
@@ -41,6 +58,7 @@ export function paletteOsc(entry: PaletteEntry, slots?: readonly number[], texts
     texts,
     background: entry.background,
     foreground: entry.foreground,
+    cursor: entry.cursor,
     slots: (code) => has(SLOT_CODES.indexOf(code)),
   })
 
@@ -124,6 +142,7 @@ export function restoreOsc(
     texts,
     background: hexed('11'),
     foreground: foreground === undefined || !hex ? foreground : hexOf(foreground),
+    cursor: hexed('12'),
     slots: (code) => codes.includes(code),
   })
 

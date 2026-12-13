@@ -92,7 +92,7 @@ function parsed(path: string): unknown {
   }
 }
 
-function hostOf(stateHome: StateHome): Record<string, unknown> {
+export function hostOf(stateHome: StateHome): Record<string, unknown> {
   try {
     const host: unknown = JSON.parse(readFileSync(hostPath(stateHome), 'utf8'))
 

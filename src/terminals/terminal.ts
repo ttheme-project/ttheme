@@ -23,6 +23,7 @@ import { portalAppearance, portalStates } from '../store/appearance.ts'
 import { writeAtomic } from '../store/edits.ts'
 import type { Host } from '../store/host.ts'
 import { configHome, dataHome } from '../store/paths.ts'
+import { settingValue } from '../store/wiring.ts'
 import { type SchemeColors, schemeLines } from './emit/konsole.ts'
 import { ghosttyPadding } from './ghostty.ts'
 import {
@@ -36,6 +37,7 @@ import {
   type Texts,
 } from './osc.ts'
 import type { At } from './types.ts'
+import { wtTabOwned } from './windows-terminal.ts'
 
 type Env = Record<string, string | undefined>
 
@@ -165,18 +167,24 @@ function itermProfileOf(env: Env): string | undefined {
   return env.TTHEME_ITERM_SWITCH === '1' && env.TTHEME_ITERM_DYED === '0' && shown ? `ttheme: ${shown}` : undefined
 }
 
-function textsOf(traits: Traits): Texts {
-  const { selects, cursorText } = traits
+function textsOf(env: Env, traits: Traits): Texts {
+  const { selects, cursorText, tabs } = traits
+
+  const tabbed =
+    tabs !== undefined &&
+    settingValue(configHome(env), 'TTHEME_TAB_COLOR') !== 'off' &&
+    !(tabs === 'frame' && wtTabOwned(env))
 
   return {
     ...(selects ? { selects } : {}),
     ...(cursorText ? { cursorText } : {}),
+    ...(tabs && tabbed ? { tabs } : {}),
   }
 }
 
 function itermLive(env: Env, write: (text: string) => void): Live {
   const traits = traitsOf('iterm2')
-  const texts = textsOf(traits)
+  const texts = textsOf(env, traits)
   const slots = traits.repaint ?? []
   const rest = [...SLOT_CODES.keys()].filter((slot) => !slots.includes(slot))
   const sent = new Set(slots)
@@ -420,7 +428,7 @@ export function livePaint(env: Env, tty: boolean, write: (text: string) => void 
 
   const slots = traits.repaint ?? [...SLOT_CODES.keys()]
   const codes = SLOT_CODES.filter((_, slot) => slots.includes(slot))
-  const texts = textsOf(traits)
+  const texts = textsOf(env, traits)
 
   return {
     slots,

@@ -173,7 +173,7 @@ test('iTerm2 is repainted in its background and foreground at once and in the re
   const written: string[] = []
   const live = livePaint({ ITERM_SESSION_ID: 'w0' }, true, (text) => written.push(text))
   assert.ok(live)
-  const texts = { selects: true } as const
+  const texts = { selects: true, tabs: 'setcolors' } as const
   const select = '\x1b]19;#e0f4f2\x1b\\'
   assert.equal(live.paint({ ...orla, background: '#000000' }), `\x1b]11;#000000\x1b\\\x1b]10;#e0f4f2\x1b\\${select}`)
   assert.equal(live.paint(orla), `\x1b]11;#0e2124\x1b\\\x1b]10;#e0f4f2\x1b\\${select}`)
@@ -197,7 +197,7 @@ test('iTerm2 is repainted in its background and foreground at once and in the re
     live.restore(saved).startsWith('\x1b]11;rgb:1111/1111/1111\x1b\\\x1b]10;rgb:eeee/eeee/eeee\x1b\\\x1b]112\x1b\\'),
   )
   assert.ok(live.restore(saved).includes('\x1b]104;15\x1b\\'))
-  assert.ok(live.restore(saved).endsWith('\x1b]19;rgb:eeee/eeee/eeee\x1b\\'))
+  assert.ok(live.restore(saved).endsWith('\x1b]19;rgb:eeee/eeee/eeee\x1b\\\x1b]1337;SetColors=tab=default\x07'))
 })
 
 test('an iTerm2 repaint that never settled restores the background and foreground alone, and nothing it meant to send arrives after', async () => {

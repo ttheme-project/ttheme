@@ -24,6 +24,7 @@ interface Abilities {
   pads?: true
   selects?: true
   cursorText?: true
+  tabs?: 'setcolors' | 'frame'
   progress?: Progress
 }
 
@@ -99,6 +100,7 @@ const ROWS = {
       repaint: [0, 1],
       fits: 'center',
       selects: true,
+      tabs: 'setcolors',
       progress: { since: ['LC_TERMINAL_VERSION', '3.6.6'] },
     },
     palette: { mark: '✓' },
@@ -232,6 +234,7 @@ const ROWS = {
       paints: true,
       focus: true,
       holds: false,
+      tabs: 'frame',
       progress: {},
     },
     palette: { mark: '✓' },

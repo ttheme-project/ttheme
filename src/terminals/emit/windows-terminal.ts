@@ -22,9 +22,13 @@ function wtScheme(theme: Theme) {
   }
 }
 
-export function wtFragment(themes: Theme[], profile?: string, startup?: string): string {
+export function wtFragment(themes: Theme[], profile?: string, startup?: string, tabbed = false): string {
+  const tab = tabbed ? themes.find((theme) => theme.name === startup)?.cursor : undefined
+
   const doc = {
-    ...(profile && startup ? { profiles: [{ updates: profile, colorScheme: owned(startup) }] } : {}),
+    ...(profile && startup
+      ? { profiles: [{ updates: profile, colorScheme: owned(startup), ...(tab ? { tabColor: tab } : {}) }] }
+      : {}),
     schemes: themes.map(wtScheme),
   }
 

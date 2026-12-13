@@ -62,6 +62,10 @@ export const CONFIG_SETTINGS = {
     doc: '# new tabs: off keeps the configured terminal theme, seq rotates through the palettes (default off)',
     default: 'off',
   },
+  TTHEME_TAB_COLOR: {
+    doc: "# the tab of a tab wearing a palette, in iTerm2, kitty, Konsole and Windows Terminal: on colors it in the palette's cursor color, off leaves it to your profile and config (default on)",
+    default: 'on',
+  },
   TTHEME_ANNOUNCE: {
     doc: '# the palette notice under "Last login:": 1 shows it, 0 silences it (default 1)',
     default: '1',

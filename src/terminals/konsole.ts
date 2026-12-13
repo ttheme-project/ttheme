@@ -8,6 +8,7 @@ import { editFile, profileDefault, profileList, writeFile } from '../messages/te
 import { editUserFile, spareBackup } from '../store/edits.ts'
 import type { Host } from '../store/host.ts'
 import { dataHome } from '../store/paths.ts'
+import { settingValue } from '../store/wiring.ts'
 import { ownedIn, pictured, pointingOf, readText, running, tilde } from './common.ts'
 import { konsole as emitter, konsoleScheme } from './emit/konsole.ts'
 import type { At, Ctx, Defaults, Moment, Out, Wiring } from './types.ts'
@@ -150,10 +151,11 @@ export function baseLook(at: At, base: string | undefined): string {
   ].join(';')
 }
 
-export function konsoleProfile(theme: Theme, parent: string): string {
+export function konsoleProfile(theme: Theme, parent: string, tabbed = true): string {
   return [
     '[Appearance]',
     `ColorScheme=${owned(theme.name)}`,
+    ...(tabbed ? [`TabColor=${rgb(theme.cursor).join(',')}`] : []),
     '',
     '[Cursor Options]',
     `CustomCursorColor=${rgb(theme.cursor).join(',')}`,
@@ -302,12 +304,13 @@ export const konsole: Wiring = {
     schemes(ctx, out)
     const dir = konsoleData(ctx.home)
     const parent = ctx.state.konsoleBase ?? 'FALLBACK/'
+    const tabbed = settingValue(ctx.configHome, 'TTHEME_TAB_COLOR') !== 'off'
     const keep = new Set<string>()
 
     for (const theme of pictured(ctx)) {
       const file = join(dir, profileFile(theme.name))
       keep.add(file)
-      out.write(file, konsoleProfile(theme, parent))
+      out.write(file, konsoleProfile(theme, parent, tabbed))
     }
 
     const own = join(dir, `${owned(OWN)}.profile`)

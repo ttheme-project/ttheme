@@ -25,6 +25,10 @@ function color(hex: Hex): ItermColor {
   }
 }
 
+function tabKeys(theme: Theme, tabbed: boolean) {
+  return tabbed ? { 'Tab Color': color(theme.cursor), 'Use Tab Color': true } : {}
+}
+
 function itermColors(theme: Theme) {
   return {
     ...Object.fromEntries(theme.ansi.map((c, i) => [`Ansi ${i} Color`, color(c)])),
@@ -38,14 +42,17 @@ function itermColors(theme: Theme) {
   }
 }
 
-function bothModes(theme: Theme) {
+function bothModes(theme: Theme, tabbed: boolean) {
   const shades = [theme, ...inOther(theme)]
 
   return Object.fromEntries(
     (['Light', 'Dark'] as const).flatMap((mode) => {
       const shade = shades.find((s) => modeOf(s) === mode.toLowerCase()) ?? theme
 
-      return Object.entries(itermColors(shade)).map(([key, value]) => [`${key} (${mode})`, value])
+      return Object.entries({ ...itermColors(shade), ...tabKeys(shade, tabbed) }).map(([key, value]) => [
+        `${key} (${mode})`,
+        value,
+      ])
     }),
   )
 }
@@ -67,6 +74,7 @@ export function itermProfiles(
   parent?: string,
   plain = false,
   modes = false,
+  tabbed = false,
 ): string {
   const profile = (theme: Theme, id: string) => ({
     Name: `ttheme: ${id}`,
@@ -74,7 +82,7 @@ export function itermProfiles(
     ...(parent ? { 'Dynamic Profile Parent GUID': parent } : {}),
     'Use Separate Colors for Light and Dark Mode': modes,
     ...background(pictures.get(theme.name)),
-    ...(modes ? bothModes(theme) : itermColors(theme)),
+    ...(modes ? bothModes(theme, tabbed) : { ...itermColors(theme), ...tabKeys(theme, tabbed) }),
   })
 
   const bare = {

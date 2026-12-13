@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { profileDefault, profileList, writeFile } from '../messages/terminals.ts'
 import type { Host } from '../store/host.ts'
 import type { Installed } from '../store/installed.ts'
-import { modeSetting } from '../store/wiring.ts'
+import { modeSetting, settingValue } from '../store/wiring.ts'
 import { pictured, pointingOf, tilde } from './common.ts'
 import { iterm2 as emitter, itermProfiles } from './emit/iterm2.ts'
 import type { Ctx, Defaults, Moment, Wiring } from './types.ts'
@@ -30,6 +30,7 @@ function profiles(ctx: Ctx): string {
     ctx.state.itermBase,
     keeps(ctx.state),
     modeSetting(ctx.configHome) === 'auto',
+    settingValue(ctx.configHome, 'TTHEME_TAB_COLOR') !== 'off',
   )
 }
 

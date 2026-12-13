@@ -595,7 +595,11 @@ test('sync gives Windows Terminal a fragment that dresses the zsh profile, and n
   sync(homes, manifest, { terminals: ['windows-terminal'], palettes: ['ttheme-project@ttheme/orla'], wtHome })
   const fragment = JSON.parse(readFileSync(wtFragmentPath(wtHome), 'utf8'))
   assert.deepEqual(fragment.profiles, [
-    { updates: '{2c4de342-38b7-51cf-b940-2309a097f518}', colorScheme: 'ttheme-ttheme-project--ttheme--orla' },
+    {
+      updates: '{2c4de342-38b7-51cf-b940-2309a097f518}',
+      colorScheme: 'ttheme-ttheme-project--ttheme--orla',
+      tabColor: fragment.schemes[0].cursorColor,
+    },
   ])
   assert.equal(fragment.schemes[0].name, 'ttheme-ttheme-project--ttheme--orla')
   assert.equal(fragment.schemes[0].brightPurple, '#808080')

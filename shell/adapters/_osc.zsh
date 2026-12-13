@@ -19,7 +19,7 @@ __tt_osc_colors() {
   REPLY+=$'\e]10;'$p[2]$'\e\\\e]12;'$p[3]$'\e\\\e]17;'$p[4]$'\e\\'
   for i in {0..15}; do REPLY+=$'\e]4;'$i';'$p[i+5]$'\e\\'; done
   local colors=$REPLY
-  __tt_more_colors $p[1] $p[2]
+  __tt_more_colors $p[1] $p[2] $p[3]
   REPLY=$colors$REPLY
 }
 
@@ -33,15 +33,21 @@ __tt_more_colors() {
       more+=$'\e]21;cursor_text='$1$'\e\\'
     fi
   fi
-  REPLY=$more
+  __tt_tab_color "$3"
+  REPLY=$more$REPLY
 }
 
 __tt_more_resets() {
   local more=""
   (( ${TTHEME_SELECTS[(Ie)$TTHEME_ADAPTER]:-0} )) && more+=$'\e]119\e\\'
   (( ${TTHEME_CURSOR_TEXTS[(Ie)$TTHEME_ADAPTER]:-0} )) && more+=$'\e]21;cursor_text\e\\'
-  REPLY=$more
+  __tt_tab_reset
+  REPLY=$more$REPLY
 }
+
+__tt_tab_color() { REPLY="" }
+
+__tt_tab_reset() { REPLY="" }
 
 __tt_osc_apply() {
   local -a p=(${=1})

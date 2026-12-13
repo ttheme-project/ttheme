@@ -1,11 +1,13 @@
 import { KEY_SPAN, SITES } from '../../core/booru.ts'
 import { need } from '../../core/need.ts'
 import { cells as columns } from '../../core/text.ts'
+import * as say from '../../messages/tui/find-screen.ts'
 import type { Tone } from '../bar.ts'
 import { cut, Line, type Part as LinePart, type Looks } from '../line.ts'
+import { SEP } from '../parts.ts'
 import { ansiBg, ansiFg, LOOKS, type Look, MARKS, open, SPINNER, slotFg } from '../style.ts'
 import { hintKey, type KeySpot } from '../zones.ts'
-import { type FindSpot, type FindView, layerOf } from './types.ts'
+import { type FindSpot, type FindView, layerOf, type Tile } from './types.ts'
 
 export const B = open('bold')
 export const D = open('dim')
@@ -193,4 +195,41 @@ export function wrapped(text: string, room: number): string[] {
   }
 
   return line ? [...out, line] : out
+}
+
+export const PICTURE = 'PICTURE'
+export const TRY_BADGE = `${PICTURE} (PREVIEW)`
+export const SEARCH_BADGE = `${PICTURE} (SEARCH)`
+
+const SMALL = 1600
+
+export function dims(tile: Tile): Part {
+  return [
+    `${tile.reduced ? '↓' : ''}${tile.width}×${tile.height}`,
+    Math.max(tile.width, tile.height) < SMALL ? WARN : D,
+  ]
+}
+
+export function installMark(view: Seen, key: number): Part[] {
+  const at = view.queue.indexOf(key)
+
+  if (at === 0) {
+    return [[`${spin(view)} `, WARN]]
+  }
+
+  if (at > 0) {
+    return [[`${MARKS.queued} `, WARN]]
+  }
+
+  return view.installed.includes(key) ? [['✓ ', OK]] : []
+}
+
+export function installState(view: Seen, key: number): Part[] {
+  const at = view.queue.indexOf(key)
+
+  if (at === 0) {
+    return [[`${SEP}${spin(view)} ${say.installing()}`, WARN]]
+  }
+
+  return at > 0 ? [[`${SEP}${MARKS.queued} ${say.queued()}`, WARN]] : []
 }

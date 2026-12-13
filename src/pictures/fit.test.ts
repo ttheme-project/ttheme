@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { type Post, SITES, type Site } from '../core/booru.ts'
+import { SITES } from '../core/booru-sites.ts'
+import type { Post, Site } from '../core/booru-terms.ts'
 import { fitOrder, interleave, type Pick, paletteMatch } from './fit.ts'
 
 const site = (key: string) => SITES.find((s) => s.key === key) as Site

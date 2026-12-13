@@ -143,6 +143,8 @@
         "src/cli/refresh.ts",
         "src/cli/release.ts",
         "src/core/anchors.ts",
+        "src/core/booru-parse.ts",
+        "src/core/booru-terms.ts",
         "src/core/booru.ts",
         "src/core/caught.ts",
         "src/core/commons.ts",
@@ -215,7 +217,7 @@
       }
     },
     {
-      "files": ["src/core/booru.ts"],
+      "files": ["src/core/booru-terms.ts"],
       "rules": {
         "no-restricted-globals": [
           "error",

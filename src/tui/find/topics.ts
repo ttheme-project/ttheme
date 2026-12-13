@@ -1,4 +1,4 @@
-import { SITES } from '../../core/booru.ts'
+import { SITES } from '../../core/booru-sites.ts'
 import { SCENES } from '../../core/scenes.ts'
 import * as does from '../../messages/tui/find-help.ts'
 import type { Legend, Topic } from '../help.ts'

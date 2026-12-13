@@ -3,7 +3,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import type { Site } from '../../core/booru.ts'
+import type { Site } from '../../core/booru-terms.ts'
 import { homesOf } from '../../store/paths.ts'
 import { Kept } from './kept.ts'
 

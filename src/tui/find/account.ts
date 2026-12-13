@@ -1,4 +1,5 @@
-import { SITES, type Site } from '../../core/booru.ts'
+import { SITES } from '../../core/booru-sites.ts'
+import type { Site } from '../../core/booru-terms.ts'
 import { characters, cells as columns } from '../../core/text.ts'
 import * as say from '../../messages/tui/find.ts'
 import { linked } from '../ansi.ts'

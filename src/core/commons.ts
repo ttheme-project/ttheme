@@ -1,4 +1,4 @@
-import { SITES } from './booru.ts'
+import { SITES } from './booru-sites.ts'
 import { unqualified } from './names.ts'
 import { need } from './need.ts'
 import { isRecord } from './record.ts'

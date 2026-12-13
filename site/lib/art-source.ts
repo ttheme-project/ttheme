@@ -24,7 +24,7 @@ import {
   untaken,
 } from '@/lib/found'
 import { langOf } from '@/lib/theme-entry'
-import { AGENT } from '../../src/core/booru.ts'
+import { AGENT } from '../../src/core/booru-terms.ts'
 import type { Character, Work } from '../../src/core/commons.ts'
 import { type CastMember, slugOfTag, type TaggedWork } from '../../src/core/names.ts'
 import { liveSource, nameIndex } from '../../src/store/names.ts'

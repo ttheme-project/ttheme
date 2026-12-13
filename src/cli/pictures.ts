@@ -12,10 +12,10 @@ import {
   rated,
   ratingSet,
   rendition,
-  SITES,
   sourcePage,
   uncredited,
 } from '../core/booru.ts'
+import { SITES } from '../core/booru-sites.ts'
 import type { PaletteEntry } from '../core/manifest.ts'
 import type { Wired } from '../core/terminals.ts'
 import { inert } from '../core/text.ts'

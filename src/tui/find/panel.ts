@@ -1,4 +1,4 @@
-import { SITES } from '../../core/booru.ts'
+import { SITES } from '../../core/booru-sites.ts'
 import { need } from '../../core/need.ts'
 import * as say from '../../messages/tui/find-screen.ts'
 import { SEP } from '../parts.ts'

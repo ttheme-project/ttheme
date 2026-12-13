@@ -2,7 +2,8 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { arch, platform, release } from 'node:os'
 import pkg from '../../package.json' with { type: 'json' }
-import { SITES, unsigned } from '../core/booru.ts'
+import { SITES } from '../core/booru-sites.ts'
+import { unsigned } from '../core/booru-terms.ts'
 import { detectTerminal, editorOf, isTerminal, type Terminal } from '../core/terminals.ts'
 import { selectIt } from '../messages/clip.ts'
 import {

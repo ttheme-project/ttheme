@@ -1,20 +1,6 @@
-import {
-  exposed,
-  hidden,
-  LENDER,
-  lend,
-  PAGE,
-  type Post,
-  postKey,
-  previewOf,
-  rated,
-  rendition,
-  SITES,
-  type Site,
-  tagsOf,
-  unsigned,
-  wantedAccount,
-} from '../../core/booru.ts'
+import { exposed, hidden, LENDER, lend, postKey, previewOf, rated, rendition, tagsOf } from '../../core/booru.ts'
+import { SITES } from '../../core/booru-sites.ts'
+import { PAGE, type Post, type Site, unsigned, wantedAccount } from '../../core/booru-terms.ts'
 import type { PaletteEntry } from '../../core/manifest.ts'
 import { need } from '../../core/need.ts'
 import { FACE } from '../../core/slots.ts'

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { lstatSync, mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { AGENT } from '../core/booru.ts'
+import { AGENT } from '../core/booru-terms.ts'
 import { bodyWithin, reach } from '../store/available.ts'
 import { writeAtomic } from '../store/edits.ts'
 

@@ -1,4 +1,5 @@
-import { BLOCKS, SITES, unsigned } from '../../core/booru.ts'
+import { SITES } from '../../core/booru-sites.ts'
+import { BLOCKS, unsigned } from '../../core/booru-terms.ts'
 import * as say from '../../messages/tui/find-screen.ts'
 import { capped } from '../keycaps.ts'
 import { partsWidth } from '../line.ts'

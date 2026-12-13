@@ -1,19 +1,6 @@
-import {
-  BLOCKS,
-  blockSet,
-  KINDS,
-  kindSet,
-  type Narrow,
-  narrowOf,
-  RATINGS,
-  ratingSet,
-  SCORES,
-  SITES,
-  SIZES,
-  type Site,
-  siteSet,
-  tagList,
-} from '../../core/booru.ts'
+import { blockSet, kindSet, narrowOf, ratingSet, siteSet, tagList } from '../../core/booru.ts'
+import { SITES } from '../../core/booru-sites.ts'
+import { BLOCKS, KINDS, type Narrow, RATINGS, SCORES, SIZES, type Site } from '../../core/booru-terms.ts'
 import { need } from '../../core/need.ts'
 import * as say from '../../messages/tui/find.ts'
 import * as about from '../../messages/tui/find-settings.ts'

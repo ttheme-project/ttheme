@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { cachedSource, httpSource, Names, type Source } from '@kecan0406/aninames'
-import { AGENT } from '../core/booru.ts'
+import { AGENT } from '../core/booru-terms.ts'
 import { isTag } from '../core/commons.ts'
 import { type CastMember, cutSlug, type NameHit, slugOfTag, type TaggedWork, type WorkName } from '../core/names.ts'
 import { isRecord } from '../core/record.ts'

@@ -1,4 +1,4 @@
-import { SITES } from '../../core/booru.ts'
+import { SITES } from '../../core/booru-sites.ts'
 import * as say from '../../messages/tui/find.ts'
 import type { Tone } from '../bar.ts'
 import type { Paint } from './paint.ts'

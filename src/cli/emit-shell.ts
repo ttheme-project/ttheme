@@ -1,5 +1,5 @@
 import pkg from '../../package.json' with { type: 'json' }
-import { SITES } from '../core/booru.ts'
+import { SITES } from '../core/booru-sites.ts'
 import { aboutIn, shelvesOf, spoken, type Work, worksFor, worldOrder } from '../core/commons.ts'
 import { type PaletteEntry, swatch } from '../core/manifest.ts'
 import { marksOf } from '../core/mark.ts'

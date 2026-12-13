@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { type Post, SITES, type Site } from '../../core/booru.ts'
+import { SITES } from '../../core/booru-sites.ts'
+import type { Post, Site } from '../../core/booru-terms.ts'
 import { Boards } from './boards.ts'
 import type { Stage, Tile } from './types.ts'
 

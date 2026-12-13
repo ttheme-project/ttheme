@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { postKey, previewOf, SITES } from '../../core/booru.ts'
+import { postKey, previewOf } from '../../core/booru.ts'
+import { SITES } from '../../core/booru-sites.ts'
 import type { PaletteEntry } from '../../core/manifest.ts'
 import { need } from '../../core/need.ts'
 import { rackOf } from '../../pictures/backdrop.ts'

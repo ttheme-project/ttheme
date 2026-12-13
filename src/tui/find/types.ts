@@ -1,6 +1,6 @@
 import type { Profile } from '../../core/artists.ts'
 import type { Coloring } from '../../core/backdrop-tone.ts'
-import type { Block, Kind, Narrow, Rating } from '../../core/booru.ts'
+import type { Block, Kind, Narrow, Rating } from '../../core/booru-terms.ts'
 import type { Hex } from '../../core/color.ts'
 import type { Edge, EdgeBlocks } from '../../core/picture-panel.ts'
 import type { Framing } from '../../pictures/drawing.ts'

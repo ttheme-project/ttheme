@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { type Post, SITES, type Site } from '../core/booru.ts'
+import { SITES } from '../core/booru-sites.ts'
+import type { Post, Site } from '../core/booru-terms.ts'
 import { resample } from '../core/png.ts'
 import { dhash, distance, kinKeys, near, sameArtwork, sameKeys, sameSet } from './works.ts'
 

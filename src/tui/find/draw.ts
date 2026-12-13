@@ -1,4 +1,5 @@
-import { KEY_SPAN, SITES } from '../../core/booru.ts'
+import { KEY_SPAN } from '../../core/booru.ts'
+import { SITES } from '../../core/booru-sites.ts'
 import { need } from '../../core/need.ts'
 import { cells as columns } from '../../core/text.ts'
 import * as say from '../../messages/tui/find-screen.ts'

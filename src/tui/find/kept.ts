@@ -1,15 +1,6 @@
 import { existsSync, statSync } from 'node:fs'
-import {
-  type Credit,
-  credit,
-  fileOf,
-  LENDER,
-  mates,
-  type Post,
-  postKey,
-  type Site,
-  uncredited,
-} from '../../core/booru.ts'
+import { credit, fileOf, LENDER, mates, postKey, uncredited } from '../../core/booru.ts'
+import type { Credit, Post, Site } from '../../core/booru-terms.ts'
 import { shelfOf } from '../../core/commons.ts'
 import type { Manifest, PaletteEntry } from '../../core/manifest.ts'
 import { origins } from '../../pictures/backdrop.ts'

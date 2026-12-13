@@ -1,4 +1,4 @@
-import type { Post, Site } from '../core/booru.ts'
+import type { Post, Site } from '../core/booru-terms.ts'
 import { holds } from '../core/need.ts'
 import { type Rgba, resample } from '../core/png.ts'
 

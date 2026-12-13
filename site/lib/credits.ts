@@ -1,6 +1,6 @@
 import type { Picture, PictureCredit } from '@/lib/view-types'
 import { linksOf, pageKind, pageLabel, pagesOf, safeUrl } from '../../src/core/artists.ts'
-import { SITES } from '../../src/core/booru.ts'
+import { SITES } from '../../src/core/booru-sites.ts'
 import type { PaletteEntry } from '../../src/core/manifest.ts'
 import { postCredit } from '../../src/pictures/booru-net.ts'
 import type { Shared } from './share'

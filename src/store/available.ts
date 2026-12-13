@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { AGENT } from '../core/booru.ts'
+import { AGENT } from '../core/booru-terms.ts'
 import { messageOf } from '../core/caught.ts'
 import {
   aboutIn,

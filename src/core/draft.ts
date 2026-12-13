@@ -1,4 +1,4 @@
-import { SITES } from './booru.ts'
+import { SITES } from './booru-sites.ts'
 import { isHex } from './color.ts'
 import type { PaletteEntry, UpstreamEntry } from './manifest.ts'
 import { modeOf, otherOf } from './mode.ts'

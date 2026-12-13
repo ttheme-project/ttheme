@@ -1,4 +1,5 @@
-import { pickedNames, type Site, tagsOf } from '../../core/booru.ts'
+import { pickedNames, tagsOf } from '../../core/booru.ts'
+import type { Site } from '../../core/booru-terms.ts'
 import { type About, aboutIn, aboutOf, shelvesOf, siteTags, type Work } from '../../core/commons.ts'
 import type { Manifest, PaletteEntry } from '../../core/manifest.ts'
 import { need } from '../../core/need.ts'

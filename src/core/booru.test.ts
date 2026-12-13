@@ -4,39 +4,38 @@ import { test } from 'node:test'
 import { fetchBytes, fetchLent, fetchPosts, redirected, retryAfter } from '../pictures/booru-net.ts'
 import {
   blockSet,
-  cutoutMap,
   exposed,
   hidden,
-  hostMap,
   kindSet,
   lend,
   lentUrl,
   mates,
   narrowOf,
-  originHost,
-  parseCount,
-  parseCounts,
-  parseDanbooru,
   parseLent,
-  parseMoebooru,
   parseRelated,
-  parseSuggestions,
-  parseTagList,
-  parseZerochan,
-  parseZerochanCount,
-  parseZerochanPage,
   pickedNames,
   postRef,
   rated,
   ratingSet,
   rendition,
-  SITES,
-  type Site,
   siteSet,
   sourcePage,
   tagList,
   tagsOf,
 } from './booru.ts'
+import {
+  parseCount,
+  parseCounts,
+  parseDanbooru,
+  parseMoebooru,
+  parseSuggestions,
+  parseTagList,
+  parseZerochan,
+  parseZerochanCount,
+  parseZerochanPage,
+} from './booru-parse.ts'
+import { cutoutMap, hostMap, originHost, SITES } from './booru-sites.ts'
+import type { Site } from './booru-terms.ts'
 
 const { preconnect } = fetch
 

@@ -8,9 +8,10 @@ import { capped } from '../keycaps.ts'
 import { MARKS, open, type Paint } from '../style.ts'
 import { cover } from '../zones.ts'
 import { type Cellrow, crop, drawn, type Piece } from './cells.ts'
-import type { Editing, Modal } from './model.ts'
+import type { Editing } from './model.ts'
 import type { EditorSpot } from './paint.ts'
 import { PICKER_COL } from './picker.ts'
+import type { Modal } from './types.ts'
 
 export const POPOVER = 37
 

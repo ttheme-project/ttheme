@@ -20,11 +20,12 @@ import type { Backdrop } from './backdrop.ts'
 import { renderBuilder } from './builder.ts'
 import { detailPane, openPane, seedPane, seedSide, slotPane } from './classic.ts'
 import { footer } from './footer.ts'
-import { type Edited, type Editing, type EditorOptions, PaletteEditor } from './model.ts'
+import { type Editing, PaletteEditor } from './model.ts'
 import { gateMisses, isEditorSpot, LEFT, quitDialog } from './paint.ts'
 import { pointEditor, reaches } from './pointer.ts'
 import { moved } from './relations.ts'
 import { type Look, pictureArea } from './stage.ts'
+import type { Edited, EditorOptions } from './types.ts'
 
 const MIN_COLS = 80
 const MIN_ROWS = 24

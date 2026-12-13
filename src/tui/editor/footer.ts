@@ -16,7 +16,8 @@ import {
 } from '../../messages/tui/editor-screen.ts'
 import { barLine, type Hint, toned } from '../bar.ts'
 import { MARKS, type Paint } from '../style.ts'
-import { CONTRAST, type Editing, type Modal } from './model.ts'
+import { CONTRAST, type Editing } from './model.ts'
+import type { Modal } from './types.ts'
 
 const KEEP = ['s', 'g', 'a', 'i']
 const QUITTING = ['y', 'n']

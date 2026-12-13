@@ -7,10 +7,11 @@ import { type Colors, grow, SEEDS } from '../../core/seeds.ts'
 import { colorText, gatedOf, listOf } from '../../core/slots.ts'
 import { parseColor } from '../../core/tune.ts'
 import type { Help } from '../help.ts'
-import { CONTRAST, type EditorOptions, PaletteEditor } from './model.ts'
+import { CONTRAST, PaletteEditor } from './model.ts'
 import { gateMisses } from './paint.ts'
 import { pointEditor } from './pointer.ts'
 import { renderEditor as render } from './screen.ts'
+import type { EditorOptions } from './types.ts'
 
 const start: Colors = grow(SEEDS)
 const other: Colors = grow({ ...SEEDS, hue: 20, background: 0.15 })

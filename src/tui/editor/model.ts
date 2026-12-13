@@ -73,7 +73,6 @@ import {
   tookShareCode,
   unbuilt,
 } from '../../messages/tui/palette-editor.ts'
-import type { AppliedVersion } from '../../store/applied.ts'
 import type { Tone } from '../bar.ts'
 import { cycling, editing, LINE_KEYS } from '../behaviors.ts'
 import { pastedRefs, type Start } from '../find/attach.ts'
@@ -83,6 +82,23 @@ import { type Action, ANY, dispatch } from '../kit/action.ts'
 import type { Component, Item, Snapshot as ScreenSnapshot } from '../kit/component.ts'
 import { dialog, form, listbox, textbox } from '../kit/components.ts'
 import { editorLegend, editorTopics } from './topics.ts'
+import type {
+  Base,
+  Choice,
+  Copying,
+  Edited,
+  EditorOptions,
+  Found,
+  Kept,
+  Layer,
+  Links,
+  Menu,
+  Modal,
+  Mode,
+  Snapshot,
+  Step,
+  Tuning,
+} from './types.ts'
 
 const ROWS = BASE.length + PAIRS.length
 
@@ -138,94 +154,10 @@ function gridOrder(): number[] {
   return Array.from({ length: ROWS }, (_, row) => (row < BASE.length ? [row] : [row, row + 8])).flat()
 }
 
-export interface Choice {
-  name: string
-  colors: Colors
-}
-
-export interface Edited {
-  colors: Colors
-}
-
-export interface Kept {
-  at: number | undefined
-  original: boolean
-  list: Hex[]
-}
-
-export interface Found {
-  note?: string
-  count: number
-}
-
-export interface Exports {
-  code: (edited: Edited) => string
-  toml: (edited: Edited) => string
-  command: string
-}
-
-type Menu = 'export' | 'import'
-
-export interface Copying {
-  text: string
-  told: (how: Copied) => string
-}
-
-export interface EditorOptions {
-  title: string
-  name: string
-  colors?: Colors
-  tone?: true
-  original?: Colors
-  against?: string
-  notice?: string
-  palettes?: Choice[]
-  pictures?: number
-  exports?: Exports
-  decode?: (text: string) => Colors | undefined
-  find?: (edited: Edited, start?: Start) => Promise<Found>
-  check: (edited: Edited) => string | undefined
-  versions?: AppliedVersion[]
-  help?: boolean
-}
-
 function isPicture(text: string): boolean {
   const trimmed = text.trim()
 
   return /^https?:\/\/\S+$/i.test(trimmed) || pastedRefs(trimmed).length > 0
-}
-
-type Mode = 'seeds' | 'list' | 'tune'
-
-type Base = Mode | 'inspect'
-
-export type Modal =
-  | { readonly kind: 'help'; readonly help: Help }
-  | { readonly kind: 'quit'; readonly focus: 'yes' | 'no' }
-  | { readonly kind: 'type'; readonly text: string }
-  | { readonly kind: 'open'; readonly filter: string; readonly pick: number }
-  | { readonly kind: 'menu'; readonly menu: Menu; readonly entry: number }
-
-export type Layer = Modal['kind'] | 'before' | Base
-
-type Links = ReadonlyMap<number, Oklch>
-
-interface Snapshot {
-  list: Hex[]
-  lch: Oklch[]
-  links: Links
-}
-
-interface Step extends Snapshot {
-  holds: Map<number, number>
-}
-
-interface Tuning {
-  readonly from: Snapshot
-  holds: Map<number, number>
-  steps: Step[]
-  redos: Step[]
-  last: string | undefined
 }
 
 function sameLinks(one: Links, other: Links): boolean {

@@ -10,7 +10,7 @@ import { cap, capped } from '../keycaps.ts'
 import { boxEdge, boxed, checkOf, moreOf, pillOf, SEP } from '../parts.ts'
 import { FG_RESET, INK_RESET, LOOKS, MARKS, type Paint, RESET } from '../style.ts'
 import { keyZone } from '../zones.ts'
-import { CHANNELS, type Editing, type Modal, SCOPES } from './model.ts'
+import { CHANNELS, type Editing, SCOPES } from './model.ts'
 import {
   baseButton,
   channelSamples,
@@ -29,6 +29,7 @@ import {
   used,
 } from './paint.ts'
 import { moved, type Plotted, relations } from './relations.ts'
+import type { Modal } from './types.ts'
 
 const SEED_BAR = 11
 

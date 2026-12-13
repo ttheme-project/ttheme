@@ -290,7 +290,7 @@ test('the Remove marketplace row asks first, and on yes takes the marketplace of
   const { panel, frames } = await drive([...REMOVE, ...'orla'.split(''), ...APPLY])
   assert.deepEqual(panel.removes, ['alice/ttheme-pastel'])
   assert.ok(panel.picked.has('alice@pastel/dusk'))
-  assert.match(frames, /Remove alice@pastel\? Its installed palettes stay installed {3}y remove {3}n keep +esc back/)
+  assert.match(frames, /\[BROWSE \(REMOVE\)\] Remove alice@pastel\? {3}y remove {3}n keep +esc back/)
   const gone = await drive([...REMOVE, '\x1b', 'n'], { installed: ['ttheme-project@ttheme/starfall/orla'] })
   assert.deepEqual(gone.panel.removes, ['alice/ttheme-pastel'])
   assert.doesNotMatch(gone.last, /^ {4}[●○] alice@pastel/m)
@@ -434,7 +434,7 @@ test('inside the tabs, tab asks for the next screen at once, or first asks about
 
 test('ctrl-c or esc with something staged asks before leaving, esc stays, and a second ctrl-c leaves without it', async () => {
   const { frames, last, result, ran } = await drive([...ORLA, ' ', '\x03', '\x1b', '\x1b', '\x1b', '\x03'])
-  assert.match(frames, /\[BROWSE\] Apply 1 change before you leave\? {3}y apply {3}n discard +esc stay/)
+  assert.match(frames, /\[BROWSE \(LEAVE\)\] Apply 1 change before you leave\? {3}y apply {3}n discard +esc stay/)
   assert.match(last, /Apply 1 change before you leave\?/)
   assert.equal(result, 'cancel')
   assert.equal(ran, false)

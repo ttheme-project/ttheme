@@ -3047,7 +3047,7 @@ __tt_pv_te_image() {
         :
       elif (( tf >= 7 )); then
         [[ $key == *left ]] && (( tl > 1 )) && (( tl-- ))
-        [[ $key == *right ]] && (( tl < ${#urls} )) && (( tl++ ))
+        [[ $key == *right ]] && (( tl < ${#urls} )) && (( ++tl ))
       elif (( tf == 6 )); then
         if [[ -z $tune ]]; then
           :
@@ -3256,6 +3256,7 @@ __tt_pv_te_editrow() {
 
 __tt_pv_te_linkrow() {
   [[ -n $REPLY ]] || return 0
+  (( TTHEME_PALETTES_IN )) || __tt_palettes
   local z=$TTHEME_SGR[reset] cm="  " cs=$TTHEME_SGR[dim] ls=$TTHEME_SGR[dim] one
   local -a f
   local -i y=$1 x=$2 row=$3 v=$(( TTHEME_PANEL[value] - 2 ))
@@ -3286,6 +3287,7 @@ __tt_pv_te_samplerow() {
 }
 
 __tt_pv_te_panel() {
+  (( TTHEME_PALETTES_IN )) || __tt_palettes
   local z=$TTHEME_SGR[reset] d=$TTHEME_SGR[dim] b=$TTHEME_SGR[bold] dx=$TTHEME_SGR[/dim] bx=$TTHEME_SGR[/bold] ax=$TTHEME_SGR[/accent] fs hs st note row REPLY
   local -i col=$1 end=$2 r0=$3 r1=$4 ix=$(( $1 + 2 )) ie=$(( $2 - 2 )) R W T P I=3 V i y pics=0 tfs=$tf
   local -a frame

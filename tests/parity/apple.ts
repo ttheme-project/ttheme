@@ -131,9 +131,9 @@ async function serve(): Promise<void> {
     let at = buf.indexOf('\n')
 
     while (at >= 0) {
-      const [verb, tty = '', name = '', fallback = ''] = buf.slice(0, at).split('\t')
+      const [id = '', verb, tty = '', name = '', fallback = ''] = buf.slice(0, at).split('\t')
       buf = buf.slice(at + 1)
-      process.stdout.write(`${verb === 'tab' ? wear(tty, name, fallback) : 'kept'}\n`)
+      process.stdout.write(`${id}\t${verb === 'tab' ? wear(tty, name, fallback) : 'kept'}\n`)
       at = buf.indexOf('\n')
     }
   }

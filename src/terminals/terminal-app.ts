@@ -142,7 +142,7 @@ function serve(T) {
     buf += $.NSString.alloc.initWithDataEncoding(data, $.NSUTF8StringEncoding).js
     let at
     while ((at = buf.indexOf('\\n')) >= 0) {
-      const [verb, tty, name, fallback] = buf.slice(0, at).split('\\t')
+      const [id, verb, tty, name, fallback] = buf.slice(0, at).split('\\t')
       buf = buf.slice(at + 1)
       let answer = 'kept'
       try {
@@ -155,7 +155,7 @@ function serve(T) {
       } catch (e) {
         delete tabs[tty]
       }
-      output.writeData($(answer + '\\n').dataUsingEncoding($.NSUTF8StringEncoding))
+      output.writeData($(id + '\\t' + answer + '\\n').dataUsingEncoding($.NSUTF8StringEncoding))
     }
   }
 }

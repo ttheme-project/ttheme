@@ -9,6 +9,7 @@
 - Pressing `ctrl+c` again while preview is closing no longer leaves your terminal stuck in preview's modes, with the mouse reporting, the cursor hidden and what you type not echoed. That `ctrl+c` now only stops preview waiting, such as for a settings change still being applied, and preview still finishes closing. Before, a second `ctrl+c` during a slow close stopped the close halfway.
 - In Orca and Windows Terminal, keys you type in preview right after you change the mode or edit a palette from it, while ttheme waits for the terminal's reload, now go to preview. Before, preview never saw them: they were typed at your prompt once preview closed, where an `enter` among them ran the line.
 - In foot, after `ttheme off`, a tab preview passed over palettes in, or a pinned folder you left, now gets back the colors `off` gave it. Before, it went back to the palette foot's config held when the window opened, while ttheme believed the tab wore none.
+- In Terminal.app, moving on in preview or `ttheme pin` while a picture is still being laid out no longer switches the tab back to the palette you left, and one slow answer from Terminal, such as while macOS asks you to allow automation, no longer makes every later switch act on the answer meant for the one before. Before, the tab could end on the palette you moved away from while ttheme believed it wore the one you picked.
 
 ## 1.2.126
 

@@ -2,7 +2,7 @@ source "$TTHEME_CODE/adapters/_bg.zsh"
 
 typeset -g TTHEME_TERMINAL_BASE="" TTHEME_TERMINAL_VIEW="" TTHEME_TERMINAL_LAID=""
 typeset -gA TTHEME_TERMINAL_OUT=()
-typeset -gi TTHEME_TERMINAL_RFD=0 TTHEME_TERMINAL_WFD=0 TTHEME_TERMINAL_PID=0 TTHEME_TERMINAL_VIEWS=0 TTHEME_TERMINAL_RESHAPE=0
+typeset -gi TTHEME_TERMINAL_RFD=0 TTHEME_TERMINAL_WFD=0 TTHEME_TERMINAL_PID=0 TTHEME_TERMINAL_VIEWS=0 TTHEME_TERMINAL_RESHAPE=0 TTHEME_TERMINAL_ASKED=0
 (( ${+TTHEME_TERMINAL_SHOWN} )) || typeset -gx TTHEME_TERMINAL_SHOWN=""
 
 __tt_terminal_wired() { (( ${TTHEME_TERMINALS[(Ie)terminal-app]} )) }
@@ -68,10 +68,15 @@ __tt_terminal_tell() {
 __tt_terminal_switch() {
   REPLY=""
   [[ -n $TTY && -n $1 ]] && (( ! TTHEME_TMUX )) && __tt_terminal_wired || return 1
-  local base=${TTHEME_TERMINAL_APP_BASE:-Basic}
+  local base=${TTHEME_TERMINAL_APP_BASE:-Basic} line
   if (( TTHEME_TERMINAL_WFD )); then
-    print -r -u $TTHEME_TERMINAL_WFD -- "tab"$'\t'"$TTY"$'\t'"$1"$'\t'"$base" 2>/dev/null &&
-      read -r -t 2 -u $TTHEME_TERMINAL_RFD REPLY
+    local n=$(( ++TTHEME_TERMINAL_ASKED ))
+    print -r -u $TTHEME_TERMINAL_WFD -- "$n"$'\t'"tab"$'\t'"$TTY"$'\t'"$1"$'\t'"$base" 2>/dev/null || return 1
+    while read -r -t 2 -u $TTHEME_TERMINAL_RFD line; do
+      [[ ${line%%$'\t'*} == "$n" ]] || continue
+      REPLY=${line#*$'\t'}
+      break
+    done
   else
     REPLY=$(osascript -l JavaScript $TTHEME_HOME/terminals/terminal-app.js tab $TTY "$1" "$base" 2>/dev/null)
   fi
@@ -268,7 +273,10 @@ __tt_bg_done() {
     TTHEME_TERMINAL_SHOWN=""
     __tt_terminal_wear $pal || painted=?
   elif [[ -n $out && -e $out ]]; then
-    TTHEME_TERMINAL_VIEW=${1%% *} TTHEME_TERMINAL_LAID=$1
+    TTHEME_TERMINAL_VIEW=${1%% *}
+    __tt_pv_want
+    [[ $REPLY == "${1%% *}" ]] && (( ! ${#TTHEME_BG_WANT} )) || return 0
+    TTHEME_TERMINAL_LAID=$1
     __tt_terminal_switch "ttheme: $pal"
     [[ $REPLY == (worn|stale) ]] && TTHEME_TERMINAL_SHOWN="$pal -"
     [[ $REPLY == stale ]] && painted=?

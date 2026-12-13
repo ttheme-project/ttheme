@@ -1104,6 +1104,34 @@ __tt_fresh
     { print -u2 "a Windows Terminal tab that ran the command did not wait for the settings reload's reset before it painted again: $naps waits, $shown"; exit 1 }
 ) || exit 1
 (
+  source $TTHEME_CODE/adapters/terminal-app.zsh
+  typeset -a switched=()
+  __tt_terminal_switch() { switched+=("$1"); REPLY=worn }
+  __tt_pv_want() { REPLY=$wanted }
+  laid="ttheme-project@ttheme/k-on/akiyama-mio:a.png 100 center 0.3 0 800 600"
+  TTHEME_TERMINAL_OUT[$laid]=$XDG_CONFIG_HOME/laid.png
+  : > $TTHEME_TERMINAL_OUT[$laid]
+  wanted=ttheme-project@ttheme/vocaloid/kaito:b.png
+  __tt_bg_done $laid
+  (( ! ${#switched} )) && [[ $TTHEME_TERMINAL_VIEW == ${laid%% *} ]] ||
+    { print -u2 "a picture laid for a palette preview had moved on from switched the tab to it, or was not kept to be put back: ${switched[*]} view=$TTHEME_TERMINAL_VIEW"; exit 1 }
+  [[ $TTHEME_TERMINAL_LAID != "$laid" ]] ||
+    { print -u2 "a picture laid for a palette preview had moved on from was taken for the one on the tab, so coming back to that palette would not switch to it"; exit 1 }
+  wanted=${laid%% *}
+  __tt_bg_done $laid
+  [[ ${switched[*]} == "ttheme: ttheme-project@ttheme/k-on/akiyama-mio" && $TTHEME_TERMINAL_LAID == "$laid" ]] ||
+    { print -u2 "a picture laid for the palette preview still shows did not switch the tab to it: ${switched[*]} laid=$TTHEME_TERMINAL_LAID"; exit 1 }
+) || exit 1
+(
+  source $TTHEME_CODE/adapters/terminal-app.zsh
+  __tt_terminal_wired() { return 0 }
+  TTY=/dev/ttys999 TTHEME_TMUX=0
+  coproc { print -r -- 0$'\t'worn; read -r line; print -r -- "${line%%$'\t'*}"$'\t'stale }
+  exec {TTHEME_TERMINAL_RFD}<&p {TTHEME_TERMINAL_WFD}>&p
+  __tt_terminal_switch "ttheme: x"
+  [[ $REPLY == stale ]] || { print -u2 "preview took a Terminal.app answer left over from an earlier request for its own: $REPLY"; exit 1 }
+) || exit 1
+(
   integer paints=0
   __tt_osc_apply() { (( ++paints )) }
   __tt_dir_sync() { : }

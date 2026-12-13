@@ -140,3 +140,18 @@ test('the Terminal.app script preview keeps open ends when its input does', {
   assert.equal(run.error, undefined)
   assert.equal(run.status, 0)
 })
+
+test('the Terminal.app script preview keeps open answers each request under the number it came with', {
+  skip: process.platform !== 'darwin',
+}, () => {
+  const file = join(mkdtempSync(join(tmpdir(), 'ttheme-terminal-serve-')), 'terminal-app.js')
+  writeFileSync(file, TERMINAL_JS)
+
+  const run = spawnSync('osascript', ['-l', 'JavaScript', file, 'serve'], {
+    input: '7\tnone\t\t\t\n8\tnone\t\t\t\n',
+    timeout: 10000,
+  })
+
+  assert.equal(run.status, 0)
+  assert.deepEqual(run.stdout.toString().trim().split('\n'), ['7\tkept', '8\tkept'])
+})

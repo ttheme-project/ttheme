@@ -38,6 +38,7 @@ import { boxEdge, boxed, boxTitle, buttonOf, framed, moreOf, SEP } from '../part
 import { megabytes, progress } from '../pending.ts'
 import { ansiBg, ansiFg, FG_RESET, LOOKS, type Look, MARKS, open, painter, SPINNER, slotBg, slotFg } from '../style.ts'
 import { cover, hintKey, type KeySpot, unzoned, type Zone, zone } from '../zones.ts'
+import { GRID_TOP, gridLayout, HELD, HELD_ID, heldFit, MIN, SAMPLE_REACH, STRIP_ID, TILE, TRY_ID } from './layout.ts'
 import {
   type AccountAsk,
   type Count,
@@ -56,19 +57,12 @@ import {
   type TunePanel,
 } from './types.ts'
 
-const SAMPLE_REACH = 68
-export const TILE = { pitch: 25, cols: 22, rows: 9, height: 13 }
-
 const NO_PREVIEW = say.noPreview()
-export const MIN = { cols: 25, rows: 21 }
-export const HELD = { cols: 10, rows: 3, pitch: 12, top: 4 }
-const GRID_TOP = HELD.top + HELD.rows + 1
-const HELD_ID = 2 ** 30
-const STRIP_ID = HELD_ID + 2 ** 20
+
 const PICTURE = 'PICTURE'
 const TRY_BADGE = `${PICTURE} (PREVIEW)`
 const SEARCH_BADGE = `${PICTURE} (SEARCH)`
-export const TRY_ID = 2 ** 31
+
 const BELOW_BG = -1073741826
 const SMALL = 1600
 const BAR = 56
@@ -77,20 +71,6 @@ const SWEEP = 20
 const TIP_BEATS = 50
 
 const TIPS = ['space', 'o', 'c', 'a', '1-9', 'ctrl+v']
-
-export function heldFit(cols: number): number {
-  return Math.max(0, Math.floor((cols - 1) / HELD.pitch))
-}
-
-export function gridLayout(cols: number, rows: number) {
-  const height = rows - GRID_TOP - 2
-
-  return {
-    perRow: Math.max(1, Math.floor((cols - 1) / TILE.pitch)),
-    rowsVis: Math.max(1, Math.floor(height / TILE.height)),
-    height,
-  }
-}
 
 export function transmit(p: Placement, files = true): string | undefined {
   if (files) {

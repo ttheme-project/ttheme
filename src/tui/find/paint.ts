@@ -18,20 +18,8 @@ import type { Snapshot } from '../kit/component.ts'
 import { chase, GLIDE } from '../motion.ts'
 import { type Frame, Screen } from '../screen.ts'
 import type { Hit } from '../zones.ts'
-import {
-  findHovers,
-  gridLayout,
-  place,
-  pngSize,
-  release,
-  renderFind,
-  SOLID,
-  solid,
-  TILE,
-  TRY_ID,
-  transmit,
-  unplace,
-} from './screen.ts'
+import { gridLayout, TILE, TRY_ID } from './layout.ts'
+import { findHovers, place, pngSize, release, renderFind, SOLID, solid, transmit, unplace } from './screen.ts'
 import type { Grid } from './session.ts'
 import { isFindSpot, layerOf, type Owns, type PaintView, type Placement, type Query } from './types.ts'
 

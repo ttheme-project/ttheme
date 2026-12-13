@@ -229,7 +229,7 @@ __cc_kitty() {
   printf '\e[H\e[2J'
   __cc_fill 40 QKBA 1 -1
   sleep 0.5
-  __cc_seen kitty-shown '#40a040' $start 64
+  __cc_seen kitty-shown '#40a040' "$start" 64
   printf '\e_Ga=d,d=A,q=2\e\\\e[H\e[2J'
   if [[ $(tail -1 $CC_DIR/results) != kitty-shown$'\t'pass* ]]; then
     __cc_report kitty-under-bg skip "the image never showed"
@@ -246,7 +246,7 @@ __cc_kitty() {
   printf '\e_Ga=d,d=A,q=2\e\\\e[H\e[2J'
   __cc_fill 42 QKBA 1 -1
   for (( r = 1; r <= LINES; r++ )); do printf '\e[%d;1H\e[K' $r; done
-  __cc_seen kitty-el '#40a040' $start 64
+  __cc_seen kitty-el '#40a040' "$start" 64
   printf '\e_Ga=d,d=A,q=2\e\\\e[H\e[2J'
   __cc_fill 43 QECgoEBAoEBAoEBA 4 -1 ,x=0,y=0,w=1,h=1
   __cc_seen kitty-crop '#4040a0' '#a04040' 64
@@ -404,7 +404,7 @@ __cc_profiles() {
   __cc_seen picture-renamed '#4040a0' '#40a040'
   rm -f -- $laid
   __tt_terminal_switch "ttheme: $pal"
-  __cc_seen picture-gone $bg '#4040a0'
+  __cc_seen picture-gone "$bg" '#4040a0'
   TTHEME_TERMINAL_SHOWN=""
   __tt_osc_reset
   sleep 0.3
@@ -563,12 +563,12 @@ __cc_cases() {
   printf '\e[H\e[2J\e[48;2;106;90;143m'
   for (( r = 1; r <= LINES; r++ )); do printf '\e[%d;1H%*s' $r $COLUMNS ''; done
   printf '\e[0m'
-  __cc_seen drawn '#6a5a8f' $start 24 skip
+  __cc_seen drawn '#6a5a8f' "$start" 24 skip
   [[ $(tail -1 $CC_DIR/results) == drawn$'\t'skip$'\t'the\ window* ]] && CC_DRAWN=0
   printf '\e[H\e[2J'
 
   printf '\e]11;#3a6f5c\e\\'
-  __cc_painted painted '#3a6f5c' $start
+  __cc_painted painted '#3a6f5c' "$start"
   printf '\e]111\e\\'
 
   local fg="" red=""
@@ -632,11 +632,11 @@ __cc_cases() {
     else
       __cc_report wear fail "ttheme use $other left the tab on ${bg:-its own colors} and ansi 1 ${got:-unread}, wanted $spec and $ansi"
     fi
-    __cc_painted wear-painted $spec $start
+    __cc_painted wear-painted "$spec" "$start"
     printf '\e[H\e[2J\e[41m'
     for (( r = 1; r <= LINES; r++ )); do printf '\e[%d;1H%*s' $r $COLUMNS ''; done
     printf '\e[0m'
-    __cc_seen wear-ansi $ansi $spec
+    __cc_seen wear-ansi "$ansi" "$spec"
     printf '\e[H\e[2J'
   else
     __cc_report wear fail "no ttheme command or no palette"

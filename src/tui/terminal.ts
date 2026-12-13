@@ -223,13 +223,15 @@ export class Terminal {
   }
 
   async settle(): Promise<void> {
-    if (!this.tty || this.aborted || !this.open || !this.owned.includes(MOUSE) || held.get(MOUSE) !== 1) {
+    const pointer = this.owned.find((mode) => mode === MOUSE || mode === CLICKS)
+
+    if (!this.tty || this.aborted || !this.open || !pointer || held.get(pointer) !== 1) {
       return
     }
 
     this.take = undefined
     this.hovered = undefined
-    await this.ask(`${MOUSE.off}\x1b[5n`, (event) => (event.kind === 'status' ? true : undefined), SETTLE_WAIT)
+    await this.ask(`${pointer.off}\x1b[5n`, (event) => (event.kind === 'status' ? true : undefined), SETTLE_WAIT)
     this.queued = []
   }
 

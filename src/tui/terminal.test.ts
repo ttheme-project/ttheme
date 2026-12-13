@@ -102,6 +102,23 @@ test('leaving, the mouse goes off and what the terminal sent before it read that
   terminal.close()
 })
 
+test('leaving over ssh, the clicks go off and what the terminal sent before it read that is dropped as well', async () => {
+  const { input, output, count, settle } = streams()
+  const terminal = new Terminal({ input, output, modes: pointing({ SSH_CONNECTION: '10.0.0.1 22 10.0.0.2 22' }) })
+  const taken: Inbound[] = []
+  terminal.listen((events) => taken.push(...events))
+  const leaving = terminal.settle()
+  await settle()
+  assert.equal(count('\x1b[?1000l'), 1)
+  assert.equal(count('\x1b[5n'), 1)
+  input.write('\x1b[<0;5;2M\x1b[<0;5;2m')
+  await settle()
+  input.write('\x1b[0n')
+  await leaving
+  assert.deepEqual(taken, [])
+  terminal.close()
+})
+
 test('a terminal that never answers is not waited on for long, and one that never took the mouse is not asked', async () => {
   const silent = streams()
   const terminal = new Terminal({ input: silent.input, output: silent.output, modes: pointing({}) })

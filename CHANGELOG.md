@@ -17,6 +17,7 @@
 - In preview, `esc` and a letter you type right after it are now `esc` and then that letter. Before, a letter within 50 ms of `esc` was read as alt with that letter: `u` started an update when one was waiting, `c` opened the settings and `g` the group menu, and any other letter was lost along with the `esc`, `O`, `P` and `X` with the keys you typed right after them too. alt with a letter, which your terminal sends in one go, works as before.
 - Closing preview with `esc` and pressing an arrow right after no longer leaves `[B` or the like at your prompt. The arrow now reaches the shell as an arrow.
 - In find, Browse and the palette editor, `esc` and a letter you type right after it are now `esc` and then that letter as well. Before, a letter within 30 ms of `esc` was read as alt with it: `esc` then `c` in find's settings saved them and searched again, `esc` then `v` attached the picture on your clipboard, and `esc` then `u` in Browse started an update.
+- Over SSH, leaving find, Browse or the palette editor for preview or the prompt no longer lets the mouse reports still on their way land there as typed text or stray clicks. Before, ttheme waited for them to arrive and dropped them only when the mouse reported every move, which it never does over SSH.
 
 ## 1.2.126
 

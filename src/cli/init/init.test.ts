@@ -24,19 +24,18 @@ import { renamedState } from '../../store/rename.ts'
 import { MANAGED, withSetting } from '../../store/wiring.ts'
 import { sync } from '../sync.ts'
 import { applyUninstall, planUninstall } from '../uninstall.ts'
+import { startingMode } from './ask.ts'
+import { applyInit, layerNode } from './init.ts'
 import {
   againManifest,
-  applyInit,
   type InitOptions,
   type InitPaths,
   installedState,
-  layerNode,
   planAgain,
   planInit,
   planUpgrade,
   renamesFor,
-  startingMode,
-} from './init.ts'
+} from './plan.ts'
 
 function bundleFixture() {
   const palette = (name: string, subject?: string) => ({

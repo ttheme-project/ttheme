@@ -1083,9 +1083,9 @@ __tt_pv_bg_strip() {
     if (( k == at )); then
       sty=$d top="┏${(l:tc::━:)}┓" side="┃" bot="┗${(l:tc::━:)}┛"
       (( tfocus == 1 && tf == 6 )) && sty=$TTHEME_SGR[bold]$ac
+      bgframe="$(( r0 + 1 )) $x $tc $tr $pick"
     elif [[ $mhov == "tepic $keys[k]" ]]; then
       sty=$ac top="╭${(l:tc::─:)}╮" side="│" bot="╰${(l:tc::─:)}╯"
-      bgframe="$(( r0 + 1 )) $x $tc $tr $pick"
     else
       sty=$d top="╭${(l:tc::─:)}╮" side="│" bot="╰${(l:tc::─:)}╯"
     fi

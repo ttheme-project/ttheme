@@ -8,7 +8,6 @@
    ▸ Lumen☆Song  たい☆なみ                    1
 
 
-
 kipa  → ~/work  this directory
 ~
 ├── notes/                   ttheme-project@ttheme/briarwood-rocks/rue  below  not installed
@@ -21,4 +20,5 @@ ssh
 
 Replaces korund on ~/work  and below
 Then here  kipa pinned to this directory
+
  [PREVIEW (PIN)] kipa → [This directory]  And below    ←→ choose   enter confirm           esc back

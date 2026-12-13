@@ -18,7 +18,7 @@
 
 - The badge at the left of every key bar now names where you are, then the mode you opened there in brackets, and moving the cursor no longer changes it: find's grid is **PICTURE (SEARCH)**, its settings **PICTURE (SETTINGS)** and its account dialog **PICTURE (ACCOUNT)**, typing a tag after `/` is **PICTURE (TAG)**, with only the keys that work while you type, Browse's search is **BROWSE (SEARCH)** and its questions **BROWSE (REMOVE)** and **BROWSE (LEAVE)**, preview's settings and group menu are **PREVIEW (SETTINGS)** and **PREVIEW (GROUP)**, the sample opened from EDIT is **EDIT (SAMPLE)**, and the keys list is **HELP** after the screen it opened on, such as **BROWSE (HELP)**. Before, these read PICTURE SEARCH, SEARCH, SETTINGS, GROUP, PREVIEW (SAMPLE) and HELP, and Browse's questions just BROWSE.
 
-- Messages in preview and find, such as `Saved` or `Fetching …`, now show on their own line just above the key bar, and the bar keeps its keys. Before, a message took the key bar's place until it went. While a picture is drawn again after a change to its **Colors** or **Edge**, the spinning frame around it in the strip is the only sign, and nothing is said once it shows.
+- Messages in preview and find, such as `Saved` or `Fetching …`, now show on their own line just above the key bar, which every screen keeps free for them, and the bar keeps its keys. Before, a message took the key bar's place until it went. While a picture is drawn again after a change to its **Colors** or **Edge**, the spinning frame around it in the strip is the only sign, and nothing is said once it shows.
 
 ## 1.2.127
 

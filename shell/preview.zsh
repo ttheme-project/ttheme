@@ -934,7 +934,7 @@ __tt_pv_keys() {
   __tt_pv_topics $1 box
   [[ $1 == panel && -z $tune ]] && hk=("$hk[1]") hd=("$hd[1]")
   (( sw - kw - 6 >= 16 )) || return 0
-  top=$(( ph - ${#hk} - 2 ))
+  top=$(( ph - ${#hk} - 3 ))
   (( top >= ${2:-0} )) || return 0
   sbot=$(( top - 1 ))
   if [[ $screen == group ]]; then
@@ -945,7 +945,7 @@ __tt_pv_keys() {
     hk=("$hk[1]") hd=("$hd[1]")
   fi
   tw=$(( se - x - kw - 3 ))
-  __tt_pv_box $top $(( ph - 1 )) Help
+  __tt_pv_box $top $(( ph - 2 )) Help
   r=$(( top + 1 ))
   for (( i = 1; i <= ${#hk}; i++, r++ )); do
     REPLY=${hd[i]}
@@ -1694,15 +1694,15 @@ __tt_pv_draw() {
   lw=$reply[1] sw=$reply[2]
   split=$(( sw > 0 )) sc=$(( pw - sw ))
   hd=$(( tall ? hub + 4 : 2 )) pvhd=$hd
-  h=$(( ph - hd - 3 ))
-  [[ $screen == settings ]] && (( ! split )) && h=$(( ph - hd - 5 - ${#cvars} ))
+  h=$(( ph - hd - 4 ))
+  [[ $screen == settings ]] && (( ! split )) && h=$(( ph - hd - 6 - ${#cvars} ))
   reach=()
   if [[ -n $pick && $mode == pin ]]; then
     if (( split )); then
-      __tt_pv_reach $(( sw - 4 )) $(( ph - 6 ))
+      __tt_pv_reach $(( sw - 4 )) $(( ph - 7 ))
     else
-      __tt_pv_reach $se $(( ph - hd - 11 ))
-      h=$(( ph - hd - 4 - ${#reach} ))
+      __tt_pv_reach $se $(( ph - hd - 12 ))
+      h=$(( ph - hd - 5 - ${#reach} ))
     fi
   fi
   (( h < 1 )) && h=1
@@ -1869,15 +1869,15 @@ __tt_pv_draw() {
       __tt_pv_help
     elif (( ${#reach} )); then
       __tt_label "$pick"
-      __tt_pv_box 1 $(( ${#reach} + 3 < ph - 1 ? ${#reach} + 3 : ph - 1 )) "$REPLY" "$rsub"
-      for (( k = 1; k <= ${#reach} && k + 2 < ph - 1; k++ )); do
+      __tt_pv_box 1 $(( ${#reach} + 3 < ph - 2 ? ${#reach} + 3 : ph - 2 )) "$REPLY" "$rsub"
+      for (( k = 1; k <= ${#reach} && k + 2 < ph - 2; k++ )); do
         out+=$'\e['$(( k + 2 ))';'$(( sc + 2 ))'H'${reach[k]}
       done
     elif [[ $screen == settings ]]; then
       __tt_pv_conf_panel 3 $(( sc + 2 )) $(( se - 2 ))
       __tt_tilde "$TTHEME_CONFIG"
       src=$REPLY
-      __tt_pv_box 1 $(( cend < ph - 1 ? cend : ph - 1 )) Settings "$src"
+      __tt_pv_box 1 $(( cend < ph - 2 ? cend : ph - 2 )) Settings "$src"
     elif [[ $screen == edit ]]; then
       __tt_pv_te_head $sc $se
       __tt_pv_te_panel $sc $se 3 $(( ph - 2 ))
@@ -1894,13 +1894,13 @@ __tt_pv_draw() {
   else
     if (( ${#reach} )); then
       __tt_label "$pick"
-      __tt_pv_head $(( ph - 1 - ${#reach} )) 1 $se "$REPLY" "$rsub"
+      __tt_pv_head $(( ph - 2 - ${#reach} )) 1 $se "$REPLY" "$rsub"
       for (( k = 1; k <= ${#reach}; k++ )); do
-        out+=$'\e['$(( ph - 1 - ${#reach} + k ))';1H'${reach[k]}
+        out+=$'\e['$(( ph - 2 - ${#reach} + k ))';1H'${reach[k]}
       done
     elif [[ $screen == settings ]]; then
-      __tt_pv_head $(( ph - 3 - ${#cvars} )) 1 $lw Settings
-      __tt_pv_conf_panel $(( ph - 2 - ${#cvars} )) 1 $lw
+      __tt_pv_head $(( ph - 4 - ${#cvars} )) 1 $lw Settings
+      __tt_pv_conf_panel $(( ph - 3 - ${#cvars} )) 1 $lw
     fi
     (( help )) && __tt_pv_help
   fi
@@ -3398,12 +3398,12 @@ __tt_pv_te_draw() {
   __tt_pv_te_panel 2 $end 3 $(( ph - 2 ))
   reach=()
   if [[ -n $pick && $mode == pin ]]; then
-    __tt_pv_reach $se $(( ph - 13 ))
+    __tt_pv_reach $se $(( ph - 14 ))
     if (( ${#reach} )); then
       __tt_label "${bgview[$pick]:-$pick}"
-      __tt_pv_head $(( ph - 1 - ${#reach} )) 1 $se "$REPLY" "$rsub"
+      __tt_pv_head $(( ph - 2 - ${#reach} )) 1 $se "$REPLY" "$rsub"
       for (( i = 1; i <= ${#reach}; i++ )); do
-        out+=$'\e['$(( ph - 1 - ${#reach} + i ))$';1H\e[K'${reach[i]}
+        out+=$'\e['$(( ph - 2 - ${#reach} + i ))$';1H\e[K'${reach[i]}
       done
     fi
   fi
@@ -3432,7 +3432,7 @@ __tt_pv_te_glance() {
 
 __tt_pv_whole() {
   local wk="" title="Terminal colors" REPLY
-  local -i i sc=1 sw=$(( pw - 1 )) sbot=$(( ph - 1 )) sfit=$(( ph - 1 )) split=0
+  local -i i sc=1 sw=$(( pw - 1 )) sbot=$(( ph - 2 )) sfit=$(( ph - 2 )) split=0
   for (( i = 1; i < ph; i++ )); do
     out+=$'\e['$i$';1H\e[K'
   done
@@ -3443,7 +3443,7 @@ __tt_pv_whole() {
     __tt_label $an
     title=$REPLY
   fi
-  __tt_pv_box 1 $(( ph - 1 )) "$title" "$wk"
+  __tt_pv_box 1 $(( ph - 2 )) "$title" "$wk"
   (( help )) && __tt_pv_help
   out+=$'\e['$ph';1H'
   __tt_pv_foot $se

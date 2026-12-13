@@ -187,7 +187,7 @@ test('only what a click would act on in the state find is in lights under the po
   assert.ok(!findHovers(viewOf(), { kind: 'tile', index: 0 }))
   assert.ok(!findHovers(viewOf({ panel: undefined, closing: { code: 2 } }), { kind: 'tile', index: 0 }))
   assert.ok(findHovers(grid, { kind: 'key', key: 'esc' }))
-  assert.ok(!findHovers(viewOf({ panel: undefined, mode: { on: 'try' } }), { kind: 'tile', index: 0 }))
+  assert.ok(findHovers(viewOf({ panel: undefined, mode: { on: 'try' } }), { kind: 'tile', index: 0 }))
   assert.ok(findHovers(viewOf({ panel: undefined, mode: { on: 'try' } }), { kind: 'scene', scene: 1 }))
 })
 

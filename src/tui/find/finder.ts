@@ -882,7 +882,7 @@ export class Finder {
         this.trial.tuneKey(key)
         break
       case 'try':
-        this.trial.tryKey(step < 0 ? 'left' : 'right')
+        this.trial.tryKey(step < 0 ? ',' : '.')
         break
       case 'grid':
         this.boards.focus(this.view.focus + step * gridLayout(this.cols, this.rows).perRow)

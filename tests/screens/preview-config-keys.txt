@@ -8,17 +8,17 @@
    ▸ Lumen☆Song  たい☆なみ   │                                        │
                              │  Move                                  │
                              │    ↑↓ / j k  Move between settings     │
-                             │  Change                                │
-Settings                     │    ←→        Change the value          │
-▶ Mode        auto   light  [│  Finish                                │
-  New tabs   [off]  seq      │    enter     Save the settings         │
-  Announce    on  [off]      │    esc       Cancel and put them back  │
-  Search fx  [typewriter]  de│  Help                                  │
-  Mouse      [on]  off       │    ? / esc   Close help                │
-  Help       [on]  off       │                                        │
-  Blur       [off]  1px   2px╰────────────────────────────────────────╯
-  Pictures   [original]  tinted
+Settings                     │  Change                                │
+▶ Mode        auto   light  [│    ←→        Change the value          │
+  New tabs   [off]  seq      │  Finish                                │
+  Announce    on  [off]      │    enter     Save the settings         │
+  Search fx  [typewriter]  de│    esc       Cancel and put them back  │
+  Mouse      [on]  off       │  Help                                  │
+  Help       [on]  off       │    ? / esc   Close help                │
+  Blur       [off]  1px   2px│                                        │
+  Pictures   [original]  tint╰────────────────────────────────────────╯
   Sticker    [on]  off
 
 Every palette in its dark mode
+
  [PREVIEW (HELP)]                                                                     ? / esc close

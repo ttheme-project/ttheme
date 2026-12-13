@@ -9,7 +9,6 @@
 
 
 
-
 kipa  → ssh teal  while connected
 ~
 ├── notes/                   ttheme-project@ttheme/briarwood-rocks/rue  below  not installed
@@ -21,4 +20,5 @@ ssh
 └── teal                     kipa                                       while connected  new
 
 Replaces korund on ssh teal  while connected
+
  [PREVIEW (PIN)] kipa → [This host]   ssh teal   ←→ choose   enter confirm                 esc back

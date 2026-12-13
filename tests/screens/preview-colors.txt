@@ -8,7 +8,6 @@
    ▸ Lumen☆Song  たい☆なみ                    1
 
 
-
 Settings
   Mode        auto   light  [dark]
   New tabs   [off]  seq
@@ -21,4 +20,5 @@ Settings
   Sticker    [on]  off
 
 New pictures are tinted in the palette's color
+
  [PREVIEW (SETTINGS)] ↑↓ move   ←→ change   enter save                                   esc cancel

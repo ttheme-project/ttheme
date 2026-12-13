@@ -1153,7 +1153,9 @@ function tunePanel(
 
     const tile = view.tiles[view.focus]
 
-    if (tile && pictureBusy(view, tile.key) && (redrawing(view, tile.key) || loaderFade(view) > 0)) {
+    const lap = frameCells(fit.cols, fit.rows)
+
+    if (tile && pictureBusy(view, tile.key, lap) && (redrawing(view, tile.key, lap) || loaderFade(view) > 0)) {
       frameSpinner(lines, head + 1, shown, fit, beat(view), accent)
       spun = true
     }
@@ -1759,18 +1761,16 @@ function loader(lines: (Line | undefined)[], top: number, height: number, room: 
   )
 }
 
-function redrawing(view: Seen, key: number): boolean {
+function redrawing(view: Seen, key: number, lap = frameCells(TUNE_THUMB, STRIP.rows)): boolean {
   const { redraw } = view
 
-  return (
-    redraw?.key === key && (!redraw.done || view.beat - redraw.from < frameCells(TUNE_THUMB, STRIP.rows) / STRIP.step)
-  )
+  return redraw?.key === key && (!redraw.done || view.beat - redraw.from < lap / STRIP.step)
 }
 
-function pictureBusy(view: Seen, key: number): boolean {
+function pictureBusy(view: Seen, key: number, lap?: number): boolean {
   const { work } = view
 
-  return redrawing(view, key) || (view.shown?.id !== key && work?.key === key && work.step !== 'failed')
+  return redrawing(view, key, lap) || (view.shown?.id !== key && work?.key === key && work.step !== 'failed')
 }
 
 function rail(lines: Line[], cols: number, view: Seen, height: number, content: number, accent: string): void {

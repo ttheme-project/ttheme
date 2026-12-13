@@ -7,6 +7,7 @@ const SEQUENCE_WAIT = 50
 export const STRING_WAIT = 1000
 export const CLICK_GAP = 500
 const WHEEL_GAP = 5
+const LEADS = new Set(['[', 'O', ']', 'P', '_', '^', 'X', '\x1b'])
 const LEGACY = Buffer.from('\x1b[M')
 
 export interface Cell {
@@ -735,6 +736,11 @@ export class Keys {
   feed(chunk: Buffer | string): void {
     clearTimeout(this.timer)
     const text = Buffer.isBuffer(chunk) ? this.bytes(chunk) : chunk
+
+    if (this.held === '\x1b' && text !== '' && (text.length === 1 || !LEADS.has(text.charAt(0)))) {
+      this.held = ''
+      this.take([key('esc')])
+    }
 
     if (!this.held && !text.includes('\x1b') && this.burst(text)) {
       this.settle()

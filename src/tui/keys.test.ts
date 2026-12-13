@@ -137,6 +137,27 @@ test('an escape sequence split across two reads is one key, and a lone esc is re
   keys.stop()
 })
 
+test('esc and a key that comes alone in a later read are esc and that key, even one that opens a sequence, while keys sent in one read stay together', () => {
+  const got: Inbound[] = []
+  const keys = new Keys((events) => got.push(...events))
+  keys.feed('\x1b')
+  keys.feed('c')
+  keys.feed('\x1bc')
+  keys.feed('\x1b')
+  keys.feed('P')
+  keys.feed('\x1b')
+  keys.feed('[A')
+  assert.deepEqual(got, [
+    { kind: 'key', key: 'esc' },
+    { kind: 'key', key: 'c' },
+    { kind: 'key', key: 'alt-c' },
+    { kind: 'key', key: 'esc' },
+    { kind: 'key', key: 'P' },
+    { kind: 'key', key: 'up' },
+  ])
+  keys.stop()
+})
+
 test('alt with enter or tab is one chord no screen takes, and never reads as esc', () => {
   assert.deepEqual(keysOf('\x1b\r\x1b\t'), ['alt-enter', 'alt-tab'])
   assert.deepEqual(keysOf('\x1b\x1b'), ['esc', 'esc'])

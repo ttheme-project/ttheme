@@ -16,6 +16,7 @@
 - In find's try view, an `enter` pressed while the picture is still loading now installs it as soon as it shows, as long as the cursor stays on it. Before, that `enter` did nothing and said nothing, so opening a post and installing it with a quick `enter enter` installed nothing.
 - In preview, `esc` and a letter you type right after it are now `esc` and then that letter. Before, a letter within 50 ms of `esc` was read as alt with that letter: `u` started an update when one was waiting, `c` opened the settings and `g` the group menu, and any other letter was lost along with the `esc`, `O`, `P` and `X` with the keys you typed right after them too. alt with a letter, which your terminal sends in one go, works as before.
 - Closing preview with `esc` and pressing an arrow right after no longer leaves `[B` or the like at your prompt. The arrow now reaches the shell as an arrow.
+- In find, Browse and the palette editor, `esc` and a letter you type right after it are now `esc` and then that letter as well. Before, a letter within 30 ms of `esc` was read as alt with it: `esc` then `c` in find's settings saved them and searched again, `esc` then `v` attached the picture on your clipboard, and `esc` then `u` in Browse started an update.
 
 ## 1.2.126
 

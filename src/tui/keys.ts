@@ -116,6 +116,17 @@ export function lineStep(key: string, letters = false): -1 | 1 | undefined {
   return LINES.get(key) ?? (letters ? LINE_LETTERS.get(key) : undefined)
 }
 
+export function pageStep(name: string | undefined, size: number): number | undefined {
+  const steps = new Map([
+    ['home', Number.NEGATIVE_INFINITY],
+    ['end', Number.POSITIVE_INFINITY],
+    ['pgup', -size],
+    ['pgdn', size],
+  ])
+
+  return name === undefined ? undefined : steps.get(name)
+}
+
 const NOT_TEXT = 8 | 16 | 32
 
 const LOCKS = 64 | 128

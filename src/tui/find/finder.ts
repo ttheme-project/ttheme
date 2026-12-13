@@ -39,6 +39,7 @@ import { Help } from '../help.ts'
 import { CELL_QUERY, CellProbe, type Inbound, lineStep, type Mouse } from '../keys.ts'
 import { type Action, ANY, dispatch } from '../kit/action.ts'
 import type { Component, Snapshot } from '../kit/component.ts'
+import { dialog, form, listbox, textbox } from '../kit/components.ts'
 import { FOCUS, HIDE_CURSOR, NO_WRAP, PASTES, pointing, type Terminal, within } from '../terminal.ts'
 import { type Hit, spotOf } from '../zones.ts'
 import { LOCAL, type Start, typedDrop } from './attach.ts'
@@ -636,22 +637,18 @@ export class Finder {
 
     switch (layer.on) {
       case 'closing':
-        return { id: 'closing', role: 'dialog', actions: [this.quitAction(true)] }
+        return dialog('closing', [this.quitAction(true)])
       case 'account':
-        return {
-          id: 'account',
-          role: 'form',
+        return form('account', [...this.sessionActions(), ...this.accountActions(layer.account)], {
           value: layer.account.focus,
           text: layer.account.typed,
-          actions: [...this.sessionActions(), ...this.accountActions(layer.account)],
-        }
-      case 'help':
-        return {
-          id: 'help',
-          role: 'dialog',
-          text: layer.help.filter.value,
-          actions: [...this.sessionActions(), ...layer.help.actions],
-        }
+        })
+      case 'help': {
+        const help = layer.help.component()
+
+        return { ...help, actions: [...this.sessionActions(), ...help.actions] }
+      }
+
       case 'query':
         return this.queryOf(layer.query)
       case 'panel':
@@ -660,28 +657,28 @@ export class Finder {
     }
 
     if (this.cols < MIN.cols || this.rows < MIN.rows) {
-      return {
-        id: 'small',
-        role: 'dialog',
-        actions: [
-          ...this.sessionActions(),
-          this.pasteAction(),
-          { name: 'back', keys: ['esc'], run: () => this.installing.leave(2) },
-        ],
-      }
+      return dialog('small', [
+        ...this.sessionActions(),
+        this.pasteAction(),
+        { name: 'back', keys: ['esc'], run: () => this.installing.leave(2) },
+      ])
     }
 
     const tile = view.tiles[view.focus]
-    const value = tile ? String(tile.key) : undefined
+    const value = tile ? String(tile.key) : ''
 
     if (layer.on === 'grid') {
-      return {
-        id: 'grid',
-        role: 'listbox',
-        value,
+      const tiles = {
+        value: () => value,
         items: () => view.tiles.map((one) => ({ value: String(one.key), label: `${one.site} ${one.id}` })),
-        actions: [...this.sessionActions(), this.pasteAction(), this.helpAction(), ...this.gridActions()],
       }
+
+      return listbox('grid', tiles, [
+        ...this.sessionActions(),
+        this.pasteAction(),
+        this.helpAction(),
+        ...this.gridActions(),
+      ])
     }
 
     const actions = [
@@ -693,51 +690,38 @@ export class Finder {
     ]
 
     if (layer.on === 'tune') {
-      return {
-        id: 'tune',
-        role: 'form',
+      return form('tune', actions, {
         value: String(layer.field),
         items: () => TUNE_ROWS.map(({ label }, field) => ({ value: String(field), label })),
-        actions,
-      }
+      })
     }
 
     const at = linkFocus(view)
     const links = creditLinks(view.info)
 
     if (at !== undefined) {
-      return {
-        id: 'links',
-        role: 'listbox',
-        value: links[at],
-        items: () => links.map((url) => ({ value: url, label: url })),
-        actions,
-      }
+      const credits = { value: () => links[at] ?? '', items: () => links.map((url) => ({ value: url, label: url })) }
+
+      return listbox('links', credits, actions)
     }
 
-    return { id: 'try', role: 'form', value, actions }
+    return form('try', actions, { value })
   }
 
   private queryOf(query: Query): Component {
     const shown = query.suggest
     const picked = shown?.pick === undefined ? undefined : shown.list[shown.pick]
 
-    return {
-      id: 'query',
-      role: 'textbox',
+    return textbox('query', query.text, [...this.sessionActions(), this.pasteAction(), ...this.tags.editActions()], {
       value: picked?.value,
-      text: query.text,
       items: () => (shown?.list ?? []).map((suggestion) => ({ value: suggestion.value, label: suggestion.value })),
-      actions: [...this.sessionActions(), this.pasteAction(), ...this.tags.editActions()],
-    }
+    })
   }
 
   private settingsOf(panel: Panel): Component {
     const settings = this.view.settings
 
-    return {
-      id: 'settings',
-      role: 'form',
+    return form('settings', [...this.sessionActions(), ...this.settings.panelActions()], {
       value: String(panel.at),
       text: panel.typing,
       items: () =>
@@ -746,8 +730,7 @@ export class Finder {
 
           return row ? [{ value: String(index), label: row.label }] : []
         }),
-      actions: [...this.sessionActions(), ...this.settings.panelActions()],
-    }
+    })
   }
 
   private sessionActions(): Action[] {

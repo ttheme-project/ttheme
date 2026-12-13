@@ -82,6 +82,7 @@ import { Help } from './help.ts'
 import { lineStep } from './keys.ts'
 import { type Action, ANY, dispatch } from './kit/action.ts'
 import type { Component, Item, Snapshot as ScreenSnapshot } from './kit/component.ts'
+import { dialog, form, listbox, textbox } from './kit/components.ts'
 
 const ROWS = BASE.length + PAIRS.length
 
@@ -600,26 +601,24 @@ export class PaletteEditor {
 
     switch (modal?.kind) {
       case 'help':
-        return { id: 'help', role: 'dialog', text: modal.help.filter.value, actions: modal.help.actions }
+        return modal.help.component()
       case 'quit':
-        return { id: 'quit', role: 'dialog', value: modal.focus, actions: this.quitActions(modal.focus) }
+        return dialog('quit', this.quitActions(modal.focus), { value: modal.focus })
       case 'type':
-        return { id: 'hex', role: 'textbox', text: modal.text, actions: this.hexActions(modal.text) }
+        return textbox('hex', modal.text, this.hexActions(modal.text))
       case 'open': {
         const choices = this.choices()
 
-        return {
-          id: 'open',
-          role: 'listbox',
-          value: choices[modal.pick]?.name ?? '',
-          text: modal.filter,
+        const names = {
+          value: () => choices[modal.pick]?.name ?? '',
           items: () => choices.map(({ name }) => ({ value: name, label: name })),
-          actions: this.openActions(modal),
         }
+
+        return listbox('open', names, this.openActions(modal), { text: modal.filter })
       }
 
       case 'menu':
-        return { id: modal.menu, role: 'listbox', value: String(modal.entry), actions: this.menuActions(modal) }
+        return dialog(modal.menu, this.menuActions(modal), { value: String(modal.entry) })
       default:
         return this.baseOf([...this.preludeActions(), ...this.modeActions()])
     }
@@ -627,27 +626,19 @@ export class PaletteEditor {
 
   private baseOf(actions: Action[]): Component {
     if (this.tuning) {
-      return { id: 'tune', role: 'form', value: String(this.channel), text: this.hexAt(this.slot()), actions }
+      return form('tune', actions, { value: String(this.channel), text: this.hexAt(this.slot()) })
     }
 
     if (this.mode === 'seeds') {
-      return {
-        id: 'seeds',
-        role: 'form',
+      return form('seeds', actions, {
         value: SEED_FIELDS[this.field]?.key ?? '',
         items: () => SEED_FIELDS.map(({ key, label }) => ({ value: key, label })),
-        actions,
-      }
+      })
     }
 
-    return {
-      id: this.base() === 'inspect' ? 'inspect' : 'slots',
-      role: 'listbox',
-      value: String(this.slot()),
-      items: () => this.slotItems(),
-      seek: ['bright', 'normal'],
-      actions,
-    }
+    const slots = { value: () => String(this.slot()), items: () => this.slotItems() }
+
+    return listbox(this.base() === 'inspect' ? 'inspect' : 'slots', slots, actions, { seek: ['bright', 'normal'] })
   }
 
   private slotItems(): Item[] {

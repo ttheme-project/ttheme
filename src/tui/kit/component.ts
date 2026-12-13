@@ -34,8 +34,9 @@ interface Shown {
   actions: { name: string; keys: readonly string[] }[]
 }
 
-function shown({ actions, items, ...rest }: Component): Shown {
+function shown(screen: string, { id, actions, items, ...rest }: Component): Shown {
   return {
+    id: `${screen}/${id}`,
     ...rest,
     ...(items ? { items: items() } : {}),
     actions: actions.filter((action) => live(action)).map(({ name, keys }) => ({ name, keys })),
@@ -59,8 +60,8 @@ export function record(file: string | undefined, snapshot: Snapshot): void {
         pid: process.pid,
         keys: keysHandled(),
         screen: snapshot.screen,
-        focused: snapshot.focused,
-        components: snapshot.components.map(shown),
+        focused: `${snapshot.screen}/${snapshot.focused}`,
+        components: snapshot.components.map((component) => shown(snapshot.screen, component)),
       })}\n`,
     )
   } catch {}

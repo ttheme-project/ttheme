@@ -5,11 +5,13 @@ import { need } from '../core/need.ts'
 import { cells, characters, containsText } from '../core/text.ts'
 import { isBuiltin, OFFICIAL, publisherOf, slugOf } from '../core/theme.ts'
 import * as wording from '../messages/tui/palette-prompt.ts'
+import { navigation, typing } from './behaviors.ts'
 import { Field } from './field.ts'
 import { capped } from './keycaps.ts'
-import { type Inbound, lineStep } from './keys.ts'
-import { type Action, ANY, dispatch } from './kit/action.ts'
+import type { Inbound } from './keys.ts'
+import { type Action, dispatch } from './kit/action.ts'
 import type { Item, Snapshot } from './kit/component.ts'
+import { listbox } from './kit/components.ts'
 import { chase } from './motion.ts'
 import { moreOf, SEP } from './parts.ts'
 import { Inline } from './screen.ts'
@@ -323,17 +325,6 @@ export function stepRow(at: number, delta: number, count: number, rule: (i: numb
   }
 
   return wrap && Math.abs(delta) === 1 ? (over < 0 ? last : 0) : next - step
-}
-
-export function pageStep(name: string | undefined, size: number): number | undefined {
-  const steps = new Map([
-    ['home', Number.NEGATIVE_INFINITY],
-    ['end', Number.POSITIVE_INFINITY],
-    ['pgup', -size],
-    ['pgdn', size],
-  ])
-
-  return name === undefined ? undefined : steps.get(name)
 }
 
 function ruled<X extends Extra>(rows: Row<X>[]): Row<X>[] {
@@ -1207,34 +1198,23 @@ export class PalettePrompt {
   }
 
   private readonly actions: readonly Action[] = [
+    ...navigation({ move: (delta) => this.list.move(delta), page: () => this.list.maxItems }),
     { name: 'cancel', keys: ['esc', 'ctrl-c'], run: () => this.end('cancel') },
     { name: 'submit', keys: ['enter'], run: () => this.submit() },
-    { name: 'move', keys: ['down', 'up', 'ctrl-j', 'ctrl-k'], run: (key) => this.list.move(lineStep(key) ?? 0) },
     { name: 'open', keys: ['right'], run: () => this.list.fold(true) },
     { name: 'collapse', keys: ['left'], run: () => this.list.fold(false) },
-    {
-      name: 'page',
-      keys: ['pgdn', 'pgup', 'home', 'end'],
-      run: (key) => this.list.move(pageStep(key, this.list.maxItems) ?? 0),
-    },
     { name: 'pick', keys: [' '], run: () => this.list.pick() },
-    { name: 'type', keys: [ANY], run: (key) => this.typed(key) },
+    typing(
+      (key) => this.field.key(key),
+      () => this.list.setFilter(this.field.value),
+    ),
   ]
 
   describe(): Snapshot {
     return {
       screen: 'pick',
       focused: 'palettes',
-      components: [
-        {
-          id: 'palettes',
-          role: 'listbox',
-          value: this.list.value(),
-          text: this.field.value,
-          items: () => this.list.items(),
-          actions: this.actions,
-        },
-      ],
+      components: [listbox('palettes', this.list, this.actions, { text: this.field.value })],
     }
   }
 
@@ -1249,16 +1229,6 @@ export class PalettePrompt {
     } else {
       this.state = 'submit'
     }
-  }
-
-  private typed(key: string): boolean {
-    if (!this.field.key(key)) {
-      return false
-    }
-
-    this.list.setFilter(this.field.value)
-
-    return true
   }
 
   private frame(): string[] {

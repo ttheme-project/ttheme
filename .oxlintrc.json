@@ -301,6 +301,7 @@
     {
       "files": [
         "src/tui/ansi.ts",
+        "src/tui/behaviors.ts",
         "src/tui/field.ts",
         "src/tui/keycaps.ts",
         "src/tui/keys.ts",
@@ -326,6 +327,7 @@
                   "./*",
                   "./*/**",
                   "!./ansi.ts",
+                  "!./behaviors.ts",
                   "!./field.ts",
                   "!./keycaps.ts",
                   "!./keys.ts",
@@ -368,6 +370,7 @@
                   "./*",
                   "./*/**",
                   "!./ansi.ts",
+                  "!./behaviors.ts",
                   "!./field.ts",
                   "!./keycaps.ts",
                   "!./keys.ts",

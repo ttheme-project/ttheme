@@ -5,14 +5,16 @@ import { marksOf } from '../../core/mark.ts'
 import { inert } from '../../core/text.ts'
 import * as say from '../../messages/tui/browse.ts'
 import type { Tone } from '../bar.ts'
+import { clearing, navigation, typing } from '../behaviors.ts'
 import { Field } from '../field.ts'
 import { Help } from '../help.ts'
 import { HUB_UPDATE, type HubTab, hubGoto, hubTo } from '../hub.ts'
-import { lineStep, type Mouse } from '../keys.ts'
+import type { Mouse } from '../keys.ts'
 import { type Action, ANY, dispatch } from '../kit/action.ts'
 import type { Component, Snapshot } from '../kit/component.ts'
+import { dialog, form, listbox } from '../kit/components.ts'
 import type { ReleaseLine } from '../notice.ts'
-import { PaletteList, pageStep, paletteExample, type RowSpot, type Scroll, SearchHint } from '../palette-prompt.ts'
+import { PaletteList, paletteExample, type RowSpot, type Scroll, SearchHint } from '../palette-prompt.ts'
 import { type Paint, painter } from '../style.ts'
 import { type Hit, spotOf } from '../zones.ts'
 import { MIN_ITEMS, more } from './draw.ts'
@@ -269,33 +271,26 @@ export class Browse {
     const modal = this.modal
 
     if (modal?.kind === 'help') {
-      return { id: 'help', role: 'dialog', text: modal.help.filter.value, actions: modal.help.actions }
+      return modal.help.component()
     }
 
     if (modal?.kind === 'leave') {
-      return { id: 'leave', role: 'dialog', actions: this.leaveActions(modal.to) }
+      return dialog('leave', this.leaveActions(modal.to))
     }
 
     if (modal?.kind === 'remove') {
-      return { id: 'remove', role: 'dialog', actions: this.removeActions(modal.marketplace) }
+      return dialog('remove', this.removeActions(modal.marketplace))
     }
 
     if (this.reviewing()) {
-      return { id: 'review', role: 'dialog', actions: this.reviewActions() }
+      return dialog('review', this.reviewActions())
     }
 
     switch (this.place) {
       case 'search':
-        return {
-          id: 'search',
-          role: 'listbox',
-          value: this.search.results.value(),
-          text: this.search.query.value,
-          items: () => this.search.results.items(),
-          actions: this.searchActions(),
-        }
+        return listbox('search', this.search.results, this.searchActions(), { text: this.search.query.value })
       case 'form':
-        return { id: 'add', role: 'form', text: this.form.address.value, actions: this.formActions() }
+        return form('add', this.formActions(), { text: this.form.address.value })
       default:
         return this.listOf(this.place === 'panel')
     }
@@ -304,52 +299,52 @@ export class Browse {
   private listOf(panel: boolean): Component {
     const list = panel ? this.panel.inside : this.list
 
-    return {
-      id: panel ? 'palettes' : 'marketplaces',
-      role: 'listbox',
-      value: list.value(),
-      text: this.field.value,
-      items: () => list.items(),
-      actions: this.listActions(panel),
-    }
+    return listbox(panel ? 'palettes' : 'marketplaces', list, this.listActions(list, panel), { text: this.field.value })
   }
 
-  private listActions(panel: boolean): Action[] {
+  private listActions(list: PaletteList<Row>, panel: boolean): Action[] {
     return [
+      ...navigation({ move: (delta) => this.move(delta), page: () => list.page() }),
       this.updateAction(),
       { name: 'select', keys: ['enter'], run: () => this.select(panel) },
-      { name: 'clear', keys: ['esc', 'ctrl-u'], enabled: () => this.field.value !== '', run: () => this.clear() },
+      clearing(
+        () => this.field.value,
+        () => this.clear(),
+      ),
       { name: 'back', keys: ['esc'], run: () => (panel ? this.back() : this.leave(undefined)) },
       this.helpAction(),
-      this.pageAction(panel ? this.panel.inside : this.list),
-      this.moveAction(),
       { name: 'open', keys: ['right'], run: () => this.forward(panel) },
       { name: 'collapse', keys: ['left'], run: () => this.collapse(panel) },
       this.switchAction(),
       { name: 'pick', keys: [' '], run: () => this.pickRow(panel) },
       { name: 'renew', keys: ['ctrl-r'], run: () => this.renew(panel) },
-      { name: 'type', keys: [ANY], run: (key) => this.typeFilter(key) },
+      typing(
+        (key) => this.field.key(key),
+        () => this.typed(),
+      ),
     ]
   }
 
   private searchActions(): Action[] {
+    const results = this.search.results
+
     return [
+      ...navigation({ move: (delta) => this.move(delta), page: () => results.page() }),
       this.updateAction(),
       { name: 'select', keys: ['enter'], run: () => this.take(true) },
       { name: 'pick', keys: [' '], run: () => this.take(false) },
-      {
-        name: 'clear',
-        keys: ['esc', 'ctrl-u'],
-        enabled: () => this.search.query.value !== '',
-        run: () => this.search.clear(),
-      },
+      clearing(
+        () => this.search.query.value,
+        () => this.search.clear(),
+      ),
       { name: 'back', keys: ['esc', 'left'], run: () => this.closeSearch() },
       this.helpAction(),
-      this.pageAction(this.search.results),
-      this.moveAction(),
       this.switchAction(),
       { name: 'reload', keys: ['ctrl-r'], run: () => this.search.load() },
-      { name: 'type', keys: [ANY], run: (key) => this.typeQuery(key) },
+      typing(
+        (key) => this.search.query.key(key),
+        () => this.search.typed(),
+      ),
     ]
   }
 
@@ -361,7 +356,10 @@ export class Browse {
       this.switchAction(),
       { name: 'busy', keys: [ANY], enabled: () => this.form.fetching(), run: () => true },
       { name: 'submit', keys: ['enter'], run: () => this.submit() },
-      { name: 'type', keys: [ANY], run: (key) => this.typeAddress(key) },
+      typing(
+        (key) => this.form.address.key(key),
+        () => this.form.edited(),
+      ),
     ]
   }
 
@@ -409,18 +407,6 @@ export class Browse {
 
   private helpAction(): Action {
     return { name: 'help', keys: ['?'], run: () => this.openHelp() }
-  }
-
-  private pageAction(list: PaletteList<Row>): Action {
-    return {
-      name: 'page',
-      keys: ['pgdn', 'pgup', 'home', 'end'],
-      run: (key) => this.move(pageStep(key, list.page()) ?? 0),
-    }
-  }
-
-  private moveAction(): Action {
-    return { name: 'move', keys: ['down', 'up', 'ctrl-j', 'ctrl-k'], run: (key) => this.move(lineStep(key) ?? 0) }
   }
 
   private switchAction(): Action {
@@ -485,36 +471,6 @@ export class Browse {
     if (panel) {
       this.panel.renew()
     }
-  }
-
-  private typeFilter(key: string): boolean {
-    if (!this.field.key(key)) {
-      return false
-    }
-
-    this.typed()
-
-    return true
-  }
-
-  private typeQuery(key: string): boolean {
-    if (!this.search.query.key(key)) {
-      return false
-    }
-
-    this.search.typed()
-
-    return true
-  }
-
-  private typeAddress(key: string): boolean {
-    if (!this.form.address.key(key)) {
-      return false
-    }
-
-    this.form.edited()
-
-    return true
   }
 
   private answerLeave(yes: boolean | undefined, to: number | undefined): void {

@@ -13,10 +13,12 @@ import {
 } from '../messages/tui/help.ts'
 import { fit, pieces } from './ansi.ts'
 import type { Bar, Hint } from './bar.ts'
+import { clearing, navigation, typing } from './behaviors.ts'
 import { Field } from './field.ts'
 import { capped } from './keycaps.ts'
-import { lineStep } from './keys.ts'
-import { type Action, ANY, dispatch } from './kit/action.ts'
+import { type Action, dispatch } from './kit/action.ts'
+import type { Component } from './kit/component.ts'
+import { listbox } from './kit/components.ts'
 import { boxEdge, boxed, boxTitle, moreOf } from './parts.ts'
 import { LOOKS, MARKS, type Paint } from './style.ts'
 import { cover, spotGuard, unzoned, zone } from './zones.ts'
@@ -98,11 +100,19 @@ export class Help {
   private said: Answer = 'stay'
 
   readonly actions: readonly Action[] = [
-    { name: 'clear', keys: ['esc'], enabled: () => this.filter.value !== '', run: () => this.clear() },
+    ...navigation({ move: (delta) => this.step(delta) }),
+    clearing(
+      () => this.filter.value,
+      () => this.clear(),
+      ['esc'],
+    ),
     { name: 'close', keys: ['?', 'esc'], run: () => this.say('close') },
-    { name: 'move', keys: ['down', 'up', 'ctrl-j', 'ctrl-k'], run: (key) => this.step(lineStep(key) ?? 0) },
     { name: 'run', keys: ['enter'], run: () => this.say(this.chosen() ? 'run' : 'stay') },
-    { name: 'filter', keys: [ANY], run: (key) => this.type(key) },
+    typing(
+      (key) => this.filter.key(key),
+      () => this.settle(),
+      'filter',
+    ),
   ]
 
   constructor(topics: Topic[], legend: Legend = []) {
@@ -125,6 +135,18 @@ export class Help {
     return topic?.run ? topic : undefined
   }
 
+  component(): Component {
+    return listbox(
+      'help',
+      {
+        value: () => String(this.at),
+        items: () => this.shown().map((topic, at) => ({ value: String(at), label: topic.does })),
+      },
+      this.actions,
+      { text: this.filter.value },
+    )
+  }
+
   key(key: string): Answer {
     this.said = 'stay'
     dispatch(this.actions, key)
@@ -134,16 +156,6 @@ export class Help {
 
   private say(answer: Answer): void {
     this.said = answer
-  }
-
-  private type(key: string): boolean {
-    if (!this.filter.key(key)) {
-      return false
-    }
-
-    this.settle()
-
-    return true
   }
 
   private clear(): void {

@@ -105,7 +105,7 @@ __tt_pv_snap() {
   local where=preview
   [[ $mode == pin ]] && where=pin
   local line="{\"seq\":$(( ++__tt_pv_snaps )),\"pid\":$$,\"keys\":$__tt_pv_keys,\"screen\":\"$where\""
-  __tt_pv_js $id; line+=",\"focused\":$REPLY,\"components\":[{\"id\":$REPLY,\"role\":\"$role\""
+  __tt_pv_js $where/$id; line+=",\"focused\":$REPLY,\"components\":[{\"id\":$REPLY,\"role\":\"$role\""
   [[ -n $value ]] && { __tt_pv_js $value; line+=",\"value\":$REPLY" }
   [[ -n $text ]] && { __tt_pv_js $text; line+=",\"text\":$REPLY" }
   [[ -n $items ]] && line+=",\"items\":[$items]"

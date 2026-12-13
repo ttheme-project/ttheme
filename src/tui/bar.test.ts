@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { test } from 'node:test'
+import { shellText } from '../../tests/shell.ts'
 import { cells } from '../core/text.ts'
-import { ROOT } from '../root.ts'
 import { barLine } from './bar.ts'
 import { useCaps } from './keycaps.ts'
 import type { ReleaseLine } from './notice.ts'
@@ -52,7 +50,7 @@ test('a question gives up its long lead, its other keys and then its badge befor
 })
 
 function shellFunction(file: string, name: string): string {
-  const text = readFileSync(join(ROOT, 'shell', file), 'utf8')
+  const text = shellText(file)
   const found = new RegExp(`^${name}\\(\\) \\{\\n[\\s\\S]*?\\n\\}$`, 'm').exec(text)
   assert.ok(found, `${name} in shell/${file}`)
 
@@ -75,7 +73,7 @@ interface Drawn {
 }
 
 function previewBars(bars: readonly Held[], ends: readonly number[]): Drawn[] {
-  const layer = readFileSync(join(ROOT, 'shell', 'ttheme.zsh'), 'utf8')
+  const layer = shellText('ttheme.zsh')
 
   const script = [
     /^typeset -gA TTHEME_KEYCAPS=\([\s\S]*?^\)$/m.exec(layer)?.[0] ?? '',

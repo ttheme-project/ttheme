@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-
+import { shellFiles, shellText } from '../../tests/shell.ts'
 import type { PaletteEntry } from '../core/manifest.ts'
 import { detectTerminal, TERMINAL_KINDS, type Terminal, traitsOf } from '../core/terminals.ts'
 import { ROOT } from '../root.ts'
@@ -120,7 +120,7 @@ test('the shell adapters open find and repaint in part exactly where the traits 
 test('the shared layer names no terminal, and an adapter names only itself', () => {
   const terminals = TERMINAL_KINDS.filter((t) => t !== 'unknown')
   const named = (text: string) => terminals.filter((t) => new RegExp(String.raw`(?<![\w-])${t}(?![\w-])`).test(text))
-  assert.deepEqual(named(read('shell', 'ttheme.zsh') + read('shell', 'preview.zsh')), [])
+  assert.deepEqual(named(shellText('ttheme.zsh') + shellText('preview.zsh')), [])
 
   for (const shared of ['_osc.zsh', '_bg.zsh', '_startup.zsh']) {
     assert.deepEqual(named(read('shell', 'adapters', shared)), [], shared)
@@ -264,8 +264,7 @@ test('every screen clear goes through CLEAR, which iTerm2 does not push into its
     ...readdirSync(join(root, 'src'), { recursive: true, encoding: 'utf8' })
       .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'))
       .map((file) => join('src', file)),
-    ...['ttheme.zsh', 'preview.zsh', 'launch-tab.zsh'].map((file) => join('shell', file)),
-    ...readdirSync(join(root, 'shell', 'adapters')).map((file) => join('shell', 'adapters', file)),
+    ...shellFiles(),
   ]
 
   const clears = /(?:\\x1b|\\e|\\033)\[2J|(?:\\x1b|\\e|\\033)\[H(?:\\x1b|\\e|\\033)\[J/
@@ -277,8 +276,8 @@ test('every screen clear goes through CLEAR, which iTerm2 does not push into its
 
 test('every function the shell calls on its own runs under zsh defaults, whatever options a .zshrc set', () => {
   const layer = [
-    read('shell', 'ttheme.zsh'),
-    read('shell', 'preview.zsh'),
+    shellText('ttheme.zsh'),
+    shellText('preview.zsh'),
     ...readdirSync(join(root, 'shell', 'adapters')).map((file) => read('shell', 'adapters', file)),
   ].join('\n')
 

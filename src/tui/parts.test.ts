@@ -1,16 +1,14 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { test } from 'node:test'
-import { ROOT } from '../root.ts'
+import { shellText } from '../../tests/shell.ts'
 import { boxEdge, boxed } from './parts.ts'
 import { painter } from './style.ts'
 
 const p = painter(false)
 
 function shellFunction(file: string, name: string): string {
-  const text = readFileSync(join(ROOT, 'shell', file), 'utf8')
+  const text = shellText(file)
   const found = new RegExp(`^${name}\\(\\) \\{\\n[\\s\\S]*?\\n\\}$`, 'm').exec(text)
   assert.ok(found, `${name} in shell/${file}`)
 

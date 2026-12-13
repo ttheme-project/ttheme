@@ -105,6 +105,8 @@ function makeFixture(): InitPaths {
     'shell/entry.zsh': 'ttheme entry',
     'shell/entry.js': 'ttheme cli entry',
     'shell/preview.zsh': 'preview',
+    'shell/layer/state.zsh': 'layer state',
+    'shell/preview/actions.zsh': 'preview actions',
     'shell/launch-tab.zsh': '#!/bin/zsh -f',
     'shell/adapters/_osc.zsh': 'osc',
     'shell/adapters/kitty.zsh': 'kitty adapter',
@@ -152,6 +154,8 @@ test('planInit places the runtime layer and touches only .zshrc', () => {
     'builtin.json',
     'ttheme.zsh',
     'preview.zsh',
+    join('layer', 'state.zsh'),
+    join('preview', 'actions.zsh'),
     join('adapters', '_osc.zsh'),
   ]) {
     assert.ok(

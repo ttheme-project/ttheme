@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { test } from 'node:test'
-import { ROOT } from '../root.ts'
+import { shellText } from '../../tests/shell.ts'
 import { VERB_SPECS } from './verbs.ts'
 
 test('the shell completes every action src/verbs.ts lists', () => {
-  const layer = readFileSync(join(ROOT, 'shell', 'ttheme.zsh'), 'utf8')
+  const layer = shellText('ttheme.zsh')
 
   for (const verb of VERB_SPECS.filter((spec) => spec.actions)) {
     const completion = new RegExp(
@@ -21,7 +19,7 @@ test('the shell completes every action src/verbs.ts lists', () => {
 })
 
 test('the shell completes every flag of the verbs it carries, and the choices of one that takes a value, as src/verbs.ts lists them', () => {
-  const layer = readFileSync(join(ROOT, 'shell', 'ttheme.zsh'), 'utf8')
+  const layer = shellText('ttheme.zsh')
   const completion = /__tt_complete\(\) \{\n([\s\S]+?)\n {2}\}\n/.exec(layer)?.[1] ?? ''
 
   const missing = VERB_SPECS.filter((verb) => !verb.hidden && verb.section !== 'setup')

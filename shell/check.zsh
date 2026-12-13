@@ -6,7 +6,7 @@ mkdir -p $HOME
 unset TERM_PROGRAM GHOSTTY_RESOURCES_DIR KITTY_WINDOW_ID WEZTERM_PANE ALACRITTY_WINDOW_ID KONSOLE_VERSION ITERM_SESSION_ID WT_SESSION WARP_TERMINAL_SESSION_UUID XDG_STATE_HOME XDG_CACHE_HOME
 tt_ver=${${(M)${(f)"$(<package.json)"}:#*\"version\":*}//[^0-9.]/}
 mkdir -p $XDG_DATA_HOME/ttheme/versions/$tt_ver $XDG_DATA_HOME/ttheme/shell
-cp -R shell/ttheme.zsh shell/preview.zsh shell/adapters $XDG_DATA_HOME/ttheme/versions/$tt_ver/
+cp -R shell/ttheme.zsh shell/preview.zsh shell/layer shell/preview shell/adapters $XDG_DATA_HOME/ttheme/versions/$tt_ver/
 cp dist/shell/palettes.zsh dist/shell/start.zsh $XDG_DATA_HOME/ttheme/shell/
 cp shell/entry.zsh $XDG_DATA_HOME/ttheme/ttheme.zsh
 ln -s versions/$tt_ver $XDG_DATA_HOME/ttheme/current

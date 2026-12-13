@@ -51,7 +51,7 @@ depends = ["build"]
 extends = "runtime"
 run = '''
 set -e
-for f in shell/*.zsh shell/adapters/*.zsh; do
+for f in shell/*.zsh shell/layer/*.zsh shell/preview/*.zsh shell/adapters/*.zsh; do
   zsh -n "$f"
 done
 zsh shell/check.zsh

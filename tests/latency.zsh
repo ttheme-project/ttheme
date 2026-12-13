@@ -48,11 +48,11 @@ home() {
   mkdir -p $h/.config/ttheme $tt $sh
   if [[ -r $src/entry.zsh ]]; then
     mkdir -p $tt/versions/$TT_VER
-    cp -R $src/ttheme.zsh $src/preview.zsh(N) $src/adapters $tt/versions/$TT_VER/
+    cp -R $src/ttheme.zsh $src/preview.zsh(N) $src/layer(N) $src/preview(N) $src/adapters $tt/versions/$TT_VER/
     cp $src/entry.zsh $tt/ttheme.zsh
     ln -s versions/$TT_VER $tt/current
   else
-    cp -R $src/ttheme.zsh $src/preview.zsh(N) $src/adapters $tt/
+    cp -R $src/ttheme.zsh $src/preview.zsh(N) $src/layer(N) $src/preview(N) $src/adapters $tt/
   fi
   cp $ROOT/dist/shell/palettes.zsh $ROOT/dist/shell/start.zsh $sh/
   setting $h 'typeset -ga TTHEME_TERMINALS=(konsole warp)' "typeset -g TTHEME_KONSOLE_BASE='ColorScheme=Breeze;UseCustomCursorColor=false'" 'typeset -g TTHEME_STARTUP=ttheme-project@ttheme/lucky-star/izumi-konata'
@@ -69,7 +69,7 @@ home() {
 
 compiled() {
   local f
-  for f in $1/*.zsh(N) $1/adapters/*.zsh(N) $1/current/*.zsh(N) $1/current/adapters/*.zsh(N); do
+  for f in $1/*.zsh(N) $1/{layer,preview,adapters}/*.zsh(N) $1/current/*.zsh(N) $1/current/{layer,preview,adapters}/*.zsh(N); do
     [[ $f == */config.zsh ]] || zcompile -UR -- $f.zwc $f
   done
 }

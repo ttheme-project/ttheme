@@ -79,6 +79,8 @@ export function planInit(opts: InitOptions, paths: InitPaths): InitPlan {
     { from: join(paths.root, 'dist', 'builtin.json'), to: 'builtin.json' },
     { from: join(paths.root, 'shell', 'ttheme.zsh'), to: 'ttheme.zsh' },
     { from: join(paths.root, 'shell', 'preview.zsh'), to: 'preview.zsh' },
+    ...copyDir(join(paths.root, 'shell', 'layer'), 'layer'),
+    ...copyDir(join(paths.root, 'shell', 'preview'), 'preview'),
     ...copyDir(join(paths.root, 'shell', 'adapters'), 'adapters'),
   ]
 

@@ -1,0 +1,146 @@
+__tt_ours() {
+  local line
+  [[ -n $TTHEME_LAYER ]] || return 0
+  {
+    while IFS= read -r line; do
+      [[ $line == 'typeset -g TTHEME_VERSION='* ]] && { [[ ${line#*=} == $TTHEME_LAYER ]]; return }
+    done
+  } < $TTHEME_HOME/shell/start.zsh 2>/dev/null
+  return 1
+}
+
+__tt_current() {
+  REPLY=${(M)${${:-$TTHEME_HOME/current}:A:t}:#<->.<->.<->}
+}
+
+__tt_behind() {
+  local REPLY
+  [[ -n $TTHEME_LAYER ]] || return 1
+  __tt_current
+  [[ -n $REPLY && $REPLY != $TTHEME_LAYER ]] || return 1
+  print -ru2 -- "ttheme: $REPLY is installed, \`exec zsh\` or a new tab runs it"
+}
+
+__tt_palettes_load() {
+  emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
+  local -a at=("")
+  zstat -F %s.%N -A at +mtime -- $TTHEME_HOME/shell/start.zsh 2>/dev/null
+  if [[ $1 != any ]] && ! __tt_ours; then
+    TTHEME_PALETTES_AT=$at[1] TTHEME_BEHIND=1
+    return 1
+  fi
+  unset TTHEME_PALETTE TTHEME_SUBJECT TTHEME_ALSO TTHEME_SHORT
+  (( ! TTHEME_PALETTES_IN )) || source $TTHEME_HOME/shell/palettes.zsh || TTHEME_PALETTES_IN=0
+  source $TTHEME_HOME/shell/start.zsh || return 1
+  TTHEME_PALETTES_AT=$at[1]
+}
+
+__tt_palettes() {
+  local -a at=("")
+  zstat -F %s.%N -A at +mtime -- $TTHEME_HOME/shell/start.zsh 2>/dev/null
+  if [[ $at[1] != "$TTHEME_PALETTES_AT" ]]; then
+    if (( ZSH_SUBSHELL )); then
+      __tt_palettes_load
+    else
+      __tt_fresh
+    fi
+  fi
+  (( TTHEME_PALETTES_IN )) && return 0
+  source $TTHEME_HOME/shell/palettes.zsh || return 1
+  TTHEME_PALETTES_IN=1
+}
+
+__tt_specs_named() {
+  local v REPLY
+  reply=()
+  for v in TTHEME_SPEC TTHEME_PIN_SPEC TTHEME_BASE_SPEC TTHEME_SSH_SPEC TTHEME_SSH_BACK; do
+    [[ -n ${(P)v} ]] || continue
+    __tt_look_of "${(P)v}"
+    [[ -n ${TTHEME_LOOK[$REPLY]}${TTHEME_PALETTE[$REPLY]} ]] && reply+=($v $REPLY)
+  done
+}
+
+__tt_respec() {
+  local spec=$TTHEME_SPEC v n worn REPLY
+  for v n in "$@"; do
+    [[ -n ${TTHEME_PALETTE[${n%:*}]} ]] || continue
+    __tt_spec_of $n
+    typeset -g $v=$REPLY
+    [[ $v == TTHEME_SPEC ]] && worn=${${TTHEME_LOOK[$n]:+$n}:-${n%:*}}
+  done
+  [[ -n $worn && -n $TTHEME_PAINTED && $TTHEME_SPEC != "$spec" ]] && __tt_active && __tt_wear "$TTHEME_SPEC" $worn
+  return 0
+}
+
+__tt_fresh() {
+  emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
+  local -a at reply
+  local was=$TTHEME_STARTUP start="$TTHEME_STARTUP ${TTHEME_PALETTE[$TTHEME_STARTUP]}" held=$TTHEME_PAINTED
+  if ! zstat -F %s.%N -A at +mtime -- $TTHEME_HOME/shell/start.zsh 2>/dev/null; then
+    [[ -e $TTHEME_HOME ]] || __tt_gone
+    return 0
+  fi
+  if [[ $at[1] != "$TTHEME_PALETTES_AT" ]]; then
+    __tt_specs_named
+    __tt_palettes_load && { __tt_respec $reply; __tt_follow "$start" && { __tt_sync; __tt_followed }; __tt_reloaded ${${1:-behind}:#woke}; [[ -z $held ]] || __tt_hold "$start" }
+    [[ -n $was && -z $TTHEME_STARTUP && -n $TTHEME_SPEC ]] && __tt_active && __tt_off_here
+  fi
+  (( TTHEME_MODE_AUTO )) && __tt_appeared
+  (( TTHEME_LOOKS_SEEN )) || { TTHEME_LOOKS_SEEN=1; __tt_looks_sync && __tt_active && __tt_dir_sync }
+  at=("")
+  zstat -F %s.%N -A at +mtime -- $TTHEME_PINS_FILE 2>/dev/null
+  [[ $at[1] == "$TTHEME_PINS_AT" ]] && return 0
+  __tt_pins_load
+  __tt_looks_sync
+  __tt_active && __tt_dir_sync
+}
+
+__tt_prompt() {
+  emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
+  [[ -z ${TTHEME_TRACE-} ]] || __tt_mark prompt
+  (( TTHEME_FRONT < 0 || ! TTHEME_RAN )) || TTHEME_FRONT=0
+  [[ -n $TTHEME_SSH_SPEC ]] && __tt_ssh_back
+  __tt_fresh
+  __tt_portal_follow
+  __tt_release
+}
+
+__tt_follow() {
+  local -i took=0
+  [[ -n $TTHEME_STARTUP && "$TTHEME_STARTUP ${TTHEME_PALETTE[$TTHEME_STARTUP]}" != "$1" && -z $TTHEME_PAINTED ]] || return 1
+  __tt_active || return 1
+  __tt_takes_default && { TTHEME_SPEC=${TTHEME_PALETTE[$TTHEME_STARTUP]} took=1 }
+  __tt_pin_forget
+  __tt_pins_load
+  __tt_dir_sync
+  (( took ))
+}
+
+__tt_hold() {
+  [[ -n $TTHEME_STARTUP && -n $TTHEME_PAINTED && $TTHEME_SPEC == "${1#* }" && "$TTHEME_STARTUP ${TTHEME_PALETTE[$TTHEME_STARTUP]}" != "$1" ]] && (( ! TTHEME_TMUX )) && __tt_active && __tt_reverts && __tt_holds || return 0
+  __tt_apply "$TTHEME_SPEC"
+}
+
+__tt_gone() {
+  local bg=${TTHEME_SPEC%% *} hook
+  TTHEME_SPEC=
+  __tt_reload
+  __tt_reset_reloaded $bg
+  __tt_bye
+  for hook in $TTHEME_HOOKS; do
+    add-zsh-hook -d ${hook%%:*} ${hook#*:}
+  done
+  TTHEME_HOOKS=()
+  (( $+functions[add-zle-hook-widget] )) && add-zle-hook-widget -d line-init __tt_line_init
+  unfunction ttheme
+}
+
+__tt_off_here() {
+  local bg=${TTHEME_SPEC%% *}
+  TTHEME_SPEC=
+  if __tt_shown "" $1 || [[ $1 == force ]]; then
+    __tt_reload
+  fi
+  __tt_unshown force
+  __tt_reset_reloaded $bg
+}

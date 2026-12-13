@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { ROOT } from '../root.ts'
+import { shellText } from '../../tests/shell.ts'
 import { alacrittyColors, alacrittyConfig, upsertAlacrittyImport } from '../terminals/alacritty.ts'
 import { removeContourDefault, upsertContourDefault } from '../terminals/contour.ts'
 import { ghosttyBlock, ghosttyOwnText } from '../terminals/ghostty.ts'
@@ -334,7 +334,7 @@ test('new pictures keep their own colors unless config.zsh names another colorin
 })
 
 test('the shell layer falls back to the same default config.zsh documents for every setting it reads', () => {
-  const layer = ['ttheme.zsh', 'preview.zsh'].map((file) => readFileSync(join(ROOT, 'shell', file), 'utf8')).join('\n')
+  const layer = ['ttheme.zsh', 'preview.zsh'].map((file) => shellText(file)).join('\n')
 
   const defaults = [...layer.matchAll(/^: \$\{(TTHEME_\w+):=(.*)\}$/gm)]
   assert.ok(defaults.length > 0)

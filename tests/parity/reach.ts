@@ -29,7 +29,7 @@ export interface ReachMap {
   walks: Record<string, WalkReach>
 }
 
-export const OBSERVED_ZSH = /^shell\/(ttheme|preview|entry)\.zsh$|^shell\/adapters\/[^/]+\.zsh$/
+export const OBSERVED_ZSH = /^shell\/(ttheme|preview|entry)\.zsh$|^shell\/(layer|preview|adapters)\/[^/]+\.zsh$/
 
 export const RECORDER = [
   'typeset -gA __pt_seen',
@@ -210,7 +210,9 @@ export function indexRepo(): Index {
     'shell/entry.zsh',
     'shell/entry.js',
     'bin/ttheme.js',
-    ...readdirSync(join(REPO, 'shell', 'adapters')).map((name) => `shell/adapters/${name}`),
+    ...['layer', 'preview', 'adapters'].flatMap((dir) =>
+      readdirSync(join(REPO, 'shell', dir)).map((name) => `shell/${dir}/${name}`),
+    ),
   ]
 
   const byHash = new Map(files.map((file) => [hash(readFileSync(join(REPO, file))), file]))

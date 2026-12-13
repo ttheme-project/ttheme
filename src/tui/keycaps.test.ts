@@ -1,14 +1,12 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { afterEach, test } from 'node:test'
-import { ROOT } from '../root.ts'
+import { shellText } from '../../tests/shell.ts'
 import { cap, capped, capsFor, KEYCAPS, MODIFIERS, useCaps } from './keycaps.ts'
 
 afterEach(() => useCaps('text'))
 
-const layer = readFileSync(join(ROOT, 'shell', 'ttheme.zsh'), 'utf8')
+const layer = shellText('ttheme.zsh')
 
 function shellFunction(name: string): string {
   const found = new RegExp(`^${name}\\(\\) \\{\\n[\\s\\S]*?\\n\\}$`, 'm').exec(layer)

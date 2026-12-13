@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { shellFiles, shellText } from '../../tests/shell.ts'
 import { loadBuiltin, loadCommons, OFFICIAL_FIXTURE } from '../cli/build.ts'
 import { contrast } from '../core/color.ts'
 import { ROOT } from '../root.ts'
@@ -29,10 +30,7 @@ const root = ROOT
 const SGR_TABLE = /^typeset -gA TTHEME_SGR=\([\s\S]*?^\)$/m
 const MARK_TABLE = /^typeset -gA TTHEME_MARKS=\(\n([\s\S]*?)^\)$/m
 
-const SHELL_FILES = [
-  ...['ttheme.zsh', 'preview.zsh', 'launch-tab.zsh'].map((file) => join('shell', file)),
-  ...readdirSync(join(root, 'shell', 'adapters')).map((file) => join('shell', 'adapters', file)),
-]
+const SHELL_FILES = [...shellFiles()]
 
 function read(...parts: string[]): string {
   return readFileSync(join(root, ...parts), 'utf8')
@@ -74,7 +72,7 @@ test('every screen takes its SGR from style.ts, and the shell layer from TTHEME_
 })
 
 test('the shell layer gives each role the SGR style.ts gives it', () => {
-  const block = read('shell', 'ttheme.zsh').match(SGR_TABLE)?.[0] ?? ''
+  const block = shellText('ttheme.zsh').match(SGR_TABLE)?.[0] ?? ''
 
   const table = Object.fromEntries(
     [...block.matchAll(/(\S+) \$'\\e\[([0-9;]*)m'/g)].map(([, key, params]) => [key, `\x1b[${params}m`]),
@@ -125,7 +123,7 @@ test('a mark means one thing', () => {
 })
 
 test('the shell layer gives each mark the glyph style.ts gives it', () => {
-  const block = read('shell', 'ttheme.zsh').match(MARK_TABLE)?.[1] ?? ''
+  const block = shellText('ttheme.zsh').match(MARK_TABLE)?.[1] ?? ''
   const table = Object.fromEntries([...block.matchAll(/(\S+) (\S+)/g)].map(([, key, glyph]) => [key, glyph]))
 
   assert.deepEqual(table, MARKS)

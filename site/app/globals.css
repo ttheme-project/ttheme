@@ -2444,12 +2444,12 @@ pill-train {
   content: '';
   position: absolute;
   inset: var(--mark-inset);
-  background: var(--mark2);
+  background: var(--mark1);
   mask: var(--mark-low) 0 0 / 100% 100% no-repeat;
 }
 
 [data-slot='palette-mark']::after {
-  background: linear-gradient(90deg, var(--mark1) var(--mark-split), var(--mark0) var(--mark-split));
+  background: linear-gradient(90deg, var(--mark2) var(--mark-split), var(--mark0) var(--mark-split));
   mask-image: var(--mark-face);
 }
 
@@ -2589,12 +2589,12 @@ pill-train {
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--mark2);
+  background: var(--mark1);
   mask: var(--mark-low) 0 0 / 100% 100% no-repeat;
 }
 
 [data-slot='tab-mark']::after {
-  background: var(--mark1);
+  background: var(--mark2);
   mask-image: var(--mark-up);
 }
 

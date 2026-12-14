@@ -13,11 +13,16 @@ const STRIP = FRAME * MOUTH_FRAMES - FRAME_GAP
 
 const BOX = `${GLYPH.x} ${GLYPH.y} ${GLYPH.width} ${GLYPH.height}`
 
-const strokeOf = (tone: 0 | 1 | 2): Stroke =>
-  need(
-    STROKES.find((stroke) => stroke.tone === tone),
-    `the mark's stroke in tone ${tone}`,
-  )
+const EYE = STROKES.filter((stroke) => stroke.tone !== 0)
+
+const MOUTH = need(
+  STROKES.find((stroke) => stroke.tone === 0),
+  "the mark's mouth",
+)
+
+const LOWER = need(EYE[0], "the mark's lower arm, drawn first")
+
+const UPPER = need(EYE[1], "the mark's upper arm, drawn over the lower")
 
 const percent = (value: number) => `${(value * 100).toFixed(2)}%`
 
@@ -40,9 +45,7 @@ function liftedOf(stroke: Stroke, share: number): Stroke {
               lifted(step.curve[2], floor, share),
             ] as const,
           }
-        : 'line' in step
-          ? { line: lifted(step.line, floor, share) }
-          : step,
+        : { line: lifted(step.line, floor, share) },
     ),
   }
 }
@@ -122,27 +125,26 @@ function mouths(mouth: Stroke, shares: readonly number[]): string {
 }
 
 export function markMasks(spring: readonly number[]): string {
-  const [mouth, upper, lower] = [strokeOf(0), strokeOf(1), strokeOf(2)]
   const shares = Array.from({ length: MOUTH_FRAMES }, (_, frame) => sampled(spring, frame / (MOUTH_FRAMES - 1)))
-  const eyeEdge = Math.max(edges(upper)[1], edges(lower)[1])
-  const split = ((eyeEdge + edges(mouth)[0]) / 2 - GLYPH.x) / GLYPH.width
+  const eyeEdge = Math.max(edges(UPPER)[1], edges(LOWER)[1])
+  const split = ((eyeEdge + edges(MOUTH)[0]) / 2 - GLYPH.x) / GLYPH.width
   const left = (32 + TILE * (GLYPH.x - CENTER[0])) / 64
   const top = (32 + TILE * (GLYPH.y - CENTER[1])) / 64
   const right = 1 - left - (TILE * GLYPH.width) / 64
   const bottom = 1 - top - (TILE * GLYPH.height) / 64
 
   const vars = [
-    `--mark-low:${maskOf(ink(lower))}`,
-    `--mark-up:${maskOf(ink(upper))}`,
-    `--mark-face:${maskOf(ink(upper) + ink(mouth))}`,
-    `--mark-eye:${maskOf(ink(lower) + ink(upper))}`,
-    `--mark-mouths:${mouths(mouth, shares)}`,
+    `--mark-low:${maskOf(ink(LOWER))}`,
+    `--mark-up:${maskOf(ink(UPPER))}`,
+    `--mark-face:${maskOf(ink(UPPER) + ink(MOUTH))}`,
+    `--mark-eye:${maskOf(ink(LOWER) + ink(UPPER))}`,
+    `--mark-mouths:${mouths(MOUTH, shares)}`,
     `--mark-frames:${percent(STRIP / GLYPH.height)}`,
     `--mark-steps:steps(${MOUTH_FRAMES}, jump-none)`,
     `--mark-split:${percent(split)}`,
     `--mark-inset:${[top, right, bottom, left].map(percent).join(' ')}`,
     `--mark-aspect:${(GLYPH.width / GLYPH.height).toFixed(4)}`,
-    ...mouthBox(mouth, shares),
+    ...mouthBox(MOUTH, shares),
   ]
 
   return `:root{${vars.join(';')}}`

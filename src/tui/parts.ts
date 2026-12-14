@@ -16,13 +16,13 @@ export function tabOf(p: Paint, label: string, on: boolean, mark: (text: string)
 }
 
 export function markOf(p: Paint, inks?: readonly Hex[]): string {
-  const [mouth, upper] = inks ?? []
+  const [mouth, , front] = inks ?? []
 
   if (!p.color) {
     return ''
   }
 
-  return mouth && upper ? p.bold(`${p.fg(upper)}>${p.fg(mouth)}ω${FG_RESET}`) : p.bold(`>${p.accent('ω')}`)
+  return mouth && front ? p.bold(`${p.fg(front)}>${p.fg(mouth)}ω${FG_RESET}`) : p.bold(`>${p.accent('ω')}`)
 }
 
 const SOLID = 0.5

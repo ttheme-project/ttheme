@@ -157,7 +157,7 @@ __tt_pv_bar() {
     __tt_name_of "$applied"
     ink=(${=TTHEME_MARK_INKS[$REPLY]})
     if (( ${#ink} == 3 )); then
-      mo=${ink[1]#\#} up=${ink[2]#\#}
+      mo=${ink[1]#\#} up=${ink[3]#\#}
       printf -v mk '\e[38;2;%d;%d;%dm>\e[38;2;%d;%d;%dmω' $((16#${up:0:2})) $((16#${up:2:2})) $((16#${up:4:2})) $((16#${mo:0:2})) $((16#${mo:2:2})) $((16#${mo:4:2}))
       mk=$TTHEME_SGR[bold]$mk$TTHEME_SGR[/fg]$TTHEME_SGR[/bold]
     else

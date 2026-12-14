@@ -312,7 +312,7 @@ export function shellTables(palettes: PaletteEntry[], works: readonly Work[], co
     ...palettes.flatMap((p) => (p.other ? [entry(p, specOf(p.other))] : [])),
     ')',
     '',
-    "# each palette's mark, `>ω` (src/core/mark.ts): its cursor, selection and foreground, each lifted until it reads 3:1 on the palette's background — the hub draws the eye in the second and the mouth in the first",
+    "# each palette's mark, `>ω` (src/core/mark.ts): its cursor, selection and foreground, each lifted until it reads 3:1 on the palette's background — the hub draws the eye in the third, the upper arm's, and the mouth in the first",
     'typeset -gA TTHEME_MARK_INKS=(',
     ...palettes.map((p) => entry(p, marksOf(p.background, p.foreground, p.cursor, p.selection).join(' '))),
     ')',

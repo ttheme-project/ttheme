@@ -3,9 +3,7 @@ import { mixOk } from './oklab.ts'
 
 export type Point = readonly [number, number]
 
-type Arc = { center: Point; radius: number; from: number; to: number }
-
-type Step = { line: Point } | { arc: Arc } | { curve: readonly [Point, Point, Point] }
+type Step = { line: Point } | { curve: readonly [Point, Point, Point] }
 
 interface Stroke {
   start: Point
@@ -14,22 +12,20 @@ interface Stroke {
   tone: 0 | 1 | 2
 }
 
-const CORNER: Point = [19.49, 31.5]
-
-const TURN = Math.atan2(27.77 - 31.5, 22.82 - 19.49)
+const TIP: Point = [24.49, 31.5]
 
 export const STROKES: readonly Stroke[] = [
   {
-    start: [22.82, 27.77],
-    steps: [{ arc: { center: CORNER, radius: 5, from: TURN, to: -TURN } }, { line: [13, 44] }],
+    start: [13, 44],
+    steps: [{ line: TIP }],
     width: 8,
-    tone: 2,
+    tone: 1,
   },
   {
     start: [13, 19],
-    steps: [{ line: [22.82, 27.77] }],
+    steps: [{ line: TIP }],
     width: 8,
-    tone: 1,
+    tone: 2,
   },
   {
     start: [34.55, 37.84],
@@ -77,30 +73,30 @@ export const TILE = 0.92
 export const APP = 0.85
 
 export const PIXELS: readonly (readonly [number, number, 0 | 1 | 2, number])[] = [
-  [3, 4, 1, 0.6],
-  [4, 4, 1, 1],
-  [5, 4, 1, 0.5],
-  [4, 5, 1, 0.6],
-  [5, 5, 1, 1],
-  [6, 5, 1, 0.5],
-  [5, 6, 1, 0.6],
-  [6, 6, 1, 1],
-  [7, 6, 1, 0.4],
-  [5, 7, 1, 0.25],
-  [6, 7, 1, 1],
+  [3, 4, 2, 0.6],
+  [4, 4, 2, 1],
+  [5, 4, 2, 0.5],
+  [4, 5, 2, 0.6],
+  [5, 5, 2, 1],
+  [6, 5, 2, 0.5],
+  [5, 6, 2, 0.6],
+  [6, 6, 2, 1],
+  [7, 6, 2, 0.4],
+  [5, 7, 2, 0.25],
+  [6, 7, 2, 1],
   [7, 7, 2, 1],
-  [5, 8, 2, 0.25],
-  [6, 8, 2, 1],
+  [5, 8, 1, 0.25],
+  [6, 8, 1, 1],
   [7, 8, 2, 1],
-  [5, 9, 2, 0.6],
-  [6, 9, 2, 1],
-  [7, 9, 2, 0.4],
-  [4, 10, 2, 0.6],
-  [5, 10, 2, 1],
-  [6, 10, 2, 0.5],
-  [3, 11, 2, 0.6],
-  [4, 11, 2, 1],
-  [5, 11, 2, 0.5],
+  [5, 9, 1, 0.6],
+  [6, 9, 1, 1],
+  [7, 9, 1, 0.4],
+  [4, 10, 1, 0.6],
+  [5, 10, 1, 1],
+  [6, 10, 1, 0.5],
+  [3, 11, 1, 0.6],
+  [4, 11, 1, 1],
+  [5, 11, 1, 0.5],
   [9, 9, 0, 1],
   [13, 9, 0, 1],
   [9, 10, 0, 1],
@@ -112,20 +108,12 @@ export const PIXELS: readonly (readonly [number, number, 0 | 1 | 2, number])[] =
 
 const cut = (value: number) => Math.round(value * 100) / 100
 
-function endOf({ center, radius, to }: Arc): Point {
-  return [center[0] + radius * Math.cos(to), center[1] + radius * Math.sin(to)]
-}
-
 export function pathOf({ start, steps }: Stroke): string {
   const parts = [`M${cut(start[0])} ${cut(start[1])}`]
 
   for (const step of steps) {
     if ('line' in step) parts.push(`L${cut(step.line[0])} ${cut(step.line[1])}`)
-    else if ('arc' in step) {
-      const [x, y] = endOf(step.arc)
-      const sweep = step.arc.to > step.arc.from ? 1 : 0
-      parts.push(`A${step.arc.radius} ${step.arc.radius} 0 0 ${sweep} ${cut(x)} ${cut(y)}`)
-    } else parts.push(`C${step.curve.map(([x, y]) => `${cut(x)} ${cut(y)}`).join(' ')}`)
+    else parts.push(`C${step.curve.map(([x, y]) => `${cut(x)} ${cut(y)}`).join(' ')}`)
   }
 
   return parts.join('')
@@ -144,15 +132,6 @@ export function pointsOf({ start, steps }: Stroke): Point[] {
       for (let i = 1; i <= count; i++)
         points.push([from[0] + ((x - from[0]) * i) / count, from[1] + ((y - from[1]) * i) / count])
       at = step.line
-    } else if ('arc' in step) {
-      const { center, radius, from, to } = step.arc
-
-      for (let i = 1; i <= 24; i++) {
-        const turn = from + ((to - from) * i) / 24
-        points.push([center[0] + radius * Math.cos(turn), center[1] + radius * Math.sin(turn)])
-      }
-
-      at = endOf(step.arc)
     } else {
       const [a, b, c] = step.curve
       const from = at

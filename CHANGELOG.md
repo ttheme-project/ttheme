@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The mark `>ω` draws its eye as two straight bars now: the upper one, in the palette's foreground, lies whole over the lower one, in its selection color, and its round end is the eye's point. It changes everywhere the mark shows, from ttheme.dev's header, tab icon and palette marks to the CLI's banner, `init`'s intro and its palette cards, and the README. The one-cell `>ω` in the hub's tab bar and on `init`'s palette cards now draws its `>` in the foreground too, the upper bar's color. Before, the lower arm, in the foreground, wrapped round the point and the upper one, in the selection color, ended on it, and the one-cell `>` took the selection color.
+
 ## 1.2.128
 
 - In the palette editor, **Save** is now **Apply**, which sits with **Reset**, **Picture** and **Export** in a new **Actions** section of the Colors panel: it saves the colors and uses the palette in this tab, from preview's **Edit palette**, `ttheme edit` and `ttheme new` alike. A new **Versions** panel on the right lists the colors you applied before, newest first, and the original; `[` `]` or a click load one, and `u` takes it back. Before, the buttons sat in the top bar and saving left the tab on the palette it wore.

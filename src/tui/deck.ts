@@ -138,7 +138,7 @@ function cardCell(card: Card, inks: readonly Hex[], column: number, row: number)
   if (row === 2) {
     const prompt = runOf(
       [
-        ['>', inks[1]],
+        ['>', inks[2]],
         ['ω', inks[0]],
         [` ${msg.cardCommand()}`, foreground],
       ],

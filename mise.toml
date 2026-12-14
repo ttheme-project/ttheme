@@ -307,6 +307,12 @@ description = "gather what GitHub Pages serves into pages/: the README's picture
 depends = ["build"]
 run = "rm -rf pages && bun src/cli/pages.ts pages && bun site/readme.ts pages"
 
+[tasks.brand]
+description = "draw ttheme's brand assets into a checkout of ttheme-project/brand from src/core/mark.ts, the wordmark and the default palette: the mark, the lockup and the wordmark in color for dark and light grounds and in black and white, as SVG and PNG, the app tile, the avatars and the README's pictures — `mise run brand ~/Projects/brand`"
+dir = "{{config_root}}/site"
+depends = ["build"]
+run = "bun brand.ts"
+
 [tasks.release]
 description = "bump the version, turn CHANGELOG.md's `## Unreleased` into it, tag it and push once HEAD is checked — `mise run ci` runs first unless it already passed on this very tree — then watch the release workflow publish it on npm and cut the GitHub release, and wait until npm serves it. Releases go out once a week: it refuses within six days of the last one that was not a hotfix, unless --hotfix — `mise run release patch`"
 usage = '''

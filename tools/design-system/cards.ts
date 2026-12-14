@@ -640,7 +640,11 @@ const cards: Card[] = [
           picture: null,
           palette: theme.name,
         }))
-      const asked = (castFile.evangelion as Any[]).map((member) => ({ ...member, picture: null, palette: null }))
+      const asked = ((castFile.evangelion ?? Object.values(castFile)[0] ?? []) as Any[]).map((member) => ({
+        ...member,
+        picture: null,
+        palette: null,
+      }))
       const found = await parts.CastFound({
         cast: [...holding, ...asked],
         query: 'shinji',

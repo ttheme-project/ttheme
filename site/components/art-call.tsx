@@ -143,13 +143,13 @@ export function ArtCallDialog({ lead, stickers }: { lead: Theme; stickers: Recor
             )}
           />
         </div>
-        <div class="min-h-0 overflow-y-auto overscroll-contain">
+        <div class="@container min-h-0 overflow-y-auto overscroll-contain">
           <div
             data-art-banner
             aria-hidden="true"
-            style={`--art-field:${paint(lead, (shade) => shade.cursor)};--art-ink:${paint(lead, (shade) => shade.background)}`}
+            style={`--cast:${CAST.length};--art-field:${paint(lead, (shade) => shade.cursor)};--art-ink:${paint(lead, (shade) => shade.background)}`}
           >
-            {CAST.map((member) => (
+            {CAST.map((member, at) => (
               <img
                 src={stickers[member.name]}
                 alt=""
@@ -157,7 +157,7 @@ export function ArtCallDialog({ lead, stickers }: { lead: Theme; stickers: Recor
                 height="756"
                 loading="lazy"
                 decoding="async"
-                style={`--ink-left:${member.ink[0]};--ink-right:${1410 - member.ink[1]}`}
+                style={`--tuck:${at};--ink-left:${member.ink[0]};--ink-right:${1410 - member.ink[1]}`}
               />
             ))}
             <ArtSlot />

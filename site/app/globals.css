@@ -4121,7 +4121,7 @@ label:has(> input:checked) [data-slot='tab-mark'],
 }
 
 [data-art-banner] {
-  --art-h: calc(var(--spacing) * 40);
+  --art-h: min(calc(var(--spacing) * 40 * 3 / (var(--cast) + 1)), calc((100cqi - 24px) / (var(--cast) + 1.2)));
   position: relative;
   isolation: isolate;
   display: flex;
@@ -4137,6 +4137,8 @@ label:has(> input:checked) [data-slot='tab-mark'],
    after the first tucks behind the one before it. */
 [data-art-banner] img {
   flex: none;
+  position: relative;
+  z-index: calc(var(--tuck) * -1);
   display: block;
   width: auto;
   height: var(--art-h);
@@ -4145,18 +4147,16 @@ label:has(> input:checked) [data-slot='tab-mark'],
 }
 
 [data-art-banner] img + img {
-  position: relative;
-  z-index: -1;
   margin-left: calc(var(--art-h) * (var(--ink-left) / -756 - 0.3));
 }
 
-/* The empty slot is a third sticker that the dialog slaps on each time it
+/* The empty slot is one more sticker that the dialog slaps on each time it
    opens; it tucks behind the last of the cast. Sticker paper stays white in
    every palette, as it does on the cast's own pictures. */
 [data-art-slot] {
   flex: none;
   position: relative;
-  z-index: -2;
+  z-index: calc(var(--cast) * -1);
   display: block;
   width: var(--art-h);
   height: calc(var(--art-h) * 116 / 160);
@@ -4203,12 +4203,6 @@ label:has(> input:checked) [data-slot='tab-mark'],
 @media (prefers-reduced-motion: reduce) {
   [data-art-slot] {
     animation: none;
-  }
-}
-
-@media (width < 640px) {
-  [data-art-banner] {
-    --art-h: calc(var(--spacing) * 30);
   }
 }
 

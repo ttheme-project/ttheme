@@ -1286,7 +1286,8 @@ lead-showcase > [data-site-header] {
 
 [data-lead-field] > i {
   position: absolute;
-  inset: 0;
+  inset: -12px;
+  transform: translate3d(calc(var(--px) * -5px), calc(min(var(--py), 0) * -3px), 0);
   display: block;
   clip-path: var(--notch);
 }
@@ -1347,7 +1348,10 @@ lead-showcase > [data-site-header] {
   max-width: none;
   height: min(79.55%, 56vw, 900px);
   opacity: 0;
-  translate: calc(28px + var(--px) * -16px) calc(min(var(--py), 0) * -8px);
+  translate: 28px 0;
+  transform-origin: 50% 100%;
+  transform: perspective(1600px) translate3d(calc(var(--px) * -16px), calc(min(var(--py), 0) * -8px), 0)
+    rotateY(calc(var(--px) * 2deg)) rotateX(calc(min(var(--py), 0) * -2deg));
   transition:
     opacity 360ms cubic-bezier(0.3, 0.7, 0.2, 1),
     translate 460ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -1355,7 +1359,7 @@ lead-showcase > [data-site-header] {
 
 [data-lead-sticker][data-on='true'] {
   opacity: 1;
-  translate: calc(var(--px) * -16px) calc(min(var(--py), 0) * -8px);
+  translate: none;
 }
 
 :root[data-settling] [data-lead-sticker] {
@@ -1772,6 +1776,12 @@ pill-train {
 
   [data-lead-sticker] {
     translate: 28px 0;
+    transform: none;
+  }
+
+  [data-lead-field] > i {
+    inset: 0;
+    transform: none;
   }
 
   [data-lead-sticker][data-on='true'] {
@@ -2061,7 +2071,12 @@ pill-train {
   [data-lead-sticker],
   [data-lead-sticker][data-on='true'] {
     translate: none;
+    transform: none;
     transition: opacity 100ms linear;
+  }
+
+  [data-lead-field] > i {
+    transform: none;
   }
 
   :root[data-settling] [data-lead-sticker] {

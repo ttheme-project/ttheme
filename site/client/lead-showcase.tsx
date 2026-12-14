@@ -18,6 +18,12 @@ const WIDE = '(min-width: 1180px)'
 
 const PICKS = 'input[name="lead-tab"], input[name="lead-pill"]'
 
+const STIFFNESS = 140
+
+const DAMPING = 2 * Math.sqrt(STIFFNESS)
+
+const REST = 0.0005
+
 function wake(sticker: HTMLImageElement) {
   const { src, srcset } = sticker.dataset
 
@@ -42,6 +48,9 @@ class LeadShowcase extends HTMLElement {
   #view: IntersectionObserver | null = null
   #wide: MediaQueryList | null = null
   #pointer: [number, number] = [0, 0]
+  #leaning: [number, number] = [0, 0]
+  #speed: [number, number] = [0, 0]
+  #tick = 0
   #frame = 0
   #off = () => {}
   #offMode = () => {}
@@ -98,18 +107,44 @@ class LeadShowcase extends HTMLElement {
   #point = (event: PointerEvent) => {
     if (event.pointerType !== 'mouse' || this.#holds.has('away')) return
     this.#pointer = [event.clientX / window.innerWidth - 0.5, event.clientY / window.innerHeight - 0.5]
-
-    if (this.#frame) return
-    this.#frame = requestAnimationFrame(() => {
-      this.#frame = 0
-      this.#lean(this.#pointer)
-    })
+    this.#follow()
   }
 
   #unpoint = () => {
-    cancelAnimationFrame(this.#frame)
-    this.#frame = 0
-    this.#lean([0, 0])
+    this.#pointer = [0, 0]
+    this.#follow()
+  }
+
+  #step = (now: number) => {
+    const dt = Math.min(Math.max(now - this.#tick, 0) / 1000, 1 / 30)
+    this.#tick = now
+    let settled = true
+
+    for (const axis of [0, 1] as const) {
+      const pull = STIFFNESS * (this.#pointer[axis] - this.#leaning[axis]) - DAMPING * this.#speed[axis]
+      this.#speed[axis] += pull * dt
+      this.#leaning[axis] += this.#speed[axis] * dt
+
+      if (Math.abs(this.#pointer[axis] - this.#leaning[axis]) > REST || Math.abs(this.#speed[axis]) > REST * 10) {
+        settled = false
+      }
+    }
+
+    if (settled) {
+      this.#leaning = [...this.#pointer]
+      this.#speed = [0, 0]
+      this.#frame = 0
+    } else {
+      this.#frame = requestAnimationFrame(this.#step)
+    }
+
+    this.#lean(this.#leaning)
+  }
+
+  #follow() {
+    if (this.#frame) return
+    this.#tick = performance.now()
+    this.#frame = requestAnimationFrame(this.#step)
   }
 
   #wiped = (event: AnimationEvent) => {
@@ -211,6 +246,7 @@ class LeadShowcase extends HTMLElement {
     this.#view = null
     this.#wide?.removeEventListener('change', this.#stacked)
     cancelAnimationFrame(this.#frame)
+    this.#frame = 0
     document.removeEventListener('visibilitychange', this.#hidden)
     this.#window?.removeEventListener('pointerenter', this.#enter)
     this.#window?.removeEventListener('pointerleave', this.#leave)
@@ -227,8 +263,8 @@ class LeadShowcase extends HTMLElement {
   #lean([x, y]: [number, number]) {
     const world = this.#world
 
-    world?.style.setProperty('--px', x.toFixed(3))
-    world?.style.setProperty('--py', y.toFixed(3))
+    world?.style.setProperty('--px', x.toFixed(4))
+    world?.style.setProperty('--py', y.toFixed(4))
   }
 
   #clock(): Animation | null {

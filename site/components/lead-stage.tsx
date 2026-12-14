@@ -120,7 +120,7 @@ export function LeadCredits() {
 
 function CastTabs({ cast }: { cast: Theme[] }) {
   return (
-    <div class="mx-2 flex flex-none items-center gap-1.5">
+    <div class="mx-2 flex min-w-0 items-center gap-1.5">
       <RadioGroup variant="fit" label="terminal tabs" class="flex-none">
         {cast.map((theme, at) => (
           <RadioGroupItem variant="fit" name="lead-tab" value={theme.name} checked={at === 0}>

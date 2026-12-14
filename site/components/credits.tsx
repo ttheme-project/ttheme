@@ -133,9 +133,9 @@ export function Credits({ facts }: { facts: Facts }) {
                       {credit.handle}
                     </span>
                   </StickerLink>{' '}
-                  <StickerLink href={credit.post}>
+                  <StickerLink href={credit.post ?? credit.profile}>
                     <BrandIcon icon={credit.siteIcon} class="size-3 flex-none" />
-                    <span class="sr-only">Original post</span>
+                    <span class="sr-only">{credit.post === null ? 'Profile' : 'Original post'}</span>
                   </StickerLink>
                   {credit.license === null ? null : (
                     <>

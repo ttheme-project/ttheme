@@ -11,6 +11,7 @@ export interface CastMember {
 }
 
 export const CAST: readonly CastMember[] = [
+  { name: 'hatsune-miku', face: 1061 / 756, scale: 1, stand: 0.92, edge: 286 / 756, ink: [426, 1388] },
   { name: 'souryuu-asuka-langley', face: 930 / 756, scale: 1, stand: 1, edge: 172 / 756, ink: [521, 1311] },
   { name: 'izumi-konata', face: 935 / 756, scale: 1, stand: 0.887, edge: 95 / 756, ink: [277, 1367] },
 ]
@@ -25,12 +26,26 @@ export interface StickerCredit {
   japanese: boolean
   namedOnLanding: boolean
   siteIcon: SimpleIcon
-  post: string
+  post: string | null
   license: { brand: string; icon: SimpleIcon; terms: string; url: string } | null
   after: { work: string } | null
 }
 
 export const STICKER_CREDITS: readonly StickerCredit[] = [
+  {
+    name: 'hatsune-miku',
+    who: 'Hatsune Miku',
+    verb: 'Art by',
+    artist: 'kz',
+    handle: '@majin_kz',
+    profile: 'https://x.com/majin_kz',
+    japanese: false,
+    namedOnLanding: true,
+    siteIcon: siX,
+    post: null,
+    license: null,
+    after: null,
+  },
   {
     name: 'souryuu-asuka-langley',
     who: 'Souryuu Asuka Langley',

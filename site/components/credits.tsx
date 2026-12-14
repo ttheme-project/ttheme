@@ -156,6 +156,17 @@ export function Credits({ facts }: { facts: Facts }) {
                       <span> cover</span>
                     </>
                   )}
+                  {credit.fanWork === null ? null : (
+                    <>
+                      <span>, a fan work of </span>
+                      <span class="font-medium text-foreground" translate="no" safe>
+                        {credit.fanWork.work}
+                      </span>{' '}
+                      <span lang="ja" safe>
+                        {credit.fanWork.notice}
+                      </span>
+                    </>
+                  )}
                 </li>
               ))}
             </ul>

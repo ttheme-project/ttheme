@@ -14,6 +14,7 @@ export const CAST: readonly CastMember[] = [
   { name: 'hatsune-miku', face: 1061 / 756, scale: 1, stand: 0.92, edge: 286 / 756, ink: [426, 1388] },
   { name: 'souryuu-asuka-langley', face: 930 / 756, scale: 1, stand: 1, edge: 172 / 756, ink: [521, 1311] },
   { name: 'izumi-konata', face: 935 / 756, scale: 1, stand: 0.887, edge: 95 / 756, ink: [277, 1367] },
+  { name: 'femme-soule', face: 770 / 756, scale: 1, stand: 1.1, edge: 120 / 756, ink: [456, 1384] },
 ]
 
 export interface StickerCredit {
@@ -29,6 +30,7 @@ export interface StickerCredit {
   post: string | null
   license: { brand: string; icon: SimpleIcon; terms: string; url: string } | null
   after: { work: string } | null
+  fanWork: { work: string; notice: string } | null
 }
 
 export const STICKER_CREDITS: readonly StickerCredit[] = [
@@ -45,6 +47,7 @@ export const STICKER_CREDITS: readonly StickerCredit[] = [
     post: null,
     license: null,
     after: null,
+    fanWork: null,
   },
   {
     name: 'souryuu-asuka-langley',
@@ -59,6 +62,7 @@ export const STICKER_CREDITS: readonly StickerCredit[] = [
     post: 'https://x.com/kmym97457689/status/2099432694958719085',
     license: null,
     after: null,
+    fanWork: null,
   },
   {
     name: 'izumi-konata',
@@ -78,6 +82,25 @@ export const STICKER_CREDITS: readonly StickerCredit[] = [
       url: 'https://creativecommons.org/licenses/by-nc-sa/3.0/',
     },
     after: { work: "Comp H's Vol.3" },
+    fanWork: null,
+  },
+  {
+    name: 'femme-soule',
+    who: 'Femme Soule',
+    verb: 'Art by',
+    artist: 'odyk',
+    handle: '@odyknms',
+    profile: 'https://x.com/odyknms',
+    japanese: false,
+    namedOnLanding: true,
+    siteIcon: siX,
+    post: 'https://x.com/odyknms/status/2051355658323427735',
+    license: null,
+    after: null,
+    fanWork: {
+      work: 'PUKEY GODDESS SHOT TRICK',
+      notice: '本作品は『PUKEY GODDESS SHOT TRICK』の二次創作です。',
+    },
   },
 ]
 

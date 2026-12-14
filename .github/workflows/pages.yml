@@ -33,6 +33,7 @@ jobs:
       - run: mise run pages
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          TTHEME_BUILD_OFFICIAL: fetch
       - id: compare
         if: github.event_name != 'workflow_dispatch'
         run: |

@@ -1,5 +1,5 @@
 import { NAV_DRAWER } from '@/components/nav-drawer'
-import { DraftCard, InUseCard, MENUS } from '@/components/site-menus'
+import { DraftCard, InUseCard, MENUS, NAV_ANCHOR } from '@/components/site-menus'
 import { DRAFT_KEY, type DraftLine, draftLines, STORE } from '@/lib/drafts'
 import { palettePath } from '@/lib/gallery'
 import type { MenuWork } from '@/lib/menu'
@@ -17,9 +17,15 @@ import { hide as hideDialog } from './ui/dialog'
 import { hide, show } from './ui/popover'
 import { fallback, recall } from './wear'
 
-const OPEN_MS = 120
+const OPEN_MS = 50
 
-const CLOSE_MS = 260
+const CLOSE_MS = 50
+
+const AIM_MS = 40
+
+const SLOW_PX_PER_MS = 0.1
+
+const BUFFER = 0.5
 
 const POPUPS = Object.values(MENUS)
 
@@ -48,6 +54,40 @@ function isOpen(popup: HTMLElement): boolean {
   return popup.matches(':popover-open')
 }
 
+type Point = readonly [number, number]
+
+function crosses([x, y]: Point, [xi, yi]: Point, [xj, yj]: Point): boolean {
+  return yi >= y !== yj >= y && x <= ((xj - xi) * (y - yi)) / (yj - yi) + xi
+}
+
+function inQuad(point: Point, a: Point, b: Point, c: Point, d: Point): boolean {
+  const edges = [crosses(point, a, b), crosses(point, b, c), crosses(point, c, d), crosses(point, d, a)]
+
+  return edges.filter(Boolean).length % 2 === 1
+}
+
+function inTrough([x, y]: Point, item: DOMRect, panel: DOMRect): boolean {
+  const narrow = panel.width > item.width ? item : panel
+  const top = Math.min(panel.top + 1, item.bottom - 1)
+  const bottom = Math.max(panel.top + 1, item.bottom - 1)
+
+  return x >= narrow.left && x <= narrow.right && y >= top && y <= bottom
+}
+
+function inCone([x, y]: Point, at: Point, item: DOMRect, panel: DOMRect): boolean {
+  const wider = panel.width > item.width
+  const fromRight = x > panel.right - panel.width / 2
+  const offset = wider ? BUFFER / 2 : BUFFER * 4
+  const one = wider || fromRight ? x + offset : x - offset
+  const two = !wider && fromRight ? x + offset : x - offset
+  const tip = y - BUFFER
+  const near = panel.top + BUFFER
+  const start = fromRight || wider ? near : panel.bottom
+  const end = fromRight && !wider ? panel.bottom : near
+
+  return inQuad(at, [one, tip], [two, tip], [panel.left, start], [panel.right, end])
+}
+
 function menuWork(work: SearchWork): MenuWork {
   return {
     id: work.id,
@@ -66,9 +106,25 @@ interface Wait {
   timer: number
 }
 
+interface Aim {
+  popup: HTMLElement
+  item: HTMLElement
+  from: Point
+  last: { x: number; y: number; at: number } | null
+  timer: number
+}
+
+interface Block {
+  popup: HTMLElement
+  nav: HTMLElement
+  item: HTMLElement
+}
+
 class SiteMenus extends HTMLElement {
   #wait: Wait | null = null
   #pinned: HTMLElement | null = null
+  #aim: Aim | null = null
+  #blocked: Block | null = null
 
   #moved = (event: PointerEvent) => {
     if (event.pointerType !== 'mouse') return
@@ -89,7 +145,30 @@ class SiteMenus extends HTMLElement {
     const from = popupOf(event.target)
 
     if (from && from === popupOf(event.relatedTarget)) return
+    const item = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-menu-item]') : null
+
+    if (from && item && from === this.#blocked?.popup && isOpen(from)) {
+      if (!(event.relatedTarget instanceof Node && from.contains(event.relatedTarget))) this.#aimFrom(from, item, event)
+
+      return
+    }
+
     this.#later()
+  }
+
+  #aiming = (event: PointerEvent) => {
+    const aim = this.#aim
+
+    if (!aim || event.pointerType !== 'mouse') return
+    const target = event.target
+
+    if (target instanceof Node && (aim.item.contains(target) || aim.popup.contains(target))) {
+      this.#stopAim()
+
+      return
+    }
+
+    this.#judge([event.clientX, event.clientY], true)
   }
 
   #press = (event: MouseEvent) => {
@@ -114,7 +193,11 @@ class SiteMenus extends HTMLElement {
   }
 
   #enter = (event: PointerEvent) => {
-    if (event.pointerType === 'mouse' && this.#wait?.to === 'close') this.#settle()
+    if (event.pointerType !== 'mouse') return
+
+    if (this.#wait?.to === 'close') this.#settle()
+    this.#stopAim()
+    this.#unblock()
   }
 
   #leave = (event: PointerEvent) => {
@@ -129,6 +212,11 @@ class SiteMenus extends HTMLElement {
 
     if (open) this.#pinned = reason === 'trigger-hover' ? null : popup
     else if (this.#pinned === popup) this.#pinned = null
+
+    if (open && reason === 'trigger-hover') this.#block(popup)
+    else if (open || this.#blocked?.popup === popup) this.#unblock()
+
+    if (!open && this.#aim?.popup === popup) this.#stopAim()
 
     if (open && popup.id === MENUS.builder) this.#drafts()
   }
@@ -199,6 +287,8 @@ class SiteMenus extends HTMLElement {
     }
 
     this.#settle()
+    this.#stopAim()
+    this.#unblock()
   }
 
   #popups(): HTMLElement[] {
@@ -235,6 +325,83 @@ class SiteMenus extends HTMLElement {
 
     if (!popup || this.#pinned === popup) return
     this.#wait = { to: 'close', popup, timer: window.setTimeout(() => this.#waited(), CLOSE_MS) }
+  }
+
+  #aimFrom(popup: HTMLElement, item: HTMLElement, event: PointerEvent) {
+    this.#settle()
+    this.#stopAim()
+    this.#aim = { popup, item, from: [event.clientX, event.clientY], last: null, timer: 0 }
+    document.addEventListener('pointermove', this.#aiming)
+    this.#judge([event.clientX, event.clientY], false)
+  }
+
+  #judge(at: Point, moving: boolean) {
+    const aim = this.#aim
+
+    if (!aim) return
+    window.clearTimeout(aim.timer)
+    const item = aim.item.getBoundingClientRect()
+    const panel = aim.popup.getBoundingClientRect()
+
+    if (aim.from[1] <= item.top + 1) {
+      this.#release()
+
+      return
+    }
+
+    if (inTrough(at, item, panel)) return
+
+    if ((moving && this.#slow(aim, at)) || !inCone(aim.from, at, item, panel)) {
+      this.#release()
+
+      return
+    }
+
+    aim.timer = window.setTimeout(() => this.#release(), AIM_MS)
+  }
+
+  #slow(aim: Aim, [x, y]: Point): boolean {
+    const at = performance.now()
+    const last = aim.last
+    aim.last = { x, y, at }
+
+    if (!last || at === last.at) return false
+    const elapsed = at - last.at
+
+    return (x - last.x) ** 2 + (y - last.y) ** 2 < (elapsed * SLOW_PX_PER_MS) ** 2
+  }
+
+  #release() {
+    this.#stopAim()
+    this.#unblock()
+    this.#later()
+  }
+
+  #stopAim() {
+    if (!this.#aim) return
+    window.clearTimeout(this.#aim.timer)
+    document.removeEventListener('pointermove', this.#aiming)
+    this.#aim = null
+  }
+
+  #block(popup: HTMLElement) {
+    this.#unblock()
+    const nav = document.getElementById(NAV_ANCHOR)
+    const item = this.querySelector<HTMLElement>(`[data-menu-item="${popup.id}"]`)
+
+    if (!nav || !item) return
+    nav.style.pointerEvents = 'none'
+    item.style.pointerEvents = 'auto'
+    this.#blocked = { popup, nav, item }
+  }
+
+  #unblock() {
+    const blocked = this.#blocked
+
+    if (!blocked) return
+    blocked.nav.style.removeProperty('pointer-events')
+    blocked.item.style.removeProperty('pointer-events')
+    this.#blocked = null
   }
 
   #inUse(theme: Theme | null) {

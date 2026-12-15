@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The mark `>ω` draws its eye as two straight bars now: the upper one, in the palette's foreground, lies whole over the lower one, in its selection color, and its round end is the eye's point. It changes everywhere the mark shows, from ttheme.dev's header, tab icon and palette marks to the CLI's banner, `init`'s intro and its palette cards, and the README. The one-cell `>ω` in the hub's tab bar and on `init`'s palette cards now draws its `>` in the foreground too, the upper bar's color. Before, the lower arm, in the foreground, wrapped round the point and the upper one, in the selection color, ended on it, and the one-cell `>` took the selection color.
+- On ttheme.dev, a header menu now stays open while the pointer heads down into it, even across the other menu names on the way, and the menus open and close after 50 ms. Before, passing over another name on the way switched to that menu, and the menus waited 120 ms to open and 260 ms to close.
 
 ## 1.2.128
 

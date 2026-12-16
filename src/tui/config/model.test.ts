@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { CONFIG_SETTINGS } from '../../store/wiring.ts'
 import { HUB_SWITCH } from '../hub.ts'
-import type { Effect, Name } from './fields.ts'
+import { type Effect, fieldsFor, type Name } from './fields.ts'
 import { Config } from './model.ts'
 import { configTopics } from './topics.ts'
 import type { ConfigOptions } from './types.ts'
@@ -42,6 +43,15 @@ function config(file: Partial<Record<Name, string>> = {}, more: Partial<ConfigOp
 
   return { model, saves, press, to }
 }
+
+test('Config lists every setting config.zsh holds, whatever find offers on this platform', () => {
+  assert.deepEqual(
+    fieldsFor(['light', 'dark'])
+      .map((field) => field.name)
+      .toSorted(),
+    Object.keys(CONFIG_SETTINGS).toSorted(),
+  )
+})
 
 test('a change waits until enter saves it, with the work its setting needs', async () => {
   const { model, saves, press, to } = config()

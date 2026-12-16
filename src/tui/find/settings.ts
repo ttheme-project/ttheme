@@ -12,7 +12,14 @@ import { DIGITS, pageOf, stepped } from './panel.ts'
 import type { Net } from './session.ts'
 import type { Count, FindSpot, FindView, Notice, Order, Owns, Panel, Row, Setting, SettingsView } from './types.ts'
 
-export const SETTINGS: Setting[] = [
+const REMOVE_BG: Setting = {
+  name: 'TTHEME_FIND_REMOVE_BG',
+  label: 'Remove bg',
+  about: about.removeBgAbout(),
+  choices: ['on', 'off'],
+}
+
+export const EVERY_SETTING: readonly Setting[] = [
   {
     name: 'TTHEME_FIND_RATING',
     label: 'Rating',
@@ -51,16 +58,7 @@ export const SETTINGS: Setting[] = [
     about: about.setsAbout(),
     choices: ['fold', 'show'],
   },
-  ...(canRemoveBackground()
-    ? [
-        {
-          name: 'TTHEME_FIND_REMOVE_BG',
-          label: 'Remove bg',
-          about: about.removeBgAbout(),
-          choices: ['on', 'off'],
-        },
-      ]
-    : []),
+  REMOVE_BG,
   {
     name: 'TTHEME_FIND_MIN_SCORE',
     label: 'Min score',
@@ -125,6 +123,8 @@ export const SETTINGS: Setting[] = [
       : [],
   ),
 ]
+
+export const SETTINGS: Setting[] = EVERY_SETTING.filter((setting) => setting !== REMOVE_BG || canRemoveBackground())
 
 export function initial(setting: Setting, raw: string | undefined): string {
   if (setting.multi) {

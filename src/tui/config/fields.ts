@@ -2,7 +2,7 @@ import { SITES } from '../../core/booru-sites.ts'
 import type { When } from '../../messages/tui/config.ts'
 import * as say from '../../messages/tui/config.ts'
 import { CONFIG_SETTINGS } from '../../store/wiring.ts'
-import { SETTINGS as FIND_SETTINGS, initial } from '../find/settings.ts'
+import { EVERY_SETTING as FIND_SETTINGS, initial } from '../find/settings.ts'
 import type { Setting as FindSetting } from '../find/types.ts'
 
 export type Name = keyof typeof CONFIG_SETTINGS

@@ -333,24 +333,26 @@ pasting() {
 }
 
 hovering() {
-  local name=$1 REPLY session
-  local -i from
-  TERMINAL=iterm2
+  local name=$1 REPLY session key
+  local -a keys=(' ')
+  local -i from sent
+  repeat 8; do keys+=($'\e[B'); done
+  TERMINAL=iterm2 EXTRA=(TTHEME_KEYACK=1)
   start $name
   upto '[[ $BUF == *TYPED_42* ]] && prompts && (( REPLY >= 2 ))' 5 $name || { fail "$name: no prompt within 5s"; return 1 }
   zpty -w -n sh $'ttheme\r'
-  upto '[[ $BUF == *$'"'"'\e[?1049h'"'"'*$'"'"'\e[?2026l'"'"'* ]]' 5 $name || { fail "$name: preview never drew"; return 1 }
+  upto '[[ $BUF == *$'"'"'\e[?1049h'"'"'*$'"'"'\e]7172;on'"'"'* ]]' 5 $name || { fail "$name: preview never drew"; return 1 }
   from=${#BUF}
-  zpty -w -n sh ' '
-  repeat 8; do
-    zpty -w -n sh $'\e[B'
-    upto false 0.05 $name || :
+  for key in $keys; do
+    sent=${#BUF}
+    zpty -w -n sh $key
+    upto '[[ ${BUF[sent+1,-1]} == *$'"'"'\e]7172;stay;'"'"'* ]]' 5 $name || { fail "$name: preview never drew what ${(V)key} moved to"; return 1 }
   done
   session=${BUF[from+1,-1]}
   zpty -w -n sh $'\e'
   upto '[[ $BUF == *$'"'"'\e[?1049l'"'"'*"bench> "* ]]' 5 $name || { fail "$name: preview never closed"; return 1 }
   stop
-  TERMINAL=""
+  TERMINAL="" EXTRA=()
   if [[ $name == *-switch ]]; then
     [[ $session == *$'\e]1337;SetProfile=ttheme: '* ]] ||
       { fail "$name: hovering palettes in an iTerm2 that lets the shell switch profiles never switched one, so nothing was tested"; return 1 }
@@ -381,21 +383,26 @@ hostile() {
 
 returning() {
   local name=$1 REPLY
+  local -F end
+  EXTRA=(TTHEME_KEYACK=1)
   start $name
   upto '[[ $BUF == *TYPED_42* ]] && prompts && (( REPLY >= 2 ))' 5 $name || { fail "$name: no prompt within 5s"; return 1 }
   BUF=""
   zpty -w -n sh $'ttheme\r'
-  upto '[[ $BUF == *$'"'"'\e[?1049h'"'"'*$'"'"'\e[?2026l'"'"'* ]]' 5 $name || { fail "$name: preview never drew"; return 1 }
+  upto '[[ $BUF == *$'"'"'\e[?1049h'"'"'*$'"'"'\e]7172;on'"'"'* ]]' 5 $name || { fail "$name: preview never drew"; return 1 }
   BUF=""
   zpty -w -n sh $'\t'
-  repeat 25; do
+  end=$(( EPOCHREALTIME + 5 ))
+  until [[ $BUF == *$'\e]7172;on'* ]]; do
+    (( EPOCHREALTIME < end )) || { fail "$name: preview never came back from the screen it handed the terminal to"; return 1 }
     upto false 0.015 $name || :
     zpty -w -n sh $'\e[B'
   done
-  [[ $BUF == *"now 30×10"* ]] || { fail "$name: preview came back from a screen the window was resized under still drawing for the size it had before"; return 1 }
+  [[ ${BUF%%$'\e]7172;on'*} == *"now 30×10"* ]] || { fail "$name: preview came back from a screen the window was resized under still drawing for the size it had before"; return 1 }
   zpty -w -n sh $'\e'
   upto '[[ $BUF == *$'"'"'\e[?1049l'"'"'* ]]' 5 $name || { fail "$name: preview never closed"; return 1 }
   stop
+  EXTRA=()
 }
 
 ahead() {

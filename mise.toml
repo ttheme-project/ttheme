@@ -390,8 +390,8 @@ description = "what the pre-push hook checks in place of ci, and the ci workflow
 depends = ["commits", "lint", "site:check", "test ./site ./tests/agents.test.ts ./src/terminals/index.test.ts"]
 
 [tasks."ci:shells"]
-description = "the ci workflow's checks that drive a real zsh through a pty or tmux and wait on what it draws: shell:check, the TUI screens and the cost ratchet, in a job of its own so the compilers in ci:checks never starve their waits"
-depends = ["shell:check", "tui", "costs"]
+description = "the ci workflow's checks that drive a real zsh through a pty or tmux and wait on what it draws: shell:check but the latency parts, the TUI screens and the cost ratchet, in a job of their own so the compilers in ci:checks never starve their waits; shell:latency has a job of its own, whose 5 s bound for a first prompt a runner shared with all of these overran"
+depends = ["shell:layer", "forks", "shell:ghostty", "shell:foot", "tui", "costs"]
 
 [tasks.log]
 description = "git log without the commits whose subject names the site or a release, nor Dependabot's bumps of site/ and their merges, so the CLI's history reads on its own; git log's options follow — `mise run log --oneline -20`"
@@ -407,7 +407,7 @@ depends = ["build", "bin:build", "site:install"]
 
 [tasks."ci:all"]
 hide = true
-depends = ["ci:checks", "test", "ci:shells", "parity"]
+depends = ["ci:checks", "test", "ci:shells", "shell:latency", "parity"]
 
 [tasks.ci]
 description = "everything the ci workflow runs, the parity walk after the rest: ci:build, then ci:all on past a failure, skipping each task whose sources are unchanged since it passed and printing one line for each task that passes and all of one that fails, its whole output kept for `mise tasks log <task>` — and, once it passes, marks the tree it checked, which `mise run release` then does not check again"

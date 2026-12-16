@@ -185,6 +185,27 @@ export class Terminal {
     this.write(this.claim(mode))
   }
 
+  drop(mode: Mode): void {
+    const at = this.modes.lastIndexOf(mode)
+
+    if (at === -1) {
+      return
+    }
+
+    this.modes.splice(at, 1)
+    const count = (held.get(mode) ?? 1) - 1
+
+    if (count > 0) {
+      held.set(mode, count)
+
+      return
+    }
+
+    held.delete(mode)
+    this.owned.splice(this.owned.indexOf(mode), 1)
+    this.write(mode.off)
+  }
+
   pixels(cell: Cell): void {
     pixelCell = cell
     this.hold(PIXELS)

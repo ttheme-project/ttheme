@@ -8,6 +8,7 @@ import { keyZone, zone } from './zones.ts'
 export const HUB_TABS = [
   { name: 'preview', title: hubTitle('preview') },
   { name: 'browse', title: hubTitle('browse') },
+  { name: 'config', title: hubTitle('config') },
 ] as const
 
 export type HubTab = (typeof HUB_TABS)[number]['name']

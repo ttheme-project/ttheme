@@ -1,0 +1,24 @@
+  Preview   Browse  [Config]  tab Preview
+ Config (33/33  1 to save)                                                      ~/ttheme/config.zsh
+ ╭────────────────────────────────────────────────────────────────────────────────────────────────╮
+ │ ⌕ Search… ‹hint› │
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────╯
+                                          ╭─ Blur ────────────────────────────────────────────────╮
+   Tabs                                   │ Softens the background pictures behind the text       │
+   Mode                dark               │                                                       │
+   New tabs            off                │   ○ off  Pictures stay sharp                          │
+   Tab color           on                 │   ● 1px  Pictures soften a little                     │
+   Notice              off  exported      │   ○ 2px  Pictures soften                              │
+   Pictures                               │   ○ 3px  Pictures blur                                │
+ ▌ Blur              ‹ 1px ›              │   ○ 4px  Pictures blur well                           │
+   Sticker             on                 ├───────────────────────────────────────────────────────┤
+   Colors              original           │ Saving draws every picture again                      │
+   Screens                                │ default off   was off                  TTHEME_BG_BLUR │
+   Group               work  exported     ╰───────────────────────────────────────────────────────╯
+   Sort                A-Z  exported
+   Mouse               on
+   Help box            on
+   Key symbols         text  exported
+   Search hint         typewriter
+ ↓ 23 more
+ [CONFIG (LEAVE)] Save 1 change before you leave?   y save   n discard                     esc stay

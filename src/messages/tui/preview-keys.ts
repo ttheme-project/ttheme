@@ -1,5 +1,5 @@
 export interface PreviewKey {
-  where: 'list' | 'panel' | 'sample' | 'group' | 'pick' | 'settings' | 'hub' | 'help'
+  where: 'list' | 'panel' | 'sample' | 'group' | 'pick' | 'hub' | 'help'
   group: string
   keys: string
   does: string
@@ -18,7 +18,7 @@ export function previewKeys(next: string): readonly PreviewKey[] {
     { where: 'list', group: 'Palette', keys: 'shift+enter', does: 'Use it, choosing where', onBar: true },
     { where: 'list', group: 'Finish', keys: 'esc', does: 'Cancel and put the tab back', onBar: true },
     { where: 'list', group: 'Finish', keys: 'alt+g', does: 'Group and sort the list', onBar: true },
-    { where: 'list', group: 'Finish', keys: 'alt+c', does: 'Open the settings', onBar: true },
+    { where: 'hub', group: 'Finish', keys: 'alt+c', does: 'Open the settings in Config', onBar: true },
     { where: 'hub', group: 'Finish', keys: '←→ / tab', does: `Switch to ${next}`, onBar: true },
     { where: 'panel', group: 'Move', keys: '↑↓ / j k', does: 'Move between rows', onBar: true },
     { where: 'panel', group: 'Move', keys: 'home  end', does: 'Go to the first or last row' },
@@ -53,10 +53,6 @@ export function previewKeys(next: string): readonly PreviewKey[] {
     { where: 'pick', group: 'Choose', keys: '←→ / tab', does: 'Choose where it goes' },
     { where: 'pick', group: 'Choose', keys: 'enter', does: 'Use it there' },
     { where: 'pick', group: 'Finish', keys: 'esc', does: 'Back to the list' },
-    { where: 'settings', group: 'Move', keys: '↑↓ / j k', does: 'Move between settings' },
-    { where: 'settings', group: 'Change', keys: '←→', does: 'Change the value' },
-    { where: 'settings', group: 'Finish', keys: 'enter', does: 'Save the settings' },
-    { where: 'settings', group: 'Finish', keys: 'esc', does: 'Cancel and put them back' },
     { where: 'help', group: 'Help', keys: '? / esc', does: 'Close help', onBar: true },
   ]
 }

@@ -19,10 +19,12 @@ import {
   usageOfVerb,
 } from '../messages/cli.ts'
 import { colorless } from '../terminals/osc.ts'
+import { type HubTab, hubOf } from '../tui/hub.ts'
 import { interactive } from '../tui/terminal.ts'
 import { cutOff, EXIT, emit, failureOf, InputError } from './answer.ts'
 import { runBrowse } from './browse.ts'
 import { build } from './build.ts'
+import { runConfig } from './config.ts'
 import { runCheck, runEdit, runNew, runTone, thisTab } from './craft.ts'
 import { runFind } from './find/find.ts'
 import { runBake, runFlatten, runImage } from './images.ts'
@@ -129,6 +131,14 @@ const RUNS = new Map<string, Verb['run']>([
 ])
 
 export const VERBS: Verb[] = VERB_SPECS.map((spec) => ({ ...spec, run: RUNS.get(spec.name) }))
+
+const SCREENS = new Map<HubTab, () => Promise<number>>([['config', () => runConfig()]])
+
+function screenOf(argv: readonly string[]): (() => Promise<number>) | undefined {
+  const hub = hubOf(process.env)
+
+  return hub && argv.length === 1 && argv[0] === hub ? SCREENS.get(hub) : undefined
+}
 
 type Invocation =
   | { kind: 'brief' }
@@ -256,6 +266,12 @@ export async function runCli(argv: readonly string[]): Promise<number> {
   let running: Verb | undefined
 
   try {
+    const screen = screenOf(argv)
+
+    if (screen) {
+      return await screen()
+    }
+
     const call = parse(argv)
 
     if (call.kind === 'version') {

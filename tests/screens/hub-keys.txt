@@ -1,4 +1,4 @@
- [Preview]  Browse   tab Browse
+ [Preview]  Browse   Config   tab Browse
  Preview (2/2)╭─ Help ──────────────────────────────────────────────────────────────╮
  ╭────────────│                                                                     │
  │ ⌕ Search… ‹hint› │
@@ -15,7 +15,7 @@
               │  Finish                                                             │
               │    esc                    Cancel and put the tab back               │
               │    alt+g                  Group and sort the list                   │
-              │    alt+c                  Open the settings                         │
+              │    alt+c                  Open the settings in Config               │
               │    ←→ / tab               Switch to Browse                          │
               │  Help                                                               │
               │    ? / esc                Close help                                │

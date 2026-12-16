@@ -196,10 +196,10 @@ __tt_config() {
   [[ ${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_TAB_PALETTE:='*} == "$tab" && ${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_TAB_COLOR:='*} == "$tint" ]] || { __tt_cli sync && __tt_reload }
   if [[ ${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_MODE:='*} != "$mode" ]]; then
     __tt_resync here
-    print -r -- "Open tabs take the new mode; other settings apply in new tabs ($TTHEME_CONFIG)"
+    print -r -- "Open tabs take the new mode, and every tab the other settings at its next prompt ($TTHEME_CONFIG)"
     return 0
   fi
-  print -r -- "Settings apply in new tabs ($TTHEME_CONFIG)"
+  print -r -- "Every tab takes the settings at its next prompt ($TTHEME_CONFIG)"
 }
 
 __tt_mode() {

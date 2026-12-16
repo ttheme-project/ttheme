@@ -7,6 +7,7 @@ import type { PaletteEntry } from '../../core/manifest.ts'
 import type { NameHit } from '../../core/names.ts'
 import { OFFICIAL } from '../../core/theme.ts'
 import type { Listed, ListedPalette, ListedWork, Listing } from '../../store/marketplace-index.ts'
+import { hubTo } from '../hub.ts'
 import { BrowsePanel } from './browse.ts'
 import type { BrowseIo, Marketplace } from './types.ts'
 
@@ -412,9 +413,9 @@ test('a failed update says so on its marketplace’s card, and the panel gives t
 test('inside the tabs, tab asks for the next screen at once, or first asks about what is staged', async () => {
   const clean = await drive([PLAIN_TAB], { hub: 'browse' })
   assert.equal(clean.result, 'cancel')
-  assert.equal(clean.next, 21)
+  assert.equal(clean.next, hubTo('config'))
   const back = await drive([SHIFT_TAB], { hub: 'browse' })
-  assert.equal(back.next, 21)
+  assert.equal(back.next, hubTo('preview'))
 
   const stay = await drive([...ORLA, ' ', PLAIN_TAB, '\x1b', ...APPLY], { hub: 'browse', installed: [] })
   assert.match(stay.frames, /Apply 1 change before you leave\?/)
@@ -423,7 +424,7 @@ test('inside the tabs, tab asks for the next screen at once, or first asks about
 
   const discard = await drive([...ORLA, ' ', PLAIN_TAB, 'n'], { hub: 'browse', installed: [] })
   assert.equal(discard.result, 'cancel')
-  assert.equal(discard.next, 21)
+  assert.equal(discard.next, hubTo('config'))
 
   const apply = await drive([...ORLA, ' ', PLAIN_TAB, 'y', 20, '\r'], { hub: 'browse', installed: [] })
   assert.equal(apply.result, 'submit')

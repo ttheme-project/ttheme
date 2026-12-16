@@ -291,6 +291,13 @@ export function withSetting(content: string, name: string, value: string): strin
   return `${content.replace(/\n*$/, '\n')}\n${line}\n`
 }
 
+export function withSettings(content: string, pairs: readonly (readonly [string, string])[]): string {
+  return pairs.reduce(
+    (text, [name, value]) => withSetting(isSetting(name) ? ensureSetting(text, name) : text, name, value),
+    content === '' ? configTemplate() : content,
+  )
+}
+
 export function configFile(content: string): string {
   if (content === '') {
     return configTemplate()

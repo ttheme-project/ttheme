@@ -1,7 +1,7 @@
 import { appendFileSync } from 'node:fs'
 import { type Action, keysHandled, live } from './action.ts'
 
-export type Role = 'listbox' | 'textbox' | 'dialog' | 'form'
+export type Role = 'listbox' | 'textbox' | 'dialog' | 'form' | 'radiogroup' | 'group' | 'switch' | 'spinbutton'
 
 export interface Item {
   value: string

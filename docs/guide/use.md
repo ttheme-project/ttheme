@@ -8,7 +8,7 @@ Run `ttheme` on its own. It opens Preview, where the tab shows every palette you
 installed as the cursor lands on it, so you choose by looking.
 
 ```screen title="ttheme"
- >ω   Preview   Browse   ⇧ + ⇥ Browse  ◆ izumi-konata  Lucky☆Star
+ >ω   Preview   Browse   Config   ⇥ Browse  ◆ izumi-konata  Lucky☆Star
  Preview (2/2)         work / A-Z
  ╭───────────────────────────────╮     ╭─ Picture ──────────────────────────────────────╮
  │ ⌕ Search… e.g. kita-ikuyo |…  │     │   Pictures                                 0/0 │
@@ -32,13 +32,13 @@ installed as the cursor lands on it, so you choose by looking.
                                        │    Preview palette                             │
                                        ╰────────────────────────────────────────────────╯
                                             Apply   saves and uses it in this tab
-  PREVIEW   ↩ edit   ⇧ + ↩ apply   ⌥ + c settings   ? keys                     ⎋ cancel
+  PREVIEW   ↩ edit   ⇧ + ↩ apply   ⌥ + c Config   ? keys                       ⎋ cancel
 ```
 
 - `↑` `↓` move, and the tab shows each palette the moment the cursor lands on it.
   `enter` or `space` opens a work and closes it again.
-- `←` `→` or `tab` switch between Preview and Browse, and `←` in Browse's list
-  comes back.
+- `←` `→` or `tab` switch between Preview, Browse and Config, and `←` in Browse's
+  list comes back.
 - Typing filters the list. It matches palette names, works and characters, and a
   character's names in their original language too, so `hitori` and `ひとり`
   both find `gotoh-hitori`.
@@ -54,8 +54,27 @@ installed as the cursor lands on it, so you choose by looking.
   or `esc` go back to EDIT.
 - `?` lists every key of the screen you are on, and the mouse works too: what a
   click would act on lights up under the pointer. Where the window has room, a
-  Help box keeps the other keys on screen; `TTHEME_HELP_BOX=off`, or **Help** in
-  `alt+c`, turns it off.
+  Help box keeps the other keys on screen; `TTHEME_HELP_BOX=off`, or **Help box**
+  in Config, turns it off.
+
+## Change a Setting
+
+Config, the third tab of `ttheme`, holds every setting `config.zsh` does, in
+sections: Tabs, Pictures, Screens, Updates, Find and Find sites. `tab` reaches it
+from Browse and `alt+c` from Preview. The panel beside the list explains each
+choice of the setting under the cursor, when it takes effect and its default.
+
+- `←` `→` change a setting, `space` ticks one choice of a setting that takes
+  several, and `enter` on a text or a number types it. Typing filters the list.
+- A change is marked `•` until `enter` saves every change at once; a setting at
+  its default shows dim. Leaving with changes asks whether to save them first.
+- Saving a **Mode** repaints every open tab, and a **Blur** or **Sticker** draws
+  every picture again, before Config moves on. **Mouse**, **Help box**, **Key
+  symbols** and **Search hint** change in Config at once, before you save.
+- Every open tab reads `config.zsh` again at its next prompt, so a saved setting
+  reaches them all, as one changed with `ttheme config` does.
+- A setting you export in your shell wins over the file: Config shows it as
+  exported and leaves it alone.
 
 ## This Tab, New Tabs and the Default
 
@@ -76,7 +95,7 @@ ttheme default hatsune-miku      # the default for new tabs
 - A tab only ever changes its own colors, so a palette you used there stays
   until you change it. A new default reaches open tabs where you never used a
   palette by hand at once.
-- Set `TTHEME_TAB_PALETTE` to `seq` (in `ttheme config`, or `alt+c` in `ttheme`)
+- Set `TTHEME_TAB_PALETTE` to `seq` (in `ttheme config`, or **New tabs** in Config)
   and each new tab takes the next palette: work by work, each work's characters
   in the order of its cast, then the originals. `off`, the default, keeps new
   tabs on the default palette.
@@ -98,7 +117,7 @@ ttheme system  # the system's appearance, followed as it changes
 ```
 
 A switch changes every open tab in every terminal you wired, and moves each
-palette's pictures to the new mode. `alt+c` in `ttheme` has the same setting as
+palette's pictures to the new mode. Config in `ttheme` has the same setting as
 its **Mode** row. `system` is offered where something tells ttheme about the
 system's appearance: a wired Ghostty, iTerm2, kitty, WezTerm or Contour, or on
 Linux the desktop's portal, which GNOME, KDE and darkman provide, whatever the
@@ -209,7 +228,7 @@ picture** right under it opens **find**, and `f` does from anywhere in the panel
   path, a link, or a screenshot with `ctrl+v`. PNG and JPEG work everywhere.
 
 A picture that stands on its own, cut out or already transparent, gets a white
-edge like a sticker. **Sticker** in `alt+c` or `TTHEME_BG_STICKER=off` leaves the
+edge like a sticker. **Sticker** in Config or `TTHEME_BG_STICKER=off` leaves the
 edge as it was cut. The panel's **Edge** row picks it for one picture:
 **original** draws the whole picture with its own background, **cut** the cut-out
 without the white edge and **sticker** with it. A picture keeps the edge you pick

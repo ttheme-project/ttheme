@@ -209,46 +209,6 @@ __tt_pv_gdraw() {
   pvz+=("$r $x $(( x + 16 )) gbox")
 }
 
-__tt_pv_conf() {
-  local REPLY
-  __tt_pv_act settings
-  case $REPLY in
-    quit) return 1 ;;
-    move)
-      if [[ $key == (up|k) ]]; then
-        cf=$(( cf > 1 ? cf - 1 : ${#cvars} ))
-      else
-        cf=$(( cf < ${#cvars} ? cf + 1 : 1 ))
-      fi
-      ;;
-    previous) __tt_pv_conf_step -1 ;;
-    next) __tt_pv_conf_step 1 ;;
-    save) __tt_pv_conf_save ;;
-    close) __tt_pv_unconf ;;
-    help) help=1 ;;
-  esac
-  return 0
-}
-
-__tt_pv_conf_step() {
-  local var=${cvars[cf]}
-  local -a ch=(${=cchoice[cf]})
-  local -i i=${ch[(Ie)${(P)var}]}
-  (( i += $1 ))
-  (( i >= 1 && i <= ${#ch} )) || return 0
-  __tt_pv_conf_put $var ${ch[i]}
-}
-
-__tt_pv_conf_put() {
-  [[ ${(P)1} == "$2" ]] && return 0
-  typeset -g "$1=$2"
-  case $1 in
-    TTHEME_FX) [[ -n $flt ]] || { __tt_pv_roll; gstep=8 } ;;
-    TTHEME_TAB_PALETTE) __tt_pv_canpick ;;
-    TTHEME_MOUSE) __tt_pv_pointer ;;
-  esac
-}
-
 __tt_pv_pointer() {
   if [[ $1 == off || $TTHEME_MOUSE == off ]]; then
     if [[ -n $pvmouse ]]; then
@@ -264,84 +224,23 @@ __tt_pv_pointer() {
   fi
 }
 
-__tt_pv_unconf() {
-  local -i i
-  for (( i = 1; i <= ${#cvars}; i++ )); do
-    __tt_pv_conf_put ${cvars[i]} "${csnap[i]}"
-  done
-  screen=list
-}
-
-__tt_pv_conf_job() {
-  local -i rc=0
-  (( $1 )) && { __tt_cli sync > /dev/null 2>&1 || rc=$? }
-  case $2 in
-    remode) __tt_cli sync > /dev/null 2>&1 || rc=$? ;;
-    redraw) __tt_cli redraw 2>&1 || rc=$? ;;
-  esac
-  return $rc
-}
-
-__tt_pv_conf_saved() {
-  local out=$2 tab=$pvjobkeep[1] kind=$pvjobkeep[2] saved=$pvjobkeep[3]
-  local -i rc=$3
-  pvjobkeep=()
-  if [[ -z $kind ]]; then
-    (( rc )) || __tt_reload
-    return 0
-  fi
-  if [[ $kind == remode ]]; then
-    (( rc )) || __tt_pv_remoded
-    out=$saved
-  else
+__tt_pv_reconfigured() {
+  local -a changed=("$@")
+  local -i mode=${changed[(Ie)TTHEME_MODE]} drawn=$(( ${changed[(Ie)TTHEME_BG_BLUR]} + ${changed[(Ie)TTHEME_BG_STICKER]} ))
+  if (( mode )); then
+    __tt_pv_remoded
+  elif (( drawn + ${changed[(Ie)TTHEME_TAB_PALETTE]} + ${changed[(Ie)TTHEME_TAB_COLOR]} )); then
     __tt_reload
   fi
-  bgsrc=() resized=1 bgdim=()
-  (( $+functions[__tt_bg_refresh] )) && __tt_bg_refresh $TTHEME_ORDER
-  msg=${out:-"Saved, with no pictures to draw"} msgt=300
+  if (( mode + drawn )); then
+    bgsrc=() resized=1 bgdim=()
+    (( $+functions[__tt_bg_refresh] )) && __tt_bg_refresh $TTHEME_ORDER
+  fi
+  (( ${changed[(Ie)TTHEME_MOUSE]} )) && __tt_pv_pointer
+  (( ${changed[(Ie)TTHEME_TAB_PALETTE]} )) && __tt_pv_canpick
+  (( ${changed[(Ie)TTHEME_GROUP]} + ${changed[(Ie)TTHEME_SORT]} )) && __tt_pv_regroup
+  (( ${changed[(Ie)TTHEME_FX]} )) && [[ -z $flt ]] && { __tt_pv_roll; gstep=8 }
   return 0
-}
-
-__tt_pv_conf_save() {
-  __tt_pv_behind_wait
-  local var kind="" note name REPLY
-  local -a pairs=()
-  local -i i tab
-  for (( i = 1; i <= ${#cvars}; i++ )); do
-    var=${cvars[i]}
-    [[ ${(P)var} == "${csnap[i]}" ]] || pairs+=($var "${(P)var}")
-  done
-  if (( ! ${#pairs} )); then
-    screen=list
-    return 0
-  fi
-  if __tt_config_write "${pairs[@]}"; then
-    __tt_tilde "$TTHEME_CONFIG"
-    screen=list msg="Saved  $REPLY" msgt=200
-    tab=${pairs[(Ie)TTHEME_TAB_PALETTE]}
-    if (( ${pairs[(Ie)TTHEME_MODE]} )); then
-      kind=remode
-    elif (( ${pairs[(Ie)TTHEME_BG_BLUR]} || ${pairs[(Ie)TTHEME_BG_STICKER]} )); then
-      kind=redraw
-    fi
-    (( tab )) || [[ -n $kind ]] || return 0
-    note=$msg
-    if [[ -n $kind ]]; then
-      note="Drawing the background pictures again"
-      if (( $+functions[__tt_bg_write] )); then
-        for name in ${(k)bgedit}; do
-          __tt_bg_write $name
-        done
-      fi
-      bgedit=()
-    fi
-    pvjobkeep=($tab "$kind" "$msg")
-    __tt_pv_behind '*' "" __tt_pv_conf_saved "$note" __tt_pv_conf_job $tab "$kind"
-  else
-    __tt_pv_unconf
-    __tt_tilde "$TTHEME_CONFIG"
-    msg="Could not write $REPLY" msgt=200
-  fi
 }
 
 __tt_pv_reread() {
@@ -376,80 +275,6 @@ __tt_pv_remoded() {
   __tt_reload
   [[ -n ${TTHEME_PALETTE[$p]} ]] && __tt_pv_paint "${TTHEME_PALETTE[$p]}"
   resized=1
-}
-
-__tt_pv_conf_panel() {
-  local z=$TTHEME_SGR[reset] b=$TTHEME_SGR[bold] d=$TTHEME_SGR[dim] c=$ac on=$pl var v note
-  local -a ch sh reply
-  local -i r0=$1 col=$2 end=$3 k i j r fit=1
-  (( color )) || z= b= d= c= on=
-  for (( k = 1; k <= ${#cvars}; k++ )); do
-    sh=(${=cshow[k]})
-    (( 13 + ${#${(j: :)sh}} + 2 * ${#sh} > end - col + 1 )) && fit=0
-  done
-  for (( k = 1; k <= ${#cvars}; k++ )); do
-    var=${cvars[k]} ch=(${=cchoice[k]}) sh=(${=cshow[k]})
-    i=${ch[(Ie)${(P)var}]}
-    out+=$'\e['$(( r0 + k - 1 ))';'$col'H'
-    pvz+=("$(( r0 + k - 1 )) $col $end conf $k")
-    if (( k == cf )); then
-      out+=$c$TTHEME_MARKS[focus]$z" "$b
-    elif (( color )) && [[ $mhov == (conf|confv|confs)" $k"(| *) ]]; then
-      out+=$d$TTHEME_MARKS[focus]$z" "
-    else
-      out+="  "$d
-    fi
-    out+=${(r:11:)clabel[k]}$z
-    if (( ! fit )); then
-      v=${(P)var}
-      (( i )) && v=${sh[i]}
-      if (( k == cf )); then
-        [[ $mhov == "confs $k -1" ]] && out+=$b
-        out+=$c"‹ "$z$b$v$z
-        [[ $mhov == "confs $k 1" ]] && out+=$b
-        out+=$c" ›"$z
-        pvz+=("$(( r0 + k - 1 )) $(( col + 13 )) $(( col + 14 )) confs $k -1")
-        pvz+=("$(( r0 + k - 1 )) $(( col + 15 + ${(m)#v} )) $(( col + 17 + ${(m)#v} )) confs $k 1")
-      else
-        out+="  "$v
-      fi
-      continue
-    fi
-    local -i zc=$(( col + 13 ))
-    for (( j = 1; j <= ${#sh}; j++ )); do
-      (( j > 1 )) && (( ++zc ))
-      pvz+=("$(( r0 + k - 1 )) $zc $(( zc + ${(m)#sh[j]} + 1 )) confv $k $j")
-      (( zc += ${(m)#sh[j]} + 2 ))
-      (( j > 1 )) && out+=" "
-      if (( j != i )) && (( color )) && [[ $mhov == "confv $k $j" ]]; then
-        out+=$TTHEME_SGR[chip]" ${sh[j]} "$TTHEME_SGR[/chip]
-      elif (( j != i )); then
-        out+=$d" ${sh[j]} "$z
-      elif (( ! color )); then
-        out+="[${sh[j]}]"
-      elif (( k == cf )); then
-        out+=$on" ${sh[j]} "$z
-      else
-        out+=" ${sh[j]} "
-      fi
-    done
-  done
-  var=${cvars[cf]}
-  note=${cnote[$var:${(P)var}]}
-  r=$(( r0 + ${#cvars} + 1 ))
-  cend=$(( r + 2 ))
-  [[ -n $note ]] && (( r < ph )) || return 0
-  __tt_pv_wrap "$note" $(( end - col + 1 ))
-  if (( ${#reply} > ph - r )); then
-    v=${(j: :)reply[ph-r,-1]}
-    while (( ${(m)#v} > end - col )); do v=${v[1,-2]}; done
-    reply[ph-r,-1]=("${v% }$TTHEME_MARKS[cut]")
-  fi
-  for v in $reply; do
-    out+=$'\e['$(( r++ ))';'$col'H'$d$v$z
-  done
-  (( r > cend )) && cend=$r
-  return 0
 }
 
 __tt_pv_flush() {

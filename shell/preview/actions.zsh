@@ -4,7 +4,6 @@ typeset -ga __tt_pv_acts_help=('quit ctrl-c' 'close ? esc')
 typeset -ga __tt_pv_acts_palettes=('quit ctrl-c' 'clear esc ctrl-u' 'select enter shift-enter' 'move down up' 'next tab right' 'previous shift-tab left' 'edge home end' 'page pgdn pgup' 'toggle space' 'update alt-u' 'group alt-g' 'settings alt-c' 'help ?' 'erase backspace' 'type [[:print:]]' 'paste paste')
 typeset -ga __tt_pv_acts_pick=('quit ctrl-c' 'cancel esc' 'previous left shift-tab' 'next right tab' 'select enter shift-enter')
 typeset -ga __tt_pv_acts_group=('quit ctrl-c' 'move down up j k' 'pick space enter' 'close esc alt-g ©' 'help ?')
-typeset -ga __tt_pv_acts_settings=('quit ctrl-c' 'move down up j k' 'previous left shift-left' 'next right shift-right' 'save enter' 'close esc' 'help ?')
 typeset -ga __tt_pv_acts_sample=('quit ctrl-c' 'close esc enter' 'apply shift-enter' 'help ?' 'previous left shift-left' 'next right shift-right')
 typeset -ga __tt_pv_acts_edit=('quit ctrl-c' 'apply shift-enter' 'help ?')
 typeset -ga __tt_pv_acts_edit_palette=('select enter' 'switch left right h l' 'save s' 'close esc' 'previous up k' 'next down j' 'last end' 'first home')
@@ -76,12 +75,6 @@ __tt_pv_snap() {
     help) id=help acts=($__tt_pv_acts_help) ;;
     pick) id=pick acts=($__tt_pv_acts_pick) value=${pkeys[pk]-} ;;
     sample) id=sample acts=($__tt_pv_acts_sample) ;;
-    settings) id=settings role=form acts=($__tt_pv_acts_settings) value=${cvars[cf]-}
-      for i in {1..${#cvars}}; do
-        __tt_pv_js ${cvars[i]}; label=$REPLY
-        __tt_pv_js ${clabel[i]-}
-        items+=${items:+,}"{\"value\":$label,\"label\":$REPLY}"
-      done ;;
     group) id=group role=listbox acts=($__tt_pv_acts_group) value=${gitems[gm]-}
       for i in $gitems; do
         __tt_pv_js $i

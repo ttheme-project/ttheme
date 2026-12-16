@@ -30,7 +30,7 @@ export function paletteExample<X extends Extra>(list: PaletteList<X>): string {
 }
 
 export class SearchHint {
-  private readonly fx: PromptFx
+  private fx: PromptFx
   private readonly make: () => string
   private readonly redraw: () => void
   private readonly roller: ReturnType<typeof setInterval>
@@ -55,6 +55,17 @@ export class SearchHint {
   stop(): void {
     clearInterval(this.roller)
     clearTimeout(this.timer)
+  }
+
+  restyle(fx: PromptFx): void {
+    if (fx === this.fx) {
+      return
+    }
+
+    this.fx = fx
+    this.roll()
+    this.step = 8
+    this.redraw()
   }
 
   private roll(): void {

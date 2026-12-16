@@ -89,10 +89,6 @@ __tt_pv_handle() {
       __tt_pv_te
       return
       ;;
-    settings)
-      __tt_pv_conf
-      return
-      ;;
     group)
       __tt_pv_gmenu
       return
@@ -179,12 +175,7 @@ __tt_pv_handle() {
       [[ -z $pick ]] && (( hub && vnew )) && { pvupdate=1; return 1 }
       ;;
     group) __tt_pv_gopen ;;
-    settings)
-      screen=settings cf=1 csnap=()
-      for name in $cvars; do
-        csnap+=("${(P)name}")
-      done
-      ;;
+    settings) (( hub )) && { __tt_pv_tab config || return 1 } ;;
     help) help=1 ;;
     erase)
       if [[ -n $flt ]]; then
@@ -238,14 +229,14 @@ __tt_preview() {
   local tune="" tpick="" tf=1 help=0 msg="" msgt=0 an="" bgrel=0 bgmx=0 bgmy=0 bgpad="" bganchor=0 bgcut="" bgnext=0 bgbytes=0 bgstrip="" bgframe="" pvjob="" pvjobpick="" pvjobwant="" pvjobdone="" pvjobnote="" pvjobbuf="" pvscene="" pvscenes="" pvsfit=0
   local -i scene=0 pvjobfd=0 pvjobtick=0
   local -F pvjobat=0
-  local -a bgorder=() pvjobkeep=()
+  local -a bgorder=()
   local -A bgfrom=() bgurl=() bgby=() bgsent=() bgcost=() bgdim=() bgsrc=() bgfill=() bgfocus=() bgsize=() bgpos=() bgop=() bgdef=() bgoff=() bgbase=() bgload=() bgshot=() bgshotkey=() bgedit=() bgtunef=() bgofff=() bgimages=()
   local -A bgpic=() bgpics=() bgact=() bgview=() bgswap=() bgthumb=() tsnaps=() pvseek=() bgcolors=() bgedges=() bgcred=() bgpage=() bgprof=()
-  local screen=list cf=1
+  local screen=list
   local -i gm=1
   local -a gitems=(TTHEME_GROUP:work TTHEME_GROUP:marketplace TTHEME_SORT:abc TTHEME_SORT:cast)
   local -A gshow=(abc A-Z cast "Cast order")
-  local -a plabel=(" Default " " This tab ") pkeys=() reach=() csnap=()
+  local -a plabel=(" Default " " This tab ") pkeys=() reach=()
   local tfocus=0 tetop=0 tbtn=0 tearm=0 tename="" tl=1 tlpick=""
   local -a tel7=() tel8=() lz=()
   local -i pvgone=0 mrow=0 mcol=0 mclick=0 mwheel=0 mlwheel=0 mlrow=0 mlcol=0
@@ -253,24 +244,6 @@ __tt_preview() {
   local mact="" mzone="" pvmouse="" pasted="" pvrest="" mhov="" pvwas=""
   local -i mhrow=0 mhcol=0 mhi=0 mhp=0 mhand=0 mhlive=0 pvquiet=0 pvagain=0 pvask=0 pvint=0
   local -a pvz=()
-  local -a cvars=(TTHEME_MODE TTHEME_TAB_PALETTE TTHEME_ANNOUNCE TTHEME_FX TTHEME_MOUSE TTHEME_HELP_BOX TTHEME_BG_BLUR TTHEME_BG_COLORS TTHEME_BG_STICKER) clabel=(Mode "New tabs" Announce "Search fx" Mouse Help Blur Pictures Sticker)
-  local -a cchoice=("${(j: :)TTHEME_MODE_SETTINGS}" "off seq" "1 0" "typewriter decode glitch" "on off" "on off" "0 1 2 3 4" "original tone" "on off") cshow=("${(j: :)TTHEME_MODE_SETTINGS}" "off seq" "on off" "typewriter decode glitch" "on off" "on off" "off 1px 2px 3px 4px" "original tinted" "on off")
-  local -A cnote=(
-    TTHEME_MODE:system "Every palette in the system's mode, following it as it changes"
-    TTHEME_MODE:light "Every palette in its light mode" TTHEME_MODE:dark "Every palette in its dark mode"
-    TTHEME_TAB_PALETTE:seq "New tabs rotate through palettes" TTHEME_TAB_PALETTE:off "New tabs keep the terminal theme"
-    TTHEME_ANNOUNCE:1 "Shows the palette notice" TTHEME_ANNOUNCE:0 "Silences the palette notice"
-    TTHEME_FX:typewriter "The search hint types itself" TTHEME_FX:decode "The search hint decodes" TTHEME_FX:glitch "The search hint glitches in"
-    TTHEME_MOUSE:on "The pointer, clicks, the wheel and drags work in ttheme's screens" TTHEME_MOUSE:off "The terminal keeps the mouse, so a drag selects text"
-    TTHEME_HELP_BOX:on "The keys no bar names stay on screen" TTHEME_HELP_BOX:off "Those keys show only behind ?"
-    TTHEME_BG_BLUR:0 "Pictures stay sharp" TTHEME_BG_BLUR:1 "Pictures soften a little behind the text"
-    TTHEME_BG_BLUR:2 "Pictures soften behind the text" TTHEME_BG_BLUR:3 "Pictures blur behind the text"
-    TTHEME_BG_BLUR:4 "Pictures blur well behind the text"
-    TTHEME_BG_STICKER:on "Pictures that stand alone get a white edge, like a sticker, unless their Edge row says otherwise"
-    TTHEME_BG_STICKER:off "Pictures keep the edge they were cut with, unless their Edge row says otherwise"
-    TTHEME_BG_COLORS:original "New pictures keep their own colors"
-    TTHEME_BG_COLORS:tone "New pictures are tinted in the palette's color"
-  )
   [[ $mode == pin ]] && __tt_pin_scopes "$pdir"
   __tt_pv_canpick
   __tt_pv_size
@@ -353,7 +326,6 @@ __tt_preview() {
     else
       __tt_pv_unpaint
     fi
-    [[ $screen == settings ]] && __tt_pv_unconf
     local pointed=$pvmouse
     __tt_pv_pointer off
     printf '\e[?2004l\e[?7h'

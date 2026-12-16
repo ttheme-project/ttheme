@@ -87,12 +87,35 @@ __tt_fresh() {
   fi
   (( TTHEME_MODE_SYSTEM )) && __tt_appeared
   (( TTHEME_LOOKS_SEEN )) || { TTHEME_LOOKS_SEEN=1; __tt_looks_sync && __tt_active && __tt_dir_sync }
+  __tt_reconfig
   at=("")
   zstat -F %s.%N -A at +mtime -- $TTHEME_PINS_FILE 2>/dev/null
   [[ $at[1] == "$TTHEME_PINS_AT" ]] && return 0
   __tt_pins_load
   __tt_looks_sync
   __tt_active && __tt_dir_sync
+}
+
+__tt_reconfig() {
+  emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
+  local name
+  local -a at=("")
+  local -A was=()
+  zstat -F %s.%N -A at +mtime -- $TTHEME_CONFIG 2>/dev/null
+  [[ $at[1] == "$TTHEME_CONFIG_AT" ]] && return 1
+  TTHEME_CONFIG_AT=$at[1]
+  for name in $TTHEME_SETTINGS; do
+    [[ ${parameters[$name]-} == *export* ]] && continue
+    was[$name]=${(P)name-}
+    unset $name
+  done
+  [[ -r $TTHEME_CONFIG ]] && source $TTHEME_CONFIG
+  source $TTHEME_CODE/layer/defaults.zsh
+  reply=()
+  for name in ${(k)was}; do
+    [[ ${(P)name-} == "${was[$name]}" ]] || reply+=($name)
+  done
+  return 0
 }
 
 __tt_prompt() {

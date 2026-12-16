@@ -1,0 +1,24 @@
+  Preview   Browse  [Config]  tab Preview
+ Config (33/33)                                                                 ~/ttheme/config.zsh
+ ╭────────────────────────────────────────────────────────────────────────────────────────────────╮
+ │ ⌕ Search… ‹hint› │
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────╯
+ ↑ 6 more                                 ╭─ Rating ──────────────────────────────────────────────╮
+   Blur                off                │ The ratings to list, each site read in its own words, │
+   Sticker             on                 │ space ticks one and one stays ticked                  │
+   Colors              original           │                                                       │
+   Screens                                │   [x] safe          Rated general or safe             │
+   Group               work  exported     │ ▶ [ ] questionable  Rated sensitive or questionable   │
+   Sort                A-Z  exported      │   [ ] explicit      Rated explicit                    │
+   Mouse               on                 ├───────────────────────────────────────────────────────┤
+   Help box            on                 │ The next find takes it                                │
+   Key symbols         text  exported     │ default safe                       TTHEME_FIND_RATING │
+   Search hint         typewriter         ╰───────────────────────────────────────────────────────╯
+   Updates                                ╭─ Help ────────────────────────────────────────────────╮
+   Auto-update         off  exported      │ pgup  pgdn  home  end  Move a page, or to either end  │
+   Marketplace list    off  exported      │ space                  Change it, or tick one         │
+   Name lookup         off  exported      │ enter on a text        Type a text or a number        │
+   Find                                   │ type                   Filter by name or section      │
+ ▌ Rating              safe               │ ctrl+u                 Clear the filter               │
+ ↓ 17 more                                ╰───────────────────────────────────────────────────────╯
+ [CONFIG] ↑↓ move   ←→ choice   space tick   ? keys    v‹version›

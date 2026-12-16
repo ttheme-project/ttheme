@@ -1,4 +1,4 @@
-  Preview  [Browse]  tab Preview
+  Preview  [Browse]  Config   tab Config
  Browse (6/6  3 picked)
  ╭────────────────────────────────────────────────────────────────────────────────────────────────╮
  │ ⌕ Search… ‹hint› │

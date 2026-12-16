@@ -350,7 +350,6 @@ __tt_pv_press() {
   case $4 in
     row|fold) __tt_pv_free && [[ ${rtype[$5]} != rule ]] && cur=$5 ;;
     pick) pk=$5 ;;
-    conf) cf=$5 ;;
     gpick) gm=$5 ;;
     teimg) (( tfocus == 1 )) || __tt_te_to_image ;;
     tepal) tfocus=3 ;;
@@ -413,15 +412,6 @@ __tt_pv_release() {
       __tt_pv_free && (( $5 != at )) || return 0
       __tt_pv_screen $(( $5 - at )) || return 1
       ;;
-    confv)
-      cf=$5
-      local -a ch=(${=cchoice[$5]})
-      __tt_pv_conf_put ${cvars[$5]} ${ch[$6]}
-      ;;
-    confs)
-      cf=$5
-      __tt_pv_conf_step $6
-      ;;
     gpick) __tt_pv_gpick $5 ;;
     group)
       if [[ $screen == group ]]; then
@@ -469,11 +459,6 @@ __tt_pv_wheel() {
   __tt_pv_layer
   case $REPLY in
     group) __tt_pv_gstep $mwheel edge ;;
-    settings)
-      (( cf += mwheel ))
-      (( cf < 1 )) && cf=1
-      (( cf > ${#cvars} )) && cf=${#cvars}
-      ;;
     edit)
       key=down
       (( mwheel < 0 )) && key=up
@@ -543,15 +528,20 @@ __tt_pv_back() {
 
 __tt_pv_screen() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
-  local err REPLY q=$2
+  local err REPLY q=$2 name
+  local -a exported=() reply=()
   local -i at=${TTHEME_HUB_TABS[(Ie)preview]} n=${#TTHEME_HUB_TABS} rc
   local -i to=$(( (at - 1 + $1 + n) % n + 1 ))
+  for name in $TTHEME_SETTINGS; do
+    [[ ${parameters[$name]-} == *export* ]] && exported+=($name)
+  done
   __tt_pv_leave
   while (( to != at )); do
     hubwas="$TTHEME_STARTUP ${TTHEME_PALETTE[$TTHEME_STARTUP]}"
     __tt_name_of "$orig"
-    err=$(TTHEME_HUB_SEARCH=$q TTHEME_HUB=${TTHEME_HUB_TABS[to]} TTHEME_HUB_LOOK=${TTHEME_PAINTED:+$orig} TTHEME_HUB_MARK=${TTHEME_PAINTED:+$TTHEME_MARK_INKS[$REPLY]} __tt_cli ${TTHEME_HUB_TABS[to]} 2>&1 >/dev/tty)
+    err=$(TTHEME_HUB_EXPORTED=${(j: :)exported} TTHEME_HUB_SEARCH=$q TTHEME_HUB=${TTHEME_HUB_TABS[to]} TTHEME_HUB_LOOK=${TTHEME_PAINTED:+$orig} TTHEME_HUB_MARK=${TTHEME_PAINTED:+$TTHEME_MARK_INKS[$REPLY]} __tt_cli ${TTHEME_HUB_TABS[to]} 2>&1 >/dev/tty)
     rc=$? q=""
+    __tt_reconfig && __tt_pv_reconfigured $reply
     if (( rc == TTHEME_HUB_CLOSED || rc == TTHEME_HUB_UPDATE )); then
       hubleft=1
       (( rc == TTHEME_HUB_UPDATE )) && pvupdate=1
@@ -567,6 +557,13 @@ __tt_pv_screen() {
   done
   __tt_pv_back
   return 0
+}
+
+__tt_pv_tab() {
+  (( TTHEME_PALETTES_IN )) || __tt_palettes
+  local -i at=${TTHEME_HUB_TABS[(Ie)preview]} to=${TTHEME_HUB_TABS[(Ie)$1]}
+  (( to )) || return 0
+  __tt_pv_screen $(( to - at ))
 }
 
 __tt_pv_to_search() {

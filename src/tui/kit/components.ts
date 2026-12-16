@@ -28,3 +28,15 @@ export function form(id: string, actions: readonly Action[], described: Describe
 export function textbox(id: string, text: string, actions: readonly Action[], described: Described = {}): Component {
   return { id, role: 'textbox', text, actions, ...described }
 }
+
+export type Choosing = 'radiogroup' | 'group' | 'switch' | 'spinbutton'
+
+export function chooser(
+  id: string,
+  role: Choosing,
+  list: Listing,
+  actions: readonly Action[],
+  described: Described = {},
+): Component {
+  return { id, role, value: list.value(), items: () => list.items(), actions, ...described }
+}

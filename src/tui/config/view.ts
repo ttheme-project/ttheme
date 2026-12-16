@@ -1,0 +1,269 @@
+import { cells } from '../../core/text.ts'
+import * as say from '../../messages/tui/config.ts'
+import { clip, fit, spread } from '../ansi.ts'
+import { type Bar, barLine, type Hint, toned } from '../bar.ts'
+import { keysBox, overlay } from '../help.ts'
+import { hubBar } from '../hub.ts'
+import { framed, moreOf } from '../parts.ts'
+import { LOOKS, MARKS, SPINNER } from '../style.ts'
+import { zone } from '../zones.ts'
+import { type Field, shown } from './fields.ts'
+import type { Line } from './list.ts'
+import type { View } from './model.ts'
+import { brief, panel } from './panel.ts'
+import { CHANGED, configTopics } from './topics.ts'
+import type { SettingSpot } from './types.ts'
+
+export const CONFIG = 'CONFIG'
+
+const WIDE = 94
+const ROOMY = 22
+const MIN_COLS = 40
+const MIN_ROWS = 10
+const LEFT_MIN = 38
+const LEFT_MAX = 46
+const VALUE_MOST = 18
+const PANEL_MIN = 40
+const MIN_ITEMS = 3
+const GAP = 2
+
+export interface Laid {
+  hinted: boolean
+}
+
+export interface Drawn {
+  text: string
+  laid: Laid
+}
+
+function more(c: View, step: number, count: number): string {
+  return zone({ kind: 'page', step }, c.p.dim(moreOf(step, count)), LOOKS.flat)
+}
+
+function labelWidth(c: View): number {
+  return Math.max(0, ...c.fields.map((field) => cells(field.label)))
+}
+
+function steps(field: Field): boolean {
+  return field.kind === 'switch' || field.kind === 'choice' || field.kind === 'number'
+}
+
+function valueCell(c: View, field: Field, focused: boolean): string {
+  const { p, values } = c
+  const text = shown(field, values.value(field))
+  const locked = values.locked(field)
+
+  if (focused && steps(field) && !locked) {
+    return `${p.accent('‹')} ${p.bold(text)} ${p.accent('›')}`
+  }
+
+  const look = focused || values.changed(field) ? p.bold(text) : values.standard(field) || locked ? p.dim(text) : text
+
+  return `  ${look}`
+}
+
+function note(c: View, field: Field): string {
+  return c.values.locked(field) ? c.p.dim(say.exported()) : ''
+}
+
+function settingRow(c: View, field: Field, at: number, width: number, label: number): string {
+  const { p, values } = c
+  const focused = at === c.list.focus && c.modal?.kind !== 'help'
+  const gutter = focused ? `${p.accent(MARKS.gutter)} ` : values.changed(field) ? `${p.accent(CHANGED)} ` : '  '
+  const name = fit(field.label, label)
+  const head = `${gutter}${focused ? p.bold(name) : values.locked(field) ? p.dim(name) : name}${' '.repeat(GAP)}`
+  const after = note(c, field)
+  const room = width - cells(head) - (after ? cells(after) + GAP : 0)
+  const value = fit(valueCell(c, field, focused), Math.max(0, room), false)
+  const row = fit(`${head}${value}${after ? `  ${after}` : ''}`, width, false)
+
+  return zone({ kind: 'setting', at } satisfies SettingSpot, row, LOOKS.row)
+}
+
+function lineOf(c: View, line: Line, width: number, label: number): string {
+  if (line.kind === 'section') {
+    return fit(`  ${c.p.dim(c.p.bold(say.section(line.section)))}`, width, false)
+  }
+
+  return settingRow(c, line.field, line.at, width, label)
+}
+
+function counts(c: View): string {
+  const n = c.values.count()
+
+  return `${c.list.fields().length}/${c.list.total()}${n > 0 ? `  ${say.toSave(n)}` : ''}`
+}
+
+function searchText(c: View): string {
+  const typed = c.filter.value
+
+  return typed ? `${typed}_` : c.p.dim(say.filterPlaceholder(c.hint.text()))
+}
+
+function heading(c: View, width: number): string {
+  const left = ` ${c.p.bold(say.heading())} ${c.p.dim(`(${counts(c)})`)}`
+
+  return spread(left, c.p.dim(c.path), width)
+}
+
+function keysFor(c: View, width: number): string[] {
+  return c.keyed() ? keysBox(c.p, configTopics(c.topicsHost), width) : []
+}
+
+function side(c: View, field: Field | undefined, width: number, room: number): string[] {
+  if (!field) {
+    return []
+  }
+
+  const box = panel(c.shownOf(field), width, room, c.entry !== undefined)
+  const keys = keysFor(c, width)
+
+  return room - box.length >= keys.length ? [...box, ...keys] : box
+}
+
+function hints(c: View, field: Field | undefined): Hint[] {
+  const locked = !field || c.values.locked(field)
+  const typing = !locked && (field.kind === 'text' || field.kind === 'number')
+  const save: Hint[] = c.values.dirty() && !typing ? [['enter', 'save']] : []
+
+  if (locked) {
+    return [['↑↓', 'move'], ...save]
+  }
+
+  const kinds: Record<Field['kind'], Hint[]> = {
+    switch: [['←→', 'change']],
+    choice: [['←→', 'change']],
+    number: [
+      ['←→', 'step'],
+      ['enter', 'type'],
+    ],
+    multi: [
+      ['←→', 'choice'],
+      ['space', 'tick'],
+    ],
+    text: [['enter', 'type']],
+  }
+
+  return [['↑↓', 'move'], ...kinds[field.kind], ...save]
+}
+
+export function footer(c: View): Bar {
+  if (c.busy !== undefined) {
+    return { badge: CONFIG, lead: `${SPINNER[c.beat % SPINNER.length]} ${c.busy}`, keys: [] }
+  }
+
+  const modal = c.modal
+
+  if (modal?.kind === 'help') {
+    return modal.help.bar(CONFIG)
+  }
+
+  if (modal?.kind === 'leave') {
+    const n = c.values.count()
+
+    return {
+      badge: `${CONFIG} (LEAVE)`,
+      lead: say.leaveLead(n),
+      short: say.leaveShort(n),
+      keys: [
+        ['y', 'save'],
+        ['n', 'discard'],
+      ],
+      right: ['esc', 'stay'],
+      keep: ['y', 'n'],
+    }
+  }
+
+  if (c.entry) {
+    return {
+      badge: `${CONFIG} (TYPE)`,
+      keys: [
+        ['enter', 'done'],
+        ['ctrl+u', 'clear'],
+      ],
+      right: ['esc', 'cancel'],
+    }
+  }
+
+  const filter = c.filter.value
+  const tail: Hint[] = [...(filter ? [['bksp', 'edit'] as Hint] : []), ['?', 'keys']]
+
+  return {
+    badge: filter ? `${CONFIG} (FILTER)` : CONFIG,
+    ...(c.notice ? { lead: toned(c.p, c.notice.tone, c.notice.text) } : {}),
+    keys: [...hints(c, c.focusedField()), ...tail],
+    ...(c.standing ? { standing: c.standing, beat: c.beat } : { right: ['esc', filter ? 'clear' : 'cancel'] as Hint }),
+  }
+}
+
+function small(c: View, cols: number, rows: number, need: number): string {
+  const [needs, leave] = say.tooSmall(need, MIN_COLS, cols, rows)
+
+  return [needs, c.p.dim(leave)].map((line) => clip(line, cols)).join('\n')
+}
+
+function listLines(c: View, width: number, room: number): string[] {
+  const label = labelWidth(c)
+  const { lines, above, below } = c.list.window(Math.max(1, room - 2))
+  const typed = c.filter.value.trim()
+  const body = lines.map((line) => lineOf(c, line, width, label))
+
+  if (lines.length === 0 && typed) {
+    body.push('', c.p.dim(`   ${say.noMatch(typed)}`))
+  }
+
+  while (body.length < room - 2) {
+    body.push('')
+  }
+
+  return [above > 0 ? more(c, -1, above) : '', ...body, below > 0 ? more(c, 1, below) : ''].map((line) =>
+    fit(` ${line}`, width + 1, false),
+  )
+}
+
+export function drawConfig(c: View, cols: number, rows: number): Drawn {
+  if (cols < MIN_COLS || rows < MIN_ROWS) {
+    return { text: small(c, cols, rows, MIN_ROWS), laid: { hinted: false } }
+  }
+
+  const width = cols - 1
+  const wide = cols >= WIDE
+
+  const head =
+    rows >= ROOMY
+      ? [
+          heading(c, width),
+          ...framed(c.p, width - 1, `${c.p.dim(MARKS.search)} ${searchText(c)}`).map((line) => ` ${line}`),
+        ]
+      : [spread(` ${c.p.dim(MARKS.search)} ${searchText(c)}`, c.p.dim(counts(c)), width)]
+
+  const chrome = head.length + 1 + (wide ? 0 : 1) + (c.hub ? 1 : 0)
+
+  if (rows < chrome + MIN_ITEMS + 2) {
+    return { text: small(c, cols, rows, chrome + MIN_ITEMS + 2), laid: { hinted: false } }
+  }
+
+  const room = rows - chrome
+  const field = c.focusedField()
+  const widest = 1 + 2 + labelWidth(c) + GAP + 2 + VALUE_MOST
+  const left = wide ? Math.min(LEFT_MAX, width - PANEL_MIN - 1, Math.max(LEFT_MIN, widest)) : width
+  const list = listLines(c, left - 1, room)
+
+  const right = wide ? side(c, field, width - left - 1, room) : []
+
+  const body = wide
+    ? list.map((row, i) => `${fit(row, left)} ${right[i] ?? ''}`)
+    : [...list, field ? ` ${brief(c.shownOf(field), width - 1)}` : '']
+
+  const frame = [
+    ...(c.hub ? [fit(hubBar(c.hub, c.color, c.inks), width, false)] : []),
+    ...head.map((line) => fit(line, width, false)),
+    ...body,
+    ` ${barLine(c.p, footer(c), width - 1)}`,
+  ]
+
+  const help = c.modal?.kind === 'help' ? c.modal.help.box(c.p, cols, rows) : undefined
+  const lines = help ? overlay(frame, help.lines, cols, rows, frame.length - body.length - 1) : frame
+
+  return { text: lines.join('\n'), laid: { hinted: c.hinting() } }
+}

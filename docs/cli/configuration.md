@@ -4,10 +4,11 @@ Where ttheme keeps your settings and files, and every setting it reads with the
 values it takes and its default.
 
 Settings live in `~/.config/ttheme/config.zsh`. `ttheme config` opens it in
-`$EDITOR`, `alt+c` in `ttheme` edits the common ones in place, and `alt+g`
-there picks how the list is grouped and sorted. On a Mac where option types
-characters, those two work while the filter is empty, and type `ç` and `©` once
-it holds text. Each default sits on a commented line, so a default a later
+`$EDITOR`, the Config tab in `ttheme` edits every one in place, and `alt+g` in
+Preview picks how the list is grouped and sorted. `alt+c` in Preview opens
+Config; on a Mac where option types characters, `alt+c` and `alt+g` work while
+the filter is empty, and type `ç` and `©` once it holds text. Every open tab
+reads the file again at its next prompt once it changes. Each default sits on a commented line, so a default a later
 version changes reaches you; a line you uncomment keeps your value. A variable
 exported before ttheme loads wins over the file, as
 [Environment Variables](environment.md) says.
@@ -24,7 +25,7 @@ rest.
 
 | File | What it holds | Changed by |
 |---|---|---|
-| `config.zsh` | Your settings | `ttheme config`, `alt+c` in `ttheme` |
+| `config.zsh` | Your settings | `ttheme config`, Config in `ttheme` |
 | `installed.json` | The palettes, terminals and marketplaces you set up, and the palette new tabs start with | `init`, `ttheme add`, `ttheme` |
 | `tone.json` | The colors you tuned over a marketplace's palettes | `ttheme tone`, the editor |
 | `pins` | Your folder and ssh pins | `ttheme pin`, `ttheme unpin` |

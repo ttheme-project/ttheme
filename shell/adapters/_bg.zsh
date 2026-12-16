@@ -684,7 +684,8 @@ __tt_pv_bg_findable() {
 
 __tt_pv_bg_find() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
-  local name=$1 err var lab REPLY
+  local name=$1 err lab REPLY
+  local -a reply
   local -i rc n=${#TTHEME_SCENES}
   local -x TTHEME_SCENE="" TTHEME_HANDOVER=1
   (( n )) && TTHEME_SCENE=${(L)TTHEME_SCENES[(scene % n + n) % n + 1]}
@@ -695,10 +696,7 @@ __tt_pv_bg_find() {
   err=$(__tt_cli find $name 2>&1 >/dev/tty)
   rc=$?
   __tt_pv_back
-  for var in ${(k)parameters[(I)TTHEME_FIND_*]}; do
-    [[ ${parameters[$var]} == *export* ]] || unset $var
-  done
-  [[ -r $TTHEME_CONFIG ]] && source $TTHEME_CONFIG
+  __tt_reconfig && __tt_pv_reconfigured $reply
   err=${${err//$'\n'/ }## #}
   __tt_label $name
   lab=$REPLY

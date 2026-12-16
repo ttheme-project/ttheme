@@ -89,3 +89,14 @@ export function into(field: { value: string }, after: () => void): Editing {
 export function clearing(text: () => string, clear: () => void, keys: readonly string[] = ['esc', 'ctrl-u']): Action {
   return { name: 'clear', keys, enabled: () => text() !== '', run: clear }
 }
+
+export interface Choosing {
+  step(by: -1 | 1): void
+}
+
+export function choosing(choice: Choosing, keys: readonly [string, string] = ['left', 'right']): Action[] {
+  return [
+    { name: 'previous', keys: [keys[0]], run: () => choice.step(-1) },
+    { name: 'next', keys: [keys[1]], run: () => choice.step(1) },
+  ]
+}

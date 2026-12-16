@@ -58,8 +58,8 @@ __tt_pv_reach() {
 
 __tt_pv_draw() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
-  local out line cnt ex ag="" ac="" gc="" pl="" hm="" sb="" dd="" zz="" state=on src="" nflt="" rsub="" REPLY
-  local -i lw sw split sc sbot=$ph cend teend se=$(( pw - 1 )) h k i N=${#rval} mt=${#TTHEME_ORDER} wiped=0 tall=$(( ph >= 22 )) hd
+  local out line cnt ex ag="" ac="" gc="" pl="" hm="" sb="" dd="" zz="" state=on nflt="" rsub="" REPLY
+  local -i lw sw split sc sbot=$ph teend se=$(( pw - 1 )) h k i N=${#rval} mt=${#TTHEME_ORDER} wiped=0 tall=$(( ph >= 22 )) hd
   local -a held
   [[ $screen == group ]] && set --
   bgstrip="" bgframe=""
@@ -72,7 +72,6 @@ __tt_pv_draw() {
   split=$(( sw > 0 )) sc=$(( pw - sw ))
   hd=$(( tall ? hub + 4 : 2 )) pvhd=$hd
   h=$(( ph - hd - 4 ))
-  [[ $screen == settings ]] && (( ! split )) && h=$(( ph - hd - 6 - ${#cvars} ))
   reach=()
   if [[ -n $pick && $mode == pin ]]; then
     if (( split )); then
@@ -250,11 +249,6 @@ __tt_pv_draw() {
       for (( k = 1; k <= ${#reach} && k + 2 < ph - 2; k++ )); do
         out+=$'\e['$(( k + 2 ))';'$(( sc + 2 ))'H'${reach[k]}
       done
-    elif [[ $screen == settings ]]; then
-      __tt_pv_conf_panel 3 $(( sc + 2 )) $(( se - 2 ))
-      __tt_tilde "$TTHEME_CONFIG"
-      src=$REPLY
-      __tt_pv_box 1 $(( cend < ph - 2 ? cend : ph - 2 )) Settings "$src"
     elif [[ $screen == edit ]]; then
       __tt_pv_te_head $sc $se
       __tt_pv_te_panel $sc $se 3 $(( ph - 2 ))
@@ -275,9 +269,6 @@ __tt_pv_draw() {
       for (( k = 1; k <= ${#reach}; k++ )); do
         out+=$'\e['$(( ph - 2 - ${#reach} + k ))';1H'${reach[k]}
       done
-    elif [[ $screen == settings ]]; then
-      __tt_pv_head $(( ph - 4 - ${#cvars} )) 1 $lw Settings
-      __tt_pv_conf_panel $(( ph - 3 - ${#cvars} )) 1 $lw
     fi
     (( help )) && __tt_pv_help
   fi

@@ -331,9 +331,6 @@ __tt_pv_foot() {
   elif [[ $screen == group ]]; then
     badge="$area (GROUP)" kk=(↑↓ space) kl=(move pick)
     rk=esc right=$b$ke$z$d" close"$z
-  elif [[ $screen == settings ]]; then
-    badge="$area (SETTINGS)" kk=(↑↓ ←→ enter) kl=(move change save)
-    rk=esc right=$b$ke$z$d" cancel"$z
   else
     badge=$area
     [[ -n $flt ]] && badge="$area (FILTER)"
@@ -350,7 +347,7 @@ __tt_pv_foot() {
       kk=(enter shift+enter) kl=(edit apply)
       [[ -n $flt ]] && { kk+=(bksp); kl+=(edit) }
     fi
-    __tt_pv_alt && { kk+=(alt+c); kl+=(settings) }
+    (( hub && ${TTHEME_HUB_TABS[(Ie)config]} )) && __tt_pv_alt && { kk+=(alt+c); kl+=(${TTHEME_HUB_TITLES[${TTHEME_HUB_TABS[(Ie)config]}]}) }
     kk+=('?') kl+=(keys)
     if (( ! hub )) && [[ -n $flt ]]; then
       rk=esc right=$b$ke$z$d" clear"$z

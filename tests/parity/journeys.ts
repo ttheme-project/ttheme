@@ -590,7 +590,7 @@ export const JOURNEYS: Journey[] = [
   },
   {
     id: 'preview-config',
-    about: 'alt-c in preview opens the settings panel',
+    about: 'alt-c in preview opens the Config tab',
     async run(p) {
       const a = await p.open()
       await p.launch(a, 'ttheme')
@@ -907,7 +907,7 @@ export const JOURNEYS: Journey[] = [
   },
   {
     id: 'mode',
-    about: "light mode set in preview's settings reaches every tab, painted or not, and new tabs",
+    about: 'light mode saved in the Config tab reaches every tab, painted or not, and new tabs',
     async run(p) {
       const a = await p.open()
       const b = await p.open()

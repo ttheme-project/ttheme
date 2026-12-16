@@ -387,7 +387,7 @@ returning() {
   zpty -w -n sh $'ttheme\r'
   upto '[[ $BUF == *$'"'"'\e[?1049h'"'"'*$'"'"'\e[?2026l'"'"'* ]]' 5 $name || { fail "$name: preview never drew"; return 1 }
   BUF=""
-  zpty -w -n sh $'\e[Z'
+  zpty -w -n sh $'\t'
   repeat 25; do
     upto false 0.015 $name || :
     zpty -w -n sh $'\e[B'

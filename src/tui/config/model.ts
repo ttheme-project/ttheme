@@ -1,0 +1,678 @@
+import type { Writable } from 'node:stream'
+import type { Hex } from '../../core/color.ts'
+import { inert } from '../../core/text.ts'
+import * as say from '../../messages/tui/config.ts'
+import type { Tone } from '../bar.ts'
+import { choosing, clearing, editing, into, navigation } from '../behaviors.ts'
+import { Field as Input } from '../field.ts'
+import { Help } from '../help.ts'
+import { HUB_UPDATE, type HubTab, hubGoto, hubTo } from '../hub.ts'
+import { capsFor, useCaps } from '../keycaps.ts'
+import type { Mouse } from '../keys.ts'
+import { type Action, dispatch } from '../kit/action.ts'
+import type { Component, Snapshot } from '../kit/component.ts'
+import { type Choosing, chooser, dialog, listbox, textbox } from '../kit/components.ts'
+import type { ReleaseLine } from '../notice.ts'
+import { SearchHint } from '../palette-prompt.ts'
+import { promptFx } from '../palette-rows.ts'
+import { type Paint, painter } from '../style.ts'
+import { type Hit, spotOf } from '../zones.ts'
+import {
+  cycled,
+  type Effect,
+  editable,
+  type Field,
+  fieldsFor,
+  type Name,
+  shown,
+  stepped,
+  ticked,
+  ticks,
+  typedValue,
+} from './fields.ts'
+import { Settings } from './list.ts'
+import { choicesOf, type Shown, type Typing } from './panel.ts'
+import { configLegend, configTopics, type TopicsHost } from './topics.ts'
+import { type ConfigIo, type ConfigOptions, isSpot } from './types.ts'
+import { Values } from './values.ts'
+
+export type Modal =
+  | { readonly kind: 'help'; readonly help: Help }
+  | { readonly kind: 'leave'; readonly to: number | undefined }
+
+type State = 'active' | 'cancel'
+
+interface Entry {
+  field: Field
+  text: Input
+  error?: string
+}
+
+const ROLES: Record<Field['kind'], Choosing | 'textbox'> = {
+  switch: 'switch',
+  choice: 'radiogroup',
+  multi: 'group',
+  number: 'spinbutton',
+  text: 'textbox',
+}
+
+export type View = Readonly<Config>
+
+export class Config {
+  readonly p: Paint
+  readonly color: boolean
+  readonly hub: HubTab | undefined
+  readonly fields: readonly Field[]
+  readonly values: Values
+  readonly list: Settings
+  readonly filter = new Input()
+  readonly hint: SearchHint
+  readonly path: string
+  readonly owns: boolean
+  readonly output: (Writable & { columns?: number; rows?: number }) | undefined
+  readonly topicsHost: TopicsHost
+  private readonly io: ConfigIo
+  private readonly release: (() => ReleaseLine) | undefined
+  private readonly byName: ReadonlyMap<Name, Field>
+  private readonly cursors = new Map<Name, number>()
+  private goto: number | undefined
+  private leaving: { to: number | undefined } | undefined
+  private saving: Promise<void> = Promise.resolve()
+  private keysShown: string
+  private end: () => void = () => {}
+  readonly ended = new Promise<'cancel'>((resolve) => {
+    this.end = () => resolve('cancel')
+  })
+  standing: ReleaseLine | undefined
+  inks: readonly Hex[] | undefined
+  modal: Modal | undefined
+  entry: Entry | undefined
+  notice: { text: string; tone: Tone } | undefined
+  busy: string | undefined
+  state: State = 'active'
+  beat = 0
+  request: () => void = () => {}
+
+  constructor(opts: ConfigOptions) {
+    this.color = opts.color ?? true
+    this.p = painter(this.color)
+    this.hub = opts.hub
+    this.inks = opts.mark
+    this.release = opts.release
+    this.standing = opts.release?.()
+    this.path = opts.path
+    this.io = opts.io
+    this.owns = opts.owns ?? false
+    this.output = opts.output
+    this.fields = fieldsFor(opts.modes)
+    this.byName = new Map(this.fields.map((field) => [field.name, field]))
+    this.values = new Values(this.fields, opts.saved, opts.exported, opts.env)
+    this.list = new Settings(this.fields)
+    this.keysShown = this.valueOf('TTHEME_KEYS')
+    this.hint = new SearchHint(
+      promptFx(this.valueOf('TTHEME_FX')),
+      () => this.example(),
+      () => this.request(),
+    )
+    this.topicsHost = {
+      hub: this.hub,
+      key: (key) => this.key(key),
+      dirty: () => this.values.dirty(),
+    }
+  }
+
+  next(): number | undefined {
+    return this.goto
+  }
+
+  idle(): Promise<void> {
+    return this.saving
+  }
+
+  focusedField(): Field | undefined {
+    return this.list.focused()
+  }
+
+  valueOf(name: Name): string {
+    const field = this.byName.get(name)
+
+    return field ? this.values.value(field) : ''
+  }
+
+  keyed(): boolean {
+    return this.valueOf('TTHEME_HELP_BOX') !== 'off'
+  }
+
+  pointing(): boolean {
+    return this.valueOf('TTHEME_MOUSE') !== 'off'
+  }
+
+  cursor(field: Field): number {
+    return Math.min(field.choices.length - 1, Math.max(0, this.cursors.get(field.name) ?? 0))
+  }
+
+  shownOf(field: Field): Shown {
+    const typing: Typing | undefined =
+      this.entry?.field === field
+        ? { text: this.entry.text.value, ...(this.entry.error ? { error: this.entry.error } : {}) }
+        : undefined
+
+    return {
+      p: this.p,
+      field,
+      value: this.values.value(field),
+      saved: this.values.saved(field),
+      locked: this.values.locked(field),
+      cursor: this.cursor(field),
+      ...(typing ? { typing } : {}),
+    }
+  }
+
+  hinting(): boolean {
+    return this.filter.value === '' && this.entry === undefined
+  }
+
+  key(key: string): void {
+    if (this.busy !== undefined) {
+      dispatch(this.busyActions(), key)
+
+      return
+    }
+
+    this.notice = undefined
+
+    if (key === 'ctrl-c') {
+      this.interrupt()
+
+      return
+    }
+
+    const modal = this.modal
+
+    if (modal?.kind === 'help') {
+      const answer = modal.help.key(key)
+
+      if (answer !== 'stay') {
+        const run = answer === 'run' ? modal.help.chosen()?.run : undefined
+        this.modal = undefined
+        run?.()
+      }
+
+      return
+    }
+
+    dispatch(this.focused().actions, key)
+  }
+
+  pasted(text: string): void {
+    if (this.busy !== undefined) {
+      return
+    }
+
+    if (this.modal?.kind === 'help') {
+      this.modal.help.paste(text)
+    } else if (this.entry) {
+      this.entry.text.paste(text)
+      this.entry.error = undefined
+    } else if (this.modal === undefined) {
+      this.filter.paste(text)
+      this.typed()
+    }
+  }
+
+  describe(): Snapshot {
+    const focused = this.focused()
+    const field = this.list.focused()
+
+    return {
+      screen: 'config',
+      focused: focused.id,
+      components: this.modal || !field ? [focused] : [focused, this.choicesOf(field)],
+    }
+  }
+
+  private choicesOf(field: Field): Component {
+    const value = this.values.value(field)
+    const role = ROLES[field.kind]
+
+    if (role === 'textbox') {
+      return textbox('choices', value, [], { value })
+    }
+
+    return chooser(
+      'choices',
+      role,
+      {
+        value: () => value,
+        items: () => choicesOf(field, value).map((choice) => ({ value: choice.value, label: choice.label })),
+      },
+      [],
+      { text: shown(field, value) },
+    )
+  }
+
+  private focused(): Component {
+    const modal = this.modal
+
+    if (modal?.kind === 'help') {
+      return modal.help.component()
+    }
+
+    if (modal?.kind === 'leave') {
+      return dialog('leave', this.leaveActions(modal.to))
+    }
+
+    if (this.entry) {
+      return textbox('entry', this.entry.text.value, this.entryActions(this.entry))
+    }
+
+    return listbox('settings', this.list, this.listActions(), { text: this.filter.value })
+  }
+
+  private listActions(): Action[] {
+    return [
+      ...navigation({ move: (delta) => this.move(delta), page: () => this.list.page() }),
+      this.updateAction(),
+      ...choosing({ step: (by) => this.step(by) }),
+      { name: 'toggle', keys: [' '], run: () => this.toggle() },
+      { name: 'edit', keys: ['enter'], enabled: () => this.typeable(), run: () => this.begin() },
+      { name: 'save', keys: ['enter'], enabled: () => this.values.dirty(), run: () => this.save() },
+      clearing(
+        () => this.filter.value,
+        () => this.clear(),
+      ),
+      { name: 'leave', keys: ['esc'], run: () => this.leave(undefined) },
+      { name: 'help', keys: ['?'], run: () => this.openHelp() },
+      this.switchAction(),
+      editing(into(this.filter, () => this.typed())),
+    ]
+  }
+
+  private entryActions(entry: Entry): Action[] {
+    return [
+      { name: 'done', keys: ['enter'], run: () => this.done(entry) },
+      { name: 'cancel', keys: ['esc'], run: () => this.drop() },
+      editing({
+        text: () => entry.text.value,
+        set: (next) => {
+          entry.text.value = next
+          entry.error = undefined
+        },
+        accept: (ch) => entry.field.accept?.(ch) ?? true,
+      }),
+    ]
+  }
+
+  private busyActions(): Action[] {
+    return [
+      { name: 'leave', keys: ['esc', 'ctrl-c'], run: () => this.leaveAfter(undefined) },
+      {
+        name: 'switch',
+        keys: ['tab', 'shift-tab'],
+        run: (key) => {
+          if (this.hub) {
+            this.leaveAfter(hubGoto(this.hub, key === 'tab' ? 1 : -1))
+          }
+        },
+      },
+    ]
+  }
+
+  private leaveAfter(to: number | undefined): void {
+    this.leaving = { to }
+  }
+
+  private leaveActions(to: number | undefined): Action[] {
+    return [
+      { name: 'cancel', keys: ['esc'], run: () => this.answerLeave(undefined, to) },
+      { name: 'yes', keys: ['y', 'Y'], run: () => this.answerLeave(true, to) },
+      { name: 'no', keys: ['n', 'N'], run: () => this.answerLeave(false, to) },
+    ]
+  }
+
+  private updateAction(): Action {
+    return {
+      name: 'update',
+      keys: ['alt-u'],
+      enabled: () => this.hub !== undefined && this.standing?.standing === 'newer',
+      run: () => this.leave(HUB_UPDATE),
+    }
+  }
+
+  private switchAction(): Action {
+    return {
+      name: 'switch',
+      keys: ['tab', 'shift-tab'],
+      run: (key) => {
+        if (this.hub) {
+          this.leave(hubGoto(this.hub, key === 'tab' ? 1 : -1))
+        }
+      },
+    }
+  }
+
+  private openHelp(): void {
+    this.modal = { kind: 'help', help: new Help(configTopics(this.topicsHost), configLegend()) }
+  }
+
+  private move(delta: number, wrap = true): void {
+    this.list.move(delta, wrap)
+  }
+
+  private editableField(): Field | undefined {
+    const field = this.list.focused()
+
+    return field && !this.values.locked(field) ? field : undefined
+  }
+
+  private typeable(): boolean {
+    const field = this.editableField()
+
+    return field?.kind === 'text' || field?.kind === 'number'
+  }
+
+  private step(by: -1 | 1): void {
+    const field = this.editableField()
+
+    if (!field || field.kind === 'text') {
+      return
+    }
+
+    if (field.kind === 'multi') {
+      this.cursors.set(field.name, Math.min(field.choices.length - 1, Math.max(0, this.cursor(field) + by)))
+
+      return
+    }
+
+    this.change(field, stepped(field, this.values.value(field), by))
+  }
+
+  private toggle(): void {
+    const field = this.editableField()
+
+    if (!field || field.kind === 'text') {
+      return
+    }
+
+    if (field.kind === 'multi') {
+      this.flip(field, this.cursor(field))
+    } else {
+      this.change(field, cycled(field, this.values.value(field)))
+    }
+  }
+
+  private flip(field: Field, at: number): void {
+    const choice = field.choices[at]?.value
+
+    if (choice === undefined) {
+      return
+    }
+
+    const on = ticks(field, this.values.value(field))
+    const next = on.includes(choice) ? on.filter((value) => value !== choice) : [...on, choice]
+
+    if (next.length === 0 && field.none === undefined) {
+      this.notice = { text: say.oneStays(), tone: 'warn' }
+
+      return
+    }
+
+    this.change(field, ticked(field, next))
+  }
+
+  private choose(at: number): void {
+    const field = this.editableField()
+
+    if (!field) {
+      return
+    }
+
+    if (field.kind === 'multi') {
+      this.cursors.set(field.name, at)
+      this.flip(field, at)
+    } else if (field.kind === 'text') {
+      this.begin()
+    } else {
+      const choice = choicesOf(field, this.values.value(field))[at]
+
+      if (choice) {
+        this.change(field, choice.value)
+      }
+    }
+  }
+
+  private change(field: Field, value: string): void {
+    if (this.values.set(field, value)) {
+      this.relive()
+    }
+  }
+
+  private relive(): void {
+    const keys = this.valueOf('TTHEME_KEYS')
+
+    if (keys !== this.keysShown) {
+      this.keysShown = keys
+      useCaps(capsFor({ ...process.env, TTHEME_KEYS: keys }, process.platform))
+    }
+
+    this.hint.restyle(promptFx(this.valueOf('TTHEME_FX')))
+    this.request()
+  }
+
+  private begin(): void {
+    const field = this.editableField()
+
+    if (field && (field.kind === 'text' || field.kind === 'number')) {
+      this.entry = { field, text: new Input(editable(field, this.values.value(field))) }
+    }
+  }
+
+  private done(entry: Entry): void {
+    const error = entry.field.check?.(entry.text.value)
+
+    if (error) {
+      entry.error = error
+
+      return
+    }
+
+    this.entry = undefined
+    this.change(entry.field, typedValue(entry.field, entry.text.value))
+  }
+
+  private drop(): void {
+    this.entry = undefined
+  }
+
+  private typed(): void {
+    this.list.filter(this.filter.value)
+  }
+
+  private clear(): void {
+    this.filter.value = ''
+    this.typed()
+  }
+
+  private example(): string {
+    const fields = this.fields
+    const field = fields[Math.floor(Math.random() * fields.length)]
+
+    return field ? `${field.label.toLowerCase()} | ${say.section(field.section).toLowerCase()}` : ''
+  }
+
+  private save(): void {
+    if (this.busy !== undefined) {
+      return
+    }
+
+    if (!this.values.dirty()) {
+      this.finish()
+
+      return
+    }
+
+    const pairs = this.values.pairs()
+    const effects = new Set<Effect>(pairs.flatMap(([name]) => this.byName.get(name)?.effect ?? []))
+    this.busy = say.saving()
+    this.request()
+
+    this.saving = this.io
+      .save(pairs, effects, {
+        say: (line) => {
+          this.busy = line
+          this.request()
+        },
+        status: (text) => {
+          this.busy = text || say.saving()
+          this.request()
+        },
+      })
+      .catch(() => ({ written: false, note: say.notWritten(this.path) }))
+      .then(({ written, note }) => {
+        this.busy = undefined
+
+        if (written) {
+          this.values.commit()
+        } else {
+          this.leaving = undefined
+        }
+
+        this.notice = note ? { text: inert(note), tone: 'error' } : { text: inert(say.saved(this.path)), tone: 'ok' }
+        this.finish()
+      })
+  }
+
+  private finish(): void {
+    const leaving = this.leaving
+
+    if (leaving) {
+      this.leaving = undefined
+      this.quit(leaving.to)
+    }
+
+    this.request()
+  }
+
+  private quit(to: number | undefined): void {
+    this.goto = to
+    this.state = 'cancel'
+    this.end()
+  }
+
+  private leave(to: number | undefined): void {
+    if (this.values.dirty()) {
+      this.modal = { kind: 'leave', to }
+
+      return
+    }
+
+    this.quit(to)
+  }
+
+  private answerLeave(yes: boolean | undefined, to: number | undefined): void {
+    this.modal = undefined
+
+    if (yes === true) {
+      this.leaving = { to }
+      this.save()
+    } else if (yes === false) {
+      this.values.discard()
+      this.relive()
+      this.quit(to)
+    }
+  }
+
+  private interrupt(): void {
+    if (this.modal?.kind === 'leave') {
+      this.quit(this.modal.to)
+    } else if (this.values.dirty()) {
+      this.modal = { kind: 'leave', to: undefined }
+    } else {
+      this.quit(undefined)
+    }
+  }
+
+  mouse(event: Mouse, hit: Hit | undefined): void {
+    if (this.busy !== undefined) {
+      return
+    }
+
+    const spot = spotOf(hit, isSpot)
+
+    if (event.action === 'press') {
+      this.notice = undefined
+    }
+
+    if (this.modal?.kind === 'help') {
+      const { help } = this.modal
+
+      if (event.action === 'wheel') {
+        help.wheel(event.wheel)
+      } else if (event.action === 'press' && event.button === 'left' && spot?.kind === 'topic') {
+        help.point(spot.index)
+      } else if (event.action === 'release' && spot?.kind === 'key' && hit?.inside) {
+        this.key(spot.key)
+      } else if (event.action === 'release' && spot?.kind === 'topic') {
+        if (hit?.inside && event.count >= 2 && help.point(spot.index)) {
+          this.key('enter')
+        }
+      } else if (event.action === 'release' && spot?.kind !== 'help') {
+        this.modal = undefined
+      }
+
+      return
+    }
+
+    if (event.action === 'wheel') {
+      if (!event.sideways && this.modal === undefined && this.entry === undefined) {
+        this.move(event.wheel, false)
+      }
+
+      return
+    }
+
+    if (!spot) {
+      return
+    }
+
+    const free = this.modal === undefined && this.entry === undefined
+
+    if (event.action === 'press' && event.button === 'left' && free && spot.kind === 'setting') {
+      this.list.point(spot.at)
+    } else if (event.action === 'release' && hit?.inside) {
+      if (spot.kind === 'key') {
+        this.key(spot.key)
+      } else if (spot.kind === 'page' && free) {
+        this.move(spot.step * this.list.page(), false)
+      } else if (spot.kind === 'hub' && free && this.hub && spot.tab !== this.hub) {
+        this.leave(hubTo(spot.tab))
+      } else if (spot.kind === 'choice' && free) {
+        this.choose(spot.at)
+      }
+    }
+  }
+
+  tick(): void {
+    this.beat += 1
+
+    if (this.standing?.standing === 'checking') {
+      this.standing = this.release?.()
+    }
+  }
+
+  stop(): void {
+    this.hint.stop()
+  }
+
+  ticking(): boolean {
+    return this.busy !== undefined || this.standing?.standing === 'checking'
+  }
+
+  columns(): number {
+    return (this.output ?? process.stdout).columns ?? 100
+  }
+
+  rows(): number {
+    return (this.output ?? process.stdout).rows ?? 24
+  }
+}

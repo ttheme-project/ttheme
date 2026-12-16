@@ -4,7 +4,7 @@ Every ttheme command, with its arguments, actions and options.
 
 `ttheme help <command>` prints one of them in your terminal, and
 `ttheme <command> --help` does the same without running it. A bare `ttheme`
-opens Preview and Browse.
+opens Preview, Browse and Config.
 
 Before ttheme is set up, `init`, `uninstall` and `info` run through npx or bunx
 in place of `ttheme`:

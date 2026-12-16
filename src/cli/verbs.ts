@@ -83,7 +83,8 @@ export const VERB_SPECS: VerbSpec[] = [
   {
     name: 'config',
     args: [],
-    about: 'Edit settings in $EDITOR: a new mode reaches every open tab, the rest apply in new tabs',
+    about:
+      "Edit settings in $EDITOR: a new mode reaches every open tab, the rest every tab's next prompt; the Config tab in ttheme edits them in place",
     section: 'startup',
     shell: true,
   },
@@ -391,7 +392,7 @@ export const VERB_SPECS: VerbSpec[] = [
     name: 'sync',
     args: [],
     about:
-      "Write every wired terminal's config again from what is installed and config.zsh, drawing first the background pictures that TTHEME_MODE turned: ttheme config, ttheme system, light and dark, and preview call this when TTHEME_TAB_PALETTE, TTHEME_TAB_COLOR or TTHEME_MODE changed",
+      "Write every wired terminal's config again from what is installed and config.zsh, drawing first the background pictures that TTHEME_MODE turned: ttheme config, ttheme system, light and dark call this, and the Config tab does the same, when TTHEME_TAB_PALETTE, TTHEME_TAB_COLOR or TTHEME_MODE changed",
     section: 'setup',
     hidden: true,
   },
@@ -399,7 +400,7 @@ export const VERB_SPECS: VerbSpec[] = [
     name: 'redraw',
     args: [],
     about:
-      'Draw the background pictures again after TTHEME_BG_BLUR or TTHEME_BG_STICKER changed: ttheme config and preview call this',
+      'Draw the background pictures again after TTHEME_BG_BLUR or TTHEME_BG_STICKER changed: ttheme config calls this, and the Config tab does the same',
     section: 'setup',
     hidden: true,
   },

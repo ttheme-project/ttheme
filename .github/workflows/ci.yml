@@ -4,11 +4,16 @@ on:
   push:
     branches: [main]
   pull_request:
+  merge_group:
   workflow_call:
 
 permissions:
   contents: read
   actions: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   checks:
@@ -28,7 +33,22 @@ jobs:
       - if: steps.lane.outputs.lane != 'checked'
         env:
           TASK: ${{ steps.lane.outputs.lane == 'site' && 'ci:site' || 'ci:checks' }}
-        run: mise run "$TASK"
+        run: mise run --output summary ci:build && mise run --continue-on-error --output summary "$TASK"
+
+  tests:
+    if: github.ref != 'refs/heads/main' || !startsWith(github.event.head_commit.message, 'release:')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: lane
+        uses: ./.github/actions/lane
+      - if: steps.lane.outputs.lane == 'all'
+        uses: ./.github/actions/setup
+      - if: steps.lane.outputs.lane == 'all'
+        run: mise run test
 
   shells:
     if: github.ref != 'refs/heads/main' || !startsWith(github.event.head_commit.message, 'release:')
@@ -74,11 +94,3 @@ jobs:
         uses: ./.github/actions/setup
       - if: steps.lane.outputs.lane == 'all'
         run: mise run parity --only ${{ matrix.terminals }} --slots ${{ matrix.slots }}
-
-  ci:
-    if: always() && github.ref_type != 'tag' && (github.ref != 'refs/heads/main' || !startsWith(github.event.head_commit.message, 'release:'))
-    needs: [checks, shells, parity]
-    runs-on: ubuntu-26.04
-    steps:
-      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
-        run: exit 1

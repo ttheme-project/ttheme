@@ -1,29 +1,30 @@
 name: setup
-description: What every job needs before its task — zsh, tmux and sqlite3 from apt, the mise tools and the bun packages. The apt install runs behind the other two, zsh from a cache of its packages keyed by the version apt would install, so a slow mirror costs one run per zsh version.
+description: What every job needs before its task — zsh, the mise tools and the bun packages. zsh comes from a cache of its Debian packages keyed by the runner image, unpacked without dpkg behind the other two; the mise tools from a cache keyed by mise.toml's [tools] table alone, so editing a task never misses it.
 inputs:
   save:
-    description: true in the one job that saves a zsh version's packages when the cache lacks them
+    description: true in the one job that saves this runner image's zsh packages when the cache lacks them
     default: 'false'
 runs:
   using: composite
   steps:
-    - id: version
+    - id: tools
       shell: bash
-      run: |
-        echo "zsh=$(apt-cache policy zsh | sed -n 's/^ *Candidate: //p')" >> "$GITHUB_OUTPUT"
+      run: echo "hash=$(awk '/^\[tools\]/ { on = 1; print; next } on && /^\[/ { exit } on' mise.toml | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
     - id: cache
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/zsh-debs
-        key: zsh-${{ runner.arch }}-${{ steps.version.outputs.zsh }}
+        key: zsh-${{ runner.arch }}-${{ env.ImageOS }}-${{ env.ImageVersion }}
     - shell: bash
       run: (set +e; sh "$GITHUB_ACTION_PATH/install.sh"; echo $? > "$RUNNER_TEMP/apt.rc") > "$RUNNER_TEMP/apt.log" 2>&1 &
     - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      with:
+        cache_key: '{{cache_key_prefix}}-{{platform}}-${{ env.ImageOS }}-{{cache_period}}-${{ steps.tools.outputs.hash }}'
     - shell: bash
       run: bun install --frozen-lockfile
     - name: zsh installed
       shell: bash
-      run: until [ -s "$RUNNER_TEMP/apt.rc" ]; do sleep 0.2; done; cat "$RUNNER_TEMP/apt.log"; exit "$(cat "$RUNNER_TEMP/apt.rc")"
+      run: until [ -s "$RUNNER_TEMP/apt.rc" ]; do sleep 0.1; done; cat "$RUNNER_TEMP/apt.log"; exit "$(cat "$RUNNER_TEMP/apt.rc")"
     - if: inputs.save == 'true' && steps.cache.outputs.cache-hit != 'true'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:

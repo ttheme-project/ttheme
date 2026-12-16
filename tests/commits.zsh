@@ -28,8 +28,8 @@ if (( $# )); then
   [[ $subject == (Merge |fixup! |squash! |amend! )* || $subject == release:\ <->.<->.<-> ]] || judge message "$subject"
 else
   git rev-parse --verify -q origin/main > /dev/null || return 0
-  git log --no-merges --format='%h %s' origin/main..HEAD | while read -r hash subject; do
-    judge $hash "$subject"
+  git log --no-merges --format='%h %ae %s' origin/main..HEAD | while read -r hash email subject; do
+    [[ $email == 49699333+dependabot\[bot\]@users.noreply.github.com ]] || judge $hash "$subject"
   done
 fi
 

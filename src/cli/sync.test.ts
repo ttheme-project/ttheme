@@ -1653,6 +1653,7 @@ test('installed.json keeps every field it holds through a write and a read', () 
     colorsMoved: true,
     skills: ['agents', 'claude'],
     runner: 'bunx',
+    answered: ['terminals', 'mode', 'palettes', 'skills'],
     palettes: ['ttheme-project@ttheme/orla', 'alice@pastel/dusk'],
   }
 

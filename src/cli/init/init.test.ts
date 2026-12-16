@@ -598,6 +598,7 @@ test('setting it up again carries every setting it does not ask about again', ()
     colorsMoved: true,
     skills: ['agents', 'claude'],
     runner: 'bunx',
+    answered: ['terminals', 'mode'],
     palettes: ['ttheme-project@ttheme/juno'],
   }
 
@@ -607,7 +608,16 @@ test('setting it up again carries every setting it does not ask about again', ()
     paths,
   )
 
-  const asked: (keyof Installed)[] = ['terminals', 'palettes', 'off', 'startup', 'skills', 'wtHome', 'wtProfile']
+  const asked: (keyof Installed)[] = [
+    'terminals',
+    'palettes',
+    'off',
+    'startup',
+    'skills',
+    'answered',
+    'wtHome',
+    'wtProfile',
+  ]
 
   for (const key of Object.keys(state) as (keyof Installed)[]) {
     if (!asked.includes(key)) {

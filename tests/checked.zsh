@@ -25,7 +25,11 @@ push() {
   local -a lane=(${(f)"$(<tests/lane)"}) changed outside differ rest
   [[ -r $stamp ]] && checked=$(<$stamp)
   while read -r ref sha remote base; do
-    [[ $remote == refs/heads/main && -n ${sha//0} ]] || continue
+    [[ -n ${sha//0} ]] || continue
+    if [[ $remote != refs/heads/main && $sha != $(git rev-parse HEAD) ]]; then
+      print -u2 "pre-push: ${remote#refs/heads/} is not checked out here, so its pull request's ci checks it"
+      continue
+    fi
     tree=$(git rev-parse "$sha^{tree}")
     if [[ $tree == "$checked" ]]; then
       print -u2 "pre-push: mise run ci passed on this tree"
@@ -39,30 +43,30 @@ push() {
         continue
       fi
     fi
-    if [[ -n ${base//0} ]] && ! git merge-base --is-ancestor $base $sha 2>/dev/null; then
+    if [[ $remote == refs/heads/main && -n ${base//0} ]] && ! git merge-base --is-ancestor $base $sha 2>/dev/null; then
       print -u2 "pre-push: refused — main has commits this push lacks: git fetch, rebase onto origin/main and push again"
       return 1
     fi
-    [[ -n ${base//0} ]] || base=$(git hash-object -t tree /dev/null)
+    [[ -n ${base//0} ]] || base=$(git merge-base origin/main $sha 2>/dev/null || git hash-object -t tree /dev/null)
     outside=(${(f)"$(git diff --no-renames --name-only $base $sha -- $lane)"})
     if (( $#outside )) && [[ -n $checked ]] && differ=(${(f)"$(git diff --no-renames --name-only $checked $sha -- $lane 2>/dev/null)"}) && (( ! $#differ )); then
       outside=()
     fi
-    if (( $#outside )); then
-      print -u2 "pre-push: refused — mise run ci has not passed on the tree this push puts on main, and it changes more than site/, docs/, Markdown and the instruction files:"
-      listed $outside >&2
-      if [[ -n $checked ]] && differ=(${(f)"$(git diff --name-only $checked $sha 2>/dev/null)"}); then
-        print -u2 "the tree mise run ci passed last differs from it in:"
-        listed $differ >&2
-      fi
-      print -u2 "run mise run format, then mise run ci, commit what they changed and push again"
-      return 1
-    fi
     now=$(snapshot)
     if [[ $now != $tree ]]; then
-      print -u2 "pre-push: refused — the working tree differs from the commit this push puts on main, and mise run ci:site checks the working tree:"
+      print -u2 "pre-push: refused — the working tree differs from the commit this push sends, and the check runs on the working tree:"
       listed ${(f)"$(git diff --name-only $tree $now)"} >&2
       print -u2 "commit or stash what differs and push again"
+      return 1
+    fi
+    if (( $#outside )); then
+      print -u2 "pre-push: mise run ci has not passed on this tree, which changes more than site/, docs/, Markdown and the instruction files, so it runs now, as ci would:"
+      listed $outside >&2
+      if gate >&2; then
+        [[ -r $stamp ]] && checked=$(<$stamp)
+        continue
+      fi
+      print -u2 "pre-push: refused — mise run ci failed above: fix what it names, commit and push again"
       return 1
     fi
     print -u2 "pre-push: this push changes only site/, docs/, Markdown and the instruction files, so mise run ci:site checks it in place of ci…"

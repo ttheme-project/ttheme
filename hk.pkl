@@ -1,0 +1,47 @@
+amends "hk:/Config.pkl"
+
+local scripts = List("**/*.ts", "**/*.tsx", "**/*.js", "**/*.mjs")
+
+local staged = new Mapping<String, Step> {
+  ["lint"] {
+    glob = scripts
+    check = "bun lint {{files}}"
+    fix = "bun lint --fix {{files}}"
+  }
+  ["fmt"] {
+    glob = List("**/*.ts", "**/*.tsx", "**/*.js", "**/*.mjs", "**/*.json", "**/*.jsonc", "**/*.css")
+    depends = List("lint")
+    check = "bun fmt --check {{files}}"
+    fix = "bun fmt {{files}}"
+  }
+  ["biome"] {
+    glob = List("**/*.ts", "**/*.tsx", "**/*.js", "**/*.mjs", "**/*.json", "**/*.jsonc", "**/*.md")
+    check = "biome lint --no-errors-on-unmatched {{files}}"
+  }
+  ["types"] {
+    glob = List("**/*.ts", "**/*.tsx")
+    check = "bun check"
+  }
+}
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps = staged
+  }
+  ["commit-msg"] {
+    steps {
+      ["subject"] {
+        check = "zsh tests/commits.zsh {{commit_msg_file}}"
+      }
+    }
+  }
+  ["pre-push"] {
+    steps {
+      ["ci"] {
+        check = "zsh tests/checked.zsh push <<'REFS'\n{{hook_stdin}}\nREFS"
+      }
+    }
+  }
+}

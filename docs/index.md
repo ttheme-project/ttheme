@@ -1,6 +1,6 @@
 # ttheme Docs
 
-ttheme is a terminal theme tool and platform that puts your favorite
+ttheme · a terminal theme tool and platform that puts your favorite
 character's palette on your terminal. It supports many terminal emulators, stays
 light, and anyone can use it with ease.
 

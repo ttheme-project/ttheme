@@ -1,6 +1,7 @@
 import { spyOn } from 'bun:test'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { cpuClock } from '../../tests/cpu.ts'
 import { fetchBytes, fetchLent, fetchPosts, redirected, retryAfter } from '../pictures/booru-net.ts'
 import {
   blockSet,
@@ -727,9 +728,9 @@ test('find fetches only web addresses, wherever an answer or a redirect points',
 })
 
 test('a page with no end to its list tags still reads in a moment', () => {
-  const started = performance.now()
+  const spent = cpuClock()
   const found = parseZerochanPage('<li class="mangaka" '.repeat(40_000))
-  assert.ok(performance.now() - started < 2000)
+  assert.ok(spent() < 2000)
   assert.deepEqual(found.named.artist, [])
 })
 

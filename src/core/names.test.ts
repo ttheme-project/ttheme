@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { cpuClock } from '../../tests/cpu.ts'
 import type { Work } from './commons.ts'
 import { type NameHit, namedWorks, paletteNameOf, requestUrl, slugOfTag, unqualified } from './names.ts'
 
@@ -70,12 +71,12 @@ test('a qualifier comes off the end of a tag, in time linear in the tag', () => 
   }
 
   const hostile = ['_('.repeat(200_000), `${'_('.repeat(200_000)})x`, `${'_('.repeat(200_000)})`]
-  const from = performance.now()
+  const spent = cpuClock()
 
   for (const tag of hostile) {
     slugOfTag(tag)
     unqualified(tag, true)
   }
 
-  assert.ok(performance.now() - from < 1000)
+  assert.ok(spent() < 1000)
 })

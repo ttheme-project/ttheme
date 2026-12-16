@@ -53,6 +53,7 @@ export const ROWS = 30
 export const PROMPT = 'pt> '
 const DUMP = '\x1b[5555~'
 const FOLLOW_MS = 5000
+export const SET_PROFILE = 7171
 
 export const SETTLES = { count: 0, ms: 0, quiet: 0, broken: [] as number[] }
 
@@ -807,10 +808,8 @@ const konsole = (): Kind => {
   const held = new Map<Tab, { name: string; look: KonsoleLook }>()
   const builtin: KonsoleLook = { colors: OWN, picture: 'none', opacity: '-' }
   const wanted = (app: App) => join(app.place.home, '.parity', 'konsole.default')
-  const asked = (app: App) => join(app.place.home, '.parity', 'konsole.set')
   const current = (app: App, tab: Tab) => join(app.place.home, '.parity', `konsole.profile.${tab.n + 1}`)
   const loaded = new Map<string, { scheme: string; cursor?: string }>()
-  let answered = 0
   let defaulted = '-'
 
   const nameOf = (app: App, file: string) =>
@@ -826,14 +825,36 @@ const konsole = (): Kind => {
     return konsoleLook(app.place.dataHome, name) ?? builtin
   }
 
+  const switched = (app: App, session: string, name: string) => {
+    const tab = app.tabs.find((t) => String(t.n + 1) === session)
+    const found = loaded.get(name)
+
+    if (!tab || tab.exited || !found) {
+      return
+    }
+
+    const look = lookup(app, found.scheme)
+    held.set(tab, { name: found.scheme, look })
+
+    for (const [code, slot] of tab.slots) {
+      slot.base = code === '12' && found.cursor ? found.cursor : (look.colors.get(code) ?? slot.base)
+      delete slot.drawn
+
+      if (!code.startsWith('4;')) {
+        delete slot.over
+      }
+    }
+
+    writeFileSync(current(app, tab), `${name}\n`)
+    app.log(`profile ${name}`)
+  }
+
   return {
     launch(app) {
       const rc = read(join(app.place.configHome, 'konsolerc'))
       profile = /^DefaultProfile=(.*)$/m.exec(rc)?.[1]?.trim() || 'Own.profile'
       writeFileSync(join(app.place.home, '.parity', 'konsole.running'), 'org.kde.konsole-4242\n')
       rmSync(wanted(app), { force: true })
-      rmSync(asked(app), { force: true })
-      answered = 0
       defaulted = '-'
       loaded.clear()
       const dir = join(app.place.dataHome, 'konsole')
@@ -868,38 +889,8 @@ const konsole = (): Kind => {
         opening = undefined
       }
     },
-    watched: (app) => [wanted(app), asked(app)],
+    watched: (app) => [wanted(app)],
     changed(app) {
-      const lines = read(asked(app)).split('\n').filter(Boolean)
-
-      for (const line of lines.slice(answered)) {
-        const at = line.indexOf(' ')
-        const tab = app.tabs.find((t) => String(t.n + 1) === line.slice(0, at))
-        const name = line.slice(at + 1)
-        const found = loaded.get(name)
-
-        if (!tab || tab.exited || !found) {
-          continue
-        }
-
-        const look = lookup(app, found.scheme)
-        held.set(tab, { name: found.scheme, look })
-
-        for (const [code, slot] of tab.slots) {
-          slot.base = code === '12' && found.cursor ? found.cursor : (look.colors.get(code) ?? slot.base)
-          delete slot.drawn
-
-          if (!code.startsWith('4;')) {
-            delete slot.over
-          }
-        }
-
-        writeFileSync(current(app, tab), `${name}\n`)
-        app.log(`profile ${name}`)
-      }
-
-      answered = lines.length
-
       if (stamp(wanted(app)) === defaulted) {
         return
       }
@@ -917,6 +908,13 @@ const konsole = (): Kind => {
       app.log(`default profile ${file}`)
     },
     osc(app, tab, code, data) {
+      if (code === SET_PROFILE) {
+        const at = data.indexOf(';')
+        switched(app, data.slice(0, at), data.slice(at + 1))
+
+        return
+      }
+
       if (code !== 50) {
         return
       }
@@ -1504,7 +1502,7 @@ export class App {
       this.reset(tab, data ? data.split(';').map((i) => `4;${i}`) : ANSI)
     } else if (code === 110 || code === 111 || code === 112 || code === 117) {
       this.reset(tab, [String(code - 100)])
-    } else if (code === 50 || code === 1337) {
+    } else if (code === 50 || code === 1337 || code === SET_PROFILE) {
       this.kind.osc?.(this, tab, code, data)
     }
   }

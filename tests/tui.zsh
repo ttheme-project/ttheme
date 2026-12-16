@@ -349,37 +349,60 @@ chosen() {
   return 1
 }
 
+cores() {
+  nproc 2> /dev/null || sysctl -n hw.ncpu
+}
+
 run() {
-  local mode=$1 line name state target failed=0 lost=0 golden actual
+  local mode=$1 line name failed=0 lost=0 golden actual shots most n=0
   local -a reply
   shift
   chosen $@
   local -a picked=($reply)
   mkdir -p $SCREENS
-  for line in $picked; do
-    local -a parts=(${=line})
-    name=$parts[1] state=$parts[2] target=$parts[3]
-    local -a keys=(${parts[4,-1]})
-    golden=$SCREENS/$name.txt
-    if ! actual=$(capture $state $target $keys); then
-      print -u2 "  ✗ $name — a key's screen never came"
-      lost=1
-      continue
-    fi
-    if [[ $mode == update ]]; then
-      print -r -- $actual > $golden
-      print "  updated $name"
-    elif [[ ! -f $golden ]]; then
-      print -u2 "  ✗ $name — no golden screen, run \`mise run tui --update\`"
-      failed=1
-    elif [[ $actual == "$(<$golden)" ]]; then
-      print "  ✓ $name"
-    else
-      print -u2 "  ✗ $name"
-      diff $golden =(print -r -- $actual) | sed 's/^/      /' >&2 || true
-      failed=1
-    fi
-  done
+  shots=$(mktemp -d)
+  most=$(cores)
+  zmodload -F zsh/parameter p:jobstates
+  {
+    for line in $picked; do
+      (( ++n ))
+      while (( ${#jobstates} >= most )); do sleep 0.05; done
+      (
+        local -a parts=(${=line})
+        SOCKET=ttheme-tui-$$-$n
+        capture $parts[2] $parts[3] ${parts[4,-1]} > $shots/$n 2> $shots/$n.err || : > $shots/$n.lost
+      ) &
+    done
+    wait
+    n=0
+    for line in $picked; do
+      (( ++n ))
+      name=${${=line}[1]}
+      golden=$SCREENS/$name.txt
+      [[ -s $shots/$n.err ]] && cat $shots/$n.err >&2
+      if [[ -e $shots/$n.lost ]]; then
+        print -u2 "  ✗ $name — a key's screen never came"
+        lost=1
+        continue
+      fi
+      actual=$(<$shots/$n)
+      if [[ $mode == update ]]; then
+        print -r -- $actual > $golden
+        print "  updated $name"
+      elif [[ ! -f $golden ]]; then
+        print -u2 "  ✗ $name — no golden screen, run \`mise run tui --update\`"
+        failed=1
+      elif [[ $actual == "$(<$golden)" ]]; then
+        print "  ✓ $name"
+      else
+        print -u2 "  ✗ $name"
+        diff $golden =(print -r -- $actual) | sed 's/^/      /' >&2 || true
+        failed=1
+      fi
+    done
+  } always {
+    rm -rf $shots
+  }
   (( lost )) && print -u2 "\ntui: a screen never drew the text a key waits for, the word after @ in tests/tui.zsh's SCENARIOS"
   (( failed )) && print -u2 "\ntui: screens changed — look at the diff, then \`mise run tui --update${*:+ ${(j: :)${(q)@}}}\` if it is right"
   (( lost || failed )) && return 1

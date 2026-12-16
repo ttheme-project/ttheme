@@ -292,15 +292,39 @@ function hooked(app: App, path: string | undefined): void {
   }
 }
 
+const GHOSTTY_OWNER = [
+  'trap \'printf "reload\\n" >> "$1/.parity/reloads"; printf "reload\\n" >> "$1/.parity/signals"\' USR2',
+  "trap 'kill $s 2>/dev/null; exit 0' TERM HUP INT",
+  'while :; do sleep 3600 & s=$!; wait $s; kill $s 2>/dev/null; done',
+].join('\n')
+
+function alive(file: string): boolean {
+  const pid = Number(read(file).trim())
+
+  try {
+    return pid > 0 && process.kill(pid, 0)
+  } catch {
+    return false
+  }
+}
+
 const ghostty = (): Kind => {
   let loaded: GhosttyLoad = { colors: OWN, picture: 'none', opacity: '-' }
   let seen = 0
-  const reloads = (app: App) => join(app.place.home, '.parity', 'reloads')
+  let owner: ReturnType<typeof Bun.spawn> | undefined
+  let owed: { tty: string; since: number } | undefined
+  const parity = (app: App) => join(app.place.home, '.parity')
+  const reloads = (app: App) => join(parity(app), 'reloads')
 
   return {
     launch(app) {
       loaded = ghosttyLoad(app.place.configHome, app.appearance)
       seen = read(reloads(app)).split('\n').filter(Boolean).length
+      mkdirSync(parity(app), { recursive: true })
+      owner = Bun.spawn(['/bin/sh', '-c', GHOSTTY_OWNER, 'ghostty', app.place.home], {
+        stdio: ['ignore', 'ignore', 'ignore'],
+      })
+      writeFileSync(join(parity(app), 'ghostty.pid'), `${owner.pid}\n`)
     },
     opening(app) {
       return { argv: loaded.command ? [loaded.command] : login(app), env: {}, colors: loaded.colors }
@@ -330,6 +354,24 @@ const ghostty = (): Kind => {
         app.rebase(tab, loaded.colors)
         app.report(tab)
       }
+    },
+    owes(app) {
+      const tty = app.away ? '' : (app.front?.tty ?? '')
+
+      if (!tty || !alive(join(parity(app), 'watcher'))) {
+        owed = undefined
+
+        return false
+      }
+
+      if (owed?.tty !== tty) {
+        owed = { tty, since: performance.now() }
+      }
+
+      return read(join(parity(app), 'told')).trim() !== tty && performance.now() - owed.since <= FOLLOW_MS
+    },
+    closed() {
+      owner?.kill()
     },
     picture: () => loaded.picture,
     opacity: () => loaded.opacity,
@@ -1089,7 +1131,7 @@ export class App {
   jitter: (() => number) | undefined
   typing: (() => number) | undefined
   activity = performance.now()
-  private away = false
+  away = false
   private later = 0
   private stamps = new Map<string, string>()
   readonly term: Term

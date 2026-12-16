@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- In Warp, the palette now follows you to another tab every time. Before, a switch Warp wrote to its session at the very moment ttheme looked could go unseen until Warp wrote again, leaving the tab you switched to in the palette of the one you left.
+
 ## 1.2.130
 
 - `ttheme` has a third tab, **Config**, next to Preview and Browse: every setting `config.zsh` holds, in six sections, with a panel that explains each choice of the setting under the cursor, when it takes effect and its default. `←` `→` change a setting, `space` ticks one choice of a setting that takes several, `enter` on a text or a number types it and typing filters the list; changes wait, marked `•`, until `enter` saves them all, and leaving with changes asks first. Saving a **Mode** repaints every tab and a **Blur** or **Sticker** draws every picture again right there, and **Mouse**, **Help box**, **Key symbols** and **Search hint** change in Config before you save. A setting your shell sets itself, exported or assigned in `.zshrc`, shows as from shell and stays as it is, save **Mode**, **Blur**, **Sticker** and **Colors**, which ttheme reads from `config.zsh` alone. `alt+c` in Preview now opens Config, and does nothing in `ttheme pin`, which has no tabs. Before, `alt+c` opened a panel of nine settings under Preview's list, and the other settings were only in `ttheme config`.

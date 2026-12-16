@@ -1,5 +1,5 @@
 name: setup
-description: What every job needs before its task — zsh, the mise tools and the bun packages. zsh comes from a cache of its Debian packages keyed by the runner image, unpacked without dpkg behind the other two; the mise tools from a cache keyed by mise.toml's [tools] table alone, so editing a task never misses it.
+description: What every job needs before its task — zsh, the mise tools and the bun packages. zsh comes from a cache of its Debian packages keyed by the runner image (ImageOS and ImageVersion, which only the shell sees), unpacked without dpkg behind the other two; the mise tools from a cache keyed by mise.toml's [tools] table alone, so editing a task never misses it.
 inputs:
   save:
     description: true in the one job that saves this runner image's zsh packages when the cache lacks them
@@ -7,19 +7,22 @@ inputs:
 runs:
   using: composite
   steps:
-    - id: tools
+    - id: keys
       shell: bash
-      run: echo "hash=$(awk '/^\[tools\]/ { on = 1; print; next } on && /^\[/ { exit } on' mise.toml | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      run: |
+        echo "image=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+        echo "os=$ImageOS" >> "$GITHUB_OUTPUT"
+        echo "tools=$(awk '/^\[tools\]/ { on = 1; print; next } on && /^\[/ { exit } on' mise.toml | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
     - id: cache
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/zsh-debs
-        key: zsh-${{ runner.arch }}-${{ env.ImageOS }}-${{ env.ImageVersion }}
+        key: zsh-${{ runner.arch }}-${{ steps.keys.outputs.image }}
     - shell: bash
       run: (set +e; sh "$GITHUB_ACTION_PATH/install.sh"; echo $? > "$RUNNER_TEMP/apt.rc") > "$RUNNER_TEMP/apt.log" 2>&1 &
     - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
       with:
-        cache_key: '{{cache_key_prefix}}-{{platform}}-${{ env.ImageOS }}-{{cache_period}}-${{ steps.tools.outputs.hash }}'
+        cache_key: '{{cache_key_prefix}}-{{platform}}-${{ steps.keys.outputs.os }}-{{cache_period}}-${{ steps.keys.outputs.tools }}'
     - shell: bash
       run: bun install --frozen-lockfile
     - name: zsh installed

@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { HUB_SWITCH } from '../hub.ts'
 import type { Effect, Name } from './fields.ts'
 import { Config } from './model.ts'
+import { configTopics } from './topics.ts'
 import type { ConfigOptions } from './types.ts'
 
 interface Saved {
@@ -82,13 +83,27 @@ test('a choice stops at either end instead of wrapping, and space cycles', () =>
   model.stop()
 })
 
-test('a setting exported in the shell shows its value and takes no change', () => {
-  const { model, press, to } = config({}, { exported: ['TTHEME_MOUSE'], env: { TTHEME_MOUSE: 'off' } })
+test('a setting the shell sets shows its value and takes no change', () => {
+  const { model, press, to } = config({}, { held: ['TTHEME_MOUSE'], env: { TTHEME_MOUSE: 'off' } })
   to('TTHEME_MOUSE')
   press('right', ' ')
 
   assert.equal(model.valueOf('TTHEME_MOUSE'), 'off')
   assert.equal(model.values.dirty(), false)
+  model.stop()
+})
+
+test('a shell value never locks a setting the CLI reads from config.zsh alone', () => {
+  const { model, press, to } = config(
+    { TTHEME_BG_BLUR: '1' },
+    { held: ['TTHEME_BG_BLUR'], env: { TTHEME_BG_BLUR: '3' } },
+  )
+
+  to('TTHEME_BG_BLUR')
+  assert.equal(model.valueOf('TTHEME_BG_BLUR'), '1')
+
+  press('right')
+  assert.equal(model.valueOf('TTHEME_BG_BLUR'), '2')
   model.stop()
 })
 
@@ -115,6 +130,17 @@ test('a number takes digits alone, and zero turns it off', () => {
 
   press('enter', 'ctrl-u', '0', 'enter')
   assert.equal(model.valueOf('TTHEME_FIND_MIN_SCORE'), 'off')
+  model.stop()
+})
+
+test('a number pasted into its field keeps the digits alone', () => {
+  const { model, press, to } = config()
+  to('TTHEME_FIND_MIN_SIZE')
+  press('enter', 'ctrl-u')
+  model.pasted('1200px')
+  press('enter')
+
+  assert.equal(model.valueOf('TTHEME_FIND_MIN_SIZE'), '1200')
   model.stop()
 })
 
@@ -153,6 +179,30 @@ test('typing filters by name or section and esc clears the filter before it leav
   press('esc')
   assert.equal(model.list.fields().length, model.list.total())
   assert.equal(model.state, 'active')
+  model.stop()
+})
+
+test('a space in the filter joins words instead of changing the setting under the cursor', () => {
+  const { model, press } = config()
+  press(...'tab color'.split(''))
+
+  assert.equal(model.filter.value, 'tab color')
+  assert.equal(model.values.dirty(), false)
+  model.stop()
+})
+
+test('help saves every change even with the cursor on a number', async () => {
+  const { model, saves, press, to } = config()
+  to('TTHEME_MODE')
+  press('left')
+  to('TTHEME_FIND_MIN_SCORE')
+  configTopics(model.topicsHost)
+    .find((topic) => topic.group === 'Finish' && topic.keys === 'enter')
+    ?.run?.()
+  await model.idle()
+
+  assert.equal(model.entry, undefined)
+  assert.deepEqual(saves, [{ pairs: [['TTHEME_MODE', 'light']], effects: ['sync'] }])
   model.stop()
 })
 

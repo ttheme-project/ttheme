@@ -71,6 +71,20 @@ fi
 
 typeset -g TTHEME_CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}/ttheme/config.zsh TTHEME_DATA=${TTHEME_DATA:-${XDG_DATA_HOME:-$HOME/.local/share}/ttheme}
 
+typeset -gA TTHEME_CONFIG_SET
+
+() {
+  emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
+  local name
+  for name in $TTHEME_SETTINGS; do
+    if [[ -z ${(P)name-} ]]; then
+      TTHEME_CONFIG_SET[$name]=""
+    elif [[ ${+TTHEME_CONFIG_SET[$name]} == 1 && ${(P)name} != "${TTHEME_CONFIG_SET[$name]}" ]]; then
+      unset "TTHEME_CONFIG_SET[$name]"
+    fi
+  done
+}
+
 [[ -r $TTHEME_CONFIG ]] && source "$TTHEME_CONFIG"
 
 typeset -g TTHEME_CONFIG_AT=""
@@ -95,6 +109,14 @@ source "$TTHEME_CODE/layer/looks.zsh" || return 1
 __tt_pins_load
 
 source "$TTHEME_CODE/layer/defaults.zsh" || return 1
+
+() {
+  emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
+  local name
+  for name in ${(k)TTHEME_CONFIG_SET}; do
+    TTHEME_CONFIG_SET[$name]=${(P)name-}
+  done
+}
 
 typeset -g TTHEME_STATE_DIR=${XDG_STATE_HOME:-$HOME/.local/state}/ttheme
 

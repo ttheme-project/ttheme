@@ -8,17 +8,17 @@
  ▌ Mode              ‹ dark ›             │                                                       │
    New tabs            off                │   ○ system  Follows the system as it changes          │
    Tab color           on                 │   ○ light   Every palette in its light mode           │
-   Notice              off  exported      │   ● dark    Every palette in its dark mode            │
+   Notice              off  from shell    │   ● dark    Every palette in its dark mode            │
    Pictures                               ├───────────────────────────────────────────────────────┤
    Blur                off                │ Every open tab takes it once saved                    │
    Sticker             on                 │ default dark                              TTHEME_MODE │
    Colors              original           ╰───────────────────────────────────────────────────────╯
    Screens                                ╭─ Help ────────────────────────────────────────────────╮
-   Group               work  exported     │ pgup  pgdn  home  end  Move a page, or to either end  │
-   Sort                A-Z  exported      │ space                  Change it, or tick one         │
+   Group               work  from shell   │ pgup  pgdn  home  end  Move a page, or to either end  │
+   Sort                A-Z  from shell    │ space                  Change it, or tick one         │
    Mouse               on                 │ enter on a text        Type a text or a number        │
    Help box            on                 │ type                   Filter by name or section      │
-   Key symbols         text  exported     │ ctrl+u                 Clear the filter               │
+   Key symbols         text  from shell   │ ctrl+u                 Clear the filter               │
    Search hint         typewriter         ╰───────────────────────────────────────────────────────╯
  ↓ 23 more
  [CONFIG] ↑↓ move   ←→ change   ? keys    v‹version›

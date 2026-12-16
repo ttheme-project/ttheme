@@ -24,7 +24,7 @@ export interface ConfigIo {
 export interface ConfigOptions {
   modes: readonly string[]
   saved: (name: Name) => string | undefined
-  exported?: readonly string[]
+  held?: readonly string[]
   env?: Record<string, string | undefined>
   path: string
   io: ConfigIo

@@ -8,6 +8,8 @@ export const CHANGED = '•'
 export interface TopicsHost {
   readonly hub: HubTab | undefined
   key(key: string): void
+  tick(): void
+  save(): void
   dirty(): boolean
 }
 
@@ -28,7 +30,7 @@ export function configTopics(host: TopicsHost): Topic[] {
     { group: 'Move', keys: '↑↓ / ctrl+j  ctrl+k', does: say.moveUpDown(), onBar: true },
     { group: 'Move', keys: 'pgup  pgdn  home  end', does: say.movePage() },
     { group: 'Change', keys: '←→', does: say.changeIt(), onBar: true },
-    { group: 'Change', keys: 'space', does: say.tickIt(), run: () => host.key(' ') },
+    { group: 'Change', keys: 'space', does: say.tickIt(), run: () => host.tick() },
     { group: 'Change', keys: 'enter on a text', does: say.typeIt() },
     { group: 'Filter', keys: 'type', does: say.filterList() },
     { group: 'Filter', keys: 'ctrl+u', does: say.clearFilter() },
@@ -36,7 +38,7 @@ export function configTopics(host: TopicsHost): Topic[] {
       group: 'Finish',
       keys: 'enter',
       does: say.saveAll(),
-      ...(host.dirty() ? { run: () => host.key('enter') } : {}),
+      ...(host.dirty() ? { run: () => host.save() } : {}),
       onBar: true,
     },
     { group: 'Finish', keys: 'esc', does: say.leaveConfig(), onBar: true },

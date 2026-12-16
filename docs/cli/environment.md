@@ -3,8 +3,9 @@
 The variables ttheme reads from your environment: where it keeps its files, the
 proxy its requests go through, the editor and colors it uses, and whether it
 moves. Every setting
-in [Configuration](configuration.md) is a variable too, and one you export
-before ttheme loads wins over `config.zsh`.
+in [Configuration](configuration.md) is a variable too, and one your shell
+sets itself, exported or not, wins over `config.zsh`, save the mode and the
+picture settings, which ttheme reads from the file alone.
 
 ## Folders
 

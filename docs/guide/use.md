@@ -73,8 +73,10 @@ choice of the setting under the cursor, when it takes effect and its default.
   symbols** and **Search hint** change in Config at once, before you save.
 - Every open tab reads `config.zsh` again at its next prompt, so a saved setting
   reaches them all, as one changed with `ttheme config` does.
-- A setting you export in your shell wins over the file: Config shows it as
-  exported and leaves it alone.
+- A setting your shell sets itself, exported or assigned in `.zshrc`, wins
+  over the file: Config shows it as from shell and leaves it alone. **Mode**,
+  **Blur**, **Sticker** and **Colors** come from the file alone, so Config
+  changes them whatever the shell sets.
 
 ## This Tab, New Tabs and the Default
 

@@ -63,7 +63,7 @@ function valueCell(c: View, field: Field, focused: boolean): string {
 }
 
 function note(c: View, field: Field): string {
-  return c.values.locked(field) ? c.p.dim(say.exported()) : ''
+  return c.values.locked(field) ? c.p.dim(say.fromShell()) : ''
 }
 
 function settingRow(c: View, field: Field, at: number, width: number, label: number): string {
@@ -125,6 +125,7 @@ function hints(c: View, field: Field | undefined): Hint[] {
   const locked = !field || c.values.locked(field)
   const typing = !locked && (field.kind === 'text' || field.kind === 'number')
   const save: Hint[] = c.values.dirty() && !typing ? [['enter', 'save']] : []
+  const tick: Hint[] = c.filter.value ? [] : [['space', 'tick']]
 
   if (locked) {
     return [['↑↓', 'move'], ...save]
@@ -137,10 +138,7 @@ function hints(c: View, field: Field | undefined): Hint[] {
       ['←→', 'step'],
       ['enter', 'type'],
     ],
-    multi: [
-      ['←→', 'choice'],
-      ['space', 'tick'],
-    ],
+    multi: [['←→', 'choice'], ...tick],
     text: [['enter', 'type']],
   }
 

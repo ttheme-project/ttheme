@@ -1,3 +1,4 @@
+import { SHARED_SETTINGS } from '../../store/wiring.ts'
 import { defaultOf, type Field, type Name } from './fields.ts'
 
 export class Values {
@@ -9,11 +10,15 @@ export class Values {
   constructor(
     fields: readonly Field[],
     saved: (name: Name) => string | undefined,
-    exported: readonly string[] = [],
+    held: readonly string[] = [],
     env: Record<string, string | undefined> = {},
   ) {
     this.fields = fields
-    this.locks = new Set(fields.flatMap((field) => (exported.includes(field.name) ? [field.name] : [])))
+    this.locks = new Set(
+      fields.flatMap((field) =>
+        held.includes(field.name) && !SHARED_SETTINGS.includes(field.name) ? [field.name] : [],
+      ),
+    )
 
     for (const field of fields) {
       this.kept.set(field.name, field.read(this.locks.has(field.name) ? env[field.name] : saved(field.name)))

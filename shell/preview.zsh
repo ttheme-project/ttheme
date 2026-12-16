@@ -220,6 +220,8 @@ __tt_preview() {
   local -i hub=0 hubleft=0 vchk=0 vwarn=0 vnew=0 vgood=0 vspin=0 pvupdate=0
   local vline=""
   [[ $mode == hub ]] && hub=1
+  local -a __tt_pv_acts_palettes=($__tt_pv_acts_palettes)
+  (( hub )) || __tt_pv_acts_palettes=(${__tt_pv_acts_palettes:#settings *})
   if [[ ! -t 0 || ! -t 1 ]]; then
     print -u2 "ttheme $mode: needs a terminal"
     return 1

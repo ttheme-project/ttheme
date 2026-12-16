@@ -88,7 +88,7 @@ export async function runConfig(): Promise<number> {
   const panel = new ConfigPanel({
     modes,
     saved: (name) => (name === 'TTHEME_MODE' ? mode : settingValue(homes.configHome, name)),
-    exported: (process.env.TTHEME_HUB_EXPORTED ?? '').split(' ').filter(Boolean),
+    held: (process.env.TTHEME_HUB_HELD ?? '').split(' ').filter(Boolean),
     env: process.env,
     path: shown,
     io: { save: (pairs, effects, report) => save(homes, path, pairs, effects, report, shown) },

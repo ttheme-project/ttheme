@@ -234,6 +234,13 @@ function ensureSetting(content: string, name: keyof typeof CONFIG_SETTINGS): str
 
 export const SETTING_NAMES = Object.keys(CONFIG_SETTINGS)
 
+export const SHARED_SETTINGS: readonly (keyof typeof CONFIG_SETTINGS)[] = [
+  'TTHEME_MODE',
+  'TTHEME_BG_BLUR',
+  'TTHEME_BG_STICKER',
+  'TTHEME_BG_COLORS',
+]
+
 const BLUR_MOST = 8
 
 export function settingValue(configHome: string, name: keyof typeof CONFIG_SETTINGS): string {

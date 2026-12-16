@@ -8,16 +8,16 @@
    Sticker             on                 │ space ticks one and one stays ticked                  │
    Colors              original           │                                                       │
    Screens                                │   [x] safe          Rated general or safe             │
-   Group               work  exported     │ ▶ [ ] questionable  Rated sensitive or questionable   │
-   Sort                A-Z  exported      │   [ ] explicit      Rated explicit                    │
+   Group               work  from shell   │ ▶ [ ] questionable  Rated sensitive or questionable   │
+   Sort                A-Z  from shell    │   [ ] explicit      Rated explicit                    │
    Mouse               on                 ├───────────────────────────────────────────────────────┤
    Help box            on                 │ The next find takes it                                │
-   Key symbols         text  exported     │ default safe                       TTHEME_FIND_RATING │
+   Key symbols         text  from shell   │ default safe                       TTHEME_FIND_RATING │
    Search hint         typewriter         ╰───────────────────────────────────────────────────────╯
    Updates                                ╭─ Help ────────────────────────────────────────────────╮
-   Auto-update         off  exported      │ pgup  pgdn  home  end  Move a page, or to either end  │
-   Marketplace list    off  exported      │ space                  Change it, or tick one         │
-   Name lookup         off  exported      │ enter on a text        Type a text or a number        │
+   Auto-update         off  from shell    │ pgup  pgdn  home  end  Move a page, or to either end  │
+   Marketplace list    off  from shell    │ space                  Change it, or tick one         │
+   Name lookup         off  from shell    │ enter on a text        Type a text or a number        │
    Find                                   │ type                   Filter by name or section      │
  ▌ Rating              safe               │ ctrl+u                 Clear the filter               │
  ↓ 17 more                                ╰───────────────────────────────────────────────────────╯

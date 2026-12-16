@@ -1,6 +1,6 @@
 import type { Writable } from 'node:stream'
 import type { Hex } from '../../core/color.ts'
-import { inert } from '../../core/text.ts'
+import { characters, inert } from '../../core/text.ts'
 import * as say from '../../messages/tui/config.ts'
 import type { Tone } from '../bar.ts'
 import { choosing, clearing, editing, into, navigation } from '../behaviors.ts'
@@ -106,7 +106,7 @@ export class Config {
     this.output = opts.output
     this.fields = fieldsFor(opts.modes)
     this.byName = new Map(this.fields.map((field) => [field.name, field]))
-    this.values = new Values(this.fields, opts.saved, opts.exported, opts.env)
+    this.values = new Values(this.fields, opts.saved, opts.held, opts.env)
     this.list = new Settings(this.fields)
     this.keysShown = this.valueOf('TTHEME_KEYS')
     this.hint = new SearchHint(
@@ -117,6 +117,8 @@ export class Config {
     this.topicsHost = {
       hub: this.hub,
       key: (key) => this.key(key),
+      tick: () => this.toggle(),
+      save: () => this.save(),
       dirty: () => this.values.dirty(),
     }
   }
@@ -212,7 +214,9 @@ export class Config {
     if (this.modal?.kind === 'help') {
       this.modal.help.paste(text)
     } else if (this.entry) {
-      this.entry.text.paste(text)
+      const { accept } = this.entry.field
+      const kept = accept ? characters(text).filter((ch) => accept(ch)) : [text]
+      this.entry.text.paste(kept.join(''))
       this.entry.error = undefined
     } else if (this.modal === undefined) {
       this.filter.paste(text)
@@ -274,7 +278,7 @@ export class Config {
       ...navigation({ move: (delta) => this.move(delta), page: () => this.list.page() }),
       this.updateAction(),
       ...choosing({ step: (by) => this.step(by) }),
-      { name: 'toggle', keys: [' '], run: () => this.toggle() },
+      { name: 'toggle', keys: [' '], enabled: () => this.filter.value === '', run: () => this.toggle() },
       { name: 'edit', keys: ['enter'], enabled: () => this.typeable(), run: () => this.begin() },
       { name: 'save', keys: ['enter'], enabled: () => this.values.dirty(), run: () => this.save() },
       clearing(

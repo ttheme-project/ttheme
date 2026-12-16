@@ -202,7 +202,12 @@ export class Terminal {
     }
 
     held.delete(mode)
-    this.owned.splice(this.owned.indexOf(mode), 1)
+    const own = this.owned.indexOf(mode)
+
+    if (own !== -1) {
+      this.owned.splice(own, 1)
+    }
+
     this.write(mode.off)
   }
 

@@ -96,23 +96,40 @@ __tt_fresh() {
   __tt_active && __tt_dir_sync
 }
 
+__tt_held() {
+  emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
+  local name
+  reply=()
+  for name in ${TTHEME_SETTINGS:|TTHEME_SETTINGS_SHARED}; do
+    [[ -n ${(P)name-} ]] || continue
+    [[ ${parameters[$name]} != *export* && ${+TTHEME_CONFIG_SET[$name]} == 1 && ${(P)name} == "${TTHEME_CONFIG_SET[$name]}" ]] && continue
+    reply+=($name)
+  done
+}
+
 __tt_reconfig() {
   emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
   local name
-  local -a at=("")
+  local -a at=("") held exported
   local -A was=()
   zstat -F %s.%N -A at +mtime -- $TTHEME_CONFIG 2>/dev/null
   [[ $at[1] == "$TTHEME_CONFIG_AT" ]] && return 1
   TTHEME_CONFIG_AT=$at[1]
-  for name in $TTHEME_SETTINGS; do
-    [[ ${parameters[$name]-} == *export* ]] && continue
+  __tt_held
+  held=($reply)
+  for name in ${TTHEME_SETTINGS:|held}; do
+    [[ ${parameters[$name]-} == *export* ]] && exported+=($name)
     was[$name]=${(P)name-}
     unset $name
   done
   [[ -r $TTHEME_CONFIG ]] && source $TTHEME_CONFIG
   source $TTHEME_CODE/layer/defaults.zsh
+  for name in $exported; do
+    (( ${+parameters[$name]} )) && export $name
+  done
   reply=()
   for name in ${(k)was}; do
+    TTHEME_CONFIG_SET[$name]=${(P)name-}
     [[ ${(P)name-} == "${was[$name]}" ]] || reply+=($name)
   done
   return 0

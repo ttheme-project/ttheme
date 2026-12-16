@@ -230,16 +230,16 @@ export function was(shown: string): string {
   return `was ${shown}`
 }
 
-export function exported(): string {
-  return 'exported'
+export function fromShell(): string {
+  return 'from shell'
 }
 
-export function exportedLead(name: string): string {
-  return `${name} is exported in your shell, which wins over config.zsh`
+export function heldLead(name: string): string {
+  return `${name} is set in your shell, which wins over config.zsh`
 }
 
-export function exportedMore(): string {
-  return 'Change it where you export it, or unset it'
+export function heldMore(): string {
+  return 'Change it where your shell sets it, such as .zshrc, or unset it'
 }
 
 export function stepsOrTypes(): string {

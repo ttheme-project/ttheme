@@ -528,18 +528,17 @@ __tt_pv_back() {
 
 __tt_pv_screen() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
-  local err REPLY q=$2 name
-  local -a exported=() reply=()
+  local err REPLY q=$2
+  local -a held=() reply=()
   local -i at=${TTHEME_HUB_TABS[(Ie)preview]} n=${#TTHEME_HUB_TABS} rc
   local -i to=$(( (at - 1 + $1 + n) % n + 1 ))
-  for name in $TTHEME_SETTINGS; do
-    [[ ${parameters[$name]-} == *export* ]] && exported+=($name)
-  done
+  __tt_held
+  held=($reply)
   __tt_pv_leave
   while (( to != at )); do
     hubwas="$TTHEME_STARTUP ${TTHEME_PALETTE[$TTHEME_STARTUP]}"
     __tt_name_of "$orig"
-    err=$(TTHEME_HUB_EXPORTED=${(j: :)exported} TTHEME_HUB_SEARCH=$q TTHEME_HUB=${TTHEME_HUB_TABS[to]} TTHEME_HUB_LOOK=${TTHEME_PAINTED:+$orig} TTHEME_HUB_MARK=${TTHEME_PAINTED:+$TTHEME_MARK_INKS[$REPLY]} __tt_cli ${TTHEME_HUB_TABS[to]} 2>&1 >/dev/tty)
+    err=$(TTHEME_HUB_HELD=${(j: :)held} TTHEME_HUB_SEARCH=$q TTHEME_HUB=${TTHEME_HUB_TABS[to]} TTHEME_HUB_LOOK=${TTHEME_PAINTED:+$orig} TTHEME_HUB_MARK=${TTHEME_PAINTED:+$TTHEME_MARK_INKS[$REPLY]} __tt_cli ${TTHEME_HUB_TABS[to]} 2>&1 >/dev/tty)
     rc=$? q=""
     __tt_reconfig && __tt_pv_reconfigured $reply
     if (( rc == TTHEME_HUB_CLOSED || rc == TTHEME_HUB_UPDATE )); then

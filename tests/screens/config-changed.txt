@@ -8,17 +8,17 @@
    Mode                dark               │                                                       │
    New tabs            off                │   ○ off  Pictures stay sharp                          │
    Tab color           on                 │   ○ 1px  Pictures soften a little                     │
-   Notice              off  exported      │   ● 2px  Pictures soften                              │
+   Notice              off  from shell    │   ● 2px  Pictures soften                              │
    Pictures                               │   ○ 3px  Pictures blur                                │
  ▌ Blur              ‹ 2px ›              │   ○ 4px  Pictures blur well                           │
    Sticker             on                 ├───────────────────────────────────────────────────────┤
    Colors              original           │ Saving draws every picture again                      │
    Screens                                │ default off   was off                  TTHEME_BG_BLUR │
-   Group               work  exported     ╰───────────────────────────────────────────────────────╯
-   Sort                A-Z  exported
+   Group               work  from shell   ╰───────────────────────────────────────────────────────╯
+   Sort                A-Z  from shell
    Mouse               on
    Help box            on
-   Key symbols         text  exported
+   Key symbols         text  from shell
    Search hint         typewriter
  ↓ 23 more
  [CONFIG] ↑↓ move   ←→ change   enter save   ? keys    v‹version›

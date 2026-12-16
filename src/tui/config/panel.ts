@@ -85,11 +85,7 @@ function extra(view: Shown, inner: number): string[] {
   const { p, field, locked } = view
 
   if (locked) {
-    return [
-      '',
-      ...wrapText(say.exportedLead(field.name), inner).map(p.warn),
-      ...wrapText(say.exportedMore(), inner).map(p.dim),
-    ]
+    return ['', ...wrapText(say.heldLead(field.name), inner).map(p.warn), ...wrapText(say.heldMore(), inner).map(p.dim)]
   }
 
   if (field.kind === 'number') {
@@ -132,7 +128,7 @@ export function brief(view: Shown, width: number): string {
   }
 
   if (locked) {
-    return fit(p.dim(say.exportedLead(field.name)), width, false)
+    return fit(p.dim(say.heldLead(field.name)), width, false)
   }
 
   if (field.kind === 'multi') {

@@ -225,7 +225,9 @@ __tt_pv_pointer() {
 }
 
 __tt_pv_reconfigured() {
-  local -a changed=("$@")
+  local -a changed=("$@") kept
+  local img
+  local -A staged=()
   local -i mode=${changed[(Ie)TTHEME_MODE]} drawn=$(( ${changed[(Ie)TTHEME_BG_BLUR]} + ${changed[(Ie)TTHEME_BG_STICKER]} ))
   if (( mode )); then
     __tt_pv_remoded
@@ -233,7 +235,16 @@ __tt_pv_reconfigured() {
     __tt_reload
   fi
   if (( mode + drawn )); then
+    for img in ${(k)bgedit}; do
+      staged[$img]="${bgsize[$img]} ${bgpos[$img]} ${bgop[$img]} ${bgoff[$img]}"
+    done
     bgsrc=() resized=1 bgdim=()
+    for img in ${(k)staged}; do
+      __tt_bg_load ${img%:*}
+      __tt_bg_load $img
+      kept=(${=staged[$img]})
+      bgsize[$img]=$kept[1] bgpos[$img]=$kept[2] bgop[$img]=$kept[3] bgoff[$img]=$kept[4]
+    done
     (( $+functions[__tt_bg_refresh] )) && __tt_bg_refresh $TTHEME_ORDER
   fi
   (( ${changed[(Ie)TTHEME_MOUSE]} )) && __tt_pv_pointer

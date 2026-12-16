@@ -527,6 +527,22 @@ bgsrc=(); __tt_bg_load ttheme-project@ttheme/lucky-star/hiiragi-kagami
 REPLY=; __tt_bg_coloring ttheme-project@ttheme/lucky-star/hiiragi-kagami:safebooru_3
 [[ $REPLY == tone && ${#bgcolors} == 0 ]] ||
   { print -u2 "a picture drawn in tone again kept its colors mark: $REPLY (${(kv)bgcolors})"; exit 1 }
+(
+  __tt_reload() { : }
+  name=ttheme-project@ttheme/lucky-star/hiiragi-kagami
+  print -l "# image safebooru_2 1/1" "# picture safebooru_2 ttheme-project--ttheme--lucky-star--hiiragi-kagami.1a2b3c4d ttheme-project--ttheme--lucky-star--hiiragi-kagami.1a2b3c4d@fill-42.png 0.2 -" \
+    "background-image = ttheme-project--ttheme--lucky-star--hiiragi-kagami.1a2b3c4d@fill-42.png" "background-image-fit = cover" "background-image-opacity = 0.2" \
+    "config-file = ?ttheme-project--ttheme--lucky-star--hiiragi-kagami.1a2b3c4d.tune.conf" "config-file = ?ttheme-project--ttheme--lucky-star--hiiragi-kagami.1a2b3c4d.off.conf" > $bgd/ttheme-project--ttheme--lucky-star--hiiragi-kagami.conf
+  bgsrc=() bgedit=() bgview=() bgswap=()
+  __tt_bg_load $name
+  bgop[$name]=0.6 bgedit[$name]=1
+  print -l "# image safebooru_2 1/1" "# picture safebooru_2 ttheme-project--ttheme--lucky-star--hiiragi-kagami.7f7f7f7f ttheme-project--ttheme--lucky-star--hiiragi-kagami.7f7f7f7f@fill-42.png 0.2 -" \
+    "background-image = ttheme-project--ttheme--lucky-star--hiiragi-kagami.7f7f7f7f@fill-42.png" "background-image-fit = cover" "background-image-opacity = 0.2" \
+    "config-file = ?ttheme-project--ttheme--lucky-star--hiiragi-kagami.7f7f7f7f.tune.conf" "config-file = ?ttheme-project--ttheme--lucky-star--hiiragi-kagami.7f7f7f7f.off.conf" > $bgd/ttheme-project--ttheme--lucky-star--hiiragi-kagami.conf
+  __tt_pv_reconfigured TTHEME_BG_BLUR
+  [[ $bgop[$name] == 0.6 && -n $bgedit[$name] && $bgsrc[$name] == *7f7f7f7f* ]] ||
+    { print -u2 "a Blur saved in Config lost the picture tuning preview keeps until it closes: op=$bgop[$name] edit=${(k)bgedit} src=$bgsrc[$name]"; exit 1 }
+) || exit 1
 screen=list tune= tpick= bgcw=0 out=
 (
   __tt_pv_draw() { : }
@@ -1949,6 +1965,27 @@ out=$(PATH=$XDG_CONFIG_HOME/fakebin:$PATH HTTPS_PROXY=http://proxy.invalid:3128 
   __tt_config_write TTHEME_SORT cast || { print -u2 "saving a setting failed under noclobber"; exit 1 }
   [[ -L $TTHEME_CONFIG && "$(<$XDG_CONFIG_HOME/dotfiles/config.zsh)" == *': ${TTHEME_SORT:=cast}'* ]] ||
     { print -u2 "saving a setting replaced a linked config.zsh, or never reached it"; exit 1 }
+) || exit 1
+(
+  mkdir -p $XDG_CONFIG_HOME/reconf
+  TTHEME_CONFIG=$XDG_CONFIG_HOME/reconf/config.zsh TTHEME_CONFIG_AT=""
+  print -rl -- ': ${TTHEME_GROUP:=marketplace}' ': ${TTHEME_FX:=glitch}' ': ${TTHEME_MOUSE:=on}' ': ${TTHEME_BG_BLUR:=2}' >| $TTHEME_CONFIG
+  unset "TTHEME_CONFIG_SET[TTHEME_MOUSE]"
+  TTHEME_CONFIG_SET[TTHEME_GROUP]=work TTHEME_CONFIG_SET[TTHEME_FX]=typewriter
+  TTHEME_GROUP=work TTHEME_FX=decode TTHEME_MOUSE=off
+  export TTHEME_BG_BLUR=3
+  __tt_held
+  [[ ${reply[(Ie)TTHEME_MOUSE]} != 0 && ${reply[(Ie)TTHEME_FX]} != 0 && ${reply[(Ie)TTHEME_GROUP]} == 0 && ${reply[(Ie)TTHEME_BG_BLUR]} == 0 ]] ||
+    { print -u2 "the settings the shell sets itself were misread: ${reply[*]}"; exit 1 }
+  __tt_reconfig || { print -u2 "a config.zsh that moved was not read again"; exit 1 }
+  [[ $TTHEME_GROUP == marketplace && $TTHEME_MOUSE == off && $TTHEME_FX == decode && $TTHEME_BG_BLUR == 2 && ${parameters[TTHEME_BG_BLUR]} == *export* ]] ||
+    { print -u2 "reading config.zsh again lost a value the shell set, or kept one only the file decides: group=$TTHEME_GROUP mouse=$TTHEME_MOUSE fx=$TTHEME_FX blur=$TTHEME_BG_BLUR (${parameters[TTHEME_BG_BLUR]})"; exit 1 }
+  [[ ${reply[(Ie)TTHEME_GROUP]} != 0 && ${reply[(Ie)TTHEME_BG_BLUR]} != 0 && ${reply[(Ie)TTHEME_MOUSE]} == 0 && ${reply[(Ie)TTHEME_FX]} == 0 ]] ||
+    { print -u2 "reading config.zsh again named the wrong settings as changed: ${reply[*]}"; exit 1 }
+  if __tt_reconfig; then
+    print -u2 "a config.zsh that did not move was read again"
+    exit 1
+  fi
 ) || exit 1
 (
   mkdir -p $XDG_CONFIG_HOME/moded

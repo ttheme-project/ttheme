@@ -148,7 +148,7 @@ __tt_active() {
 
 typeset -g TTHEME_HEARD=""
 typeset -ga TTHEME_HOOKS=()
-typeset -gi TTHEME_RECHECK=0 TTHEME_FOCUS=0 TTHEME_FRONT=-1 TTHEME_RAN=0 TTHEME_APPEARANCE=0 TTHEME_APPEARANCE_RESETS=0 TTHEME_APPEARANCE_ON=0
+typeset -gi TTHEME_RECHECK=0 TTHEME_FOCUS=0 TTHEME_FRONT=-1 TTHEME_RAN=0 TTHEME_APPEARANCE=0 TTHEME_APPEARANCE_RESETS=0 TTHEME_APPEARANCE_ON=0 TTHEME_WAKE_OWED=0
 
 source "$TTHEME_CODE/layer/paint.zsh" || return 1
 
@@ -189,7 +189,11 @@ __tt_enlist() {
 if (( ! ${+functions[TRAPURG]} )); then
   TRAPURG() {
     emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
-    (( ${#zsh_eval_context} == 1 )) && __tt_woken
+    if (( ${#zsh_eval_context} == 1 )); then
+      __tt_woken
+    else
+      TTHEME_WAKE_OWED=1
+    fi
     return 0
   }
 fi
@@ -201,6 +205,12 @@ __tt_woken() {
   (( ${#TTHEME_NOTES} )) || return 0
   zle && zle -I
   print -u2 -rl -- $TTHEME_NOTES
+}
+
+__tt_wake_due() {
+  (( TTHEME_WAKE_OWED )) || return 0
+  TTHEME_WAKE_OWED=0
+  __tt_woken
 }
 
 __tt_bye() {

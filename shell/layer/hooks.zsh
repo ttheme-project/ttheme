@@ -45,6 +45,7 @@ __tt_appearance_heard() {
   elif (( ! TTHEME_MODE_SYSTEM || TTHEME_APPEARANCE_RESETS )); then
     __tt_appearance_put_back $seen
   fi
+  __tt_wake_due
   return 0
 }
 
@@ -185,6 +186,7 @@ __tt_focus() {
     __tt_sync
   fi
   [[ -z ${TTHEME_TRACE-} ]] || __tt_mark focus.done
+  __tt_wake_due
   (( ${#TTHEME_NOTES} )) || return 0
   zle && zle -I
   print -u2 -rl -- $TTHEME_NOTES

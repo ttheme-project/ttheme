@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- With the mode on `system`, every open tab now follows a switch between light and dark. Before, a tab that was handling a report from its terminal at the moment the other tabs were told to switch kept the old mode until its next prompt.
+
 - With the mode on `system`, a tab in Ghostty, Orca or foot now hears every change of the system's light or dark appearance while it waits at its prompt. Before, the terminal's answer to the tab asking where focus is could arrive first and keep the tab from listening for the appearance until its next prompt.
 
 - In Warp, the palette now follows you to another tab every time. Before, a switch Warp wrote to its session at the very moment ttheme looked could go unseen until Warp wrote again, leaving the tab you switched to in the palette of the one you left.

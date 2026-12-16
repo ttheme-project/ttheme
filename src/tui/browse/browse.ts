@@ -34,6 +34,7 @@ export class BrowsePanel {
 
       const screen = new Screen({
         write: (text) => terminal.write(text),
+        busy: () => model.review.phase === 'applying',
         view: () => {
           if (model.state !== 'active') {
             return undefined

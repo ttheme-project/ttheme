@@ -982,6 +982,7 @@
     },
     {
       "files": [
+        "src/tui/acks.ts",
         "src/tui/ansi.ts",
         "src/tui/behaviors.ts",
         "src/tui/field.ts",
@@ -1009,6 +1010,7 @@
                 "group": [
                   "./*",
                   "./*/**",
+                  "!./acks.ts",
                   "!./ansi.ts",
                   "!./behaviors.ts",
                   "!./field.ts",
@@ -1053,6 +1055,7 @@
                 "group": [
                   "./*",
                   "./*/**",
+                  "!./acks.ts",
                   "!./ansi.ts",
                   "!./behaviors.ts",
                   "!./field.ts",

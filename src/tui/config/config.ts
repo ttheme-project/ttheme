@@ -51,6 +51,7 @@ export class ConfigPanel {
 
       const screen = new Screen({
         write: (text) => terminal.write(text),
+        busy: () => model.busy !== undefined,
         view: () => {
           if (model.state !== 'active') {
             return undefined

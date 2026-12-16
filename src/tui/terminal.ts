@@ -1,6 +1,7 @@
 import type { Readable, Writable } from 'node:stream'
 import { Signalled, type SIGNALS } from '../core/cancelled.ts'
 import { mark, tracing } from '../core/trace.ts'
+import { ackClose, ackOpen, leave, owe } from './acks.ts'
 import { type Cell, type Inbound, KEYBOARD_QUERY, Keys, type Mouse } from './keys.ts'
 
 interface Mode {
@@ -146,7 +147,9 @@ export class Terminal {
     })
     this.failed.catch(ignore)
 
-    if (this.tty && !opened.some((terminal) => terminal.tty)) {
+    const first = this.tty && !opened.some((terminal) => terminal.tty)
+
+    if (first) {
       guard(true)
     }
 
@@ -173,6 +176,11 @@ export class Terminal {
     raw.set(this.input, rawCount + 1)
     this.input.on('data', this.received)
     this.input.resume()
+
+    if (first) {
+      ackOpen((text) => this.write(text))
+    }
+
     this.output.on('resize', this.resizing)
     this.output.on('error', ignore)
 
@@ -236,7 +244,7 @@ export class Terminal {
     this.queued = []
 
     if (queued.length > 0) {
-      take(queued)
+      this.hand(take, queued)
     }
   }
 
@@ -275,6 +283,7 @@ export class Terminal {
 
             if (done !== undefined) {
               over = true
+              leave()
               resolve(done)
             }
           }
@@ -360,6 +369,11 @@ export class Terminal {
     }
 
     this.write(out)
+
+    if (this.tty && opened.filter((terminal) => terminal.tty).length === 1) {
+      ackClose()
+    }
+
     this.open = false
     const rawCount = (raw.get(this.input) ?? 1) - 1
 
@@ -438,7 +452,12 @@ export class Terminal {
       return
     }
 
-    this.take(passed)
+    this.hand(this.take, passed)
+  }
+
+  private hand(take: (events: Inbound[]) => void, events: Inbound[]): void {
+    take(events)
+    owe(events.filter((event) => event.kind === 'key' || event.kind === 'paste').length)
   }
 
   private held(): boolean {
@@ -475,7 +494,7 @@ export class Terminal {
     if (this.take && !this.held() && this.queued.length > 0) {
       const queued = this.queued
       this.queued = []
-      this.take(queued)
+      this.hand(this.take, queued)
     }
   }
 }

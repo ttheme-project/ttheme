@@ -2,6 +2,7 @@ import { performance } from 'node:perf_hooks'
 import { need } from '../core/need.ts'
 import { mark } from '../core/trace.ts'
 import { colorless } from '../terminals/osc.ts'
+import { painted, painter } from './acks.ts'
 import { fit } from './ansi.ts'
 import type { Mouse } from './keys.ts'
 import { record, type Snapshot } from './kit/component.ts'
@@ -29,6 +30,7 @@ interface ScreenOptions {
   write: (text: string) => void
   view: () => Frame | undefined
   beat?: () => void
+  busy?: () => boolean
 }
 
 export class Screen {
@@ -46,11 +48,16 @@ export class Screen {
   private readonly view: () => Frame | undefined
   private readonly beat: () => void
   private readonly snapshots = process.env.TTHEME_SNAPSHOT
+  private readonly unacked: () => void
 
   constructor(options: ScreenOptions) {
     this.write = options.write
     this.view = options.view
     this.beat = options.beat ?? (() => {})
+    this.unacked = painter({
+      pending: () => this.immediate !== undefined || this.delayed !== undefined,
+      busy: options.busy ?? (() => false),
+    })
   }
 
   request(): void {
@@ -101,6 +108,7 @@ export class Screen {
     this.cancel()
     clearInterval(this.ticker)
     this.ticker = undefined
+    this.unacked()
   }
 
   point(event: Mouse): Hit | undefined {
@@ -128,10 +136,14 @@ export class Screen {
     this.immediate = undefined
     this.delayed = undefined
 
-    if (this.stopped) {
-      return
+    if (!this.stopped) {
+      this.frame()
     }
 
+    painted()
+  }
+
+  private frame(): void {
     const { drawn: frame, targets } = marking(() => this.view())
 
     if (!frame) {

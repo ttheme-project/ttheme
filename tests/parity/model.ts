@@ -54,6 +54,8 @@ export const PROMPT = 'pt> '
 const DUMP = '\x1b[5555~'
 const FOLLOW_MS = 5000
 export const SET_PROFILE = 7171
+const KEY_ACK = 7172
+const KEY_WAIT_MS = 20000
 
 export const SETTLES = { count: 0, ms: 0, quiet: 0, broken: [] as number[] }
 
@@ -150,6 +152,9 @@ export class Tab {
   buf = ''
   focusing = false
   appearing = false
+  acking = false
+  acked = 0
+  left = 0
   dark: boolean | undefined
   sync = false
   held = ''
@@ -1502,6 +1507,19 @@ export class App {
       this.reset(tab, data ? data.split(';').map((i) => `4;${i}`) : ANSI)
     } else if (code === 110 || code === 111 || code === 112 || code === 117) {
       this.reset(tab, [String(code - 100)])
+    } else if (code === KEY_ACK) {
+      const [kind, count] = data.split(';')
+
+      if (kind === 'on') {
+        tab.acking = true
+      } else {
+        tab.acked += Number(count ?? '0')
+      }
+
+      if (kind === 'leave') {
+        tab.acking = false
+        tab.left++
+      }
     } else if (code === 50 || code === 1337 || code === SET_PROFILE) {
       this.kind.osc?.(this, tab, code, data)
     }
@@ -1707,11 +1725,40 @@ export class App {
         continue
       }
 
+      if (tab.acking) {
+        await this.press(tab, key)
+        continue
+      }
+
       tab.write(KEYS.get(key) ?? key)
       await Bun.sleep(this.typing?.() ?? (key === 'esc' ? 160 : gap))
     }
 
     await this.settle()
+  }
+
+  async press(tab: Tab, key: string): Promise<'stay' | 'leave'> {
+    const sent = KEYS.get(key) ?? key
+    const want = tab.acked + 1
+    const left = tab.left
+    tab.write(sent)
+    await this.until(
+      () => tab.acked >= want || tab.left > left || tab.exited,
+      KEY_WAIT_MS,
+      `the ${this.term} TUI never took ${key}`,
+    )
+
+    if (tab.left === left) {
+      return 'stay'
+    }
+
+    await this.until(
+      () => tab.acking || (tab.xterm.buffer.active.type === 'normal' && tab.pending === 0) || tab.exited,
+      KEY_WAIT_MS,
+      `the ${this.term} TUI took ${key} and left, but neither another screen nor the prompt came`,
+    )
+
+    return 'leave'
   }
 
   async wears(tab: Tab): Promise<string> {

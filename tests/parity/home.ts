@@ -217,6 +217,7 @@ export function placeFor(work: string, term: Term, bin: string, slot: string): P
     ].join(':'),
     HOME: home,
     ZDOTDIR: home,
+    TTHEME_KEYACK: '1',
     XDG_CONFIG_HOME: configHome,
     XDG_STATE_HOME: place.stateHome,
     XDG_CACHE_HOME: place.cacheHome,

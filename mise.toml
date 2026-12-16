@@ -29,10 +29,10 @@ description = "emit themes for every terminal ttheme wires into dist/"
 run = "bun src/bin.ts build"
 
 [tasks.test]
-description = "unit tests, including the site's, whose packages site:install puts in first and whose built-in palettes and works build writes into dist/ first: one worker per core, each file with modules of its own and a temp dir tests/reset.ts makes and removes, in an order bunfig.toml shuffles and prints the seed of (`mise run test -- --seed=N` replays it); each test has 60 s, a bound for a hang and never a speed check, which a busy CI runner would fail at random"
+description = "unit tests, including the site's, whose packages site:install puts in first and whose built-in palettes and works build writes into dist/ first: TTHEME_WORKERS workers, one per core unless the caller shares them out, each file with modules of its own and a temp dir tests/reset.ts makes and removes, in an order bunfig.toml shuffles and prints the seed of (`mise run test -- --seed=N` replays it); each test has 60 s, a bound for a hang and never a speed check, which a busy CI runner would fail at random"
 depends = ["site:install", "build"]
 sources = ["**/*", "!**/node_modules/**", "!.git/**", "!.claude/worktrees/**", "!**/.DS_Store", "!tests/screens/**"]
-run = "zsh tests/temp.zsh bun test --timeout 60000 --parallel --isolate=modules"
+run = "zsh tests/temp.zsh bun test --timeout 60000 --parallel=${TTHEME_WORKERS:-$(getconf _NPROCESSORS_ONLN)} --isolate=modules"
 
 [tasks.check]
 description = "typecheck"

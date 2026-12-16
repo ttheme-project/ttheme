@@ -580,7 +580,7 @@ check() {
   local parts p most n=0
   local -a failed
   parts=$(mktemp -d)
-  most=$(nproc 2> /dev/null || sysctl -n hw.ncpu)
+  most=${TTHEME_WORKERS:-$(getconf _NPROCESSORS_ONLN)}
   zmodload -F zsh/parameter p:jobstates
   {
     for p in $PARTS; do

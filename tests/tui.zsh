@@ -349,10 +349,6 @@ chosen() {
   return 1
 }
 
-cores() {
-  nproc 2> /dev/null || sysctl -n hw.ncpu
-}
-
 run() {
   local mode=$1 line name failed=0 lost=0 golden actual shots most n=0
   local -a reply
@@ -361,7 +357,7 @@ run() {
   local -a picked=($reply)
   mkdir -p $SCREENS
   shots=$(mktemp -d)
-  most=$(cores)
+  most=${TTHEME_WORKERS:-$(getconf _NPROCESSORS_ONLN)}
   zmodload -F zsh/parameter p:jobstates
   {
     for line in $picked; do

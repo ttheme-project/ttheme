@@ -43,6 +43,8 @@ jobs:
       - if: steps.lane.outputs.lane == 'all'
         uses: ./.github/actions/setup
       - if: steps.lane.outputs.lane == 'all'
+        env:
+          TTHEME_WORKERS: 2
         run: mise run ci:shells
 
   parity:

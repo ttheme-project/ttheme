@@ -1283,6 +1283,18 @@ __tt_fresh
   __tt_line_init
   (( ons == 1 && heard == 1 )) || { print -u2 "a terminal that answers focus reporting at once kept the line from listening for the appearance: focus $ons, appearance $heard"; exit 1 }
 ) || exit 1
+(
+  integer woke=0
+  __tt_woken() { (( ++woke )) }
+  TTHEME_WAKE_OWED=0
+  TRAPURG
+  (( ! woke && TTHEME_WAKE_OWED )) || { print -u2 "a wake that came inside a function acted there or was dropped: woke $woke, owed $TTHEME_WAKE_OWED"; exit 1 }
+  __tt_appearance_of() { return 1 }
+  __tt_appearance_put_back() { : }
+  TTHEME_MODE_SYSTEM=1 TTHEME_APPEARANCE_RESETS=0 KEYS=$'\e[?997;2n'
+  __tt_appearance_heard
+  (( woke == 1 && ! TTHEME_WAKE_OWED )) || { print -u2 "a wake that came while the shell heard the appearance was never acted on: woke $woke"; exit 1 }
+) || exit 1
 adapter=$TTHEME_ADAPTER
 TTHEME_ITERM_SHOWN=default TTHEME_STARTUP=ttheme-project@ttheme/vocaloid/hatsune-miku
 source $TTHEME_CODE/adapters/iterm2.zsh

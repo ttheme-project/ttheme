@@ -87,6 +87,7 @@ __tt_blur() {
   [[ -z ${TTHEME_TRACE-} ]] || __tt_mark focus.out
   TTHEME_FRONT=0
   __tt_blurred
+  __tt_wake_due
 }
 
 __tt_line_init() {
@@ -100,6 +101,7 @@ __tt_line_init() {
   (( ! PENDING )) && [[ -z $ahead ]] && quiet=1
   (( TTHEME_FOCUS && quiet )) && __tt_focus_on
   (( TTHEME_APPEARANCE && (TTHEME_MODE_SYSTEM || TTHEME_APPEARANCE_RESETS) && quiet )) && __tt_appearance_on
+  (( quiet )) && __tt_wake_due
   return 0
 }
 

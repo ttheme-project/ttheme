@@ -140,6 +140,7 @@ __tt_prompt() {
   [[ -z ${TTHEME_TRACE-} ]] || __tt_mark prompt
   (( TTHEME_FRONT < 0 || ! TTHEME_RAN )) || TTHEME_FRONT=0
   [[ -n $TTHEME_SSH_SPEC ]] && __tt_ssh_back
+  TTHEME_WAKE_OWED=0
   __tt_fresh
   __tt_portal_follow
   __tt_release

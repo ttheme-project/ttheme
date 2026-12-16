@@ -94,7 +94,7 @@ const SHIMS = {
     '  *".defaultProfile "*) printf \'   string "%s"\\n\' "$(cat "$HOME/.parity/konsole.default" 2>/dev/null)" ;;',
     '  *" org.kde.konsole.Session.setProfile "*)',
     '    for a; do case "$a" in /Sessions/*) s=${a#/Sessions/} ;; string:*) n=${a#string:} ;; esac; done',
-    '    printf "%s %s\\n" "$s" "$n" >> "$HOME/.parity/konsole.set"; printf "setProfile\\n" >> "$HOME/.parity/signals"',
+    '    printf "\\033]7171;%s;%s\\007" "$s" "$n" > /dev/tty; printf "setProfile\\n" >> "$HOME/.parity/signals"',
     '    echo "Error org.freedesktop.DBus.Error.AccessDenied: Security sensitive DBus API is disabled in the settings." >&2; exit 1 ;;',
     '  *" org.kde.konsole.Session.profile "*)',
     '    for a; do case "$a" in /Sessions/*) s=${a#/Sessions/} ;; esac; done',

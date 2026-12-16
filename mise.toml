@@ -39,20 +39,16 @@ description = "typecheck"
 run = "tsc --noEmit"
 
 [tasks.lint]
-description = "biome lint, then oxlint with the vendored anti-slop rules and, over src/ and tests/, the rules that read types (oxlint-tsgolint)"
-run = "biome lint && oxlint"
+description = "bun lint with every rule .oxlintrc.json turns on, the vendored anti-slop rules and, over src/ and tests/, the rules that read types among them, then biome lint for the few rules bun lint has no equal of and for Markdown and JSON"
+run = "bun lint && biome lint"
 
 [tasks.fmt]
 description = "bun fmt --check: the layout and import order bunfig.toml's [fmt] sets"
 run = "bun fmt --check"
 
 [tasks.format]
-description = "apply oxlint's fixes, then bun fmt"
-run = "oxlint --fix && bun fmt"
-
-[tasks.slop]
-description = "oxlint alone: the vendored anti-slop rules and the rules that read types"
-run = "oxlint"
+description = "apply bun lint's fixes, then bun fmt"
+run = "bun lint --fix && bun fmt"
 
 [tasks."shell:check"]
 description = "syntax-check and exercise the zsh layer, and validate the emitted Ghostty and foot files where those terminals are installed: shell/check.zsh, latency.zsh check, the fork ratchet and the Ghostty and foot files, side by side"

@@ -319,10 +319,24 @@ __tt_warp_active() {
   return 1
 }
 
-__tt_warp_stamp() {
-  local -a at
-  zstat -F %s.%N -A at +mtime -- $TTHEME_WARP_DB-wal 2>/dev/null || zstat -F %s.%N -A at +mtime -- $TTHEME_WARP_DB 2>/dev/null || return 1
-  REPLY=$at[1]
+__tt_warp_changed() {
+  local line version=""
+  if (( ! TTHEME_WARP_SQLPID )) || ! kill -0 $TTHEME_WARP_SQLPID 2>/dev/null; then
+    coproc sqlite3 -readonly -batch -cmd '.timeout 300' $TTHEME_WARP_DB 2>/dev/null
+    TTHEME_WARP_SQLPID=$! TTHEME_WARP_SEEN=""
+  fi
+  if print -rp -- "pragma data_version; select 'end';" 2>/dev/null; then
+    while read -rp -t 1 line; do
+      if [[ $line == end ]]; then
+        [[ -n $version && $version != "$TTHEME_WARP_SEEN" ]] || return 1
+        TTHEME_WARP_SEEN=$version
+        return 0
+      fi
+      version=$line
+    done
+  fi
+  TTHEME_WARP_SQLPID=0
+  return 1
 }
 
 __tt_warp_line() {
@@ -356,8 +370,7 @@ __tt_warp_tick() {
   local line REPLY
   local -a at rec
   integer came=0
-  if __tt_warp_stamp && [[ $REPLY != "$TTHEME_WARP_SEEN" ]]; then
-    TTHEME_WARP_SEEN=$REPLY
+  if __tt_warp_changed; then
     if __tt_warp_active; then
       (( TTHEME_WARP_UP )) || came=1
       TTHEME_WARP_UP=1

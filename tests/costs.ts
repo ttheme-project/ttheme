@@ -2,6 +2,7 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { pending } from '../src/tui/pending.ts'
+import { warn } from './annotate.ts'
 import { build, type Fixture, reap, restore, shims, workDir } from './parity/home.ts'
 import type { Journey, Probe } from './parity/journeys.ts'
 import { App, type Tab } from './parity/model.ts'
@@ -208,6 +209,7 @@ async function main(): Promise<void> {
 
       if (runs.length > 1) {
         again.push(`  ${fixture.term}: ${first.join(' ')}`)
+        warn('costs measured a terminal again', `${fixture.term}: ${first.join(' ')}`)
         results.set(fixture.term, agreed(fixture.term, runs, old))
       }
     }

@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { colorless } from '../../src/terminals/osc.ts'
 import { pending } from '../../src/tui/pending.ts'
+import { warn } from '../annotate.ts'
 import { affected, chosen } from './affected.ts'
 import {
   cellValue,
@@ -858,6 +859,10 @@ async function main(): Promise<void> {
           step(`${term} ${journey.id}`)
         }
       })
+
+      for (const { term, journey, first } of moved) {
+        warn('parity walked a journey again', `${term} ${journey.id}: ${first.join(' ')}`)
+      }
 
       const one = moved.length === 1
       line.say(

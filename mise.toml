@@ -1,6 +1,16 @@
 min_version = "2026.11.3"
 
 [tools]
+"http:bun" = {
+  version = "1.4.5-canary.20261208.1",
+  bin_path = "package/bin",
+  platforms = {
+    macos-arm64 = { url = "https://registry.npmjs.org/@oven/bun-darwin-aarch64/-/bun-darwin-aarch64-{{ version }}.tgz", checksum = "sha256:c027a8dcd96712964b57b5643aa0069d7538ba07373a3e52e3fcda6b8b192b35" },
+    macos-x64 = { url = "https://registry.npmjs.org/@oven/bun-darwin-x64/-/bun-darwin-x64-{{ version }}.tgz", checksum = "sha256:411e61960a023af8f5bba896365279bc379f8fc0822158bd29e2c96815245d55" },
+    linux-x64 = { url = "https://registry.npmjs.org/@oven/bun-linux-x64/-/bun-linux-x64-{{ version }}.tgz", checksum = "sha256:a3419325ac830857086c59a70ab7b4e9572398ba685aee7df35933d61f34cd02" },
+    linux-arm64 = { url = "https://registry.npmjs.org/@oven/bun-linux-aarch64/-/bun-linux-aarch64-{{ version }}.tgz", checksum = "sha256:a1223b2462427ef275f97a5c966fb9950f0d06efa8ab81c7b41eddda1a8913fc" },
+  },
+}
 bun = "1.4"
 node = "22"
 
@@ -98,10 +108,10 @@ extends = "runtime"
 run = "zsh tests/latency.zsh forks"
 
 [tasks."bin:build"]
-description = "bundle the node cli into bin/ttheme.js"
+description = "bundle the node cli into bin/ttheme.js with the stable bun, never the canary the checks pin"
 depends = ["build"]
 run = '''
-bun build src/bin.ts --target=node --minify --sourcemap=linked --outdir=bin --entry-naming=ttheme.js
+mise x bun@1.4 -- bun build src/bin.ts --target=node --minify --sourcemap=linked --outdir=bin --entry-naming=ttheme.js
 printf '{"type":"module"}\n' > bin/package.json
 bun -e 'const f = "bin/ttheme.js.map"; const m = await Bun.file(f).json(); delete m.sourcesContent; await Bun.write(f, JSON.stringify(m))'
 '''

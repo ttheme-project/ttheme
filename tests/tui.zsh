@@ -164,7 +164,11 @@ frames() {
 }
 
 last_frame() {
-  [[ -f $SNAP ]] && tail -n 1 $SNAP
+  frame $(frames)
+}
+
+frame() {
+  (( $1 )) && sed -n "${1}p" $SNAP
 }
 
 typeset -g FREE_KEYS='[$c.actions[0:$i][] | .keys[]] as $taken | [$c.actions[$i].keys[] | select(. != "any" and (test("^\\[.+\\]$") | not)) | select(. as $k | $taken | index($k) | not)]'
@@ -179,7 +183,7 @@ keys_of() {
 press() {
   local n i was
   n=$(frames)
-  was=$(last_frame | jq -c '{pid: (.pid // 0), keys: (.keys // 0)}')
+  was=$(frame $n | jq -c '{pid: (.pid // 0), keys: (.keys // 0)}')
   tmux -L $SOCKET send-keys -- "$(tmux_key $1)"
   for i in {1..150}; do
     if (( $(frames) > n )) &&

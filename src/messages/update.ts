@@ -1,3 +1,5 @@
+import { startUsing } from './install.ts'
+
 export function updating(from: string, to: string): string {
   return `Updating ttheme ${from} → ${to}`
 }
@@ -72,8 +74,8 @@ export function keptOnUpdate(): string {
   return 'keeps your palettes, pins and settings'
 }
 
-export function installed(version: string, reopen: string): string {
-  return `ttheme ${version} is installed: new tabs run it, and ${reopen} runs it here`
+export function installed(version: string): string {
+  return `ttheme ${version} is installed. ${startUsing()}`
 }
 
 export function updated(version: string, url: string): string {

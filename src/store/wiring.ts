@@ -54,9 +54,9 @@ const CONFIG_HEADER = '# ttheme settings: uncomment a line to change it; exporte
 
 export const CONFIG_SETTINGS = {
   TTHEME_MODE: {
-    doc: '# the mode every palette shows in: auto, which follows the appearance of the system where a wired Ghostty, iTerm2, kitty, WezTerm or Contour reports it or, on Linux, the desktop portal does, or light or dark, which each palette carries both of; changing it reaches every open tab (default dark)',
+    doc: '# the mode every palette shows in: system, which follows the appearance of the system where a wired Ghostty, iTerm2, kitty, WezTerm or Contour reports it or, on Linux, the desktop portal does, or light or dark, which each palette carries both of; changing it reaches every open tab (default dark)',
     default: 'dark',
-    fresh: 'auto',
+    fresh: 'system',
   },
   TTHEME_TAB_PALETTE: {
     doc: '# new tabs: off keeps the configured terminal theme, seq rotates through the palettes (default off)',
@@ -261,13 +261,13 @@ export function stickerOf(configHome: string): boolean {
 export function modeSetting(configHome: string): Setting {
   const value = settingValue(configHome, 'TTHEME_MODE')
 
-  return SETTINGS.find((setting) => setting === value) ?? 'dark'
+  return SETTINGS.find((setting) => setting === value) ?? (value === 'auto' ? 'system' : 'dark')
 }
 
 export function modeFor(configHome: string): Mode {
   const setting = modeSetting(configHome)
 
-  return setting === 'auto' ? (readAppearance() ?? 'dark') : setting
+  return setting === 'system' ? (readAppearance() ?? 'dark') : setting
 }
 
 export function coloringFor(configHome: string): Coloring {

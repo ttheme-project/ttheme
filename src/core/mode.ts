@@ -5,9 +5,9 @@ export type Mode = 'dark' | 'light'
 
 export const MODES: readonly Mode[] = ['light', 'dark']
 
-export type Setting = Mode | 'auto'
+export type Setting = Mode | 'system'
 
-export const SETTINGS: readonly Setting[] = ['auto', 'light', 'dark']
+export const SETTINGS: readonly Setting[] = ['system', 'light', 'dark']
 
 export const modeOf = (colors: Pick<Theme, 'background' | 'foreground'>): Mode => (isLight(colors) ? 'light' : 'dark')
 

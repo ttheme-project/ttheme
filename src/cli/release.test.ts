@@ -336,7 +336,7 @@ test('an update that leaves another ttheme installed than the one asked for stop
       symlinkSync(join('versions', version), join(home, 'current'))
 
       try {
-        upgradeTo('99.0.1', [])
+        upgradeTo('99.0.1')
       } catch (error) {
         return error instanceof Error ? error : new Error(String(error))
       }

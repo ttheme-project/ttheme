@@ -12,7 +12,7 @@ import type { AgentHomes, SkillTarget } from '../../store/agent-skills.ts'
 import { available, type Bundled, readMarketplaces, readPackaged } from '../../store/available.ts'
 import { compileZsh } from '../../store/edits.ts'
 import type { Host } from '../../store/host.ts'
-import { type Installed, readInstalled, startupPalette, worn } from '../../store/installed.ts'
+import { type Installed, type Question, readInstalled, startupPalette, worn } from '../../store/installed.ts'
 import { heldAt, heldHomes } from '../../store/layout.ts'
 import { type Homes, ttData, ttState } from '../../store/paths.ts'
 import { type Renames, renamedState, renamesWith, rewriter } from '../../store/rename.ts'
@@ -31,6 +31,7 @@ export interface InitOptions {
   off?: boolean
   mode?: Setting
   skills?: SkillTarget[]
+  answered?: Question[]
 }
 
 export interface InitPaths extends Setup {
@@ -128,6 +129,7 @@ export function planInit(opts: InitOptions, paths: InitPaths): InitPlan {
     ...(opts.off ? { off: true as const } : {}),
     ...(opts.skills && opts.skills.length > 0 ? { skills: opts.skills } : {}),
     ...(paths.runner ? { runner: paths.runner } : {}),
+    ...(opts.answered && opts.answered.length > 0 ? { answered: opts.answered } : {}),
   }
 
   const notes = [
@@ -219,6 +221,7 @@ export function planAgain(state: Installed, opts: InitOptions, paths: InitPaths)
     'off',
     'startup',
     'skills',
+    'answered',
     ...WIRED.flatMap((id) => Object.keys(WIRINGS[id].installs?.(paths) ?? {})),
   ])
 

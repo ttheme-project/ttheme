@@ -9,6 +9,10 @@ import { writeAtomic } from './edits.ts'
 import { type Homes, type StateHome, ttState } from './paths.ts'
 import { fromTilde, installedPath, toTilde } from './sources.ts'
 
+export const QUESTIONS = ['terminals', 'mode', 'palettes', 'skills'] as const
+
+export type Question = (typeof QUESTIONS)[number]
+
 export interface Installed {
   terminals: Wired[]
   author?: string
@@ -24,6 +28,7 @@ export interface Installed {
   colorsMoved?: true
   skills?: SkillTarget[]
   runner?: Runner
+  answered?: Question[]
   palettes: string[]
 }
 
@@ -83,6 +88,7 @@ const OPTIONAL = {
   colorsMoved: (value) => (value ? true : undefined),
   skills: (value) => (Array.isArray(value) ? SKILL_TARGETS.filter((target) => value.includes(target)) : undefined),
   runner: (value) => RUNNERS.find((runner) => runner === value),
+  answered: (value) => (Array.isArray(value) ? QUESTIONS.filter((question) => value.includes(question)) : undefined),
 } satisfies { [K in Optional]-?: (value: unknown) => Installed[K] }
 
 const HOST = ['itermBase', 'konsoleBase', 'terminalBase', 'wtHome', 'wtProfile', 'colorsMoved', 'runner'] as const

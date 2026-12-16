@@ -6,7 +6,6 @@ import { Cancelled } from '../../core/cancelled.ts'
 import { inMode } from '../../core/manifest.ts'
 import type { Mode } from '../../core/mode.ts'
 import { runnerOf } from '../../core/runner.ts'
-import type { Shell } from '../../core/shell.ts'
 import { detectTerminal, terminalName, traitsOf, type Wired } from '../../core/terminals.ts'
 import * as msg from '../../messages/install.ts'
 import { decodable } from '../../pictures/backdrop.ts'
@@ -17,7 +16,7 @@ import { readAppearance, systemAppearance } from '../../store/appearance.ts'
 import { readCommons, readMarketplaces, readPackaged, refreshCommons, writeCommons } from '../../store/available.ts'
 import { compileZsh, editUserFile, writeAtomic } from '../../store/edits.ts'
 import { type Host, systemHost } from '../../store/host.ts'
-import { type Installed, readInstalled, writeInstalled } from '../../store/installed.ts'
+import { type Installed, QUESTIONS, type Question, readInstalled, writeInstalled } from '../../store/installed.ts'
 import { moveLayout } from '../../store/layout.ts'
 import { type Homes, homesOf, ttData } from '../../store/paths.ts'
 import { moveNames, namesMoved, type Renames, renamedState } from '../../store/rename.ts'
@@ -27,8 +26,8 @@ import { coloringFor, modeFor, modeSetting, upsertBlock } from '../../store/wiri
 import { tilde } from '../../terminals/common.ts'
 import { wirings } from '../../terminals/index.ts'
 import { colorless } from '../../terminals/osc.ts'
-import { hasZsh, invokingShell, shellNamed, shellsOf, zdotdirOf } from '../../terminals/shells.ts'
-import { sendColors, settingsFor, startsAuto, tabsOnlyName } from '../../terminals/terminal.ts'
+import { hasZsh, shellsOf, zdotdirOf } from '../../terminals/shells.ts'
+import { sendColors, settingsFor, startsSystem, tabsOnlyName } from '../../terminals/terminal.ts'
 import type { Pointed } from '../../terminals/types.ts'
 import { warpChannelOf, warpSettings } from '../../terminals/warp.ts'
 import { windowsAppData } from '../../terminals/windows-terminal.ts'
@@ -43,7 +42,7 @@ import { redrawPictures } from '../redraw.ts'
 import { AUTO_TIMEOUT } from '../refresh.ts'
 import { launch, noteUpdate } from '../release.ts'
 import { commit, planUnwire, wiringPlan } from '../sync.ts'
-import { accepted, askMode, askSkills, askTerminals, offered, startingMode } from './ask.ts'
+import { accepted, askMode, askSkills, askTerminals, offered, skillsOffered, startingMode, unanswered } from './ask.ts'
 import {
   againManifest,
   type InitOptions,
@@ -66,7 +65,6 @@ import {
   nextLines,
   pickDefault,
   receipt,
-  reopen,
   report,
   say,
   shelvesOf,
@@ -228,7 +226,6 @@ async function upgrade(
   paths: InitPaths,
   host: Host,
   interactive: boolean,
-  here: Shell,
   renames?: Renames,
 ): Promise<void> {
   const plan = planUpgrade(state, paths, renames)
@@ -238,7 +235,7 @@ async function upgrade(
   await moveColors(paths, say(interactive), paths.home)
   await redrawPictures(paths, say(interactive), paths.home)
 
-  const lines = [msg.upgradedRow(reopen(here)), ...nextLines(plan, pointed)]
+  const lines = [msg.startUsing(), ...nextLines(plan, pointed)]
   const title = msg.upgradedTitle(pkg.version, summary(plan.installed))
 
   if (!interactive) {
@@ -266,7 +263,7 @@ export function layerNode(host: Host, versions: { node: string; bun?: string } =
     .find(Boolean)
 }
 
-export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
+export async function runInit(flags: { yes?: boolean; prompt?: boolean } = {}): Promise<void> {
   if (!flags.yes && !interactive()) {
     throw new Error(msg.needsTerminal())
   }
@@ -329,7 +326,6 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
     ...(wtProfile ? { wtProfile } : {}),
   }
 
-  const here = invokingShell(host.run, process.ppid) ?? shellNamed(host.env.SHELL) ?? 'zsh'
   const detected = detectTerminal(process.env)
   const preselected = offered(paths, host).filter((t) => t === detected)
   const held = installedState(homes)
@@ -338,33 +334,23 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
   const existing = held && (moving ? renamedState(held, moving) : held)
 
   const yes = flags.yes === true
+  const agents = agentHomes(home, process.env)
+  const offeredSkills = skillsOffered(agents, existing?.skills ?? [])
+  const known: Question[] = flags.prompt ? [] : (existing?.answered ?? [])
+  const pending = yes ? [] : unanswered(known, offeredSkills)
+  const asks = (question: Question) => pending.includes(question)
 
   if (!yes) {
     p.intro(msg.settingUp(paint.accent(pkg.version)))
   }
 
-  if (existing) {
-    const from = installedVersion(homes)
+  if (existing && pending.length === 0) {
+    await upgrade(existing, paths, host, !yes, moving)
 
-    const keep = await step(yes, true, async (initialValue) =>
-      accepted(
-        await p.confirm({
-          message: msg.keepQuestion(from, pkg.version, summary(existing)),
-          active: msg.keepYes(),
-          inactive: msg.keepNo(),
-          initialValue,
-        }),
-      ),
-    )
-
-    if (keep) {
-      await upgrade(existing, paths, host, !yes, here, moving)
-
-      return
-    }
+    return
   }
 
-  const terminals = await step(yes, existing?.terminals ?? preselected, (initial) =>
+  const terminals = await step(!asks('terminals'), existing?.terminals ?? preselected, (initial) =>
     askTerminals(detected, initial, paths, host),
   )
 
@@ -380,21 +366,21 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
   }
 
   const mode = await step(
-    yes,
+    !asks('mode'),
     startingMode(
       settingsFor(terminals, host),
       modeSetting(homes.configHome),
       existing !== undefined,
-      startsAuto(terminals, host),
+      startsSystem(terminals, host),
     ) ?? modeFor(homes.configHome),
     (initial) => askMode(terminals, initial, host),
   )
 
-  const worn: Mode = mode === 'auto' ? (readAppearance() ?? systemAppearance(host) ?? 'dark') : mode
+  const worn: Mode = mode === 'system' ? (readAppearance() ?? systemAppearance(host) ?? 'dark') : mode
   const made = existing ? againManifest(existing, paths, moving) : manifestOf(readPackaged(ROOT, homes.cacheHome))
   const manifest = { ...made, palettes: made.palettes.map((entry) => inMode(entry, worn)) }
 
-  const palettes = await step(yes, existing?.palettes ?? [], (initial) =>
+  const palettes = await step(!asks('palettes'), existing?.palettes ?? [], (initial) =>
     pickPalettes(manifest, initial, existing ? 'palette' : 'work', true),
   )
 
@@ -406,23 +392,21 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
   const first = (existing && keptStartup(existing, palettes)) ?? palettes[0]
 
   const choose =
+    asks('palettes') &&
     palettes.length > 1 &&
     (traitsOf(detected).paints ||
       (detected === 'warp' &&
         terminals.includes('warp') &&
         existsSync(warpSettings(home, homes.configHome, warpChannelOf(process.env)))))
 
-  const wear = await step(yes, existing ? !existing.off : true, async (initialValue) =>
-    accepted(
-      await p.confirm({
-        message: msg.defaultQuestion(choose, first),
-        initialValue,
-      }),
-    ),
-  )
+  const wear = existing ? !existing.off : true
 
-  const skills = yes ? [] : await askSkills(agentHomes(home, process.env), existing?.skills ?? [])
-  const opts: InitOptions = { terminals, palettes, off: !wear, mode, skills }
+  const skills = asks('skills')
+    ? await askSkills(agents, existing?.skills ?? [], offeredSkills)
+    : (existing?.skills ?? [])
+
+  const answered = yes ? [...QUESTIONS] : QUESTIONS.filter((question) => known.includes(question) || asks(question))
+  const opts: InitOptions = { terminals, palettes, off: !wear, mode, skills, answered }
 
   const plan = {
     ...(existing ? planAgain(existing, opts, paths) : planInit(opts, paths)),
@@ -476,7 +460,7 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
   await redrawPictures(homes, say(!yes), home)
 
   if (yes) {
-    report(plan, pointed, here, detected)
+    report(plan, pointed, detected)
 
     return
   }
@@ -496,5 +480,5 @@ export async function runInit(flags: { yes?: boolean } = {}): Promise<void> {
     sendColors(wearing)
   }
 
-  receipt({ ...plan, installed }, manifest, opts, wearing !== undefined, pointed, here)
+  receipt({ ...plan, installed }, manifest, opts, wearing !== undefined, pointed)
 }

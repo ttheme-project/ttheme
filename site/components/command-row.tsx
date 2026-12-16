@@ -1,5 +1,5 @@
 import { Check, Copy } from 'lucide'
-import { type SimpleIcon, siBun, siFishshell, siGnubash, siNpm, siZsh } from 'simple-icons'
+import { type SimpleIcon, siBun, siNpm } from 'simple-icons'
 import { Button } from '@/components/ui/button'
 import { Toggle } from '@/components/ui/toggle'
 import { ToggleGroup } from '@/components/ui/toggle-group'
@@ -9,7 +9,6 @@ import { highlightHtml } from '@/lib/highlight'
 import { BrandIcon, Icon } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import { RUNNERS, type Runner } from '../../src/core/runner.ts'
-import { SHELLS, type Shell } from '../../src/core/shell.ts'
 
 const BOX = 'min-w-0 rounded-lg border bg-muted/65'
 
@@ -44,29 +43,7 @@ const RUNNER_TABS: Tabbed<Runner> = {
   },
 }
 
-const SHELL_TABS: Tabbed<Shell> = {
-  name: 'shell',
-  label: 'your shell',
-  values: SHELLS,
-  marks: { zsh: siZsh, bash: siGnubash, fish: siFishshell },
-  line: {
-    zsh: 'in-data-[shell]:hidden',
-    bash: 'hidden in-data-[shell=bash]:block',
-    fish: 'hidden in-data-[shell=fish]:block',
-  },
-  copy: {
-    zsh: 'in-data-[shell]:hidden',
-    bash: 'hidden in-data-[shell=bash]:inline-flex',
-    fish: 'hidden in-data-[shell=fish]:inline-flex',
-  },
-  on: {
-    zsh: 'not-in-data-[shell]:text-foreground not-in-data-[shell]:after:bg-primary',
-    bash: 'in-data-[shell=bash]:text-foreground in-data-[shell=bash]:after:bg-primary',
-    fish: 'in-data-[shell=fish]:text-foreground in-data-[shell=fish]:after:bg-primary',
-  },
-}
-
-export const TABBED: readonly Tabbed<string>[] = [RUNNER_TABS, SHELL_TABS]
+export const TABBED: readonly Tabbed<string>[] = [RUNNER_TABS]
 
 const INITS: Record<Runner, string> = { npx: initOf('npx'), bunx: initOf('bunx') }
 

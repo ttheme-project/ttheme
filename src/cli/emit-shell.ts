@@ -48,7 +48,7 @@ interface ZshContext {
   layer?: Readonly<Record<string, string>>
   tuned?: readonly string[]
   marketplaces?: readonly string[]
-  mode?: { worn: Mode; auto: boolean; settings: readonly Setting[] }
+  mode?: { worn: Mode; system: boolean; settings: readonly Setting[] }
 }
 
 function byWorkName(a: Work, b: Work): number {
@@ -121,7 +121,7 @@ export function shellTables(palettes: PaletteEntry[], works: readonly Work[], co
     layer = {},
     tuned = [],
     marketplaces = [],
-    mode = { worn: 'dark', auto: false, settings: ['light', 'dark'] },
+    mode = { worn: 'dark', system: false, settings: ['light', 'dark'] },
   } = context
 
   const bases = new Map(untuned.map((p) => [p.name, p]))
@@ -218,7 +218,7 @@ export function shellTables(palettes: PaletteEntry[], works: readonly Work[], co
     `typeset -g TTHEME_OFFICIAL=${OFFICIAL}`,
     `typeset -g TTHEME_STARTUP_OTHER="${first?.other ? specOf(first.other) : ''}"`,
     `typeset -g TTHEME_STARTUP_LABEL="${first ? label(first) : ''}" TTHEME_STARTUP_SHELF="${first ? shelf(first) : ''}"`,
-    `typeset -g TTHEME_MODE_WORN=${mode.worn} TTHEME_MODE_AUTO=${mode.auto ? 1 : 0}`,
+    `typeset -g TTHEME_MODE_WORN=${mode.worn} TTHEME_MODE_SYSTEM=${mode.system ? 1 : 0}`,
     `typeset -ga TTHEME_TERMINALS=(${terminals.join(' ')})`,
     ...traitTables(),
     ...pictureTables(),
@@ -248,14 +248,14 @@ export function shellTables(palettes: PaletteEntry[], works: readonly Work[], co
     '# the palette new tabs open with, which the iTerm2 "ttheme: default" profile shows',
     `typeset -g TTHEME_STARTUP=${startup ?? ''}`,
     '',
-    '# the mode TTHEME_PALETTE holds, whether TTHEME_MODE is auto — a tab whose terminal reports the appearance then follows it at its prompt — and the values TTHEME_MODE takes here',
-    `typeset -g TTHEME_MODE_WORN=${mode.worn} TTHEME_MODE_AUTO=${mode.auto ? 1 : 0}`,
+    '# the mode TTHEME_PALETTE holds, whether TTHEME_MODE is system — a tab whose terminal reports the appearance then follows it at its prompt — and the values TTHEME_MODE takes here',
+    `typeset -g TTHEME_MODE_WORN=${mode.worn} TTHEME_MODE_SYSTEM=${mode.system ? 1 : 0}`,
     `typeset -ga TTHEME_MODE_SETTINGS=(${mode.settings.join(' ')})`,
     '',
     '# the terminals ttheme is wired into: a picture change reaches every one of them, from whichever runs the shell',
     `typeset -ga TTHEME_TERMINALS=(${terminals.join(' ')})`,
     '',
-    '# the marketplaces this install holds, by the name `ttheme marketplace remove` and `ttheme update` take: the completion offers them',
+    '# the marketplaces this install holds, by the name `ttheme marketplace remove` and `ttheme marketplace update` take: the completion offers them',
     `typeset -ga TTHEME_MARKETPLACES=(${marketplaces.map(quote).join(' ')})`,
     ...(Object.keys(layer).length > 0
       ? ['', "# what a wired terminal's adapter needs to know of it (src/terminals/)", ...layered]

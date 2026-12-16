@@ -415,7 +415,7 @@ export function tellRelease(now = Date.now()): void {
 
 export class Replaced extends Error {}
 
-export function upgradeTo(latest: string, args: readonly string[]): number {
+export function upgradeTo(latest: string): number {
   console.log(updating(pkg.version, latest))
 
   const by = runner()
@@ -452,7 +452,7 @@ export function upgradeTo(latest: string, args: readonly string[]): number {
   const seen = readSeen()
   writeSeen({ ...seen, latest })
 
-  const next = spawnSync(process.execPath, [cli, 'update', ...args], {
+  const next = spawnSync(process.execPath, [cli, 'update'], {
     stdio: 'inherit',
     env: { ...process.env, TTHEME_UPDATED: latest },
   })

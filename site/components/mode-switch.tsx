@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 const ITEMS = [
   { label: 'dark', icon: Moon, shown: 'in-data-[setting=dark]:flex' },
   { label: 'light', icon: Sun, shown: 'in-data-[setting=light]:flex' },
-  { label: 'auto, follows the system', icon: Monitor, shown: 'in-data-[setting=auto]:flex' },
+  { label: 'system', icon: Monitor, shown: 'in-data-[setting=system]:flex' },
 ] as const satisfies readonly { label: string; icon: typeof Moon; shown: string }[]
 
 export function ModeSwitch({ large = false }: { large?: boolean }) {

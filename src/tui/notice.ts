@@ -23,10 +23,10 @@ export function outdatedLines(p: Paint, latest: string, running: string, command
 
 export function installedLines(p: Paint, version: string): string[] {
   if (!p.color) {
-    return ['', installed(version, '`exec zsh`'), '']
+    return ['', installed(version), '']
   }
 
-  return ['', `${markOf(p)}  ${p.good(MARKS.ok)} ${installed(p.bold(p.good(version)), p.bold('exec zsh'))}`, '']
+  return ['', `${markOf(p)}  ${p.good(MARKS.ok)} ${installed(p.bold(p.good(version)))}`, '']
 }
 
 export function updatedLine(p: Paint, version: string, url: string): string {

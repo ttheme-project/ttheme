@@ -16,25 +16,12 @@ changes until you confirm.
    ttheme requires Node.js `>=22` and zsh, which macOS ships, with bunx too. It
    asks a few questions, lists every file it will change, and writes nothing
    until you say yes. ttheme then updates itself in the background and keeps
-   every setting you made.
+   every setting you made. Run `init` again and it asks only the questions it has
+   not asked before, and `init --prompt` asks them all again from your choices.
 
    See [Terminal Support](../reference/terminals.md) for the terminals it wires.
 
-2. **Load the command.**
-
-   New tabs have it. In the tab you ran `init` from, start your shell again:
-
-   ```sh tab="zsh"
-   exec zsh
-   ```
-
-   ```sh tab="bash"
-   exec bash -l
-   ```
-
-   ```sh tab="fish"
-   exec fish
-   ```
+2. **Open a new terminal to start using ttheme!**
 
    iTerm2, Konsole, Terminal.app and Contour read their profiles only when they
    start, so quit and reopen them once, and a `foot --server` reads its config

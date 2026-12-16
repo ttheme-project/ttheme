@@ -951,9 +951,9 @@ export const JOURNEYS: Journey[] = [
     },
   },
   {
-    id: 'auto',
+    id: 'system',
     about:
-      'with the mode on auto, the appearance a Ghostty tab hears at its prompt reaches every tab, painted or not, and new tabs, in every wired terminal',
+      'with the mode on system, the appearance a Ghostty tab hears at its prompt reaches every tab, painted or not, and new tabs, in every wired terminal',
     async run(p) {
       const ghostty = await p.wire('ghostty')
       const a = await p.open()
@@ -978,9 +978,9 @@ export const JOURNEYS: Journey[] = [
     },
   },
   {
-    id: 'auto-own',
+    id: 'system-own',
     about:
-      'with the mode on auto and no Ghostty wired, the appearance the terminal itself hears reaches every tab, painted or not, and new tabs',
+      'with the mode on system and no Ghostty wired, the appearance the terminal itself hears reaches every tab, painted or not, and new tabs',
     async run(p) {
       const a = await p.open()
       const b = await p.open()
@@ -1001,12 +1001,12 @@ export const JOURNEYS: Journey[] = [
     },
   },
   {
-    id: 'auto-behind',
+    id: 'system-behind',
     about:
       'a job a tab runs in the background leaves the terminal alone: hearing the appearance before it notices a new default, the tab still follows both, and a job that asks the terminal gets no answer',
     async run(p) {
       const ghostty = await p.wire('ghostty')
-      p.config(': ${TTHEME_MODE:=auto}')
+      p.config(': ${TTHEME_MODE:=system}')
       await p.cli('sync')
       const g = await ghostty.open()
       await p.cli('default', 'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo')

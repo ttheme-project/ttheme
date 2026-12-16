@@ -206,3 +206,23 @@ export function addNeedsArg(): string {
 export function removeNeedsArg(): string {
   return 'marketplace remove takes a marketplace name, like `ttheme marketplace remove alice@pastel`'
 }
+
+export function noneToUpdate(): string {
+  return 'No marketplaces to update, `ttheme marketplace add <owner>/<repo>` adds one'
+}
+
+export function keptCopy(failure: string): string {
+  return `${failure}, kept the copy from the last update`
+}
+
+export function worksKept(reason: string): string {
+  return `  the list of works: ${reason}, kept the copy from the last update`
+}
+
+export function schemesKept(reason: string): string {
+  return `  the base schemes: ${reason}, kept the copy from the last update`
+}
+
+export function updating(names: readonly string[], done: number, total: number): string {
+  return `Updating ${names.join(', ')}${total > 1 ? `  ${done}/${total}` : ''}`
+}

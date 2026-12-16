@@ -153,7 +153,7 @@ test('a share link with several palettes installs each one it can and skips one 
 test('a set file joins your local marketplace under its slug and installs, and a changed copy is not taken over it', async () => {
   const home = installedHome(['ttheme-project@ttheme/orla'])
   writeInstalled(homesIn(home), { ...readInstalled(homesIn(home)), author: 'kai' })
-  await inHome(home, () => runMarketplace('init', 'mine'))
+  await inHome(home, () => runMarketplace('init', ['mine']))
   const dir = mkdtempSync(join(tmpdir(), 'ttheme-file-'))
   const file = join(dir, 'pip.toml')
 
@@ -185,7 +185,7 @@ test('a set file joins your local marketplace under its slug and installs, and a
 test('a set file adds each palette in it, each to the set of its work in your local marketplace', async () => {
   const home = installedHome(['ttheme-project@ttheme/orla'])
   writeInstalled(homesIn(home), { ...readInstalled(homesIn(home)), author: 'kai' })
-  await inHome(home, () => runMarketplace('init', 'mine'))
+  await inHome(home, () => runMarketplace('init', ['mine']))
   const juno = draftOf(manifest.palettes[1] as PaletteEntry)
   const file = join(mkdtempSync(join(tmpdir(), 'ttheme-file-')), 'mix.toml')
 
@@ -241,7 +241,7 @@ test('a tuned palette travels by its name alone, made from the original, and joi
 
   const receiver = installedHome(['ttheme-project@ttheme/juno'])
   writeInstalled(homesIn(receiver), { ...readInstalled(homesIn(receiver)), author: 'kai' })
-  await inHome(receiver, () => runMarketplace('init', 'mine'))
+  await inHome(receiver, () => runMarketplace('init', ['mine']))
   await inHome(receiver, () => runAdd([link]))
   assert.deepEqual(readInstalled(homesIn(receiver)).palettes, [
     'ttheme-project@ttheme/juno',
@@ -327,7 +327,7 @@ test('adding a set file, or a link with a tuned palette, before you have a local
 test('two tuned palettes of one name each travel under a name of their own, and a palette named twice travels once', async () => {
   const sender = installedHome(['ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'])
   writeInstalled(homesIn(sender), { ...readInstalled(homesIn(sender)), author: 'kai' })
-  await withHome(sender, () => runMarketplace('init', 'mine'))
+  await withHome(sender, () => runMarketplace('init', ['mine']))
   const file = join(mkdtempSync(join(tmpdir(), 'ttheme-file-')), 'juno.toml')
   writeFileSync(
     file,
@@ -360,7 +360,7 @@ test('two tuned palettes of one name each travel under a name of their own, and 
 test('edit asks which palette a name two share means, and says why your own palette of that name does not read', async () => {
   const home = installedHome(['ttheme-project@ttheme/orla'])
   writeInstalled(homesIn(home), { ...readInstalled(homesIn(home)), author: 'kai' })
-  await inHome(home, () => runMarketplace('init', 'mine'))
+  await inHome(home, () => runMarketplace('init', ['mine']))
   const own = join(home, 'ttheme', 'marketplace', 'mine', 'sets', 'tidewater.toml')
 
   writeFileSync(

@@ -37,7 +37,7 @@ test('marketplace check spells out the control characters and direction marks of
   const restore = pointXdg(join(dir, 'config'))
 
   try {
-    assert.equal(await runMarketplace('check', dir), 1)
+    assert.equal(await runMarketplace('check', [dir]), 1)
   } finally {
     log.mockRestore()
     error.mockRestore()
@@ -171,7 +171,7 @@ test('adding a marketplace already on the list says so, though its copy is gone'
   const restore = pointXdg(home)
 
   try {
-    const { result, said } = heard(() => runMarketplace('add', 'ann/ttheme-pastel'))
+    const { result, said } = heard(() => runMarketplace('add', ['ann/ttheme-pastel']))
 
     await result
     assert.ok(said.includes('github.com/ann/ttheme-pastel is already added'))
@@ -188,7 +188,7 @@ test('marketplace init over a file says to pick a new folder', async () => {
   const restore = pointXdg(home)
 
   try {
-    await assert.rejects(runMarketplace('init', join(home, 'pastel')), /is not empty, pick a new folder/)
+    await assert.rejects(runMarketplace('init', [join(home, 'pastel')]), /is not empty, pick a new folder/)
   } finally {
     restore()
   }

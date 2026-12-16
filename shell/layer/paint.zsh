@@ -51,7 +51,7 @@ __tt_wearing() {
   [[ -n $TTHEME_STARTUP && ${TTHEME_PALETTE[$TTHEME_STARTUP]%% *} == "$1" ]] && { REPLY=$TTHEME_PALETTE[$TTHEME_STARTUP]; return 0 }
   spec=${TTHEME_PALETTE[(r)${(b)1} *]}
   [[ -n $spec ]] && { REPLY=$spec; return 0 }
-  (( TTHEME_MODE_AUTO )) && __tt_reports_appearance && __tt_stale $1
+  (( TTHEME_MODE_SYSTEM )) && __tt_reports_appearance && __tt_stale $1
 }
 
 __tt_stale() {

@@ -49,7 +49,7 @@ Your palettes live in a marketplace of your own on your machine. The first `new`
 asks for its name and creates `~/.config/ttheme/marketplace/<name>`. Each palette
 there is named `<you>@<marketplace>/<palette>`. A palette made `--from` another
 keeps the work or character that one is of, and follows it: when the upstream
-palette changes, `ttheme update` names yours and Browse marks it `⇡`, where
+palette changes, `ttheme marketplace update` names yours and Browse marks it `⇡`, where
 `ctrl+r` takes the change into every color you left as it was. A color you both
 changed stays yours, and `ttheme edit` then opens on it, where `r` takes the
 upstream's color.
@@ -65,7 +65,7 @@ In `ttheme`, the same editor opens from a palette's panel: `enter` on the palett
 palette's marketplace gives.
 
 - Every terminal you wired, the shell and the pictures' tint follow it at once.
-- `ttheme update` leaves it in place; a new version of the palette shows through
+- `ttheme marketplace update` leaves it in place; a new version of the palette shows through
   every color you did not tune.
 - It belongs to one mode, so light and dark can be tuned apart. Preview and
   Browse mark a tuned palette with a yellow `●`.

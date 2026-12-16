@@ -26,15 +26,18 @@ import {
   workFiles,
 } from '../store/local.ts'
 import { type CacheHome, cacheHome, type Homes, homesOf } from '../store/paths.ts'
+import { fetchCorpus, hasCorpus } from '../store/schemes.ts'
 import {
   autoUpdates,
   cachePath,
   defaultLocal,
   freshness,
+  installedPath,
   isLocal,
   isRemote,
   localIdentity,
   MARKETPLACE_KEYS,
+  marketplaceSources,
   marketplacesOf,
   OWNER_KEYS,
   parseSource,
@@ -45,13 +48,13 @@ import {
 } from '../store/sources.ts'
 import { pending } from '../tui/pending.ts'
 import { interactive } from '../tui/terminal.ts'
-import { InputError } from './answer.ts'
+import { EXIT, failureOf, InputError } from './answer.ts'
 import * as p from './ask.ts'
-import { type Fetched, fetchMarketplace, storeMarketplace } from './refresh.ts'
-import { commit } from './sync.ts'
+import { attempt, type Fetched, failureLine, fetchMarketplace, storeMarketplace, updatesLine } from './refresh.ts'
+import { commit, sync } from './sync.ts'
 
 const HANDLE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
-const ACTIONS = ['add', 'remove', 'init', 'check']
+const ACTIONS = ['add', 'remove', 'update', 'init', 'check']
 
 function fromGh(): string | undefined {
   try {
@@ -605,9 +608,11 @@ export function checkMarketplace(arg: string | undefined, commons = commonsFor(c
 
 export async function runMarketplace(
   action: string,
-  arg: string | undefined,
+  args: readonly string[],
   owner?: string,
 ): Promise<number | undefined> {
+  const [arg] = args
+
   switch (action) {
     case 'add':
       await addMarketplace(required(action, arg))
@@ -617,6 +622,8 @@ export async function runMarketplace(
       removeMarketplace(required(action, arg))
 
       return
+    case 'update':
+      return updateMarketplaces(args)
     case 'init':
       await initMarketplace(arg, owner)
 
@@ -636,4 +643,89 @@ function required(action: string, arg: string | undefined): string {
   }
 
   return arg
+}
+
+function marketplaceNamed(homes: Homes, sources: string[], name: string): string {
+  const hit = sources.find((s) => s === name || shownSource(s) === name || nameOf(homes, s) === name)
+
+  if (!hit) {
+    throw new Error(msg.noMarketplace(name))
+  }
+
+  return hit
+}
+
+export async function updateMarketplaces(asked: readonly string[]): Promise<number> {
+  const homes = homesOf()
+  const all = marketplaceSources(homes.configHome)
+  const named = asked.map((name) => marketplaceNamed(homes, all, name))
+  const failures: number[] = []
+
+  const marketplaces = named.length > 0 ? named : all
+
+  if (named.length === 0 && marketplaces.length === 0) {
+    console.log(msg.noneToUpdate())
+  }
+
+  const kept = (source: string, failure: Error): string => msg.keptCopy(failureLine(source, failure))
+
+  const works = await refreshCommons(homes.cacheHome).catch((failure: Error) => {
+    console.log(msg.worksKept(failure.message))
+
+    return false
+  })
+
+  if (hasCorpus(homes.cacheHome)) {
+    await fetchCorpus(homes.cacheHome).catch((failure: Error) => {
+      console.log(msg.schemesKept(failure.message))
+    })
+  }
+
+  const remote = marketplaces.filter((source) => !isLocal(source))
+  const waiting = new Set(remote)
+  const line = pending()
+
+  const show = (): void =>
+    line.set(
+      msg.updating([...waiting].map(shownSource), remote.length - waiting.size, remote.length),
+      (remote.length - waiting.size) / remote.length,
+    )
+
+  show()
+  await Promise.all(
+    remote.map(async (source) => {
+      const failure = await attempt(homes, source)
+      waiting.delete(source)
+
+      if (waiting.size > 0) {
+        show()
+      } else {
+        line.done()
+      }
+
+      if (failure) {
+        failures.push(failureOf(failure, false).code)
+        line.say(`  ${kept(source, failure)}`)
+      }
+    }),
+  )
+  line.done()
+
+  const code = failures.includes(EXIT.network) ? EXIT.network : (failures[0] ?? EXIT.done)
+
+  if (!existsSync(installedPath(homes.configHome))) {
+    return code
+  }
+
+  if (works) {
+    sync(homes, readMarketplaces(homes, false), readInstalled(homes))
+  }
+
+  const updates = updatesLine(homes)
+
+  if (updates) {
+    console.log(updates)
+  }
+
+  return code
 }

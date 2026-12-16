@@ -18,7 +18,7 @@ __tt_behind() {
   [[ -n $TTHEME_LAYER ]] || return 1
   __tt_current
   [[ -n $REPLY && $REPLY != $TTHEME_LAYER ]] || return 1
-  print -ru2 -- "ttheme: $REPLY is installed, \`exec zsh\` or a new tab runs it"
+  print -ru2 -- "ttheme: $REPLY is installed. Open a new terminal to start using ttheme!"
 }
 
 __tt_palettes_load() {
@@ -85,7 +85,7 @@ __tt_fresh() {
     __tt_palettes_load && { __tt_respec $reply; __tt_follow "$start" && { __tt_sync; __tt_followed }; __tt_reloaded ${${1:-behind}:#woke}; [[ -z $held ]] || __tt_hold "$start" }
     [[ -n $was && -z $TTHEME_STARTUP && -n $TTHEME_SPEC ]] && __tt_active && __tt_off_here
   fi
-  (( TTHEME_MODE_AUTO )) && __tt_appeared
+  (( TTHEME_MODE_SYSTEM )) && __tt_appeared
   (( TTHEME_LOOKS_SEEN )) || { TTHEME_LOOKS_SEEN=1; __tt_looks_sync && __tt_active && __tt_dir_sync }
   at=("")
   zstat -F %s.%N -A at +mtime -- $TTHEME_PINS_FILE 2>/dev/null

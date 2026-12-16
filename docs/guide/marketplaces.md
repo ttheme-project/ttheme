@@ -62,22 +62,24 @@ that finds nothing offers the same search, and `enter` takes it there.
 ## Update
 
 ```sh
-ttheme update                  # ttheme itself, then every marketplace
-ttheme update alice@pastel     # ttheme itself, then one marketplace
+ttheme update                           # ttheme itself
+ttheme marketplace update               # every marketplace and the list of works
+ttheme marketplace update alice@pastel  # one marketplace
 ```
 
 ttheme updates itself in the background, a day after a release comes out. An
 update replaces the command and nothing you set: your settings, palettes, pins
-and pictures stay as they are. A tab that is already open keeps its version
-until `exec zsh` or a new tab.
+and pictures stay as they are. A tab that is already open keeps its version.
+Open a new terminal to start using ttheme!
 
-`ttheme update` does the same at once, without the day's wait, then fetches the
-marketplaces again.
+`ttheme update` does the same at once, without the day's wait.
+`ttheme marketplace update` fetches the marketplaces and the list of works
+again.
 
 The built-in marketplace updates on its own, once a day, like a marketplace you
 turned that on for; its row in Browse turns it off. An installed palette
-keeps the colors it was installed with until you take its update: `ttheme update`
-names the palettes that have one, and Browse marks them `⇡`, where `ctrl+r`
+keeps the colors it was installed with until you take its update:
+`ttheme marketplace update` names the palettes that have one, and Browse marks them `⇡`, where `ctrl+r`
 stages one for `enter` to apply. Your tuning stays on top.
 `TTHEME_AUTO_UPDATE=off` in `ttheme config` turns the updates in the background
 off.

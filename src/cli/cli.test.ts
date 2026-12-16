@@ -32,7 +32,7 @@ test('--version is its own invocation', () => {
 test('every verb either runs here or belongs to the shell layer', () => {
   assert.deepEqual(
     VERBS.filter((v) => !v.run).map((v) => v.name),
-    ['use', 'pin', 'unpin', 'pins', 'config', 'auto', 'light', 'dark'],
+    ['use', 'pin', 'unpin', 'pins', 'config', 'system', 'light', 'dark'],
   )
   assert.ok(VERBS.filter((v) => v.shell).every((v) => !v.run))
 })
@@ -84,11 +84,7 @@ test('init rejects unknown options', () => {
 })
 
 test('an action or a terminal a verb does not know is invalid input, not a failure', async () => {
-  for (const asked of [
-    runMarketplace('frobnicate', undefined),
-    runMarketplace('add', undefined),
-    runWire('frobnicate'),
-  ]) {
+  for (const asked of [runMarketplace('frobnicate', []), runMarketplace('add', []), runWire('frobnicate')]) {
     const error = await asked.then(
       () => assert.fail('it ran'),
       (thrown: Error) => thrown,

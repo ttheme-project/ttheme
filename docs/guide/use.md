@@ -86,7 +86,7 @@ ttheme default hatsune-miku      # the default for new tabs
 - A change made in one tab reaches every other tab that sits idle at its prompt
   at once. A tab busy with a program catches up at its next prompt.
 
-## Light, Dark and Auto
+## Light, Dark and System
 
 Every palette comes in a light and a dark mode, and one setting picks the mode
 all of them show in.
@@ -94,16 +94,16 @@ all of them show in.
 ```sh
 ttheme light   # dark text on a light background
 ttheme dark    # light text on a dark background
-ttheme auto    # the system's appearance, followed as it changes
+ttheme system  # the system's appearance, followed as it changes
 ```
 
 A switch changes every open tab in every terminal you wired, and moves each
 palette's pictures to the new mode. `alt+c` in `ttheme` has the same setting as
-its **Mode** row. `auto` is offered where something tells ttheme about the
+its **Mode** row. `system` is offered where something tells ttheme about the
 system's appearance: a wired Ghostty, iTerm2, kitty, WezTerm or Contour, or on
 Linux the desktop's portal, which GNOME, KDE and darkman provide, whatever the
 terminal. Once one of them hears a change, every terminal you wired switches
-with it. A first `init` where one of them is there starts on `auto`.
+with it. A first `init` where one of them is there starts on `system`.
 
 The built-in palettes carry both modes, and a marketplace palette made in one
 mode gets the other made for it. Your tuning belongs to the mode it was made in,

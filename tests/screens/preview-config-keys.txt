@@ -9,7 +9,7 @@
                              │  Move                                  │
                              │    ↑↓ / j k  Move between settings     │
 Settings                     │  Change                                │
-▶ Mode        auto   light  [│    ←→        Change the value          │
+▶ Mode        system   light │    ←→        Change the value          │
   New tabs   [off]  seq      │  Finish                                │
   Announce    on  [off]      │    enter     Save the settings         │
   Search fx  [typewriter]  de│    esc       Cancel and put them back  │

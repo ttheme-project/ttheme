@@ -678,13 +678,6 @@ const cards: Card[] = [
           ${cell('CommandRow', await parts.CommandRow({ command: 'ttheme marketplace add alice/ttheme-pastel' }))}
           ${cell('after a copy: Check, and the tip', `<div style="position:relative;margin-top:30px">${copied}${tip}</div>`)}
           ${cell('InitRow (a ChoiceRow of runners)', await parts.InitRow({}))}
-          ${cell(
-            'ChoiceRow of shells (docs)',
-            await parts.ChoiceRow({
-              tabs: parts.TABBED[1],
-              commands: { zsh: 'exec zsh', bash: 'exec bash -l', fish: 'exec fish' },
-            }),
-          )}
           ${cell('class="bg-card" on a card', `<div class="rounded-2xl border bg-muted/65 p-4">${await parts.CommandRow({ command: 'npx ttheme init', class: 'bg-card' })}</div>`)}
         </div>`),
       )
@@ -893,7 +886,7 @@ const cards: Card[] = [
         return html.replace(section, () => unfolded(section))
       }
 
-      return `<div data-setting="auto" style="display:flex;gap:24px;padding:24px">
+      return `<div data-setting="system" style="display:flex;gap:24px;padding:24px">
         ${cell('Browse open', `<div class="overflow-hidden rounded-2xl border border-border" style="width:390px;height:752px">${unfoldNth(sheet, 0)}</div>`)}
         ${cell('Docs open', `<div class="overflow-hidden rounded-2xl border border-border" style="width:390px;height:752px">${unfoldNth(sheet, 2)}</div>`)}
       </div>`
@@ -948,7 +941,7 @@ const cards: Card[] = [
         '$1data-menu-trigger data-popup-open',
       )
 
-      return `<div data-setting="auto">${col(
+      return `<div data-setting="system">${col(
         `
         ${bleed('top of the page, current /browse, the Browse menu open', `${chevronOpen}<div style="padding:8px 20px 0">${menu}</div>`)}
         ${bleed('fixed (workspace, builder)', fixed)}

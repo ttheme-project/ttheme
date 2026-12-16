@@ -35,9 +35,9 @@ const answering = (platform: NodeJS.Platform, answer: string | undefined): Host 
   run: () => answer,
 })
 
-test('auto wears the appearance last heard, and dark until one is', () => {
+test('system wears the appearance last heard, and dark until one is', () => {
   inState((configHome) => {
-    setting(configHome, 'auto')
+    setting(configHome, 'system')
     assert.equal(modeFor(configHome), 'dark')
     mkdirSync(join(appearancePath(), '..'), { recursive: true })
     writeFileSync(appearancePath(), 'light\n')
@@ -107,7 +107,7 @@ test('the desktop portal is asked once per run, its no preference reads as light
   assert.deepEqual(busless.asked, [])
 })
 
-test("Ghostty's theme names one mode's file, or both under auto", () => {
+test("Ghostty's theme names one mode's file, or both under system", () => {
   assert.equal(ghosttyTheme('kai@dust/rei', 'light'), 'ttheme-kai--dust--rei.light')
-  assert.equal(ghosttyTheme('miku', 'auto'), 'light:ttheme-miku.light,dark:ttheme-miku.dark')
+  assert.equal(ghosttyTheme('miku', 'system'), 'light:ttheme-miku.light,dark:ttheme-miku.dark')
 })

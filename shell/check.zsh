@@ -898,7 +898,7 @@ TTHEME_STARTUP=
   zmodload -F zsh/datetime p:EPOCHSECONDS b:strftime
   zmodload -F zsh/files b:zf_rm
   zmodload -F zsh/system b:zsystem p:sysparams
-  TTHEME_STATE_DIR=$XDG_CONFIG_HOME/modestate TTHEME_MODE_AUTO=1 TTHEME_MODE_WORN=dark
+  TTHEME_STATE_DIR=$XDG_CONFIG_HOME/modestate TTHEME_MODE_SYSTEM=1 TTHEME_MODE_WORN=dark
   ran=$XDG_CONFIG_HOME/moderan
   mkdir -p $TTHEME_STATE_DIR
   : >| $TTHEME_STATE_DIR/mode.lock
@@ -1280,11 +1280,11 @@ forks_of __tt_bg_send $bgd/ttheme-project--ttheme--lucky-star--hiiragi-kagami.pn
 (( REPLY == 0 )) || { print -u2 "sending a picture to preview forks again ($REPLY processes)"; exit 1 }
 (
   zmodload -F zsh/datetime p:EPOCHSECONDS
-  TTHEME_STATE_DIR=$XDG_CONFIG_HOME/appearstate TTHEME_MODE_AUTO=1 TTHEME_MODE_WORN=dark
+  TTHEME_STATE_DIR=$XDG_CONFIG_HOME/appearstate TTHEME_MODE_SYSTEM=1 TTHEME_MODE_WORN=dark
   mkdir -p $TTHEME_STATE_DIR
   __tt_active() { return 0 }
   forks_of __tt_appearance_on
-  (( REPLY == 0 )) || { print -u2 "a prompt under auto forks to ask the appearance ($REPLY processes)"; exit 1 }
+  (( REPLY == 0 )) || { print -u2 "a prompt under system forks to ask the appearance ($REPLY processes)"; exit 1 }
   forks_of __tt_appearance dark
   (( REPLY == 0 )) && [[ "$(<$TTHEME_STATE_DIR/appearance)" == dark ]] ||
     { print -u2 "hearing the appearance forks ($REPLY processes) or did not keep it"; exit 1 }
@@ -1968,14 +1968,14 @@ out=$(PATH=$XDG_CONFIG_HOME/fakebin:$PATH HTTPS_PROXY=http://proxy.invalid:3128 
   ttheme dark > /dev/null || { print -u2 "ttheme dark failed"; exit 1 }
   [[ "$(<$TTHEME_CONFIG)" != *$'\n'': ${TTHEME_MODE:=light}'* && "$(<$TTHEME_CONFIG)" == *'# : ${TTHEME_MODE:=dark}'* ]] ||
     { print -u2 "ttheme dark left the light line in config.zsh"; exit 1 }
-  out=$(ttheme auto 2>&1) && { print -u2 "ttheme auto took where no terminal reports the appearance"; exit 1 }
-  [[ $out == *"auto needs a wired terminal"* && "$(<$TTHEME_CONFIG)" != *$'\n'': ${TTHEME_MODE:=auto}'* ]] ||
-    { print -u2 "ttheme auto's refusal broke: $out"; exit 1 }
-  TTHEME_MODE_SETTINGS=(auto light dark)
-  ttheme auto > /dev/null && [[ "$(<$TTHEME_CONFIG)" == *$'\n'': ${TTHEME_MODE:=auto}'* ]] ||
-    { print -u2 "ttheme auto did not write the setting where a terminal reports the appearance"; exit 1 }
-  if ttheme auto extra 2>/dev/null; then
-    print -u2 "ttheme auto took an argument"
+  out=$(ttheme system 2>&1) && { print -u2 "ttheme system took where no terminal reports the appearance"; exit 1 }
+  [[ $out == *"system needs a wired terminal"* && "$(<$TTHEME_CONFIG)" != *$'\n'': ${TTHEME_MODE:=system}'* ]] ||
+    { print -u2 "ttheme system's refusal broke: $out"; exit 1 }
+  TTHEME_MODE_SETTINGS=(system light dark)
+  ttheme system > /dev/null && [[ "$(<$TTHEME_CONFIG)" == *$'\n'': ${TTHEME_MODE:=system}'* ]] ||
+    { print -u2 "ttheme system did not write the setting where a terminal reports the appearance"; exit 1 }
+  if ttheme system extra 2>/dev/null; then
+    print -u2 "ttheme system took an argument"
     exit 1
   fi
 ) || exit 1

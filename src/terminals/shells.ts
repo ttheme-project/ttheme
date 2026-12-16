@@ -4,13 +4,13 @@ import { SHELLS, type Shell } from '../core/shell.ts'
 import type { Host } from '../store/host.ts'
 import { LAYER, MANAGED } from '../store/wiring.ts'
 
-export function shellNamed(path: string | undefined): Shell | undefined {
+function shellNamed(path: string | undefined): Shell | undefined {
   const name = basename(path ?? '').replace(/^-/, '')
 
   return SHELLS.find((shell) => shell === name)
 }
 
-export function invokingShell(run: Host['run'], pid: number): Shell | undefined {
+function invokingShell(run: Host['run'], pid: number): Shell | undefined {
   for (let at = pid, hops = 0; at > 1 && hops < 12; hops++) {
     const [parent, ...name] =
       run('ps', ['-o', 'ppid=,comm=', '-p', String(at)])

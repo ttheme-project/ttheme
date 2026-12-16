@@ -6,7 +6,7 @@ export function setting(): Setting {
   try {
     return settingOf(localStorage.getItem(MODE_KEY))
   } catch {
-    return 'auto'
+    return 'system'
   }
 }
 

@@ -168,8 +168,8 @@ function layer(ctx: Ctx, host: Host): Record<string, string> {
 }
 
 export function settle(configHome: string, state: Installed, host: Host): void {
-  if (modeSetting(configHome) === 'auto') {
-    knowAppearance(host, !settingsFor(state.terminals, host).includes('auto'))
+  if (modeSetting(configHome) === 'system') {
+    knowAppearance(host, !settingsFor(state.terminals, host).includes('system'))
   } else {
     forgetAppearance()
   }
@@ -213,7 +213,7 @@ function writeTables(
 ): string[] {
   const dir = ttShell(ctx.dataHome)
 
-  const auto = modeSetting(ctx.configHome) === 'auto'
+  const system = modeSetting(ctx.configHome) === 'system'
   const offered = settingsFor(ctx.state.terminals, host)
 
   const tables = shellTables(ctx.entries, works, {
@@ -227,8 +227,8 @@ function writeTables(
     marketplaces: marketplacesOf(ctx.state.marketplaces).map((source) => nameOf(ctx, source) ?? source),
     mode: {
       worn: modeFor(ctx.configHome),
-      auto,
-      settings: auto && !offered.includes('auto') ? SETTINGS : offered,
+      system,
+      settings: system && !offered.includes('system') ? SETTINGS : offered,
     },
   })
 

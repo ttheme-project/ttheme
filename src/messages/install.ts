@@ -33,7 +33,7 @@ export function noTerminal(names: string): string {
 }
 
 export function worksNotLoaded(): string {
-  return 'The list of works did not load: palettes are listed without their works until `ttheme update`'
+  return 'The list of works did not load: palettes are listed without their works until `ttheme marketplace update`'
 }
 
 export function gaps(missing: readonly string[]): string {
@@ -61,15 +61,15 @@ export function addSkill(skill: string): string {
 }
 
 export function modeQuestion(offered: readonly string[], key: string): string {
-  const modes = offered.includes('auto') ? 'auto, light or dark' : 'light or dark'
+  const modes = offered.includes('system') ? 'system, light or dark' : 'light or dark'
   const picks = offered.map((mode) => `\`ttheme ${mode}\``).join(', ')
 
   return `Show the palettes in ${modes} mode?\nEvery palette comes in both: ${picks} or ${key} in \`ttheme\` switches it later`
 }
 
-export function modeHint(mode: 'auto' | 'light' | 'dark'): string {
+export function modeHint(mode: 'system' | 'light' | 'dark'): string {
   switch (mode) {
-    case 'auto':
+    case 'system':
       return "the system's, followed as it changes"
     case 'light':
       return 'dark text on a light background'
@@ -84,22 +84,6 @@ export function summaryOf(terminals: readonly string[], palettes: number, startu
     `${palettes} ${plural(palettes, 'palette', 'palettes')}`,
     startup ? `default ${startup}` : 'no default (ttheme is off)',
   ].join('  ')
-}
-
-export function keepQuestion(from: string | undefined, version: string, summary: string): string {
-  return `ttheme${from ? ` ${from}` : ''} is installed\n${summary}\n${from === version ? 'Reinstall' : 'Update to'} ${version} and keep all of it?`
-}
-
-export function keepYes(): string {
-  return 'Yes'
-}
-
-export function keepNo(): string {
-  return 'No, set it up again'
-}
-
-export function defaultQuestion(choose: boolean, first: string | undefined): string {
-  return choose ? 'Pick a default palette in ttheme once installed?' : `Use ${first} in every tab?`
 }
 
 export function applyQuestion(): string {
@@ -123,7 +107,7 @@ export function planInstall(palettes: number, shelves: string): string {
 }
 
 export function planMode(mode: string): string {
-  return mode === 'auto'
+  return mode === 'system'
     ? 'Show every palette in the mode the system is in, following it as it changes'
     : `Show every palette in its ${mode} mode`
 }
@@ -220,8 +204,12 @@ export function nextTitle(): string {
   return 'Next'
 }
 
-export function reopenRow(command: string): string {
-  return row(command, 'Add the ttheme command to this tab')
+export function newQuestions(): string {
+  return 'warning: init questions have changed, run ttheme init to regenerate config file'
+}
+
+export function startUsing(): string {
+  return 'Open a new terminal to start using ttheme!'
 }
 
 export function agentRow(skill: string): string {
@@ -230,10 +218,6 @@ export function agentRow(skill: string): string {
 
 export function done(): string {
   return 'Done'
-}
-
-export function upgradedRow(command: string): string {
-  return row(command, 'Switches an open tab to the new version (new tabs already use it)')
 }
 
 export function upgradedTitle(version: string, summary: string): string {
@@ -252,8 +236,8 @@ export function wiredFile(file: string): string {
   return `Wired ${file}`
 }
 
-export function noPalettesYet(command: string): string {
-  return `No palettes yet: open a new shell (\`${command}\`), then pick them from your marketplaces in \`ttheme\``
+export function noPalettesYet(): string {
+  return 'No palettes yet: pick them from your marketplaces in `ttheme`'
 }
 
 export function cardCommand(): string {

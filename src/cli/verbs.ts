@@ -88,7 +88,7 @@ export const VERB_SPECS: VerbSpec[] = [
     shell: true,
   },
   {
-    name: 'auto',
+    name: 'system',
     args: [],
     about:
       'Show every palette in the mode the system is in: following it as it changes, where a wired Ghostty, iTerm2, kitty, WezTerm or Contour reports it, or on Linux the desktop portal',
@@ -133,22 +133,26 @@ export const VERB_SPECS: VerbSpec[] = [
   },
   {
     name: 'update',
-    args: ['[marketplace...]'],
+    args: [],
     about:
-      'Update ttheme and refresh your marketplaces: the built-in palettes come with ttheme; an installed palette from another marketplace keeps its colors until ctrl+r on it in Browse takes its update',
+      'Update ttheme to its newest release now, without the day the background update waits; `ttheme marketplace update` refreshes your marketplaces',
     section: 'palettes',
   },
   {
     name: 'marketplace',
-    args: ['<action>', '[source]'],
+    args: ['<action>', '[source...]'],
     about:
-      'Add or drop a marketplace: Browse also finds them on GitHub and switches their auto-update; init makes one of your own',
+      'Add, drop or refresh a marketplace: Browse also finds them on GitHub and switches their auto-update; init makes one of your own',
     actions: [
       [
         'add <source>',
         'Add a marketplace: a repository (alice/ttheme-pastel, #v1 pins a tag or branch), a folder, or ttheme for the built-in one; asks whether it updates on its own',
       ],
       ['remove <marketplace>', 'Drop one by its name (alice@pastel): the palettes you installed from it keep working'],
+      [
+        'update [marketplace...]',
+        'Fetch every marketplace again, or the ones named, with the list of works: the built-in palettes come with ttheme; an installed palette keeps its colors until ctrl+r on it in Browse takes its update',
+      ],
       [
         'init [name]',
         'Make a marketplace of your own: <you>@<name>, in ~/.config/ttheme/marketplace/<name> or a folder you give',
@@ -299,9 +303,13 @@ export const VERB_SPECS: VerbSpec[] = [
   {
     name: 'init',
     args: [],
-    about: 'Install the shell layer and wire your terminals',
+    about:
+      'Install the shell layer and wire your terminals; run again, it updates and asks only the questions it has not asked before',
     section: 'setup',
-    flags: { yes: { type: 'boolean', short: 'y', about: 'Accept every default without prompting' } },
+    flags: {
+      yes: { type: 'boolean', short: 'y', about: 'Accept every default without prompting' },
+      prompt: { type: 'boolean', about: 'Ask every question again, starting from what you chose before' },
+    },
   },
   {
     name: 'uninstall',
@@ -383,7 +391,7 @@ export const VERB_SPECS: VerbSpec[] = [
     name: 'sync',
     args: [],
     about:
-      "Write every wired terminal's config again from what is installed and config.zsh, drawing first the background pictures that TTHEME_MODE turned: ttheme config, ttheme auto, light and dark, and preview call this when TTHEME_TAB_PALETTE, TTHEME_TAB_COLOR or TTHEME_MODE changed",
+      "Write every wired terminal's config again from what is installed and config.zsh, drawing first the background pictures that TTHEME_MODE turned: ttheme config, ttheme system, light and dark, and preview call this when TTHEME_TAB_PALETTE, TTHEME_TAB_COLOR or TTHEME_MODE changed",
     section: 'setup',
     hidden: true,
   },

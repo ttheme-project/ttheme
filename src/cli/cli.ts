@@ -27,6 +27,7 @@ import { runCheck, runEdit, runNew, runTone, thisTab } from './craft.ts'
 import { runFind } from './find/find.ts'
 import { runBake, runFlatten, runImage } from './images.ts'
 import { runInfo } from './info.ts'
+import { tellQuestions } from './init/ask.ts'
 import { runInit } from './init/init.ts'
 import { runAdd, runDefault, runOff, runOn, runSync, runUpdate } from './installs.ts'
 import { runMarketplace } from './marketplaces.ts'
@@ -42,6 +43,7 @@ import { runWire } from './wire.ts'
 interface Flags extends PaletteFlags {
   owner?: string
   yes?: boolean
+  prompt?: boolean
   only?: string[]
   fix?: boolean
   from?: string
@@ -60,8 +62,8 @@ const RUNS = new Map<string, Verb['run']>([
   ['off', () => runOff()],
   ['browse', () => runBrowse()],
   ['add', (names, { in: into }) => runAdd(names, into)],
-  ['update', (marketplaces) => runUpdate(marketplaces)],
-  ['marketplace', ([action, arg], { owner }) => runMarketplace(need(action, 'the action'), arg, owner)],
+  ['update', () => runUpdate()],
+  ['marketplace', ([action, ...rest], { owner }) => runMarketplace(need(action, 'the action'), rest, owner)],
   ['new', ([name], { from, in: into }) => runNew(need(name, 'the name'), from, into)],
   ['edit', async (args) => runEdit(await paletteOf(args, 'edit'))],
   ['check', async (args, { fix }) => runCheck(await paletteOf(args, 'check'), fix)],
@@ -90,7 +92,7 @@ const RUNS = new Map<string, Verb['run']>([
       return runShare([worn], asked)
     },
   ],
-  ['init', (_, { yes }) => runInit({ yes })],
+  ['init', (_, { yes, prompt }) => runInit({ yes, prompt })],
   ['uninstall', (_, { yes }) => runUninstall(yes)],
   ['wire', ([name]) => runWire(need(name, 'the terminal'))],
   ['info', () => runInfo()],
@@ -284,7 +286,7 @@ export async function runCli(argv: readonly string[]): Promise<number> {
       throw new Error(runsInShell(initCommand()))
     }
 
-    if (REFRESHES.has(call.verb.name)) {
+    if (REFRESHES.has(call.verb.name) && !(call.verb.name === 'marketplace' && call.args[0] === 'update')) {
       await autoRefresh()
     }
 
@@ -293,6 +295,7 @@ export async function runCli(argv: readonly string[]): Promise<number> {
     if (!call.verb.hidden && !['init', 'uninstall', 'update'].includes(call.verb.name)) {
       startReleaseCheck()
       tellRelease()
+      tellQuestions()
     }
 
     return code ?? 0

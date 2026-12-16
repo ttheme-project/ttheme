@@ -150,7 +150,7 @@ test("sync keeps Ghostty's themes folder to both modes of the listed palettes, a
   ])
 })
 
-test("sync forgets the appearance outside auto, takes the system's again on the way back, and at every sync where no wired terminal reports it", () => {
+test("sync forgets the appearance outside system, takes the system's again on the way back, and at every sync where no wired terminal reports it", () => {
   const home = fixture()
   const homes = homesAt(home)
   const file = join(ttState(homes.stateHome), 'appearance')
@@ -165,15 +165,15 @@ test("sync forgets the appearance outside auto, takes the system's again on the 
   mkdirSync(join(home, 'ttheme'), { recursive: true })
 
   try {
-    wear('auto', ['ghostty'], 'Dark')
+    wear('system', ['ghostty'], 'Dark')
     assert.equal(readFileSync(file, 'utf8'), 'dark\n')
-    wear('auto', ['ghostty'], undefined)
+    wear('system', ['ghostty'], undefined)
     assert.equal(readFileSync(file, 'utf8'), 'dark\n')
     wear('dark', ['ghostty'], undefined)
     assert.ok(!existsSync(file))
-    wear('auto', ['ghostty'], undefined)
+    wear('system', ['ghostty'], undefined)
     assert.equal(readFileSync(file, 'utf8'), 'light\n')
-    wear('auto', ['alacritty'], 'Dark')
+    wear('system', ['alacritty'], 'Dark')
     assert.equal(readFileSync(file, 'utf8'), 'dark\n')
   } finally {
     restore()

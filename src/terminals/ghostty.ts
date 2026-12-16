@@ -151,7 +151,7 @@ export function ghosttyBlock(terminalsDir: string, home: string): string {
 export function ghosttyTheme(palette: string, setting: Setting): string {
   const named = (mode: Mode) => `${owned(palette)}.${mode}`
 
-  return setting === 'auto' ? `light:${named('light')},dark:${named('dark')}` : named(setting)
+  return setting === 'system' ? `light:${named('light')},dark:${named('dark')}` : named(setting)
 }
 
 export function ghosttyOwnText(

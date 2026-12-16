@@ -91,7 +91,7 @@ function stepsOf(seed: number, count: number): Step[] {
         return { do: 'type', line: away ? 'cd ~' : 'mkdir -p ~/work && cd ~/work' }
       },
     ],
-    [3, () => ({ do: 'type', line: pick(['ttheme light', 'ttheme dark', 'ttheme auto']) })],
+    [3, () => ({ do: 'type', line: pick(['ttheme light', 'ttheme dark', 'ttheme system']) })],
     [3, () => ({ do: 'appear', mode: pick(['light', 'dark'] as const) })],
     [3, () => ({ do: 'type', line: pick([`ttheme add ${ANOTHER}`, `ttheme use ${ANOTHER}`]) })],
     [

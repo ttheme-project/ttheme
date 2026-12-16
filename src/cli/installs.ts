@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs'
 import { messageOf } from '../core/caught.ts'
 import { type Sort, worldOrder } from '../core/commons.ts'
 import { CODE, codeOf, SHARE_URL } from '../core/draft.ts'
@@ -6,14 +5,11 @@ import type { Manifest, PaletteEntry } from '../core/manifest.ts'
 import { terminalName, type Wired } from '../core/terminals.ts'
 import { nameProblem } from '../core/theme.ts'
 import * as msg from '../messages/installs.ts'
-import { noMarketplace } from '../messages/marketplaces.ts'
 import {
   available,
   find,
-  nameOf,
   readKept,
   readMarketplaces,
-  refreshCommons,
   untuned,
   updatesOf,
   viewOf,
@@ -22,8 +18,6 @@ import {
 import { type Host, systemHost } from '../store/host.ts'
 import { type Installed, readInstalled, standingOf } from '../store/installed.ts'
 import { type Homes, homesOf } from '../store/paths.ts'
-import { fetchCorpus, hasCorpus } from '../store/schemes.ts'
-import { installedPath, isLocal, marketplaceSources, shownSource } from '../store/sources.ts'
 import { wirings } from '../terminals/index.ts'
 import { liveOf } from '../terminals/live.ts'
 import { colorless } from '../terminals/osc.ts'
@@ -32,12 +26,12 @@ import type { Pointed } from '../terminals/types.ts'
 import { PalettePrompt } from '../tui/palette-prompt.ts'
 import { type PickerScope, promptFx } from '../tui/palette-rows.ts'
 import { pending, say } from '../tui/pending.ts'
-import { EXIT, failureOf, InputError } from './answer.ts'
+import { EXIT, InputError } from './answer.ts'
 import { adopt, isPaletteFile, type Refused, takeFile } from './craft.ts'
+import { tellQuestions } from './init/ask.ts'
 import { bringPictures, followPictures, owedPictures } from './pictures.ts'
 import { redrawPictures } from './redraw.ts'
-import { attempt, failureLine, updatesLine } from './refresh.ts'
-import { initCommand, newerRelease, Replaced, upgradeTo } from './release.ts'
+import { initCommand, newerRelease, upgradeTo } from './release.ts'
 import { commit, pointDefaults, settle, sync } from './sync.ts'
 import { behindOf, conflictLine, takes, takeUpstream } from './upstreams.ts'
 
@@ -232,105 +226,23 @@ function defaultNote(name: string, terminals: Wired[], pointed: ReadonlyMap<Wire
   return lines.length > 0 ? lines : [msg.defaultNowhere(name, initCommand())]
 }
 
-function marketplaceNamed(homes: Homes, sources: string[], name: string): string {
-  const hit = sources.find((s) => s === name || shownSource(s) === name || nameOf(homes, s) === name)
-
-  if (!hit) {
-    throw new Error(noMarketplace(name))
-  }
-
-  return hit
-}
-
-export async function runUpdate(asked: string[] = []): Promise<number> {
-  const homes = homesOf()
-  const all = marketplaceSources(homes.configHome)
-  const named = asked.map((name) => marketplaceNamed(homes, all, name))
+export async function runUpdate(): Promise<number> {
   const release = await newerRelease()
-  const failures: number[] = release.failed ? [EXIT.failed] : []
 
   if (release.latest) {
     try {
-      return upgradeTo(release.latest, asked)
+      return upgradeTo(release.latest)
     } catch (error) {
-      failures.push(EXIT.failed)
       console.log(msg.updateFailed(release.latest, messageOf(error)))
 
-      if (error instanceof Replaced) {
-        return EXIT.failed
-      }
+      return EXIT.failed
     }
-  } else {
-    console.log(release.note)
   }
 
-  const marketplaces = named.length > 0 ? named : all
+  console.log(release.note)
+  tellQuestions()
 
-  if (named.length === 0 && marketplaces.length === 0) {
-    console.log(msg.noneToUpdate())
-  }
-
-  const kept = (source: string, failure: Error): string => msg.keptCopy(failureLine(source, failure))
-
-  const works = await refreshCommons(homes.cacheHome).catch((failure: Error) => {
-    console.log(msg.worksKept(failure.message))
-
-    return false
-  })
-
-  if (hasCorpus(homes.cacheHome)) {
-    await fetchCorpus(homes.cacheHome).catch((failure: Error) => {
-      console.log(msg.schemesKept(failure.message))
-    })
-  }
-
-  const remote = marketplaces.filter((source) => !isLocal(source))
-  const waiting = new Set(remote)
-  const line = pending()
-
-  const show = (): void =>
-    line.set(
-      msg.updating([...waiting].map(shownSource), remote.length - waiting.size, remote.length),
-      (remote.length - waiting.size) / remote.length,
-    )
-
-  show()
-  await Promise.all(
-    remote.map(async (source) => {
-      const failure = await attempt(homes, source)
-      waiting.delete(source)
-
-      if (waiting.size > 0) {
-        show()
-      } else {
-        line.done()
-      }
-
-      if (failure) {
-        failures.push(failureOf(failure, false).code)
-        line.say(`  ${kept(source, failure)}`)
-      }
-    }),
-  )
-  line.done()
-
-  const code = failures.includes(EXIT.network) ? EXIT.network : (failures[0] ?? EXIT.done)
-
-  if (!existsSync(installedPath(homes.configHome))) {
-    return code
-  }
-
-  if (works) {
-    sync(homes, readMarketplaces(homes, false), readInstalled(homes))
-  }
-
-  const updates = updatesLine(homes)
-
-  if (updates) {
-    console.log(updates)
-  }
-
-  return code
+  return release.failed ? EXIT.failed : EXIT.done
 }
 
 export async function takeUpdates(homes: Homes, names: string[]): Promise<string[]> {

@@ -83,7 +83,7 @@ function Document({
   flat?: boolean
 }>) {
   return (
-    <html lang="en" data-mode="dark" data-setting="auto" style={rootStyle(wear)}>
+    <html lang="en" data-mode="dark" data-setting="system" style={rootStyle(wear)}>
       <head>
         <meta charset="utf-8" />
         <meta http-equiv="Content-Security-Policy" content={contentPolicy(head ? [...INLINE, head] : INLINE)} />

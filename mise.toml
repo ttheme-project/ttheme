@@ -156,8 +156,8 @@ run_init() {
   sandboxed GHOSTTY_RESOURCES_DIR=x node "$tmp/package/bin/ttheme.js" init --yes < /dev/null > /dev/null
 }
 run_init
-grep -q '^: ${TTHEME_MODE:=auto}$' "$tmp/.config/ttheme/config.zsh" ||
-  { echo "bin:check failed: a first init --yes in Ghostty should set the mode to auto"; exit 1; }
+grep -q '^: ${TTHEME_MODE:=system}$' "$tmp/.config/ttheme/config.zsh" ||
+  { echo "bin:check failed: a first init --yes in Ghostty should set the mode to system"; exit 1; }
 for f in .local/share/ttheme/current/ttheme.js .local/share/ttheme/current/package.json .local/share/ttheme/current/builtin.json .local/share/ttheme/ttheme.zsh .local/share/ttheme/launch-tab.zsh .local/share/ttheme/current/ttheme.zsh .local/share/ttheme/current/preview.zsh .local/share/ttheme/shell/palettes.zsh .config/ttheme/config.zsh .local/share/ttheme/current/layer/state.zsh .local/share/ttheme/current/preview/actions.zsh .local/share/ttheme/current/adapters/_osc.zsh .local/share/ttheme/terminals/ghostty.conf .config/ghostty/config; do
   [ -e "$tmp/$f" ] || { echo "bin:check failed: missing $f"; exit 1; }
 done

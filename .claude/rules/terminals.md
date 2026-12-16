@@ -44,8 +44,8 @@ paths:
 - Every paint exports `TTHEME_PAINTED` and a reset unsets it; only a tab's own colors are kept.
 - Preview's key loop never waits on a process for a picture: ask `_bg.zsh`'s runner (`__tt_bg_ask`).
 - A zle widget's own processes never reach the fork ratchet's trace.
-- `auto` is offered only beside a terminal that passes the appearance on (the `appears` trait), or on Linux where the desktop portal answers (`portalAppearance`, asked once per run); a first init starts on it only where the portal names light or dark (`startsAuto`).
-- One portal follower per login, kept single by a `zsystem flock` on `portal.lock`, runs only under `auto` with a session bus; it writes `appearance` and wakes the shells, which remode as for any other report.
+- `system` is offered only beside a terminal that passes the appearance on (the `appears` trait), or on Linux where the desktop portal answers (`portalAppearance`, asked once per run); a first init starts on it only where the portal names light or dark (`startsSystem`).
+- One portal follower per login, kept single by a `zsystem flock` on `portal.lock`, runs only under `system` with a session bus; it writes `appearance` and wakes the shells, which remode as for any other report.
 - A report an adapter refuses as the appearance still puts back a tab whose terminal resets its colors on its own switch (the `switchResets` trait).
 - `__tt_appearance_heard` always returns 0.
 
@@ -85,7 +85,7 @@ paths:
 - A new tab is created wearing `ttheme: default` and never switches profile after it opens.
 - `Default Bookmark Guid` moves only on `init`, `ttheme default`, and a change that makes a startup palette appear or vanish.
 - While off, `ttheme: default` stays as a bare child of `itermBase`: never drop it from the file.
-- Profiles and `.itermcolors` are written in Display P3, and set `Use Separate Colors for Light and Dark Mode` false outside `auto`.
+- Profiles and `.itermcolors` are written in Display P3, and set `Use Separate Colors for Light and Dark Mode` false outside `system`.
 - A profile sets no key bindings.
 - An OSC color divorces a session from its profile until the next `SetProfile`: track it in `TTHEME_ITERM_DYED`, and reset the dyed slots before a switch.
 - iTerm2 ignores a switch to a profile it has not read yet: `__tt_profiled` paints OSC colors for a second after `ttheme.json` moves.

@@ -207,7 +207,7 @@ function parseArchive(source: string): Archive {
   const files = isRecord(doc) && isRecord(doc.files) ? textsOf(doc.files) : undefined
 
   if (!isRecord(doc) || !files) {
-    throw new Error('is not a copy of a marketplace this ttheme fetched, `ttheme update` fetches it again')
+    throw new Error('is not a copy of a marketplace this ttheme fetched, `ttheme marketplace update` fetches it again')
   }
 
   return {

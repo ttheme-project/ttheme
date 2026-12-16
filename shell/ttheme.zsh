@@ -86,6 +86,7 @@ source "$TTHEME_CODE/layer/looks.zsh" || return 1
 __tt_pins_load
 
 : ${TTHEME_MODE:=dark}
+[[ $TTHEME_MODE == auto ]] && TTHEME_MODE=system
 
 : ${TTHEME_TAB_PALETTE:=off}
 
@@ -324,7 +325,7 @@ __tt_verb() {
   esac
   __tt_arity "$@" || return
   [[ $1 == config ]] && { __tt_config; return }
-  [[ $1 == (auto|light|dark) ]] && { __tt_mode $1; return }
+  [[ $1 == (system|light|dark) ]] && { __tt_mode $1; return }
   (( ${#TTHEME_PALETTE} )) || { __tt_empty; return }
 
   local REPLY
@@ -411,7 +412,7 @@ if (( ${+functions[compdef]} )); then
     elif [[ $words[2] == new ]]; then
       compadd -- --from --in
     elif [[ $words[2] == marketplace && $CURRENT == 3 ]]; then
-      compadd -- add remove init check
+      compadd -- add remove update init check
     elif [[ $words[2] == marketplace && $words[3] == init && $CURRENT -ge 4 ]]; then
       [[ $words[CURRENT-1] == --owner ]] || compadd -- --owner
       (( CURRENT == 4 )) && _files -/
@@ -426,7 +427,7 @@ if (( ${+functions[compdef]} )); then
       _files -/
     elif [[ $words[2] == marketplace && $words[3] == remove && $CURRENT == 4 ]]; then
       compadd -- $TTHEME_MARKETPLACES
-    elif [[ $words[2] == update ]]; then
+    elif [[ $words[2] == marketplace && $words[3] == update && $CURRENT -ge 4 ]]; then
       reply=($TTHEME_MARKETPLACES)
       compadd -- ${reply:|words}
     elif [[ $words[2] == (pin|unpin) && $CURRENT == 3 ]]; then

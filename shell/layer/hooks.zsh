@@ -40,9 +40,9 @@ __tt_appearance_heard() {
   emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
   local REPLY seen=light
   [[ $KEYS == *1n ]] && seen=dark
-  if (( TTHEME_MODE_AUTO )) && __tt_appearance_of $seen; then
+  if (( TTHEME_MODE_SYSTEM )) && __tt_appearance_of $seen; then
     __tt_appearance $REPLY
-  elif (( ! TTHEME_MODE_AUTO || TTHEME_APPEARANCE_RESETS )); then
+  elif (( ! TTHEME_MODE_SYSTEM || TTHEME_APPEARANCE_RESETS )); then
     __tt_appearance_put_back $seen
   fi
   return 0
@@ -57,7 +57,7 @@ __tt_appearance_put_back() {
 __tt_appearance() {
   local f=$TTHEME_STATE_DIR/appearance
   local -a at=()
-  (( TTHEME_MODE_AUTO )) && __tt_active || return 0
+  (( TTHEME_MODE_SYSTEM )) && __tt_active || return 0
   [[ $1 == (dark|light) ]] || return 0
   if [[ ! -r $f || "$(<$f)" != $1 ]]; then
     __tt_put $f $1 2>/dev/null
@@ -82,7 +82,7 @@ __tt_appeared() {
 
 __tt_portal_follow() {
   local fd lock=$TTHEME_STATE_DIR/portal.lock
-  (( TTHEME_MODE_AUTO && $+commands[gdbus] )) && [[ $OSTYPE != darwin* && ( -n $DBUS_SESSION_BUS_ADDRESS || -S ${XDG_RUNTIME_DIR:-/nonexistent}/bus ) && -o interactive && -n $TTY && -d $TTHEME_STATE_DIR ]] || return 0
+  (( TTHEME_MODE_SYSTEM && $+commands[gdbus] )) && [[ $OSTYPE != darwin* && ( -n $DBUS_SESSION_BUS_ADDRESS || -S ${XDG_RUNTIME_DIR:-/nonexistent}/bus ) && -o interactive && -n $TTY && -d $TTHEME_STATE_DIR ]] || return 0
   [[ -e $lock ]] || : >>| $lock 2>/dev/null || return 0
   zsystem flock -t 0 -f fd $lock 2>/dev/null || return 0
   zsystem flock -u $fd
@@ -119,7 +119,7 @@ __tt_portal_follower() {
   watcher=$!
   exec {in}<&p
   __tt_portal_read
-  while [[ -r $start && "$(<$start)" == *'TTHEME_MODE_AUTO=1'* ]]; do
+  while [[ -r $start && "$(<$start)" == *'TTHEME_MODE_SYSTEM=1'* ]]; do
     zselect -t 6000 -r $in || continue
     read -r -u $in line || break
     [[ $line == *"'org.freedesktop.appearance', 'color-scheme', <uint32 "[0-9]'>'* ]] && __tt_portal_heard ${${line##*<uint32 }[1]}

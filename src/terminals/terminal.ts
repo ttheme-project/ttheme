@@ -456,6 +456,6 @@ export function settingsFor(terminals: readonly Wired[], host?: Host): readonly 
     : MODES
 }
 
-export function startsAuto(terminals: readonly Wired[], host: Host): boolean {
+export function startsSystem(terminals: readonly Wired[], host: Host): boolean {
   return terminals.some((terminal) => traitsOf(terminal).appears !== undefined) || portalStates(host)
 }

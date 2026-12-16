@@ -44,10 +44,9 @@ to install, shows every file it will change, and writes nothing until you
 confirm. ttheme requires Node.js `>=22` and zsh, which macOS ships, with bunx
 too. From bash or fish, `ttheme` works too.
 
-Then load the command and try palettes on:
+Open a new terminal to start using ttheme! Then try palettes on:
 
 ```sh
-exec zsh   # the ttheme command in this tab
 ttheme     # the tab shows each palette the cursor lands on; enter keeps one
 ```
 
@@ -63,7 +62,7 @@ ttheme adds one block to each config it wires and sets colors only.
 | Use a palette in this tab | `ttheme use hatsune-miku` |
 | Set the palette new tabs open with | `ttheme default hatsune-miku` |
 | Give a folder or ssh host its own palette | `ttheme pin` |
-| Show every palette in light, dark or your system's mode | `ttheme light`, `dark`, `auto` |
+| Show every palette in light, dark or your system's mode | `ttheme light`, `dark`, `system` |
 | Make a palette, or tune one | `ttheme new dusk`, `ttheme edit hatsune-miku` |
 | Share a palette as a link | `ttheme share dusk` |
 | Give the terminal its own colors back, then ttheme's again | `ttheme off`, `on` |

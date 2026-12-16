@@ -97,7 +97,7 @@ __tt_line_init() {
   ahead=$TTHEME_TYPED
   __tt_typed
   (( TTHEME_FOCUS && ! PENDING )) && [[ -z $ahead ]] && __tt_focus_on
-  (( TTHEME_APPEARANCE && (TTHEME_MODE_AUTO || TTHEME_APPEARANCE_RESETS) && ! PENDING )) && [[ -z $ahead ]] && __tt_appearance_on
+  (( TTHEME_APPEARANCE && (TTHEME_MODE_SYSTEM || TTHEME_APPEARANCE_RESETS) && ! PENDING )) && [[ -z $ahead ]] && __tt_appearance_on
   return 0
 }
 

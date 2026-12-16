@@ -70,26 +70,6 @@ export function updateFailed(version: string, reason: string): string {
   return `  ttheme could not update to ${version}: ${reason}`
 }
 
-export function noneToUpdate(): string {
-  return 'No marketplaces to update, `ttheme marketplace add <owner>/<repo>` adds one'
-}
-
-export function keptCopy(failure: string): string {
-  return `${failure}, kept the copy from the last update`
-}
-
-export function worksKept(reason: string): string {
-  return `  the list of works: ${reason}, kept the copy from the last update`
-}
-
-export function schemesKept(reason: string): string {
-  return `  the base schemes: ${reason}, kept the copy from the last update`
-}
-
-export function updating(names: readonly string[], done: number, total: number): string {
-  return `Updating ${names.join(', ')}${total > 1 ? `  ${done}/${total}` : ''}`
-}
-
 export function drawing(): string {
   return 'Drawing the background pictures'
 }

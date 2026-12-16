@@ -1,9 +1,11 @@
+import { homedir } from 'node:os'
 import { Cancelled } from '../../core/cancelled.ts'
 import type { Setting } from '../../core/mode.ts'
 import { type Terminal, terminalName, WIRED, type Wired } from '../../core/terminals.ts'
 import * as msg from '../../messages/install.ts'
 import {
   type AgentHomes,
+  agentHomes,
   detectedSkill,
   heldElsewhere,
   offeredSkills,
@@ -13,13 +15,16 @@ import {
   skillPath,
 } from '../../store/agent-skills.ts'
 import type { Host } from '../../store/host.ts'
+import { QUESTIONS, type Question } from '../../store/installed.ts'
+import { homesOf } from '../../store/paths.ts'
 import { CONFIG_SETTINGS } from '../../store/wiring.ts'
 import { tilde } from '../../terminals/common.ts'
 import { WIRINGS } from '../../terminals/index.ts'
 import { settingsFor, tabsOnlyName } from '../../terminals/terminal.ts'
 import { cap } from '../../tui/keycaps.ts'
+import { advise } from '../../tui/notice.ts'
 import * as p from '../ask.ts'
-import type { InitPaths } from './plan.ts'
+import { type InitPaths, installedState } from './plan.ts'
 
 export function accepted<T>(value: T | typeof p.CANCEL_SYMBOL): T {
   if (p.isCancel(value)) {
@@ -56,13 +61,36 @@ export async function askTerminals(
   )
 }
 
-export async function askSkills(agents: AgentHomes, ours: readonly SkillTarget[]): Promise<SkillTarget[]> {
-  const offered = offeredSkills(agents).filter((target) => !heldElsewhere(target, agents, ours))
-  const detected = detectedSkill(process.env)
+export function unanswered(known: readonly Question[], offeredSkills: readonly SkillTarget[]): Question[] {
+  return QUESTIONS.filter(
+    (question) => !known.includes(question) && (question !== 'skills' || offeredSkills.length > 0),
+  )
+}
 
-  if (offered.length === 0) {
-    return []
+export function tellQuestions(): void {
+  const state = installedState(homesOf())
+
+  if (!state) {
+    return
   }
+
+  const agents = agentHomes(homedir(), process.env)
+
+  if (unanswered(state.answered ?? [], skillsOffered(agents, state.skills ?? [])).length > 0) {
+    advise([msg.newQuestions()])
+  }
+}
+
+export function skillsOffered(agents: AgentHomes, ours: readonly SkillTarget[]): SkillTarget[] {
+  return offeredSkills(agents).filter((target) => !heldElsewhere(target, agents, ours))
+}
+
+export async function askSkills(
+  agents: AgentHomes,
+  ours: readonly SkillTarget[],
+  offered: readonly SkillTarget[],
+): Promise<SkillTarget[]> {
+  const detected = detectedSkill(process.env)
 
   return accepted(
     await p.multiselect<SkillTarget>({

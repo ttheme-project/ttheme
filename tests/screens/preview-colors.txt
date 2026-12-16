@@ -9,7 +9,7 @@
 
 
 Settings
-  Mode        auto   light  [dark]
+  Mode        system   light  [dark]
   New tabs   [off]  seq
   Announce    on  [off]
   Search fx  [typewriter]  decode   glitch

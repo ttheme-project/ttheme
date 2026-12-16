@@ -1,10 +1,8 @@
 import { json } from '@/lib/render'
 import { RUNNERS } from '../../src/core/runner.ts'
-import { SHELLS } from '../../src/core/shell.ts'
 
 export const CHOICES = {
   runner: { key: 'ttheme-site-runner', values: RUNNERS },
-  shell: { key: 'ttheme-site-shell', values: SHELLS },
 } as const
 
 export type Choice = keyof typeof CHOICES

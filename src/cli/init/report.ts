@@ -2,7 +2,6 @@ import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
 import { aboutOf, worldOrder } from '../../core/commons.ts'
 import type { Manifest } from '../../core/manifest.ts'
-import type { Shell } from '../../core/shell.ts'
 import type { Terminal, Wired } from '../../core/terminals.ts'
 import { publisherOf } from '../../core/theme.ts'
 import * as msg from '../../messages/install.ts'
@@ -90,17 +89,12 @@ export function pickDefault(dataHome: DataHome): void {
   })
 }
 
-export function reopen(shell: Shell): string {
-  return shell === 'bash' ? 'exec bash -l' : `exec ${shell}`
-}
-
 export function receipt(
   plan: InitPlan,
   manifest: Manifest,
   opts: InitOptions,
   painted: boolean,
   pointed: ReadonlyMap<Wired, Pointed>,
-  here: Shell,
 ): void {
   const shelves = shelvesOf(manifest, opts.palettes)
   p.note(
@@ -108,11 +102,7 @@ export function receipt(
     msg.installedTitle(opts.palettes.length),
   )
   p.note(
-    [
-      msg.reopenRow(reopen(here)),
-      ...(plan.installed.skills ? [msg.agentRow(SKILL)] : []),
-      ...nextLines(plan, pointed),
-    ].join('\n'),
+    [msg.startUsing(), ...(plan.installed.skills ? [msg.agentRow(SKILL)] : []), ...nextLines(plan, pointed)].join('\n'),
     msg.nextTitle(),
   )
   p.outro(msg.done())
@@ -136,14 +126,15 @@ export function tabsOnlyLines(detected: Terminal): string[] {
   return own ? [msg.tabsOnly(own)] : []
 }
 
-export function report(plan: InitPlan, pointed: ReadonlyMap<Wired, Pointed>, here: Shell, detected: Terminal): void {
+export function report(plan: InitPlan, pointed: ReadonlyMap<Wired, Pointed>, detected: Terminal): void {
   const lines = [
     msg.placedFiles(plan.copies.length),
     msg.settingsRow(plan.settings.file),
     ...[...plan.edits, ...plan.writes].map((e) => msg.wiredFile(e.file)),
     ...tabsOnlyLines(detected),
     ...nextLines(plan, pointed),
-    msg.noPalettesYet(reopen(here)),
+    msg.startUsing(),
+    msg.noPalettesYet(),
   ]
 
   console.log(lines.join('\n'))

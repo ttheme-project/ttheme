@@ -535,6 +535,10 @@ __tt_pv_screen() {
   __tt_held
   held=($reply)
   __tt_pv_leave
+  if (( pvacks )); then
+    printf '\e]7172;stay;%d\a' $pvacks
+    pvacks=0
+  fi
   while (( to != at )); do
     hubwas="$TTHEME_STARTUP ${TTHEME_PALETTE[$TTHEME_STARTUP]}"
     __tt_name_of "$orig"
@@ -555,6 +559,7 @@ __tt_pv_screen() {
     fi
   done
   __tt_pv_back
+  [[ -z ${TTHEME_KEYACK-} ]] || printf '\e]7172;on\a'
   return 0
 }
 

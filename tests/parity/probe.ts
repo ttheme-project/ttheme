@@ -173,10 +173,16 @@ export function probe(
         }
       }
 
-      for (let i = 0; i < 8 && !home() && !left(); i++) {
-        const before = tab.raw.length
-        tab.write('\x1b')
-        await reacted(before)
+      if (tab.acking) {
+        for (let i = 0; i < 8 && tab.acking && !home(); i++) {
+          await app.press(tab, 'esc')
+        }
+      } else {
+        for (let i = 0; i < 8 && !home() && !left(); i++) {
+          const before = tab.raw.length
+          tab.write('\x1b')
+          await reacted(before)
+        }
       }
 
       await app.until(home, 10000, 'the TUI never gave the prompt back')

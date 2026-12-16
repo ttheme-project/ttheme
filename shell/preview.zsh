@@ -244,7 +244,7 @@ __tt_preview() {
   local -i pvgone=0 mrow=0 mcol=0 mclick=0 mwheel=0 mlwheel=0 mlrow=0 mlcol=0
   local -F mlast=0 pvsized=0
   local mact="" mzone="" pvmouse="" pasted="" pvrest="" mhov="" pvwas=""
-  local -i mhrow=0 mhcol=0 mhi=0 mhp=0 mhand=0 mhlive=0 pvquiet=0 pvagain=0 pvask=0 pvint=0
+  local -i mhrow=0 mhcol=0 mhi=0 mhp=0 mhand=0 mhlive=0 pvquiet=0 pvagain=0 pvask=0 pvint=0 pvacks=0
   local -a pvz=()
   [[ $mode == pin ]] && __tt_pin_scopes "$pdir"
   __tt_pv_canpick
@@ -268,6 +268,7 @@ __tt_preview() {
     __tt_pv_bg_open
     printf '\e[?2026h\e[?1049h\e[?7l\e[?25l\e[?2004h'
     __tt_pv_pointer
+    [[ -z ${TTHEME_KEYACK-} ]] || printf '\e]7172;on\a'
     while :; do
       (( EPOCHREALTIME - pvsized < 0.2 )) || __tt_pv_size
       (( mhrow )) && __tt_pv_hovered
@@ -290,6 +291,10 @@ __tt_preview() {
       fi
       pvagain=0 pvquiet=1
       while (( pvquiet )); do
+        if (( pvacks )); then
+          printf '\e]7172;stay;%d\a' $pvacks
+          pvacks=0
+        fi
         if ! __tt_pv_read; then
           (( pvgone )) && break 2
           [[ -t 0 ]] && continue 2
@@ -300,6 +305,7 @@ __tt_preview() {
           [[ -z ${TTHEME_TRACE-} || $key == nop || $key == mouse && $mact == move ]] || __tt_mark input.key ${key/#%mouse/mouse.$mact}
           __tt_pv_mode
           pvwas=$REPLY
+          [[ -z ${TTHEME_KEYACK-} || $key == (nop|mouse) ]] || (( ++pvacks ))
           __tt_pv_handle || break 3
           __tt_pv_mode
           if [[ $REPLY != "$pvwas" ]]; then
@@ -333,6 +339,7 @@ __tt_preview() {
     printf '\e[?2004l\e[?7h'
     (( hubleft )) || printf '\e[?1049l'
     printf '\e[?25h\e[?2026l'
+    [[ -z ${TTHEME_KEYACK-} ]] || printf '\e]7172;leave;%d\a' $pvacks
     [[ -z ${TTHEME_TRACE-} ]] || __tt_mark frame.write leave
     trap '' INT
     [[ -n $pointed ]] && __tt_ask ""

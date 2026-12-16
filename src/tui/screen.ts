@@ -226,6 +226,7 @@ export class Inline {
   draw(frame: string[]): void {
     this.put(frame, '')
     this.record()
+    painted()
   }
 
   redraw(frame: string[]): void {
@@ -233,6 +234,7 @@ export class Inline {
     this.shown = []
     this.put(frame, back)
     this.record()
+    painted()
   }
 
   private record(): void {

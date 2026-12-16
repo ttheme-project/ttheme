@@ -9,6 +9,7 @@ interface Painter {
 const painters = new Set<Painter>()
 let write: ((text: string) => void) | undefined
 let owed = 0
+let opening = false
 let leaving = false
 let soon: NodeJS.Immediate | undefined
 
@@ -18,9 +19,9 @@ export function ackOpen(out: (text: string) => void): void {
   }
 
   write = out
-  owed = 0
+  owed = Number(process.env.TTHEME_KEYACK_OWED ?? '0') || 0
+  opening = true
   leaving = false
-  out(`${ACK}on${BELL}`)
 }
 
 export function ackClose(): void {
@@ -41,7 +42,7 @@ export function owe(keys: number): void {
   }
 
   owed += keys
-  soon ??= setImmediate(painted)
+  soon ??= setImmediate(flush)
 }
 
 export function leave(): void {
@@ -49,9 +50,18 @@ export function leave(): void {
 }
 
 export function painted(): void {
+  if (write && opening) {
+    opening = false
+    write(`${ACK}on${BELL}`)
+  }
+
+  flush()
+}
+
+function flush(): void {
   soon = undefined
 
-  if (!write || owed === 0 || leaving || [...painters].some((one) => one.pending() || one.busy())) {
+  if (!write || opening || owed === 0 || leaving || [...painters].some((one) => one.pending() || one.busy())) {
     return
   }
 

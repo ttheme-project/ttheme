@@ -535,15 +535,13 @@ __tt_pv_screen() {
   __tt_held
   held=($reply)
   __tt_pv_leave
-  if (( pvacks )); then
-    printf '\e]7172;stay;%d\a' $pvacks
-    pvacks=0
-  fi
+  local -i owed=$pvacks
+  pvacks=0
   while (( to != at )); do
     hubwas="$TTHEME_STARTUP ${TTHEME_PALETTE[$TTHEME_STARTUP]}"
     __tt_name_of "$orig"
-    err=$(TTHEME_HUB_HELD=${(j: :)held} TTHEME_HUB_SEARCH=$q TTHEME_HUB=${TTHEME_HUB_TABS[to]} TTHEME_HUB_LOOK=${TTHEME_PAINTED:+$orig} TTHEME_HUB_MARK=${TTHEME_PAINTED:+$TTHEME_MARK_INKS[$REPLY]} __tt_cli ${TTHEME_HUB_TABS[to]} 2>&1 >/dev/tty)
-    rc=$? q=""
+    err=$(TTHEME_KEYACK_OWED=$owed TTHEME_HUB_HELD=${(j: :)held} TTHEME_HUB_SEARCH=$q TTHEME_HUB=${TTHEME_HUB_TABS[to]} TTHEME_HUB_LOOK=${TTHEME_PAINTED:+$orig} TTHEME_HUB_MARK=${TTHEME_PAINTED:+$TTHEME_MARK_INKS[$REPLY]} __tt_cli ${TTHEME_HUB_TABS[to]} 2>&1 >/dev/tty)
+    rc=$? q="" owed=0
     __tt_reconfig && __tt_pv_reconfigured $reply
     if (( rc == TTHEME_HUB_CLOSED || rc == TTHEME_HUB_UPDATE )); then
       hubleft=1
@@ -559,7 +557,7 @@ __tt_pv_screen() {
     fi
   done
   __tt_pv_back
-  [[ -z ${TTHEME_KEYACK-} ]] || printf '\e]7172;on\a'
+  [[ -z ${TTHEME_KEYACK-} ]] || pvon=1
   return 0
 }
 

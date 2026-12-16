@@ -1,0 +1,5 @@
+date	file	test	kind	fix	why
+2026-12-16	src/core/booru.test.ts	what find borrows from danbooru never sits out a 429	test bug	68b25c56	passed only in file order: the Cloudflare test walled danbooru in booru-net.ts module state for a minute and a shuffled order ran the 429 test inside that wall
+2026-12-16	src/core/booru.test.ts	a page with no end to its list tags still reads in a moment	test bug	ae7f02da	held the wall clock under 2 s, which a gate at load 19 stretched to 2.8 s for 114 ms of work
+2026-12-16	tests/latency.zsh	terminal-app and others: no prompt within 5 s	test bug	7333e1ee	the latency parts ran beside four other harnesses on a 4-core runner, oversold by their own parallel workers
+2026-12-16	tests/checked.test.ts	a push that moves code under site/ is refused	change detector	97e94b37	the hook now runs mise run ci where it refused, and the test matched the old message; it now matches the file list both print

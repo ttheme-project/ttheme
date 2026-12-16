@@ -159,7 +159,7 @@ cli() {
 layer() {
   sandboxed zsh -c 'source "$HOME/.local/share/ttheme/ttheme.zsh"; __tt_reload_ghostty() { :; }; '"$1"
 }
-tar -xzf "$tmp/$(npm pack --pack-destination "$tmp" --silent)" -C "$tmp"
+tar -xzf "$(bun pm pack --destination "$tmp" --quiet)" -C "$tmp"
 printf '{"type":"commonjs"}\n' > "$tmp/package.json"
 [ -e "$tmp/package/skills/ttheme-palette/SKILL.md" ] ||
   { echo "bin:check failed: the package carries no ttheme-palette skill"; exit 1; }
@@ -342,11 +342,15 @@ if [ -z "$landed" ] || git rev-parse -q --verify "refs/tags/v$version" > /dev/nu
     major|minor|patch) version=$(jq -r .version package.json | awk -F. -v part="${usage_version}" '{ if (part == "major") print $1 + 1 ".0.0"; else if (part == "minor") print $1 "." $2 + 1 ".0"; else print $1 "." $2 "." $3 + 1 }') ;;
     *) version="${usage_version}" ;;
   esac
+  if ! printf '%s' "$version" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'; then
+    echo "release: $version is no version — give x.y.z, or patch, minor or major"
+    exit 1
+  fi
   if [ -z "${usage_hotfix:-}" ] && ! days=$(sh tests/train.sh); then
     echo "release: the last weekly release was $days days ago, and releases go out once a week, on Tuesday — keep the lines under ## Unreleased for the next one, or pass --hotfix for a regression, a broken install or update, or lost user data"
     exit 1
   fi
-  times=$(npm view "$name" time --json)
+  times=$(bun info "$name" time --json --no-cache)
   if printf '%s' "$times" | jq -e --arg v "$version" 'has($v)' > /dev/null; then
     echo "release: npm had $version once, and never takes a version twice, even one unpublished — pick the next"
     exit 1
@@ -360,7 +364,8 @@ if [ -z "$landed" ] || git rev-parse -q --verify "refs/tags/v$version" > /dev/nu
   else
     mise run ci
   fi
-  npm version "$version" --no-git-tag-version > /dev/null
+  jq --arg v "$version" '.version = $v' package.json > package.json.new
+  mv package.json.new package.json
   awk -v version="$version" '{ print } $0 == "## Unreleased" { print ""; print "## " version }' CHANGELOG.md > CHANGELOG.md.new
   mv CHANGELOG.md.new CHANGELOG.md
   git commit -q -m "release: $version" -- package.json CHANGELOG.md
@@ -393,7 +398,7 @@ done
 [ -n "$run" ] || { echo "release: no workflow run for $tag"; exit 1; }
 gh run watch "$run" --compact --exit-status
 for _ in $(seq 60); do
-  if [ "$(npm view "$name@$version" version --prefer-online 2>/dev/null)" = "$version" ]; then
+  if [ "$(bun info "$name@$version" version --no-cache 2>/dev/null)" = "$version" ]; then
     echo "$tag is on npm — https://www.npmjs.com/package/$name"
     exit 0
   fi

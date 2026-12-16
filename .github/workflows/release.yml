@@ -39,7 +39,7 @@ jobs:
       - name: package
         run: |
           mkdir -p release npm
-          npm pack --pack-destination npm
+          bun pm pack --destination npm --quiet
           for dir in dist/*/; do
             term=$(basename "$dir")
             [ "$term" = shell ] || tar -czf "release/ttheme-$term.tar.gz" -C dist "$term"

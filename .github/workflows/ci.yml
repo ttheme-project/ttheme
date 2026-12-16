@@ -21,8 +21,20 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  seed:
+    if: github.event_name == 'push' && github.ref_type == 'branch'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          save: true
+
   checks:
-    if: github.ref != 'refs/heads/main' || !startsWith(github.event.head_commit.message, 'release:')
+    if: github.event_name != 'push' || github.ref_type == 'tag'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
@@ -35,8 +47,6 @@ jobs:
         uses: ./.github/actions/lane
       - if: steps.lane.outputs.lane != 'checked'
         uses: ./.github/actions/setup
-        with:
-          save: true
       - if: steps.lane.outputs.lane == 'site' || steps.lane.outputs.lane == 'all' && github.event_name != 'pull_request'
         env:
           TASK: ${{ steps.lane.outputs.lane == 'site' && 'ci:site' || 'ci:checks' }}
@@ -50,7 +60,7 @@ jobs:
         run: '[ ! -f "$RUNNER_TEMP/run.txt" ] || bun tests/budget.ts "$RUNNER_TEMP/run.txt"'
 
   tests:
-    if: github.ref != 'refs/heads/main' || !startsWith(github.event.head_commit.message, 'release:')
+    if: github.event_name != 'push' || github.ref_type == 'tag'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
@@ -69,7 +79,7 @@ jobs:
         run: '[ ! -f "$RUNNER_TEMP/run.txt" ] || bun tests/budget.ts "$RUNNER_TEMP/run.txt"'
 
   shells:
-    if: github.ref != 'refs/heads/main' || !startsWith(github.event.head_commit.message, 'release:')
+    if: github.event_name != 'push' || github.ref_type == 'tag'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
@@ -91,7 +101,7 @@ jobs:
         run: zsh tests/selected.zsh "$BASE" ci:shells
 
   latency:
-    if: github.ref != 'refs/heads/main' || !startsWith(github.event.head_commit.message, 'release:')
+    if: github.event_name != 'push' || github.ref_type == 'tag'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
@@ -113,7 +123,7 @@ jobs:
         run: zsh tests/selected.zsh "$BASE" shell:latency
 
   parity:
-    if: github.ref != 'refs/heads/main' || !startsWith(github.event.head_commit.message, 'release:')
+    if: github.event_name != 'push' || github.ref_type == 'tag'
     name: parity (${{ matrix.terminals }})
     runs-on: ubuntu-26.04
     timeout-minutes: 15

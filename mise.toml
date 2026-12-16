@@ -325,7 +325,7 @@ depends = ["build"]
 run = "bun brand.ts"
 
 [tasks.release]
-description = "bump the version, turn CHANGELOG.md's `## Unreleased` into it, tag it and push once HEAD is checked — `mise run ci` runs first unless it already passed on this very tree — then watch the release workflow publish it on npm and cut the GitHub release, and wait until npm serves it. Releases go out once a week: it refuses within six days of the last one that was not a hotfix, unless --hotfix — `mise run release patch`"
+description = "bump the version and turn CHANGELOG.md's `## Unreleased` into it in a commit that reaches main through a pull request and the merge queue — `mise run ci` runs first unless it already passed on this very tree — then tag the commit that landed, watch the release workflow publish it on npm and cut the GitHub release, and wait until npm serves it; a release that landed untagged is tagged by the next run. Releases go out once a week: it refuses within six days of the last one that was not a hotfix, unless --hotfix — `mise run release patch`"
 usage = '''
 arg "<version>" help="x.y.z, or patch | minor | major"
 flag "--hotfix" help="release now, between weekly releases, for a regression, a broken install or update, or lost user data"
@@ -333,37 +333,57 @@ flag "--hotfix" help="release now, between weekly releases, for a regression, a 
 run = '''
 set -e
 zsh tests/checked.zsh clean
-case "${usage_version}" in
-  major|minor|patch) version=$(jq -r .version package.json | awk -F. -v part="${usage_version}" '{ if (part == "major") print $1 + 1 ".0.0"; else if (part == "minor") print $1 "." $2 + 1 ".0"; else print $1 "." $2 "." $3 + 1 }') ;;
-  *) version="${usage_version}" ;;
-esac
 git fetch -q --tags origin
-if [ -z "${usage_hotfix:-}" ] && ! days=$(sh tests/train.sh); then
-  echo "release: the last weekly release was $days days ago, and releases go out once a week, on Tuesday — keep the lines under ## Unreleased for the next one, or pass --hotfix for a regression, a broken install or update, or lost user data"
-  exit 1
-fi
 name=$(jq -r .name package.json)
-times=$(npm view "$name" time --json)
-if printf '%s' "$times" | jq -e --arg v "$version" 'has($v)' > /dev/null; then
-  echo "release: npm had $version once, and never takes a version twice, even one unpublished — pick the next"
-  exit 1
-fi
-if ! awk '/^## / { on = ($0 == "## Unreleased"); next } on && /^- / { found = 1 } END { exit !found }' CHANGELOG.md; then
-  echo "release: CHANGELOG.md has nothing under ## Unreleased — add a line for each change a user would notice"
-  exit 1
-fi
-if zsh tests/checked.zsh fresh; then
-  echo "release: mise run ci already passed on this tree"
+landed=$(git log -1 --format=%H --grep='^release: ' origin/main)
+version=${landed:+$(git log -1 --format=%s "$landed" | sed 's/^release: //')}
+if [ -z "$landed" ] || git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
+  case "${usage_version}" in
+    major|minor|patch) version=$(jq -r .version package.json | awk -F. -v part="${usage_version}" '{ if (part == "major") print $1 + 1 ".0.0"; else if (part == "minor") print $1 "." $2 + 1 ".0"; else print $1 "." $2 "." $3 + 1 }') ;;
+    *) version="${usage_version}" ;;
+  esac
+  if [ -z "${usage_hotfix:-}" ] && ! days=$(sh tests/train.sh); then
+    echo "release: the last weekly release was $days days ago, and releases go out once a week, on Tuesday — keep the lines under ## Unreleased for the next one, or pass --hotfix for a regression, a broken install or update, or lost user data"
+    exit 1
+  fi
+  times=$(npm view "$name" time --json)
+  if printf '%s' "$times" | jq -e --arg v "$version" 'has($v)' > /dev/null; then
+    echo "release: npm had $version once, and never takes a version twice, even one unpublished — pick the next"
+    exit 1
+  fi
+  if ! awk '/^## / { on = ($0 == "## Unreleased"); next } on && /^- / { found = 1 } END { exit !found }' CHANGELOG.md; then
+    echo "release: CHANGELOG.md has nothing under ## Unreleased — add a line for each change a user would notice"
+    exit 1
+  fi
+  if zsh tests/checked.zsh fresh; then
+    echo "release: mise run ci already passed on this tree"
+  else
+    mise run ci
+  fi
+  npm version "$version" --no-git-tag-version > /dev/null
+  awk -v version="$version" '{ print } $0 == "## Unreleased" { print ""; print "## " version }' CHANGELOG.md > CHANGELOG.md.new
+  mv CHANGELOG.md.new CHANGELOG.md
+  git commit -q -m "release: $version" -- package.json CHANGELOG.md
+  branch="release/$version"
+  git push -q origin "HEAD:refs/heads/$branch"
+  gh pr create --head "$branch" --base main --title "release: $version" --body "mise run release tags this once the merge queue lands it."
+  gh pr merge "$branch" --auto
+  landed=
+  for _ in $(seq 360); do
+    landed=$(gh pr view "$branch" --json state,mergeCommit --jq 'if .state == "MERGED" then .mergeCommit.oid elif .state == "CLOSED" then "closed" else "" end')
+    [ -n "$landed" ] && break
+    sleep 5
+  done
+  case "$landed" in
+    "") echo "release: $branch has not landed in 30 minutes; once the merge queue lands it, mise run release $version tags it"; exit 1 ;;
+    closed) echo "release: $branch was closed without landing, so nothing was tagged"; exit 1 ;;
+  esac
 else
-  mise run ci
+  echo "release: $version landed on main untagged, so this tags it"
 fi
-npm version "$version" --no-git-tag-version > /dev/null
-awk -v version="$version" '{ print } $0 == "## Unreleased" { print ""; print "## " version }' CHANGELOG.md > CHANGELOG.md.new
-mv CHANGELOG.md.new CHANGELOG.md
-git commit -q -m "release: $version" -- package.json CHANGELOG.md
-git tag -a "v$version" -m "release: $version${usage_hotfix:+ hotfix}"
-git push --atomic --follow-tags origin HEAD:main
 tag="v$version"
+git tag -a "$tag" -m "release: $version${usage_hotfix:+ hotfix}" "$landed"
+git push -q origin "$tag"
 run=
 for _ in $(seq 30); do
   run=$(gh run list --workflow release.yml --branch "$tag" --json databaseId --jq '.[0].databaseId // empty')

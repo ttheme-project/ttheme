@@ -46,7 +46,7 @@ function repository() {
     spawnSync('zsh', ['tests/checked.zsh', 'push'], {
       cwd: dir,
       encoding: 'utf8',
-      input: `refs/heads/main ${head} refs/heads/main ${base}\n`,
+      input: `refs/heads/work ${head} refs/heads/work ${base}\n`,
     })
 
   return { commit, git, push }

@@ -502,53 +502,105 @@ releasing() {
   TERMINAL="" EXTRA=()
 }
 
-check() {
+typeset -ga PARTS=(startup paste back ahead hover hostile late noted ${(ok)IDENTITY/#/release:})
+
+part() {
   local name
-  home base
-  home off off
-  home seq seq
-  home seq-off seq
-  setting $WORK/seq-off 'typeset -g TTHEME_STARTUP='
-  home terminal-app off
-  home iterm2 off
-  home iterm2-switch off
-  setting $WORK/iterm2-switch 'typeset -g TTHEME_ITERM_SWITCH=1' "typeset -g TTHEME_ITERM_PROFILES=$WORK/iterm2-switch/profiles.json"
-  print -r -- '{}' > $WORK/iterm2-switch/profiles.json
-  touch -t 202001010000 $WORK/iterm2-switch/profiles.json
-  for name in base off seq seq-off terminal-app; do
-    measure $name stderr 0
-    [[ $name == (base|seq) ]] || (( ASKED[$name] )) || { fail "$name: the layer asked the terminal nothing, so nothing was tested"; return 1 }
-  done
-  for name in off seq-off terminal-app; do
-    measure $name stderr 0
-    (( ASKED[$name] )) || { fail "$name: a second tab never checked the colors it remembered"; return 1 }
-    [[ ${BUF%%$'\e]11;?'*} == *"bench> "* ]] || { fail "$name: a second tab asked the terminal before its first prompt"; return 1 }
-  done
-  typing off
-  flow off
-  home paste off
-  mkdir -p $WORK/paste/a/b
-  print -rl -- "$WORK/paste/a ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo" "$WORK/paste/a/b ttheme-project@ttheme/evangelion/ayanami-rei" > $WORK/paste/.config/ttheme/pins
-  pasting paste
-  home back off
-  print -r -- "const { execSync } = require('node:child_process'); if (process.argv[2] === 'browse') { execSync('stty rows 10 cols 30', { stdio: 'inherit' }); process.exit(21) } process.exit(1)" > $WORK/back/.local/share/ttheme/current/ttheme.js
-  returning back
-  home ahead off
-  ahead ahead
-  hovering iterm2
-  hovering iterm2-switch
-  hostile options
-  hostile 'options with spaces'
-  TERMINAL=iterm2
-  hostile options-iterm2
-  TERMINAL=""
-  late late
-  noted noted wake
-  noted focused focus
-  urged urged
-  for name in ${(k)IDENTITY}; do
-    releasing $name || return 1
-  done
+  case $1 in
+    startup)
+      home base
+      home off off
+      home seq seq
+      home seq-off seq
+      setting $WORK/seq-off 'typeset -g TTHEME_STARTUP='
+      home terminal-app off
+      for name in base off seq seq-off terminal-app; do
+        measure $name stderr 0
+        [[ $name == (base|seq) ]] || (( ASKED[$name] )) || { fail "$name: the layer asked the terminal nothing, so nothing was tested"; return 1 }
+      done
+      for name in off seq-off terminal-app; do
+        measure $name stderr 0
+        (( ASKED[$name] )) || { fail "$name: a second tab never checked the colors it remembered"; return 1 }
+        [[ ${BUF%%$'\e]11;?'*} == *"bench> "* ]] || { fail "$name: a second tab asked the terminal before its first prompt"; return 1 }
+      done
+      typing off
+      flow off
+      ;;
+    paste)
+      home paste off
+      mkdir -p $WORK/paste/a/b
+      print -rl -- "$WORK/paste/a ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo" "$WORK/paste/a/b ttheme-project@ttheme/evangelion/ayanami-rei" > $WORK/paste/.config/ttheme/pins
+      pasting paste
+      ;;
+    back)
+      home back off
+      print -r -- "const { execSync } = require('node:child_process'); if (process.argv[2] === 'browse') { execSync('stty rows 10 cols 30', { stdio: 'inherit' }); process.exit(21) } process.exit(1)" > $WORK/back/.local/share/ttheme/current/ttheme.js
+      returning back
+      ;;
+    ahead)
+      home ahead off
+      ahead ahead
+      ;;
+    hover)
+      home iterm2 off
+      home iterm2-switch off
+      setting $WORK/iterm2-switch 'typeset -g TTHEME_ITERM_SWITCH=1' "typeset -g TTHEME_ITERM_PROFILES=$WORK/iterm2-switch/profiles.json"
+      print -r -- '{}' > $WORK/iterm2-switch/profiles.json
+      touch -t 202001010000 $WORK/iterm2-switch/profiles.json
+      hovering iterm2
+      hovering iterm2-switch
+      ;;
+    hostile)
+      hostile options
+      hostile 'options with spaces'
+      TERMINAL=iterm2
+      hostile options-iterm2
+      TERMINAL=""
+      ;;
+    late)
+      late late
+      ;;
+    noted)
+      noted noted wake
+      noted focused focus
+      urged urged
+      ;;
+    release:?*)
+      releasing ${1#release:}
+      ;;
+    *)
+      print -u2 "latency.zsh: no part $1 — one of ${(j:, :)PARTS}"
+      return 1
+      ;;
+  esac
+}
+
+check() {
+  (( $# )) && { part $1; return }
+  local parts p most n=0
+  local -a failed
+  parts=$(mktemp -d)
+  most=$(nproc 2> /dev/null || sysctl -n hw.ncpu)
+  zmodload -F zsh/parameter p:jobstates
+  {
+    for p in $PARTS; do
+      (( ++n ))
+      while (( ${#jobstates} >= most )); do sleep 0.05; done
+      ( zsh $ROOT/tests/latency.zsh check $p > $parts/$n 2>&1 || : > $parts/$n.failed ) &
+    done
+    wait
+    n=0
+    for p in $PARTS; do
+      (( ++n ))
+      [[ -e $parts/$n.failed ]] || continue
+      print -u2 "latency check: $p failed"
+      cat $parts/$n >&2
+      failed+=($p)
+    done
+  } always {
+    rm -rf $parts
+  }
+  (( ! ${#failed} )) || return 1
   print "latency check ok — typeahead and stderr survive the startup queries (base, off, seq, seq while ttheme is off, terminal-app), a second tab asks only after its prompt, preview never echoes keys, its idle hint redraws one row, its hover in iTerm2 switches profiles where it may and otherwise leaves the ANSI colors alone, ctrl+s never stops its output, a paste never presses its keys, a late answer is never typed into it and it redraws for a window resized under another screen, keys typed while the shell asks the terminal reach the command line whole, a .zshrc's own options break none of it, an answer that comes after the layer stopped waiting never reaches the command line, what a shell woken or brought to the front at its prompt has to say lands on a line of its own, a run of wakes leaves preview open, and in every terminal a first tab starts the daily update check once and a newer release is told once at a prompt"
 }
 
@@ -796,10 +848,10 @@ forks() {
   (( more + less == 0 ))
 }
 
-usage() { print -u2 "usage: latency.zsh check | forks [--update] | bench [--against <ref>] [runs]" }
+usage() { print -u2 "usage: latency.zsh check [part] | forks [--update] | bench [--against <ref>] [runs]" }
 
 case $1 in
-  check) check ;;
+  check) shift; check $@ ;;
   forks) shift; forks $@ ;;
   bench) shift; bench $@ ;;
   *) usage; return 1 ;;

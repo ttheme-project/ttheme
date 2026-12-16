@@ -26,7 +26,11 @@ push() {
   [[ -r $stamp ]] && checked=$(<$stamp)
   while read -r ref sha remote base; do
     [[ -n ${sha//0} ]] || continue
-    if [[ $remote != refs/heads/main && $sha != $(git rev-parse HEAD) ]]; then
+    if [[ $remote == refs/heads/main ]]; then
+      print -u2 "pre-push: refused — main takes a change only from the merge queue: push a branch, then gh pr create --fill && gh pr merge --auto"
+      return 1
+    fi
+    if [[ $sha != $(git rev-parse HEAD) ]]; then
       print -u2 "pre-push: ${remote#refs/heads/} is not checked out here, so its pull request's ci checks it"
       continue
     fi
@@ -42,10 +46,6 @@ push() {
         print -u2 "pre-push: a release commit over the tree mise run ci passed"
         continue
       fi
-    fi
-    if [[ $remote == refs/heads/main && -n ${base//0} ]] && ! git merge-base --is-ancestor $base $sha 2>/dev/null; then
-      print -u2 "pre-push: refused — main has commits this push lacks: git fetch, rebase onto origin/main and push again"
-      return 1
     fi
     [[ -n ${base//0} ]] || base=$(git merge-base origin/main $sha 2>/dev/null || git hash-object -t tree /dev/null)
     outside=(${(f)"$(git diff --no-renames --name-only $base $sha -- $lane)"})

@@ -182,7 +182,7 @@ git clone https://github.com/ttheme-project/ttheme
 cd ttheme
 mise install   # bun 1.4 and node 22
 bun install
-git config core.hooksPath .githooks   # a push to main runs the checks CI would
+git config core.hooksPath .githooks   # a push runs the checks CI would
 ```
 
 Every task is `mise run <task>`; `package.json` has no scripts, and takes none.

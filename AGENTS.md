@@ -4,7 +4,7 @@ What no check catches. Lint, typecheck, the tests and the commit hooks hold the 
 
 ## Working here
 
-- Every dev command is a `mise` task (`mise tasks`). `mise run ci` is the gate: it runs once before a change reaches `main`, and a push to `main` deploys the site and Pages. Never push with `--no-verify`.
+- Every dev command is a `mise` task (`mise tasks`). A change reaches `main` only through a pull request in the merge queue, which runs all of ci on it merged: push a branch, then `gh pr create --fill` and `gh pr merge --auto`. The pre-push hook runs `mise run ci` first, and a change landing on `main` deploys the site and Pages. Never push with `--no-verify`.
 - `mise run ci` skips a task while the files its `sources` in `mise.toml` match are as they were when it last passed, and a pull request's ci run skips every task whose sources its diff misses (`tests/reach.ts`), leaving it to the merge queue. A task's sources name everything it reads, relative to its `dir`: a file they leave out, or a pattern that matches nothing, lets a change through unchecked.
 - Off CI `mise run parity` walks only what the reach map `mise run parity:record` writes says a change can reach, and CI walks everything. `IGNORED` in `tests/parity/affected.ts` names what no walk reads: a file a walk starts reading leaves it. Once `main` moved on, record the map anew.
 - While a change goes back and forth with the person you work for, run no check unless a round asks to see something.

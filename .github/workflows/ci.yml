@@ -6,6 +6,7 @@ on:
   pull_request:
   merge_group:
   workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -32,10 +33,15 @@ jobs:
         uses: ./.github/actions/setup
         with:
           save: true
-      - if: steps.lane.outputs.lane != 'checked'
+      - if: steps.lane.outputs.lane == 'site' || steps.lane.outputs.lane == 'all' && github.event_name != 'pull_request'
         env:
           TASK: ${{ steps.lane.outputs.lane == 'site' && 'ci:site' || 'ci:checks' }}
         run: mise run --output summary ci:build && mise run --continue-on-error --output summary "$TASK"
+      - if: steps.lane.outputs.lane == 'all' && github.event_name == 'pull_request'
+        name: ci:checks this pull request reaches
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: mise run --output summary ci:build && zsh tests/selected.zsh "$BASE" ci:checks
 
   tests:
     if: github.ref != 'refs/heads/main' || !startsWith(github.event.head_commit.message, 'release:')
@@ -68,10 +74,16 @@ jobs:
         uses: ./.github/actions/lane
       - if: steps.lane.outputs.lane == 'all'
         uses: ./.github/actions/setup
-      - if: steps.lane.outputs.lane == 'all'
+      - if: steps.lane.outputs.lane == 'all' && github.event_name != 'pull_request'
         env:
           TTHEME_WORKERS: 2
         run: mise run ci:shells
+      - if: steps.lane.outputs.lane == 'all' && github.event_name == 'pull_request'
+        name: ci:shells this pull request reaches
+        env:
+          TTHEME_WORKERS: 2
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: zsh tests/selected.zsh "$BASE" ci:shells
 
   latency:
     if: github.ref != 'refs/heads/main' || !startsWith(github.event.head_commit.message, 'release:')
@@ -87,8 +99,13 @@ jobs:
         uses: ./.github/actions/lane
       - if: steps.lane.outputs.lane == 'all'
         uses: ./.github/actions/setup
-      - if: steps.lane.outputs.lane == 'all'
+      - if: steps.lane.outputs.lane == 'all' && github.event_name != 'pull_request'
         run: mise run shell:latency
+      - if: steps.lane.outputs.lane == 'all' && github.event_name == 'pull_request'
+        name: shell:latency if this pull request reaches it
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: zsh tests/selected.zsh "$BASE" shell:latency
 
   parity:
     if: github.ref != 'refs/heads/main' || !startsWith(github.event.head_commit.message, 'release:')
@@ -117,5 +134,10 @@ jobs:
         uses: ./.github/actions/lane
       - if: steps.lane.outputs.lane == 'all'
         uses: ./.github/actions/setup
-      - if: steps.lane.outputs.lane == 'all'
+      - if: steps.lane.outputs.lane == 'all' && github.event_name != 'pull_request'
         run: mise run parity --only ${{ matrix.terminals }} --slots ${{ matrix.slots }}
+      - if: steps.lane.outputs.lane == 'all' && github.event_name == 'pull_request'
+        name: parity this pull request reaches
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: zsh tests/selected.zsh "$BASE" parity -- --only ${{ matrix.terminals }} --slots ${{ matrix.slots }}

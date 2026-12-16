@@ -244,7 +244,7 @@ __tt_preview() {
   local -i pvgone=0 mrow=0 mcol=0 mclick=0 mwheel=0 mlwheel=0 mlrow=0 mlcol=0
   local -F mlast=0 pvsized=0
   local mact="" mzone="" pvmouse="" pasted="" pvrest="" mhov="" pvwas=""
-  local -i mhrow=0 mhcol=0 mhi=0 mhp=0 mhand=0 mhlive=0 pvquiet=0 pvagain=0 pvask=0 pvint=0 pvacks=0
+  local -i mhrow=0 mhcol=0 mhi=0 mhp=0 mhand=0 mhlive=0 pvquiet=0 pvagain=0 pvask=0 pvint=0 pvacks=0 pvon=0
   local -a pvz=()
   [[ $mode == pin ]] && __tt_pin_scopes "$pdir"
   __tt_pv_canpick
@@ -268,7 +268,7 @@ __tt_preview() {
     __tt_pv_bg_open
     printf '\e[?2026h\e[?1049h\e[?7l\e[?25l\e[?2004h'
     __tt_pv_pointer
-    [[ -z ${TTHEME_KEYACK-} ]] || printf '\e]7172;on\a'
+    [[ -z ${TTHEME_KEYACK-} ]] || pvon=1
     while :; do
       (( EPOCHREALTIME - pvsized < 0.2 )) || __tt_pv_size
       (( mhrow )) && __tt_pv_hovered
@@ -291,6 +291,10 @@ __tt_preview() {
       fi
       pvagain=0 pvquiet=1
       while (( pvquiet )); do
+        if (( pvon )); then
+          printf '\e]7172;on\a'
+          pvon=0
+        fi
         if (( pvacks )); then
           printf '\e]7172;stay;%d\a' $pvacks
           pvacks=0

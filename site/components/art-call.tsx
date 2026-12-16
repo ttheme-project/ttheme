@@ -1,6 +1,6 @@
 import type { PropsWithChildren } from '@kitajs/html'
 import { Mail, Paintbrush, X } from 'lucide'
-import { type SimpleIcon, siGithub, siX } from 'simple-icons'
+import { siGithub, type SimpleIcon, siX } from 'simple-icons'
 import { Button, LinkButton } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { SLOT_EDGE, SLOT_FIGURE, SLOT_MARK } from '@/lib/art-slot'

@@ -435,7 +435,7 @@ export async function build(
   )
   await run(place, ['zsh', '-i', '-c', 'exit'], { GHOSTTY_RESOURCES_DIR: '' })
 
-  for (const end = performance.now() + 10000; lingering(place) && performance.now() < end; ) {
+  for (const end = performance.now() + 10000; lingering(place) && performance.now() < end;) {
     await Bun.sleep(20)
   }
 

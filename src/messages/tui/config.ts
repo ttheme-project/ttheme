@@ -196,16 +196,7 @@ export function cutoutPair(): string {
 }
 
 export type When =
-  | 'tabs'
-  | 'newTabs'
-  | 'terminals'
-  | 'pictures'
-  | 'newPictures'
-  | 'lists'
-  | 'screens'
-  | 'updates'
-  | 'browse'
-  | 'find'
+  'tabs' | 'newTabs' | 'terminals' | 'pictures' | 'newPictures' | 'lists' | 'screens' | 'updates' | 'browse' | 'find'
 
 export function when(on: When): string {
   return {

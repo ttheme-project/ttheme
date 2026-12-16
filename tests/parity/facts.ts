@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { CAPABILITIES, type Capability, MEASURED, REFERENCE, TERMS, type Term } from './terms.ts'
+import { CAPABILITIES, type Capability, MEASURED, REFERENCE, type Term, TERMS } from './terms.ts'
 
 const HERE = import.meta.dirname
 export const FACTS = join(HERE, 'facts.tsv')

@@ -32,11 +32,11 @@ import { removeContourDefault } from '../terminals/contour.ts'
 import { warpPictureFile } from '../terminals/emit/warp.ts'
 import { itermProfilesPath } from '../terminals/iterm2.ts'
 import {
-  WARP_SYSTEM_DEFAULT,
-  type WarpChannel,
   warp,
+  WARP_SYSTEM_DEFAULT,
   warpBackOf,
   warpBasePath,
+  type WarpChannel,
   warpChannelOf,
   warpPlan,
   warpSettings,

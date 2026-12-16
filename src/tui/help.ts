@@ -19,7 +19,7 @@ import { capped } from './keycaps.ts'
 import { type Action, dispatch } from './kit/action.ts'
 import type { Component } from './kit/component.ts'
 import { listbox } from './kit/components.ts'
-import { boxEdge, boxed, boxTitle, moreOf } from './parts.ts'
+import { boxed, boxEdge, boxTitle, moreOf } from './parts.ts'
 import { LOOKS, MARKS, type Paint } from './style.ts'
 import { cover, spotGuard, unzoned, zone } from './zones.ts'
 

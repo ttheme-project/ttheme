@@ -1,18 +1,18 @@
 import { existsSync, mkdirSync, rmSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import type { Tone } from '../../core/backdrop-tone.ts'
-import { fileOf, postKey, rendition } from '../../core/booru.ts'
 import { extension } from '../../core/booru-parse.ts'
 import type { Post, Rendition, Site } from '../../core/booru-terms.ts'
+import { fileOf, postKey, rendition } from '../../core/booru.ts'
 import type { PaletteEntry } from '../../core/manifest.ts'
 import { need } from '../../core/need.ts'
 import { type Edge, type EdgeBlocks, TUNE, TUNE_SIZE_LEAST } from '../../core/picture-panel.ts'
 import { edgeBlocked } from '../../messages/images.ts'
 import * as say from '../../messages/tui/find.ts'
 import {
+  canRemoveBackground,
   CutError,
   type CutFail,
-  canRemoveBackground,
   keepable,
   opaqueFile,
   removeBackground,

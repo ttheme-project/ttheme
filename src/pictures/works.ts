@@ -1,6 +1,6 @@
 import type { Post, Site } from '../core/booru-terms.ts'
 import { holds } from '../core/need.ts'
-import { type Rgba, resample } from '../core/png.ts'
+import { resample, type Rgba } from '../core/png.ts'
 
 const NEAR = 2
 const RATIO = 0.01

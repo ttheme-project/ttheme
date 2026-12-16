@@ -1,5 +1,5 @@
 import { TUNE } from '../../core/picture-panel.ts'
-import { SCENES, sceneAt, sceneParts, WIDE } from '../../core/scenes.ts'
+import { sceneAt, sceneParts, SCENES, WIDE } from '../../core/scenes.ts'
 import * as say from '../../messages/tui/find-screen.ts'
 import { keysBox, keysWidth } from '../help.ts'
 import { lineStep } from '../keys.ts'
@@ -18,8 +18,8 @@ import {
   bg,
   D,
   dims,
-  type FindLine,
   fg,
+  type FindLine,
   installState,
   lineAt,
   type Part,

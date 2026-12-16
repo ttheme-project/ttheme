@@ -9,19 +9,19 @@ import {
   BODY_MIN,
   BRIGHT_GAP,
   brightDrift,
-  CURSOR_MIN,
   check,
   confusions,
+  CURSOR_MIN,
   hueGap,
   isLight,
   lookalikes,
-  ON_ACCENT_MIN,
   offRole,
+  ON_ACCENT_MIN,
   passes,
   type Readable,
   ROLE_HUES,
-  ROLES,
   roleOf,
+  ROLES,
 } from './contrast.ts'
 import { need } from './need.ts'
 

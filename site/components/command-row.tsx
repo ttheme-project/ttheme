@@ -1,5 +1,5 @@
 import { Check, Copy } from 'lucide'
-import { type SimpleIcon, siBun, siNpm } from 'simple-icons'
+import { siBun, type SimpleIcon, siNpm } from 'simple-icons'
 import { Button } from '@/components/ui/button'
 import { Toggle } from '@/components/ui/toggle'
 import { ToggleGroup } from '@/components/ui/toggle-group'
@@ -8,7 +8,7 @@ import { initOf } from '@/lib/gallery'
 import { highlightHtml } from '@/lib/highlight'
 import { BrandIcon, Icon } from '@/lib/icons'
 import { cn } from '@/lib/utils'
-import { RUNNERS, type Runner } from '../../src/core/runner.ts'
+import { type Runner, RUNNERS } from '../../src/core/runner.ts'
 
 const BOX = 'min-w-0 rounded-lg border bg-muted/65'
 

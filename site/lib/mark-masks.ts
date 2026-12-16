@@ -1,4 +1,4 @@
-import { CENTER, GLYPH, type Point, pathOf, pointsOf, STROKES, TILE } from '../../src/core/mark.ts'
+import { CENTER, GLYPH, pathOf, type Point, pointsOf, STROKES, TILE } from '../../src/core/mark.ts'
 import { need } from '../../src/core/need.ts'
 
 type Stroke = (typeof STROKES)[number]

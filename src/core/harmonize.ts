@@ -1,15 +1,15 @@
 import { deltaE, type Hex, lab } from './color.ts'
 import { apart, check, ROLE_HUES } from './contrast.ts'
-import { type Hued, hctHex, hctOf } from './hct.ts'
+import { hctHex, hctOf, type Hued } from './hct.ts'
 import {
   CONTAINER_TONE,
   CURSOR_TONE,
   FOREGROUND_CHROMA,
   SELECTION_CHROMA,
   SELECTION_TONE,
+  slotOf,
   SURFACE_CHROMA,
   SURFACE_TONE,
-  slotOf,
   TEXT_CHROMA,
   TEXT_TONE,
   TONES,

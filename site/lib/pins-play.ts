@@ -48,9 +48,7 @@ interface Pin {
 }
 
 type Step =
-  | { op: 'cd'; to: string; text: string }
-  | { op: 'ssh'; host: string; text: string }
-  | { op: 'exit'; text: string }
+  { op: 'cd'; to: string; text: string } | { op: 'ssh'; host: string; text: string } | { op: 'exit'; text: string }
 
 interface PinsScript {
   start: string

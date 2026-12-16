@@ -6,14 +6,10 @@
     "useIgnoreFile": true
   },
   "formatter": {
-    "indentStyle": "space",
-    "lineWidth": 120
+    "enabled": false
   },
-  "javascript": {
-    "formatter": {
-      "semicolons": "asNeeded",
-      "quoteStyle": "single"
-    }
+  "assist": {
+    "enabled": false
   },
   "files": {
     "includes": ["**", "!site/app/globals.css", "!site/app/terminals", "!tests/screens", "!tools/oxlint/anti-slop"]
@@ -32,16 +28,6 @@
         "noCommonJs": "error",
         "useNodejsImportProtocol": "error"
       }
-    }
-  },
-  "markdown": {
-    "formatter": {
-      "enabled": false
-    }
-  },
-  "yaml": {
-    "formatter": {
-      "enabled": false
     }
   },
   "overrides": [

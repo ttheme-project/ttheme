@@ -8,7 +8,7 @@ import { artFor, placesFoundFor } from '@/lib/key-art'
 import { listedWorks } from '@/lib/marketplaces'
 import { langOf } from '@/lib/theme-entry'
 import { BUILTIN, type Theme, type WorkRef } from '@/lib/themes'
-import { byWork, facetStyle, leadOf, swatchStyle, type WorkShelf, workPath } from '@/lib/works'
+import { byWork, facetStyle, leadOf, swatchStyle, workPath, type WorkShelf } from '@/lib/works'
 import { mergeWorks, type Work, workOf, workOfListed } from '../../src/core/commons.ts'
 
 export interface CastSlot {

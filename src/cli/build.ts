@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, join, relative } from 'node:path'
 import { aboutOf, type Commons, parseCommons } from '../core/commons.ts'
 import { mirror } from '../core/mirror.ts'
-import { readSet, SETS_DIR, setNameOf } from '../core/sets.ts'
+import { readSet, setNameOf, SETS_DIR } from '../core/sets.ts'
 import { WIRED } from '../core/terminals.ts'
 import {
   fail,

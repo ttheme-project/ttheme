@@ -16,13 +16,13 @@ import { fallback, gate, themes } from '@/lib/builtin'
 import { type Card, cardAlt, cardPng } from '@/lib/card'
 import { CATEGORIES, categoriesFrom, categoryPath } from '@/lib/categories'
 import { creditsOf } from '@/lib/credits'
-import { DOC_PAGES, DOCS_PATH, docAt, menuDocs } from '@/lib/docs'
+import { DOC_PAGES, docAt, DOCS_PATH, menuDocs } from '@/lib/docs'
 import type { Facts, Repo } from '@/lib/facts'
 import {
   ASKED_SCRIPT,
   BROWSE_PATH,
-  MARKETPLACES_PATH,
   marketplacePath,
+  MARKETPLACES_PATH,
   palettePath,
   palettesPath,
   REPO_URL,

@@ -9,8 +9,8 @@ import {
   parseCommons,
   shelfIn,
   shelvesOf,
-  type Work,
   wordsOf,
+  type Work,
 } from '../core/commons.ts'
 import { boundOf, GATE_RULES, measure, missedRules, shownOf } from '../core/contrast.ts'
 import {
@@ -24,7 +24,7 @@ import {
   toTheme,
 } from '../core/manifest.ts'
 import { need } from '../core/need.ts'
-import { marketplaceLayout, type Report, readMarketplaceFiles, readWorkFiles, workLayout } from '../core/own.ts'
+import { marketplaceLayout, readMarketplaceFiles, readWorkFiles, type Report, workLayout } from '../core/own.ts'
 import { isRecord } from '../core/record.ts'
 import { containsText } from '../core/text.ts'
 import { type Identity, MARKETPLACE_FILE, marketplaceId, OFFICIAL, OFFICIAL_SOURCE, slugOf } from '../core/theme.ts'

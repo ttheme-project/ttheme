@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { marketsFor, type SearchPalette, type SearchWork, said, searchWorks } from '@/lib/search'
+import { marketsFor, said, type SearchPalette, type SearchWork, searchWorks } from '@/lib/search'
 
 function palette(slug: string): SearchPalette {
   return { name: `ttheme-project@ttheme/${slug}`, slug, look: [] }

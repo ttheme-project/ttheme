@@ -1,5 +1,5 @@
 import { need } from './need.ts'
-import { SCENES, sceneParts } from './scenes.ts'
+import { sceneParts, SCENES } from './scenes.ts'
 import { cells } from './text.ts'
 
 const FULL_COLS = 130

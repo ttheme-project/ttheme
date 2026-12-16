@@ -3,13 +3,12 @@ import { edgeChroma, srgb } from '../../core/fix.ts'
 import { need } from '../../core/need.ts'
 import { PLANE_BOTTOM, PLANE_TOP, RAINBOW_C, RAINBOW_L, reach } from '../../core/plane.ts'
 import type { Rgba } from '../../core/png.ts'
-import type { Art, Name, Piece } from './art.ts'
 import {
-  type Box,
   blend,
+  type Box,
+  canvas,
   type Cell,
   type Color,
-  canvas,
   fill,
   type Mask,
   maskOf,
@@ -21,6 +20,7 @@ import {
   stroke,
   THUMB_Z,
 } from './art-canvas.ts'
+import type { Art, Name, Piece } from './art.ts'
 
 export interface PanelMasks {
   shadow: Mask

@@ -1,6 +1,6 @@
 import { type Hex, luminance } from './color.ts'
 import { holds } from './need.ts'
-import { alphaOf, type Box, blur, type Plane, type Rgba, resample, resamplePlane } from './png.ts'
+import { alphaOf, blur, type Box, type Plane, resample, resamplePlane, type Rgba } from './png.ts'
 
 export const STICKERING = 1
 

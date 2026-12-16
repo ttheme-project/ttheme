@@ -16,7 +16,7 @@ import {
 import type { Tone } from '../bar.ts'
 import type { Action } from '../kit/action.ts'
 import type { History } from './history.ts'
-import { type Swatches, sameLinks } from './swatches.ts'
+import { sameLinks, type Swatches } from './swatches.ts'
 import type { Step, Tuning } from './types.ts'
 
 export interface Channel {

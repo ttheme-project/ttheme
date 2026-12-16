@@ -1,3 +1,13 @@
 [test]
 preload = ["./tests/reset.ts"]
 randomize = true
+
+[fmt]
+printWidth = 120
+semi = false
+singleQuote = true
+ignorePatterns = ["site/app/globals.css", "site/app/terminals/", "tests/screens/", "tools/oxlint/anti-slop/", "**/*.md", "**/*.yml", "**/*.yaml", "**/*.toml"]
+
+[fmt.sortImports]
+newlinesBetween = false
+partitionByNewline = true

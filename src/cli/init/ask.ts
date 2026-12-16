@@ -11,11 +11,11 @@ import {
   offeredSkills,
   SKILL,
   SKILL_LABELS,
-  type SkillTarget,
   skillPath,
+  type SkillTarget,
 } from '../../store/agent-skills.ts'
 import type { Host } from '../../store/host.ts'
-import { QUESTIONS, type Question } from '../../store/installed.ts'
+import { type Question, QUESTIONS } from '../../store/installed.ts'
 import { homesOf } from '../../store/paths.ts'
 import { CONFIG_SETTINGS } from '../../store/wiring.ts'
 import { tilde } from '../../terminals/common.ts'

@@ -2,20 +2,20 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { backdropTone } from '../core/backdrop-tone.ts'
+import { SITES } from '../core/booru-sites.ts'
 import {
   blockSet,
   credit,
   exposed,
   fileOf,
-  LENDER,
   lend,
+  LENDER,
   rated,
   ratingSet,
   rendition,
   sourcePage,
   uncredited,
 } from '../core/booru.ts'
-import { SITES } from '../core/booru-sites.ts'
 import type { PaletteEntry } from '../core/manifest.ts'
 import type { Wired } from '../core/terminals.ts'
 import { inert } from '../core/text.ts'

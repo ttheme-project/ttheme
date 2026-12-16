@@ -1,6 +1,6 @@
 import * as say from '../../messages/tui/config.ts'
 import type { Legend, Topic } from '../help.ts'
-import { type HubTab, hubNext } from '../hub.ts'
+import { hubNext, type HubTab } from '../hub.ts'
 import { MARKS } from '../style.ts'
 
 export const CHANGED = '•'

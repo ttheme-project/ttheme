@@ -18,12 +18,12 @@ import {
   MARKS,
   open,
   RESET,
-  ROLES,
   type Role,
-  SURFACES,
-  type Surface,
+  ROLES,
   slotFg,
+  type Surface,
   surfaceOf,
+  SURFACES,
 } from './style.ts'
 
 const root = ROOT

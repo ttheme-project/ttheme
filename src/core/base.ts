@@ -197,7 +197,7 @@ export function bestBase(theme: Anchored, schemes: Iterable<readonly [string, Sh
 
   candidates.sort((a, b) => a.score - b.score)
 
-  for (let start = 0; start < candidates.length; ) {
+  for (let start = 0; start < candidates.length;) {
     const score = need(candidates[start], 'a candidate').score
     let end = start + 1
 

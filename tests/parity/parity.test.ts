@@ -5,8 +5,8 @@ import { test } from 'node:test'
 import { isTerminal, traitsOf, WIRED } from '../../src/core/terminals.ts'
 import {
   BRIDGES,
-  COLUMNS,
   cellValue,
+  COLUMNS,
   FACTS,
   glob,
   KINDS,

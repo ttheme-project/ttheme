@@ -25,8 +25,8 @@ import {
   flatIndexed,
   flatten,
   lay,
-  type Rgba,
   retone,
+  type Rgba,
 } from '../core/png.ts'
 import { STICKERING } from '../core/sticker.ts'
 import { ROOT } from '../root.ts'

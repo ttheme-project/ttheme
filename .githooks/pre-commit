@@ -1,13 +1,15 @@
 #!/usr/bin/env zsh
 emulate -L zsh
 cd "$(git rev-parse --show-toplevel)"
-[[ -x node_modules/.bin/biome && -x node_modules/.bin/oxlint ]] || return 0
+command -v bun > /dev/null && [[ -x node_modules/.bin/biome && -x node_modules/.bin/oxlint ]] || return 0
 local -a staged=(${(f)"$(git diff --cached --name-only --diff-filter=ACMR -- '*.ts' '*.tsx' '*.js' '*.mjs' '*.json' '*.jsonc' '*.css' '*.md')"})
 (( $#staged )) || return 0
 local -a scripts=(${(M)staged:#*.(ts|tsx|js|mjs)})
-node_modules/.bin/biome check --no-errors-on-unmatched -- $staged >&2 &&
+local -a laid=(${staged:#*.md})
+{ (( ! $#laid )) || bun fmt --check -- $laid >&2 } &&
+  node_modules/.bin/biome lint --no-errors-on-unmatched -- $staged >&2 &&
   { (( ! $#scripts )) || node_modules/.bin/oxlint -- $scripts >&2 } ||
-  { print -u2 "pre-commit: the files above fail lint; mise run format fixes most of it, then stage what it changed and commit again"; return 1 }
+  { print -u2 "pre-commit: the files above fail lint or formatting; mise run format fixes most of it, then stage what it changed and commit again"; return 1 }
 (( ! ${#${(M)scripts:#*.ts}} )) || [[ ! -x node_modules/.bin/tsc ]] ||
   node_modules/.bin/tsc --noEmit --incremental --tsBuildInfoFile "$(git rev-parse --git-path ttheme-tsbuildinfo)" >&2 ||
   { print -u2 "pre-commit: the typecheck above failed: fix it, stage the fix and commit again"; return 1 }

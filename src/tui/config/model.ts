@@ -6,12 +6,12 @@ import type { Tone } from '../bar.ts'
 import { choosing, clearing, editing, into, navigation } from '../behaviors.ts'
 import { Field as Input } from '../field.ts'
 import { Help } from '../help.ts'
-import { HUB_UPDATE, type HubTab, hubGoto, hubTo } from '../hub.ts'
+import { HUB_UPDATE, hubGoto, type HubTab, hubTo } from '../hub.ts'
 import { capsFor, useCaps } from '../keycaps.ts'
 import type { Mouse } from '../keys.ts'
 import { type Action, dispatch } from '../kit/action.ts'
 import type { Component, Snapshot } from '../kit/component.ts'
-import { type Choosing, chooser, dialog, listbox, textbox } from '../kit/components.ts'
+import { chooser, type Choosing, dialog, listbox, textbox } from '../kit/components.ts'
 import type { ReleaseLine } from '../notice.ts'
 import { SearchHint } from '../palette-prompt.ts'
 import { promptFx } from '../palette-rows.ts'
@@ -19,8 +19,8 @@ import { type Paint, painter } from '../style.ts'
 import { type Hit, spotOf } from '../zones.ts'
 import {
   cycled,
-  type Effect,
   editable,
+  type Effect,
   type Field,
   fieldsFor,
   type Name,
@@ -37,8 +37,7 @@ import { type ConfigIo, type ConfigOptions, isSpot } from './types.ts'
 import { Values } from './values.ts'
 
 export type Modal =
-  | { readonly kind: 'help'; readonly help: Help }
-  | { readonly kind: 'leave'; readonly to: number | undefined }
+  { readonly kind: 'help'; readonly help: Help } | { readonly kind: 'leave'; readonly to: number | undefined }
 
 type State = 'active' | 'cancel'
 

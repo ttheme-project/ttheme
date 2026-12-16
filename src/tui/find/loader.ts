@@ -1,5 +1,5 @@
 import { mix } from '../../core/color.ts'
-import { B, beat, bg, type FindLine, fg, type Part, type Seen } from './draw.ts'
+import { B, beat, bg, fg, type FindLine, type Part, type Seen } from './draw.ts'
 import { stageCount, stageLabel } from './notes.ts'
 
 const BAR = 56

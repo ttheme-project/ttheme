@@ -1,5 +1,5 @@
-import { KEY_SPAN } from '../../core/booru.ts'
 import { SITES } from '../../core/booru-sites.ts'
+import { KEY_SPAN } from '../../core/booru.ts'
 import { frameCells, STRIP } from '../../core/picture-panel.ts'
 import * as say from '../../messages/tui/find-screen.ts'
 import { cap } from '../keycaps.ts'

@@ -2,10 +2,10 @@ import { BASE } from '../../core/slots.ts'
 import {
   chromaMore,
   contrastDoes,
-  topicGroups as g,
   legendWords,
   putBackDoes,
   putBackMore,
+  topicGroups as g,
   topicWords as w,
 } from '../../messages/tui/editor-topics.ts'
 import type { Legend, Topic } from '../help.ts'

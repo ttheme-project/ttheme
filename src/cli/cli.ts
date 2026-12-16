@@ -1,4 +1,4 @@
-import { type ParseArgsOptionsConfig, parseArgs } from 'node:util'
+import { parseArgs, type ParseArgsOptionsConfig } from 'node:util'
 import pkg from '../../package.json' with { type: 'json' }
 import { Cancelled, Signalled } from '../core/cancelled.ts'
 import { need } from '../core/need.ts'
@@ -19,9 +19,9 @@ import {
   usageOfVerb,
 } from '../messages/cli.ts'
 import { colorless } from '../terminals/osc.ts'
-import { type HubTab, hubOf } from '../tui/hub.ts'
+import { hubOf, type HubTab } from '../tui/hub.ts'
 import { interactive } from '../tui/terminal.ts'
-import { cutOff, EXIT, emit, failureOf, InputError } from './answer.ts'
+import { cutOff, emit, EXIT, failureOf, InputError } from './answer.ts'
 import { runBrowse } from './browse.ts'
 import { build } from './build.ts'
 import { runConfig } from './config.ts'

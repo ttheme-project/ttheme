@@ -1,5 +1,5 @@
 import type { PropsWithChildren } from '@kitajs/html'
-import { type SimpleIcon, siAnilist, siIgdb, siSteam, siThemoviedatabase } from 'simple-icons'
+import { siAnilist, siIgdb, type SimpleIcon, siSteam, siThemoviedatabase } from 'simple-icons'
 import { ANILIST_HOME, BANGUMI_HOME, CREDITS_PATH, IGDB_HOME, STEAM_HOME, TMDB_HOME } from '@/lib/art'
 import type { Facts } from '@/lib/facts'
 import { BrandIcon, NewTab } from '@/lib/icons'

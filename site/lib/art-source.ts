@@ -1,8 +1,8 @@
 import {
   anilistCharacter,
   bangumiCharacter,
-  type Keys,
   keyArtOf,
+  type Keys,
   liveCharacterFile,
   liveCover,
   type Picks,
@@ -14,12 +14,12 @@ import type { Art, WorkArt } from '@/lib/art'
 import { type Place, placesFrom, placesOf } from '@/lib/categories'
 import {
   anilistIdsOf,
-  type Casts,
-  type CastWork,
   castFrom,
   castLeads,
-  MOST_CAST,
+  type Casts,
+  type CastWork,
   membersOf,
+  MOST_CAST,
   type People,
   untaken,
 } from '@/lib/found'

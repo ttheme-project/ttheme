@@ -21,8 +21,8 @@ import {
   quitUnsaved,
 } from '../../messages/tui/palette-editor.ts'
 import { fit, spread } from '../ansi.ts'
-import { boxEdge, boxed, boxTitle, buttonOf, checkOf, hintOf, moreOf, SEP } from '../parts.ts'
-import { FG_RESET, INK_RESET, LOOKS, type Look, MARKS, open, type Paint } from '../style.ts'
+import { boxed, boxEdge, boxTitle, buttonOf, checkOf, hintOf, moreOf, SEP } from '../parts.ts'
+import { FG_RESET, INK_RESET, type Look, LOOKS, MARKS, open, type Paint } from '../style.ts'
 import { type KeySpot, keyZone, spotGuard, zone } from '../zones.ts'
 import type { Editing } from './model.ts'
 import { type Channel, CONTRAST, type Scope } from './tuning.ts'

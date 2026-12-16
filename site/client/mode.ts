@@ -1,4 +1,4 @@
-import { MODE_KEY, type Mode, modeFor, nextOf, type Setting, settingOf } from '@/lib/mode'
+import { type Mode, MODE_KEY, modeFor, nextOf, type Setting, settingOf } from '@/lib/mode'
 
 const system = matchMedia('(prefers-color-scheme: light)')
 

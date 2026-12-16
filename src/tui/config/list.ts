@@ -1,7 +1,7 @@
 import type { Item } from '../kit/component.ts'
 import type { Listing } from '../kit/components.ts'
 import { chase } from '../motion.ts'
-import { type Field, matches, SECTIONS, type Section } from './fields.ts'
+import { type Field, matches, type Section, SECTIONS } from './fields.ts'
 
 export type Line = { kind: 'section'; section: Section } | { kind: 'field'; field: Field; at: number }
 

@@ -3,18 +3,18 @@ import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { type Anchors, type Problem, readAnchors } from '../core/anchors.ts'
 import { bestBase, parseScheme, type Ranked, ROLE_BASE, roleBase } from '../core/base.ts'
-import { LENDER } from '../core/booru.ts'
 import { agentFor, MAX_PIXELS, unsigned } from '../core/booru-terms.ts'
+import { LENDER } from '../core/booru.ts'
 import { messageOf } from '../core/caught.ts'
 import type { Hex } from '../core/color.ts'
 import {
   aboutOf,
   type Commons,
   mergeWorks,
-  WORKS_DIR,
   type Work,
   workIdProblem,
   workOf,
+  WORKS_DIR,
   workToml,
 } from '../core/commons.ts'
 import { hairOf, readRelated, type Tagged, type Verdict, verdictOf, worn } from '../core/consensus.ts'
@@ -27,7 +27,7 @@ import { colorsOfTheme } from '../core/manifest.ts'
 import { mirrored, withSlot } from '../core/mirror.ts'
 import { slugOfTag } from '../core/names.ts'
 import { need } from '../core/need.ts'
-import { decodeImage, encodeRgba, type Rgba, resample } from '../core/png.ts'
+import { decodeImage, encodeRgba, resample, type Rgba } from '../core/png.ts'
 import type { Colors } from '../core/seeds.ts'
 import { setNameOf } from '../core/sets.ts'
 import {
@@ -123,7 +123,7 @@ import { type CacheHome, cacheHome, type Homes, homesOf } from '../store/paths.t
 import { corpusOf, fetchCorpus, readCorpus } from '../store/schemes.ts'
 import { readMarketplaceInfo } from '../store/sources.ts'
 import { normalize } from '../tui/find/attach.ts'
-import { EXIT, emit, InputError } from './answer.ts'
+import { emit, EXIT, InputError } from './answer.ts'
 import { loadCommons } from './build.ts'
 import { install } from './craft.ts'
 import { commonsFor, ensureLocal } from './marketplaces.ts'

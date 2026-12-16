@@ -5,7 +5,7 @@ import { inOther } from '../core/theme.ts'
 import { editBlock, leftAlone, writeFile } from '../messages/terminals.ts'
 import { BLOCK, BLOCK_BEGIN, BLOCK_END, GENERATED, MANAGED, modeSetting } from '../store/wiring.ts'
 import { pruneThemes, readText, stripped, tilde } from './common.ts'
-import { contourScheme, contour as emitter } from './emit/contour.ts'
+import { contour as emitter, contourScheme } from './emit/contour.ts'
 import type { At, Ctx, Now, Wiring } from './types.ts'
 
 const NAME = 'ttheme'

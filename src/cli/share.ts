@@ -18,7 +18,7 @@ import { writeAtomic } from '../store/edits.ts'
 import { readInstalled } from '../store/installed.ts'
 import { dropOwnIn, type LocalMarketplace, localMarketplaces, ownIn, writeOwnIn } from '../store/local.ts'
 import { type Homes, homesOf } from '../store/paths.ts'
-import { REPO_NAME, readMarketplaceInfo, shownSource } from '../store/sources.ts'
+import { readMarketplaceInfo, REPO_NAME, shownSource } from '../store/sources.ts'
 import { readTone, tonedModes } from '../store/tone.ts'
 import { colorless } from '../terminals/osc.ts'
 import { linked } from '../tui/ansi.ts'
@@ -38,8 +38,8 @@ import {
   isPublic,
   proposalsFor,
   pushRepo,
-  type Repo,
   remoteOf,
+  type Repo,
   repoExists,
   repoText,
   repoUrl,

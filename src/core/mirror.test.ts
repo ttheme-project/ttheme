@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { argbFromHex, Hct } from '@material/material-color-utilities'
-import { CHROMA_LIFT, mirror, OLIVE_EXIT, olive } from './mirror.ts'
+import { CHROMA_LIFT, mirror, olive, OLIVE_EXIT } from './mirror.ts'
 
 const mami = {
   name: 'mami',

@@ -23,10 +23,10 @@ import { Toggle } from '@/components/ui/toggle'
 import type { KeyArt } from '@/lib/art'
 import {
   alsoIn,
-  type Category,
-  type CategorySlug,
   categoriesFrom,
+  type Category,
   categoryPath,
+  type CategorySlug,
   genresFrom,
   genresIn,
 } from '@/lib/categories'
@@ -35,12 +35,12 @@ import {
   BROWSE_PATH,
   FIRST_SORT,
   initOf,
-  MARKETPLACES_PATH,
   marketplacePath,
+  MARKETPLACES_PATH,
   palettePath,
+  searchText,
   type Shelf,
   type Sort,
-  searchText,
 } from '@/lib/gallery'
 import { BrandIcon, Icon, NewTab } from '@/lib/icons'
 import { artFor } from '@/lib/key-art'
@@ -49,7 +49,7 @@ import { json } from '@/lib/render'
 import { BUILTIN, type Theme } from '@/lib/themes'
 import { capitalize, cn } from '@/lib/utils'
 import { wearStyle } from '@/lib/wear'
-import { byWork, facetStyle, focusOf, leadOf, tileLook, WORN_FACETS, type WorkEntry } from '@/lib/works'
+import { byWork, facetStyle, focusOf, leadOf, tileLook, type WorkEntry, WORN_FACETS } from '@/lib/works'
 import { requestUrl } from '../../src/core/names.ts'
 import { CommandRow } from './command-row'
 import { MarketplaceFrame } from './marketplace-frame'

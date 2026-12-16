@@ -5,7 +5,7 @@ import { type Work, worldOrder } from '../core/commons.ts'
 import type { PaletteEntry } from '../core/manifest.ts'
 import { PaletteList } from './palette-list.ts'
 import { PalettePrompt } from './palette-prompt.ts'
-import { firstPalette, matchesPalette, type PickerScope, pickerRows, stepRow, workRows } from './palette-rows.ts'
+import { firstPalette, matchesPalette, pickerRows, type PickerScope, stepRow, workRows } from './palette-rows.ts'
 
 function entry(partial: Partial<PaletteEntry> & { name: string }): PaletteEntry {
   return {

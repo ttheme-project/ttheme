@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { contrast } from './color.ts'
-import { CURSOR_MIN, check } from './contrast.ts'
+import { check, CURSOR_MIN } from './contrast.ts'
 import { fixGate } from './fix.ts'
 
 const failing = {

@@ -1,7 +1,7 @@
 import { Pause, Play, RotateCcw } from 'lucide'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/lib/icons'
-import type { Frame, ListRow, Run as PinsRun, Role, Swatch } from '@/lib/pins-play'
+import type { Frame, ListRow, Role, Run as PinsRun, Swatch } from '@/lib/pins-play'
 import { json } from '@/lib/render'
 import { type Line, plain, type Run } from '@/lib/terminal'
 import { TabMark } from './tab-mark'

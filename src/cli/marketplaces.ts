@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } fr
 import { basename, join, relative } from 'node:path'
 import { parse } from 'smol-toml'
 import { messageOf } from '../core/caught.ts'
-import { aboutOf, type Commons, mergeWorks, WORKS_DIR, type Work, workKeys, workOf } from '../core/commons.ts'
+import { aboutOf, type Commons, mergeWorks, type Work, workKeys, workOf, WORKS_DIR } from '../core/commons.ts'
 import type { PaletteEntry } from '../core/manifest.ts'
 import { need } from '../core/need.ts'
 import { gateLines } from '../core/own.ts'
@@ -38,8 +38,8 @@ import {
   isRemote,
   localIdentity,
   MARKETPLACE_KEYS,
-  marketplaceSources,
   marketplacesOf,
+  marketplaceSources,
   OWNER_KEYS,
   parseSource,
   readTries,
@@ -51,7 +51,7 @@ import { pending } from '../tui/pending.ts'
 import { interactive } from '../tui/terminal.ts'
 import { EXIT, failureOf, InputError } from './answer.ts'
 import * as p from './ask.ts'
-import { attempt, type Fetched, failureLine, fetchMarketplace, storeMarketplace, updatesLine } from './refresh.ts'
+import { attempt, failureLine, type Fetched, fetchMarketplace, storeMarketplace, updatesLine } from './refresh.ts'
 import { commit, sync } from './sync.ts'
 
 const HANDLE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/

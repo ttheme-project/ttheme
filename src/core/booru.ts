@@ -1,21 +1,21 @@
 import { absolute, extension, records, type Suggestion, textOf, words } from './booru-parse.ts'
-import { chosen, SITES, siteNamed } from './booru-sites.ts'
+import { chosen, siteNamed, SITES } from './booru-sites.ts'
 import {
-  BLOCKS,
   type Block,
+  BLOCKS,
   type Credit,
   EXPOSED,
   FREE,
+  type Kind,
   KIND_TAGS,
   KINDS,
-  type Kind,
   MAX_PIXELS,
   type Named,
   type Narrow,
   PAGE,
   type Post,
-  RATINGS,
   type Rating,
+  RATINGS,
   type Rendition,
   ROLES,
   type Site,

@@ -9,7 +9,7 @@ import { build, type Fixture, PALETTES, PICTURED, reap, restore, shims, workDir 
 import type { Journey, Probe } from './journeys.ts'
 import { App, type Tab } from './model.ts'
 import { probe, type Recorder } from './probe.ts'
-import { CAPABILITIES, TERMS, type Term } from './terms.ts'
+import { CAPABILITIES, type Term, TERMS } from './terms.ts'
 
 const REPO = join(import.meta.dirname, '..', '..')
 const STAGGER_MS = 40
@@ -407,7 +407,7 @@ async function main(): Promise<void> {
       lanes.map(async (fixture, at) => {
         await Bun.sleep(at * STAGGER_MS)
 
-        for (let next = queue.findIndex((one) => one.term === fixture.term); next >= 0; ) {
+        for (let next = queue.findIndex((one) => one.term === fixture.term); next >= 0;) {
           const [walk] = queue.splice(next, 1)
 
           if (!walk) {

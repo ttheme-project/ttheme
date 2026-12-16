@@ -16,9 +16,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "jq -r '.tool_response.filePath // .tool_input.file_path' | { read -r f; [ \"$(git -C \"${f%/*}\" rev-parse --path-format=absolute --git-common-dir)\" = \"$(git -C \"$CLAUDE_PROJECT_DIR\" rev-parse --path-format=absolute --git-common-dir)\" ] || exit 0; bin=$(git -C \"${f%/*}\" rev-parse --show-toplevel)/node_modules/.bin || exit 0; case \"$f\" in *.ts|*.tsx|*.js|*.jsx) \"$bin/oxlint\" --fix \"$f\" >/dev/null; \"$bin/biome\" check --write \"$f\";; *.json|*.jsonc|*.css) \"$bin/biome\" check --write \"$f\";; esac; } 2>/dev/null || true",
+            "command": "jq -r '.tool_response.filePath // .tool_input.file_path' | { read -r f; [ \"$(git -C \"${f%/*}\" rev-parse --path-format=absolute --git-common-dir)\" = \"$(git -C \"$CLAUDE_PROJECT_DIR\" rev-parse --path-format=absolute --git-common-dir)\" ] || exit 0; bin=$(git -C \"${f%/*}\" rev-parse --show-toplevel)/node_modules/.bin || exit 0; case \"$f\" in *.ts|*.tsx|*.js|*.jsx) \"$bin/oxlint\" --fix \"$f\" >/dev/null; (cd \"${bin%/node_modules/.bin}\" && bun fmt \"$f\" >/dev/null);; *.json|*.jsonc|*.css) (cd \"${bin%/node_modules/.bin}\" && bun fmt \"$f\" >/dev/null);; esac; } 2>/dev/null || true",
             "timeout": 30,
-            "statusMessage": "oxlint and biome fixing..."
+            "statusMessage": "oxlint and bun fmt fixing..."
           },
           {
             "type": "command",

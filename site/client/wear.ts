@@ -1,5 +1,5 @@
 import type { Point } from '@/lib/facets'
-import { MODE_EVENT, type Mode, type Setting } from '@/lib/mode'
+import { type Mode, MODE_EVENT, type Setting } from '@/lib/mode'
 import { inMode, type Shade, type Theme } from '@/lib/themes'
 import {
   LABEL,

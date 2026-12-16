@@ -6,7 +6,7 @@ import { build, type Fixture, reap, restore, shims, workDir } from './parity/hom
 import type { Journey, Probe } from './parity/journeys.ts'
 import { App, type Tab } from './parity/model.ts'
 import { probe } from './parity/probe.ts'
-import { TERMS, type Term } from './parity/terms.ts'
+import { type Term, TERMS } from './parity/terms.ts'
 
 const REPO = join(import.meta.dirname, '..')
 const COSTS = join(import.meta.dirname, 'costs.tsv')

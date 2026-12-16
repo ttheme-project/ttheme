@@ -1,6 +1,6 @@
 import { builtinModules } from 'node:module'
 import { dirname, join, normalize } from 'node:path'
-import { type ModuleExportName, type Node, type Program, parseSync } from 'oxc-parser'
+import { type ModuleExportName, type Node, parseSync, type Program } from 'oxc-parser'
 
 type Field = Node | Node[] | string | number | boolean | bigint | null | undefined
 

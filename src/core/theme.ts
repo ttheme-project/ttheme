@@ -1,7 +1,7 @@
 import { parse } from 'smol-toml'
 import { SITES } from './booru-sites.ts'
 import { type Hex, isHex } from './color.ts'
-import { MODES, modeOf, otherOf } from './mode.ts'
+import { modeOf, MODES, otherOf } from './mode.ts'
 import { isRecord } from './record.ts'
 import { escaped, quoted } from './text.ts'
 

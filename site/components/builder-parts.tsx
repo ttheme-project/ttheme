@@ -40,8 +40,8 @@ import {
   type Rows,
   type RowView,
   type SeedRow,
-  type StatusView,
   slotVars,
+  type StatusView,
 } from '@/lib/builder-view'
 import { Icon } from '@/lib/icons'
 import type { Mode } from '@/lib/mode'

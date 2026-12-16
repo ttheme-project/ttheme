@@ -19,7 +19,7 @@ import {
   type Work,
   workFor,
 } from '../pictures/backdrop.ts'
-import { backgroundsDir, colorsOf, edgeBlocks, edgeOf, type Picture, paintFor, readStore } from '../pictures/store.ts'
+import { backgroundsDir, colorsOf, edgeBlocks, edgeOf, paintFor, type Picture, readStore } from '../pictures/store.ts'
 import { readAvailable } from '../store/available.ts'
 import { readInstalled, writeInstalled } from '../store/installed.ts'
 import { type Homes, homesOf } from '../store/paths.ts'

@@ -135,14 +135,12 @@ export function rowsOf(
   const shown = (slot: number) => !only || changed.has(slot) || open === slot
   const base = [0, 1, 2, 3].flatMap((slot) => (shown(slot) ? [row(slot)] : []))
 
-  const pairs = PAIRS.map(
-    (label, k): PairView => ({
-      label,
-      normal: row(4 + k),
-      bright: row(12 + k),
-      link: linked.has(12 + k) ? 'on' : 'off',
-    }),
-  ).filter((pair) => shown(pair.normal.slot) || shown(pair.bright.slot))
+  const pairs = PAIRS.map((label, k): PairView => ({
+    label,
+    normal: row(4 + k),
+    bright: row(12 + k),
+    link: linked.has(12 + k) ? 'on' : 'off',
+  })).filter((pair) => shown(pair.normal.slot) || shown(pair.bright.slot))
 
   return { base, pairs, empty: base.length === 0 && pairs.length === 0 }
 }

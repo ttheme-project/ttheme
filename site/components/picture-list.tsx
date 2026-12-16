@@ -1,4 +1,4 @@
-import { type SimpleIcon, siBluesky, siPatreon, siPixiv, siX } from 'simple-icons'
+import { siBluesky, type SimpleIcon, siPatreon, siPixiv, siX } from 'simple-icons'
 import { BrandIcon, NewTab } from '@/lib/icons'
 import type { Picture, PictureLink } from '@/lib/view-types'
 

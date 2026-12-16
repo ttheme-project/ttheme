@@ -1,5 +1,5 @@
 import type { Point } from '@/lib/facets'
-import { MODE_KEY, type Mode } from '@/lib/mode'
+import { type Mode, MODE_KEY } from '@/lib/mode'
 import { json } from '@/lib/render'
 import { faceOf, inMode, pair, type Shade, shades, type Theme } from '@/lib/themes'
 import { marksOf, tileSvg } from '../../src/core/mark.ts'

@@ -1,7 +1,7 @@
 import type { Hex } from './color.ts'
 import { passes, roleOf } from './contrast.ts'
 import { fixRoles, type Move } from './fix.ts'
-import { type Hued, hctHex, hctOf, type Solved, solve } from './hct.ts'
+import { hctHex, hctOf, type Hued, solve, type Solved } from './hct.ts'
 import { type Mode, modeOf, otherOf } from './mode.ts'
 import { need } from './need.ts'
 import type { Shade, Theme } from './theme.ts'

@@ -1,4 +1,4 @@
-import { CHOICES, type Choice } from '@/lib/choice'
+import { type Choice, CHOICES } from '@/lib/choice'
 import { respeculate } from './speculation'
 import { pressIn } from './ui/pressed'
 

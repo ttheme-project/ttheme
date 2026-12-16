@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Coloring } from '../core/backdrop-tone.ts'
-import { type Mode, SETTINGS, type Setting } from '../core/mode.ts'
+import { type Mode, type Setting, SETTINGS } from '../core/mode.ts'
 import { readAppearance } from './appearance.ts'
 
 export const BLOCK_BEGIN = '# ttheme begin'

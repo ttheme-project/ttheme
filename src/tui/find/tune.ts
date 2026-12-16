@@ -6,8 +6,8 @@ import {
   orbitLit,
   resized,
   STRIP,
-  type StripFit,
   stripFirst,
+  type StripFit,
   stripFit,
   TUNE,
   TUNE_COLORINGS,
@@ -26,7 +26,7 @@ import { cut } from '../line.ts'
 import { MARKS, open } from '../style.ts'
 import type { LinkKeys } from './credits.ts'
 import { credits, linkFocus } from './credits.ts'
-import { B, beat, D, type FindLine, findHovers, frameBox, HEAVY, lineOf, ROUND, type Seen } from './draw.ts'
+import { B, beat, D, findHovers, type FindLine, frameBox, HEAVY, lineOf, ROUND, type Seen } from './draw.ts'
 import { SAMPLE_REACH, STRIP_ID, TUNE_PER_ROW } from './layout.ts'
 import { loaderFade } from './loader.ts'
 import { pictureBusy, redrawing } from './notes.ts'

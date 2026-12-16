@@ -25,18 +25,16 @@ export function starts(): Start[] {
     const lead = leadOf(shelf)
     const work = shelf.work && { name: shelf.work.name, native: shelf.work.native, lang: shelf.work.lang }
 
-    return shelf.themes.map(
-      (theme): Start => ({
-        name: theme.id,
-        draft: draftOf(entryOf.get(theme) as PaletteEntry, theme.id),
-        shelf: shelf.key,
-        work,
-        publisher: theme.marketplace,
-        lead: work !== null && theme === lead,
-        words: searchText(theme),
-        mark: markOf(theme.background, theme.foreground, theme.cursor, theme.selectionBackground),
-      }),
-    )
+    return shelf.themes.map((theme): Start => ({
+      name: theme.id,
+      draft: draftOf(entryOf.get(theme) as PaletteEntry, theme.id),
+      shelf: shelf.key,
+      work,
+      publisher: theme.marketplace,
+      lead: work !== null && theme === lead,
+      words: searchText(theme),
+      mark: markOf(theme.background, theme.foreground, theme.cursor, theme.selectionBackground),
+    }))
   })
 }
 

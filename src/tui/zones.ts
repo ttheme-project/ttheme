@@ -1,7 +1,7 @@
 import { isRecord } from '../core/record.ts'
 import { cells, characters } from '../core/text.ts'
 import { type Piece, pieces, sequenceAt } from './ansi.ts'
-import { LOOKS, type Look, RESET } from './style.ts'
+import { type Look, LOOKS, RESET } from './style.ts'
 
 export type Target = { readonly kind: string } | string
 

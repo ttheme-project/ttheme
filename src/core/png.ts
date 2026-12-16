@@ -74,7 +74,7 @@ interface Chunk {
 function chunksOf(png: Buffer): Chunk[] {
   const chunks: Chunk[] = []
 
-  for (let at = SIGNATURE.length; at + 8 <= png.length; ) {
+  for (let at = SIGNATURE.length; at + 8 <= png.length;) {
     const end = at + 12 + png.readUInt32BE(at)
 
     chunks.push({

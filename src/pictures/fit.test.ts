@@ -3,7 +3,7 @@ import { test } from 'node:test'
 
 import { SITES } from '../core/booru-sites.ts'
 import type { Post, Site } from '../core/booru-terms.ts'
-import { fitOrder, interleave, type Pick, paletteMatch } from './fit.ts'
+import { fitOrder, interleave, paletteMatch, type Pick } from './fit.ts'
 
 const site = (key: string) => SITES.find((s) => s.key === key) as Site
 const frame = { w: 1600, h: 1000 }

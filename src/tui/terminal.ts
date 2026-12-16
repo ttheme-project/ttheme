@@ -1,5 +1,5 @@
 import type { Readable, Writable } from 'node:stream'
-import { type SIGNALS, Signalled } from '../core/cancelled.ts'
+import { Signalled, type SIGNALS } from '../core/cancelled.ts'
 import { mark, tracing } from '../core/trace.ts'
 import { type Cell, type Inbound, KEYBOARD_QUERY, Keys, type Mouse } from './keys.ts'
 

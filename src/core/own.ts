@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { basename } from 'node:path'
 import { brotliCompressSync, brotliDecompressSync, deflateRawSync, inflateRawSync } from 'node:zlib'
 import { messageOf } from './caught.ts'
-import { readWork, WORKS_DIR, type Work } from './commons.ts'
+import { readWork, type Work, WORKS_DIR } from './commons.ts'
 import { boundOf, GATE_RULES, measure, missedRules, shownOf } from './contrast.ts'
 import {
   checked,
@@ -13,15 +13,15 @@ import {
   opened,
   paletteToml,
   readOwnText,
-  SUM,
   sealed,
   smallest,
+  SUM,
   UNPACKED,
 } from './draft.ts'
 import { type PaletteEntry, paletteEntry, toTheme } from './manifest.ts'
 import { need } from './need.ts'
 import type { Colors } from './seeds.ts'
-import { readSet, SETS_DIR, type SetPalette } from './sets.ts'
+import { readSet, type SetPalette, SETS_DIR } from './sets.ts'
 import { quoted } from './text.ts'
 import { nameIn, nameProblem, slugProblem, table as tableOf, themeOf, toml } from './theme.ts'
 

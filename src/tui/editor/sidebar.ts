@@ -15,7 +15,7 @@ import {
 } from '../../messages/tui/builder.ts'
 import { spread } from '../ansi.ts'
 import { keysBox } from '../help.ts'
-import { boxEdge, boxed, keyAfter, pillOf } from '../parts.ts'
+import { boxed, boxEdge, keyAfter, pillOf } from '../parts.ts'
 import { MARKS, type Paint } from '../style.ts'
 import { keyZone } from '../zones.ts'
 import { ansiLabels, baseRow, boxWidth, pairRow } from './cells.ts'

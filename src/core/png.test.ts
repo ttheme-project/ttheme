@@ -170,7 +170,7 @@ function without(png: Uint8Array, kind: string): Uint8Array {
   const bytes = Buffer.from(png)
   const kept: Buffer[] = [bytes.subarray(0, 8)]
 
-  for (let at = 8; at + 12 <= bytes.length; ) {
+  for (let at = 8; at + 12 <= bytes.length;) {
     const end = at + 12 + bytes.readUInt32BE(at)
 
     if (bytes.toString('latin1', at + 4, at + 8) !== kind) {

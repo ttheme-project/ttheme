@@ -25,10 +25,10 @@ import {
   type Lines,
   OBSERVED_ZSH,
   type Ranges,
-  REPO,
-  type ReachMap,
   ranges,
+  type ReachMap,
   readMap,
+  REPO,
   snapshotTree,
   writeMap,
 } from './reach.ts'

@@ -232,15 +232,7 @@ export interface FinderView {
 }
 
 export interface FindView
-  extends PaintView,
-    SettingsView,
-    BoardsView,
-    TagsView,
-    InstallsView,
-    TrialView,
-    ThumbsView,
-    AccountView,
-    FinderView {}
+  extends PaintView, SettingsView, BoardsView, TagsView, InstallsView, TrialView, ThumbsView, AccountView, FinderView {}
 
 export type Owns<Slice> = Readonly<FindView> & Slice
 

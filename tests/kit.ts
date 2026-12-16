@@ -6,7 +6,7 @@ import { renderFind } from '../src/tui/find/screen.ts'
 import type { FindView } from '../src/tui/find/types.ts'
 import { Help, keysBox, type Legend, type Topic } from '../src/tui/help.ts'
 import { type Standing, standingLine } from '../src/tui/notice.ts'
-import { boxEdge, boxed, boxTitle, buttonOf, checkOf, moreOf } from '../src/tui/parts.ts'
+import { boxed, boxEdge, boxTitle, buttonOf, checkOf, moreOf } from '../src/tui/parts.ts'
 import { MARKS, painter, SPINNER } from '../src/tui/style.ts'
 
 const p = painter(!process.env.NO_COLOR)

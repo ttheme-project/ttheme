@@ -4,6 +4,19 @@ import { test } from 'node:test'
 import { cpuClock } from '../../tests/cpu.ts'
 import { fetchBytes, fetchLent, fetchPosts, redirected, retryAfter } from '../pictures/booru-net.ts'
 import {
+  parseCount,
+  parseCounts,
+  parseDanbooru,
+  parseMoebooru,
+  parseSuggestions,
+  parseTagList,
+  parseZerochan,
+  parseZerochanCount,
+  parseZerochanPage,
+} from './booru-parse.ts'
+import { cutoutMap, hostMap, originHost, SITES } from './booru-sites.ts'
+import type { Site } from './booru-terms.ts'
+import {
   blockSet,
   exposed,
   hidden,
@@ -24,19 +37,6 @@ import {
   tagList,
   tagsOf,
 } from './booru.ts'
-import {
-  parseCount,
-  parseCounts,
-  parseDanbooru,
-  parseMoebooru,
-  parseSuggestions,
-  parseTagList,
-  parseZerochan,
-  parseZerochanCount,
-  parseZerochanPage,
-} from './booru-parse.ts'
-import { cutoutMap, hostMap, originHost, SITES } from './booru-sites.ts'
-import type { Site } from './booru-terms.ts'
 
 const { preconnect } = fetch
 

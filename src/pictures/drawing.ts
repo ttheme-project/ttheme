@@ -5,14 +5,14 @@ import { holds } from '../core/need.ts'
 import type { Edge } from '../core/picture-panel.ts'
 import {
   alphaBox,
-  type Box,
   blur,
+  type Box,
   type Mask,
   type Plane,
   quantize,
-  type Rgba,
   resample,
   resamplePlane,
+  type Rgba,
   transparency,
 } from '../core/png.ts'
 import { CLOSED, paperOf, type Sides, sidesOf, stickered } from '../core/sticker.ts'

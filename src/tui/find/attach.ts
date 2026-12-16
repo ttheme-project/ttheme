@@ -6,8 +6,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { inflateSync } from 'node:zlib'
-import { KEY_SPAN } from '../../core/booru.ts'
 import { AGENT, MAX_PIXELS, type Site } from '../../core/booru-terms.ts'
+import { KEY_SPAN } from '../../core/booru.ts'
 import { jpegSize } from '../../core/jpeg.ts'
 import { isPng, pngHead } from '../../core/png.ts'
 import * as say from '../../messages/tui/find-own.ts'
@@ -146,7 +146,7 @@ function profileOf(bytes: Uint8Array): Buffer | undefined {
   const data = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)
 
   if (isPng(bytes)) {
-    for (let at = 8; at + 12 <= data.length; ) {
+    for (let at = 8; at + 12 <= data.length;) {
       const size = data.readUInt32BE(at)
       const kind = data.toString('latin1', at + 4, at + 8)
 
@@ -172,7 +172,7 @@ function profileOf(bytes: Uint8Array): Buffer | undefined {
 
   const parts: Buffer[] = []
 
-  for (let at = 2; at + 4 <= data.length && data[at] === 0xff && data[at + 1] !== 0xda; ) {
+  for (let at = 2; at + 4 <= data.length && data[at] === 0xff && data[at + 1] !== 0xda;) {
     const length = data.readUInt16BE(at + 2)
 
     if (data[at + 1] === 0xe2 && data.toString('latin1', at + 4, at + 16) === 'ICC_PROFILE\0') {

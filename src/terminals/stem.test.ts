@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { STEM_RULES, stem } from '../core/theme.ts'
+import { stem, STEM_RULES } from '../core/theme.ts'
 import { ROOT } from '../root.ts'
 import { stemLua, stemPython, stemZsh } from './emit/stem.ts'
 

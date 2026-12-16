@@ -8,7 +8,7 @@ import { skippedTooLarge, skippedTooMany, skippedUnread } from '../messages/show
 import { reach } from '../store/available.ts'
 import type { Listed, ListedPalette, ListedWork, Shown } from '../store/marketplace-index.ts'
 import { TOPIC } from '../store/sources.ts'
-import { type Found, factsIn, foundIn, type RepoFacts } from './github.ts'
+import { factsIn, type Found, foundIn, type RepoFacts } from './github.ts'
 import { fetchArchive, fromArchive } from './refresh.ts'
 
 const ONE_LISTED_MOST = 300

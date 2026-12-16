@@ -1,9 +1,9 @@
-import { aboutIn, aboutOf, leadOf, type Shelves, shelvesOf, type Work, wordsOf, worksFor } from '../core/commons.ts'
+import { aboutIn, aboutOf, leadOf, type Shelves, shelvesOf, wordsOf, type Work, worksFor } from '../core/commons.ts'
 import type { PaletteEntry } from '../core/manifest.ts'
 import { need } from '../core/need.ts'
 import { containsText } from '../core/text.ts'
 import { OFFICIAL, publisherOf, slugOf } from '../core/theme.ts'
-import { LOOKS, type Look } from './style.ts'
+import { type Look, LOOKS } from './style.ts'
 import { zone } from './zones.ts'
 
 export type PickerRow =
@@ -36,10 +36,7 @@ export interface Extra {
 }
 
 export type Row<X extends Extra = Extra> =
-  | PickerRow
-  | { kind: 'all'; count: number }
-  | { kind: 'rule' }
-  | { kind: 'extra'; extra: X }
+  PickerRow | { kind: 'all'; count: number } | { kind: 'rule' } | { kind: 'extra'; extra: X }
 
 export type PickerScope = 'palette' | 'work'
 

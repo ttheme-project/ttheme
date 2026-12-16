@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { cpuClock } from '../../tests/cpu.ts'
 import type { Work } from './commons.ts'
-import { type NameHit, namedWorks, paletteNameOf, requestUrl, slugOfTag, unqualified } from './names.ts'
+import { namedWorks, type NameHit, paletteNameOf, requestUrl, slugOfTag, unqualified } from './names.ts'
 
 const works: Work[] = [
   {

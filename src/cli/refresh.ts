@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, utimesSync } from 'node:fs'
 import { messageOf } from '../core/caught.ts'
-import { WORKS_DIR, type Work } from '../core/commons.ts'
+import { type Work, WORKS_DIR } from '../core/commons.ts'
 import { freshnessOf, REFRESH_AFTER, RETRY_AFTER } from '../core/freshness.ts'
 import type { PaletteEntry } from '../core/manifest.ts'
 import { SETS_DIR } from '../core/sets.ts'
@@ -23,11 +23,11 @@ import {
   commonsDue,
   isOfficial,
   Missing,
-  type ReadMarketplace,
   reach,
   readArchive,
   readBundled,
   readCachedArchive,
+  type ReadMarketplace,
   readMarketplaces,
   refreshCommons,
   updatesOf,

@@ -1,5 +1,5 @@
 import { COMMANDS, sectionTitle } from '@/lib/commands'
-import { DOC_PAGES, DOCS, DOCS_HOME, DOCS_PATH, type DocPage, guideOf, type Made, sourceOf } from '@/lib/docs'
+import { DOC_PAGES, type DocPage, DOCS, DOCS_HOME, DOCS_PATH, guideOf, type Made, sourceOf } from '@/lib/docs'
 import { BROWSE_PATH, MARKETPLACES_PATH, NPM_URL, palettesPath, REPO_URL } from '@/lib/gallery'
 import { ORIGIN } from '@/lib/seo'
 import { SETTING_GROUPS } from '@/lib/settings'

@@ -1,4 +1,4 @@
-import { layoutOf, paneLines, VERSIONS, validSpot } from '../../core/builder-layout.ts'
+import { layoutOf, paneLines, validSpot, VERSIONS } from '../../core/builder-layout.ts'
 import { need } from '../../core/need.ts'
 import { colorsOf } from '../../core/slots.ts'
 import { fit } from '../ansi.ts'

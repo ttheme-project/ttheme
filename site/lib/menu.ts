@@ -1,5 +1,5 @@
 import type { KeyArt } from '@/lib/art'
-import { type Category, categoriesFrom, categoryPath, GENRE_KEY, genresFrom, genresIn } from '@/lib/categories'
+import { categoriesFrom, type Category, categoryPath, GENRE_KEY, genresFrom, genresIn } from '@/lib/categories'
 import type { WorkEntry } from '@/lib/works'
 
 export interface MenuArt {

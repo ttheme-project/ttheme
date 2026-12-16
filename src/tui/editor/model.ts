@@ -6,7 +6,7 @@ import { need } from '../../core/need.ts'
 import { type Colors, grow, nudge, SEED_FIELDS, SEEDS, type Seeds } from '../../core/seeds.ts'
 import { BASE, colorsOf, type Format, gatedOf, listOf, misses, PAIRS, slotLabel } from '../../core/slots.ts'
 import { characters, inert } from '../../core/text.ts'
-import { type Partner, parseColor, partnerOf } from '../../core/tune.ts'
+import { parseColor, type Partner, partnerOf } from '../../core/tune.ts'
 import type { Copied } from '../../messages/clip.ts'
 import {
   alreadyPasses,

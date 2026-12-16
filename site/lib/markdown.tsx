@@ -12,7 +12,7 @@ import {
   TriangleAlert,
 } from 'lucide'
 import { Marked, Renderer, type Token, type Tokens } from 'marked'
-import { type SimpleIcon, siGithub, siNpm, siX } from 'simple-icons'
+import { siGithub, type SimpleIcon, siNpm, siX } from 'simple-icons'
 import { ChoiceRow, CommandRow, TABBED, type Tabbed } from '@/components/command-row'
 import { DocIconTile } from '@/components/doc-icon'
 import { HeadingAnchor } from '@/components/heading-anchor'

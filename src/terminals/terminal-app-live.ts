@@ -11,8 +11,8 @@ import { rewrite } from '../store/edits.ts'
 import { readInstalled } from '../store/installed.ts'
 import type { Homes } from '../store/paths.ts'
 import { colorless, paletteOsc, queryTerminalColors, restoreOsc, specColors } from './osc.ts'
-import { type Live, SETTLE_MS, sendColors } from './terminal.ts'
 import { canvasFor, heldIn, terminalPictures, terminalProfile, terminalScript, windowOf } from './terminal-app.ts'
+import { type Live, sendColors, SETTLE_MS } from './terminal.ts'
 
 type Env = Record<string, string | undefined>
 

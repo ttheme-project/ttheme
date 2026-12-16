@@ -1,14 +1,13 @@
 import { type Hex, rgb } from '../../core/color.ts'
 import { need } from '../../core/need.ts'
 import type { Rgba } from '../../core/png.ts'
-import type { Chart, Mock, Name, Piece } from './art.ts'
 import {
   ART_Z,
+  blend,
   BODY_Z,
   type Box,
-  blend,
-  type Cell,
   canvas,
+  type Cell,
   clamp,
   hairOf,
   inside,
@@ -22,6 +21,7 @@ import {
   TABS_Z,
   toSegment,
 } from './art-canvas.ts'
+import type { Chart, Mock, Name, Piece } from './art.ts'
 
 export const LIGHTS: Hex[] = ['#ff5f57', '#febc2e', '#28c840']
 

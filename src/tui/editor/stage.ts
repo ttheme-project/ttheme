@@ -4,8 +4,8 @@ import {
   layoutOf,
   lights,
   paneLines,
-  type Tile,
   tabNames,
+  type Tile,
   usesSlot,
   type validSpot,
 } from '../../core/builder-layout.ts'
@@ -15,9 +15,9 @@ import type { Colors } from '../../core/seeds.ts'
 import { cells } from '../../core/text.ts'
 import { cap } from '../keycaps.ts'
 import { BG_RESET, open, type Paint, surfaceOf } from '../style.ts'
-import type { Mock } from './art.ts'
 import type { Box } from './art-canvas.ts'
 import { LIGHTS } from './art-stage.ts'
+import type { Mock } from './art.ts'
 import type { Area } from './backdrop.ts'
 import { type Cellrow, crop, type Piece, widthOf } from './cells.ts'
 import type { Editing } from './model.ts'

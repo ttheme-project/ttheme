@@ -6,9 +6,9 @@ import {
   ANSI_SHORT,
   confusionNote,
   driftNote,
+  editorWords as words,
   lookalikeNote,
   outsideNote,
-  editorWords as words,
 } from '../../messages/tui/editor-screen.ts'
 import { spread } from '../ansi.ts'
 import { SEP } from '../parts.ts'

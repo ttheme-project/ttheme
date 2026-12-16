@@ -1,5 +1,5 @@
-import { COMMANDS, type Command, sectionId, sectionTitle } from '@/lib/commands'
-import { bodyOf, DOCS_HOME, type DocPage, guideOf, homeBody } from '@/lib/docs'
+import { type Command, COMMANDS, sectionId, sectionTitle } from '@/lib/commands'
+import { bodyOf, type DocPage, DOCS_HOME, guideOf, homeBody } from '@/lib/docs'
 import type { Facts } from '@/lib/facts'
 import { renderInline } from '@/lib/markdown'
 import { SETTING_GROUPS } from '@/lib/settings'

@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { postRef } from '../../core/booru.ts'
 import { SITES } from '../../core/booru-sites.ts'
 import type { Post, Site } from '../../core/booru-terms.ts'
+import { postRef } from '../../core/booru.ts'
 import { need } from '../../core/need.ts'
 import * as say from '../../messages/tui/find-own.ts'
 import { writeAtomic } from '../../store/edits.ts'
@@ -14,9 +14,9 @@ import {
   type Clip,
   type Got,
   Grabber,
-  LOCAL,
   type Loaded,
   loadRef,
+  LOCAL,
   localId,
   normalize,
   pastedRefs,

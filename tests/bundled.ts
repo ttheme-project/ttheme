@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { type Bundled, builtinPath, writeCommons } from '../src/store/available.ts'
+import { builtinPath, type Bundled, writeCommons } from '../src/store/available.ts'
 import { type Homes, ttData } from '../src/store/paths.ts'
 
 export function writeBundled(homes: Homes, { builtin, commons }: Bundled): void {

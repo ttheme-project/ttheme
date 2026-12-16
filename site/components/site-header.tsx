@@ -9,7 +9,7 @@ import { GitHubLink } from './github-link'
 import { Mark, MouthSpot } from './mark'
 import { ModeSwitch } from './mode-switch'
 import { NAV_DRAWER, NavDrawer } from './nav-drawer'
-import { BrowseMenu, BuilderMenu, DocsMenu, MENUS, type MenuKey, NAV_ANCHOR } from './site-menus'
+import { BrowseMenu, BuilderMenu, DocsMenu, type MenuKey, MENUS, NAV_ANCHOR } from './site-menus'
 import { SiteSearch } from './site-search'
 import { Wordmark } from './wordmark'
 

@@ -20,8 +20,8 @@ import {
   imageDropped,
   imageEdged,
   imageFlattenUsage,
-  imageShowNeedsKey,
   imageShown,
+  imageShowNeedsKey,
   imageUnknownAction,
 } from '../messages/images.ts'
 import { dropImage, showImage } from '../pictures/backdrop.ts'

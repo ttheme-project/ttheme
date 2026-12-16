@@ -13,8 +13,8 @@ import { removeLuaBlock, upsertLuaBlock, weztermBlock } from '../terminals/wezte
 import { homesOf } from './paths.ts'
 import {
   blurOf,
-  CONFIG_SETTINGS,
   coloringFor,
+  CONFIG_SETTINGS,
   configFile,
   configTemplate,
   GENERATED,

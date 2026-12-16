@@ -92,14 +92,12 @@ export function tabLines(theme: Theme): Line[] {
       '«3»ff9cb92«» Pin palettes to directories',
     ]),
     prompted(`grep -H '^cursor' ${file}`),
-    ...[theme.cursor, theme.other.cursor].map(
-      (cursor): Line => [
-        { text: file, t: 9, g: 0 },
-        { text: ':', t: 10, g: 0 },
-        { text: 'cursor', t: 5, g: 0, bold: true },
-        plain(` = "${cursor}"`),
-      ],
-    ),
+    ...[theme.cursor, theme.other.cursor].map((cursor): Line => [
+      { text: file, t: 9, g: 0 },
+      { text: ':', t: 10, g: 0 },
+      { text: 'cursor', t: 5, g: 0, bold: true },
+      plain(` = "${cursor}"`),
+    ]),
     ...linesOf([
       `${TAB_PROMPT}ls -F`,
       '«B4»shell/«»  «B4»themes/«»  «B2»setup.sh*«»  «6»zshrc@«»  todo.md',

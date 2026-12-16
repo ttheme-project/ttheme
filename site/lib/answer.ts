@@ -1,7 +1,7 @@
 import type { FoundWork } from '@/lib/found'
 import type { NamesAnswer } from '@/lib/names'
 import type { Work } from '../../src/core/commons.ts'
-import { type NameHit, namedWorks, paletteNameOf, requestUrl } from '../../src/core/names.ts'
+import { namedWorks, type NameHit, paletteNameOf, requestUrl } from '../../src/core/names.ts'
 
 export function answerOf(
   query: string,

@@ -6,8 +6,8 @@ import { colorless } from '../../src/terminals/osc.ts'
 import { pending } from '../../src/tui/pending.ts'
 import { affected, chosen } from './affected.ts'
 import {
-  type Column,
   cellValue,
+  type Column,
   explained,
   type Facts,
   type Gap,
@@ -29,7 +29,7 @@ import {
   writeTable,
 } from './facts.ts'
 import { build, type Fixture, reap, restore, shims, tools, workDir } from './home.ts'
-import { JOURNEYS, type Journey } from './journeys.ts'
+import { type Journey, JOURNEYS } from './journeys.ts'
 import { App, SETTLES } from './model.ts'
 import { probe, type Recorder } from './probe.ts'
 import {
@@ -47,7 +47,7 @@ import {
   type WalkReach,
   writeMap,
 } from './reach.ts'
-import { CAPABILITIES, type Capability, REFERENCE, TERMS, type Term } from './terms.ts'
+import { CAPABILITIES, type Capability, REFERENCE, type Term, TERMS } from './terms.ts'
 
 const REPO = join(import.meta.dirname, '..', '..')
 const STAGGER_MS = 40

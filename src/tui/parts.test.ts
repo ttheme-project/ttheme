@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { test } from 'node:test'
 import { shellFunction } from '../../tests/shell.ts'
-import { boxEdge, boxed } from './parts.ts'
+import { boxed, boxEdge } from './parts.ts'
 import { painter } from './style.ts'
 
 const p = painter(false)

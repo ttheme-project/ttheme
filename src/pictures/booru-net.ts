@@ -1,11 +1,14 @@
 import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { profilesOf } from '../core/artists.ts'
+import { extension, parseSuggestions, parseTagList, type Suggestion } from '../core/booru-parse.ts'
+import { SITES } from '../core/booru-sites.ts'
+import { accountOf, AGENT, agentFor, type Credit, PAGE, type Post, type Site } from '../core/booru-terms.ts'
 import {
   credit,
+  lend,
   LENDER,
   type Lent,
-  lend,
   lentUrl,
   parseArtistUrls,
   parseLent,
@@ -13,9 +16,6 @@ import {
   sourcePage,
   uncredited,
 } from '../core/booru.ts'
-import { extension, parseSuggestions, parseTagList, type Suggestion } from '../core/booru-parse.ts'
-import { SITES } from '../core/booru-sites.ts'
-import { AGENT, accountOf, agentFor, type Credit, PAGE, type Post, type Site } from '../core/booru-terms.ts'
 import { need } from '../core/need.ts'
 import { pngHead } from '../core/png.ts'
 import { isRecord } from '../core/record.ts'

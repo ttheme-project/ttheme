@@ -20,8 +20,8 @@ import type { Wired } from '../core/terminals.ts'
 import { writeInstalled } from '../store/installed.ts'
 import { homesOf } from '../store/paths.ts'
 import { warpTheme, warpThemeFile } from './emit/warp.ts'
-import { WARP_SPACED, warpBasePath, warpSettings, warpThemeOf, warpThemes, warpThemeValue } from './warp.ts'
 import { WARP_SETTLE, warpInstalled, warpLive } from './warp-live.ts'
+import { WARP_SPACED, warpBasePath, warpSettings, warpThemeOf, warpThemes, warpThemeValue } from './warp.ts'
 
 const env = { TERM_PROGRAM: 'WarpTerminal' }
 

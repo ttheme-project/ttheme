@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { SHELLS, type Shell } from '../core/shell.ts'
+import { type Shell, SHELLS } from '../core/shell.ts'
 import type { Host } from '../store/host.ts'
 import { LAYER, MANAGED } from '../store/wiring.ts'
 

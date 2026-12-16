@@ -39,12 +39,16 @@ description = "typecheck"
 run = "tsc --noEmit"
 
 [tasks.lint]
-description = "biome lint + format check + import order, then oxlint with the vendored anti-slop rules and, over src/ and tests/, the rules that read types (oxlint-tsgolint)"
-run = "biome check . && oxlint"
+description = "biome lint, then oxlint with the vendored anti-slop rules and, over src/ and tests/, the rules that read types (oxlint-tsgolint)"
+run = "biome lint && oxlint"
+
+[tasks.fmt]
+description = "bun fmt --check: the layout and import order bunfig.toml's [fmt] sets"
+run = "bun fmt --check"
 
 [tasks.format]
-description = "apply oxlint's fixes, then biome's"
-run = "oxlint --fix && biome check --write ."
+description = "apply oxlint's fixes, then bun fmt"
+run = "oxlint --fix && bun fmt"
 
 [tasks.slop]
 description = "oxlint alone: the vendored anti-slop rules and the rules that read types"
@@ -382,12 +386,12 @@ echo "$tag is published, but npm does not serve it yet — it usually does withi
 '''
 
 [tasks."ci:checks"]
-description = "the ci workflow's small checks in one job, every failure listed: the commit subjects, lint, types, the node bundle and the site; the unit tests, ci:shells and the parity walk run in jobs of their own"
-depends = ["commits", "lint", "check", "bin:check", "site:check"]
+description = "the ci workflow's small checks in one job, every failure listed: the commit subjects, lint, layout, types, the node bundle and the site; the unit tests, ci:shells and the parity walk run in jobs of their own"
+depends = ["commits", "lint", "fmt", "check", "bin:check", "site:check"]
 
 [tasks."ci:site"]
 description = "what the pre-push hook checks in place of ci, and the ci workflow in place of ci:checks, ci:shells and parity, when a push changes only what tests/lane leaves out (site/, docs/, Markdown and the instruction files): the commit subjects, lint, site:check and the tests that read those files"
-depends = ["commits", "lint", "site:check", "test ./site ./tests/agents.test.ts ./src/terminals/index.test.ts"]
+depends = ["commits", "lint", "fmt", "site:check", "test ./site ./tests/agents.test.ts ./src/terminals/index.test.ts"]
 
 [tasks."ci:shells"]
 description = "the ci workflow's checks that drive a real zsh through a pty or tmux and wait on what it draws: shell:check but the latency parts, the TUI screens and the cost ratchet, in a job of their own so the compilers in ci:checks never starve their waits; shell:latency has a job of its own, whose 5 s bound for a first prompt a runner shared with all of these overran"

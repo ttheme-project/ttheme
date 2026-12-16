@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
-import { MODES, type Mode } from '../core/mode.ts'
+import { type Mode, MODES } from '../core/mode.ts'
 import { writeAtomic } from './edits.ts'
 import type { Host } from './host.ts'
 import { stateRoot } from './paths.ts'

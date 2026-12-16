@@ -1,19 +1,19 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { messageOf } from '../core/caught.ts'
-import { WORKS_DIR, type Work } from '../core/commons.ts'
+import { type Work, WORKS_DIR } from '../core/commons.ts'
 import type { PaletteEntry } from '../core/manifest.ts'
 import { need } from '../core/need.ts'
 import {
   marketplaceLayout,
-  type Report,
   readMarketplaceFiles,
   readWorkFiles,
+  type Report,
   type SetFile,
   type WorkFile,
   workLayout,
 } from '../core/own.ts'
-import { type Block, SETS_DIR, setBlocks, setNameFor, subjectFor, withPalette } from '../core/sets.ts'
+import { type Block, setBlocks, setNameFor, SETS_DIR, subjectFor, withPalette } from '../core/sets.ts'
 import { escaped } from '../core/text.ts'
 import { type Identity, isBuiltin, marketplaceId, publisherOf, slugOf, tailFor, tailOf } from '../core/theme.ts'
 import { writeAtomic } from './edits.ts'

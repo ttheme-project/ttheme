@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import type { PaletteEntry } from '../core/manifest.ts'
-import { MODES, SETTINGS, type Setting } from '../core/mode.ts'
+import { MODES, type Setting, SETTINGS } from '../core/mode.ts'
 import { need } from '../core/need.ts'
 import {
   detectTerminal,
@@ -11,8 +11,8 @@ import {
   isKnown,
   isWired,
   type Terminal,
-  type Traits,
   terminalName,
+  type Traits,
   traitsOf,
   type Wired,
 } from '../core/terminals.ts'
@@ -31,8 +31,8 @@ import {
   paletteOsc,
   queryTerminalColors,
   restoreOsc,
-  SLOT_CODES,
   schemeOsc,
+  SLOT_CODES,
   specColors,
   type Texts,
 } from './osc.ts'

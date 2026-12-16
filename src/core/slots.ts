@@ -12,8 +12,8 @@ import {
   offRole,
   type Readable,
   ROLE_HUES,
-  ROLES,
   roleOf,
+  ROLES,
 } from './contrast.ts'
 import { need } from './need.ts'
 import { type Colors, SEEDS } from './seeds.ts'

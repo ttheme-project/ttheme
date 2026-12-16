@@ -1,5 +1,5 @@
 import { pathToFileURL } from 'node:url'
-import { creditLine, linksOf, type Profile, pagesOf, safeUrl } from '../../core/artists.ts'
+import { creditLine, linksOf, pagesOf, type Profile, safeUrl } from '../../core/artists.ts'
 import { ratingOf, rendition, sourcePage } from '../../core/booru.ts'
 import { TUNE } from '../../core/picture-panel.ts'
 import * as say from '../../messages/tui/find.ts'

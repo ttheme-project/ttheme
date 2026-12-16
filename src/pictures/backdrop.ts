@@ -16,11 +16,11 @@ import {
   isPng,
   pngHead,
   quantize,
-  type Rgba,
   retone,
+  type Rgba,
 } from '../core/png.ts'
 import { STICKERING } from '../core/sticker.ts'
-import { stem as fileStem, POSITIONS, type SharedPicture } from '../core/theme.ts'
+import { POSITIONS, type SharedPicture, stem as fileStem } from '../core/theme.ts'
 import { writeAtomic } from '../store/edits.ts'
 import type { DataHome } from '../store/paths.ts'
 import { MATTING } from './cutout.ts'
@@ -33,24 +33,22 @@ import {
   forget,
   heldBy,
   lay,
-  ORIGINALS,
   type Origin,
   type Original,
+  ORIGINALS,
   type Picture,
   rackIn,
   readStore,
   readText,
-  type Store,
   save,
   stemFiles,
   stickerFor,
+  type Store,
 } from './store.ts'
 import { inkFiles, laid, type Made, made, stemOf, thumbFile, thumbFiles } from './thumbs.ts'
 
 export type Standing =
-  | { drawn: 'never'; source: boolean }
-  | { drawn: 'tinted'; tone: Hex; light: boolean }
-  | { drawn: 'original' }
+  { drawn: 'never'; source: boolean } | { drawn: 'tinted'; tone: Hex; light: boolean } | { drawn: 'original' }
 
 export function standingOf(picture: Picture): Standing {
   if (coloringOf(picture) === 'original') {

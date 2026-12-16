@@ -7,11 +7,11 @@ import {
   GRACE,
   type Interaction,
   type Mark,
-  type Proc,
   parseMarks,
   parseShots,
-  QUIET,
+  type Proc,
   quantile,
+  QUIET,
   type Segment,
   type Step,
 } from './analyze.ts'

@@ -1,4 +1,4 @@
-import { type SimpleIcon, siCreativecommons, siDeviantart, siX } from 'simple-icons'
+import { siCreativecommons, siDeviantart, type SimpleIcon, siX } from 'simple-icons'
 import type { Theme } from '@/lib/themes'
 
 export interface CastMember {

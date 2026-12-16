@@ -103,16 +103,16 @@ export const JOURNEYS: Journey[] = [
   {
     id: 'hub',
     about:
-      'the bare ttheme opens preview and browse as tabs: tab moves between them, each repaints the tab as its cursor moves, and esc puts the tab back',
+      'the bare ttheme opens preview and browse as tabs: tab and shift+tab move between them, each repaints the tab as its cursor moves, and esc puts the tab back',
     async run(p) {
       const a = await p.open()
       await p.type(a, 'ttheme use kita-ikuyo')
       await p.launch(a, 'ttheme', 'Browse')
       await p.keys(a, 'k', 'o', 'n')
       await p.look('preview', { want: 'ttheme-project@ttheme/lucky-star/izumi-konata', text: 'pictures', wears: false })
-      await p.keys(a, 'shift-tab', 'k', 'i', 't', 'a')
+      await p.keys(a, 'tab', 'k', 'i', 't', 'a')
       await p.look('browse', { want: 'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo', text: true, wears: false })
-      await p.keys(a, 'tab')
+      await p.keys(a, 'shift-tab')
       await p.look('back', { want: 'ttheme-project@ttheme/lucky-star/izumi-konata', text: 'pictures', wears: false })
       await p.quit(a)
       await p.look('closed', { want: 'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo' })
@@ -722,7 +722,7 @@ export const JOURNEYS: Journey[] = [
     async run(p) {
       const a = await p.open()
       await p.launch(a, 'ttheme', 'Browse')
-      await p.keys(a, 'shift-tab')
+      await p.keys(a, 'tab')
       await p.expect(a, 'GitHub')
       await p.keys(a, 'k', 'i', 't', 'a')
       await p.look('hover', {
@@ -741,7 +741,7 @@ export const JOURNEYS: Journey[] = [
     async run(p) {
       const a = await p.open()
       await p.launch(a, 'ttheme', 'Browse')
-      await p.keys(a, 'k', 'i', 't', 'a', 'shift-tab')
+      await p.keys(a, 'k', 'i', 't', 'a', 'tab')
       await p.expect(a, 'GitHub')
       await p.keys(a, 'm', 'i', 'k', 'u')
       await p.quit(a)
@@ -758,7 +758,7 @@ export const JOURNEYS: Journey[] = [
     async run(p) {
       const a = await p.open()
       await p.launch(a, 'ttheme', 'Browse')
-      await p.keys(a, 'shift-tab')
+      await p.keys(a, 'tab')
       await p.expect(a, 'GitHub')
       await p.keys(a, 'k', 'i', 't', 'a')
       await p.quit(a)
@@ -780,7 +780,7 @@ export const JOURNEYS: Journey[] = [
       await p.keys(a, 'tab')
       await p.expect(a, 'GitHub')
       await p.look('browse', { want: 'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo', wears: false })
-      await p.keys(a, 'tab')
+      await p.keys(a, 'shift-tab')
       await p.look('back', { want: 'ttheme-project@ttheme/lucky-star/izumi-konata', wears: false })
       await p.keys(a, 'down')
       await p.look('row', { want: 'ttheme-project@ttheme/lucky-star/izumi-konata', wears: false })
@@ -797,10 +797,10 @@ export const JOURNEYS: Journey[] = [
     async run(p) {
       const a = await p.open()
       await p.launch(a, 'ttheme', 'Browse')
-      await p.keys(a, 'shift-tab')
+      await p.keys(a, 'tab')
       await p.expect(a, 'GitHub')
       await p.keys(a, 'm', 'i', 'k', 'u')
-      await p.keys(a, 'tab')
+      await p.keys(a, 'shift-tab')
       await p.look('back', { want: 'ttheme-project@ttheme/lucky-star/izumi-konata', unpainted: true, wears: false })
       await p.quit(a)
       await p.look('closed', { want: 'ttheme-project@ttheme/lucky-star/izumi-konata', unpainted: true })

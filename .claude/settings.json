@@ -42,6 +42,18 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "input=$(cat); [ \"$(printf '%s' \"$input\" | jq -r '.stop_hook_active // false')\" = true ] && exit 0; root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0; tsc=\"$root/node_modules/.bin/tsc\"; [ -x \"$tsc\" ] || exit 0; git -C \"$root\" status --porcelain -- '*.ts' | grep -q . || exit 0; out=$(cd \"$root\" && \"$tsc\" --noEmit --incremental --tsBuildInfoFile \"$(git rev-parse --git-path ttheme-tsbuildinfo)\" 2>&1) && exit 0; printf 'the typecheck fails on the working tree; fix it before you finish:\\n%s\\n' \"$(printf '%s\\n' \"$out\" | head -n 40)\" >&2; exit 2",
+            "timeout": 120,
+            "statusMessage": "typechecking the changed TypeScript..."
+          }
+        ]
+      }
     ]
   }
 }

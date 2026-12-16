@@ -76,7 +76,7 @@ export function tellQuestions(): void {
 
   const agents = agentHomes(homedir(), process.env)
 
-  if (unanswered(state.answered ?? [], skillsOffered(agents, state.skills ?? [])).length > 0) {
+  if (unanswered(state.answered ?? QUESTIONS, skillsOffered(agents, state.skills ?? [])).length > 0) {
     advise([msg.newQuestions()])
   }
 }

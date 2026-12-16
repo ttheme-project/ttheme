@@ -341,7 +341,7 @@ export async function runInit(flags: { yes?: boolean; prompt?: boolean } = {}): 
   const yes = flags.yes === true
   const agents = agentHomes(home, process.env)
   const offeredSkills = skillsOffered(agents, existing?.skills ?? [])
-  const known: Question[] = flags.prompt ? [] : (existing?.answered ?? [])
+  const known: Question[] = flags.prompt ? [] : (existing?.answered ?? [...QUESTIONS])
   const pending = yes ? [] : unanswered(known, offeredSkills)
   const asks = (question: Question) => pending.includes(question)
 

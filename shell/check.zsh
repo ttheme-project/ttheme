@@ -1274,6 +1274,15 @@ __tt_fresh
   __tt_line_init
   (( ons == 1 )) || { print -u2 "a line with keys typed ahead turned focus reporting on, whose answer can land after the line runs and be echoed: $ons"; exit 1 }
 ) || exit 1
+(
+  integer ons=0 heard=0
+  __tt_focus_on() { (( ++ons )); PENDING=3 }
+  __tt_appearance_on() { (( ++heard )) }
+  __tt_typed() { TTHEME_TYPED= }
+  TTHEME_FOCUS=1 TTHEME_APPEARANCE=1 TTHEME_MODE_SYSTEM=1 TTHEME_RECHECK=0 TTHEME_RAN=0 TTHEME_TYPED= PENDING=0
+  __tt_line_init
+  (( ons == 1 && heard == 1 )) || { print -u2 "a terminal that answers focus reporting at once kept the line from listening for the appearance: focus $ons, appearance $heard"; exit 1 }
+) || exit 1
 adapter=$TTHEME_ADAPTER
 TTHEME_ITERM_SHOWN=default TTHEME_STARTUP=ttheme-project@ttheme/vocaloid/hatsune-miku
 source $TTHEME_CODE/adapters/iterm2.zsh

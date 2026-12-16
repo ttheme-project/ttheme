@@ -92,12 +92,14 @@ __tt_blur() {
 __tt_line_init() {
   emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
   local ahead
+  integer quiet=0
   (( TTHEME_RECHECK )) && __tt_recheck
   (( TTHEME_RAN )) && __tt_mend
   ahead=$TTHEME_TYPED
   __tt_typed
-  (( TTHEME_FOCUS && ! PENDING )) && [[ -z $ahead ]] && __tt_focus_on
-  (( TTHEME_APPEARANCE && (TTHEME_MODE_SYSTEM || TTHEME_APPEARANCE_RESETS) && ! PENDING )) && [[ -z $ahead ]] && __tt_appearance_on
+  (( ! PENDING )) && [[ -z $ahead ]] && quiet=1
+  (( TTHEME_FOCUS && quiet )) && __tt_focus_on
+  (( TTHEME_APPEARANCE && (TTHEME_MODE_SYSTEM || TTHEME_APPEARANCE_RESETS) && quiet )) && __tt_appearance_on
   return 0
 }
 

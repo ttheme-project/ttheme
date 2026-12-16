@@ -7,9 +7,8 @@ local -a staged=(${(f)"$(git diff --cached --name-only --diff-filter=ACMR -- '*.
 local -a scripts=(${(M)staged:#*.(ts|tsx|js|mjs)})
 local -a laid=(${staged:#*.md})
 { (( ! $#laid )) || bun fmt --check -- $laid >&2 } &&
-  node_modules/.bin/biome lint --no-errors-on-unmatched -- $staged >&2 &&
-  { (( ! $#scripts )) || bun lint -- $scripts >&2 } ||
+  { (( ! $#scripts )) || bun lint -- $scripts >&2 } &&
+  node_modules/.bin/biome lint --no-errors-on-unmatched -- $staged >&2 ||
   { print -u2 "pre-commit: the files above fail lint or formatting; mise run format fixes most of it, then stage what it changed and commit again"; return 1 }
-(( ! ${#${(M)scripts:#*.ts}} )) || [[ ! -x node_modules/.bin/tsc ]] ||
-  node_modules/.bin/tsc --noEmit --incremental --tsBuildInfoFile "$(git rev-parse --git-path ttheme-tsbuildinfo)" >&2 ||
+(( ! ${#${(M)scripts:#*.ts}} )) || bun check >&2 ||
   { print -u2 "pre-commit: the typecheck above failed: fix it, stage the fix and commit again"; return 1 }

@@ -35,8 +35,8 @@ sources = ["**/*", "!**/node_modules/**", "!.git/**", "!.claude/worktrees/**", "
 run = "zsh tests/temp.zsh bun test --timeout 60000 --parallel=${TTHEME_WORKERS:-$(getconf _NPROCESSORS_ONLN)} --isolate=modules"
 
 [tasks.check]
-description = "typecheck"
-run = "tsc --noEmit"
+description = "typecheck with bun check, which reports what tsc from TypeScript 7.1 does, on every core"
+run = "bun check"
 
 [tasks.lint]
 description = "bun lint with every rule .oxlintrc.json turns on, the vendored anti-slop rules and, over src/ and tests/, the rules that read types among them, then biome lint for the few rules bun lint has no equal of and for Markdown and JSON"

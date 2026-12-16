@@ -83,13 +83,10 @@ jobs:
       - if: steps.lane.outputs.lane == 'all'
         uses: ./.github/actions/setup
       - if: steps.lane.outputs.lane == 'all' && github.event_name != 'pull_request'
-        env:
-          TTHEME_WORKERS: 2
         run: mise run ci:shells
       - if: steps.lane.outputs.lane == 'all' && github.event_name == 'pull_request'
         name: ci:shells this pull request reaches
         env:
-          TTHEME_WORKERS: 2
           BASE: ${{ github.event.pull_request.base.sha }}
         run: zsh tests/selected.zsh "$BASE" ci:shells
 

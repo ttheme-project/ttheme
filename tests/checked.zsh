@@ -77,7 +77,7 @@ push() {
 
 gate() {
   local before=$(snapshot)
-  if ! mise run --output summary ci:build || ! mise run --output summary --continue-on-error ci:all; then
+  if ! mise run --output summary check ::: lint || ! mise run --output summary ci:build || ! mise run --output summary --continue-on-error ci:all; then
     print -u2 "ci failed: fix the tasks named above and run mise run ci again; only what failed and what the fix touches runs. mise tasks log <task> prints a task's whole output"
     return 1
   fi

@@ -12,6 +12,7 @@ import { marketplaceNameProblem, marketplaceToml, readmeOf } from '../core/scaff
 import { SETS_DIR, unknownKeys } from '../core/sets.ts'
 import { ago, escaped, inertLines, quoted } from '../core/text.ts'
 import { type Identity, MARKETPLACE_FILE, marketplaceId, publisherOf, slugOf, tailOf, workIdOf } from '../core/theme.ts'
+import { tooManyArguments } from '../messages/cli.ts'
 import * as msg from '../messages/marketplaces.ts'
 import { nameOf, readCommons, readMarketplaces, refreshCommons } from '../store/available.ts'
 import { writeAtomic } from '../store/edits.ts'
@@ -611,7 +612,11 @@ export async function runMarketplace(
   args: readonly string[],
   owner?: string,
 ): Promise<number | undefined> {
-  const [arg] = args
+  const [arg, ...extra] = args
+
+  if (action !== 'update' && extra.length > 0) {
+    throw new InputError(tooManyArguments(extra))
+  }
 
   switch (action) {
     case 'add':

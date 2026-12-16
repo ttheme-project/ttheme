@@ -35,6 +35,7 @@ import { deckFits, playDeck } from '../../tui/deck.ts'
 import { logoOf } from '../../tui/parts.ts'
 import { painter } from '../../tui/style.ts'
 import { interactive } from '../../tui/terminal.ts'
+import { InputError } from '../answer.ts'
 import * as p from '../ask.ts'
 import { build } from '../build.ts'
 import { pickPalettes } from '../installs.ts'
@@ -264,6 +265,10 @@ export function layerNode(host: Host, versions: { node: string; bun?: string } =
 }
 
 export async function runInit(flags: { yes?: boolean; prompt?: boolean } = {}): Promise<void> {
+  if (flags.yes && flags.prompt) {
+    throw new InputError(msg.promptWithYes())
+  }
+
   if (!flags.yes && !interactive()) {
     throw new Error(msg.needsTerminal())
   }

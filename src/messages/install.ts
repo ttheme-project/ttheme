@@ -205,7 +205,11 @@ export function nextTitle(): string {
 }
 
 export function newQuestions(): string {
-  return 'warning: init questions have changed, run ttheme init to regenerate config file'
+  return 'init has questions you have not answered: `ttheme init` asks them'
+}
+
+export function promptWithYes(): string {
+  return '--prompt asks every question and --yes asks none: pass one of them'
 }
 
 export function startUsing(): string {

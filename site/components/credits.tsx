@@ -1,6 +1,6 @@
 import type { PropsWithChildren } from '@kitajs/html'
 import { siAnilist, siIgdb, type SimpleIcon, siSteam, siThemoviedatabase } from 'simple-icons'
-import { ANILIST_HOME, BANGUMI_HOME, CREDITS_PATH, IGDB_HOME, STEAM_HOME, TMDB_HOME } from '@/lib/art'
+import { ANILIST_HOME, BANGUMI_HOME, CREDITS_PATH, IGDB_HOME, STEAM_HOME, TMDB_HOME, VNDB_HOME } from '@/lib/art'
 import type { Facts } from '@/lib/facts'
 import { BrandIcon, NewTab } from '@/lib/icons'
 import { STICKER_CREDITS } from '@/lib/lead-cast'
@@ -50,6 +50,13 @@ const SOURCES: Source[] = [
     home: IGDB_HOME,
     icon: siIgdb,
     what: "A game's key art where Steam has none either.",
+    notice: null,
+  },
+  {
+    name: 'VNDB',
+    home: VNDB_HOME,
+    icon: null,
+    what: "A visual novel's key art where no source above has one: a game scene, else its cover, none that VNDB rates explicit.",
     notice: null,
   },
   {

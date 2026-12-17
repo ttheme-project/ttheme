@@ -228,6 +228,8 @@ export async function fetchArt(works: readonly Recorded[], keys: Keys, warn: (me
 
   if (!keys.twitch) warn('no key art from IGDB — TWITCH_CLIENT_ID and TWITCH_CLIENT_SECRET are not set')
 
+  if (!keys.bangumi) warn('no Bangumi cover of an adult work — BANGUMI_TOKEN is not set')
+
   const pictures = await picturesOf(
     works.flatMap((work) => work.characters.flatMap((character) => character.anilist ?? [])),
     BUILD,

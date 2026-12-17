@@ -21,6 +21,8 @@ export const STEAM_HOME = 'https://store.steampowered.com'
 
 export const IGDB_HOME = 'https://www.igdb.com'
 
+export const VNDB_HOME = 'https://vndb.org'
+
 export function pictureOf(art: WorkArt | undefined, character: string): string | null {
   return art && Object.hasOwn(art.cast, character) ? (art.cast[character] ?? null) : null
 }

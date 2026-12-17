@@ -485,6 +485,7 @@ export async function snapshot(fresh: boolean): Promise<void> {
     ...(process.env.TWITCH_CLIENT_ID && process.env.TWITCH_CLIENT_SECRET
       ? { twitch: { id: process.env.TWITCH_CLIENT_ID, secret: process.env.TWITCH_CLIENT_SECRET } }
       : {}),
+    ...(process.env.BANGUMI_TOKEN ? { bangumi: process.env.BANGUMI_TOKEN } : {}),
   }
 
   await fetched(ART_FILE, 'key art', () => fetchArt(works, keys, say), {}, fresh)

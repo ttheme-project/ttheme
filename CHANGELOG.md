@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### Palettes stay in your system's light or dark! Plus a steadier switch between them (・ω・)
+
+A Ghostty that had just started could tell ttheme light for a moment before it learned the system was dark, and every palette you put on after that could stay light until the system's appearance changed again; now every switch ends in the mode the system is in. In this release:
+
+- Every palette you put on shows in the system's light or dark, right after Ghostty starts too
+- A light or dark switch that turns back while ttheme follows it ends in the mode the system is in
+- Updating puts a palette stuck in the other mode back in yours
+
+#### Bug fixes
+
+- **Light and dark:** With the mode on `system`, palettes you put on no longer come up light in a dark system after Ghostty starts, and a switch that turns back halfway ends in the system's mode.
+
+#### All changes
+
 - With the mode on `system`, every palette you put on shows in the light or dark mode the system is in. Before, a Ghostty that had just started could tell its first tab light for a moment before it learned the system was dark, and the mode change that started then could leave every palette but the default in light while ttheme took itself to be in dark, until the system's appearance changed again.
 
 ## 1.2.131

@@ -2277,9 +2277,25 @@ out=$(PATH=$XDG_CONFIG_HOME/fakebin:$PATH HTTPS_PROXY=http://proxy.invalid:3128 
   print -r -- "config-file = ?ttheme-project--ttheme--evangelion--ayanami-rei.conf" >| $bgd/shown.conf
   __tt_wear "$TTHEME_PALETTE[ttheme-project@ttheme/lucky-star/hiiragi-kagami]" && { print -u2 "a pin reached behind took the picture"; exit 1 }
   [[ "$(<$bgd/shown.conf)" == "config-file = ?ttheme-project--ttheme--evangelion--ayanami-rei.conf" ]] || { print -u2 "a pin reached behind moved the picture: $(<$bgd/shown.conf)"; exit 1 }
+  : > $XDG_CONFIG_HOME/ttys/b
+  ttyb=$XDG_CONFIG_HOME/ttys/b
+  __tt_ghostty_key $ttyb
+  print -r -- "$alive - - $ttyb" > $TTHEME_GHOSTTY_TABS/$REPLY
+  cp -p $TTHEME_HOME/shell/start.zsh $XDG_CONFIG_HOME/start.keep
+  print -r -- 'typeset -g TTHEME_STARTUP=' >> $TTHEME_HOME/shell/start.zsh
+  touch -t 203501010000 $TTHEME_HOME/shell/start.zsh
+  print -r -- "config-file = ?.conf" >| $bgd/shown.conf
+  reloads=0
+  __tt_reload_ghostty() { (( ++reloads )) }
+  exec {TTHEME_GHOSTTY_WFD}< <(print -r -- "1 $ttyb 999")
+  zselect -t 200 -r $TTHEME_GHOSTTY_WFD
+  __tt_ghostty_heard
+  cp -p $XDG_CONFIG_HOME/start.keep $TTHEME_HOME/shell/start.zsh
+  [[ "$(<$bgd/shown.conf)" == "config-file = ?.conf" && $reloads == 0 && -z $TTHEME_STARTUP ]] ||
+    { print -u2 "a new tab the watcher named right after ttheme off got the old startup palette's picture: $(<$bgd/shown.conf) startup=$TTHEME_STARTUP"; exit 1 }
   kill $alive
   wait $alive 2>/dev/null
-  rm -rf $TTHEME_GHOSTTY_TABS $XDG_CONFIG_HOME/ttys $XDG_CONFIG_HOME/read $asks
+  rm -rf $TTHEME_GHOSTTY_TABS $XDG_CONFIG_HOME/ttys $XDG_CONFIG_HOME/read $XDG_CONFIG_HOME/start.keep $asks
 ) || exit 1
 (
   cd $XDG_CONFIG_HOME

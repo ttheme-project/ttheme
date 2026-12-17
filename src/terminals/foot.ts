@@ -5,7 +5,7 @@ import { row } from '../messages/row.ts'
 import { editBlock, leftAlone, writeFile } from '../messages/terminals.ts'
 import type { Host } from '../store/host.ts'
 import { ttTerminals } from '../store/paths.ts'
-import { BLOCK, fromHome, GENERATED, MANAGED, modeFor, modeSetting, removeBlock, upsertBlock } from '../store/wiring.ts'
+import { BLOCK, fromHome, GENERATED, MANAGED, modeSetting, removeBlock, upsertBlock } from '../store/wiring.ts'
 import { pruneThemes, readText, stripped, tilde } from './common.ts'
 import { foot as emitter, footSection, footShades } from './emit/foot.ts'
 import type { At, Ctx, Moment, Wiring } from './types.ts'
@@ -148,7 +148,7 @@ function ownText(ctx: Ctx): string {
   if (setting === 'system') {
     return [
       `# ${GENERATED}`,
-      `initial-color-theme=${modeFor(ctx.configHome)}`,
+      `initial-color-theme=${ctx.mode}`,
       '',
       ...footSection('dark', shades.dark ?? theme),
       ...footSection('light', shades.light ?? theme),

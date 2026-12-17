@@ -12,7 +12,6 @@ import {
   fromHome,
   GENERATED,
   MANAGED,
-  modeFor,
   removeBlock,
   upsertBlock,
 } from '../store/wiring.ts'
@@ -123,7 +122,7 @@ function themes(at: At): string {
 }
 
 function themeOf(now: Now): string | undefined {
-  return now.startup ? join(themes(now), `${owned(now.startup)}.${modeFor(now.configHome)}.toml`) : undefined
+  return now.startup ? join(themes(now), `${owned(now.startup)}.${now.mode}.toml`) : undefined
 }
 
 export const alacritty: Wiring = {

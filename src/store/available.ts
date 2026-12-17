@@ -23,6 +23,7 @@ import {
   remeasured,
   toTheme,
 } from '../core/manifest.ts'
+import type { Mode } from '../core/mode.ts'
 import { need } from '../core/need.ts'
 import { marketplaceLayout, readMarketplaceFiles, readWorkFiles, type Report, workLayout } from '../core/own.ts'
 import { isRecord } from '../core/record.ts'
@@ -378,6 +379,7 @@ export interface View {
   manifest: Manifest
   untuned: Manifest
   available: Manifest
+  mode: Mode
 }
 
 export function viewOf(
@@ -395,7 +397,12 @@ export function viewOf(
     inMode(entry, mode),
   )
 
-  return { manifest, untuned: plain, available: { ...plain, palettes: tuned(worn, readTone(homes.configHome)) } }
+  return {
+    manifest,
+    untuned: plain,
+    available: { ...plain, palettes: tuned(worn, readTone(homes.configHome)) },
+    mode,
+  }
 }
 
 export function shown(homes: Homes, manifest: Manifest, warn = true): Manifest {

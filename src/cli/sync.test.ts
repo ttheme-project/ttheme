@@ -23,6 +23,7 @@ import { inMode, type Manifest, type PaletteEntry } from '../core/manifest.ts'
 import { decodePng, encodeRgba } from '../core/png.ts'
 import { owned } from '../core/theme.ts'
 import { ROOT } from '../root.ts'
+import { viewOf } from '../store/available.ts'
 import type { Host } from '../store/host.ts'
 import { type Installed, readInstalled, standingOf, startupPalette, writeInstalled } from '../store/installed.ts'
 import { type Homes, homesOf, ttData, ttShell, ttState, ttTerminals } from '../store/paths.ts'
@@ -175,6 +176,31 @@ test("sync forgets the appearance outside system, takes the system's again on th
     assert.equal(readFileSync(file, 'utf8'), 'light\n')
     wear('system', ['alacritty'], 'Dark')
     assert.equal(readFileSync(file, 'utf8'), 'dark\n')
+  } finally {
+    restore()
+  }
+})
+
+test('sync writes the zsh table in the mode its palettes were read in, when the appearance turns while it runs', () => {
+  const home = fixture()
+  const homes = homesAt(home)
+  const file = join(ttState(homes.stateHome), 'appearance')
+  const restore = pointXdg(home, homes)
+  mkdirSync(join(home, 'ttheme'), { recursive: true })
+  mkdirSync(dirname(file), { recursive: true })
+
+  try {
+    writeFileSync(join(home, 'ttheme', 'config.zsh'), ': ${TTHEME_MODE:=system}\n')
+    writeFileSync(file, 'light\n')
+    const view = viewOf(homes, manifest, false)
+    writeFileSync(file, 'dark\n')
+    const host: Host = { platform: 'darwin', env: {}, run: () => 'Dark' }
+    sync(homes, manifest, { terminals: ['ghostty'], palettes: ['ttheme-project@ttheme/orla'] }, undefined, host, view)
+
+    const table = readFileSync(join(ttShell(homes.dataHome), 'palettes.zsh'), 'utf8')
+    const light = inMode(entry('ttheme-project@ttheme/orla'), 'light').background
+    assert.match(table, /^typeset -g TTHEME_MODE_WORN=light TTHEME_MODE_SYSTEM=1$/m)
+    assert.match(table, new RegExp(`^  ttheme-project@ttheme/orla +"${light} `, 'm'))
   } finally {
     restore()
   }

@@ -1,4 +1,5 @@
 import type { PaletteEntry } from '../core/manifest.ts'
+import type { Mode } from '../core/mode.ts'
 import type { Wired } from '../core/terminals.ts'
 import type { Theme } from '../core/theme.ts'
 import type { Reload } from '../messages/terminals.ts'
@@ -20,6 +21,7 @@ export interface Setup extends At {
 export interface Now extends At {
   state: Installed
   startup: string | undefined
+  mode: Mode
 }
 
 export interface Ctx extends Now {

@@ -151,6 +151,7 @@ __tt_ghostty_take() {
   TTHEME_GHOSTTY_FRONT=$key TTHEME_GHOSTTY_IDLE=1
   [[ -r $TTHEME_GHOSTTY_TABS/$key ]] || return 0
   rec=(${=${"$(<$TTHEME_GHOSTTY_TABS/$key)"}})
+  __tt_ghostty_fresh
   [[ $rec[1] == "$ans[3]" ]] || TTHEME_GHOSTTY_IDLE=0
   pal=${rec[3]#-}
   if [[ $rec[2] != - && -z $TTHEME_STARTUP ]]; then
@@ -176,7 +177,7 @@ __tt_ghostty_tick() {
   local -F now=$EPOCHREALTIME
   integer seen
   [[ -n $TTHEME_GHOSTTY_CODE ]] && zstat -F %s.%N -A at +mtime -- $TTHEME_HOME/current/adapters/ghostty.zsh 2>/dev/null && [[ $at[1] != "$TTHEME_GHOSTTY_CODE" ]] && return 1
-  __tt_ghostty_fresh $now
+  __tt_ghostty_fresh && TTHEME_GHOSTTY_WANT=$now
   if zstat -F %s.%N -A at +mtime -- $TTHEME_GHOSTTY_TABS/.blur 2>/dev/null && [[ $at[1] != "$TTHEME_GHOSTTY_BLUR" ]]; then
     [[ -n $TTHEME_GHOSTTY_BLUR ]] && (( now - TTHEME_GHOSTTY_TOLD >= 1 )) && TTHEME_GHOSTTY_WANT=$now
     TTHEME_GHOSTTY_BLUR=$at[1]
@@ -209,11 +210,12 @@ __tt_ghostty_tick() {
 
 __tt_ghostty_fresh() {
   local -a at
-  zstat -F %s.%N -A at +mtime -- $TTHEME_HOME/shell/start.zsh 2>/dev/null && [[ $at[1] != "$TTHEME_PALETTES_AT" ]] && __tt_palettes_load && TTHEME_GHOSTTY_WANT=$1
+  integer moved=0
+  zstat -F %s.%N -A at +mtime -- $TTHEME_HOME/shell/start.zsh 2>/dev/null && [[ $at[1] != "$TTHEME_PALETTES_AT" ]] && __tt_palettes_load && moved=1
   at=("")
   zstat -F %s.%N -A at +mtime -- $TTHEME_PINS_FILE 2>/dev/null
-  [[ $at[1] != "$TTHEME_PINS_AT" ]] && TTHEME_PINS_AT=$at[1] TTHEME_GHOSTTY_WANT=$1
-  return 0
+  [[ $at[1] != "$TTHEME_PINS_AT" ]] && TTHEME_PINS_AT=$at[1] moved=1
+  (( moved ))
 }
 
 __tt_ghostty_live() {
@@ -250,7 +252,6 @@ __tt_ghostty_heard() {
     return 0
   fi
   TTHEME_GHOSTTY_HEARD+=$chunk
-  [[ $TTHEME_GHOSTTY_HEARD == *$'\n'* ]] && __tt_ghostty_fresh $EPOCHREALTIME
   while [[ $TTHEME_GHOSTTY_HEARD == *$'\n'* ]]; do
     line=${TTHEME_GHOSTTY_HEARD%%$'\n'*}
     TTHEME_GHOSTTY_HEARD=${TTHEME_GHOSTTY_HEARD#*$'\n'}

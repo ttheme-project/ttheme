@@ -75,6 +75,7 @@ const IGNORED = [
   /^(AGENTS|CHANGELOG|CONTRIBUTING|README|SECURITY|HACKING)\.md$/,
   /(^|\/)AGENTS\.md$/,
   /^shell\/check\.zsh$/,
+  /^tests\/failures\.tsv$/,
   /^tools\//,
   /^\.oxlintrc\.json$/,
   /^biome\.jsonc?$/,

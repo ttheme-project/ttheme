@@ -383,6 +383,7 @@ else
   echo "release: $version landed on main untagged, so this tags it"
 fi
 tag="v$version"
+git fetch -q origin main
 git tag -a "$tag" -m "release: $version${usage_hotfix:+ hotfix}" "$landed"
 git push -q origin "$tag"
 run=

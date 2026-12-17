@@ -1294,6 +1294,18 @@ __tt_fresh
   TTHEME_MODE_SYSTEM=1 TTHEME_APPEARANCE_RESETS=0 KEYS=$'\e[?997;2n'
   __tt_appearance_heard
   (( woke == 1 && ! TTHEME_WAKE_OWED )) || { print -u2 "a wake that came while the shell heard the appearance was never acted on: woke $woke"; exit 1 }
+  mkfifo $XDG_CONFIG_HOME/sent $XDG_CONFIG_HOME/quiet
+  exec {sent}<>$XDG_CONFIG_HOME/sent {quiet}<>$XDG_CONFIG_HOME/quiet
+  print -rn -- $'\e[?997;2n' >&$sent
+  woke=0 TTHEME_WAKE_OWED=0
+  __tt_urged 1 <&$sent
+  (( ! woke && TTHEME_WAKE_OWED )) ||
+    { print -u2 "a wake at the prompt asked the terminal while the line editor had a report still to read, which the question would take: woke $woke, owed $TTHEME_WAKE_OWED"; exit 1 }
+  TTHEME_WAKE_OWED=0
+  __tt_urged 1 <&$quiet
+  (( woke == 1 && ! TTHEME_WAKE_OWED )) || { print -u2 "a wake at a prompt with nothing to read did not act at once: woke $woke, owed $TTHEME_WAKE_OWED"; exit 1 }
+  exec {sent}<&- {quiet}<&-
+  rm -f $XDG_CONFIG_HOME/sent $XDG_CONFIG_HOME/quiet
 ) || exit 1
 adapter=$TTHEME_ADAPTER
 TTHEME_ITERM_SHOWN=default TTHEME_STARTUP=ttheme-project@ttheme/vocaloid/hatsune-miku

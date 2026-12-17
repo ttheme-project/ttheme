@@ -160,7 +160,10 @@ __tt_ghostty_take() {
     return 0
   fi
   [[ -n $TTHEME_STARTUP && $rec[2] != "$TTHEME_STARTUP" && $rec[5] != painted ]] && pal=$TTHEME_STARTUP
-  __tt_known "$pal" || return 0
+  if ! __tt_known "$pal"; then
+    [[ -z $TTHEME_STARTUP && $rec[2] == - ]] && __tt_shown "" force && __tt_reload_ghostty
+    return 0
+  fi
   __tt_shown "$pal" force && __tt_reload_ghostty
   return 0
 }

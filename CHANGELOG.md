@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.2.133
+
 ### Search finds adult works too! Plus their characters and casts (・ω・)
 
 Search used to leave out every work rated for adults and every character only such works have, so a visual novel like Dohna Dohna found nothing by any name; now they come up like any other work. In this release:

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- In Warp with the mode on `system`, the tab in front keeps its palette when the light or dark appearance changes. Before, a tab behind that heard the change after it was already made could sync the mode again and put the default palette over the tab in front about a second later.
+
 - In Ghostty while ttheme is off, a tab you switch to that wears no palette now shows no picture even when a program runs in it. Before, it could keep the picture of a tab where you had used a palette, until its own prompt came back.
 
 - In Terminal.app, a program you start right as a new tab opens keeps the terminal settings it set. Before, the picture work ttheme starts in a new tab could put back the tab's earlier settings when it finished, so Enter could arrive as a line feed, which ttheme's own screens read as the down arrow.

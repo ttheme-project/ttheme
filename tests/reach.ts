@@ -2,7 +2,15 @@ import { spawnSync } from 'node:child_process'
 import { relative, resolve } from 'node:path'
 import { Glob } from 'bun'
 
-const EVERYTHING = [/^mise\.toml$/, /^\.github\/workflows\/ci\.yml$/, /^\.github\/actions\//, /^bunfig\.toml$/]
+const EVERYTHING = [
+  /^mise\.toml$/,
+  /^\.github\/workflows\/ci\.yml$/,
+  /^\.github\/actions\//,
+  /^bunfig\.toml$/,
+  /^tests\/reach\.ts$/,
+  /^tests\/selected\.zsh$/,
+  /^tests\/lane$/,
+]
 
 interface TaskInfo {
   dir: string

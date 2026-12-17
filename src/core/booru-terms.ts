@@ -32,7 +32,7 @@ export const MOEBOORU: Record<Rating, string> = { safe: 's', questionable: 'q', 
 
 export const ZEROCHAN_FILES = 'https://static.zerochan.net'
 export const ZEROCHAN_SAMPLES = 'https://s1.zerochan.net'
-export const AGENT = `ttheme/${pkg.version} (+${pkg.homepage})`
+export const AGENT = `kecan0406/ttheme/${pkg.version} (+${pkg.homepage})`
 
 export function setting(key: string): string | undefined {
   return typeof process === 'undefined' ? undefined : process.env[key]

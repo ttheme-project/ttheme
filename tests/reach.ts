@@ -38,7 +38,7 @@ function reaches(info: TaskInfo, root: string, file: string): boolean {
   const kept = info.sources.filter((source) => !source.startsWith('!')).map((source) => new Glob(source))
   const dropped = info.sources.filter((source) => source.startsWith('!')).map((source) => new Glob(source.slice(1)))
 
-  return kept.some((glob) => glob.match(path)) && !dropped.some((glob) => glob.match(path))
+  return kept.some((glob) => glob.match(path)) && dropped.some((glob) => glob.match(path))
 }
 
 const [base, ...tasks] = process.argv.slice(2)

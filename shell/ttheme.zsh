@@ -189,7 +189,7 @@ __tt_enlist() {
 __tt_unread() {
   local -a reply
   zmodload -F zsh/zselect b:zselect 2>/dev/null || return 1
-  zselect -t 0 -r 0 2>/dev/null
+  zselect -t 0 -w 0 2>/dev/null
 }
 
 __tt_urged() {

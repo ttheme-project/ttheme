@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- With the mode on `system`, every palette you put on shows in the light or dark mode the system is in. Before, a Ghostty that had just started could tell its first tab light for a moment before it learned the system was dark, and the mode change that started then could leave every palette but the default in light while ttheme took itself to be in dark, until the system's appearance changed again.
+
 ## 1.2.131
 
 ### Keys you type stay yours while other tabs change! Plus steadier Ghostty pictures, light and dark in every tab, and Warp keeping up (ﾉ\>ω\<)ﾉ

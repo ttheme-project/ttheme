@@ -926,8 +926,10 @@ TTHEME_STARTUP=
   ( zsystem flock -t 0 $TTHEME_STATE_DIR/mode.lock; sleep 1.5 ) &
   sleep 0.4
   __tt_remode
-  [[ ! -e $ran && ! -e $TTHEME_STATE_DIR/remode ]] || { print -u2 "a remode ran while another held the lock: $(<$ran)"; exit 1 }
+  [[ $(<$ran) == sync && ! -e $TTHEME_STATE_DIR/remode ]] ||
+    { print -u2 "a remode that found the lock held gave up instead of syncing once it was free, which can leave the tables in the mode a report a moment earlier asked for: $(<$ran)"; exit 1 }
   wait
+  rm -f $ran
   failing=1 __tt_remode
   [[ $(<$ran) == sync && -e $TTHEME_STATE_DIR/remode.failed && ! -e $TTHEME_STATE_DIR/remode ]] || { print -u2 "a failed remode left no failure behind, or its mark: $(<$ran)"; exit 1 }
   rm -f $ran
@@ -1127,6 +1129,25 @@ print -r -- 'typeset -g TTHEME_STARTUP=ttheme-project@ttheme/evangelion/ayanami-
 touch -t 203001010000 $TTHEME_HOME/shell/start.zsh
 __tt_fresh
 [[ $TTHEME_STARTUP == ttheme-project@ttheme/evangelion/ayanami-rei && -n ${TTHEME_PALETTE[ttheme-project@ttheme/vocaloid/hatsune-miku]} ]] || { print -u2 "a rewritten start.zsh did not reload: startup=$TTHEME_STARTUP"; exit 1 }
+(
+  start=$TTHEME_HOME/shell/start.zsh
+  cp $start $XDG_CONFIG_HOME/start.kept
+  TTHEME_STATE_DIR=$XDG_CONFIG_HOME/wornstate ran=$XDG_CONFIG_HOME/wornran
+  mkdir -p $TTHEME_STATE_DIR
+  print -r -- dark >| $TTHEME_STATE_DIR/appearance
+  zstat -F %s.%N -A at +mtime -- $TTHEME_STATE_DIR/appearance
+  TTHEME_APPEARANCE_AT=$at[1]
+  __tt_active() { return 0 }
+  __tt_remode() { print -r -- remode >> $ran }
+  print -r -- 'typeset -g TTHEME_MODE_WORN=light TTHEME_MODE_SYSTEM=1' >> $start
+  touch -t 203002010000 $start
+  __tt_fresh > /dev/null
+  sleep 0.3
+  cp $XDG_CONFIG_HOME/start.kept $start
+  touch -t 203001010000 $start
+  [[ -r $ran && $(<$ran) == remode ]] ||
+    { print -u2 "a tab that read tables made for light while the appearance file said dark started no remode, which leaves every palette it wears in light until the appearance turns again"; exit 1 }
+) || exit 1
 (
   source $TTHEME_CODE/adapters/windows-terminal.zsh
   TTHEME_ADAPTER=windows-terminal

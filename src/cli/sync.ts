@@ -3,7 +3,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { Work } from '../core/commons.ts'
 import { type Manifest, type PaletteEntry, toTheme } from '../core/manifest.ts'
-import { SETTINGS } from '../core/mode.ts'
+import { type Mode, SETTINGS } from '../core/mode.ts'
 import { terminalName, type Wired } from '../core/terminals.ts'
 import { owned, publisherOf, stem, type Theme } from '../core/theme.ts'
 import { reloads, writeFile } from '../messages/terminals.ts'
@@ -47,8 +47,8 @@ export function resolve(manifest: Manifest, names: string[]): PaletteEntry[] {
   return manifest.palettes.filter((p) => wanted.has(p.name))
 }
 
-function now(homes: Homes, state: Installed, home: string): Now {
-  return { ...homes, home, state, startup: worn(state) }
+function now(homes: Homes, state: Installed, home: string, mode = modeFor(homes.configHome)): Now {
+  return { ...homes, home, state, startup: worn(state), mode }
 }
 
 function backdropsOf(dataHome: DataHome, themes: readonly Theme[], home: string): Map<string, ProfileBackground> {
@@ -77,13 +77,13 @@ function looksOf(configHome: string, themes: readonly Theme[]): Theme[] {
   })
 }
 
-function context(homes: Homes, entries: PaletteEntry[], state: Installed, home: string, host: Host): Ctx {
+function context(homes: Homes, entries: PaletteEntry[], state: Installed, home: string, host: Host, mode: Mode): Ctx {
   const themes = entries.map(toTheme)
   const pinned = looksOf(homes.configHome, themes)
   const backdrops = backdropsOf(homes.dataHome, [...themes, ...pinned], home)
   const looks = pinned.filter((look) => backdrops.has(look.name))
 
-  return { ...now(homes, state, home), entries, themes, looks, backdrops, host }
+  return { ...now(homes, state, home, mode), entries, themes, looks, backdrops, host }
 }
 
 function readOr(path: string): string | undefined {
@@ -192,7 +192,7 @@ export function sync(
   freshenConfs(homes.dataHome)
   freshenLooks(homes.dataHome, pinnedLooks(homes.configHome))
   writeKept(homes.dataHome, kept)
-  const ctx = context(homes, entries, state, home, host)
+  const ctx = context(homes, entries, state, home, host, view.mode)
   const out = writer(ctx)
 
   for (const wiring of wirings(state.terminals)) {
@@ -226,7 +226,7 @@ function writeTables(
     tuned: tunedNames(readTone(ctx.configHome), ctx.entries),
     marketplaces: marketplacesOf(ctx.state.marketplaces).map((source) => nameOf(ctx, source) ?? source),
     mode: {
-      worn: modeFor(ctx.configHome),
+      worn: ctx.mode,
       system,
       settings: system && !offered.includes('system') ? SETTINGS : offered,
     },
@@ -268,7 +268,7 @@ export function refreshPictures(homes: Homes, home = homedir(), host: Host = sys
   freshenLooks(homes.dataHome, looks)
   const shown = settled ?? viewOf(homes)
   const view = shown.available
-  const ctx = context(homes, resolve(view, state.palettes), state, home, host)
+  const ctx = context(homes, resolve(view, state.palettes), state, home, host, shown.mode)
   const out = writer(ctx)
 
   for (const wiring of pictured) {

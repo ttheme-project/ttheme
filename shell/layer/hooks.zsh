@@ -148,7 +148,7 @@ __tt_remoding() {
 __tt_remode() {
   local f=$TTHEME_STATE_DIR/appearance mark=$TTHEME_STATE_DIR/remode want worn
   integer n
-  zsystem flock -t 0 $TTHEME_STATE_DIR/mode.lock 2>/dev/null || return 0
+  zsystem flock -t 120 $TTHEME_STATE_DIR/mode.lock 2>/dev/null || return 0
   __tt_put $mark $sysparams[pid]
   for (( n = 0; n < 3; n++ )); do
     want=$(<$f)

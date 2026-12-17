@@ -5,7 +5,7 @@ import { backgroundsDir } from '../pictures/store.ts'
 import { appearancePath } from '../store/appearance.ts'
 import { backupPath } from '../store/edits.ts'
 import { ttTerminals } from '../store/paths.ts'
-import { fromHome, MANAGED, modeFor, modeSetting } from '../store/wiring.ts'
+import { fromHome, MANAGED, modeSetting } from '../store/wiring.ts'
 import { pruneThemes, readText, stripped, tilde } from './common.ts'
 import { wezterm as emitter, weztermModule } from './emit/wezterm.ts'
 import type { At, Wiring } from './types.ts'
@@ -98,7 +98,7 @@ export const wezterm: Wiring = {
         colors: colors(ctx),
         backgrounds: backgroundsDir(ctx.dataHome),
         ...(ctx.startup ? { startup: ctx.startup } : {}),
-        mode: modeFor(ctx.configHome),
+        mode: ctx.mode,
         palettes: ctx.themes,
         ...(modeSetting(ctx.configHome) === 'system'
           ? { appearance: appearancePath(), shells: join(dirname(appearancePath()), 'shells') }

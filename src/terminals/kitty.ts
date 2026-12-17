@@ -11,7 +11,6 @@ import {
   fromHome,
   GENERATED,
   MANAGED,
-  modeFor,
   modeSetting,
   removeBlock,
   settingValue,
@@ -70,7 +69,7 @@ function themes(at: At): string {
 }
 
 function ownText(now: Now): string {
-  const mode = modeFor(now.configHome)
+  const mode = now.mode
 
   return kittyOwnText(
     now.startup && join(themes(now), `${owned(now.startup)}.${mode}.conf`),

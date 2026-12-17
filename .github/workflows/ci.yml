@@ -42,25 +42,22 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=merge_group&status=success" --jq '.workflow_runs[0].id // empty')
+          mkdir -p ~/times
           for name in parity tests; do
             if [ -n "$run" ] && gh run download "$run" -R "$GITHUB_REPOSITORY" --pattern "$name-times-*" --dir "$RUNNER_TEMP/$name"; then
-              cat "$RUNNER_TEMP/$name"/*/*.tsv | sort > ~/"$name"-times.tsv
-              echo "times: $(wc -l < ~/"$name"-times.tsv) $name times from run $run"
-              echo "$name=true" >> "$GITHUB_OUTPUT"
+              cat "$RUNNER_TEMP/$name"/*/*.tsv | sort > ~/times/"$name".tsv
+              echo "times: $(wc -l < ~/times/"$name".tsv) $name times from run $run"
+              echo found=true >> "$GITHUB_OUTPUT"
             else
               echo "times: no merge queue run of $GITHUB_SHA left $name times"
             fi
           done
-      - if: steps.times.outputs.parity == 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - if: steps.times.outputs.found == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          path: ~/parity-times.tsv
-          key: parity-times-${{ github.sha }}
-      - if: steps.times.outputs.tests == 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/tests-times.tsv
-          key: tests-times-${{ github.sha }}
+          name: times
+          path: ~/times/
+          retention-days: 30
 
   checks:
     if: github.event_name != 'push' || github.ref_type == 'tag'
@@ -98,13 +95,14 @@ jobs:
       - id: lane
         uses: ./.github/actions/lane
       - if: steps.lane.outputs.lane == 'all'
+        uses: ./.github/actions/times
+      - if: steps.lane.outputs.lane == 'all'
         uses: ./.github/actions/setup
       - if: steps.lane.outputs.lane == 'all'
-        uses: ./.github/actions/times
-        with:
-          name: tests
+        name: times fetched
+        run: until [ -s "$RUNNER_TEMP/times.rc" ]; do sleep 0.1; done; cat "$RUNNER_TEMP/times.log"; exit "$(cat "$RUNNER_TEMP/times.rc")"
       - if: steps.lane.outputs.lane == 'all'
-        run: bun tests/split.ts ${{ matrix.shard }}/${{ strategy.job-total }} --times ~/tests-times.tsv --record ~/tested.tsv 2>&1 | tee "$RUNNER_TEMP/run.txt"
+        run: bun tests/split.ts ${{ matrix.shard }}/${{ strategy.job-total }} --times ~/times/tests.tsv --record ~/tested.tsv 2>&1 | tee "$RUNNER_TEMP/run.txt"
       - name: budgets
         run: '[ ! -f "$RUNNER_TEMP/run.txt" ] || bun tests/budget.ts "$RUNNER_TEMP/run.txt"'
       - if: steps.lane.outputs.lane == 'all' && github.event_name == 'merge_group'
@@ -185,18 +183,19 @@ jobs:
       - id: lane
         uses: ./.github/actions/lane
       - if: steps.lane.outputs.lane == 'all'
+        uses: ./.github/actions/times
+      - if: steps.lane.outputs.lane == 'all'
         uses: ./.github/actions/setup
       - if: steps.lane.outputs.lane == 'all'
-        uses: ./.github/actions/times
-        with:
-          name: parity
+        name: times fetched
+        run: until [ -s "$RUNNER_TEMP/times.rc" ]; do sleep 0.1; done; cat "$RUNNER_TEMP/times.log"; exit "$(cat "$RUNNER_TEMP/times.rc")"
       - if: steps.lane.outputs.lane == 'all' && github.event_name != 'pull_request'
-        run: mise run parity $SHARD --balance ~/parity-times.tsv --times ~/walked.tsv
+        run: mise run parity $SHARD --balance ~/times/parity.tsv --times ~/walked.tsv
       - if: steps.lane.outputs.lane == 'all' && github.event_name == 'pull_request'
         name: parity this pull request reaches
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
-        run: zsh tests/selected.zsh "$BASE" parity -- $SHARD --balance ~/parity-times.tsv
+        run: zsh tests/selected.zsh "$BASE" parity -- $SHARD --balance ~/times/parity.tsv
       - if: steps.lane.outputs.lane == 'all' && github.event_name == 'merge_group'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

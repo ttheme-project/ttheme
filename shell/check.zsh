@@ -2332,6 +2332,16 @@ out=$(PATH=$XDG_CONFIG_HOME/fakebin:$PATH HTTPS_PROXY=http://proxy.invalid:3128 
   cp -p $XDG_CONFIG_HOME/start.keep $TTHEME_HOME/shell/start.zsh
   [[ "$(<$bgd/shown.conf)" == "config-file = ?ttheme-project--ttheme--lucky-star--hiiragi-kagami.conf" && $reloads == 0 ]] ||
     { print -u2 "the follower read a tab's record from after ttheme on against the startup palette it held from before: $(<$bgd/shown.conf) reloads=$reloads"; exit 1 }
+  print -r -- 'typeset -g TTHEME_STARTUP=' >> $TTHEME_HOME/shell/start.zsh
+  touch -t 203701010000 $TTHEME_HOME/shell/start.zsh
+  __tt_ghostty_key $ttyb
+  print -r -- "$alive - - $ttyb" > $TTHEME_GHOSTTY_TABS/$REPLY
+  print -r -- "config-file = ?ttheme-project--ttheme--lucky-star--hiiragi-kagami.conf" >| $bgd/shown.conf
+  reloads=0
+  __tt_ghostty_take "1 $ttyb $alive"
+  cp -p $XDG_CONFIG_HOME/start.keep $TTHEME_HOME/shell/start.zsh
+  [[ "$(<$bgd/shown.conf)" == "config-file = ?.conf" && $reloads == 1 ]] ||
+    { print -u2 "a tab in front that wears no palette while ttheme is off kept the picture of the tab before it: $(<$bgd/shown.conf) reloads=$reloads"; exit 1 }
   kill $alive
   wait $alive 2>/dev/null
   rm -rf $TTHEME_GHOSTTY_TABS $XDG_CONFIG_HOME/ttys $XDG_CONFIG_HOME/read $XDG_CONFIG_HOME/start.keep $asks

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- In Ghostty while ttheme is off, a tab you switch to that wears no palette now shows no picture even when a program runs in it. Before, it could keep the picture of a tab where you had used a palette, until its own prompt came back.
+
 - In Terminal.app, a program you start right as a new tab opens keeps the terminal settings it set. Before, the picture work ttheme starts in a new tab could put back the tab's earlier settings when it finished, so Enter could arrive as a line feed, which ttheme's own screens read as the down arrow.
 
 - In Ghostty, the picture now stays when `ttheme on` or a new default lands just as you switch tabs. Before, ttheme could read the tab you switched to against the palettes from before the change and take its picture down.

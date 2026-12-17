@@ -325,7 +325,7 @@ depends = ["build"]
 run = "bun brand.ts"
 
 [tasks.release]
-description = "bump the version and turn CHANGELOG.md's `## Unreleased` into it in a commit that reaches main through a pull request and the merge queue — `mise run ci` runs first unless it already passed on this very tree — then tag the commit that landed, watch the release workflow publish it on npm and cut the GitHub release, and wait until npm serves it; a release that landed untagged is tagged by the next run. Releases go out once a week: it refuses within six days of the last one that was not a hotfix, unless --hotfix — `mise run release patch`"
+description = "bump the version and turn CHANGELOG.md's `## Unreleased`, topped with the release's summary (`bun tests/notes.ts check` says its shape) and its plain-text headline escaped into Markdown, into it in a commit that reaches main through a pull request and the merge queue — `mise run ci` runs first unless it already passed on this very tree — then tag the commit that landed, watch the release workflow publish it on npm and cut the GitHub release, and wait until npm serves it; a release that landed untagged is tagged by the next run. Releases go out once a week: it refuses within six days of the last one that was not a hotfix, unless --hotfix — `mise run release patch`"
 usage = '''
 arg "<version>" help="x.y.z, or patch | minor | major"
 flag "--hotfix" help="release now, between weekly releases, for a regression, a broken install or update, or lost user data"
@@ -355,10 +355,7 @@ if [ -z "$landed" ] || git rev-parse -q --verify "refs/tags/v$version" > /dev/nu
     echo "release: npm had $version once, and never takes a version twice, even one unpublished — pick the next"
     exit 1
   fi
-  if ! awk '/^## / { on = ($0 == "## Unreleased"); next } on && /^- / { found = 1 } END { exit !found }' CHANGELOG.md; then
-    echo "release: CHANGELOG.md has nothing under ## Unreleased — add a line for each change a user would notice"
-    exit 1
-  fi
+  bun tests/notes.ts check
   if zsh tests/checked.zsh fresh; then
     echo "release: mise run ci already passed on this tree"
   else
@@ -366,8 +363,7 @@ if [ -z "$landed" ] || git rev-parse -q --verify "refs/tags/v$version" > /dev/nu
   fi
   jq --arg v "$version" '.version = $v' package.json > package.json.new
   mv package.json.new package.json
-  awk -v version="$version" '{ print } $0 == "## Unreleased" { print ""; print "## " version }' CHANGELOG.md > CHANGELOG.md.new
-  mv CHANGELOG.md.new CHANGELOG.md
+  bun tests/notes.ts cut "$version"
   git commit -q -m "release: $version" -- package.json CHANGELOG.md
   branch="release/$version"
   git push -q origin "HEAD:refs/heads/$branch"

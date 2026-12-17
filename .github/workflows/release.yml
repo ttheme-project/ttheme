@@ -48,9 +48,7 @@ jobs:
 
       - name: notes
         if: github.ref_type == 'tag'
-        run: |
-          awk -v head="## ${GITHUB_REF_NAME#v}" '/^## / { on = ($0 == head); next } on' CHANGELOG.md | sed '/./,$!d' > notes.md
-          grep -q . notes.md
+        run: bun tests/notes.ts "${GITHUB_REF_NAME#v}" > notes.md
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -98,7 +96,11 @@ jobs:
       - name: github release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --notes-file notes.md --verify-tag
+        run: |
+          previous=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          printf '\n' >> notes.md
+          gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$GITHUB_REF_NAME" -f previous_tag_name="$previous" --jq .body >> notes.md
+          gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --notes-file notes.md --verify-tag
 
       - name: close the weekly release issue
         env:

@@ -1,6 +1,17 @@
 import { Database } from 'bun:sqlite'
 import { execFileSync } from 'node:child_process'
-import { chmodSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  chmodSync,
+  lstatSync,
+  lutimesSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { loadCommons } from '../../src/cli/build.ts'
@@ -401,6 +412,15 @@ export interface Fixture {
   snapshot: string
 }
 
+const AGED_S = 60
+
+function aged(dir: string): void {
+  for (const path of [dir, ...readdirSync(dir, { recursive: true, encoding: 'utf8' }).map((name) => join(dir, name))]) {
+    const stat = lstatSync(path)
+    lutimesSync(path, stat.atimeMs / 1000 - AGED_S, stat.mtimeMs / 1000 - AGED_S)
+  }
+}
+
 export async function build(
   term: Term,
   work: string,
@@ -455,6 +475,7 @@ export async function build(
     await Bun.sleep(20)
   }
 
+  aged(place.home)
   const snapshot = join(place.root, 'snapshot')
   await run(place, [...COPY, place.home, snapshot])
 

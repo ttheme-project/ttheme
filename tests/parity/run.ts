@@ -52,7 +52,6 @@ import { fingerprint, nameOf, type Part, partition, readTimes, unsplit, weigh } 
 import { CAPABILITIES, type Capability, REFERENCE, type Term, TERMS } from './terms.ts'
 
 const REPO = join(import.meta.dirname, '..', '..')
-const STAGGER_MS = 40
 const AGAIN = Math.max(1, Math.floor(availableParallelism() / 4))
 
 const { values } = parseArgs({
@@ -288,7 +287,7 @@ beat.unref()
 const recorder: Recorder = { wanted, needs, screens, shows, say: (text) => line.say(text) }
 
 const stopped: string[] = []
-const spent = { walks: 0, ms: 0, restore: 0, load: loadavg()[0] ?? 0, marks: [] as [string, number][] }
+const spent = { walks: 0, ms: 0, restore: 0, built: 0, load: loadavg()[0] ?? 0, marks: [] as [string, number][] }
 const walked = new Map<string, number>()
 
 interface Cpu {
@@ -341,7 +340,9 @@ function timing(lanes: number): void {
 
   const load = `load ${spent.load.toFixed(1)} → ${(loadavg()[0] ?? 0).toFixed(1)} on ${availableParallelism()} cores${used}`
 
-  console.log(tint('2', `timing  ${phases.join(' · ')} · ${lanes} lanes · ${load}`))
+  console.log(
+    tint('2', `timing  ${phases.join(' · ')}, the last home built at ${at(spent.built)} · ${lanes} lanes · ${load}`),
+  )
   console.log(
     tint(
       '2',
@@ -868,25 +869,6 @@ async function main(): Promise<void> {
       return fixture
     }
 
-    spent.marks.push(['homes', performance.now()])
-    begin(
-      'Building fixture homes',
-      terms.reduce((sum, term) => sum + slotsOf(term) + (bare(term) ? 1 : 0), 0),
-    )
-
-    const lanes = await Promise.all(
-      terms.flatMap((term) =>
-        Array.from({ length: slotsOf(term) }, async (_, slot): Promise<Lane> => {
-          const [wired, unwired] = await Promise.all([
-            built(term, String(slot), true),
-            bare(term) && slot === 0 ? built(term, 'bare', false) : undefined,
-          ])
-
-          return { term, wired, ...(unwired ? { unwired } : {}) }
-        }),
-      ),
-    )
-
     const walkable = (lane: Lane, journey: Journey) => !journey.unwired || lane.unwired !== undefined
     const results = new Map<Term, Facts>(terms.map((term) => [term, {}]))
 
@@ -900,23 +882,38 @@ async function main(): Promise<void> {
     )
 
     const walks = [...queues.values()].reduce((sum, queue) => sum + queue.length, 0)
-    spent.marks.push(['walks', performance.now()])
-    begin('Walking journeys', walks)
+    const homes = terms.reduce((sum, term) => sum + slotsOf(term) + (bare(term) ? 1 : 0), 0)
+    const from = performance.now()
+    spent.marks.push(['homes and walks', from])
+    begin('Building fixture homes and walking journeys', homes + walks)
     cpu.from = cpuNow()
-    await pool(lanes, Math.max(lanes.length, availableParallelism()), async (lane) => {
-      const queue = queues.get(lane.term) ?? []
-      await Bun.sleep(lanes.indexOf(lane) * STAGGER_MS)
+    const lanes: Lane[] = []
 
-      for (
-        let at = queue.findIndex((j) => walkable(lane, j));
-        at >= 0;
-        at = queue.findIndex((j) => walkable(lane, j))
-      ) {
-        const [journey] = queue.splice(at, 1) as [Journey]
-        Object.assign(results.get(lane.term) ?? {}, await walk(fixtureFor(lane, journey), journey))
-        step(`${lane.term} ${journey.id}`)
-      }
-    })
+    await Promise.all(
+      terms.flatMap((term) =>
+        Array.from({ length: slotsOf(term) }, async (_, slot) => {
+          const [wired, unwired] = await Promise.all([
+            built(term, String(slot), true),
+            bare(term) && slot === 0 ? built(term, 'bare', false) : undefined,
+          ])
+
+          const lane: Lane = { term, wired, ...(unwired ? { unwired } : {}) }
+          lanes.push(lane)
+          spent.built = Math.max(spent.built, performance.now() - from)
+          const queue = queues.get(term) ?? []
+
+          for (
+            let at = queue.findIndex((j) => walkable(lane, j));
+            at >= 0;
+            at = queue.findIndex((j) => walkable(lane, j))
+          ) {
+            const [journey] = queue.splice(at, 1) as [Journey]
+            Object.assign(results.get(term) ?? {}, await walk(fixtureFor(lane, journey), journey))
+            step(`${term} ${journey.id}`)
+          }
+        }),
+      ),
+    )
     cpu.to = cpuNow()
 
     if (values.times) {

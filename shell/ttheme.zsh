@@ -186,14 +186,24 @@ __tt_enlist() {
   __tt_arm zshexit __tt_bye
 }
 
+__tt_unread() {
+  local -a reply
+  zmodload -F zsh/zselect b:zselect 2>/dev/null || return 1
+  zselect -t 0 -r 0 2>/dev/null
+}
+
+__tt_urged() {
+  if (( $1 == 1 )) && ! __tt_unread; then
+    __tt_woken
+  else
+    TTHEME_WAKE_OWED=1
+  fi
+}
+
 if (( ! ${+functions[TRAPURG]} )); then
   TRAPURG() {
     emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
-    if (( ${#zsh_eval_context} == 1 )); then
-      __tt_woken
-    else
-      TTHEME_WAKE_OWED=1
-    fi
+    __tt_urged ${#zsh_eval_context}
     return 0
   }
 fi

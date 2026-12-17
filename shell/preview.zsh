@@ -215,7 +215,7 @@ __tt_preview() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
   zmodload -F zsh/datetime p:EPOCHREALTIME 2>/dev/null
   zmodload -F zsh/zselect b:zselect 2>/dev/null
-  [[ $functions[TRAPURG] == *__tt_woken* ]] && trap '' URG
+  [[ $functions[TRAPURG] == *__tt_urged* ]] && trap '' URG
   local mode=$1 pdir=${2:-$PWD} hubwas=""
   local -i hub=0 hubleft=0 vchk=0 vwarn=0 vnew=0 vgood=0 vspin=0 pvupdate=0
   local vline=""

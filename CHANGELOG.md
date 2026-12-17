@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- In Terminal.app, a program you start right as a new tab opens keeps the terminal settings it set. Before, the picture work ttheme starts in a new tab could put back the tab's earlier settings when it finished, so Enter could arrive as a line feed, which ttheme's own screens read as the down arrow.
+
 - In Ghostty, the picture now stays when `ttheme on` or a new default lands just as you switch tabs. Before, ttheme could read the tab you switched to against the palettes from before the change and take its picture down.
 
 - When another tab changes the palette, a pin or the light or dark mode, a tab waiting at its prompt no longer swallows what its terminal was reporting to it at that moment. Before, the next key you typed in that tab could beep and type stray characters, or act as Alt with that key.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- In Ghostty, a tab you open or switch to right after `ttheme off` or a new default now shows the picture it should. Before, within about half a second of the change ttheme could still put up the old default's picture, and on a tab running a program it could leave that tab's colors on after `ttheme off`.
+
 - With the mode on `system`, every open tab now follows a switch between light and dark. Before, a tab that was handling a report from its terminal at the moment the other tabs were told to switch kept the old mode until its next prompt.
 
 - With the mode on `system`, a tab in Ghostty, Orca or foot now hears every change of the system's light or dark appearance while it waits at its prompt. Before, the terminal's answer to the tab asking where focus is could arrive first and keep the tab from listening for the appearance until its next prompt.

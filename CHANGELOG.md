@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### Search finds adult works too! Plus their characters and casts (・ω・)
+
+Search used to leave out every work rated for adults and every character only such works have, so a visual novel like Dohna Dohna found nothing by any name; now they come up like any other work. In this release:
+
+- Search in Browse finds works rated for adults, by any of their names
+- Characters only adult works have are found too
+- The site's work pages list those works and their casts
+
+#### New in this release
+
+- **Search:** Works rated for adults and their characters show up in Browse's search and on the site, where they used to be left out.
+
+#### All changes
+
 - Search and the site's work pages also find adult works and their characters, such as visual novels for adults, which they used to leave out.
 
 ## 1.2.132

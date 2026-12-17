@@ -1,31 +1,9 @@
 name: times
-description: The times main recorded nearest behind this commit for one kind of shard, into ~/<name>-times.tsv to balance the shards on — the times of the newest first-parent ancestor of HEAD that the push to main saved before HEAD was made, so every shard of a run picks the same times; none where no ancestor has any. A shard stops when it cannot restore the times it picked, so no two shards of a run split the work differently.
-inputs:
-  name:
-    description: parity, for the walk times of the parity shards, or tests, for the times of the unit test files
-    required: true
+description: Starts fetching, behind the steps that follow, the times main recorded nearest behind this commit into ~/times/ — parity.tsv for the parity walks, tests.tsv for the unit test files — for the shards to balance on; the times wait step waits for it. They come from the times artifact of the push run of the newest first-parent ancestor of HEAD whose push run finished before HEAD was made, so every shard of a run picks the same; none where that run left none. Fetching fails when the artifact it picked will not download, so no two shards of a run split the work differently.
 runs:
   using: composite
   steps:
-    - id: pick
-      shell: bash
+    - shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
-        NAME: ${{ inputs.name }}
-      run: |
-        made=$(TZ=UTC git log -1 --format=%cd --date=format-local:%Y-%m-%dT%H:%M:%SZ HEAD)
-        saved=$(gh api "repos/$GITHUB_REPOSITORY/actions/caches?ref=refs/heads/main&key=$NAME-times-&sort=created_at&direction=desc&per_page=100" | jq -r --arg made "$made" '.actions_caches[] | select((.created_at | sub("\\.[0-9]+"; "")) < $made) | .key')
-        for sha in $(git log --first-parent --format=%H -n 200 HEAD); do
-          if grep -qx "$NAME-times-$sha" <<< "$saved"; then
-            echo "key=$NAME-times-$sha" >> "$GITHUB_OUTPUT"
-            echo "times: main's $NAME times at $sha"
-            exit 0
-          fi
-        done
-        echo "times: no $NAME times saved before $made for an ancestor of HEAD, so everything weighs the same"
-    - if: steps.pick.outputs.key != ''
-      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: ~/${{ inputs.name }}-times.tsv
-        key: ${{ steps.pick.outputs.key }}
-        fail-on-cache-miss: true
+      run: (set +e; bash "$GITHUB_ACTION_PATH/fetch.sh"; echo $? > "$RUNNER_TEMP/times.rc") > "$RUNNER_TEMP/times.log" 2>&1 &

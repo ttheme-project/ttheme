@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-### Keys you type stay yours while other tabs change! Plus steadier Ghostty pictures, light and dark in every tab, and Warp keeping up (ﾉ>ω<)ﾉ
+## 1.2.131
+
+### Keys you type stay yours while other tabs change! Plus steadier Ghostty pictures, light and dark in every tab, and Warp keeping up (ﾉ\>ω\<)ﾉ
 
 When another tab changed the palette, a pin or the light or dark mode, a tab waiting at its prompt could lose what its terminal was reporting to it, so the next key you typed there beeped or typed stray characters; now that tab leaves the report to be read first. In this release:
 

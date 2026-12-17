@@ -1,4 +1,4 @@
-import { appendFileSync, rmSync } from 'node:fs'
+import { appendFileSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { availableParallelism, loadavg } from 'node:os'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -48,6 +48,7 @@ import {
   type WalkReach,
   writeMap,
 } from './reach.ts'
+import { fingerprint, nameOf, type Part, partition, readTimes, unsplit, weigh } from './shards.ts'
 import { CAPABILITIES, type Capability, REFERENCE, type Term, TERMS } from './terms.ts'
 
 const REPO = join(import.meta.dirname, '..', '..')
@@ -64,6 +65,9 @@ const { values } = parseArgs({
     show: { type: 'string', multiple: true },
     record: { type: 'boolean', default: false },
     all: { type: 'boolean', default: false },
+    shard: { type: 'string' },
+    balance: { type: 'string' },
+    times: { type: 'string' },
     slots: { type: 'string', default: String(availableParallelism() >= 10 ? 4 : availableParallelism() >= 8 ? 3 : 1) },
   },
 })
@@ -71,7 +75,7 @@ const { values } = parseArgs({
 const split = (list: string[] | undefined) => list?.flatMap((item) => item.split(',')).filter(Boolean)
 
 const reach = (() => {
-  const asked = [values.update, values.record, values.all, values.only, values.journey, values.show]
+  const asked = [values.update, values.record, values.all, values.only, values.journey, values.show, values.shard]
 
   if (asked.some(Boolean) || process.env.CI) {
     return undefined
@@ -111,12 +115,62 @@ const reach = (() => {
   return choice
 })()
 
-const terms = (split(values.only) ?? reach?.terms ?? [...TERMS]) as Term[]
+const shard = (() => {
+  if (values.shard === undefined) {
+    return undefined
+  }
 
-const picked = (term: Term, journey: Journey) => !reach || reach.pairs.has(`${term} ${journey.id}`)
+  const [k = 0, of = 0] = /^\d{1,3}\/\d{1,3}$/.test(values.shard) ? values.shard.split('/').map(Number) : []
+
+  if (k < 1 || k > of) {
+    console.error(`--shard takes k/N, the kth of N shards, not ${values.shard}`)
+    process.exit(2)
+  }
+
+  const among = (split(values.only) ?? [...TERMS]) as Term[]
+  const ids = split(values.journey)
+
+  const all = weigh(
+    among.flatMap((term) =>
+      JOURNEYS.filter((j) => !ids || ids.includes(j.id)).map((journey) => ({ term, journey: journey.id })),
+    ),
+    readTimes(values.balance),
+  )
+
+  const parts = partition(all, of, Number(values.slots))
+  const wrong = unsplit(all, parts)
+
+  if (wrong.length > 0) {
+    console.error(`the ${of} shards split the ${all.length} walks wrong:\n${wrong.join('\n')}`)
+    process.exit(1)
+  }
+
+  const mine = parts[k - 1] as Part
+
+  if (mine.walks.length === 0) {
+    console.log(`parity ok — shard ${k}/${of} has no walk of the ${all.length}`)
+    process.exit(0)
+  }
+
+  return {
+    k,
+    of,
+    all,
+    parts,
+    mine,
+    pairs: new Set(mine.walks.map(nameOf)),
+    terms: among.filter((term) => mine.lanes.has(term)),
+    journeys: [...new Set(mine.walks.map((walk) => walk.journey))],
+  }
+})()
+
+const terms = (shard?.terms ?? split(values.only) ?? reach?.terms ?? [...TERMS]) as Term[]
+
+const picked = (term: Term, journey: Journey) =>
+  shard ? shard.pairs.has(`${term} ${journey.id}`) : !reach || reach.pairs.has(`${term} ${journey.id}`)
 
 const journeys = (() => {
-  const ids = split(values.journey) ?? reach?.journeys
+  const ids = shard?.journeys ?? split(values.journey) ?? reach?.journeys
 
   return ids ? JOURNEYS.filter((j) => ids.includes(j.id)) : JOURNEYS
 })()
@@ -137,6 +191,11 @@ journeyOrder(JOURNEYS.map((j) => j.id))
 
 if (values.record && values.update) {
   console.error('--record records what each walk reached and takes no --update')
+  process.exit(2)
+}
+
+if (shard && (values.record || values.update)) {
+  console.error('--shard walks a share of a whole run and takes no --record or --update')
   process.exit(2)
 }
 
@@ -230,6 +289,40 @@ const recorder: Recorder = { wanted, needs, screens, shows, say: (text) => line.
 
 const stopped: string[] = []
 const spent = { walks: 0, ms: 0, restore: 0, load: loadavg()[0] ?? 0, marks: [] as [string, number][] }
+const walked = new Map<string, number>()
+
+interface Cpu {
+  busy: number
+  total: number
+}
+
+function cpuNow(): (Cpu & { running: number }) | undefined {
+  try {
+    const stat = readFileSync('/proc/stat', 'utf8')
+    const ticks = (stat.split('\n')[0] ?? '').trim().split(/\s+/).slice(1).map(Number)
+    const total = ticks.reduce((sum, n) => sum + n, 0)
+
+    return {
+      busy: total - (ticks[3] ?? 0) - (ticks[4] ?? 0),
+      total,
+      running: Number(/^procs_running (\d+)$/m.exec(stat)?.[1] ?? 0),
+    }
+  } catch {
+    return undefined
+  }
+}
+
+const cpu = { from: undefined as Cpu | undefined, to: undefined as Cpu | undefined, running: [] as number[] }
+
+const sampler = setInterval(() => {
+  const now = cpu.from && !cpu.to ? cpuNow() : undefined
+
+  if (now) {
+    cpu.running.push(now.running)
+  }
+}, 250)
+
+sampler.unref()
 
 function timing(lanes: number): void {
   const at = (n: number) => `${(n / 1000).toFixed(1)}s`
@@ -240,7 +333,13 @@ function timing(lanes: number): void {
   const broken = [...SETTLES.broken].sort((a, b) => a - b)
   const p95 = broken[Math.floor(0.95 * (broken.length - 1))] ?? 0
   const longest = broken.at(-1) ?? 0
-  const load = `load ${spent.load.toFixed(1)} → ${(loadavg()[0] ?? 0).toFixed(1)} on ${availableParallelism()} cores`
+
+  const used =
+    cpu.from && cpu.to && cpu.to.total > cpu.from.total
+      ? ` · cpu ${Math.round((100 * (cpu.to.busy - cpu.from.busy)) / (cpu.to.total - cpu.from.total))}% busy while walking, ${(cpu.running.reduce((sum, n) => sum + n, 0) / Math.max(1, cpu.running.length)).toFixed(1)} running on average`
+      : ''
+
+  const load = `load ${spent.load.toFixed(1)} → ${(loadavg()[0] ?? 0).toFixed(1)} on ${availableParallelism()} cores${used}`
 
   console.log(tint('2', `timing  ${phases.join(' · ')} · ${lanes} lanes · ${load}`))
   console.log(
@@ -257,6 +356,31 @@ function timing(lanes: number): void {
         : `quiet   ${broken.length} silences broke once the prompt was back and nothing tracked was pending: longest ${ms(longest)}, 95th percentile ${ms(p95)}, ${broken.filter((gap) => gap > 150).length} over 150 ms`,
     ),
   )
+}
+
+function whole(): boolean {
+  if (!shard) {
+    return true
+  }
+
+  const { k, of, all, parts, pairs } = shard
+  const missed = [...pairs].filter((name) => !walked.has(name))
+  const strays = [...walked.keys()].filter((name) => !pairs.has(name))
+
+  if (missed.length > 0 || strays.length > 0) {
+    console.error(
+      `\nshard ${k}/${of} did not walk exactly its share:${missed.map((name) => `\n  never walked ${name}`).join('')}${strays.map((name) => `\n  walked ${name}, another shard's`).join('')}`,
+    )
+    process.exitCode = 1
+
+    return false
+  }
+
+  console.log(
+    `shard ${k}/${of}: walked all ${pairs.size} of its walks; the ${of} shards split the ${all.length} walks with no gap and no overlap (split ${fingerprint(parts)}, ${values.balance && readTimes(values.balance).size > 0 ? `balanced on the times in ${values.balance}` : 'every walk weighed the same, with no times to balance on'})`,
+  )
+
+  return true
 }
 
 function noneStopped(): boolean {
@@ -325,6 +449,10 @@ async function walk(fixture: Fixture, journey: Journey): Promise<Facts> {
     running.delete(name)
     spent.walks++
     spent.ms += performance.now() - from
+
+    if (!walked.has(name)) {
+      walked.set(name, performance.now() - from)
+    }
   }
 
   return facts
@@ -715,7 +843,8 @@ async function main(): Promise<void> {
     const asked = process.argv.some((arg) => arg === '--slots' || arg.startsWith('--slots='))
     const widest = Math.max(...terms.map((term) => journeys.filter((journey) => picked(term, journey)).length))
     const slots = Math.max(1, Math.min(values.record && !asked ? 2 : Number(values.slots), widest))
-    const bare = journeys.some((journey) => journey.unwired)
+    const slotsOf = (term: Term) => shard?.mine.lanes.get(term) ?? slots
+    const bare = (term: Term) => journeys.some((journey) => journey.unwired && picked(term, journey))
 
     const built = async (term: Term, slot: string, wiring: boolean) => {
       const fixture = await build(
@@ -740,14 +869,17 @@ async function main(): Promise<void> {
     }
 
     spent.marks.push(['homes', performance.now()])
-    begin('Building fixture homes', terms.length * (slots + (bare ? 1 : 0)))
+    begin(
+      'Building fixture homes',
+      terms.reduce((sum, term) => sum + slotsOf(term) + (bare(term) ? 1 : 0), 0),
+    )
 
     const lanes = await Promise.all(
       terms.flatMap((term) =>
-        Array.from({ length: slots }, async (_, slot): Promise<Lane> => {
+        Array.from({ length: slotsOf(term) }, async (_, slot): Promise<Lane> => {
           const [wired, unwired] = await Promise.all([
             built(term, String(slot), true),
-            bare && slot === 0 ? built(term, 'bare', false) : undefined,
+            bare(term) && slot === 0 ? built(term, 'bare', false) : undefined,
           ])
 
           return { term, wired, ...(unwired ? { unwired } : {}) }
@@ -759,12 +891,18 @@ async function main(): Promise<void> {
     const results = new Map<Term, Facts>(terms.map((term) => [term, {}]))
 
     const queues = new Map<Term, Journey[]>(
-      terms.map((term) => [term, journeys.filter((journey) => picked(term, journey))]),
+      terms.map((term) => [
+        term,
+        shard
+          ? shard.mine.walks.flatMap((w) => (w.term === term ? journeys.filter((j) => j.id === w.journey) : []))
+          : journeys.filter((journey) => picked(term, journey)),
+      ]),
     )
 
     const walks = [...queues.values()].reduce((sum, queue) => sum + queue.length, 0)
     spent.marks.push(['walks', performance.now()])
     begin('Walking journeys', walks)
+    cpu.from = cpuNow()
     await pool(lanes, Math.max(lanes.length, availableParallelism()), async (lane) => {
       const queue = queues.get(lane.term) ?? []
       await Bun.sleep(lanes.indexOf(lane) * STAGGER_MS)
@@ -779,9 +917,18 @@ async function main(): Promise<void> {
         step(`${lane.term} ${journey.id}`)
       }
     })
+    cpu.to = cpuNow()
+
+    if (values.times) {
+      writeFileSync(
+        values.times,
+        [...walked].map(([name, ms]) => `${name.replace(' ', '\t')}\t${Math.round(ms)}\n`).join(''),
+      )
+    }
+
     const old = readTable()
 
-    for (const term of reach ? terms : []) {
+    for (const term of reach || shard ? terms : []) {
       const facts = results.get(term) ?? {}
 
       for (const id of old.keys()) {
@@ -976,7 +1123,7 @@ async function main(): Promise<void> {
 
     const met = report(fresh, scoped)
     timing(lanes.length)
-    const ok = noneStopped() && met
+    const ok = noneStopped() && met && whole()
     console.log(
       `\n${ok ? tint(TINT.same, MARK.same) : tint(TINT.broken, MARK.broken)} parity ${ok ? 'ok' : 'failed'} — ${reach ? `${walks} walks of ` : ''}${journeys.length} journeys × ${terms.length} terminals in ${seconds(started)}`,
     )

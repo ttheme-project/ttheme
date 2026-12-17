@@ -34,16 +34,23 @@ test('every terminal ttheme knows runs the journeys, the reference first', () =>
   }
 })
 
-const shards = (name: string) =>
-  [
-    ...readFileSync(join(import.meta.dirname, '..', '..', '.github', 'workflows', name), 'utf8').matchAll(
-      /^\s+- terminals: (.+)\n\s+slots: (\d+)$/gm,
-    ),
-  ].map(([, terminals = '', slots = '']) => `${terminals} ${slots}`)
+const shards = (name: string) => {
+  const text = readFileSync(join(import.meta.dirname, '..', '..', '.github', 'workflows', name), 'utf8')
 
-test("the ci workflow's parity jobs walk every terminal, each once", () => {
-  const walked = shards('ci.yml').flatMap((shard) => (shard.split(' ')[0] ?? '').split(','))
-  assert.deepEqual(walked.toSorted(), [...TERMS].toSorted())
+  return {
+    list: /^\s+shard: \[([\d, ]+)\]$/m.exec(text)?.[1]?.split(',').map(Number) ?? [],
+    flags: /^\s+SHARD: (.+)$/m.exec(text)?.[1] ?? '',
+  }
+}
+
+test("the ci workflow's parity jobs are shards 1 to N, each once", () => {
+  const { list, flags } = shards('ci.yml')
+  assert.ok(list.length > 1)
+  assert.deepEqual(
+    list,
+    Array.from({ length: list.length }, (_, i) => i + 1),
+  )
+  assert.match(flags, /^--shard \$\{\{ matrix\.shard \}\}\/\$\{\{ strategy\.job-total \}\} /)
 })
 
 test("the nightly walks parity again in the ci workflow's shards", () => {

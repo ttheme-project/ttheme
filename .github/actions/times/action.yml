@@ -1,0 +1,26 @@
+name: times
+description: The walk times main recorded nearest behind this commit, into ~/parity-times.tsv for parity to balance its shards on — the times of the newest first-parent ancestor of HEAD that the push to main saved before HEAD was made, so every shard of a run picks the same times; none where no ancestor has any. A shard stops when it cannot restore the times it picked, so no two shards of a run split the walks differently.
+runs:
+  using: composite
+  steps:
+    - id: pick
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        made=$(TZ=UTC git log -1 --format=%cd --date=format-local:%Y-%m-%dT%H:%M:%SZ HEAD)
+        saved=$(gh api "repos/$GITHUB_REPOSITORY/actions/caches?ref=refs/heads/main&key=parity-times-&sort=created_at&direction=desc&per_page=100" | jq -r --arg made "$made" '.actions_caches[] | select((.created_at | sub("\\.[0-9]+"; "")) < $made) | .key')
+        for sha in $(git log --first-parent --format=%H -n 200 HEAD); do
+          if grep -qx "parity-times-$sha" <<< "$saved"; then
+            echo "key=parity-times-$sha" >> "$GITHUB_OUTPUT"
+            echo "times: main's walk times at $sha"
+            exit 0
+          fi
+        done
+        echo "times: none saved before $made for an ancestor of HEAD, so every walk weighs the same"
+    - if: steps.pick.outputs.key != ''
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/parity-times.tsv
+        key: ${{ steps.pick.outputs.key }}
+        fail-on-cache-miss: true

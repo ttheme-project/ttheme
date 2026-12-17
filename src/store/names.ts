@@ -220,7 +220,7 @@ export function nameIndex(source: Source): NameIndex {
   const names = new Names(retrying(source))
 
   const ask = async (query: string, signal: AbortSignal) => {
-    const found: unknown = await names.search(query, { kind: 'work', limit: LIMIT, adult: false, signal })
+    const found: unknown = await names.search(query, { kind: 'work', limit: LIMIT, signal })
 
     return hitsOf(found, query)
   }
@@ -238,20 +238,20 @@ export function nameIndex(source: Source): NameIndex {
       }
     },
     async tagged(slug, signal) {
-      const found: unknown = await names.tagged(slug, { kind: 'work', adult: false, prefix: cutSlug(slug), signal })
+      const found: unknown = await names.tagged(slug, { kind: 'work', prefix: cutSlug(slug), signal })
 
       return taggedWorks(found)
     },
     async cast(slug, signal, limit) {
-      const found: unknown = await names.cast(slug, { adult: false, limit, prefix: cutSlug(slug), signal })
+      const found: unknown = await names.cast(slug, { limit, prefix: cutSlug(slug), signal })
 
       return castMembers(found)
     },
     async find(query, slug, tags, limit, signal) {
       const [found, works, cast]: unknown[] = await Promise.all([
-        names.search(query, { kind: 'character', limit: FIND_LIMIT, adult: false, signal }),
-        names.tagged(slug, { kind: 'work', adult: false, prefix: cutSlug(slug), signal }),
-        names.cast(slug, { adult: false, limit, prefix: cutSlug(slug), signal }),
+        names.search(query, { kind: 'character', limit: FIND_LIMIT, signal }),
+        names.tagged(slug, { kind: 'work', prefix: cutSlug(slug), signal }),
+        names.cast(slug, { limit, prefix: cutSlug(slug), signal }),
       ])
 
       const ids = new Set(cardsOf(works).flatMap((card) => (typeof card.id === 'string' ? [card.id] : [])))
@@ -268,12 +268,12 @@ export function nameIndex(source: Source): NameIndex {
       )
     },
     async person(tag, signal) {
-      const found: unknown = await names.tagged(tag, { kind: 'character', adult: false, signal })
+      const found: unknown = await names.tagged(tag, { kind: 'character', signal })
 
       return castMembers(found).find((member) => member.tags.includes(tag))
     },
     async title(text, signal) {
-      const found: unknown = await names.search(text, { kind: 'work', limit: FIND_LIMIT, adult: false, signal })
+      const found: unknown = await names.search(text, { kind: 'work', limit: FIND_LIMIT, signal })
       const wanted = titleKey(text)
 
       return taggedWorks(found).find((work) =>

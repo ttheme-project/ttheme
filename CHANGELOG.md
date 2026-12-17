@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Search and the site's work pages also find adult works and their characters, such as visual novels for adults, which they used to leave out.
+
 ## 1.2.132
 
 ### Palettes stay in your system's light or dark! Plus a steadier switch between them (・ω・)

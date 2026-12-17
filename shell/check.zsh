@@ -931,6 +931,12 @@ TTHEME_STARTUP=
   failing=1 __tt_remode
   [[ $(<$ran) == sync && -e $TTHEME_STATE_DIR/remode.failed && ! -e $TTHEME_STATE_DIR/remode ]] || { print -u2 "a failed remode left no failure behind, or its mark: $(<$ran)"; exit 1 }
   rm -f $ran
+  mkdir -p $XDG_CONFIG_HOME/worn/shell
+  print -rl -- 'typeset -g TTHEME_MODE_WORN=light TTHEME_MODE_SYSTEM=1' >| $XDG_CONFIG_HOME/worn/shell/start.zsh
+  TTHEME_HOME=$XDG_CONFIG_HOME/worn __tt_remode
+  [[ ! -e $ran && ! -e $TTHEME_STATE_DIR/remode ]] ||
+    { print -u2 "a remode synced again for the mode another remode had already put on, which rewrites Warp's theme behind its follower: $(<$ran)"; exit 1 }
+  rm -rf $XDG_CONFIG_HOME/worn
   __tt_remode() { print -r -- remode >> $ran }
   __tt_appearance light
   sleep 0.3

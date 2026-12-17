@@ -39,6 +39,7 @@ const KEYS: Keys = {
   ...(process.env.TWITCH_CLIENT_ID && process.env.TWITCH_CLIENT_SECRET
     ? { twitch: { id: process.env.TWITCH_CLIENT_ID, secret: process.env.TWITCH_CLIENT_SECRET } }
     : {}),
+  ...(process.env.BANGUMI_TOKEN ? { bangumi: process.env.BANGUMI_TOKEN } : {}),
 }
 
 const index = nameIndex(liveSource())

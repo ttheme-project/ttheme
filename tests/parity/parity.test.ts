@@ -35,7 +35,8 @@ test('every terminal ttheme knows runs the journeys, the reference first', () =>
 })
 
 const shards = (name: string) => {
-  const text = readFileSync(join(import.meta.dirname, '..', '..', '.github', 'workflows', name), 'utf8')
+  const whole = readFileSync(join(import.meta.dirname, '..', '..', '.github', 'workflows', name), 'utf8')
+  const text = whole.slice(Math.max(0, whole.search(/^ {2}(parity|flakes):$/m)))
 
   return {
     list: /^\s+shard: \[([\d, ]+)\]$/m.exec(text)?.[1]?.split(',').map(Number) ?? [],

@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+### Keys you type stay yours while other tabs change! Plus steadier Ghostty pictures, light and dark in every tab, and Warp keeping up (ﾉ>ω<)ﾉ
+
+When another tab changed the palette, a pin or the light or dark mode, a tab waiting at its prompt could lose what its terminal was reporting to it, so the next key you typed there beeped or typed stray characters; now that tab leaves the report to be read first. In this release:
+
+- Keys you type stay yours when another tab changes the palette, a pin or the mode
+- Ghostty shows the right picture as you switch tabs around `ttheme off`, `ttheme on` and a new default
+- With the mode on `system`, every tab follows light and dark, in Ghostty, Orca and foot too
+
+Plus Warp keeping the front tab's palette when the appearance changes and following you to every tab, and Terminal.app keeping the settings of a program you start in a new tab.
+
+#### Bug fixes
+
+- **Typing:** A tab waiting at its prompt no longer swallows what its terminal is reporting when another tab changes the palette, a pin or the mode, so the next key you type there no longer beeps, types stray characters or acts as Alt.
+- **Ghostty:** A tab you open or switch to around `ttheme off`, `ttheme on` or a new default shows the picture it should, and a tab running a program while ttheme is off no longer keeps another tab's picture.
+- **Light and dark:** With the mode on `system`, every open tab follows a switch, and tabs in Ghostty, Orca and foot hear every change while they wait at their prompt.
+- **Warp:** The tab in front keeps its palette when the appearance changes, and the palette follows you to another tab every time.
+- **Terminal.app:** A program you start as a new tab opens keeps the terminal settings it set, so Enter no longer arrives as a line feed that ttheme's own screens read as the down arrow.
+
+#### All changes
+
 - In Warp with the mode on `system`, the tab in front keeps its palette when the light or dark appearance changes. Before, a tab behind that heard the change after it was already made could sync the mode again and put the default palette over the tab in front about a second later.
 
 - In Ghostty while ttheme is off, a tab you switch to that wears no palette now shows no picture even when a program runs in it. Before, it could keep the picture of a tab where you had used a palette, until its own prompt came back.

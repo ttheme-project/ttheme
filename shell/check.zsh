@@ -1176,6 +1176,23 @@ __tt_fresh
 ) || exit 1
 (
   source $TTHEME_CODE/adapters/terminal-app.zsh
+  mkfifo $XDG_CONFIG_HOME/typed
+  exec {typed}<>$XDG_CONFIG_HOME/typed
+  print -r -- KEYS >&$typed
+  __tt_cli() { local line; read -t 1 line; print -r -- "[$line]" >| $XDG_CONFIG_HOME/heard }
+  TTHEME_TERMINAL_RESHAPE=1 TTHEME_TERMINAL_PICTURES=1 TTHEME_ORDER=(ttheme-project@ttheme/vocaloid/hatsune-miku)
+  __tt_prompted <&$typed
+  for (( i = 0; i < 100; i++ )); do
+    [[ -s $XDG_CONFIG_HOME/heard ]] && break
+    zselect -t 2
+  done
+  [[ "$(<$XDG_CONFIG_HOME/heard)" == "[]" ]] ||
+    { print -u2 "the picture job a new Terminal.app tab starts in the background read the tab's input, and node puts back the terminal settings it found when it ends: $(<$XDG_CONFIG_HOME/heard)"; exit 1 }
+  exec {typed}<&-
+  rm -f $XDG_CONFIG_HOME/typed $XDG_CONFIG_HOME/heard
+) || exit 1
+(
+  source $TTHEME_CODE/adapters/terminal-app.zsh
   __tt_terminal_wired() { return 0 }
   TTY=/dev/ttys999 TTHEME_TMUX=0
   coproc { print -r -- 0$'\t'worn; read -r line; print -r -- "${line%%$'\t'*}"$'\t'stale }

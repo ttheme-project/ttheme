@@ -52,7 +52,7 @@ __tt_prompted() {
   (( TTHEME_TERMINAL_RESHAPE )) || return 0
   TTHEME_TERMINAL_RESHAPE=0
   [[ -n $TTHEME_TERMINAL_PICTURES && -n $TTHEME_ORDER[1] ]] || return 0
-  __tt_cli image $TTHEME_ORDER[1] tuned >/dev/null 2>&1 &!
+  __tt_cli image $TTHEME_ORDER[1] tuned </dev/null >/dev/null 2>&1 &!
 }
 
 __tt_takes_default() { __tt_terminal_wired && __tt_osc_reset }

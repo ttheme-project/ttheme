@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.2.132
+
 ### Palettes stay in your system's light or dark! Plus a steadier switch between them (・ω・)
 
 A Ghostty that had just started could tell ttheme light for a moment before it learned the system was dark, and every palette you put on after that could stay light until the system's appearance changed again; now every switch ends in the mode the system is in. In this release:

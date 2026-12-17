@@ -29,7 +29,7 @@ if (( $# )); then
 else
   git rev-parse --verify -q origin/main > /dev/null || return 0
   git log --no-merges --format='%h %ae %s' origin/main..HEAD | while read -r hash email subject; do
-    [[ $email == 49699333+dependabot\[bot\]@users.noreply.github.com ]] || judge $hash "$subject"
+    [[ $email == 49699333+dependabot\[bot\]@users.noreply.github.com || $subject == release:\ <->.<->.<-> ]] || judge $hash "$subject"
   done
 fi
 

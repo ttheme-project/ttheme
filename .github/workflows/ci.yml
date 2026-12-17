@@ -26,9 +26,13 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - &clone
+        name: clone this commit and main, blobless
+        run: |
+          git init -q
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY"
+          git -c protocol.version=2 fetch -q --no-tags --filter=blob:none origin "+$GITHUB_SHA:refs/remotes/origin/checked" +refs/heads/main:refs/remotes/origin/main
+          git checkout -q --detach "$GITHUB_SHA"
       - uses: ./.github/actions/setup
         with:
           save: true
@@ -63,11 +67,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-          filter: blob:none
+      - *clone
       - id: lane
         uses: ./.github/actions/lane
       - if: steps.lane.outputs.lane != 'checked'
@@ -94,11 +94,7 @@ jobs:
       matrix:
         shard: [1, 2]
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-          filter: blob:none
+      - *clone
       - id: lane
         uses: ./.github/actions/lane
       - if: steps.lane.outputs.lane == 'all'
@@ -124,11 +120,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-          filter: blob:none
+      - *clone
       - id: lane
         uses: ./.github/actions/lane
       - if: steps.lane.outputs.lane == 'all'
@@ -146,11 +138,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-          filter: blob:none
+      - *clone
       - id: lane
         uses: ./.github/actions/lane
       - if: steps.lane.outputs.lane == 'all'
@@ -168,11 +156,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-          filter: blob:none
+      - *clone
       - id: lane
         uses: ./.github/actions/lane
       - if: steps.lane.outputs.lane == 'all'
@@ -197,11 +181,7 @@ jobs:
     env:
       SHARD: --shard ${{ matrix.shard }}/${{ strategy.job-total }} --slots 16
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-          filter: blob:none
+      - *clone
       - id: lane
         uses: ./.github/actions/lane
       - if: steps.lane.outputs.lane == 'all'

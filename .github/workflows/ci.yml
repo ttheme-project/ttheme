@@ -32,6 +32,24 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           save: true
+      - id: times
+        name: the walk times the merge queue recorded for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=merge_group&status=success" --jq '.workflow_runs[0].id // empty')
+          if [ -z "$run" ] || ! gh run download "$run" -R "$GITHUB_REPOSITORY" --pattern 'parity-times-*' --dir "$RUNNER_TEMP/times"; then
+            echo "times: no merge queue run of $GITHUB_SHA left walk times"
+            exit 0
+          fi
+          cat "$RUNNER_TEMP"/times/*/*.tsv | sort > ~/parity-times.tsv
+          echo "times: $(wc -l < ~/parity-times.tsv) walks from run $run"
+          echo found=true >> "$GITHUB_OUTPUT"
+      - if: steps.times.outputs.found == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/parity-times.tsv
+          key: parity-times-${{ github.sha }}
 
   checks:
     if: github.event_name != 'push' || github.ref_type == 'tag'
@@ -124,21 +142,15 @@ jobs:
 
   parity:
     if: github.event_name != 'push' || github.ref_type == 'tag'
-    name: parity (${{ matrix.terminals }})
+    name: parity (${{ matrix.shard }}/${{ strategy.job-total }})
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - terminals: warp
-            slots: 6
-          - terminals: windows-terminal,ghostty,iterm2,orca
-            slots: 4
-          - terminals: kitty,alacritty,wezterm,contour,foot
-            slots: 4
-          - terminals: konsole,terminal-app,rio,rex
-            slots: 4
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    env:
+      SHARD: --shard ${{ matrix.shard }}/${{ strategy.job-total }} --slots 16
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -149,10 +161,19 @@ jobs:
         uses: ./.github/actions/lane
       - if: steps.lane.outputs.lane == 'all'
         uses: ./.github/actions/setup
+      - if: steps.lane.outputs.lane == 'all'
+        uses: ./.github/actions/times
       - if: steps.lane.outputs.lane == 'all' && github.event_name != 'pull_request'
-        run: mise run parity --only ${{ matrix.terminals }} --slots ${{ matrix.slots }}
+        run: mise run parity $SHARD --balance ~/parity-times.tsv --times ~/walked.tsv
       - if: steps.lane.outputs.lane == 'all' && github.event_name == 'pull_request'
         name: parity this pull request reaches
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
-        run: zsh tests/selected.zsh "$BASE" parity -- --only ${{ matrix.terminals }} --slots ${{ matrix.slots }}
+        run: zsh tests/selected.zsh "$BASE" parity -- $SHARD --balance ~/parity-times.tsv
+      - if: steps.lane.outputs.lane == 'all' && github.event_name == 'merge_group'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: parity-times-${{ matrix.shard }}
+          path: ~/walked.tsv
+          retention-days: 7
+          if-no-files-found: error

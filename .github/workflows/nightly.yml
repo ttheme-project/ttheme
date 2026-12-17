@@ -122,6 +122,8 @@ jobs:
           filter: blob:none
       - uses: ./.github/actions/setup
       - uses: ./.github/actions/times
+        with:
+          name: parity
       - id: flakes
         env:
           TTHEME_PARITY_AGAIN: ${{ runner.temp }}/again.tsv

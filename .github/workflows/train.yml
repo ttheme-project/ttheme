@@ -27,7 +27,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          lines=$(awk '/^## / { on = ($0 == "## Unreleased"); next } on && /^- /' CHANGELOG.md)
+          lines=$(awk '/^## / { on = ($0 == "## Unreleased"); next } on && $0 == "#### All changes" { lines = ""; next } on && /^- / { lines = lines $0 "\n" } END { printf "%s", lines }' CHANGELOG.md)
           [ -n "$lines" ] || exit 0
           sh tests/train.sh > /dev/null || exit 0
           gh label create release --color FBCA04 --description 'The weekly release is due' --force > /dev/null

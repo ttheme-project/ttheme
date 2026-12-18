@@ -11,11 +11,9 @@ import { SparkleBurst } from './sparkle-burst'
 import type { OpenChange } from './ui/change'
 import { choose, onMode, onWear, recall, show } from './wear'
 
-const CYCLE_MS = 7000
+const CYCLE_MS = 5000
 
 const IN_VIEW = 0.25
-
-const WIDE = '(min-width: 1180px)'
 
 const PICKS = 'input[name="lead-pick"]'
 
@@ -52,7 +50,6 @@ class LeadShowcase extends HTMLElement {
   #cycle: Cycle = { stage: 'off' }
   #holds = new Set<string>()
   #view: IntersectionObserver | null = null
-  #wide: MediaQueryList | null = null
   #pointer: [number, number] = [0, 0]
   #leaning: [number, number] = [0, 0]
   #speed: [number, number] = [0, 0]
@@ -143,8 +140,6 @@ class LeadShowcase extends HTMLElement {
   #creditEnter = () => this.#hold('credit', true)
 
   #creditLeave = () => this.#hold('credit', false)
-
-  #stacked = () => this.#hold('stacked', !this.#wide?.matches)
 
   #focus = (event: FocusEvent) => {
     if ((event.target as Element).matches(':focus-visible')) this.#rest()
@@ -278,10 +273,7 @@ class LeadShowcase extends HTMLElement {
     this.#credits?.addEventListener('pointerenter', this.#creditEnter)
     this.#credits?.addEventListener('pointerleave', this.#creditLeave)
     this.#credits?.addEventListener('focusin', this.#focus)
-    this.#wide = matchMedia(WIDE)
-    this.#wide.addEventListener('change', this.#stacked)
     this.#hidden()
-    this.#stacked()
 
     if (stored !== null || this.#leads.length < 2) return
     this.#cycle = { stage: 'held', frozen: null }
@@ -302,7 +294,6 @@ class LeadShowcase extends HTMLElement {
     this.#cycle = { stage: 'off' }
     this.#view?.disconnect()
     this.#view = null
-    this.#wide?.removeEventListener('change', this.#stacked)
     cancelAnimationFrame(this.#frame)
     this.#frame = 0
     document.removeEventListener('visibilitychange', this.#hidden)

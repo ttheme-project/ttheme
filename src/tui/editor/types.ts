@@ -62,6 +62,7 @@ export type Base = Mode | 'inspect'
 
 export type Modal =
   | { readonly kind: 'help'; readonly help: Help }
+  | { readonly kind: 'keys' }
   | { readonly kind: 'quit'; readonly focus: QuitAnswer }
   | { readonly kind: 'type'; readonly text: string }
   | { readonly kind: 'open'; readonly filter: string; readonly pick: number }

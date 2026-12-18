@@ -266,7 +266,7 @@ function blank(line: string, from: number, to: number): boolean {
     for (const ch of characters(piece.text)) {
       const w = cells(ch)
 
-      if (x + w > from && x < to && ch !== ' ') {
+      if (x + w > from && x < to && ch !== ' ' && ch !== '─') {
         return false
       }
 
@@ -279,6 +279,7 @@ function blank(line: string, from: number, to: number): boolean {
 
 export function tipped(lines: readonly string[], zones: readonly Zone[], tips: readonly Tip[]): string[] {
   const out = [...lines]
+  const room = Math.max(0, ...lines.map((line) => cells(line)))
 
   for (const tip of tips) {
     const at = zones.find((one) => tip.match(one.target))
@@ -290,11 +291,9 @@ export function tipped(lines: readonly string[], zones: readonly Zone[], tips: r
 
     const w = cells(tip.text)
     const end = at.col + at.width
-    const room = cells(line)
-
-    const col = [end + 1, end - w - 1, at.col - w - 1].find(
-      (x) => x >= 0 && x + w <= room && blank(line, x - 1, x + w + 1),
-    )
+    const fits = (x: number) => x >= 0 && x + w <= room && blank(line, x - 1, x + w + 1)
+    const right = Array.from({ length: Math.max(0, room - w - end) }, (_, i) => end + 1 + i)
+    const col = right.find(fits) ?? [end - w - 1, at.col - w - 1].find(fits)
 
     if (col !== undefined) {
       out[at.row] = cover(line, col, tip.text)

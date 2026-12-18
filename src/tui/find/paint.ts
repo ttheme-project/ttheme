@@ -20,7 +20,7 @@ import { place, pngSize, release, SOLID, solid, transmit, unplace } from '../kit
 import { chase, GLIDE } from '../motion.ts'
 import { type Frame, Screen } from '../screen.ts'
 import type { Hit } from '../zones.ts'
-import { findHovers } from './draw.ts'
+import { findHovers, findTips } from './draw.ts'
 import { gridLayout, TILE, TRY_ID } from './layout.ts'
 import { renderFind } from './screen.ts'
 import type { Grid } from './session.ts'
@@ -144,6 +144,7 @@ export class Paint {
       ...(layer.on === 'query' ? { cursor: this.caret(layer.query) } : {}),
       ticking: frame.tick,
       moving: this.view.slides?.moving() === true,
+      tips: findTips(this.view),
       snapshot: this.snapshot,
     }
   }

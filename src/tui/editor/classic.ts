@@ -6,9 +6,10 @@ import { BASE, colorsOf, lchText, PAIRS, slotLabel } from '../../core/slots.ts'
 import { cells } from '../../core/text.ts'
 import { editorWords as words, noMatch, scopeNote, seedsAbout } from '../../messages/tui/editor-screen.ts'
 import { fit, spread, wrapText } from '../ansi.ts'
-import { cap, capped } from '../keycaps.ts'
+import { capped } from '../keycaps.ts'
 import { boxed, boxEdge, checkOf, moreOf, pillOf, SEP } from '../parts.ts'
 import { FG_RESET, INK_RESET, LOOKS, MARKS, type Paint, RESET } from '../style.ts'
+import { trackOf } from '../track.ts'
 import { keyZone } from '../zones.ts'
 import type { Editing } from './model.ts'
 import {
@@ -189,14 +190,17 @@ export function seedPane(p: Paint, e: Editing, height: number): string[] {
 function sample(p: Paint, c: Colors, width: number, room: number, scene: number, slot: number): string[] {
   const at = SCENES.indexOf(sceneAt(scene))
 
-  const tabs = SCENES.map((one, i) =>
-    spot({ kind: 'scene', scene: i }, i !== at ? p.dim(one.name) : pillOf(p, one.name)),
-  ).join('  ')
+  const tabs = trackOf(
+    p,
+    SCENES.map((one) => one.name),
+    at,
+    { zone: (i, text) => spot({ kind: 'scene', scene: i }, text) },
+  )
 
   const base = `${p.bg(c.background)}${p.fg(c.foreground)}`
 
   return [
-    spread(tabs, p.dim(cap('shift+←→')), width),
+    fit(tabs, width),
     ...sceneAt(scene)
       .lines.values()
       .map((text) => sceneParts(text, width - 2))

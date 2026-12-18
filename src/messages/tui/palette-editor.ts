@@ -131,7 +131,7 @@ export function heldChroma(held: string, fits: string): string {
 }
 
 export function gateTitle(failing: number, ok: string, miss: string): string {
-  return failing === 0 ? ` Contrast ${ok} passes ` : ` Contrast ${miss} ${failing}  n next `
+  return failing === 0 ? ` Contrast ${ok} passes ` : ` Contrast ${miss} ${failing} `
 }
 
 export function quitTitle(): string {

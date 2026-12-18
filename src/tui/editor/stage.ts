@@ -12,7 +12,6 @@ import type { Hex } from '../../core/color.ts'
 import { isLight } from '../../core/contrast.ts'
 import type { Colors } from '../../core/seeds.ts'
 import { cells } from '../../core/text.ts'
-import { cap } from '../keycaps.ts'
 import { BG_RESET, open, type Paint, surfaceOf } from '../style.ts'
 import type { Box } from './art-canvas.ts'
 import { LIGHTS } from './art-stage.ts'
@@ -116,18 +115,9 @@ export function titleBar(e: Editing, p: Paint, ui: Colors, width: number, flat: 
     }),
   ]
 
-  const hint = `${cap('shift+←→')} `
   const room = width - widthOf(row)
 
-  if (room < cells(hint)) {
-    return crop([...row, { text: ' '.repeat(Math.max(0, room)), sgr: bar }], 0, width)
-  }
-
-  return [
-    ...row,
-    { text: ' '.repeat(room - cells(hint)), sgr: bar },
-    { text: hint, sgr: p.color ? `${bar}${open('dim')}` : '' },
-  ]
+  return crop([...row, { text: ' '.repeat(Math.max(0, room)), sgr: bar }], 0, width)
 }
 
 function barOf(ui: Colors): Hex {

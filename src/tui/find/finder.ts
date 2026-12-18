@@ -577,6 +577,14 @@ export class Finder {
   }
 
   private key(key: string): void {
+    if (this.view.tips) {
+      this.view.tips = false
+
+      if (dispatch(this.tipsActions(), key)) {
+        return
+      }
+    }
+
     const layer = layerOf(this.view)
 
     if (layer.on === 'help') {
@@ -715,7 +723,7 @@ export class Finder {
   }
 
   private helpAction(): Action {
-    return { name: 'help', keys: ['?'], run: () => this.openHelp() }
+    return { name: 'help', keys: ['?'], run: () => this.openTips() }
   }
 
   private answerHelp(help: Help, key: string): void {
@@ -727,6 +735,18 @@ export class Finder {
       run?.()
     }
 
+    this.paint.draw()
+  }
+
+  private tipsActions(): Action[] {
+    return [
+      { name: 'help', keys: ['?'], run: () => this.openHelp() },
+      { name: 'close', keys: ['esc'], run: () => this.paint.draw() },
+    ]
+  }
+
+  private openTips(): void {
+    this.view.tips = true
     this.paint.draw()
   }
 
@@ -746,6 +766,10 @@ export class Finder {
   }
 
   private pointer(event: Mouse): void {
+    if (this.view.tips && event.action !== 'move') {
+      this.view.tips = false
+    }
+
     const layer = layerOf(this.view)
     const hit = this.paint.point(event)
     const spot = spotOf(hit, isFindSpot)

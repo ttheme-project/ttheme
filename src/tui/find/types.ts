@@ -228,6 +228,7 @@ export interface FinderView {
   nextSite: string
   colors: { cursor: Hex; selection: Hex; background: Hex; foreground: Hex; ansi: Hex[] }
   help: Help | undefined
+  tips?: boolean
   info?: Info
   hint?: string
   notice?: Notice

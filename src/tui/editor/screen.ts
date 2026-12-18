@@ -21,7 +21,7 @@ import { renderBuilder } from './builder.ts'
 import { detailPane, openPane, seedPane, seedSide, slotPane } from './classic.ts'
 import { footer } from './footer.ts'
 import { type Editing, PaletteEditor } from './model.ts'
-import { gateMisses, isEditorSpot, LEFT, quitDialog, quitSpan } from './paint.ts'
+import { editorTips, gateMisses, isEditorSpot, LEFT, quitDialog, quitSpan } from './paint.ts'
 import { pointEditor, reaches } from './pointer.ts'
 import { moved } from './relations.ts'
 import { type Look, pictureArea } from './stage.ts'
@@ -217,6 +217,7 @@ export async function runEditor(options: EditorOptions, surface: Surface): Promi
         return {
           lines,
           hovers: (target) => reaches(editor, isEditorSpot(target) ? target : undefined),
+          tips: editorTips(painter(surface.color), editor),
           moving: editor.slides.moving(),
           snapshot: () => editor.describe(),
           after: () =>

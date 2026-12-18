@@ -11,6 +11,7 @@ export const CONF_KEYS = [CONF_IMAGE, CONF_FIT, CONF_OPACITY, CONF_POSITION] as 
 
 export const CONF_INCLUDE = 'config-file'
 export const CONF_OPTIONAL = '?'
+export const CONF_HIDDEN = 'pictures-off.conf'
 export const CONF_DEPTH = 4
 
 export interface ProfileBackground {

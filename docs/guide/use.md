@@ -286,7 +286,15 @@ A palette keeps every picture you install on it. `,` and `.` move along the
 Pictures row, `s` makes the one you land on the palette's picture, and `D`
 removes it, files and all. `y` copies a line that credits the artist, ready to
 paste beside a screenshot.
-[Configuration](../cli/configuration.md) lists `TTHEME_BG_COLORS`, `TTHEME_BG_STICKER`, `TTHEME_BG_BLUR`
+
+**Pictures** in Config, `TTHEME_BG=off`, takes every picture off at once: every
+tab shows its palette's colors alone, and so does trying palettes on in
+`ttheme`, while the panel's Pictures row and find still show pictures when you
+open them. Each palette keeps its pictures, and turning it back on shows them
+again. Put it in a preset to keep pictures off outside and on at home. A
+Konsole tab open when pictures go off keeps the picture it shows until Konsole
+restarts.
+[Configuration](../cli/configuration.md) lists `TTHEME_BG`, `TTHEME_BG_COLORS`, `TTHEME_BG_STICKER`, `TTHEME_BG_BLUR`
 and every `TTHEME_FIND_*` filter.
 
 To add palettes from other marketplaces and keep them up to date, see

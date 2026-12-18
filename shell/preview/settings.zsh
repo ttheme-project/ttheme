@@ -232,13 +232,13 @@ __tt_pv_reconfigured() {
   local -a changed=("$@") kept
   local img
   local -A staged=()
-  local -i mode=${changed[(Ie)TTHEME_MODE]} drawn=$(( ${changed[(Ie)TTHEME_BG_BLUR]} + ${changed[(Ie)TTHEME_BG_STICKER]} ))
+  local -i mode=${changed[(Ie)TTHEME_MODE]} drawn=$(( ${changed[(Ie)TTHEME_BG_BLUR]} + ${changed[(Ie)TTHEME_BG_STICKER]} )) shown=${changed[(Ie)TTHEME_BG]}
   if (( mode )); then
     __tt_pv_remoded
-  elif (( drawn + ${changed[(Ie)TTHEME_TAB_PALETTE]} + ${changed[(Ie)TTHEME_TAB_COLOR]} )); then
+  elif (( drawn + shown + ${changed[(Ie)TTHEME_TAB_PALETTE]} + ${changed[(Ie)TTHEME_TAB_COLOR]} )); then
     __tt_reload
   fi
-  if (( mode + drawn )); then
+  if (( mode + drawn + shown )); then
     for img in ${(k)bgedit}; do
       staged[$img]="${bgsize[$img]} ${bgpos[$img]} ${bgop[$img]} ${bgoff[$img]}"
     done

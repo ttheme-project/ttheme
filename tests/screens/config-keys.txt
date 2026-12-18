@@ -1,5 +1,5 @@
   Preview   Browse  [Config]
- Config (33/33)                                                                 ~/ttheme/config.zsh
+ Config (34/34)                                                                 ~/ttheme/config.zsh
  ╭────────────────────────────────────────────────────────────────────────────────────────────────╮
  │ ⌕ Search… ‹hint› │
  ╰───────────── │ ⌕ Type to filter                                                 │ ─────────────╯

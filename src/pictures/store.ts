@@ -9,6 +9,7 @@ import { echo, stem as fileStem } from '../core/theme.ts'
 import { listing, writeAtomic } from '../store/edits.ts'
 import { lookParts } from '../store/looks.ts'
 import { type DataHome, ttData } from '../store/paths.ts'
+import { CONF_HIDDEN, CONF_IMAGE } from './conf.ts'
 import { headAlpha } from './cutout.ts'
 import type { Paint } from './drawing.ts'
 import { inkFiles, thumbFile, thumbFiles, thumbOf, thumbTextFile } from './thumbs.ts'
@@ -253,6 +254,17 @@ export function freshenLooks(dataHome: DataHome, looks: readonly string[]): void
     if (LOOK_CONF.test(file) && !kept.has(file)) {
       rmSync(join(dir, file), { force: true })
     }
+  }
+}
+
+export function hidePictures(dataHome: DataHome, hidden: boolean): void {
+  const path = join(backgroundsDir(dataHome), CONF_HIDDEN)
+  const text = `${CONF_IMAGE} =\n`
+
+  if (!hidden) {
+    rmSync(path, { force: true })
+  } else if (readText(path) !== text) {
+    writeAtomic(path, text)
   }
 }
 

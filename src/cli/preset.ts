@@ -9,7 +9,7 @@ import { type Installed, presetStartup, readInstalled, worn } from '../store/ins
 import { pinCount } from '../store/looks.ts'
 import { type Homes, homesOf } from '../store/paths.ts'
 import { activePreset, hasPreset, isPresetName, makePreset, presetNames, usePreset } from '../store/presets.ts'
-import { modeSetting } from '../store/wiring.ts'
+import { modeSetting, settingValue } from '../store/wiring.ts'
 import type { Pointed } from '../terminals/types.ts'
 import { pending } from '../tui/pending.ts'
 import { interactive } from '../tui/terminal.ts'
@@ -25,7 +25,7 @@ export function presetSummary(homes: Homes, preset: string, palettes: readonly s
 
   return msg.summaryOf({
     mode: modeSetting(homes, preset),
-    pictures: true,
+    pictures: settingValue(homes, 'TTHEME_BG', preset) !== 'off',
     startup: off || first === undefined ? undefined : slugOf(first),
     pins: pinCount(homes.configHome, preset),
   })

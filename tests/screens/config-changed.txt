@@ -1,5 +1,5 @@
   Preview   Browse  [Config]
- Config (33/33  1 to save)                                                      ~/ttheme/config.zsh
+ Config (34/34  1 to save)                                                      ~/ttheme/config.zsh
  ╭────────────────────────────────────────────────────────────────────────────────────────────────╮
  │ ⌕ Search… ‹hint› │
  ╰────────────────────────────────────────────────────────────────────────────────────────────────╯
@@ -7,10 +7,10 @@
 ▌  Appearance •                                        │ Softens the pictures behind the text     │
    Interface      Mode         dark                    │                                          │
    Network        Tab color    on                      │   ○ off  Sharp                           │
-   Find         ▌ Blur       ‹ 2px ›                   │   ○ 1px                                  │
-     Sites        Edge         sticker                 │   ● 2px                                  │
-     Filters      Colors       original                │   ○ 3px                                  │
-     Quality                                           │   ○ 4px                                  │
+   Find           Pictures     on                      │   ○ 1px                                  │
+     Sites      ▌ Blur       ‹ 2px ›                   │   ● 2px                                  │
+     Filters      Edge         sticker                 │   ○ 3px                                  │
+     Quality      Colors       original                │   ○ 4px                                  │
      Results                                           │                                          │
    Advanced                                            │                                          │
                                                        ├──────────────────────────────────────────┤

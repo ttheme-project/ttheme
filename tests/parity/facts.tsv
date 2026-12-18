@@ -249,7 +249,7 @@ preview-tune.back.wears	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	
 preview-tune.back.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 preview-config.panel.colors	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	own	=	=
 preview-config.panel.picture	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none
-preview-config.panel.text	txt:9886b70491	=	=	=	txt:464c6a1b52	=	txt:464c6a1b52	txt:464c6a1b52	txt:464c6a1b52	txt:464c6a1b52	txt:464c6a1b52	=	txt:464c6a1b52	txt:464c6a1b52	txt:464c6a1b52
+preview-config.panel.text	txt:8f1016463a	=	=	=	txt:6550f9bcc1	=	txt:6550f9bcc1	txt:6550f9bcc1	txt:6550f9bcc1	txt:6550f9bcc1	txt:6550f9bcc1	=	txt:6550f9bcc1	txt:6550f9bcc1	txt:6550f9bcc1
 preview-config.panel.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 preview-config.back.colors	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	own	=	=
 preview-config.back.picture	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none
@@ -412,6 +412,26 @@ preset-config.other.colors	ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=	=
 preset-config.other.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 preset-config.other.wears	ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=	=	=	=	=	=	=	=	none	=	=
 preset-config.other.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+pictures-off.new.colors	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	own	=	=
+pictures-off.new.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+pictures-off.new.wears	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	none	=	=
+pictures-off.new.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+pictures-off.used.colors	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme-project@ttheme/lucky-star/izumi-konata fg:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo cursor:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo ansi:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=
+pictures-off.used.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+pictures-off.used.wears	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+pictures-off.used.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+pictures-config.painted.colors	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme-project@ttheme/lucky-star/izumi-konata fg:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo cursor:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo ansi:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=
+pictures-config.painted.picture	none	=	=	=	=	=	=	=	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=
+pictures-config.painted.wears	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+pictures-config.painted.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+pictures-config.unpainted.colors	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	own	=	=
+pictures-config.unpainted.picture	none	=	=	=	=	=	=	=	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=
+pictures-config.unpainted.wears	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	none	=	=
+pictures-config.unpainted.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+pictures-back.back.colors	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme-project@ttheme/lucky-star/izumi-konata fg:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo cursor:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo ansi:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=
+pictures-back.back.picture	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	none	none	none
+pictures-back.back.wears	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+pictures-back.back.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 mode.here.colors	ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=	=	=	=	bg:ttheme-project@ttheme/vocaloid/hatsune-miku fg:ttheme-project@ttheme/vocaloid/hatsune-miku cursor:ttheme-project@ttheme/vocaloid/hatsune-miku ansi:other	=	=	bg:other fg:ttheme-project@ttheme/vocaloid/hatsune-miku cursor:ttheme-project@ttheme/vocaloid/hatsune-miku ansi:ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=
 mode.here.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 mode.here.wears	ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=	=	=	=	=	=	=	=	=	=	=

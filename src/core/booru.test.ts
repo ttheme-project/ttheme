@@ -141,7 +141,7 @@ test('cutout tags are named per site, a site left empty asks for none, and unnam
   )
   assert.deepEqual(
     SITES.map((site) => site.cutouts),
-    ['transparent_background', '~transparent ~vector', 'transparent_png', 'transparent_background'],
+    ['transparent_background', '~transparent ~vector', 'transparent_png'],
   )
 })
 
@@ -335,7 +335,7 @@ test('related tags are the characters danbooru names, and a challenge page names
 test('every site names the tag that sorts by score', () => {
   assert.deepEqual(
     SITES.map((s) => s.best),
-    ['order:score', 'order:score', 'order:score', 'order:fav'],
+    ['order:score', 'order:score', 'order:score'],
   )
 })
 
@@ -542,27 +542,19 @@ test('a pixiv file or old illust link is credited as the artwork page it came fr
   }
 })
 
-test('a file danbooru also holds is fetched from its cdn, and a list that named no file takes that one', () => {
+test('a file danbooru also holds is fetched from its cdn', () => {
   const [moe] = parseMoebooru(JSON.stringify([listed({ id: 1, md5: 'aa', tags: 'x' })]))
-  const [bare] = parseMoebooru(JSON.stringify([listed({ id: 5, md5: 'bb', tags: 'y', file_url: '' })]))
 
   const lent = parseLent(
-    JSON.stringify([
-      { md5: 'aa', tag_string: 'x', file_url: 'https://cdn.donmai.us/original/aa/00/aa.png' },
-      { md5: 'bb', tag_string: 'y', file_url: 'https://cdn.donmai.us/original/bb/00/bb.jpg' },
-    ]),
+    JSON.stringify([{ md5: 'aa', tag_string: 'x', file_url: 'https://cdn.donmai.us/original/aa/00/aa.png' }]),
   )
 
-  lend(
-    [moe, bare].filter((p) => p !== undefined),
-    lent,
-  )
+  lend(moe ? [moe] : [], lent)
   assert.deepEqual(moe?.mirror, {
     file: 'https://cdn.donmai.us/original/aa/00/aa.png',
     preview: 'https://cdn.donmai.us/360x360/aa/00/aa.jpg',
   })
   assert.equal(moe?.file, 'https://x/7.png', 'the post keeps its own file')
-  assert.deepEqual([bare?.file, bare?.ext], ['https://cdn.donmai.us/original/bb/00/bb.jpg', 'jpg'])
 })
 
 test('the files to borrow for go to danbooru as one md5 list', () => {

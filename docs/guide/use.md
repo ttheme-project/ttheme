@@ -208,8 +208,13 @@ ttheme is on. Every tab switches to a preset at once.
 ```sh
 ttheme preset outside   # the first time, make it as a copy of the preset on
 ttheme preset default   # back to what you had before your first preset
-ttheme preset           # every preset, the one on marked
+ttheme preset           # Config, at its Preset row
 ```
+
+**Preset** is the first row of Config. `←` `→` choose a preset, each listed with
+its mode, default palette and pins, and `enter` switches every tab to it and
+closes ttheme. **New preset** at the end of the list takes a name, and `bksp`
+deletes the preset you chose, though never `default` or the one on.
 
 While a preset is on, what you change goes into it and the other presets keep
 theirs: a pin, `ttheme default`, `ttheme off` and `on`, `light` and `dark`, and

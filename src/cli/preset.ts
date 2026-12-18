@@ -80,6 +80,14 @@ export async function switchPreset(homes: Homes, preset: string, host: Host = sy
   }
 }
 
+export function switchedLines(homes: Homes, preset: string, { before, after, pointed }: Switched): string[] {
+  const was = worn(before)
+  const now = worn(after)
+  const notes = now === was ? [] : now ? defaultNote(now, after.terminals, pointed) : restarts(after, pointed)
+
+  return [msg.presetOn(preset, presetSummary(homes, preset, after.palettes)), ...notes]
+}
+
 export async function runPreset(asked: string | undefined): Promise<number> {
   const homes = homesOf()
   const state = readInstalled(homes)
@@ -115,11 +123,7 @@ export async function runPreset(asked: string | undefined): Promise<number> {
     console.log(msg.made(asked, active))
   }
 
-  const { before, after, pointed } = await switchPreset(homes, asked)
-  const was = worn(before)
-  const now = worn(after)
-  const notes = now === was ? [] : now ? defaultNote(now, after.terminals, pointed) : restarts(after, pointed)
-  console.log([msg.presetOn(asked, presetSummary(homes, asked, state.palettes)), ...notes].join('\n'))
+  console.log(switchedLines(homes, asked, await switchPreset(homes, asked)).join('\n'))
 
   return EXIT.done
 }

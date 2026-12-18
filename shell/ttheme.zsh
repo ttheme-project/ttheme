@@ -357,8 +357,8 @@ __tt_verb() {
   __tt_arity "$@" || return
   [[ $1 == config ]] && { __tt_config; return }
   [[ $1 == (system|light|dark) ]] && { __tt_mode $1; return }
-  [[ $1 == preset ]] && { __tt_preset "${@:2}"; return }
   (( ${#TTHEME_PALETTE} )) || { __tt_empty; return }
+  [[ $1 == preset ]] && { __tt_preset "${@:2}"; return }
 
   local REPLY
   case $1 in

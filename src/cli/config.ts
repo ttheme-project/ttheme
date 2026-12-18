@@ -1,25 +1,28 @@
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname } from 'node:path'
+import { messageOf } from '../core/caught.ts'
 import { isHex } from '../core/color.ts'
 import { SETTINGS } from '../core/mode.ts'
 import { drawingStep } from '../messages/installs.ts'
+import { badName, made as presetMade } from '../messages/preset.ts'
 import { notWritten, writing } from '../messages/tui/config.ts'
 import { writeAtomic } from '../store/edits.ts'
 import { systemHost } from '../store/host.ts'
 import { readInstalled } from '../store/installed.ts'
 import { type Homes, homesOf } from '../store/paths.ts'
-import { configPath } from '../store/presets.ts'
+import { activePreset, configPath, dropPreset, hasPreset, isPresetName, presetNames } from '../store/presets.ts'
 import { fromHome, modeSetting, settingValue, withSettings } from '../store/wiring.ts'
 import { colorless } from '../terminals/osc.ts'
 import { settingsFor } from '../terminals/terminal.ts'
 import { ConfigPanel } from '../tui/config/config.ts'
-import type { Effect, Name } from '../tui/config/fields.ts'
-import type { Report, Saved } from '../tui/config/types.ts'
-import { HUB_CLOSED, HUB_UPDATE, hubFrom } from '../tui/hub.ts'
+import { type Effect, type Name, PRESET } from '../tui/config/fields.ts'
+import type { PresetsIo, Report, Saved } from '../tui/config/types.ts'
+import { HUB_CLOSED, HUB_PRESET, HUB_UPDATE, hubFrom } from '../tui/hub.ts'
 import { into } from '../tui/pending.ts'
 import { interactive } from '../tui/terminal.ts'
 import { runSync } from './installs.ts'
+import { makeFrom, presetSummary, switchedLines, switchPreset } from './preset.ts'
 import { redrawPictures } from './redraw.ts'
 import { releaseLine } from './release.ts'
 
@@ -87,13 +90,59 @@ export async function runConfig(): Promise<number> {
 
   process.stdout.write('\x1b[?2026h')
 
+  let switched: string[] = []
+
+  const presets: PresetsIo = {
+    rows: () => {
+      const state = readInstalled(homes)
+
+      return presetNames(homes.configHome).map((name) => ({
+        name,
+        summary: presetSummary(homes, name, state.palettes),
+      }))
+    },
+    check: (typed) => (isPresetName(typed) ? undefined : badName(typed)),
+    use: async (name, report) => {
+      try {
+        const on = activePreset(homes)
+        const made = !hasPreset(homes.configHome, name)
+
+        if (made) {
+          makeFrom(homes, name, readInstalled(homes))
+        }
+
+        await into({ say: report.say, set: report.status }, async () => {
+          switched = [
+            ...(made ? [presetMade(name, on)] : []),
+            ...switchedLines(homes, name, await switchPreset(homes, name)),
+          ]
+        })
+
+        return { written: true }
+      } catch (error) {
+        return { written: false, note: messageOf(error) }
+      }
+    },
+    drop: (name) => {
+      try {
+        dropPreset(homes, name)
+
+        return { written: true }
+      } catch (error) {
+        return { written: false, note: messageOf(error) }
+      }
+    },
+  }
+
   const panel = new ConfigPanel({
     modes,
-    saved: (name) => (name === 'TTHEME_MODE' ? mode : settingValue(homes, name)),
+    saved: (name) =>
+      name === PRESET ? activePreset(homes) : name === 'TTHEME_MODE' ? mode : settingValue(homes, name),
     held: (process.env.TTHEME_HUB_HELD ?? '').split(' ').filter(Boolean),
     env: process.env,
     path: shown,
     io: { save: (pairs, effects, report) => save(homes, path, pairs, effects, report, shown) },
+    presets,
     hub: 'config',
     ...(from ? { from } : {}),
     release: () => releaseLine(),
@@ -104,6 +153,13 @@ export async function runConfig(): Promise<number> {
   await panel.run()
   await panel.idle()
   const go = panel.next()
+
+  if (go === HUB_PRESET) {
+    process.stdout.write('\x1b[?1049l\x1b[?25h')
+    console.log(switched.join('\n'))
+
+    return go
+  }
 
   if (go !== undefined && go !== HUB_UPDATE) {
     return go

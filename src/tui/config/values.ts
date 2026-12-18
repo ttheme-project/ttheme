@@ -16,7 +16,7 @@ export class Values {
     this.fields = fields
     this.locks = new Set(
       fields.flatMap((field) =>
-        held.includes(field.name) && !SHARED_SETTINGS.includes(field.name) ? [field.name] : [],
+        held.includes(field.name) && !(SHARED_SETTINGS as readonly string[]).includes(field.name) ? [field.name] : [],
       ),
     )
 

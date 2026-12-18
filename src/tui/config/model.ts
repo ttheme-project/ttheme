@@ -6,7 +6,7 @@ import type { Tone } from '../bar.ts'
 import { choosing, clearing, editing, into, navigation } from '../behaviors.ts'
 import { Field as Input } from '../field.ts'
 import { Help } from '../help.ts'
-import { HUB_UPDATE, hubGoto, hubSpan, type HubTab, hubTo } from '../hub.ts'
+import { HUB_PRESET, HUB_UPDATE, hubGoto, hubSpan, type HubTab, hubTo } from '../hub.ts'
 import { capsFor, useCaps } from '../keycaps.ts'
 import type { Mouse } from '../keys.ts'
 import { type Action, dispatch } from '../kit/action.ts'
@@ -20,11 +20,14 @@ import { Slides } from '../track.ts'
 import { type Hit, spotOf } from '../zones.ts'
 import {
   cycled,
+  defaultOf,
   editable,
   type Effect,
   type Field,
   fieldsFor,
   type Name,
+  NEW_PRESET,
+  PRESET,
   shown,
   stepped,
   ticked,
@@ -34,13 +37,14 @@ import {
 import { Settings } from './list.ts'
 import { choicesOf, type Shown, type Typing } from './panel.ts'
 import { configLegend, configTopics, type TopicsHost } from './topics.ts'
-import { type ConfigIo, type ConfigOptions, isSpot } from './types.ts'
+import { type ConfigIo, type ConfigOptions, isSpot, type PresetsIo, type Report, type Saved } from './types.ts'
 import { Values } from './values.ts'
 
 export type Modal =
   | { readonly kind: 'help'; readonly help: Help }
   | { readonly kind: 'keys' }
   | { readonly kind: 'leave'; readonly to: number | undefined; readonly at: number }
+  | { readonly kind: 'drop'; readonly name: string; readonly at: number }
 
 type State = 'active' | 'cancel'
 
@@ -75,6 +79,7 @@ export class Config {
   readonly output: (Writable & { columns?: number; rows?: number }) | undefined
   readonly topicsHost: TopicsHost
   private readonly io: ConfigIo
+  private readonly presets: PresetsIo | undefined
   private readonly release: (() => ReleaseLine) | undefined
   private readonly byName: ReadonlyMap<Name, Field>
   private readonly cursors = new Map<Name, number>()
@@ -110,9 +115,11 @@ export class Config {
     this.standing = opts.release?.()
     this.path = opts.path
     this.io = opts.io
+    this.presets = opts.presets
     this.owns = opts.owns ?? false
     this.output = opts.output
-    this.fields = fieldsFor(opts.modes)
+    const presets = opts.presets
+    this.fields = fieldsFor(opts.modes, presets && { rows: presets.rows(), check: (typed) => presets.check(typed) })
     this.byName = new Map(this.fields.map((field) => [field.name, field]))
     this.values = new Values(this.fields, opts.saved, opts.held, opts.env)
     this.list = new Settings(this.fields)
@@ -286,6 +293,10 @@ export class Config {
       return dialog('leave', this.leaveActions(modal.to, modal.at), { value: String(modal.at) })
     }
 
+    if (modal?.kind === 'drop') {
+      return dialog('drop', this.dropActions(modal.name, modal.at), { value: String(modal.at) })
+    }
+
     if (this.entry) {
       return textbox('entry', this.entry.text.value, this.entryActions(this.entry))
     }
@@ -310,8 +321,63 @@ export class Config {
       { name: 'leave', keys: ['esc'], run: () => this.leave(undefined) },
       { name: 'help', keys: ['?'], run: () => this.openTips() },
       this.switchAction(),
+      {
+        name: 'drop',
+        keys: ['backspace', 'delete'],
+        enabled: () => this.filter.value === '' && this.droppable() !== undefined,
+        run: () => this.askDrop(),
+      },
       editing(into(this.filter, () => this.typed())),
     ]
+  }
+
+  droppable(): string | undefined {
+    const field = this.list.focused()
+
+    if (field?.name !== PRESET || this.busy !== undefined) {
+      return undefined
+    }
+
+    const name = this.values.value(field)
+    const known = field.choices.some((choice) => choice.value === name && choice.value !== NEW_PRESET)
+
+    return known && name !== this.values.saved(field) && name !== defaultOf(field) ? name : undefined
+  }
+
+  private askDrop(): void {
+    const name = this.droppable()
+
+    if (name !== undefined) {
+      this.modal = { kind: 'drop', name, at: 1 }
+    }
+  }
+
+  private dropActions(name: string, at: number): Action[] {
+    return [
+      { name: 'choose', keys: ['left', 'right'], run: (key) => this.chooseAnswer(key === 'left' ? -1 : 1, 2) },
+      { name: 'confirm', keys: ['enter'], run: () => this.answerDrop(name, at === 0) },
+      { name: 'yes', keys: ['y', 'Y'], run: () => this.answerDrop(name, true) },
+      { name: 'no', keys: ['n', 'N', 'esc'], run: () => this.answerDrop(name, false) },
+    ]
+  }
+
+  private answerDrop(name: string, yes: boolean): void {
+    this.modal = undefined
+    const field = this.byName.get(PRESET)
+
+    if (!yes || !field || !this.presets) {
+      return
+    }
+
+    const { written, note } = this.presets.drop(name)
+
+    if (written) {
+      field.choices = field.choices.filter((choice) => choice.value !== name)
+      this.values.set(field, this.values.saved(field))
+    }
+
+    this.notice = { text: inert(note ?? say.dropped(name)), tone: written ? 'ok' : 'error' }
+    this.relive()
   }
 
   private entryActions(entry: Entry): Action[] {
@@ -413,7 +479,11 @@ export class Config {
   private typeable(): boolean {
     const field = this.editableField()
 
-    return field?.kind === 'text' || field?.kind === 'number'
+    return (
+      field?.kind === 'text' ||
+      field?.kind === 'number' ||
+      (field?.name === PRESET && this.values.value(field) === NEW_PRESET)
+    )
   }
 
   private step(by: -1 | 1): void {
@@ -507,7 +577,9 @@ export class Config {
   private begin(): void {
     const field = this.editableField()
 
-    if (field && (field.kind === 'text' || field.kind === 'number')) {
+    if (field?.name === PRESET) {
+      this.entry = { field, text: new Input('') }
+    } else if (field && (field.kind === 'text' || field.kind === 'number')) {
       this.entry = { field, text: new Input(editable(field, this.values.value(field))) }
     }
   }
@@ -557,24 +629,34 @@ export class Config {
     }
 
     const pairs = this.values.pairs()
-    const effects = new Set<Effect>(pairs.flatMap(([name]) => this.byName.get(name)?.effect ?? []))
+    const preset = pairs.find(([name]) => name === PRESET)?.[1]
+    const settings = pairs.filter(([name]) => name !== PRESET)
+    const effects = new Set<Effect>(settings.flatMap(([name]) => this.byName.get(name)?.effect ?? []))
+    const switching = preset !== undefined && preset !== NEW_PRESET && this.presets !== undefined
     this.busy = say.saving()
     this.request()
 
-    this.saving = this.io
-      .save(pairs, effects, {
-        say: (line) => {
-          this.busy = line
-          this.request()
-        },
-        status: (text) => {
-          this.busy = text || say.saving()
-          this.request()
-        },
-      })
+    const report: Report = {
+      say: (line) => {
+        this.busy = line
+        this.request()
+      },
+      status: (text) => {
+        this.busy = text || say.saving()
+        this.request()
+      },
+    }
+
+    this.saving = this.settle(settings, effects, switching ? preset : undefined, report)
       .catch(() => ({ written: false, note: say.notWritten(this.path) }))
       .then(({ written, note }) => {
         this.busy = undefined
+
+        if (written && switching) {
+          this.quit(HUB_PRESET)
+
+          return
+        }
 
         if (written) {
           this.values.commit()
@@ -585,6 +667,23 @@ export class Config {
         this.notice = note ? { text: inert(note), tone: 'error' } : { text: inert(say.saved(this.path)), tone: 'ok' }
         this.finish()
       })
+  }
+
+  private async settle(
+    settings: readonly [Name, string][],
+    effects: ReadonlySet<Effect>,
+    preset: string | undefined,
+    report: Report,
+  ): Promise<Saved> {
+    const saved = settings.length > 0 ? await this.io.save(settings, effects, report) : { written: true }
+
+    if (!saved.written || preset === undefined || !this.presets) {
+      return saved
+    }
+
+    report.status(say.switching(preset))
+
+    return this.presets.use(preset, report)
   }
 
   private finish(): void {
@@ -617,7 +716,7 @@ export class Config {
   private chooseAnswer(step: number, count: number): void {
     const modal = this.modal
 
-    if (modal?.kind === 'leave') {
+    if (modal?.kind === 'leave' || modal?.kind === 'drop') {
       this.modal = { ...modal, at: (modal.at + step + count) % count }
     }
   }
@@ -625,7 +724,7 @@ export class Config {
   answerAt(index: number): void {
     const modal = this.modal
 
-    if (modal?.kind === 'leave') {
+    if (modal?.kind === 'leave' || modal?.kind === 'drop') {
       this.modal = { ...modal, at: index }
       this.key('enter')
     }
@@ -645,7 +744,9 @@ export class Config {
   }
 
   private interrupt(): void {
-    if (this.modal?.kind === 'leave') {
+    if (this.modal?.kind === 'drop') {
+      this.modal = undefined
+    } else if (this.modal?.kind === 'leave') {
       this.quit(this.modal.to)
     } else if (this.values.dirty()) {
       this.modal = { kind: 'leave', to: undefined, at: 0 }

@@ -544,9 +544,17 @@ __tt_pv_screen() {
   pvacks=0
   while (( to != at )); do
     hubwas="$TTHEME_STARTUP ${TTHEME_PALETTE[$TTHEME_STARTUP]}"
+    reply=("")
+    zstat -F %s.%N -A reply +mtime -- $TTHEME_DATA/backgrounds/images.json 2>/dev/null
+    pvimgat=$reply[1]
     __tt_name_of "$orig"
     err=$(TTHEME_KEYACK_OWED=$owed TTHEME_HUB_HELD=${(j: :)held} TTHEME_HUB_SEARCH=$q TTHEME_HUB=${TTHEME_HUB_TABS[to]} TTHEME_HUB_FROM=${TTHEME_HUB_TABS[from]} TTHEME_HUB_LOOK=${TTHEME_PAINTED:+$orig} TTHEME_HUB_MARK=${TTHEME_PAINTED:+$TTHEME_MARK_INKS[$REPLY]} __tt_cli ${TTHEME_HUB_TABS[to]} 2>&1 >/dev/tty)
     rc=$? q="" owed=0
+    if (( rc == TTHEME_HUB_PRESET )); then
+      hubleft=1 pvpreset=1
+      __tt_pv_lost
+      return 1
+    fi
     __tt_reconfig && __tt_pv_reconfigured $reply
     if (( rc == TTHEME_HUB_CLOSED || rc == TTHEME_HUB_UPDATE )); then
       hubleft=1

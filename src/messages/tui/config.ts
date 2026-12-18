@@ -226,6 +226,7 @@ export function cutoutPair(): string {
 }
 
 export type When =
+  | 'preset'
   | 'tabs'
   | 'newTabs'
   | 'terminals'
@@ -239,6 +240,7 @@ export type When =
 
 export function when(on: When): string {
   return {
+    preset: 'Switches every tab on save, and ttheme closes',
     tabs: 'Repaints every open tab on save',
     newTabs: 'From the next new tab',
     terminals: 'Open tabs take it on save',
@@ -250,6 +252,54 @@ export function when(on: When): string {
     findAdvanced: 'Also a in find',
     none: '',
   }[on]
+}
+
+export function presetLabel(): string {
+  return 'Preset'
+}
+
+export function presetAbout(): string {
+  return 'Settings, pins and the default palette, kept for one place or mood: what you change goes into the one on'
+}
+
+export function newPreset(): string {
+  return 'New preset'
+}
+
+export function newPresetNote(): string {
+  return 'enter names it, a copy of the one on'
+}
+
+export function presetToMake(): string {
+  return 'New, a copy of the one on'
+}
+
+export function presetCommand(): string {
+  return 'ttheme preset'
+}
+
+export function dropLead(name: string): string {
+  return `Delete preset ${name}, its settings and pins?`
+}
+
+export function dropShort(name: string): string {
+  return `Delete ${name}?`
+}
+
+export function dropAnswers(): string[] {
+  return ['Delete', 'Keep']
+}
+
+export function dropped(name: string): string {
+  return `Deleted preset ${name}`
+}
+
+export function switching(name: string): string {
+  return `Switching every tab to ${name}`
+}
+
+export function deleteIt(): string {
+  return 'Delete the preset chosen'
 }
 
 export function defaultIs(shown: string): string {

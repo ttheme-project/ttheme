@@ -30,7 +30,7 @@ import { configTemplate, SETTING_NAMES, SHARED_SETTINGS } from '../store/wiring.
 import { detectZsh } from '../terminals/emit/detect.ts'
 import { WARP_AFTER, WARP_PICTURED, warpPictureLines } from '../terminals/emit/warp.ts'
 import { WIRINGS } from '../terminals/index.ts'
-import { HUB_CLOSED, HUB_SWITCH, HUB_TABS, HUB_UPDATE } from '../tui/hub.ts'
+import { HUB_CLOSED, HUB_PRESET, HUB_SWITCH, HUB_TABS, HUB_UPDATE } from '../tui/hub.ts'
 import { outdatedLines, STANDING_LINES, updatedLine } from '../tui/notice.ts'
 import { PREVIEW_KEYS } from '../tui/preview-keys.ts'
 import { painter, SPINNER } from '../tui/style.ts'
@@ -291,7 +291,7 @@ export function shellTables(palettes: PaletteEntry[], works: readonly Work[], co
     '# the screens the bare ttheme switches between (src/hub.ts): the exit status of a screen run by the CLI says where it went',
     `typeset -ga TTHEME_HUB_TABS=(${HUB_TABS.map((tab) => tab.name).join(' ')})`,
     `typeset -ga TTHEME_HUB_TITLES=(${HUB_TABS.map((tab) => tab.title).join(' ')})`,
-    `typeset -gi TTHEME_HUB_CLOSED=${HUB_CLOSED} TTHEME_HUB_SWITCH=${HUB_SWITCH} TTHEME_HUB_UPDATE=${HUB_UPDATE}`,
+    `typeset -gi TTHEME_HUB_CLOSED=${HUB_CLOSED} TTHEME_HUB_SWITCH=${HUB_SWITCH} TTHEME_HUB_UPDATE=${HUB_UPDATE} TTHEME_HUB_PRESET=${HUB_PRESET}`,
     '',
     "# preview's help (src/tui/preview-keys.ts): where each line shows, :bar when a bar names it, its group, its keys and what they do",
     'typeset -ga TTHEME_PREVIEW_KEYS=(',

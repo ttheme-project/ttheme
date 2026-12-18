@@ -1,21 +1,21 @@
   Preview   Browse  [Config]
- Config (32/32)                                                                 ~/ttheme/config.zsh
+ Config (33/33)                                                                 ~/ttheme/config.zsh
  ╭────────────────────────────────────────────────────────────────────────────────────────────────╮
  │ ⌕ Search… ‹hint› │
- ╰───────────── ╭─ Help ───────────────────────────────────────────────────────────╮ ─────────────╯
-▌  General      │ ⌕ Type to filter                                                 │ ─────────────╮
-   Appearance   │                                                                  │ with         │
-   Interface    │   Move    ↑↓ / ctrl+j ctrl+k  Move between settings              │              │
-   Network      │           pgup pgdn           Jump a section                     │ult palette   │
-   Find         │           home end            First or last                      │e each time   │
-     Sites      │   Change  ←→                  Change it, or move between choices │              │
-     Filters    │ ▶         space               Tick a choice                      │              │
-     Quality    │           enter on a text     Type a value                       │              │
+ ╰───────────── │ ⌕ Type to filter                                                 │ ─────────────╯
+▌  General      │                                                                  │ ─────────────╮
+   Appearance   │   Move    ↑↓ / ctrl+j ctrl+k  Move between settings              │ult palette,  │
+   Interface    │           pgup pgdn           Jump a section                     │ what you     │
+   Network      │           home end            First or last                      │              │
+   Find         │   Change  ←→                  Change it, or move between choices │              │
+     Sites      │ ▶         space               Tick a choice                      │abs korund, … │
+     Filters    │           enter on a text     Type a value                       │ it, a copy … │
+     Quality    │           bksp on a preset    Delete the preset chosen           │              │
      Results    │   Filter  type                Filter the settings                │              │
-   Advanced     │           ctrl+u              Clear the filter                   │              │
-                │   Finish  enter               Save every change                  │ ─────────────┤
+   Advanced     │           ctrl+u              Clear the filter                   │ ─────────────┤
+                │   Finish  enter               Save every change                  │ and ttheme   │
                 │           esc                 Leave, asking first if unsaved     │              │
-                │           tab shift+tab       Switch tabs                        │E_TAB_PALETTE │
+                │           tab shift+tab       Switch tabs                        │ttheme preset │
                 │   Help    ? / esc             Close help                         │ ─────────────╯
                 │                                                                  │
                 │   Marks   • Not saved yet   ● [x] Current value                  │

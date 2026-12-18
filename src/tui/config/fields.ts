@@ -1,11 +1,28 @@
 import { SITES } from '../../core/booru-sites.ts'
 import type { When } from '../../messages/tui/config.ts'
 import * as say from '../../messages/tui/config.ts'
+import { DEFAULT_PRESET } from '../../store/presets.ts'
 import { CONFIG_SETTINGS } from '../../store/wiring.ts'
 import { EVERY_SETTING as FIND_SETTINGS, initial, SETTINGS as FIND_PANEL } from '../find/settings.ts'
 import type { Setting as FindSetting } from '../find/types.ts'
 
-export type Name = keyof typeof CONFIG_SETTINGS
+export type Setting = keyof typeof CONFIG_SETTINGS
+
+export const PRESET = 'TTHEME_PRESET'
+
+export const NEW_PRESET = '+'
+
+export type Name = Setting | typeof PRESET
+
+export interface PresetRow {
+  name: string
+  summary: string
+}
+
+export interface Presets {
+  rows: readonly PresetRow[]
+  check(typed: string): string | undefined
+}
 
 export type Kind = 'switch' | 'choice' | 'multi' | 'number' | 'text'
 
@@ -27,6 +44,7 @@ export const SECTIONS: readonly Section[] = [
 export const FIND_SECTIONS: ReadonlySet<Section> = new Set(['sites', 'filters', 'quality', 'results'])
 
 const SECTION_OF: Record<Name, Section> = {
+  TTHEME_PRESET: 'general',
   TTHEME_TAB_PALETTE: 'general',
   TTHEME_ANNOUNCE: 'general',
   TTHEME_AUTO_UPDATE: 'general',
@@ -90,8 +108,12 @@ const BLUR_MOST = 8
 
 const SWITCHES = new Set(['on off', 'off on', '1 0'])
 
-function isName(name: string): name is Name {
+function isSetting(name: string): name is Setting {
   return Object.hasOwn(CONFIG_SETTINGS, name)
+}
+
+function isName(name: string): name is Name {
+  return name === PRESET || isSetting(name)
 }
 
 export function sectionTitle(section: Section): string {
@@ -114,7 +136,7 @@ function known(values: readonly string[], fallback: string): (raw: string | unde
   }
 }
 
-function one(name: keyof typeof say.LABELS & Name, values: readonly string[], when: When, effect?: Effect): Made {
+function one(name: keyof typeof say.LABELS & Setting, values: readonly string[], when: When, effect?: Effect): Made {
   return {
     name,
     label: say.LABELS[name],
@@ -206,8 +228,29 @@ function findWhen(setting: FindSetting, panel: ReadonlySet<string>): When {
   return setting.advanced ? 'findAdvanced' : 'findPanel'
 }
 
+export function presetChoices(rows: readonly PresetRow[]): Choice[] {
+  return [
+    ...rows.map(({ name, summary }) => ({ value: name, label: name, note: summary })),
+    { value: NEW_PRESET, label: say.newPreset(), note: say.newPresetNote() },
+  ]
+}
+
+function preset({ rows, check }: Presets): Made {
+  return {
+    name: PRESET,
+    label: say.presetLabel(),
+    kind: 'choice',
+    about: say.presetAbout(),
+    when: 'preset',
+    choices: presetChoices(rows),
+    read: (raw) => raw || DEFAULT_PRESET,
+    check,
+    accept: (ch) => /^[a-z0-9_-]$/.test(ch),
+  }
+}
+
 function fromFind(setting: FindSetting, panel: ReadonlySet<string>): Made | undefined {
-  if (!isName(setting.name)) {
+  if (!isSetting(setting.name)) {
     return undefined
   }
 
@@ -228,11 +271,12 @@ function fromFind(setting: FindSetting, panel: ReadonlySet<string>): Made | unde
   }
 }
 
-export function fieldsFor(modes: readonly string[]): Field[] {
+export function fieldsFor(modes: readonly string[], presets?: Presets): Field[] {
   const panel = new Set(FIND_PANEL.map((setting) => setting.name))
 
   const made = new Map<Name, Made>(
     [
+      ...(presets ? [preset(presets)] : []),
       ...FIND_SETTINGS.map((setting) => fromFind(setting, panel)),
       one('TTHEME_MODE', modes, 'tabs', 'sync'),
       one('TTHEME_TAB_PALETTE', ['off', 'seq'], 'newTabs', 'sync'),
@@ -267,7 +311,7 @@ export function fieldsFor(modes: readonly string[]): Field[] {
 }
 
 export function defaultOf(field: Field): string {
-  return field.read(CONFIG_SETTINGS[field.name].default)
+  return field.name === PRESET ? DEFAULT_PRESET : field.read(CONFIG_SETTINGS[field.name].default)
 }
 
 export function shown(field: Field, value: string): string {

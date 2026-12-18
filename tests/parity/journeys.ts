@@ -945,6 +945,24 @@ export const JOURNEYS: Journey[] = [
     },
   },
   {
+    id: 'preset-config',
+    about:
+      'ttheme preset alone opens Config at its Preset row, and a preset chosen there switches every tab to it and gives the prompt back',
+    async run(p) {
+      await p.cli('preset', 'outside')
+      await p.cli('default', 'hatsune-miku')
+      await p.cli('preset', 'default')
+      const a = await p.open()
+      const b = await p.open()
+      await p.launch(b, 'ttheme preset', 'CONFIG')
+      await p.keys(b, 'right', 'enter')
+      await p.back(b)
+      await p.look('here', { want: 'ttheme-project@ttheme/vocaloid/hatsune-miku', unpainted: true })
+      await p.focus(a)
+      await p.look('other', { want: 'ttheme-project@ttheme/vocaloid/hatsune-miku', unpainted: true })
+    },
+  },
+  {
     id: 'mode',
     about: 'light mode saved in the Config tab reaches every tab, painted or not, and new tabs',
     async run(p) {

@@ -21,4 +21,4 @@
  │ pgup  pgdn  Jump a section   space            Tick a choice   type    Filter the settings      │
  │ home  end   First or last    enter on a text  Type a value    ctrl+u  Clear the filter         │
  ╰────────────────────────────────────────────────────────────────────────────────────────────────╯
- [CONFIG (LEAVE)] Save 1 change before you leave?   y save   n discard                     esc stay
+ [CONFIG (LEAVE)] Save 1 change before you leave?  [Save]  Discard   Stay    ←→ choose

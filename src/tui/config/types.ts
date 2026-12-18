@@ -1,5 +1,6 @@
 import type { Readable, Writable } from 'node:stream'
 import type { Hex } from '../../core/color.ts'
+import type { AnswerSpot } from '../bar.ts'
 import type { HelpSpot } from '../help.ts'
 import type { HubSpot, HubTab } from '../hub.ts'
 import type { ReleaseLine } from '../notice.ts'
@@ -49,13 +50,14 @@ export interface SectionSpot {
 }
 
 export type Spot =
-  SettingSpot | SectionSpot | ChoiceSpot | KeySpot | HubSpot | HelpSpot | { kind: 'page'; step: number }
+  SettingSpot | SectionSpot | ChoiceSpot | KeySpot | AnswerSpot | HubSpot | HelpSpot | { kind: 'page'; step: number }
 
 export const isSpot = spotGuard<Spot>({
   setting: true,
   section: true,
   choice: true,
   key: true,
+  answer: true,
   hub: true,
   topic: true,
   help: true,

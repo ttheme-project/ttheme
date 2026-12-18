@@ -21,7 +21,7 @@ import { renderBuilder } from './builder.ts'
 import { detailPane, openPane, seedPane, seedSide, slotPane } from './classic.ts'
 import { footer } from './footer.ts'
 import { type Editing, PaletteEditor } from './model.ts'
-import { gateMisses, isEditorSpot, LEFT, quitDialog } from './paint.ts'
+import { gateMisses, isEditorSpot, LEFT, quitDialog, quitSpan } from './paint.ts'
 import { pointEditor, reaches } from './pointer.ts'
 import { moved } from './relations.ts'
 import { type Look, pictureArea } from './stage.ts'
@@ -62,7 +62,7 @@ export function drawEditor(e: Editing, cols: number, rows: number, color: boolea
     return drawn
   }
 
-  const dialog = solid(quitDialog(p, e, modal.focus, cols))
+  const dialog = solid(quitDialog(p, e, modal.focus, cols, e.slides.thumb('quit', quitSpan(modal.focus))))
   const col = Math.floor((cols - cells(need(dialog[0], 'the first row of the dialog'))) / 2)
   const top = Math.max(0, Math.floor((drawn.lines.length - dialog.length) / 2))
 
@@ -217,6 +217,7 @@ export async function runEditor(options: EditorOptions, surface: Surface): Promi
         return {
           lines,
           hovers: (target) => reaches(editor, isEditorSpot(target) ? target : undefined),
+          moving: editor.slides.moving(),
           snapshot: () => editor.describe(),
           after: () =>
             `${

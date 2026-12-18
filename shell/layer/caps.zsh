@@ -105,3 +105,57 @@ __tt_capped() {
   done
   REPLY=$out
 }
+
+__tt_track() {
+  local label out="" on=$TTHEME_SGR[pill] onx=$TTHEME_SGR[/pill] tr=$TTHEME_SGR[track] trx=$TTHEME_SGR[/track] st=$TTHEME_SGR[strike] stx=$TTHEME_SGR[/strike]
+  local -i at=$1 tx=$2 tw=$3 i j x=0 kind was n
+  local -a off=(${=trackoff-})
+  shift 3
+  n=$#
+  if (( ! color )); then
+    for (( i = 1; i <= n; i++ )); do
+      (( i > 1 )) && out+=" "
+      if (( i == at )); then out+="[${@[i]}]"; else out+=" ${@[i]} "; fi
+    done
+    REPLY=$out
+    return 0
+  fi
+  (( ${trackquiet:-0} )) && on=$TTHEME_SGR[chip] onx=$TTHEME_SGR[/chip]
+  for (( i = 1; i <= n; i++ )); do
+    label=" ${@[i]} "
+    if (( i != at && ${trackhov:-0} == i )); then
+      if (( ${trackpress:-0} )); then
+        out+=$TTHEME_SGR[pill]$label$TTHEME_SGR[/pill]
+      else
+        out+=$TTHEME_SGR[chip]$label$TTHEME_SGR[/chip]
+      fi
+      (( x += ${#label} ))
+      continue
+    fi
+    was=-1
+    for (( j = 1; j <= ${#label}; j++ )); do
+      if (( x + j - 1 >= tx && x + j - 1 < tx + tw )); then
+        kind=1
+      elif (( ${off[(Ie)$i]} )); then
+        kind=2
+      else
+        kind=0
+      fi
+      if (( kind != was )); then
+        (( was == 1 )) && out+=$onx
+        (( was == 0 )) && out+=$trx
+        (( was == 2 )) && out+=$stx$trx
+        (( kind == 1 )) && out+=$on
+        (( kind == 0 )) && out+=$tr
+        (( kind == 2 )) && out+=$tr$st
+        was=$kind
+      fi
+      out+=${label[j]}
+    done
+    (( was == 1 )) && out+=$onx
+    (( was == 0 )) && out+=$trx
+    (( was == 2 )) && out+=$stx$trx
+    (( x += ${#label} ))
+  done
+  REPLY=$out
+}

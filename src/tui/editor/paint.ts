@@ -7,25 +7,23 @@ import type { Colors } from '../../core/seeds.ts'
 import { BASE, type Check, type Format, gatedOf, ruleSlots, slotAbbr, slotChecks } from '../../core/slots.ts'
 import { cells } from '../../core/text.ts'
 import {
-  answerNo,
-  answerYes,
   fixHintFollow,
   fixHintMove,
   gateTitle,
   heldChroma,
-  quitApply,
+  quitAnswers,
   quitChanges,
-  quitDiscard,
-  quitKeep,
   quitTitle,
   quitUnsaved,
 } from '../../messages/tui/palette-editor.ts'
 import { fit, spread } from '../ansi.ts'
 import { boxed, boxEdge, boxTitle, buttonOf, checkOf, hintOf, moreOf, SEP } from '../parts.ts'
 import { FG_RESET, INK_RESET, type Look, LOOKS, MARKS, open, type Paint } from '../style.ts'
+import { type Span, spanOf, trackOf } from '../track.ts'
 import { type KeySpot, keyZone, spotGuard, zone } from '../zones.ts'
 import type { Editing } from './model.ts'
 import { type Channel, CONTRAST, type Scope } from './tuning.ts'
+import { QUIT_ANSWERS, type QuitAnswer } from './types.ts'
 
 export const LEFT = 53
 
@@ -286,15 +284,18 @@ export function gateBox(p: Paint, e: Editing, room: number, width: number): stri
   ]
 }
 
-export function quitDialog(p: Paint, e: Editing, focus: 'yes' | 'no', cols: number): string[] {
+export function quitDialog(p: Paint, e: Editing, focus: QuitAnswer, cols: number, thumb?: Span): string[] {
   const width = Math.min(46, cols - 4)
   const edits = e.unsaved()
 
   const parts = quitChanges(edits, e.added)
-  const yes = keyZone('y', buttonOf(p, answerYes(), focus === 'yes' ? 'focus' : 'idle'))
-  const no = keyZone('n', buttonOf(p, answerNo(), focus === 'no' ? 'focus' : 'idle', true))
-  const buttons = `${yes}  ${no}`
-  const hints = [hintOf(p, 'y', quitApply()), hintOf(p, 'n', quitDiscard()), hintOf(p, 'esc', quitKeep())].join('   ')
+  const keys = ['y', 'n', 'esc']
+
+  const answers = trackOf(p, quitAnswers(), QUIT_ANSWERS.indexOf(focus), {
+    ...(thumb ? { thumb } : {}),
+    zone: (i, text) => keyZone(keys[i] ?? 'esc', text),
+  })
+
   const row = (content: string) => boxed(p, content, width)
 
   return [
@@ -302,11 +303,14 @@ export function quitDialog(p: Paint, e: Editing, focus: 'yes' | 'no', cols: numb
     row(''),
     row(`  ${parts.length > 0 ? parts.join(SEP) : quitUnsaved()}`),
     row(''),
-    row(`${' '.repeat(Math.max(0, Math.floor((width - 2 - cells(buttons)) / 2)))}${buttons}`),
+    row(`${' '.repeat(Math.max(0, Math.floor((width - 2 - cells(answers)) / 2)))}${answers}`),
     row(''),
-    row(`  ${hints}`),
     p.dim(boxEdge(width, 'bottom')),
   ]
+}
+
+export function quitSpan(focus: QuitAnswer): Span {
+  return spanOf(quitAnswers(), QUIT_ANSWERS.indexOf(focus))
 }
 
 interface GateRow {

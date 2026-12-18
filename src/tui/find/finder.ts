@@ -24,6 +24,7 @@ import { type Action, ANY, dispatch } from '../kit/action.ts'
 import type { Component, Snapshot } from '../kit/component.ts'
 import { dialog, form, listbox, textbox } from '../kit/components.ts'
 import { FOCUS, HIDE_CURSOR, NO_WRAP, PASTES, pointing, type Terminal, within } from '../terminal.ts'
+import { Slides } from '../track.ts'
 import { type Hit, spotOf } from '../zones.ts'
 import { Account } from './account.ts'
 import { type Start, typedDrop } from './attach.ts'
@@ -161,6 +162,7 @@ export class Finder {
       top: 0,
       scroll: 0,
       beat: 0,
+      slides: new Slides(),
       mode: { on: 'grid' },
       help: undefined,
       scene: Math.max(

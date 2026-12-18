@@ -7,6 +7,7 @@ import type { Tone } from '../bar.ts'
 import { cut, Line, type Looks, type Part as LinePart } from '../line.ts'
 import { SEP } from '../parts.ts'
 import { ansiBg, ansiFg, type Look, LOOKS, MARKS, open, slotFg, SPINNER } from '../style.ts'
+import { type Span, spanOf, trackRuns } from '../track.ts'
 import { hintKey, type KeySpot } from '../zones.ts'
 import { type FindSpot, type FindView, layerOf, type Tile } from './types.ts'
 
@@ -172,6 +173,46 @@ export function frameBox(
   }
 
   lines[r0 + h - 1]?.put(c0, `${bottomLeft}${across.repeat(w - 2)}${bottomRight}`, sgr)
+}
+
+export interface TrackParts {
+  thumb?: Span
+  off?: readonly boolean[]
+  marked?: string
+}
+
+export function trackParts(
+  labels: readonly string[],
+  at: number,
+  lit: string,
+  spot: (i: number) => FindSpot,
+  look: TrackParts = {},
+): Part[] {
+  const runs = trackRuns(labels, look.thumb ?? spanOf(labels, at), look.off)
+  const track = open('track')
+
+  return runs.flatMap(({ label, text, kind }): Part[] => {
+    if (kind === 'thumb') {
+      return [[text, lit, undefined, spot(label)]]
+    }
+
+    if (kind === 'off') {
+      return [[text, `${track}${open('strike')}`, undefined, spot(label)]]
+    }
+
+    const mark = look.marked
+
+    if (!mark || !text.includes(mark)) {
+      return [[text, track, undefined, spot(label)]]
+    }
+
+    return text
+      .split(mark)
+      .flatMap((piece, i): Part[] => [
+        ...(i > 0 ? ([[mark, `${track}${WARN}`, undefined, spot(label)]] as Part[]) : []),
+        ...(piece ? ([[piece, track, undefined, spot(label)]] as Part[]) : []),
+      ])
+  })
 }
 
 export function badge(view: Seen, label = view.site, ansi = view.siteAnsi): Part {

@@ -8,7 +8,8 @@ import type { Placement } from '../kitty.ts'
 import { partsWidth } from '../line.ts'
 import { SEP } from '../parts.ts'
 import { megabytes } from '../pending.ts'
-import { painter, slotBg, slotFg } from '../style.ts'
+import { open, painter, slotBg, slotFg } from '../style.ts'
+import { spanOf } from '../track.ts'
 import { cover } from '../zones.ts'
 import type { LinkKeys } from './credits.ts'
 import { credits, linkFocus } from './credits.ts'
@@ -26,6 +27,7 @@ import {
   reference,
   type Seen,
   siteColor,
+  trackParts,
   TRY_BADGE,
   width,
 } from './draw.ts'
@@ -74,11 +76,12 @@ function roleSgr(role: string, view: Seen): string {
 
 function sceneTabs(line: FindLine | undefined, col: number, room: number, view: Seen, accent: string): void {
   const at = SCENES.indexOf(sceneAt(view.scene))
+  const labels = SCENES.map((scene) => scene.name)
+  const target = spanOf(labels, at)
 
-  const strip = SCENES.flatMap((scene, i): Part[] => [
-    ...(i ? ([['  ', '']] as Part[]) : []),
-    [scene.name, i === at ? B + accent : D, undefined, { kind: 'scene', scene: i }],
-  ])
+  const strip = trackParts(labels, at, open('pill'), (scene) => ({ kind: 'scene', scene }), {
+    thumb: view.slides?.thumb('scene', target) ?? target,
+  })
 
   const fits = partsWidth(strip) <= room
   line?.run(

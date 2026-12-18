@@ -38,6 +38,7 @@ import { lineStep } from '../keys.ts'
 import { type Action, dispatch } from '../kit/action.ts'
 import type { Component, Item, Snapshot as ScreenSnapshot } from '../kit/component.ts'
 import { dialog, form, listbox, textbox } from '../kit/components.ts'
+import { Slides } from '../track.ts'
 import { Dialogs, NAME_CHAR } from './dialogs.ts'
 import { History, keptOf, same } from './history.ts'
 import { Inspector, UNBUILT } from './inspect.ts'
@@ -80,6 +81,7 @@ function stepKey(key: string): string {
 export type Editing = Readonly<PaletteEditor>
 
 export class PaletteEditor {
+  readonly slides = new Slides()
   seeds: Seeds = SEEDS
   field = 0
   start: Hex[]

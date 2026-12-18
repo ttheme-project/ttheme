@@ -45,7 +45,7 @@ export class ConfigPanel {
       }
 
       const glide = new Glide(
-        () => [model.list.step(), model.slide?.step() === true].includes(true),
+        () => model.list.step(),
         () => model.request(),
       )
 
@@ -65,7 +65,7 @@ export class ConfigPanel {
             model.hint.unfold()
           }
 
-          if (model.list.moving() || model.slide?.moving()) {
+          if (model.list.moving()) {
             glide.start()
           }
 
@@ -77,6 +77,7 @@ export class ConfigPanel {
               !isSpot(target) ||
               !['setting', 'choice', 'hub', 'page'].includes(target.kind),
             tips: tipsOf(model),
+            moving: model.slides.moving(),
             snapshot: () => model.describe(),
           }
         },

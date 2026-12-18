@@ -17,7 +17,7 @@ __tt_pv_getch() {
     [[ -n $pvjob ]] && t=0.08
     __tt_pv_bg_busy && t=0.05
     (( gstep )) && __tt_pv_hints && t=0.06
-    (( pvslx >= 0 )) && t=0.016
+    (( pvmoving )) && t=0.016
     step=$(( t * 100 + 0.5 ))
     at=$EPOCHREALTIME
     read -sk 1 -t $t 2>/dev/null && return 0
@@ -39,7 +39,7 @@ __tt_pv_getch() {
     fi
     (( vchk )) && __tt_pv_standing && return 1
     (( vspin )) && __tt_pv_spin
-    (( pvslx >= 0 )) && { __tt_pv_slide; return 1 }
+    (( pvmoving )) && return 1
     __tt_pv_hints || continue
     (( gstep )) && { gstep=$(( gstep - 1 )); tick=1; return 1 }
     (( SECONDS >= exnext )) && { __tt_pv_roll; gstep=8; tick=1; return 1 }
@@ -563,7 +563,7 @@ __tt_pv_screen() {
   done
   if (( from != at )); then
     __tt_pv_span $from
-    pvslx=$reply[1] pvslw=$reply[2]
+    pvgx[hub]=$reply[1] pvgw[hub]=$reply[2] pvgseen[hub]=$pvgframe
   fi
   __tt_pv_back
   [[ -z ${TTHEME_KEYACK-} ]] || pvon=1

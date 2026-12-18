@@ -6,7 +6,7 @@ import type { Tone } from '../bar.ts'
 import { choosing, clearing, editing, into, navigation } from '../behaviors.ts'
 import { Field as Input } from '../field.ts'
 import { Help } from '../help.ts'
-import { HUB_UPDATE, hubGoto, HubSlide, type HubTab, hubTo } from '../hub.ts'
+import { HUB_UPDATE, hubGoto, hubSpan, type HubTab, hubTo } from '../hub.ts'
 import { capsFor, useCaps } from '../keycaps.ts'
 import type { Mouse } from '../keys.ts'
 import { type Action, dispatch } from '../kit/action.ts'
@@ -16,6 +16,7 @@ import type { ReleaseLine } from '../notice.ts'
 import { SearchHint } from '../palette-prompt.ts'
 import { promptFx } from '../palette-rows.ts'
 import { type Paint, painter } from '../style.ts'
+import { Slides } from '../track.ts'
 import { type Hit, spotOf } from '../zones.ts'
 import {
   cycled,
@@ -39,7 +40,7 @@ import { Values } from './values.ts'
 export type Modal =
   | { readonly kind: 'help'; readonly help: Help }
   | { readonly kind: 'keys' }
-  | { readonly kind: 'leave'; readonly to: number | undefined }
+  | { readonly kind: 'leave'; readonly to: number | undefined; readonly at: number }
 
 type State = 'active' | 'cancel'
 
@@ -63,7 +64,7 @@ export class Config {
   readonly p: Paint
   readonly color: boolean
   readonly hub: HubTab | undefined
-  readonly slide: HubSlide | undefined
+  readonly slides = new Slides()
   readonly fields: readonly Field[]
   readonly values: Values
   readonly list: Settings
@@ -99,7 +100,11 @@ export class Config {
     this.color = opts.color ?? true
     this.p = painter(this.color)
     this.hub = opts.hub
-    this.slide = opts.hub ? new HubSlide(opts.hub, opts.from) : undefined
+
+    if (opts.hub && opts.from) {
+      this.slides.seed('hub', hubSpan(opts.from))
+    }
+
     this.inks = opts.mark
     this.release = opts.release
     this.standing = opts.release?.()
@@ -278,7 +283,7 @@ export class Config {
     }
 
     if (modal?.kind === 'leave') {
-      return dialog('leave', this.leaveActions(modal.to))
+      return dialog('leave', this.leaveActions(modal.to, modal.at), { value: String(modal.at) })
     }
 
     if (this.entry) {
@@ -343,8 +348,16 @@ export class Config {
     this.leaving = { to }
   }
 
-  private leaveActions(to: number | undefined): Action[] {
+  private leaveActions(to: number | undefined, at: number): Action[] {
+    const answers = [true, false, undefined]
+
     return [
+      {
+        name: 'choose',
+        keys: ['left', 'right'],
+        run: (key) => this.chooseAnswer(key === 'left' ? -1 : 1, answers.length),
+      },
+      { name: 'confirm', keys: ['enter'], run: () => this.answerLeave(answers[at], to) },
       { name: 'cancel', keys: ['esc'], run: () => this.answerLeave(undefined, to) },
       { name: 'yes', keys: ['y', 'Y'], run: () => this.answerLeave(true, to) },
       { name: 'no', keys: ['n', 'N'], run: () => this.answerLeave(false, to) },
@@ -593,12 +606,29 @@ export class Config {
 
   private leave(to: number | undefined): void {
     if (this.values.dirty()) {
-      this.modal = { kind: 'leave', to }
+      this.modal = { kind: 'leave', to, at: 0 }
 
       return
     }
 
     this.quit(to)
+  }
+
+  private chooseAnswer(step: number, count: number): void {
+    const modal = this.modal
+
+    if (modal?.kind === 'leave') {
+      this.modal = { ...modal, at: (modal.at + step + count) % count }
+    }
+  }
+
+  answerAt(index: number): void {
+    const modal = this.modal
+
+    if (modal?.kind === 'leave') {
+      this.modal = { ...modal, at: index }
+      this.key('enter')
+    }
   }
 
   private answerLeave(yes: boolean | undefined, to: number | undefined): void {
@@ -618,7 +648,7 @@ export class Config {
     if (this.modal?.kind === 'leave') {
       this.quit(this.modal.to)
     } else if (this.values.dirty()) {
-      this.modal = { kind: 'leave', to: undefined }
+      this.modal = { kind: 'leave', to: undefined, at: 0 }
     } else {
       this.quit(undefined)
     }
@@ -678,6 +708,8 @@ export class Config {
     } else if (event.action === 'release' && hit?.inside) {
       if (spot.kind === 'key') {
         this.key(spot.key)
+      } else if (spot.kind === 'answer') {
+        this.answerAt(spot.index)
       } else if (spot.kind === 'page' && free) {
         this.move(spot.step * this.list.page(), false)
       } else if (spot.kind === 'section' && free) {

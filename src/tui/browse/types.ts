@@ -4,6 +4,7 @@ import type { Sort, Work } from '../../core/commons.ts'
 import type { PaletteEntry } from '../../core/manifest.ts'
 import type { NameHit } from '../../core/names.ts'
 import type { Listed, ListedPalette, Listing } from '../../store/marketplace-index.ts'
+import type { AnswerSpot } from '../bar.ts'
 import type { HelpSpot } from '../help.ts'
 import type { HubSpot, HubTab } from '../hub.ts'
 import type { ReleaseLine } from '../notice.ts'
@@ -105,6 +106,7 @@ export interface Detail {
 export type Spot =
   | RowSpot
   | KeySpot
+  | AnswerSpot
   | HubSpot
   | HelpSpot
   | { kind: 'notes'; url: string }
@@ -114,6 +116,7 @@ export type Spot =
 export const isSpot = spotGuard<Spot>({
   row: true,
   key: true,
+  answer: true,
   hub: true,
   topic: true,
   help: true,

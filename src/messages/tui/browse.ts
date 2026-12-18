@@ -289,3 +289,15 @@ export function removedSummary(n: number): string {
 export function updatedSummary(n: number): string {
   return `${n} updated`
 }
+
+export function leaveAnswers(): string[] {
+  return ['Apply', 'Discard', 'Stay']
+}
+
+export function removeAnswers(): string[] {
+  return ['Remove', 'Keep']
+}
+
+export function chooseHint(): string {
+  return 'choose'
+}

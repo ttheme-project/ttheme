@@ -3,9 +3,9 @@ import { cells } from '../../core/text.ts'
 import * as say from '../../messages/tui/browse.ts'
 import { isRemote, TOPIC } from '../../store/sources.ts'
 import { clip, fit, pieces, spread, wrapText } from '../ansi.ts'
-import { type Bar, barLine, type Hint, toned } from '../bar.ts'
+import { type Answers, answerSpan, type Bar, barLine, type Hint, toned } from '../bar.ts'
 import { keysBox, overlay, tipsBar } from '../help.ts'
-import { hubBar, type HubLook } from '../hub.ts'
+import { hubBar, type HubLook, hubSpan } from '../hub.ts'
 import { capped } from '../keycaps.ts'
 import type { Card, Scrolled } from '../palette-list.ts'
 import { framed, SEP, tipEdge, tipOf } from '../parts.ts'
@@ -145,7 +145,7 @@ export function searchBox(b: Shown, width: number): string[] {
 function hubLook(b: Shown): HubLook {
   return {
     ...(b.inks ? { inks: b.inks } : {}),
-    ...(b.slide ? { thumb: b.slide.thumb() } : {}),
+    ...(b.hub ? { thumb: b.slides.thumb('hub', hubSpan(b.hub)) } : {}),
     tips: b.modal?.kind === 'keys',
   }
 }
@@ -209,18 +209,20 @@ function asked(modal: Modal | undefined): Asked | undefined {
   return modal && modal.kind !== 'help' && modal.kind !== 'keys' ? modal : undefined
 }
 
+function answers(b: Shown, labels: string[], at: number): Answers {
+  return { labels, at, thumb: b.slides.thumb('answer', answerSpan({ labels, at })) }
+}
+
+const ASKED: Hint[] = [['←→', say.chooseHint()]]
+
 function question(b: Shown, modal: Asked): Bar {
   if (modal.kind === 'remove') {
     return {
       badge: `${BROWSE} (REMOVE)`,
       lead: say.removeLead(modal.marketplace.id),
       short: say.removeShort(modal.marketplace.id),
-      keys: [
-        ['y', 'remove'],
-        ['n', 'keep'],
-      ],
-      right: ['esc', 'back'],
-      keep: ['y', 'n'],
+      answers: answers(b, say.removeAnswers(), modal.at),
+      keys: ASKED,
     }
   }
 
@@ -230,12 +232,8 @@ function question(b: Shown, modal: Asked): Bar {
     badge: `${BROWSE} (LEAVE)`,
     lead: say.leaveLead(count),
     short: say.leaveShort(count),
-    keys: [
-      ['y', 'apply'],
-      ['n', 'discard'],
-    ],
-    right: ['esc', 'stay'],
-    keep: ['y', 'n'],
+    answers: answers(b, say.leaveAnswers(), modal.at),
+    keys: ASKED,
   }
 }
 

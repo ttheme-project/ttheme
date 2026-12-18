@@ -359,3 +359,11 @@ export function legendChanged(): string {
 export function legendPicked(): string {
   return 'Current value'
 }
+
+export function leaveAnswers(): string[] {
+  return ['Save', 'Discard', 'Stay']
+}
+
+export function chooseHint(): string {
+  return 'choose'
+}

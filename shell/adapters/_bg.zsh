@@ -915,7 +915,9 @@ __tt_pv_bg_tuned() {
 __tt_pv_bg_panel() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
   local name=$1 z=$TTHEME_SGR[reset] b=$TTHEME_SGR[bold] d=$TTHEME_SGR[dim] c=$ac val sty mark choice shown zone REPLY
-  local -a labs=($TTHEME_PANEL_LABELS) at=($TTHEME_PANEL_ROWS) chips
+  local -a labs=($TTHEME_PANEL_LABELS) at=($TTHEME_PANEL_ROWS) chips words reply
+  local -i held trackhov trackpress trackquiet
+  local trackoff
   local -i r0=$2 col=$3 end=$4 off=${bgoff[$1]} T=$(( $4 - $3 - TTHEME_PANEL[spare] )) lo=$TTHEME_PANEL[low] hi=$TTHEME_PANEL[whole] k i r knob pos=${bgpos[$1]} o tuned over x v=$(( $3 + TTHEME_PANEL[value] ))
   (( color )) || z= b= d= c=
   (( T < TTHEME_PANEL[least] )) && T=$TTHEME_PANEL[least]
@@ -954,25 +956,19 @@ __tt_pv_bg_panel() {
       fi
       out+=$'\e['$r';'$v'H'
       x=$v
+      words=() held=1 trackhov=0 trackpress=$mhp trackquiet=$(( tf != k || off )) trackoff=""
       for choice shown in $chips; do
+        words+=($shown)
         pvz+=("$r $x $(( x + ${#shown} + 1 )) $zone $choice")
-        (( x += ${#shown} + 3 ))
-        if (( ! color )); then
-          if [[ $choice == $val ]]; then out+="[$shown] "; else out+=" $shown  "; fi
-        elif [[ $zone == edge && $choice != $val ]] && __tt_bg_edge_why $name $choice; then
-          out+=$d$TTHEME_SGR[strike]" $shown "$z" "
-        elif [[ $mhov == "$zone $choice" && $choice != $val ]]; then
-          out+=$TTHEME_SGR[chip]" $shown "$TTHEME_SGR[/chip]" "
-        elif [[ $choice != $val ]]; then
-          out+=$d" $shown "$z" "
-        elif (( tf == k && ! off )); then
-          out+=$pl" $shown "$z" "
-        elif (( off )); then
-          out+=$d" $shown "$z" "
-        else
-          out+=$b" $shown "$z" "
-        fi
+        (( x += ${#shown} + 2 + ! color ))
+        [[ $choice == $val ]] && held=${#words}
+        [[ $mhov == "$zone $choice" && $choice != $val ]] && trackhov=${#words}
+        [[ $zone == edge && $choice != $val ]] && __tt_bg_edge_why $name $choice && trackoff+=" ${#words}"
       done
+      __tt_pv_span_of $held $words
+      __tt_pv_thumb $zone $reply[1] $reply[2]
+      __tt_track $held $reply[1] $reply[2] $words
+      out+=$REPLY
       if (( k == 5 )) && __tt_bg_edge_picked $name; then
         mark=$d
         (( tf == k )) && mark=$b$c

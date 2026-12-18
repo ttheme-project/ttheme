@@ -138,16 +138,20 @@ export function openSettings(): string {
   return 'Open the settings'
 }
 
-export function settingsMore(): string {
-  return 'Rating, block, posts, solo, order, sets and remove bg'
+function series(labels: readonly string[]): string {
+  return [labels.slice(0, -1).join(', '), ...labels.slice(-1)].filter(Boolean).join(' and ')
+}
+
+export function settingsMore(labels: readonly string[]): string {
+  return series(labels)
 }
 
 export function openAdvanced(): string {
   return 'Open the advanced filters'
 }
 
-export function advancedMore(): string {
-  return 'Min score, min size, sites, hide, hide tags and PNG only, and Advanced › in the settings opens them too'
+export function advancedMore(labels: readonly string[]): string {
+  return `${series(labels)}, and Advanced › in the settings opens them too`
 }
 
 export function backToPreview(): string {

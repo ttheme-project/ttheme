@@ -4,10 +4,15 @@ import * as does from '../../messages/tui/find-help.ts'
 import type { Legend, Topic } from '../help.ts'
 import { MARKS } from '../style.ts'
 import type { Seen } from './draw.ts'
+import { SETTINGS } from './settings.ts'
 import type { FindView, Mode } from './types.ts'
 
 export function pictureHint(key: string, view: Seen): [string, string][] {
   return view.tiles.length > 1 ? [[key, `picture ×${view.tiles.length}`]] : []
+}
+
+function labels(advanced: boolean): string[] {
+  return SETTINGS.flatMap((setting) => (Boolean(setting.advanced) === advanced ? [setting.label] : []))
 }
 
 interface Key {
@@ -90,14 +95,14 @@ export const KEYS: Record<Mode['on'], Key[]> = {
       group: 'Search',
       keys: 's',
       does: does.openSettings(),
-      more: does.settingsMore(),
+      more: does.settingsMore(labels(false)),
       press: 's',
     },
     {
       group: 'Search',
       keys: 'a',
       does: does.openAdvanced(),
-      more: does.advancedMore(),
+      more: does.advancedMore(labels(true)),
       press: 'a',
     },
     { group: 'Finish', keys: 'esc', does: does.backToPreview(), press: 'esc' },

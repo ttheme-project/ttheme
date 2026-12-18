@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Picking a color in the palette editor and on the site's builder leaves the rest of the sample at full strength; the `w` key and the builder's "Show where it's used" switch, which faded what did not use the color, are gone. The editor still underlines where the color is used, and the builder still lists it.
+
 ## 1.2.133
 
 ### Search finds adult works too! Plus their characters and casts (・ω・)

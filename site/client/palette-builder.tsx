@@ -218,7 +218,6 @@ class PaletteBuilder extends HTMLElement {
   #format: SlotFormat = 'hex'
   #rows: RowFormat = 'hex'
   #picker: Picking | null = null
-  #where = true
   #only = false
   #history: Snapshot[] = []
   #future: Snapshot[] = []
@@ -566,7 +565,6 @@ class PaletteBuilder extends HTMLElement {
     this.#renderExport()
     this.#renderShared()
     this.#inspector.redraw()
-    this.#light()
   }
 
   #renderShared() {
@@ -704,7 +702,6 @@ class PaletteBuilder extends HTMLElement {
       this.#data?.uses[slot] ?? [],
       link,
       this.#format,
-      this.#where,
     )
   }
 
@@ -760,9 +757,6 @@ class PaletteBuilder extends HTMLElement {
     if (copy) copy.dataset.copy = text
     this.#morph(this.querySelector('[data-checks]'), html(<Checks s={s} />))
     this.#fill(this.querySelector('[data-use]'), html(<Use s={s} panes={this.#data?.panes ?? []} />))
-    const where = this.querySelector('[data-picker-card] [data-where]')
-
-    if (where) press(where, this.#where)
     this.#fill(this.querySelector('[data-picker-actions]'), html(<PickerActions p={p} />))
   }
 
@@ -841,15 +835,6 @@ class PaletteBuilder extends HTMLElement {
     this.#render()
 
     if (refocus) this.querySelector<HTMLElement>(`[data-slot-open="${picker.slot}"]`)?.focus()
-  }
-
-  #light() {
-    const mock = this.querySelector<HTMLElement>('[data-mock]')
-
-    if (!mock) return
-
-    if (this.#where && this.#picker) mock.dataset.lit = String(this.#picker.slot)
-    else delete mock.dataset.lit
   }
 
   #tail() {
@@ -966,8 +951,7 @@ class PaletteBuilder extends HTMLElement {
       return this.#toggleLink(slot >= 12 ? slot : slot + 8)
     }
 
-    if (toggle.matches('[data-where]')) this.#where = event.detail.pressed
-    else if (toggle.matches('[data-changed]')) this.#only = event.detail.pressed
+    if (toggle.matches('[data-changed]')) this.#only = event.detail.pressed
     else return
 
     this.#render()

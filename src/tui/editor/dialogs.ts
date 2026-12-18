@@ -1,11 +1,20 @@
 import type { Hex } from '../../core/color.ts'
 import { CODE } from '../../core/draft.ts'
+import { need } from '../../core/need.ts'
 import { parseColor } from '../../core/tune.ts'
 import { copiedExport, notAColor, pasteShareCode, shareCodesUnread } from '../../messages/tui/palette-editor.ts'
 import type { Tone } from '../bar.ts'
 import { cycling, editing, LINE_KEYS } from '../behaviors.ts'
 import type { Action } from '../kit/action.ts'
-import type { Choice, Copying, Edited, EditorOptions, Modal } from './types.ts'
+import {
+  type Choice,
+  type Copying,
+  type Edited,
+  type EditorOptions,
+  type Modal,
+  QUIT_ANSWERS,
+  type QuitAnswer,
+} from './types.ts'
 
 export const NAME_CHAR = /^[a-z0-9@/-]$/
 
@@ -54,17 +63,21 @@ export class Dialogs {
     this.apply = host.apply
   }
 
-  quitActions(focus: 'yes' | 'no'): Action[] {
+  quitActions(focus: QuitAnswer): Action[] {
+    const at = QUIT_ANSWERS.indexOf(focus)
+    const n = QUIT_ANSWERS.length
+    const to = (step: number) => need(QUIT_ANSWERS[(at + step + n) % n], 'a quit answer')
+
     return [
       { name: 'cancel', keys: ['esc'], run: () => this.close() },
       {
         name: 'switch',
         keys: ['tab', 'shift-tab', 'left', 'right', 'h', 'l'],
-        run: () => this.focusQuit(focus === 'yes' ? 'no' : 'yes'),
+        run: (key) => this.focusQuit(to(['shift-tab', 'left', 'h'].includes(key) ? -1 : 1)),
       },
       { name: 'yes', keys: ['y', 'Y'], run: () => this.quit(true) },
       { name: 'no', keys: ['n', 'N'], run: () => this.quit(false) },
-      { name: 'confirm', keys: ['enter'], run: () => this.quit(focus === 'yes') },
+      { name: 'confirm', keys: ['enter'], run: () => (focus === 'keep' ? this.close() : this.quit(focus === 'yes')) },
     ]
   }
 
@@ -177,7 +190,7 @@ export class Dialogs {
     this.state.modal = undefined
   }
 
-  private focusQuit(focus: 'yes' | 'no'): void {
+  private focusQuit(focus: QuitAnswer): void {
     this.state.modal = { kind: 'quit', focus }
   }
 

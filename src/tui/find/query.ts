@@ -5,24 +5,30 @@ import { capped } from '../keycaps.ts'
 import { partsWidth } from '../line.ts'
 import { SEP } from '../parts.ts'
 import { MARKS, open } from '../style.ts'
-import { B, badge, D, type FindLine, type Part, type Seen, WARN, width } from './draw.ts'
+import { spanOf } from '../track.ts'
+import { B, badge, D, type FindLine, lit, type Part, type Seen, trackParts, WARN, width } from './draw.ts'
 import type { Query } from './types.ts'
 
 export function tabs(line: FindLine, cols: number, view: Seen): void {
-  const strip = [undefined, ...SITES].flatMap((site, i): Part[] => {
-    const name = site?.name ?? 'all'
-    const label = `${name}${site?.moved ? '*' : ''}`
-    const needed = site !== undefined && unsigned(site)
-    const current = name === view.site
-    const [text, sgr] = current ? badge(view, needed ? `${label} ${MARKS.needed}` : label) : [` ${label} `, D]
-    const spot = { kind: 'site', tab: i } as const
+  const sites = [undefined, ...SITES]
 
-    const tab: Part[] = [
-      [text, sgr, undefined, spot],
-      ...(needed && !current ? [[`${MARKS.needed} `, WARN, undefined, spot] satisfies Part] : []),
-    ]
+  const labels = sites.map((site) => {
+    const label = `${site?.name ?? 'all'}${site?.moved ? '*' : ''}`
 
-    return i ? [[' ', ''], ...tab] : tab
+    return site !== undefined && unsigned(site) ? `${label} ${MARKS.needed}` : label
+  })
+
+  const at = Math.max(
+    0,
+    sites.findIndex((site) => (site?.name ?? 'all') === view.site),
+  )
+
+  const target = spanOf(labels, at)
+  const thumb = view.slides?.thumb('site', target) ?? target
+
+  const strip = trackParts(labels, at, lit(view.siteAnsi), (tab) => ({ kind: 'site', tab }), {
+    thumb,
+    marked: MARKS.needed,
   })
 
   const fits = partsWidth(strip) <= cols

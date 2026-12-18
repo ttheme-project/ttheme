@@ -8,7 +8,7 @@ import type { Tone } from '../bar.ts'
 import { clearing, editing, into, navigation } from '../behaviors.ts'
 import { Field } from '../field.ts'
 import { Help } from '../help.ts'
-import { HUB_UPDATE, hubGoto, HubSlide, type HubTab, hubTo } from '../hub.ts'
+import { HUB_UPDATE, hubGoto, hubSpan, type HubTab, hubTo } from '../hub.ts'
 import type { Mouse } from '../keys.ts'
 import { type Action, ANY, dispatch } from '../kit/action.ts'
 import type { Component, Snapshot } from '../kit/component.ts'
@@ -18,6 +18,7 @@ import { PaletteList, type Scroll } from '../palette-list.ts'
 import { paletteExample, SearchHint } from '../palette-prompt.ts'
 import type { RowSpot } from '../palette-rows.ts'
 import { type Paint, painter } from '../style.ts'
+import { Slides } from '../track.ts'
 import { type Hit, spotOf } from '../zones.ts'
 import { MIN_ITEMS, more } from './draw.ts'
 import { AddForm } from './form.ts'
@@ -43,8 +44,8 @@ export type Place = 'cards' | 'panel' | 'form' | 'search'
 export type Modal =
   | { readonly kind: 'help'; readonly help: Help }
   | { readonly kind: 'keys' }
-  | { readonly kind: 'leave'; readonly to: number | undefined }
-  | { readonly kind: 'remove'; readonly marketplace: Marketplace }
+  | { readonly kind: 'leave'; readonly to: number | undefined; readonly at: number }
+  | { readonly kind: 'remove'; readonly marketplace: Marketplace; readonly at: number }
 
 export type Layer = Modal['kind'] | Exclude<Phase, 'browse'> | Place
 
@@ -71,7 +72,7 @@ export class Browse {
   readonly color: boolean
   readonly p: Paint
   readonly hub: HubTab | undefined
-  readonly slide: HubSlide | undefined
+  readonly slides = new Slides()
   private readonly release: (() => ReleaseLine) | undefined
   standing: ReleaseLine | undefined
   readonly owns: boolean
@@ -106,7 +107,11 @@ export class Browse {
     this.p = painter(this.color)
     this.form = new AddForm(this.network, this.p)
     this.hub = opts.hub
-    this.slide = opts.hub ? new HubSlide(opts.hub, opts.from) : undefined
+
+    if (opts.hub && opts.from) {
+      this.slides.seed('hub', hubSpan(opts.from))
+    }
+
     this.inks = opts.mark
     this.release = opts.release
     this.standing = opts.release?.()
@@ -292,11 +297,11 @@ export class Browse {
     }
 
     if (modal?.kind === 'leave') {
-      return dialog('leave', this.leaveActions(modal.to))
+      return dialog('leave', this.leaveActions(modal.to, modal.at), { value: String(modal.at) })
     }
 
     if (modal?.kind === 'remove') {
-      return dialog('remove', this.removeActions(modal.marketplace))
+      return dialog('remove', this.removeActions(modal.marketplace, modal.at), { value: String(modal.at) })
     }
 
     if (this.reviewing()) {
@@ -371,16 +376,22 @@ export class Browse {
     ]
   }
 
-  private leaveActions(to: number | undefined): Action[] {
+  private leaveActions(to: number | undefined, at: number): Action[] {
+    const answers = [true, false, undefined]
+
     return [
+      { name: 'choose', keys: ['left', 'right'], run: (key) => this.choose(key === 'left' ? -1 : 1, answers.length) },
+      { name: 'confirm', keys: ['enter'], run: () => this.answerLeave(answers[at], to) },
       { name: 'cancel', keys: ['esc'], run: () => this.answerLeave(undefined, to) },
       { name: 'yes', keys: ['y', 'Y'], run: () => this.answerLeave(true, to) },
       { name: 'no', keys: ['n', 'N'], run: () => this.answerLeave(false, to) },
     ]
   }
 
-  private removeActions(marketplace: Marketplace): Action[] {
+  private removeActions(marketplace: Marketplace, at: number): Action[] {
     return [
+      { name: 'choose', keys: ['left', 'right'], run: (key) => this.choose(key === 'left' ? -1 : 1, 2) },
+      { name: 'confirm', keys: ['enter'], run: () => this.answer(marketplace, at === 0) },
       { name: 'yes', keys: ['y', 'Y'], run: () => this.answer(marketplace, true) },
       { name: 'no', keys: ['n', 'N', 'esc'], run: () => this.answer(marketplace, false) },
     ]
@@ -491,6 +502,23 @@ export class Browse {
   private renew(panel: boolean): void {
     if (panel) {
       this.panel.renew()
+    }
+  }
+
+  private choose(step: number, count: number): void {
+    const modal = this.modal
+
+    if (modal?.kind === 'leave' || modal?.kind === 'remove') {
+      this.modal = { ...modal, at: (modal.at + step + count) % count }
+    }
+  }
+
+  answerAt(index: number): void {
+    const modal = this.modal
+
+    if (modal?.kind === 'leave' || modal?.kind === 'remove') {
+      this.modal = { ...modal, at: index }
+      this.key('enter')
     }
   }
 
@@ -730,6 +758,8 @@ export class Browse {
     } else if (event.action === 'release' && hit?.inside) {
       if (spot.kind === 'key') {
         this.key(spot.key)
+      } else if (spot.kind === 'answer') {
+        this.answerAt(spot.index)
       } else if (spot.kind === 'page') {
         if (reviewing) {
           this.review.scroll(spot.step * this.span())
@@ -905,7 +935,7 @@ export class Browse {
       this.back()
       this.reload()
     } else {
-      this.modal = { kind: 'remove', marketplace }
+      this.modal = { kind: 'remove', marketplace, at: 1 }
     }
   }
 
@@ -1016,7 +1046,7 @@ export class Browse {
 
   private leave(to: number | undefined): void {
     if (this.staged.dirty()) {
-      this.modal = { kind: 'leave', to }
+      this.modal = { kind: 'leave', to, at: 0 }
 
       return
     }
@@ -1030,7 +1060,7 @@ export class Browse {
       this.goto = this.modal.to
       this.state = 'cancel'
     } else if ((this.review.phase === 'browse' || this.review.phase === 'review') && this.staged.dirty()) {
-      this.modal = { kind: 'leave', to: undefined }
+      this.modal = { kind: 'leave', to: undefined, at: 0 }
     } else {
       this.state = 'cancel'
     }

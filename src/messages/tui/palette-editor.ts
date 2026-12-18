@@ -168,3 +168,7 @@ export function quitDiscard(): string {
 export function quitKeep(): string {
   return 'keep editing'
 }
+
+export function quitAnswers(): string[] {
+  return ['Apply', 'Discard', 'Keep editing']
+}

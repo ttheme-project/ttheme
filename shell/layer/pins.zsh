@@ -239,16 +239,15 @@ __tt_unpin_block() {
   else
     bar="[UNPIN]" plain=$bar
   fi
+  local -a names=()
+  local -i tx=0
   for (( i = 1; i <= ${#lab}; i++ )); do
     plain+=" ${lab[i]}"
-    if (( i != $1 )); then
-      bar+=" "$d${lab[i]}$z
-    elif (( color )); then
-      bar+=" "$on${lab[i]}$z
-    else
-      bar+=" [${${lab[i]# }% }]"
-    fi
+    names+=("${${lab[i]# }% }")
+    (( i < $1 )) && (( tx += ${(m)#names[i]} + 2 ))
   done
+  __tt_track $1 $tx $(( ${(m)#names[$1]} + 2 )) $names
+  bar+=" "$REPLY
   __tt_capped "←→ choose   enter unpin   esc keep"
   keys=$REPLY
   (( ${(m)#plain} + 3 + ${(m)#keys} <= width )) && bar+="   "$d$keys$z

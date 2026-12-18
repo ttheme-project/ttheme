@@ -28,7 +28,7 @@ export class BrowsePanel {
       }
 
       const glide = new Glide(
-        () => [...lists.map((list) => list.step()), model.slide?.step() === true].includes(true),
+        () => lists.map((list) => list.step()).includes(true),
         () => model.request(),
       )
 
@@ -45,7 +45,7 @@ export class BrowsePanel {
           const lines = text.split('\n')
           model.lay(laid)
 
-          if (lists.some((list) => list.moving()) || model.slide?.moving()) {
+          if (lists.some((list) => list.moving())) {
             glide.start()
           }
 
@@ -55,6 +55,7 @@ export class BrowsePanel {
               model.review.phase === 'applying' || model.form.fetching() || model.standing?.standing === 'checking',
             hovers: (target) => model.free() || !isSpot(target) || !['row', 'hub', 'form'].includes(target.kind),
             tips: tipsOf(model),
+            moving: model.slides.moving(),
             snapshot: () => model.describe(),
           }
         },

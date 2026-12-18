@@ -1,9 +1,9 @@
 import { cells } from '../../core/text.ts'
 import * as say from '../../messages/tui/config.ts'
 import { clip, fit, spread } from '../ansi.ts'
-import { type Bar, barLine, type Hint, toned } from '../bar.ts'
+import { answerSpan, type Bar, barLine, type Hint, toned } from '../bar.ts'
 import { keysStrip, overlay, tipsBar } from '../help.ts'
-import { hubBar, type HubLook } from '../hub.ts'
+import { hubBar, type HubLook, hubSpan } from '../hub.ts'
 import { framed, moreOf, tipEdge, tipOf } from '../parts.ts'
 import { LOOKS, MARKS, SPINNER } from '../style.ts'
 import { type Tip, zone } from '../zones.ts'
@@ -197,17 +197,14 @@ export function footer(c: View): Bar {
 
   if (modal?.kind === 'leave') {
     const n = c.values.count()
+    const labels = say.leaveAnswers()
 
     return {
       badge: `${CONFIG} (LEAVE)`,
       lead: say.leaveLead(n),
       short: say.leaveShort(n),
-      keys: [
-        ['y', 'save'],
-        ['n', 'discard'],
-      ],
-      right: ['esc', 'stay'],
-      keep: ['y', 'n'],
+      answers: { labels, at: modal.at, thumb: c.slides.thumb('answer', answerSpan({ labels, at: modal.at })) },
+      keys: [['←→', say.chooseHint()]],
     }
   }
 
@@ -289,7 +286,7 @@ function searchBox(c: View, width: number): string[] {
 function hubLook(c: View): HubLook {
   return {
     ...(c.inks ? { inks: c.inks } : {}),
-    ...(c.slide ? { thumb: c.slide.thumb() } : {}),
+    ...(c.hub ? { thumb: c.slides.thumb('hub', hubSpan(c.hub)) } : {}),
     tips: c.modal?.kind === 'keys',
   }
 }

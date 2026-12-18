@@ -148,11 +148,17 @@ __tt_pv_tip() {
 }
 
 __tt_pv_span() {
-  local -i i x=0
-  for (( i = 1; i < $1; i++ )); do
-    (( x += ${(m)#TTHEME_HUB_TITLES[i]} + 2 ))
+  (( TTHEME_PALETTES_IN )) || __tt_palettes
+  __tt_pv_span_of $1 $TTHEME_HUB_TITLES
+}
+
+__tt_pv_span_of() {
+  local -i i x=0 at=$1
+  shift
+  for (( i = 1; i < at; i++ )); do
+    (( x += ${(m)#@[i]} + 2 ))
   done
-  reply=($x $(( ${(m)#TTHEME_HUB_TITLES[$1]} + 2 )))
+  reply=($x $(( ${(m)#@[at]} + 2 )))
 }
 
 __tt_pv_chase() {
@@ -163,23 +169,29 @@ __tt_pv_chase() {
   REPLY=$(( $1 + (gap < 0 ? -step : step) ))
 }
 
-__tt_pv_slide() {
-  local -a reply
-  __tt_pv_span ${TTHEME_HUB_TABS[(Ie)preview]}
-  __tt_pv_chase $pvslx $reply[1]
-  pvslx=$REPLY
-  __tt_pv_chase $pvslw $reply[2]
-  pvslw=$REPLY
-  (( pvslx == reply[1] && pvslw == reply[2] )) && pvslx=-1
-  return 0
+__tt_pv_thumb() {
+  local name=$1
+  local -i tx=$2 tw=$3 x=$2 w=$3
+  reply=($tx $tw)
+  [[ ${(t)pvgx} == association* ]] || return 0
+  if (( ${+pvgx[$name]} && ${pvgseen[$name]:-0} >= pvgframe - 1 )); then
+    x=$pvgx[$name] w=$pvgw[$name]
+  fi
+  __tt_pv_chase $x $tx
+  x=$REPLY
+  __tt_pv_chase $w $tw
+  w=$REPLY
+  pvgx[$name]=$x pvgw[$name]=$w pvgseen[$name]=$pvgframe
+  (( x != tx || w != tw )) && pvmoving=1
+  reply=($x $w)
 }
 
 __tt_pv_bar() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
-  local z=$TTHEME_SGR[reset] d=$TTHEME_SGR[dim] on=$pl tr=$TTHEME_SGR[track] trx=$TTHEME_SGR[/track] line=" " title label mk up mo tip seg
+  local z=$TTHEME_SGR[reset] on=$pl tr=$TTHEME_SGR[track] trx=$TTHEME_SGR[/track] line=" " title label mk up mo tip
   local -a ink reply
-  local -i i j at=${TTHEME_HUB_TABS[(Ie)preview]} n=${#TTHEME_HUB_TITLES} x=0 tx tw inside was
-  (( color )) || z= d= on= tr= trx=
+  local -i i at=${TTHEME_HUB_TABS[(Ie)preview]} n=${#TTHEME_HUB_TITLES} tx tw trackhov=0 trackpress=$mhp
+  (( color )) || z= on= tr= trx=
   local -i zc=2
   if (( color )); then
     __tt_name_of "$applied"
@@ -193,12 +205,22 @@ __tt_pv_bar() {
     fi
     line+=$mk"  " zc+=4
   fi
-  __tt_pv_span $at
-  tx=$reply[1] tw=$reply[2]
-  (( ${pvslx:--1} >= 0 && ! ${tips:-0} )) && tx=$pvslx tw=$pvslw
+  if (( ! ${tips:-0} )); then
+    for (( i = 1; i <= n; i++ )); do
+      pvz+=("1 $zc $(( zc + ${(m)#TTHEME_HUB_TITLES[i]} + 1 )) hub $i")
+      (( zc += ${(m)#TTHEME_HUB_TITLES[i]} + 2 + ! color ))
+    done
+    [[ $mhov == "hub "<-> ]] && trackhov=${mhov#hub }
+    __tt_pv_span $at
+    __tt_pv_thumb hub $reply[1] $reply[2]
+    tx=$reply[1] tw=$reply[2]
+    __tt_track $at $tx $tw $TTHEME_HUB_TITLES
+    REPLY=$line$REPLY$z
+    return 0
+  fi
   for (( i = 1; i <= n; i++ )); do
     title=${TTHEME_HUB_TITLES[i]} tip=""
-    if (( ${tips:-0} && i != at )); then
+    if (( i != at )); then
       if (( i == at % n + 1 )); then __tt_cap tab; else __tt_cap shift+tab; fi
       tip=$REPLY
     fi
@@ -217,26 +239,9 @@ __tt_pv_bar() {
     (( zc += ${(m)#label} ))
     if [[ -n $tip ]]; then
       line+=$tr" "$trx$on$tip$TTHEME_SGR[/pill]$tr" $title "$trx
-    elif (( i != at )) && [[ $mhov == "hub $i" ]]; then
-      (( mhp )) && line+=$on$label$TTHEME_SGR[/pill] || line+=$TTHEME_SGR[chip]$label$TTHEME_SGR[/chip]
-    elif (( ${tips:-0} )); then
-      line+=$on$label$TTHEME_SGR[/pill]
     else
-      seg="" was=-1
-      for (( j = 1; j <= ${#label}; j++ )); do
-        (( inside = x + j - 1 >= tx && x + j - 1 < tx + tw ))
-        if (( inside != was )); then
-          (( was == 1 )) && seg+=$TTHEME_SGR[/pill]
-          (( was == 0 )) && seg+=$trx
-          (( inside )) && seg+=$on || seg+=$tr
-          was=$inside
-        fi
-        seg+=${label[j]}
-      done
-      (( was == 1 )) && seg+=$TTHEME_SGR[/pill] || seg+=$trx
-      line+=$seg
+      line+=$on$label$TTHEME_SGR[/pill]
     fi
-    (( x += ${#label} ))
   done
   REPLY=$line$z
 }
@@ -311,18 +316,16 @@ __tt_pv_foot() {
   elif [[ -n $pick ]]; then
     __tt_label "$pick"
     badge="$area (APPLY)" pre="$REPLY → "
+    local -a picks=() reply
+    local -i trackhov=0 trackpress=$mhp
     for (( i = 1; i <= ${#plabel}; i++ )); do
-      (( i > 1 )) && lead+=" "
-      if (( i != pk )) && (( color )) && [[ $mhov == "pick $i" ]]; then
-        lead+=$hl${plabel[i]}$hx
-      elif (( i != pk )); then
-        lead+=$d${plabel[i]}$z
-      elif (( color )); then
-        lead+=$on${plabel[i]}$z
-      else
-        lead+="[${${plabel[i]# }% }]"
-      fi
+      picks+=("${${plabel[i]# }% }")
     done
+    [[ $mhov == "pick "<-> ]] && trackhov=${mhov#pick }
+    __tt_pv_span_of $pk $picks
+    __tt_pv_thumb pick $reply[1] $reply[2]
+    __tt_track $pk $reply[1] $reply[2] $picks
+    lead=$REPLY
     if [[ $mode == pin ]]; then
       badge="$area (PIN)"
       __tt_pin_where "${pkeys[pk]}"
@@ -566,7 +569,7 @@ __tt_pv_barline() {
       zw=$(( zc + ${(m)#pre} - 1 ))
       for (( i = 1; i <= ${#plabel}; i++ )); do
         pvz+=("$ph $(( zw + 1 )) $(( zw + ${(m)#plabel[i]} )) pick $i")
-        (( zw += ${(m)#plabel[i]} + 1 ))
+        (( zw += ${(m)#plabel[i]} + ! color ))
       done
     fi
     plain=$pre${lead//$'\e'\[[0-9;]##m/}

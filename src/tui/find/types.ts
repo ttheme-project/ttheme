@@ -7,6 +7,7 @@ import type { Framing } from '../../pictures/drawing.ts'
 import type { Tone } from '../bar.ts'
 import type { Help, HelpSpot } from '../help.ts'
 import type { Placement } from '../kitty.ts'
+import type { Slides } from '../track.ts'
 import { type KeySpot, spotGuard, type Zone } from '../zones.ts'
 
 export type Preset = 'cutouts' | 'all'
@@ -129,6 +130,7 @@ export interface PaintView {
   beat: number
   loaderFrom?: number
   pointer?: { row: number; col: number } | undefined
+  slides?: Slides
 }
 
 export interface SettingsView {

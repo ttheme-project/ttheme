@@ -112,30 +112,22 @@ __tt_pv_tabs() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
   local -a names=($TTHEME_SCENES)
   [[ $mode == pin ]] && names=(Pins $names)
-  local z=$TTHEME_SGR[reset] d=$TTHEME_SGR[dim] b=$TTHEME_SGR[bold] hl=$TTHEME_SGR[chip] hx=$TTHEME_SGR[/chip]
-  local -i k at n=${#names} zc=$sc
+  local z=$TTHEME_SGR[reset] d=$TTHEME_SGR[dim] b=$TTHEME_SGR[bold]
+  local -a reply
+  local -i k at n=${#names} zc=$sc trackhov=0 trackpress=$mhp
   (( n )) || return 1
-  (( mhp )) && hl=$pl hx=$TTHEME_SGR[/pill]
   at=$(( (scene % n + n) % n + 1 ))
   shown=$names[at] tabs=""
-  if (( ${#${(j:  :)names}} <= sw )); then
+  if (( ${#${(j::)names}} + 2 * n + (color ? 0 : n - 1) <= sw )); then
     for (( k = 1; k <= n; k++ )); do
-      if (( k > 1 )); then
-        tabs+="  "
-        (( zc += 2 ))
-      fi
-      if (( k == at )); then
-        tabs+=$b$ac$names[k]$z
-      else
-        tabz+=("2 $zc $(( zc + ${#names[k]} - 1 )) scene $k")
-        if (( color )) && [[ $mhov == "scene $k" ]]; then
-          tabs+=$hl$names[k]$hx
-        else
-          tabs+=$d$names[k]$z
-        fi
-      fi
-      (( zc += ${#names[k]} ))
+      (( k != at )) && tabz+=("2 $zc $(( zc + ${#names[k]} + 1 )) scene $k")
+      (( zc += ${#names[k]} + 2 + ! color ))
     done
+    [[ $mhov == "scene "<-> ]] && trackhov=${mhov#scene }
+    __tt_pv_span_of $at $names
+    __tt_pv_thumb scene $reply[1] $reply[2]
+    __tt_track $at $reply[1] $reply[2] $names
+    tabs=$REPLY
   else
     tabs=$b$ac$names[at]$z"  "$d"$at/$n"$z
   fi

@@ -1040,7 +1040,8 @@
         "src/tui/hub.ts",
         "src/tui/notice.ts",
         "src/tui/parts.ts",
-        "src/tui/qr.ts"
+        "src/tui/qr.ts",
+        "src/tui/track.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -1075,6 +1076,7 @@
                   "!./notice.ts",
                   "!./parts.ts",
                   "!./qr.ts",
+                  "!./track.ts",
                   "!./kit/**"
                 ],
                 "message": "a part imports no screen: kit < runtime < parts < screens"

@@ -62,7 +62,7 @@ export type Base = Mode | 'inspect'
 
 export type Modal =
   | { readonly kind: 'help'; readonly help: Help }
-  | { readonly kind: 'quit'; readonly focus: 'yes' | 'no' }
+  | { readonly kind: 'quit'; readonly focus: QuitAnswer }
   | { readonly kind: 'type'; readonly text: string }
   | { readonly kind: 'open'; readonly filter: string; readonly pick: number }
   | { readonly kind: 'menu'; readonly menu: Menu; readonly entry: number }
@@ -88,3 +88,7 @@ export interface Tuning {
   redos: Step[]
   last: string | undefined
 }
+
+export const QUIT_ANSWERS = ['yes', 'no', 'keep'] as const
+
+export type QuitAnswer = (typeof QUIT_ANSWERS)[number]

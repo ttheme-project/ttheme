@@ -240,7 +240,8 @@ __tt_preview() {
   fi
   local orig=$TTHEME_SPEC applied=$TTHEME_SPEC painted=$TTHEME_SPEC pvbare=$(( ! ${#TTHEME_PAINTED} )) flt="" sel="" cn="" cdot="" key="" REPLY="" cur=1 top=1 color=0 pw=80 ph=24 resized=1 expal="" extop="" exnext=0 gstep=0 gseed=0 tick=0 pvhd=2 pvsr=1 pvsc=4
   local pick="" pk=1 pkdef=1 picked=0 canpick=0 bgcw=0 bgch=0 bgname="" bgshown="" bginc="" osd="" osdt=0
-  local -i tips=0 pvslx=-1 pvslw=0
+  local -i tips=0 pvgframe=0 pvmoving=0
+  local -A pvgx=() pvgw=() pvgseen=()
   local tune="" tpick="" tf=1 help=0 msg="" msgt=0 an="" bgrel=0 bgmx=0 bgmy=0 bgpad="" bganchor=0 bgcut="" bgnext=0 bgbytes=0 bgstrip="" bgframe="" pvjob="" pvjobpick="" pvjobwant="" pvjobdone="" pvjobnote="" pvjobbuf="" pvscene="" pvscenes="" pvsfit=0
   local -i scene=0 pvjobfd=0 pvjobtick=0
   local -F pvjobat=0
@@ -290,6 +291,8 @@ __tt_preview() {
         __tt_pv_draw hint
         [[ -z ${TTHEME_TRACE-} ]] || __tt_mark frame.tick
       else
+        (( ++pvgframe ))
+        pvmoving=0
         __tt_pv_focus
         __tt_pv_draw
         [[ -z ${TTHEME_TRACE-} ]] || __tt_mark frame.write

@@ -21,6 +21,7 @@ export interface Frame {
   after?: (rewritten: ReadonlySet<number>) => string
   cursor?: string
   ticking?: boolean
+  moving?: boolean
   zones?: Zone[]
   hovers?: (target: Target) => boolean
   tips?: readonly Tip[]
@@ -198,6 +199,10 @@ export class Screen {
     }
 
     this.tick(frame.ticking === true)
+
+    if (frame.moving) {
+      this.request()
+    }
   }
 
   private tick(on: boolean): void {

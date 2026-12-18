@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { shellFunction as layerFunction } from '../../../tests/shell.ts'
 import { type PictureSize, resized, STRIP, stripFit, TUNE } from '../../core/picture-panel.ts'
 import { ROOT } from '../../root.ts'
 import { drawnFrameSpinner, drawnPictureStrip, drawnTuneRows } from '../../tui/find/tune.ts'
@@ -91,6 +92,10 @@ function shellScript(body: string[]): string {
     shellFunction('__tt_pv_bg_tuned'),
     shellFunction('__tt_pv_bg_panel'),
     shellFunction('__tt_bg_resized'),
+    layerFunction('ttheme.zsh', '__tt_track'),
+    ...['__tt_pv_span_of', '__tt_pv_thumb', '__tt_pv_chase'].map((name) => layerFunction('preview.zsh', name)),
+    'typeset -gA pvgx pvgw pvgseen',
+    'typeset -gi pvgframe pvmoving',
     ...body,
   ].join('\n')
 }

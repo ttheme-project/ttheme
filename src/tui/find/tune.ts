@@ -24,9 +24,10 @@ import type { Action } from '../kit/action.ts'
 import type { Placement } from '../kitty.ts'
 import { cut } from '../line.ts'
 import { MARKS, open } from '../style.ts'
+import { type Span, spanOf } from '../track.ts'
 import type { LinkKeys } from './credits.ts'
 import { credits, linkFocus } from './credits.ts'
-import { B, beat, D, findHovers, type FindLine, frameBox, HEAVY, lineOf, ROUND, type Seen } from './draw.ts'
+import { B, beat, D, findHovers, type FindLine, frameBox, HEAVY, lineOf, ROUND, type Seen, trackParts } from './draw.ts'
 import { SAMPLE_REACH, STRIP_ID, TUNE_PER_ROW } from './layout.ts'
 import { loaderFade } from './loader.ts'
 import { pictureBusy, redrawing } from './notes.ts'
@@ -42,6 +43,7 @@ interface TuneView extends Pick<FindView, 'tune' | 'untuned' | 'coloring' | 'fil
   picked: boolean
   blocks: EdgeBlocks
   tuning?: TunePanel
+  slide?: (name: string, target: Span) => Span
 }
 
 export function edgePicked(view: Pick<FindView, 'sticker' | 'stickerDefault' | 'shown'>): boolean {
@@ -148,6 +150,7 @@ export function tunePanel(
       blocks: view.shown?.blocks ?? {},
       fill: view.fill,
       ...(tuning ? { tuning } : {}),
+      ...(view.slides ? { slide: (name: string, target: Span) => view.slides?.thumb(name, target) ?? target } : {}),
     },
     accent,
   )
@@ -286,13 +289,30 @@ function tuneRows(lines: FindLine[], r0: number, col: number, end: number, view:
     lines[r]?.put(col + 2, label, style, undefined, { kind: 'field', field: k })
 
     if (k === TUNE.colors) {
-      choiceRow(lines[r], valueAt, TUNE_COLORINGS, view.coloring, on, (coloring) => ({ kind: 'coloring', coloring }))
+      choiceRow(
+        lines[r],
+        valueAt,
+        TUNE_COLORINGS,
+        view.coloring,
+        on,
+        (coloring) => ({ kind: 'coloring', coloring }),
+        (target) => view.slide?.('colors', target) ?? target,
+      )
 
       continue
     }
 
     if (k === TUNE.edge) {
-      choiceRow(lines[r], valueAt, TUNE_EDGES, view.edge, on, (edge) => ({ kind: 'edge', edge }), view.blocks)
+      choiceRow(
+        lines[r],
+        valueAt,
+        TUNE_EDGES,
+        view.edge,
+        on,
+        (edge) => ({ kind: 'edge', edge }),
+        (target) => view.slide?.('edge', target) ?? target,
+        view.blocks,
+      )
 
       if (view.picked) {
         lines[r]?.put(end, '↺', on ? B + accent : D)
@@ -349,14 +369,22 @@ function choiceRow<T extends string>(
   held: T,
   on: boolean,
   spot: (choice: T) => FindSpot,
+  slide: (target: Span) => Span,
   blocks: Partial<Record<T, EdgeBlock>> = {},
 ): void {
-  let at = from
+  const labels = choices.map(([, word]) => word)
 
-  for (const [choice, word] of choices) {
-    const sgr = choice !== held ? (blocks[choice] ? D + open('strike') : D) : on ? open('pill') : B
-    at = (line?.put(at, ` ${word} `, sgr, undefined, spot(choice)) ?? at) + 1
-  }
+  const at = Math.max(
+    0,
+    choices.findIndex(([choice]) => choice === held),
+  )
+
+  const parts = trackParts(labels, at, open(on ? 'pill' : 'chip'), (i) => spot(choices[i]?.[0] ?? held), {
+    thumb: slide(spanOf(labels, at)),
+    off: choices.map(([choice]) => choice !== held && blocks[choice] !== undefined),
+  })
+
+  line?.run(from, parts)
 }
 
 const PLACE_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9']

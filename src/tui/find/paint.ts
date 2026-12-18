@@ -143,6 +143,7 @@ export class Paint {
       after: (wiped) => this.images(frame.images, wiped, cell),
       ...(layer.on === 'query' ? { cursor: this.caret(layer.query) } : {}),
       ticking: frame.tick,
+      moving: this.view.slides?.moving() === true,
       snapshot: this.snapshot,
     }
   }

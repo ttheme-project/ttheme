@@ -4,9 +4,21 @@ import { fit, spread } from './ansi.ts'
 import type { ReleaseLine } from './notice.ts'
 import { hintOf, pillOf } from './parts.ts'
 import { LOOKS, type Paint, SPINNER } from './style.ts'
+import { type Span, spanOf, trackOf } from './track.ts'
 import { keyZone, zone } from './zones.ts'
 
 export type Hint = [string, string]
+
+export interface AnswerSpot {
+  kind: 'answer'
+  index: number
+}
+
+export interface Answers {
+  labels: readonly string[]
+  at: number
+  thumb?: Span
+}
 
 export interface Bar {
   badge: string
@@ -14,6 +26,7 @@ export interface Bar {
   short?: string
   note?: string
   keys: Hint[]
+  answers?: Answers
   right?: Hint
   standing?: ReleaseLine
   beat?: number
@@ -47,6 +60,18 @@ function releaseOf(p: Paint, standing: ReleaseLine, beat: number): string {
   return standing.notes ? zone({ kind: 'notes', url: standing.notes }, shown, LOOKS.flat) : shown
 }
 
+function answersOf(p: Paint, answers: Answers): string {
+  return trackOf(p, answers.labels, answers.at, {
+    ...(answers.thumb ? { thumb: answers.thumb } : {}),
+    zone: (index, text) =>
+      zone({ kind: 'answer', index } satisfies AnswerSpot, text, index === answers.at ? undefined : LOOKS.flat),
+  })
+}
+
+export function answerSpan(answers: Pick<Answers, 'labels' | 'at'>): Span {
+  return spanOf(answers.labels, answers.at)
+}
+
 export type Tone = 'ok' | 'warn' | 'error' | 'info'
 
 export function toned(p: Paint, tone: Tone, text: string): string {
@@ -59,8 +84,11 @@ export function barLine(p: Paint, bar: Bar, width: number): string {
   let badge = `${pillOf(p, bar.badge)}${p.color ? '  ' : ' '}`
   let { lead, note, keys, right, standing } = bar
 
+  const answers = bar.answers ? answersOf(p, bar.answers) : ''
+
   const drawn = (shown: Hint[]) => {
-    const line = `${badge}${[lead ?? '', note ? p.dim(note) : '', ...shown.map(hint)].filter(Boolean).join('   ')}`
+    const asked = [lead ?? '', answers].filter(Boolean).join('  ')
+    const line = `${badge}${[asked, note ? p.dim(note) : '', ...shown.map(hint)].filter(Boolean).join('   ')}`
 
     const mark = standing ? releaseOf(p, standing, bar.beat ?? 0) : ''
 

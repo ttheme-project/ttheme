@@ -144,16 +144,21 @@ __tt_pv_gmenu() {
 __tt_pv_alt() { [[ -z $flt ]] || ! __tt_caps }
 
 __tt_pv_chip() {
-  local text key
-  local -i room=$2 at end=$lw gap
+  local text tip=""
+  local -i room=$2 at end=$lw
   text="Group $TTHEME_GROUP / Sort ${gshow[$TTHEME_SORT]:-$TTHEME_SORT}"
   (( ${(m)#text} + 2 > room )) && text="$TTHEME_GROUP / ${gshow[$TTHEME_SORT]:-$TTHEME_SORT}"
   REPLY=""
   (( ${(m)#text} + 2 <= room )) || return 0
-  __tt_cap alt+g
-  key=$REPLY
   at=$(( lw - ${(m)#text} - 1 ))
-  gap=$(( (split ? sc - 1 : se) - lw - ${(m)#key} - 2 ))
+  if (( tips )) && __tt_pv_alt; then
+    __tt_cap alt+g
+    local -i tw=$(( ${(m)#REPLY} + (color ? 0 : 2) ))
+    if (( room - ${(m)#text} - 2 > tw + 1 )); then
+      __tt_pv_tip alt+g
+      tip=$'\e['$(( at - tw - 1 ))'G'$REPLY
+    fi
+  fi
   if (( ! color )); then
     REPLY=$'\e['$at'G'"[$text]"
   elif [[ $screen == group || ( $mhov == group && $mhp == 1 ) ]]; then
@@ -163,10 +168,7 @@ __tt_pv_chip() {
   else
     REPLY=$'\e['$at'G'$TTHEME_SGR[chip]" $text "$TTHEME_SGR[/chip]
   fi
-  if (( gap >= 2 )) && __tt_pv_alt; then
-    (( color )) && REPLY+="  "$TTHEME_SGR[dim]$key$TTHEME_SGR[/dim] || REPLY+="  $key"
-    end=$(( lw + 2 + ${(m)#key} ))
-  fi
+  REPLY=$tip$REPLY
   pvz+=("$1 $at $end group")
 }
 

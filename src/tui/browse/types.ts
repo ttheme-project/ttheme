@@ -47,6 +47,7 @@ export interface BrowseOptions {
   works: readonly Work[]
   sort?: Sort
   hub?: HubTab
+  from?: HubTab
   mark?: readonly Hex[]
   release?: () => ReleaseLine
   lookups?: boolean

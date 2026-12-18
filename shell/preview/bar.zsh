@@ -138,12 +138,48 @@ __tt_pv_bg_copy() {
   fi
 }
 
+__tt_pv_tip() {
+  __tt_cap $1
+  if (( color )); then
+    REPLY=$TTHEME_SGR[pill]$REPLY$TTHEME_SGR[/pill]
+  else
+    REPLY="[$REPLY]"
+  fi
+}
+
+__tt_pv_span() {
+  local -i i x=0
+  for (( i = 1; i < $1; i++ )); do
+    (( x += ${(m)#TTHEME_HUB_TITLES[i]} + 2 ))
+  done
+  reply=($x $(( ${(m)#TTHEME_HUB_TITLES[$1]} + 2 )))
+}
+
+__tt_pv_chase() {
+  local -i gap=$(( $2 - $1 )) step
+  step=$(( ((gap < 0 ? -gap : gap) * 2 + 2) / 5 ))
+  (( step < 1 )) && step=1
+  (( gap )) || step=0
+  REPLY=$(( $1 + (gap < 0 ? -step : step) ))
+}
+
+__tt_pv_slide() {
+  local -a reply
+  __tt_pv_span ${TTHEME_HUB_TABS[(Ie)preview]}
+  __tt_pv_chase $pvslx $reply[1]
+  pvslx=$REPLY
+  __tt_pv_chase $pvslw $reply[2]
+  pvslw=$REPLY
+  (( pvslx == reply[1] && pvslw == reply[2] )) && pvslx=-1
+  return 0
+}
+
 __tt_pv_bar() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
-  local z=$TTHEME_SGR[reset] d=$TTHEME_SGR[dim] on=$pl line=" " title mk up mo
-  local -a ink
-  local -i i at=${TTHEME_HUB_TABS[(Ie)preview]}
-  (( color )) || z= d= on=
+  local z=$TTHEME_SGR[reset] d=$TTHEME_SGR[dim] on=$pl tr=$TTHEME_SGR[track] trx=$TTHEME_SGR[/track] line=" " title label mk up mo tip seg
+  local -a ink reply
+  local -i i j at=${TTHEME_HUB_TABS[(Ie)preview]} n=${#TTHEME_HUB_TITLES} x=0 tx tw inside was
+  (( color )) || z= d= on= tr= trx=
   local -i zc=2
   if (( color )); then
     __tt_name_of "$applied"
@@ -157,26 +193,52 @@ __tt_pv_bar() {
     fi
     line+=$mk"  " zc+=4
   fi
-  for (( i = 1; i <= ${#TTHEME_HUB_TITLES}; i++ )); do
-    title=${TTHEME_HUB_TITLES[i]}
-    (( i > 1 )) && { line+=" "; (( ++zc )) }
-    pvz+=("1 $zc $(( zc + ${(m)#title} + 1 )) hub $i")
-    (( zc += ${(m)#title} + 2 ))
-    if (( i != at )); then
-      if (( color && mhp )) && [[ $mhov == "hub $i" ]]; then
-        line+=$on" $title "$z
-      elif (( color )) && [[ $mhov == "hub $i" ]]; then
-        line+=$TTHEME_SGR[chip]" $title "$TTHEME_SGR[/chip]
-      else
-        line+=$d" $title "$z
-      fi
-    elif (( color )); then
-      line+=$on" $title "$z
-    else
-      line+="[$title]"
+  __tt_pv_span $at
+  tx=$reply[1] tw=$reply[2]
+  (( ${pvslx:--1} >= 0 && ! ${tips:-0} )) && tx=$pvslx tw=$pvslw
+  for (( i = 1; i <= n; i++ )); do
+    title=${TTHEME_HUB_TITLES[i]} tip=""
+    if (( ${tips:-0} && i != at )); then
+      if (( i == at % n + 1 )); then __tt_cap tab; else __tt_cap shift+tab; fi
+      tip=$REPLY
     fi
+    if (( ! color )); then
+      (( i > 1 )) && { line+=" "; (( ++zc )) }
+      label=$title
+      [[ -n $tip ]] && label="[$tip] $title"
+      pvz+=("1 $zc $(( zc + ${(m)#label} + 1 )) hub $i")
+      (( zc += ${(m)#label} + 2 ))
+      if (( i == at )); then line+="[$label]"; else line+=" $label "; fi
+      continue
+    fi
+    label=" $title "
+    [[ -n $tip ]] && label=" $tip $title "
+    pvz+=("1 $zc $(( zc + ${(m)#label} - 1 )) hub $i")
+    (( zc += ${(m)#label} ))
+    if [[ -n $tip ]]; then
+      line+=$tr" "$trx$on$tip$TTHEME_SGR[/pill]$tr" $title "$trx
+    elif (( i != at )) && [[ $mhov == "hub $i" ]]; then
+      (( mhp )) && line+=$on$label$TTHEME_SGR[/pill] || line+=$TTHEME_SGR[chip]$label$TTHEME_SGR[/chip]
+    elif (( ${tips:-0} )); then
+      line+=$on$label$TTHEME_SGR[/pill]
+    else
+      seg="" was=-1
+      for (( j = 1; j <= ${#label}; j++ )); do
+        (( inside = x + j - 1 >= tx && x + j - 1 < tx + tw ))
+        if (( inside != was )); then
+          (( was == 1 )) && seg+=$TTHEME_SGR[/pill]
+          (( was == 0 )) && seg+=$trx
+          (( inside )) && seg+=$on || seg+=$tr
+          was=$inside
+        fi
+        seg+=${label[j]}
+      done
+      (( was == 1 )) && seg+=$TTHEME_SGR[/pill] || seg+=$trx
+      line+=$seg
+    fi
+    (( x += ${#label} ))
   done
-  REPLY=$line
+  REPLY=$line$z
 }
 
 __tt_pv_head() {
@@ -243,6 +305,9 @@ __tt_pv_foot() {
   __tt_pv_tint && al=$TTHEME_SGR[reverse]$TTHEME_SGR[bold]$REPLY
   if (( help )); then
     badge="$area (HELP)" rk='?' right=$b"? / $ke"$z$d" close"$z
+  elif (( tips )); then
+    badge="$area (HELP)" lead="Press a key to use it" kk=('?') kl=("all keys")
+    rk=esc right=$b$ke$z$d" close"$z
   elif [[ -n $pick ]]; then
     __tt_label "$pick"
     badge="$area (APPLY)" pre="$REPLY → "
@@ -332,6 +397,7 @@ __tt_pv_foot() {
       [[ -n $flt ]] && { kk+=(bksp); kl+=(edit) }
     fi
     (( hub && ${TTHEME_HUB_TABS[(Ie)config]} )) && __tt_pv_alt && { kk+=(alt+c); kl+=(${TTHEME_HUB_TITLES[${TTHEME_HUB_TABS[(Ie)config]}]}) }
+    (( hub )) && { kk+=(tab); kl+=(switch) }
     kk+=('?') kl+=(keys)
     if (( ! hub )) && [[ -n $flt ]]; then
       rk=esc right=$b$ke$z$d" clear"$z

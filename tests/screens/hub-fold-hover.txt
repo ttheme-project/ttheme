@@ -1,5 +1,5 @@
  [Preview]  Browse   Config
- Preview (2/2)           [Group work / Sort A-Z]  alt+g
+ Preview (2/2)           [Group work / Sort A-Z]
  ╭─────────────────────────────────────────────╮
  │ ⌕ Search… ‹hint› │
  ╰─────────────────────────────────────────────╯
@@ -21,4 +21,4 @@
 
 
 
- [PREVIEW] enter open   alt+c Config   ? keys    v‹version›
+ [PREVIEW] enter open   alt+c Config   tab switch   ? keys    v‹version›

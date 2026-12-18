@@ -8,7 +8,7 @@ import type { Mouse } from './keys.ts'
 import { record, type Snapshot } from './kit/component.ts'
 import { RESET } from './style.ts'
 import { HAND, IDLE } from './terminal.ts'
-import { type Hit, lift, lifted, marking, Pointer, relit, type Target, type Zone } from './zones.ts'
+import { type Hit, lift, lifted, marking, Pointer, relit, type Target, type Tip, tipped, type Zone } from './zones.ts'
 
 const FRAME_GAP = 16
 export const BEAT = 80
@@ -23,6 +23,7 @@ export interface Frame {
   ticking?: boolean
   zones?: Zone[]
   hovers?: (target: Target) => boolean
+  tips?: readonly Tip[]
   snapshot?: () => Snapshot
 }
 
@@ -151,7 +152,7 @@ export class Screen {
     }
 
     this.last = performance.now()
-    const { lines, zones } = lifted(frame.lines, targets)
+    const { lines: bare, zones } = lifted(frame.lines, targets)
     this.pointer.zones = [...(frame.zones ?? []), ...zones]
     const lit = this.pointer.lit(frame.hovers)
 
@@ -159,9 +160,11 @@ export class Screen {
       const rows = new Set(zones.filter((one) => one.mark && lit.marks.has(one.mark)).map((one) => one.row))
 
       for (const row of rows) {
-        lines[row] = lift(relit(need(frame.lines[row], 'a row of the frame'), lit, targets), row, targets).text
+        bare[row] = lift(relit(need(frame.lines[row], 'a row of the frame'), lit, targets), row, targets).text
       }
     }
+
+    const lines = frame.tips ? tipped(bare, zones, frame.tips) : bare
 
     const pointing = lit.hot ? HAND : IDLE
     let out = pointing === this.pointing ? this.wipe : `${pointing}${this.wipe}`

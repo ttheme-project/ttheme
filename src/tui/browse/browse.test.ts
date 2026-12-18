@@ -668,7 +668,7 @@ test('a list that did not load says so and space loads it again', async () => {
 
   const { frames } = await drive([...SEARCH, 20, ' ', 20, '\x1b', '\x1b'], { io: io({ index }) })
   assert.equal(calls, 2)
-  assert.match(frames, /\[⌕ The marketplace list did not load\] {2}space retries/)
+  assert.match(frames, /\[⌕ The marketplace list did not load\]/)
   assert.match(frames, /│ cannot reach the list +│/)
   assert.match(frames, /▌ {2}○ bob@neon/)
 })
@@ -772,12 +772,13 @@ test('enter takes a marketplace into the panel, typing lands on the first match 
   assert.match(filtered.last, /^ ▌ {2}● ttheme-project@ttheme +│/m)
 })
 
-test('? shows the keys and marks over the list until ? or esc, typing filters them, and enter runs the one chosen', async () => {
-  const { last, frames, panel } = await drive(['?', ' ', '?', '\x1b'], { rows: 30 })
+test('? shows the keys in place, ? again lists them all until ? or esc, typing filters them, and enter runs the one chosen', async () => {
+  const { last, frames, panel } = await drive(['?', '?', ' ', '?', '\x1b'], { rows: 30 })
+  assert.match(frames, /\[BROWSE \(HELP\)\] Press a key to use it/)
   assert.match(frames, /Type to filter/)
   assert.doesNotMatch(last, /Type to filter/)
   assert.deepEqual([...panel.picked].sort(), ['alice@pastel/dusk', 'ttheme-project@ttheme/starfall/orla'])
-  const ran = await drive(['?', ...'search'.split(''), '\r', '\x03'])
+  const ran = await drive(['?', '?', ...'search'.split(''), '\r', '\x03'])
   assert.match(ran.frames, /▶ Marketplaces +enter on ⌕ Search +Find one on GitHub/)
   assert.doesNotMatch(ran.frames.split('\u0001').at(-2) ?? '', /space +Pick or unpick/)
   assert.match(ran.last, /\[BROWSE \(SEARCH\)\]/)

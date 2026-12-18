@@ -6,7 +6,7 @@ import type { Tone } from '../bar.ts'
 import { choosing, clearing, editing, into, navigation } from '../behaviors.ts'
 import { Field as Input } from '../field.ts'
 import { Help } from '../help.ts'
-import { HUB_UPDATE, hubGoto, type HubTab, hubTo } from '../hub.ts'
+import { HUB_UPDATE, hubGoto, HubSlide, type HubTab, hubTo } from '../hub.ts'
 import { capsFor, useCaps } from '../keycaps.ts'
 import type { Mouse } from '../keys.ts'
 import { type Action, dispatch } from '../kit/action.ts'
@@ -37,7 +37,9 @@ import { type ConfigIo, type ConfigOptions, isSpot } from './types.ts'
 import { Values } from './values.ts'
 
 export type Modal =
-  { readonly kind: 'help'; readonly help: Help } | { readonly kind: 'leave'; readonly to: number | undefined }
+  | { readonly kind: 'help'; readonly help: Help }
+  | { readonly kind: 'keys' }
+  | { readonly kind: 'leave'; readonly to: number | undefined }
 
 type State = 'active' | 'cancel'
 
@@ -61,6 +63,7 @@ export class Config {
   readonly p: Paint
   readonly color: boolean
   readonly hub: HubTab | undefined
+  readonly slide: HubSlide | undefined
   readonly fields: readonly Field[]
   readonly values: Values
   readonly list: Settings
@@ -96,6 +99,7 @@ export class Config {
     this.color = opts.color ?? true
     this.p = painter(this.color)
     this.hub = opts.hub
+    this.slide = opts.hub ? new HubSlide(opts.hub, opts.from) : undefined
     this.inks = opts.mark
     this.release = opts.release
     this.standing = opts.release?.()
@@ -190,6 +194,14 @@ export class Config {
 
     const modal = this.modal
 
+    if (modal?.kind === 'keys') {
+      this.modal = undefined
+
+      if (dispatch(this.tipsActions(), key)) {
+        return
+      }
+    }
+
     if (modal?.kind === 'help') {
       const answer = modal.help.key(key)
 
@@ -261,6 +273,10 @@ export class Config {
       return modal.help.component()
     }
 
+    if (modal?.kind === 'keys') {
+      return dialog('keys', this.tipsActions())
+    }
+
     if (modal?.kind === 'leave') {
       return dialog('leave', this.leaveActions(modal.to))
     }
@@ -287,7 +303,7 @@ export class Config {
         () => this.clear(),
       ),
       { name: 'leave', keys: ['esc'], run: () => this.leave(undefined) },
-      { name: 'help', keys: ['?'], run: () => this.openHelp() },
+      { name: 'help', keys: ['?'], run: () => this.openTips() },
       this.switchAction(),
       editing(into(this.filter, () => this.typed())),
     ]
@@ -354,6 +370,17 @@ export class Config {
         }
       },
     }
+  }
+
+  private tipsActions(): Action[] {
+    return [
+      { name: 'help', keys: ['?'], run: () => this.openHelp() },
+      { name: 'close', keys: ['esc'], run: () => {} },
+    ]
+  }
+
+  private openTips(): void {
+    this.modal = { kind: 'keys' }
   }
 
   private openHelp(): void {
@@ -606,6 +633,10 @@ export class Config {
 
     if (event.action === 'press') {
       this.notice = undefined
+    }
+
+    if (this.modal?.kind === 'keys' && event.action !== 'move') {
+      this.modal = undefined
     }
 
     if (this.modal?.kind === 'help') {

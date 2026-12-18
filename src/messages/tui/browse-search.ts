@@ -97,9 +97,9 @@ export function listState(state: ListState, query: string): [text: string, note:
     case 'loading':
       return ['Loading the marketplace list…', '']
     case 'failed':
-      return ['The marketplace list did not load', 'space retries']
+      return ['The marketplace list did not load', '']
     case 'unloaded':
-      return ['Load the marketplace list', 'space loads it']
+      return ['Load the marketplace list', '']
     case 'looking':
       return [`Looking up '${query}'…`, '']
     case 'nomatch':

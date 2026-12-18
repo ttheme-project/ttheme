@@ -4,12 +4,13 @@ import * as say from '../../messages/tui/browse.ts'
 import { isRemote, TOPIC } from '../../store/sources.ts'
 import { clip, fit, pieces, spread, wrapText } from '../ansi.ts'
 import { type Bar, barLine, type Hint, toned } from '../bar.ts'
-import { keysBox, overlay } from '../help.ts'
-import { hubBar } from '../hub.ts'
+import { keysBox, overlay, tipsBar } from '../help.ts'
+import { hubBar, type HubLook } from '../hub.ts'
 import { capped } from '../keycaps.ts'
 import type { Card, Scrolled } from '../palette-list.ts'
-import { framed, SEP } from '../parts.ts'
+import { framed, SEP, tipEdge, tipOf } from '../parts.ts'
 import { MARKS } from '../style.ts'
+import type { Tip } from '../zones.ts'
 import { BROWSE, button, cap, EMPTY, MIN_ITEMS, more, whereOf } from './draw.ts'
 import type { Laid, Modal, Shown } from './model.ts'
 import { browseTopics } from './topics.ts'
@@ -136,7 +137,28 @@ export function heading(b: Shown): string {
 }
 
 export function searchBox(b: Shown, width: number): string[] {
-  return framed(b.p, width, `${b.p.dim(MARKS.search)} ${searchText(b)}`)
+  const [top = '', ...rest] = framed(b.p, width, `${b.p.dim(MARKS.search)} ${searchText(b)}`)
+
+  return [b.modal?.kind === 'keys' ? tipEdge(b.p, width, 'type') : top, ...rest]
+}
+
+function hubLook(b: Shown): HubLook {
+  return {
+    ...(b.inks ? { inks: b.inks } : {}),
+    ...(b.slide ? { thumb: b.slide.thumb() } : {}),
+    tips: b.modal?.kind === 'keys',
+  }
+}
+
+export function tipsOf(b: Shown): Tip[] {
+  if (b.modal?.kind !== 'keys') {
+    return []
+  }
+
+  const list = b.tipsList()
+  const key = placeBar(b).keys.find(([one]) => one !== '?' && one !== 'tab')?.[0]
+
+  return list && key ? [{ match: (target) => list.holds(target), text: tipOf(b.p, key) }] : []
 }
 
 export function detail(b: Shown, width: number): Detail {
@@ -181,7 +203,13 @@ export function foundDetail(b: Shown, row: Found, width: number): Detail {
   }
 }
 
-function question(b: Shown, modal: Exclude<Modal, { kind: 'help' }>): Bar {
+type Asked = Exclude<Modal, { kind: 'help' } | { kind: 'keys' }>
+
+function asked(modal: Modal | undefined): Asked | undefined {
+  return modal && modal.kind !== 'help' && modal.kind !== 'keys' ? modal : undefined
+}
+
+function question(b: Shown, modal: Asked): Bar {
   if (modal.kind === 'remove') {
     return {
       badge: `${BROWSE} (REMOVE)`,
@@ -214,10 +242,22 @@ function question(b: Shown, modal: Exclude<Modal, { kind: 'help' }>): Bar {
 export function footer(b: Shown): Bar {
   const modal = b.modal
 
-  if (modal) {
-    return modal.kind === 'help' ? modal.help.bar(BROWSE) : question(b, modal)
+  if (modal?.kind === 'help') {
+    return modal.help.bar(BROWSE)
   }
 
+  if (modal?.kind === 'keys') {
+    return tipsBar(BROWSE)
+  }
+
+  if (modal) {
+    return question(b, modal)
+  }
+
+  return placeBar(b)
+}
+
+function placeBar(b: Shown): Bar {
   if (b.place === 'search') {
     return b.search.bar()
   }
@@ -228,7 +268,12 @@ export function footer(b: Shown): Bar {
 
   const filter = b.field.value
   const apply: Hint[] = b.staged.dirty() ? [['enter', 'apply']] : []
-  const tail: Hint[] = [...(filter ? [['bksp', 'edit'] as Hint] : []), ['?', 'keys']]
+
+  const tail: Hint[] = [
+    ...(filter ? [['bksp', 'edit'] as Hint] : []),
+    ...(b.hub ? [['tab', 'switch'] as Hint] : []),
+    ['?', 'keys'],
+  ]
 
   return {
     badge: filter ? `${BROWSE} (FILTER)` : BROWSE,
@@ -277,7 +322,8 @@ export function drawBrowse(b: Shown, cols: number, rows: number): Drawn {
   const modal = b.modal
 
   if (b.reviewing()) {
-    const { text, offset } = b.review.frame(cols, rows, modal && modal.kind !== 'help' ? question(b, modal) : undefined)
+    const ask = asked(modal)
+    const { text, offset } = b.review.frame(cols, rows, ask ? question(b, ask) : undefined)
 
     return { text, laid: { offset, scrolls: [] } }
   }
@@ -313,7 +359,7 @@ export function drawBrowse(b: Shown, cols: number, rows: number): Drawn {
   const main = over ? box(b, width - 1, items + 3) : cards(b, view, wide, left, width, items)
 
   const frame = [
-    ...(b.hub ? [fit(hubBar(b.hub, b.color, b.inks), width, false)] : []),
+    ...(b.hub ? [fit(hubBar(b.hub, b.color, hubLook(b)), width, false)] : []),
     ...head.map((line) => fit(line, width, false)),
     ...(over ? main.lines.map((line) => ` ${line}`) : main.lines),
     ` ${barLine(b.p, footer(b), width - 1)}`,

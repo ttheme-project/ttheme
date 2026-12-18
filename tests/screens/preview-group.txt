@@ -1,5 +1,5 @@
  [Preview]  Browse   Config
- Preview (3/3)    [Group marketplace / Sort A-Z]  alt+g
+ Preview (3/3)    [Group marketplace / Sort A-Z]
  ╭──────────────────────────── ╭─ Group ───────╮
  │ ⌕ Search… ‹hint› │
  ╰──────────────────────────── │▶● marketplace │

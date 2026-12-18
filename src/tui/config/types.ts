@@ -29,6 +29,7 @@ export interface ConfigOptions {
   path: string
   io: ConfigIo
   hub?: HubTab
+  from?: HubTab
   mark?: readonly Hex[]
   release?: () => ReleaseLine
   color?: boolean

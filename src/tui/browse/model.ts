@@ -8,7 +8,7 @@ import type { Tone } from '../bar.ts'
 import { clearing, editing, into, navigation } from '../behaviors.ts'
 import { Field } from '../field.ts'
 import { Help } from '../help.ts'
-import { HUB_UPDATE, hubGoto, type HubTab, hubTo } from '../hub.ts'
+import { HUB_UPDATE, hubGoto, HubSlide, type HubTab, hubTo } from '../hub.ts'
 import type { Mouse } from '../keys.ts'
 import { type Action, ANY, dispatch } from '../kit/action.ts'
 import type { Component, Snapshot } from '../kit/component.ts'
@@ -42,6 +42,7 @@ export type Place = 'cards' | 'panel' | 'form' | 'search'
 
 export type Modal =
   | { readonly kind: 'help'; readonly help: Help }
+  | { readonly kind: 'keys' }
   | { readonly kind: 'leave'; readonly to: number | undefined }
   | { readonly kind: 'remove'; readonly marketplace: Marketplace }
 
@@ -70,6 +71,7 @@ export class Browse {
   readonly color: boolean
   readonly p: Paint
   readonly hub: HubTab | undefined
+  readonly slide: HubSlide | undefined
   private readonly release: (() => ReleaseLine) | undefined
   standing: ReleaseLine | undefined
   readonly owns: boolean
@@ -104,6 +106,7 @@ export class Browse {
     this.p = painter(this.color)
     this.form = new AddForm(this.network, this.p)
     this.hub = opts.hub
+    this.slide = opts.hub ? new HubSlide(opts.hub, opts.from) : undefined
     this.inks = opts.mark
     this.release = opts.release
     this.standing = opts.release?.()
@@ -243,6 +246,14 @@ export class Browse {
 
     const modal = this.modal
 
+    if (modal?.kind === 'keys') {
+      this.modal = undefined
+
+      if (dispatch(this.tipsActions(), key)) {
+        return
+      }
+    }
+
     if (modal?.kind === 'help') {
       const answer = modal.help.key(key)
 
@@ -274,6 +285,10 @@ export class Browse {
 
     if (modal?.kind === 'help') {
       return modal.help.component()
+    }
+
+    if (modal?.kind === 'keys') {
+      return dialog('keys', this.tipsActions())
     }
 
     if (modal?.kind === 'leave') {
@@ -399,7 +414,22 @@ export class Browse {
   }
 
   private helpAction(): Action {
-    return { name: 'help', keys: ['?'], run: () => this.openHelp() }
+    return { name: 'help', keys: ['?'], run: () => this.openTips() }
+  }
+
+  private tipsActions(): Action[] {
+    return [
+      { name: 'help', keys: ['?'], run: () => this.openHelp() },
+      { name: 'close', keys: ['esc'], run: () => {} },
+    ]
+  }
+
+  private openTips(): void {
+    this.modal = { kind: 'keys' }
+  }
+
+  tipsList(): PaletteList<Row> | undefined {
+    return this.place === 'panel' ? this.panel.inside : this.place === 'cards' ? this.list : undefined
   }
 
   private switchAction(): Action {
@@ -650,6 +680,10 @@ export class Browse {
 
     if (event.action === 'press') {
       this.notice = undefined
+    }
+
+    if (this.modal?.kind === 'keys' && event.action !== 'move') {
+      this.modal = undefined
     }
 
     if (this.modal?.kind === 'help') {

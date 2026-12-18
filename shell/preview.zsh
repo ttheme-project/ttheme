@@ -64,8 +64,18 @@ __tt_pv_handle() {
   pvquiet=0
   if [[ $key == mouse ]]; then
     mhrow=$mrow mhcol=$mcol
+    tips=0
     __tt_pv_mouse
     return
+  fi
+  if (( tips )); then
+    tips=0
+    __tt_pv_act keys
+    case $REPLY in
+      help) help=1; return 0 ;;
+      close) return 0 ;;
+    esac
+    (( --__tt_pv_keys ))
   fi
   __tt_pv_layer
   case $REPLY in
@@ -178,7 +188,7 @@ __tt_pv_handle() {
       ;;
     group) __tt_pv_gopen ;;
     settings) (( hub )) && { __tt_pv_tab config || return 1 } ;;
-    help) help=1 ;;
+    help) tips=1 ;;
     erase)
       if [[ -n $flt ]]; then
         name=""
@@ -230,6 +240,7 @@ __tt_preview() {
   fi
   local orig=$TTHEME_SPEC applied=$TTHEME_SPEC painted=$TTHEME_SPEC pvbare=$(( ! ${#TTHEME_PAINTED} )) flt="" sel="" cn="" cdot="" key="" REPLY="" cur=1 top=1 color=0 pw=80 ph=24 resized=1 expal="" extop="" exnext=0 gstep=0 gseed=0 tick=0 pvhd=2 pvsr=1 pvsc=4
   local pick="" pk=1 pkdef=1 picked=0 canpick=0 bgcw=0 bgch=0 bgname="" bgshown="" bginc="" osd="" osdt=0
+  local -i tips=0 pvslx=-1 pvslw=0
   local tune="" tpick="" tf=1 help=0 msg="" msgt=0 an="" bgrel=0 bgmx=0 bgmy=0 bgpad="" bganchor=0 bgcut="" bgnext=0 bgbytes=0 bgstrip="" bgframe="" pvjob="" pvjobpick="" pvjobwant="" pvjobdone="" pvjobnote="" pvjobbuf="" pvscene="" pvscenes="" pvsfit=0
   local -i scene=0 pvjobfd=0 pvjobtick=0
   local -F pvjobat=0

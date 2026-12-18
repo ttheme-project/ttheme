@@ -250,6 +250,60 @@ export function cover(line: string, col: number, over: string): string {
   return `${head}${closing}${over}${reset}${resume}${rest}`
 }
 
+export interface Tip {
+  match: (target: Target) => boolean
+  text: string
+}
+
+function blank(line: string, from: number, to: number): boolean {
+  let x = 0
+
+  for (const piece of pieces(line)) {
+    if (piece.sequence) {
+      continue
+    }
+
+    for (const ch of characters(piece.text)) {
+      const w = cells(ch)
+
+      if (x + w > from && x < to && ch !== ' ') {
+        return false
+      }
+
+      x += w
+    }
+  }
+
+  return true
+}
+
+export function tipped(lines: readonly string[], zones: readonly Zone[], tips: readonly Tip[]): string[] {
+  const out = [...lines]
+
+  for (const tip of tips) {
+    const at = zones.find((one) => tip.match(one.target))
+    const line = at && out[at.row]
+
+    if (!at || line === undefined) {
+      continue
+    }
+
+    const w = cells(tip.text)
+    const end = at.col + at.width
+    const room = cells(line)
+
+    const col = [end + 1, end - w - 1, at.col - w - 1].find(
+      (x) => x >= 0 && x + w <= room && blank(line, x - 1, x + w + 1),
+    )
+
+    if (col !== undefined) {
+      out[at.row] = cover(line, col, tip.text)
+    }
+  }
+
+  return out
+}
+
 export function lifted(lines: readonly string[], targets: readonly Marked[]) {
   const each = lines.map((line, row) => lift(line, row, targets))
 

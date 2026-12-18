@@ -2,17 +2,17 @@ import { cells } from '../../core/text.ts'
 import * as say from '../../messages/tui/config.ts'
 import { clip, fit, spread } from '../ansi.ts'
 import { type Bar, barLine, type Hint, toned } from '../bar.ts'
-import { keysStrip, overlay } from '../help.ts'
-import { hubBar } from '../hub.ts'
-import { framed, moreOf } from '../parts.ts'
+import { keysStrip, overlay, tipsBar } from '../help.ts'
+import { hubBar, type HubLook } from '../hub.ts'
+import { framed, moreOf, tipEdge, tipOf } from '../parts.ts'
 import { LOOKS, MARKS, SPINNER } from '../style.ts'
-import { zone } from '../zones.ts'
+import { type Tip, zone } from '../zones.ts'
 import { type Field, FIND_SECTIONS, type Section, SECTIONS, sectionTitle, shown } from './fields.ts'
 import type { Line } from './list.ts'
 import type { View } from './model.ts'
 import { brief, panel } from './panel.ts'
 import { CHANGED, configTopics } from './topics.ts'
-import type { SectionSpot, SettingSpot } from './types.ts'
+import { isSpot, type SectionSpot, type SettingSpot } from './types.ts'
 
 export const CONFIG = 'CONFIG'
 
@@ -191,6 +191,10 @@ export function footer(c: View): Bar {
     return modal.help.bar(CONFIG)
   }
 
+  if (modal?.kind === 'keys') {
+    return tipsBar(CONFIG)
+  }
+
   if (modal?.kind === 'leave') {
     const n = c.values.count()
 
@@ -219,7 +223,12 @@ export function footer(c: View): Bar {
   }
 
   const filter = c.filter.value
-  const tail: Hint[] = [...(filter ? [['bksp', 'edit'] as Hint] : []), ['?', 'keys']]
+
+  const tail: Hint[] = [
+    ...(filter ? [['bksp', 'edit'] as Hint] : []),
+    ...(c.hub ? [['tab', 'switch'] as Hint] : []),
+    ['?', 'keys'],
+  ]
 
   return {
     badge: filter ? `${CONFIG} (FILTER)` : CONFIG,
@@ -271,6 +280,33 @@ function listLines(c: View, width: number, room: number): string[] {
   )
 }
 
+function searchBox(c: View, width: number): string[] {
+  const [top = '', ...rest] = framed(c.p, width, `${c.p.dim(MARKS.search)} ${searchText(c)}`)
+
+  return [c.modal?.kind === 'keys' ? tipEdge(c.p, width, 'type') : top, ...rest]
+}
+
+function hubLook(c: View): HubLook {
+  return {
+    ...(c.inks ? { inks: c.inks } : {}),
+    ...(c.slide ? { thumb: c.slide.thumb() } : {}),
+    tips: c.modal?.kind === 'keys',
+  }
+}
+
+export function tipsOf(c: View): Tip[] {
+  const field = c.focusedField()
+  const key = field && hints(c, field).find(([one]) => !['↑↓', 'tab', '?'].includes(one))?.[0]
+
+  if (c.modal?.kind !== 'keys' || !key) {
+    return []
+  }
+
+  const at = c.list.focus
+
+  return [{ match: (target) => isSpot(target) && target.kind === 'setting' && target.at === at, text: tipOf(c.p, key) }]
+}
+
 export function drawConfig(c: View, cols: number, rows: number): Drawn {
   if (cols < MIN_COLS || rows < MIN_ROWS) {
     return { text: small(c, cols, rows, MIN_ROWS), laid: { hinted: false } }
@@ -281,10 +317,7 @@ export function drawConfig(c: View, cols: number, rows: number): Drawn {
 
   const head =
     rows >= ROOMY
-      ? [
-          heading(c, width),
-          ...framed(c.p, width - 1, `${c.p.dim(MARKS.search)} ${searchText(c)}`).map((line) => ` ${line}`),
-        ]
+      ? [heading(c, width), ...searchBox(c, width - 1).map((line) => ` ${line}`)]
       : [spread(` ${c.p.dim(MARKS.search)} ${searchText(c)}`, c.p.dim(counts(c)), width)]
 
   const pinned = rows >= PINNED ? strip(c, width - 1).map((line) => ` ${line}`) : []
@@ -322,7 +355,7 @@ export function drawConfig(c: View, cols: number, rows: number): Drawn {
   }
 
   const frame = [
-    ...(c.hub ? [fit(hubBar(c.hub, c.color, c.inks), width, false)] : []),
+    ...(c.hub ? [fit(hubBar(c.hub, c.color, hubLook(c)), width, false)] : []),
     ...head.map((line) => fit(line, width, false)),
     ...body,
     ...keys,

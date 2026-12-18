@@ -111,7 +111,7 @@ export function contrastLine(p: Paint, e: Editing, barWidth: number, origin?: nu
   const here = e.mode === 'tune' && e.channel === CONTRAST
   const ratio = e.ratio()
   const { floor } = e.partner()
-  const pos = ratioAt(ratio, barWidth)
+  const pos = e.slides.knob('ratio', ratioAt(ratio, barWidth))
   const tick = floor === undefined ? -1 : ratioAt(floor, barWidth)
   const was = origin === undefined ? -1 : ratioAt(origin, barWidth)
   const line = here ? '━' : '─'

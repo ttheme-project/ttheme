@@ -256,7 +256,9 @@ __tt_pv_draw() {
     out+=$line$'\e[K'$rowtip$'\n'
   done
   __tt_pv_foot $se
-  [[ $screen == group ]] && __tt_pv_gdraw
+  if [[ $screen == group ]] || (( ${pvgx[group]:-0} > 0 && ${pvgseen[group]:-0} >= pvgframe - 1 )); then
+    __tt_pv_gdraw
+  fi
   if (( split )); then
     if (( help && sw >= 48 )); then
       __tt_pv_help

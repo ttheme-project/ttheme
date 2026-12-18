@@ -1010,6 +1010,8 @@ __tt_pv_bg_panel() {
       fi
       (( knob < 0 )) && knob=0
       (( knob > T - 1 )) && knob=$(( T - 1 ))
+      __tt_pv_thumb knob$k $knob 1
+      knob=$reply[1]
       pvz+=("$r $v $(( v - 1 + T )) track $k")
       out+=$'\e['$r';'$v'H'
       if (( ! color )); then

@@ -94,8 +94,6 @@ function shellScript(body: string[]): string {
     shellFunction('__tt_bg_resized'),
     layerFunction('ttheme.zsh', '__tt_track'),
     ...['__tt_pv_span_of', '__tt_pv_thumb', '__tt_pv_chase'].map((name) => layerFunction('preview.zsh', name)),
-    'typeset -gA pvgx pvgw pvgseen',
-    'typeset -gi pvgframe pvmoving',
     ...body,
   ].join('\n')
 }

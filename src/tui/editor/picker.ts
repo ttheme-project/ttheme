@@ -199,7 +199,7 @@ function pickerLines(e: Editing, p: Paint, outer: number, room: number): Popup {
         gradient(
           p,
           channelSamples(at, hue, width),
-          position(at.h, hue.min, hue.max, width),
+          e.slides.knob('hue', position(at.h, hue.min, hue.max, width)),
           e.mode === 'tune' && e.channel === 2,
           origin && position(origin.lch.h, hue.min, hue.max, width),
         ),

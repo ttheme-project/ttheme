@@ -91,6 +91,7 @@ __tt_pv_regroup() {
 
 __tt_pv_gopen() {
   screen=group
+  [[ ${(t)pvgx} == association* ]] && pvgx[group]=0 pvgw[group]=1 pvgseen[group]=$pvgframe
   gm=${gitems[(Ie)TTHEME_GROUP:$TTHEME_GROUP]}
   (( gm )) || gm=1
 }
@@ -173,42 +174,43 @@ __tt_pv_chip() {
 }
 
 __tt_pv_gdraw() {
-  local z=$TTHEME_SGR[reset] fr=$ac mark text
-  local -i x=$(( lw - 16 )) y=$(( hub + 2 )) i r
+  local z=$TTHEME_SGR[reset] fr=$ac mark text line
+  local -a rows=() reply
+  local -i x=$(( lw - 16 )) y=$(( hub + 2 )) i r h open=0
+  [[ $screen == group ]] && open=1
   (( color )) || z= fr=
-  for (( r = y; r < y + ${#gitems} + 3; r++ )); do
-    out+=$'\e['$r';'$(( x - 1 ))'H '
-  done
-  out+=$'\e['$y';'$x'H'$fr"╭─ Group ${(l:7::─:)}╮"$z
-  pvz+=("$y $x $(( x + 16 )) gbox")
-  r=$y
+  rows+=($fr"╭─ Group ${(l:7::─:)}╮"$z)
   for (( i = 1; i <= ${#gitems}; i++ )); do
-    if (( i == 3 )); then
-      out+=$'\e['$(( ++r ))';'$x'H'$fr"├─ Sort ${(l:8::─:)}┤"$z
-      pvz+=("$r $x $(( x + 16 )) gbox")
-    fi
-    (( ++r ))
+    (( i == 3 )) && rows+=($fr"├─ Sort ${(l:8::─:)}┤"$z)
     mark=$TTHEME_MARKS[off]
     [[ ${gitems[i]#*:} == "${(P)${gitems[i]%%:*}}" ]] && mark=$TTHEME_MARKS[on]
     text=${gitems[i]#*:}
     text=${(r:11:)${gshow[$text]:-$text}}
-    out+=$'\e['$r';'$x'H'$fr"│"$z
+    line=$fr"│"$z
     if (( i == gm && ! color )); then
-      out+=$TTHEME_MARKS[focus]$mark" "$text" "
+      line+=$TTHEME_MARKS[focus]$mark" "$text" "
     elif (( i == gm )); then
-      out+=$pl" $mark $text "$TTHEME_SGR[/pill]
+      line+=$pl" $mark $text "$TTHEME_SGR[/pill]
     elif (( color )) && [[ $mhov == "gpick $i" ]]; then
-      out+=$TTHEME_SGR[chip]" $mark $text "$TTHEME_SGR[/chip]
+      line+=$TTHEME_SGR[chip]" $mark $text "$TTHEME_SGR[/chip]
     elif [[ $mark == $TTHEME_MARKS[on] ]] && (( color )); then
-      out+=" "$ac$mark$TTHEME_SGR[/accent]" $text "
+      line+=" "$ac$mark$TTHEME_SGR[/accent]" $text "
     else
-      out+=" $mark $text "
+      line+=" $mark $text "
     fi
-    out+=$fr"│"$z
-    pvz+=("$r $x $(( x + 16 )) gpick $i")
+    rows+=("$line"$fr"│"$z)
   done
-  out+=$'\e['$(( ++r ))';'$x'H'$fr"╰${(l:15::─:)}╯"$z
-  pvz+=("$r $x $(( x + 16 )) gbox")
+  rows+=($fr"╰${(l:15::─:)}╯"$z)
+  __tt_pv_thumb group $(( open ? ${#rows} : 0 )) 1
+  h=$reply[1]
+  for (( r = 1; r <= h && r <= ${#rows}; r++ )); do
+    out+=$'\e['$(( y + r - 1 ))';'$(( x - 1 ))'H '$rows[r]
+  done
+  (( open )) || return 0
+  pvz+=("$y $x $(( x + 16 )) gbox" "$(( y + 3 )) $x $(( x + 16 )) gbox" "$(( y + ${#rows} - 1 )) $x $(( x + 16 )) gbox")
+  for (( i = 1; i <= ${#gitems}; i++ )); do
+    pvz+=("$(( y + i + (i >= 3) )) $x $(( x + 16 )) gpick $i")
+  done
 }
 
 __tt_pv_pointer() {

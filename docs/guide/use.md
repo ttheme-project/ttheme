@@ -60,22 +60,27 @@ installed as the cursor lands on it, so you choose by looking.
 ## Change a Setting
 
 Config, the third tab of `ttheme`, holds every setting `config.zsh` does, in
-sections: Tabs, Pictures, Screens, Updates, Find and Find sites. `tab` reaches it
-from Browse and `alt+c` from Preview. The panel beside the list explains each
-choice of the setting under the cursor, when it takes effect and its default.
+sections: General, Appearance, Interface, Network, find's Sites, Filters,
+Quality and Results, and Advanced. `tab` reaches it from Browse and `alt+c` from
+Preview. From 100 columns on, the sections stay listed on the left and the
+middle shows the one you are in; the panel on the right explains each choice of
+the setting under the cursor, when it takes effect and its default. Where the
+window has room, the Help box sits at the bottom, above the keys.
 
+- `↑` `↓` move from one section into the next, `pgup` `pgdn` jump a section,
+  and a click on a section in the list on the left goes there.
 - `←` `→` change a setting, `space` ticks one choice of a setting that takes
   several, and `enter` on a text or a number types it. Typing filters the list.
 - A change is marked `•` until `enter` saves every change at once; a setting at
   its default shows dim. Leaving with changes asks whether to save them first.
-- Saving a **Mode** repaints every open tab, and a **Blur** or **Sticker** draws
+- Saving a **Mode** repaints every open tab, and a **Blur** or **Edge** draws
   every picture again, before Config moves on. **Mouse**, **Help box**, **Key
-  symbols** and **Search hint** change in Config at once, before you save.
+  labels** and **Search hint** change in Config at once, before you save.
 - Every open tab reads `config.zsh` again at its next prompt, so a saved setting
   reaches them all, as one changed with `ttheme config` does.
 - A setting your shell sets itself, exported or assigned in `.zshrc`, wins
   over the file: Config shows it as from shell and leaves it alone. **Mode**,
-  **Blur**, **Sticker** and **Colors** come from the file alone, so Config
+  **Blur**, **Edge** and **Colors** come from the file alone, so Config
   changes them whatever the shell sets.
 
 ## This Tab, New Tabs and the Default
@@ -214,7 +219,7 @@ picture** right under it opens **find**, and `f` does from anywhere in the panel
   danbooru needs your danbooru user number. Until find has it, danbooru's tab
   carries a `!`, and opening it asks for the number or your profile's address.
   zerochan asks for your
-  username. **Danbooru id** and **Zerochan name** in the filters (`a`) hold
+  username. **Danbooru ID** and **Zerochan username** in the filters (`a`) hold
   both, and each site is sent only its own.
 - `enter` on a thumbnail shows the window the way the picture will look. `x`
   switches between the cut-out and the whole picture (on macOS `>=14`, cut on
@@ -230,7 +235,7 @@ picture** right under it opens **find**, and `f` does from anywhere in the panel
   path, a link, or a screenshot with `ctrl+v`. PNG and JPEG work everywhere.
 
 A picture that stands on its own, cut out or already transparent, gets a white
-edge like a sticker. **Sticker** in Config or `TTHEME_BG_STICKER=off` leaves the
+edge like a sticker. **Edge** in Config or `TTHEME_BG_STICKER=off` leaves the
 edge as it was cut. The panel's **Edge** row picks it for one picture:
 **original** draws the whole picture with its own background, **cut** the cut-out
 without the white edge and **sticker** with it. A picture keeps the edge you pick

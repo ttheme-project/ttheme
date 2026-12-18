@@ -14,7 +14,7 @@ import type { Count, FindSpot, FindView, Notice, Order, Owns, Panel, Row, Settin
 
 const REMOVE_BG: Setting = {
   name: 'TTHEME_FIND_REMOVE_BG',
-  label: 'Remove bg',
+  label: 'Remove background',
   about: about.removeBgAbout(),
   choices: ['on', 'off'],
 }
@@ -29,14 +29,14 @@ export const EVERY_SETTING: readonly Setting[] = [
   },
   {
     name: 'TTHEME_FIND_BLOCK',
-    label: 'Block',
+    label: 'Hide content',
     about: about.blockAbout(),
     choices: BLOCKS,
     multi: { read: blockSet, none: 'none' },
   },
   {
     name: 'TTHEME_FIND_POSTS',
-    label: 'Posts',
+    label: 'Start with',
     about: about.postsAbout(),
     choices: ['all', 'cutouts'],
   },
@@ -54,7 +54,7 @@ export const EVERY_SETTING: readonly Setting[] = [
   },
   {
     name: 'TTHEME_FIND_SETS',
-    label: 'Sets',
+    label: 'Duplicates',
     about: about.setsAbout(),
     choices: ['fold', 'show'],
   },
@@ -85,7 +85,7 @@ export const EVERY_SETTING: readonly Setting[] = [
   },
   {
     name: 'TTHEME_FIND_HIDE',
-    label: 'Hide',
+    label: 'Hide kinds',
     about: about.hideAbout(),
     choices: KINDS,
     multi: { read: kindSet, none: 'none' },

@@ -28,7 +28,8 @@ export function configTopics(host: TopicsHost): Topic[] {
 
   return [
     { group: 'Move', keys: '↑↓ / ctrl+j  ctrl+k', does: say.moveUpDown(), onBar: true },
-    { group: 'Move', keys: 'pgup  pgdn  home  end', does: say.movePage() },
+    { group: 'Move', keys: 'pgup  pgdn', does: say.jumpSection() },
+    { group: 'Move', keys: 'home  end', does: say.moveEnds() },
     { group: 'Change', keys: '←→', does: say.changeIt(), onBar: true },
     { group: 'Change', keys: 'space', does: say.tickIt(), run: () => host.tick() },
     { group: 'Change', keys: 'enter on a text', does: say.typeIt() },

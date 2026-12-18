@@ -91,6 +91,50 @@ export function keysBox(p: Paint, topics: readonly Topic[], width: number, dimId
   ]
 }
 
+export function keysStrip(p: Paint, topics: readonly Topic[], width: number, lines: number): string[] {
+  const rows = keysRows(topics)
+  const across = Math.ceil(rows.length / Math.max(1, lines))
+  const inner = width - 2
+
+  if (rows.length === 0 || across === 0) {
+    return []
+  }
+
+  const columns = Array.from({ length: across }, (_, col) => rows.slice(col * lines, col * lines + lines))
+  const keyWidths = columns.map((column) => Math.max(0, ...column.map(([keys]) => cells(keys))))
+
+  const needs = columns.map(
+    (column, col) => 1 + (keyWidths[col] ?? 0) + 2 + Math.max(0, ...column.map(([, does]) => cells(does))) + 2,
+  )
+
+  const spare = inner - needs.reduce((sum, need) => sum + need, 0)
+  const spans = spare >= 0 ? needs.map((need, col) => need + (col === across - 1 ? spare : 0)) : null
+  const even = Math.floor(inner / across)
+
+  if (!spans && keyWidths.some((kw) => even - kw - 3 < KEYS_BOX_ROOM / 2)) {
+    return []
+  }
+
+  const body = Array.from({ length: lines }, (_, line) =>
+    columns
+      .map((column, col) => {
+        const span = spans?.[col] ?? even
+        const kw = keyWidths[col] ?? 0
+        const cell = column[line]
+        const text = cell ? ` ${p.bold(fit(cell[0], kw))}  ${fit(cell[1], span - kw - 3, false)}` : ''
+
+        return fit(text, span)
+      })
+      .join(''),
+  )
+
+  return [
+    boxTitle(width, helpTitle(), p.dim, p.bold),
+    ...body.map((text) => boxed(p, text, width)),
+    p.dim(boxEdge(width, 'bottom')),
+  ]
+}
+
 export class Help {
   readonly filter = new Field()
   private at = 0

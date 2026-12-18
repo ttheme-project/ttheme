@@ -1,3 +1,6 @@
+type SectionId =
+  'general' | 'appearance' | 'interface' | 'network' | 'sites' | 'filters' | 'quality' | 'results' | 'advanced'
+
 function plural(n: number, one: string): string {
   return `${n} ${one}${n === 1 ? '' : 's'}`
 }
@@ -18,138 +21,163 @@ export function noMatch(typed: string): string {
   return `No settings match '${typed}'`
 }
 
-export function section(id: 'tabs' | 'pictures' | 'screens' | 'updates' | 'find' | 'sites'): string {
-  return {
-    tabs: 'Tabs',
-    pictures: 'Pictures',
-    screens: 'Screens',
-    updates: 'Updates',
-    find: 'Find',
-    sites: 'Find sites',
-  }[id]
+const SECTION_TEXT: Record<SectionId, [name: string, about: string]> = {
+  general: ['General', 'New tabs, and updates'],
+  appearance: ['Appearance', 'How tabs look: palette and picture'],
+  interface: ['Interface', "ttheme's own screens"],
+  network: ['Network', 'What Browse fetches as you search'],
+  sites: ['Sites', "Find's sites and your accounts"],
+  filters: ['Filters', 'What find leaves out'],
+  quality: ['Quality', 'What a post must reach to show'],
+  results: ['Results', 'How find lists and tries on posts'],
+  advanced: ['Advanced', 'Site details few people change'],
+}
+
+export function section(id: SectionId): string {
+  return SECTION_TEXT[id][0]
+}
+
+export function sectionAbout(id: SectionId): string {
+  return SECTION_TEXT[id][1]
+}
+
+export function findGroup(): string {
+  return 'Find'
+}
+
+export function underFind(name: string): string {
+  return `Find · ${name}`
 }
 
 export const LABELS = {
   TTHEME_MODE: 'Mode',
   TTHEME_TAB_PALETTE: 'New tabs',
   TTHEME_TAB_COLOR: 'Tab color',
-  TTHEME_ANNOUNCE: 'Notice',
+  TTHEME_ANNOUNCE: 'Palette notice',
   TTHEME_BG_BLUR: 'Blur',
-  TTHEME_BG_STICKER: 'Sticker',
+  TTHEME_BG_STICKER: 'Edge',
   TTHEME_BG_COLORS: 'Colors',
   TTHEME_GROUP: 'Group',
   TTHEME_SORT: 'Sort',
   TTHEME_MOUSE: 'Mouse',
   TTHEME_HELP_BOX: 'Help box',
-  TTHEME_KEYS: 'Key symbols',
+  TTHEME_KEYS: 'Key labels',
   TTHEME_FX: 'Search hint',
   TTHEME_AUTO_UPDATE: 'Auto-update',
   TTHEME_MARKETPLACE_LOOKUP: 'Marketplace list',
   TTHEME_NAME_LOOKUP: 'Name lookup',
   TTHEME_FIND_CUTOUTS: 'Cutout tags',
-  TTHEME_FIND_HOSTS: 'Hosts',
+  TTHEME_FIND_HOSTS: 'Site addresses',
 } as const
 
 export const ABOUT = {
-  TTHEME_MODE: 'The mode every palette shows in',
+  TTHEME_MODE: 'Light or dark, for every palette',
   TTHEME_TAB_PALETTE: 'The palette a new tab opens with',
-  TTHEME_TAB_COLOR: 'The tab of a tab wearing a palette, in iTerm2, kitty, Konsole and Windows Terminal',
-  TTHEME_ANNOUNCE: 'The palette notice under "Last login:" in a new tab',
-  TTHEME_BG_BLUR: 'Softens the background pictures behind the text',
-  TTHEME_BG_STICKER:
-    "The white edge around a picture that stands on its own, save one whose Edge you picked in Preview's panel",
-  TTHEME_BG_COLORS: 'The colors a new background picture is drawn in, Preview switches each picture later',
-  TTHEME_GROUP: 'How the lists in Preview and Browse shelve the palettes',
-  TTHEME_SORT: "A work's characters in the lists",
-  TTHEME_MOUSE: "The pointer, clicks, the wheel and drags in ttheme's screens",
-  TTHEME_HELP_BOX: "The keys no bar names, in a box on ttheme's screens",
-  TTHEME_KEYS: "How ttheme's screens write keys",
-  TTHEME_FX: 'How the example in a search box comes in',
-  TTHEME_AUTO_UPDATE: 'Checks in the background, once a day',
-  TTHEME_MARKETPLACE_LOOKUP: "The list of every marketplace in Browse's Search marketplace",
-  TTHEME_NAME_LOOKUP: "Titles typed in Browse's Search marketplace, and the list of works init and update read",
-  TTHEME_FIND_CUTOUTS: 'The tags each site calls a transparent cutout, as site=tag,tag pairs',
-  TTHEME_FIND_HOSTS: 'Another address for a site find asks, as site=https://host pairs',
+  TTHEME_TAB_COLOR: 'Colors the tab in the tab bar of iTerm2, kitty, Konsole and Windows Terminal',
+  TTHEME_ANNOUNCE: 'Names the palette under "Last login:" in a new tab',
+  TTHEME_BG_BLUR: 'Softens the pictures behind the text',
+  TTHEME_BG_STICKER: 'The edge of a cut-out picture, unless Preview gives it one',
+  TTHEME_BG_COLORS: 'The colors a new picture comes in',
+  TTHEME_GROUP: 'How Preview and Browse group palettes',
+  TTHEME_SORT: "The order of a work's characters",
+  TTHEME_MOUSE: "Clicks, the wheel and drags in ttheme's screens",
+  TTHEME_HELP_BOX: 'A box of the keys the bottom bar leaves out',
+  TTHEME_KEYS: 'How keys are written on screen',
+  TTHEME_FX: 'How the example in a search box appears',
+  TTHEME_AUTO_UPDATE: 'Updates ttheme and your marketplaces in the background',
+  TTHEME_MARKETPLACE_LOOKUP: "Downloads the list of marketplaces for Browse's Search",
+  TTHEME_NAME_LOOKUP: 'Finds works by any title, through names.ttheme.dev',
+  TTHEME_FIND_CUTOUTS: 'Tags a site uses for transparent cutouts, as site=tag,tag',
+  TTHEME_FIND_HOSTS: 'Another address for a site, as site=https://host',
+} as const
+
+const FIND_ABOUT_TEXT = {
+  TTHEME_FIND_SOLO: 'Only the posts tagged solo, the character alone',
+  TTHEME_FIND_ORDER: 'How posts are ordered',
+  TTHEME_FIND_SETS: 'The same picture posted again, here or on another site',
+  TTHEME_FIND_MIN_SCORE: 'The lowest score to list, zerochan keeps no score',
+  TTHEME_FIND_MIN_SIZE: 'The shortest side a picture needs, in px',
+  TTHEME_FIND_HIDE: 'Leaves out comics, monochrome, sketches or chibi',
+  TTHEME_FIND_HIDE_TAGS: 'Leaves out posts with any of these tags, spaced',
+  TTHEME_FIND_PNG: 'Only PNG originals, zerochan only where danbooru has the file',
 } as const
 
 const NOTE_TEXT = {
-  'TTHEME_MODE:system': 'Follows the system as it changes',
-  'TTHEME_MODE:light': 'Every palette in its light mode',
-  'TTHEME_MODE:dark': 'Every palette in its dark mode',
-  'TTHEME_TAB_PALETTE:off': 'New tabs keep the terminal theme',
-  'TTHEME_TAB_PALETTE:seq': 'New tabs rotate through the palettes',
-  'TTHEME_TAB_COLOR:on': "In the palette's cursor color",
-  'TTHEME_TAB_COLOR:off': 'Left to your profile and config',
-  'TTHEME_ANNOUNCE:1': 'Shows the palette notice',
-  'TTHEME_ANNOUNCE:0': 'Silences the palette notice',
-  'TTHEME_BG_BLUR:0': 'Pictures stay sharp',
-  'TTHEME_BG_BLUR:1': 'Pictures soften a little',
-  'TTHEME_BG_BLUR:2': 'Pictures soften',
-  'TTHEME_BG_BLUR:3': 'Pictures blur',
-  'TTHEME_BG_BLUR:4': 'Pictures blur well',
-  'TTHEME_BG_STICKER:on': 'A white edge, like a sticker',
-  'TTHEME_BG_STICKER:off': 'The edge it was cut with',
-  'TTHEME_BG_COLORS:original': 'A new picture keeps its own colors',
-  'TTHEME_BG_COLORS:tone': 'Tinted in a color of its palette',
-  'TTHEME_GROUP:work': 'Shelved by work',
-  'TTHEME_GROUP:marketplace': 'By marketplace, each holding its works',
+  'TTHEME_MODE:system': 'Follows your system',
+  'TTHEME_TAB_PALETTE:off': 'Always the default palette',
+  'TTHEME_TAB_PALETTE:seq': 'The next palette each time',
+  'TTHEME_TAB_COLOR:on': "The palette's cursor color",
+  'TTHEME_TAB_COLOR:off': "Your terminal's own",
+  'TTHEME_BG_BLUR:0': 'Sharp',
+  'TTHEME_BG_STICKER:on': 'A white outline',
+  'TTHEME_BG_STICKER:off': 'As it was cut',
+  'TTHEME_BG_COLORS:original': 'Its own colors',
+  'TTHEME_BG_COLORS:tone': 'In a color of its palette',
+  'TTHEME_GROUP:work': 'By work',
+  'TTHEME_GROUP:marketplace': 'By marketplace, then work',
   'TTHEME_SORT:abc': 'By name',
-  'TTHEME_SORT:cast': "In the order the work's list names them",
-  'TTHEME_MOUSE:on': "The pointer works in ttheme's screens",
-  'TTHEME_MOUSE:off': 'The terminal keeps the mouse, a drag selects text',
-  'TTHEME_HELP_BOX:on': 'The keys no bar names stay on screen',
-  'TTHEME_HELP_BOX:off': 'Those keys show only behind ?',
+  'TTHEME_SORT:cast': 'As the work lists them',
+  'TTHEME_MOUSE:on': 'ttheme takes the mouse',
+  'TTHEME_MOUSE:off': 'Left to the terminal, a drag selects text',
+  'TTHEME_HELP_BOX:on': 'Always shown',
+  'TTHEME_HELP_BOX:off': 'Only behind ?',
   'TTHEME_KEYS:auto': '⌃ ⌥ ⇧ on a Mac, ctrl+ elsewhere and over ssh',
   'TTHEME_KEYS:mac': '⌃ ⌥ ⇧ ↩ ⎋ everywhere',
   'TTHEME_KEYS:text': 'ctrl+r, esc and the like everywhere',
-  'TTHEME_FX:typewriter': 'The example types itself',
-  'TTHEME_FX:decode': 'The example decodes',
-  'TTHEME_FX:glitch': 'The example glitches in',
-  'TTHEME_AUTO_UPDATE:on': 'Marketplaces daily, a newer ttheme a day after it shows',
-  'TTHEME_AUTO_UPDATE:off': 'Both wait for `ttheme update`',
-  'TTHEME_MARKETPLACE_LOOKUP:on': 'Downloads the list as Search opens',
-  'TTHEME_MARKETPLACE_LOOKUP:off': 'Waits for space',
+  'TTHEME_FX:typewriter': 'Types itself',
+  'TTHEME_FX:decode': 'Decodes',
+  'TTHEME_FX:glitch': 'Glitches in',
+  'TTHEME_AUTO_UPDATE:on': 'Once a day, a new ttheme waits a day',
+  'TTHEME_AUTO_UPDATE:off': 'Only with `ttheme update`',
+  'TTHEME_MARKETPLACE_LOOKUP:on': 'As Search opens',
+  'TTHEME_MARKETPLACE_LOOKUP:off': 'When you press space in Search',
   'TTHEME_NAME_LOOKUP:aninames': 'A title in any language finds its work',
-  'TTHEME_NAME_LOOKUP:off': 'Matches the text alone',
-  'TTHEME_FIND_RATING:safe': 'Rated general or safe',
-  'TTHEME_FIND_RATING:questionable': 'Rated sensitive or questionable',
-  'TTHEME_FIND_RATING:explicit': 'Rated explicit',
-  'TTHEME_FIND_BLOCK:nudity': 'Left out when tagged with nudity',
-  'TTHEME_FIND_BLOCK:underwear': 'Left out when tagged with underwear',
+  'TTHEME_NAME_LOOKUP:off': 'Text as typed, palettes listed without works',
+  'TTHEME_FIND_RATING:safe': 'Also general',
+  'TTHEME_FIND_RATING:questionable': 'Also sensitive',
+  'TTHEME_FIND_BLOCK:nudity': 'Tagged nudity',
+  'TTHEME_FIND_BLOCK:underwear': 'Tagged underwear',
   'TTHEME_FIND_HIDE:comic': 'Comic pages',
   'TTHEME_FIND_HIDE:monochrome': 'Black and white',
   'TTHEME_FIND_HIDE:sketch': 'Sketches',
   'TTHEME_FIND_HIDE:chibi': 'Chibi drawings',
-  'TTHEME_FIND_POSTS:all': 'Every post of the character',
-  'TTHEME_FIND_POSTS:cutouts': 'Only the transparent cutouts',
-  'TTHEME_FIND_SOLO:on': 'Posts tagged solo, the character alone',
+  'TTHEME_FIND_POSTS:all': 'Every post',
+  'TTHEME_FIND_POSTS:cutouts': 'Transparent cutouts only',
+  'TTHEME_FIND_SOLO:on': 'Solo posts only',
   'TTHEME_FIND_SOLO:off': 'Every post',
   'TTHEME_FIND_PNG:off': 'Any file',
   'TTHEME_FIND_PNG:on': 'PNG originals only',
-  'TTHEME_FIND_MIN_SCORE:off': 'No lowest score',
+  'TTHEME_FIND_MIN_SCORE:off': 'Any score',
   'TTHEME_FIND_MIN_SIZE:off': 'Any size',
-  'TTHEME_FIND_ORDER:fit': 'By how well each makes a backdrop',
+  'TTHEME_FIND_ORDER:fit': 'Best backdrops first',
   'TTHEME_FIND_ORDER:newest': 'Newest first',
   'TTHEME_FIND_ORDER:score': 'Highest score first',
-  'TTHEME_FIND_SETS:fold': 'Runs of one picture show as one tile',
-  'TTHEME_FIND_SETS:show': 'Each post shows',
-  'TTHEME_FIND_REMOVE_BG:on': 'Cuts the character out with macOS Vision',
-  'TTHEME_FIND_REMOVE_BG:off': 'Leaves the picture as it is',
-  'TTHEME_FIND_SITES:danbooru': 'Answers only a request with your user number',
-  'TTHEME_FIND_SITES:zerochan': 'Asks every request to carry your username',
+  'TTHEME_FIND_SETS:fold': 'One tile for them all',
+  'TTHEME_FIND_SETS:show': 'A tile for each post',
+  'TTHEME_FIND_REMOVE_BG:on': 'With macOS Vision',
+  'TTHEME_FIND_REMOVE_BG:off': 'As it is',
+  'TTHEME_FIND_SITES:danbooru': 'Needs your user number',
+  'TTHEME_FIND_SITES:zerochan': 'Asks for your username',
 } as const
 
 const SHOWN_TEXT = {
+  'TTHEME_TAB_PALETTE:off': 'fixed',
+  'TTHEME_TAB_PALETTE:seq': 'rotate',
   'TTHEME_ANNOUNCE:1': 'on',
   'TTHEME_ANNOUNCE:0': 'off',
   'TTHEME_BG_BLUR:0': 'off',
+  'TTHEME_BG_STICKER:on': 'sticker',
+  'TTHEME_BG_STICKER:off': 'cut',
   'TTHEME_BG_COLORS:tone': 'tinted',
   'TTHEME_SORT:abc': 'A-Z',
   'TTHEME_SORT:cast': 'cast order',
+  'TTHEME_KEYS:mac': 'symbols',
+  'TTHEME_FIND_SETS:show': 'show each',
 } as const
 
 const NOTES = new Map(Object.entries(NOTE_TEXT))
 const SHOWN = new Map(Object.entries(SHOWN_TEXT))
+const FIND_ABOUT = new Map(Object.entries(FIND_ABOUT_TEXT))
 
 export function noteOf(name: string, value: string): string | undefined {
   return NOTES.get(`${name}:${value}`)
@@ -157,6 +185,10 @@ export function noteOf(name: string, value: string): string | undefined {
 
 export function shownOf(name: string, value: string): string | undefined {
   return SHOWN.get(`${name}:${value}`)
+}
+
+export function findAbout(name: string): string | undefined {
+  return FIND_ABOUT.get(name)
 }
 
 export function all(): string {
@@ -196,20 +228,19 @@ export function cutoutPair(): string {
 }
 
 export type When =
-  'tabs' | 'newTabs' | 'terminals' | 'pictures' | 'newPictures' | 'lists' | 'screens' | 'updates' | 'browse' | 'find'
+  'tabs' | 'newTabs' | 'terminals' | 'pictures' | 'newPictures' | 'lists' | 'screens' | 'findPanel' | 'none'
 
 export function when(on: When): string {
   return {
-    tabs: 'Every open tab takes it once saved',
-    newTabs: 'New tabs take it',
-    terminals: 'Tabs take it once saved',
-    pictures: 'Saving draws every picture again',
-    newPictures: 'New pictures take it',
-    lists: 'The lists in Preview and Browse take it',
-    screens: 'Every screen takes it, this one at once',
-    updates: 'The next check in the background takes it',
-    browse: "Browse's Search marketplace takes it",
-    find: 'The next find takes it',
+    tabs: 'Repaints every open tab on save',
+    newTabs: 'From the next new tab',
+    terminals: 'Open tabs take it on save',
+    pictures: 'Redraws every picture on save',
+    newPictures: 'New pictures only, c in Preview changes one',
+    lists: 'Also alt+g in Preview',
+    screens: 'Shows here at once',
+    findPanel: 'Also s in find',
+    none: '',
   }[on]
 }
 
@@ -225,16 +256,12 @@ export function fromShell(): string {
   return 'from shell'
 }
 
-export function heldLead(name: string): string {
-  return `${name} is set in your shell, which wins over config.zsh`
+export function heldLead(): string {
+  return 'Your shell sets this, and that wins over config.zsh'
 }
 
 export function heldMore(): string {
-  return 'Change it where your shell sets it, such as .zshrc, or unset it'
-}
-
-export function stepsOrTypes(): string {
-  return '←→ steps, enter types any number'
+  return 'Change it there, or unset it'
 }
 
 export function oneStays(): string {
@@ -273,24 +300,28 @@ export function moveUpDown(): string {
   return 'Move between settings'
 }
 
-export function movePage(): string {
-  return 'Move a page, or to either end'
+export function jumpSection(): string {
+  return 'Jump a section'
+}
+
+export function moveEnds(): string {
+  return 'First or last'
 }
 
 export function changeIt(): string {
-  return 'Change it, or move between ticks'
+  return 'Change it, or move between choices'
 }
 
 export function tickIt(): string {
-  return 'Change it, or tick one'
+  return 'Tick a choice'
 }
 
 export function typeIt(): string {
-  return 'Type a text or a number'
+  return 'Type a value'
 }
 
 export function filterList(): string {
-  return 'Filter by name or section'
+  return 'Filter the settings'
 }
 
 export function clearFilter(): string {
@@ -302,7 +333,7 @@ export function saveAll(): string {
 }
 
 export function leaveConfig(): string {
-  return 'Leave, asking first when something is unsaved'
+  return 'Leave, asking first if unsaved'
 }
 
 export function switchTo(tab: string): string {
@@ -314,9 +345,9 @@ export function closeHelp(): string {
 }
 
 export function legendChanged(): string {
-  return 'Changed, not saved yet'
+  return 'Not saved yet'
 }
 
 export function legendPicked(): string {
-  return 'The value it holds'
+  return 'Current value'
 }

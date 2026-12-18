@@ -4,7 +4,7 @@ import type { HelpSpot } from '../help.ts'
 import type { HubSpot, HubTab } from '../hub.ts'
 import type { ReleaseLine } from '../notice.ts'
 import { type KeySpot, spotGuard } from '../zones.ts'
-import type { Effect, Name } from './fields.ts'
+import type { Effect, Name, Section } from './fields.ts'
 import type { ChoiceSpot } from './panel.ts'
 
 export interface Report {
@@ -42,10 +42,17 @@ export interface SettingSpot {
   at: number
 }
 
-export type Spot = SettingSpot | ChoiceSpot | KeySpot | HubSpot | HelpSpot | { kind: 'page'; step: number }
+export interface SectionSpot {
+  kind: 'section'
+  section: Section
+}
+
+export type Spot =
+  SettingSpot | SectionSpot | ChoiceSpot | KeySpot | HubSpot | HelpSpot | { kind: 'page'; step: number }
 
 export const isSpot = spotGuard<Spot>({
   setting: true,
+  section: true,
   choice: true,
   key: true,
   hub: true,

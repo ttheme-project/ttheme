@@ -3,22 +3,22 @@
  ╭────────────────────────────────────────────────────────────────────────────────────────────────╮
  │ ⌕ Search… ‹hint› │
  ╰────────────────────────────────────────────────────────────────────────────────────────────────╯
-                                          ╭─ Mode ────────────────────────────────────────────────╮
-   Tabs                                   │ The mode every palette shows in                       │
- ▌ Mode              ‹ dark ›             │                                                       │
-   New tabs            off                │   ○ system  Follows the system as it changes          │
-   Tab color           on                 │   ○ light   Every palette in its light mode           │
-   Notice              off  from shell    │   ● dark    Every palette in its dark mode            │
-   Pictures                               ├───────────────────────────────────────────────────────┤
-   Blur                off                │ Every open tab takes it once saved                    │
-   Sticker             on                 │ default dark                              TTHEME_MODE │
-   Colors              original           ╰───────────────────────────────────────────────────────╯
-   Screens                                ╭─ Help ────────────────────────────────────────────────╮
-   Group               work  from shell   │ pgup  pgdn  home  end  Move a page, or to either end  │
-   Sort                A-Z  from shell    │ space                  Change it, or tick one         │
-   Mouse               on                 │ enter on a text        Type a text or a number        │
-   Help box            on                 │ type                   Filter by name or section      │
-   Key symbols         text  from shell   │ ctrl+u                 Clear the filter               │
-   Search hint         typewriter         ╰───────────────────────────────────────────────────────╯
- ↓ 23 more
+▌  General        New tabs, and updates                ╭─ New tabs ───────────────────────────────╮
+   Appearance                                          │ The palette a new tab opens with         │
+   Interface    ▌ New tabs        ‹ fixed ›            │                                          │
+   Network        Palette notice    off  from shell    │   ● fixed   Always the default palette   │
+   Find           Auto-update       off  from shell    │   ○ rotate  The next palette each time   │
+     Sites                                             │                                          │
+     Filters                                           │                                          │
+     Quality                                           │                                          │
+     Results                                           │                                          │
+   Advanced                                            │                                          │
+                                                       ├──────────────────────────────────────────┤
+                                                       │ From the next new tab                    │
+                                                       │ default fixed         TTHEME_TAB_PALETTE │
+                                                       ╰──────────────────────────────────────────╯
+ ╭─ Help ─────────────────────────────────────────────────────────────────────────────────────────╮
+ │ pgup  pgdn  Jump a section   space            Tick a choice   type    Filter the settings      │
+ │ home  end   First or last    enter on a text  Type a value    ctrl+u  Clear the filter         │
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────╯
  [CONFIG] ↑↓ move   ←→ change   ? keys    v‹version›

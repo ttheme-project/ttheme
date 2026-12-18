@@ -3,22 +3,22 @@
  ╭────────────────────────────────────────────────────────────────────────────────────────────────╮
  │ ⌕ Search… ‹hint› │
  ╰────────────────────────────────────────────────────────────────────────────────────────────────╯
-                                          ╭─ Blur ────────────────────────────────────────────────╮
-   Tabs                                   │ Softens the background pictures behind the text       │
-   Mode                dark               │                                                       │
-   New tabs            off                │   ○ off  Pictures stay sharp                          │
-   Tab color           on                 │   ● 1px  Pictures soften a little                     │
-   Notice              off  from shell    │   ○ 2px  Pictures soften                              │
-   Pictures                               │   ○ 3px  Pictures blur                                │
- ▌ Blur              ‹ 1px ›              │   ○ 4px  Pictures blur well                           │
-   Sticker             on                 ├───────────────────────────────────────────────────────┤
-   Colors              original           │ Saving draws every picture again                      │
-   Screens                                │ default off   was off                  TTHEME_BG_BLUR │
-   Group               work  from shell   ╰───────────────────────────────────────────────────────╯
-   Sort                A-Z  from shell
-   Mouse               on
-   Help box            on
-   Key symbols         text  from shell
-   Search hint         typewriter
- ↓ 23 more
+   General        How tabs look: palette and picture   ╭─ Blur ───────────────────────────────────╮
+▌  Appearance •                                        │ Softens the pictures behind the text     │
+   Interface      Mode         dark                    │                                          │
+   Network        Tab color    on                      │   ○ off  Sharp                           │
+   Find         ▌ Blur       ‹ 1px ›                   │   ● 1px                                  │
+     Sites        Edge         sticker                 │   ○ 2px                                  │
+     Filters      Colors       original                │   ○ 3px                                  │
+     Quality                                           │   ○ 4px                                  │
+     Results                                           │                                          │
+   Advanced                                            │                                          │
+                                                       ├──────────────────────────────────────────┤
+                                                       │ Redraws every picture on save            │
+                                                       │ default off   was off     TTHEME_BG_BLUR │
+                                                       ╰──────────────────────────────────────────╯
+ ╭─ Help ─────────────────────────────────────────────────────────────────────────────────────────╮
+ │ pgup  pgdn  Jump a section   space            Tick a choice   type    Filter the settings      │
+ │ home  end   First or last    enter on a text  Type a value    ctrl+u  Clear the filter         │
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────╯
  [CONFIG (LEAVE)] Save 1 change before you leave?   y save   n discard                     esc stay

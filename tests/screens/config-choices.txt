@@ -3,22 +3,22 @@
  ╭────────────────────────────────────────────────────────────────────────────────────────────────╮
  │ ⌕ Search… ‹hint› │
  ╰────────────────────────────────────────────────────────────────────────────────────────────────╯
- ↑ 6 more                                 ╭─ Rating ──────────────────────────────────────────────╮
-   Blur                off                │ The ratings to list, each site read in its own words, │
-   Sticker             on                 │ space ticks one and one stays ticked                  │
-   Colors              original           │                                                       │
-   Screens                                │   [x] safe          Rated general or safe             │
-   Group               work  from shell   │ ▶ [ ] questionable  Rated sensitive or questionable   │
-   Sort                A-Z  from shell    │   [ ] explicit      Rated explicit                    │
-   Mouse               on                 ├───────────────────────────────────────────────────────┤
-   Help box            on                 │ The next find takes it                                │
-   Key symbols         text  from shell   │ default safe                       TTHEME_FIND_RATING │
-   Search hint         typewriter         ╰───────────────────────────────────────────────────────╯
-   Updates                                ╭─ Help ────────────────────────────────────────────────╮
-   Auto-update         off  from shell    │ pgup  pgdn  home  end  Move a page, or to either end  │
-   Marketplace list    off  from shell    │ space                  Change it, or tick one         │
-   Name lookup         off  from shell    │ enter on a text        Type a text or a number        │
-   Find                                   │ type                   Filter by name or section      │
- ▌ Rating              safe               │ ctrl+u                 Clear the filter               │
- ↓ 17 more                                ╰───────────────────────────────────────────────────────╯
+   General        What find leaves out                 ╭─ Rating ─────────────────────────────────╮
+   Appearance                                          │ The ratings to list, each site read in   │
+   Interface    ▌ Rating          safe                 │ its own words                            │
+   Network        Hide content    nudity, underwear    │                                          │
+   Find           Hide kinds      none                 │   [x] safe          Also general         │
+     Sites        Hide tags       none                 │ ▶ [ ] questionable  Also sensitive       │
+▌    Filters      Solo            on                   │   [ ] explicit                           │
+     Quality                                           │                                          │
+     Results                                           │                                          │
+   Advanced                                            │                                          │
+                                                       ├──────────────────────────────────────────┤
+                                                       │ Also s in find                           │
+                                                       │ default safe          TTHEME_FIND_RATING │
+                                                       ╰──────────────────────────────────────────╯
+ ╭─ Help ─────────────────────────────────────────────────────────────────────────────────────────╮
+ │ pgup  pgdn  Jump a section   space            Tick a choice   type    Filter the settings      │
+ │ home  end   First or last    enter on a text  Type a value    ctrl+u  Clear the filter         │
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────╯
  [CONFIG] ↑↓ move   ←→ choice   space tick   ? keys    v‹version›

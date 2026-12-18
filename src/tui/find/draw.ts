@@ -1,15 +1,16 @@
 import { SITES } from '../../core/booru-sites.ts'
 import { KEY_SPAN } from '../../core/booru.ts'
 import { need } from '../../core/need.ts'
+import { SCENES } from '../../core/scenes.ts'
 import { cells as columns } from '../../core/text.ts'
 import * as say from '../../messages/tui/find-screen.ts'
 import type { Tone } from '../bar.ts'
 import { cut, Line, type Looks, type Part as LinePart } from '../line.ts'
-import { SEP } from '../parts.ts'
-import { ansiBg, ansiFg, type Look, LOOKS, MARKS, open, slotFg, SPINNER } from '../style.ts'
+import { SEP, tipOf } from '../parts.ts'
+import { ansiBg, ansiFg, type Look, LOOKS, MARKS, open, painter, slotFg, SPINNER } from '../style.ts'
 import { type Span, spanOf, trackRuns } from '../track.ts'
-import { hintKey, type KeySpot } from '../zones.ts'
-import { type FindSpot, type FindView, layerOf, type Tile } from './types.ts'
+import { hintKey, type KeySpot, type Tip } from '../zones.ts'
+import { type FindSpot, type FindView, isFindSpot, layerOf, type Tile } from './types.ts'
 
 export const B = open('bold')
 export const D = open('dim')
@@ -213,6 +214,30 @@ export function trackParts(
         ...(piece ? ([[piece, track, undefined, spot(label)]] as Part[]) : []),
       ])
   })
+}
+
+export function findTips(view: Readonly<FindView>): Tip[] {
+  if (!view.tips) {
+    return []
+  }
+
+  const p = painter(true)
+  const sites = SITES.length
+
+  const tip = (key: string, match: (spot: FindSpot | undefined) => boolean): Tip => ({
+    match: (target) => match(isFindSpot(target) ? target : undefined),
+    text: tipOf(p, key),
+  })
+
+  if (view.mode.on === 'try') {
+    return [tip('shift+←→', (spot) => spot?.kind === 'scene' && spot.scene === SCENES.length - 1)]
+  }
+
+  return [
+    tip('/', (spot) => spot?.kind === 'query'),
+    tip('tab', (spot) => spot?.kind === 'site' && spot.tab === sites),
+    tip('enter', (spot) => spot?.kind === 'tile' && spot.index === view.focus),
+  ]
 }
 
 export function badge(view: Seen, label = view.site, ansi = view.siteAnsi): Part {

@@ -15,6 +15,7 @@ import {
   typeFoot,
 } from '../../messages/tui/editor-screen.ts'
 import { barLine, type Hint, toned } from '../bar.ts'
+import { tipsBar } from '../help.ts'
 import { MARKS, type Paint } from '../style.ts'
 import type { Editing } from './model.ts'
 import { CONTRAST } from './tuning.ts'
@@ -30,7 +31,7 @@ interface Foot {
   right: Hint
 }
 
-function askFoot(p: Paint, modal: Exclude<Modal, { kind: 'help' }>): Foot {
+function askFoot(p: Paint, modal: Exclude<Modal, { kind: 'help' } | { kind: 'keys' }>): Foot {
   switch (modal.kind) {
     case 'quit':
       return {
@@ -150,6 +151,10 @@ export function footer(p: Paint, e: Editing, width: number): string {
 
   if (modal?.kind === 'help') {
     return barLine(p, modal.help.bar(listFoot.badge), width)
+  }
+
+  if (modal?.kind === 'keys') {
+    return barLine(p, tipsBar(listFoot.badge), width)
   }
 
   const foot = modal ? askFoot(p, modal) : groundFoot(e)

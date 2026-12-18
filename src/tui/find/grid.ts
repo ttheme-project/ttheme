@@ -33,7 +33,7 @@ import {
 } from './draw.ts'
 import { GRID_TOP, gridLayout, HELD, HELD_ID, heldFit, TILE } from './layout.ts'
 import { loader } from './loader.ts'
-import { foot, noteLine, stageCount, stageLabel, status, where } from './notes.ts'
+import { foot, noteLine, stageCount, stageLabel, status, TIPS_FOOT, where } from './notes.ts'
 import type { Paint } from './paint.ts'
 import { query, tabs, tagRow } from './query.ts'
 import type { Grid } from './session.ts'
@@ -324,6 +324,12 @@ export function grid(
       ],
       right: ['esc', 'back'],
     })
+
+    return waiting
+  }
+
+  if (view.tips && !closing) {
+    foot(lineAt(lines, rows - 1), cols, TIPS_FOOT)
 
     return waiting
   }

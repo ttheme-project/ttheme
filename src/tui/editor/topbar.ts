@@ -9,11 +9,9 @@ import {
   noVersionsYet,
   originalLabel,
   unsavedLabel,
-  versionsKeys,
   versionsTitle,
 } from '../../messages/tui/builder.ts'
 import { fit } from '../ansi.ts'
-import { capped } from '../keycaps.ts'
 import { SEP } from '../parts.ts'
 import { INK_RESET, LOOKS, MARKS, type Paint } from '../style.ts'
 import { gutterOf } from './cells.ts'
@@ -91,10 +89,7 @@ export function versionsPane(e: Editing, p: Paint, ui: Colors, height: number): 
     )
   })
 
-  const foot = [
-    ...(kept.every((one) => one.original) ? [` ${p.dim(fit(noVersionsYet(), inner - 1))}`] : []),
-    ` ${p.dim(capped(versionsKeys()))}`,
-  ]
+  const foot = kept.every((one) => one.original) ? [` ${p.dim(fit(noVersionsYet(), inner - 1))}`] : []
 
   const room = Math.max(0, height - head.length - pending.length - foot.length - 1)
   const top = Math.max(0, Math.min(at - Math.floor(room / 2), rows.length - room))

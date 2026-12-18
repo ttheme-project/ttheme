@@ -321,6 +321,11 @@ export class PaletteEditor {
       case 'quit':
       case 'menu':
         return
+      case 'keys':
+        this.modal = undefined
+        this.pasted(text)
+
+        return
       default:
         this.pasted(text)
     }
@@ -376,6 +381,16 @@ export class PaletteEditor {
 
     const modal = this.modal
 
+    if (modal?.kind === 'keys') {
+      this.modal = undefined
+
+      if (!dispatch(this.tipsActions(), key)) {
+        dispatch(this.focused().actions, stepKey(key))
+      }
+
+      return
+    }
+
     if (modal?.kind === 'help') {
       const answer = modal.help.key(key)
 
@@ -403,6 +418,8 @@ export class PaletteEditor {
     switch (modal?.kind) {
       case 'help':
         return modal.help.component()
+      case 'keys':
+        return dialog('keys', this.tipsActions())
       case 'quit':
         return dialog('quit', this.dialogs.quitActions(modal.focus), { value: modal.focus })
       case 'type':
@@ -453,7 +470,7 @@ export class PaletteEditor {
 
   private preludeActions(): Action[] {
     return [
-      { name: 'help', keys: ['?'], run: () => this.openHelp() },
+      { name: 'help', keys: ['?'], run: () => this.openTips() },
       { name: 'uncompare', keys: ['esc'], enabled: () => this.compare, run: () => this.uncompare() },
       ...(this.base() === 'inspect' ? this.inspector.actions() : []),
       { name: 'paste-picture', keys: ['ctrl-v', 'alt-v'], run: () => this.pastePicture() },
@@ -521,6 +538,17 @@ export class PaletteEditor {
       { name: 'apply', keys: ['s', 'ctrl-s'], run: () => this.apply() },
       { name: 'back', keys: ['esc'], run: () => this.leave() },
     ]
+  }
+
+  private tipsActions(): Action[] {
+    return [
+      { name: 'help', keys: ['?'], run: () => this.openHelp() },
+      { name: 'close', keys: ['esc'], run: () => {} },
+    ]
+  }
+
+  private openTips(): void {
+    this.modal = { kind: 'keys' }
   }
 
   private openHelp(): void {

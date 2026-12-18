@@ -32,7 +32,7 @@ import {
   width,
 } from './draw.ts'
 import { SAMPLE_REACH, TRY_ID } from './layout.ts'
-import { failedOn, foot, noteLine, status, transparent } from './notes.ts'
+import { failedOn, foot, noteLine, status, TIPS_FOOT, transparent } from './notes.ts'
 import type { Paint } from './paint.ts'
 import { KEYS, pictureHint } from './topics.ts'
 import type { TuneKeys } from './tune.ts'
@@ -307,6 +307,12 @@ export function trial(
 
   if (laid) {
     images.push({ id: TRY_ID + laid.id, path: laid.path, row: 0, col: 0, cols, rows, z: BELOW_BG, at: view.tune.at })
+  }
+
+  if (view.tips && layer.on !== 'closing') {
+    foot(lineAt(lines, rows - 1), cols, TIPS_FOOT)
+
+    return
   }
 
   if (tuning) {

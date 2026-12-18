@@ -88,10 +88,6 @@ export function noVersionsYet(): string {
   return 'Apply keeps a version'
 }
 
-export function versionsKeys(): string {
-  return '[ ] step'
-}
-
 export function resetButton(): string {
   return 'Reset'
 }

@@ -165,7 +165,7 @@ export class Screen {
       }
     }
 
-    const lines = frame.tips ? tipped(bare, zones, frame.tips) : bare
+    const lines = frame.tips ? tipped(bare, [...zones, ...(frame.zones ?? [])], frame.tips) : bare
 
     const pointing = lit.hot ? HAND : IDLE
     let out = pointing === this.pointing ? this.wipe : `${pointing}${this.wipe}`

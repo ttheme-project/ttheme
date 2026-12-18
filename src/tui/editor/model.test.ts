@@ -243,7 +243,7 @@ test('ctrl-c leaves the editor as esc does, asking first when something changed,
 })
 
 test('while compare is on, the help offers no esc to leave or to undo a tune, since esc only turns compare off', () => {
-  const tuning = press(editor(), 'tab', '9', ' ', '?')
+  const tuning = press(editor(), 'tab', '9', ' ', '?', '?')
 
   for (const key of 'cancel the tune') {
     helpOf(tuning)?.key(key)
@@ -522,7 +522,7 @@ test('a spot on the sample finds its slots, and enter goes to the slot', () => {
 })
 
 test('? lists what each key does, typing filters the list and enter runs the one chosen', () => {
-  const e = press(editor(), '?')
+  const e = press(editor(), '?', '?')
   assert.ok(helpOf(e))
   press(e, ...'relations'.split(''), 'enter')
   assert.equal(e.modal, undefined)

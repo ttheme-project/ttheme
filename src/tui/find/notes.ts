@@ -2,6 +2,7 @@ import { SITES } from '../../core/booru-sites.ts'
 import { KEY_SPAN } from '../../core/booru.ts'
 import { frameCells, STRIP } from '../../core/picture-panel.ts'
 import * as say from '../../messages/tui/find-screen.ts'
+import { helpBadge, helpClose, tipsAll, tipsLead } from '../../messages/tui/help.ts'
 import { cap } from '../keycaps.ts'
 import { partsWidth } from '../line.ts'
 import { SEP } from '../parts.ts'
@@ -16,6 +17,7 @@ import {
   named,
   OK,
   type Part,
+  PICTURE,
   reference,
   type Seen,
   siteColor,
@@ -32,6 +34,13 @@ export interface Foot {
   lead?: Part[]
   keys?: [string, string][]
   right?: [string, string]
+}
+
+export const TIPS_FOOT: Foot = {
+  badge: helpBadge(PICTURE),
+  lead: [[tipsLead(), '']],
+  keys: [['?', tipsAll()]],
+  right: ['esc', helpClose()],
 }
 
 export function foot(line: FindLine, cols: number, spec: Foot): void {

@@ -1,4 +1,4 @@
-import type { Spot } from '../../core/builder-layout.ts'
+import { type Spot, tabNames } from '../../core/builder-layout.ts'
 import { type Hex, luminance, type Oklch } from '../../core/color.ts'
 import { boundOf, GATE_RULES, measure, missedRules, shownOf } from '../../core/contrast.ts'
 import { inGamut, srgb } from '../../core/fix.ts'
@@ -17,10 +17,10 @@ import {
   quitUnsaved,
 } from '../../messages/tui/palette-editor.ts'
 import { fit, spread } from '../ansi.ts'
-import { boxed, boxEdge, boxTitle, buttonOf, checkOf, hintOf, moreOf, SEP } from '../parts.ts'
+import { boxed, boxEdge, boxTitle, buttonOf, checkOf, hintOf, moreOf, SEP, tipOf } from '../parts.ts'
 import { FG_RESET, INK_RESET, type Look, LOOKS, MARKS, open, type Paint } from '../style.ts'
 import { type Span, spanOf, trackOf } from '../track.ts'
-import { type KeySpot, keyZone, spotGuard, zone } from '../zones.ts'
+import { type KeySpot, keyZone, spotGuard, type Target, type Tip, zone } from '../zones.ts'
 import type { Editing } from './model.ts'
 import { type Channel, CONTRAST, type Scope } from './tuning.ts'
 import { QUIT_ANSWERS, type QuitAnswer } from './types.ts'
@@ -46,6 +46,7 @@ export type EditorSpot =
   | { kind: 'version'; index: number }
   | { kind: 'entry'; index: number }
   | { kind: 'picker' }
+  | { kind: 'gate' }
 
 export const isEditorSpot = spotGuard<EditorSpot>({
   key: true,
@@ -66,6 +67,7 @@ export const isEditorSpot = spotGuard<EditorSpot>({
   version: true,
   entry: true,
   picker: true,
+  gate: true,
 })
 
 const SPOT_LOOKS: Partial<Record<EditorSpot['kind'], Look>> = {
@@ -278,7 +280,9 @@ export function gateBox(p: Paint, e: Editing, room: number, width: number): stri
   const title = gateTitle(failing, MARKS.ok, MARKS.miss)
 
   return [
-    boxTitle(width, title, p.dim, failing === 0 ? p.ok : p.dim),
+    boxTitle(width, title, p.dim, (text) =>
+      zone({ kind: 'gate' } satisfies EditorSpot, (failing === 0 ? p.ok : p.dim)(text)),
+    ),
     ...gateLines(p, e, room - 2, width - 1).map((line) => boxed(p, line, width)),
     p.dim(boxEdge(width, 'bottom')),
   ]
@@ -306,6 +310,28 @@ export function quitDialog(p: Paint, e: Editing, focus: QuitAnswer, cols: number
     row(`${' '.repeat(Math.max(0, Math.floor((width - 2 - cells(answers)) / 2)))}${answers}`),
     row(''),
     p.dim(boxEdge(width, 'bottom')),
+  ]
+}
+
+export function editorTips(p: Paint, e: Editing): Tip[] {
+  if (e.modal?.kind !== 'keys') {
+    return []
+  }
+
+  const spotted = (target: Target) => (isEditorSpot(target) ? target : undefined)
+  const version = e.keptAt()
+  const last = tabNames().length - 1
+
+  const tip = (key: string, match: (spot: EditorSpot | undefined) => boolean): Tip => ({
+    match: (target) => match(spotted(target)),
+    text: tipOf(p, key),
+  })
+
+  return [
+    tip('enter', (spot) => spot?.kind === 'slot' && spot.slot === e.slot()),
+    ...(gateMisses(e) > 0 ? [tip('n', (spot) => spot?.kind === 'gate')] : []),
+    tip('[ ]', (spot) => spot?.kind === 'version' && spot.index === version),
+    tip('shift+←→', (spot) => spot?.kind === 'scene' && spot.scene === last),
   ]
 }
 

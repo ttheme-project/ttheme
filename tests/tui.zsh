@@ -50,7 +50,7 @@ typeset -ga SCENARIOS=(
   'theme-edit      few    hub  to:preview/palettes=lumen-song do:select to:preview/palettes=korund do:select wait:preview/edit-colors'
   'theme-editor    few    hub  to:preview/palettes=lumen-song do:select to:preview/palettes=korund do:select wait:preview/edit-colors do:next do:select wait:edit/slots'
   'theme-keys      few    hub  to:preview/palettes=lumen-song do:select to:preview/palettes=korund do:select wait:preview/edit-colors do:help wait:preview/help'
-  'editor-keys     few    hub  to:preview/palettes=lumen-song do:select to:preview/palettes=korund do:select wait:preview/edit-colors do:next do:select wait:edit/slots do:help wait:edit/help'
+  'editor-keys     few    hub  to:preview/palettes=lumen-song do:select to:preview/palettes=korund do:select wait:preview/edit-colors do:next do:select wait:edit/slots do:help wait:edit/keys do:help wait:edit/help'
   'browse-marketplace   marketplace browse   to:browse/marketplaces=fix@shop do:open do:open to:browse/palettes=arcade'
   'preview-marketplace  marketplace hub  Down Enter Down'
   'hub-marketplace      marketplace hub'

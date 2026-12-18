@@ -13,12 +13,12 @@
      Quality   │           enter on a text      Type a value                       │              │
      Results   │   Filter  type                 Filter the settings                │              │
    Advanced    │           ctrl+u               Clear the filter                   │              │
-               │   Finish  enter                Save every change                  │              │
+               │   Finish  enter                Save every change                  │ ─────────────┤
                │           esc                  Leave, asking first if unsaved     │              │
-               │           tab  shift+tab       Switch to Preview                  │              │
-               │   Help    ? / esc              Close help                         │              │
-               │                                                                   │ ─────────────┤
-               │   Marks   • Not saved yet   ● [x] Current value                   │              │
-               │                                                                   │E_TAB_PALETTE │
-               ╰───────────────────────────────────────────────────────────────────╯ ─────────────╯
+               │           tab  shift+tab       Switch to Preview                  │E_TAB_PALETTE │
+               │   Help    ? / esc              Close help                         │ ─────────────╯
+               │                                                                   │
+               │   Marks   • Not saved yet   ● [x] Current value                   │
+               │                                                                   │
+               ╰───────────────────────────────────────────────────────────────────╯
  [CONFIG (HELP)] ↑↓ choose   enter run   type to filter                               ? / esc close

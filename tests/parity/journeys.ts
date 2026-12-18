@@ -590,11 +590,11 @@ export const JOURNEYS: Journey[] = [
   },
   {
     id: 'preview-config',
-    about: 'alt-c in preview opens the Config tab',
+    about: 'alt-c in preview opens the Config tab, where pgdn reaches Mode and its choices',
     async run(p) {
       const a = await p.open()
       await p.launch(a, 'ttheme')
-      await p.keys(a, 'alt-c')
+      await p.keys(a, 'alt-c', 'pgdn')
       await p.look('panel', {
         want: 'ttheme-project@ttheme/lucky-star/izumi-konata',
         unpainted: true,

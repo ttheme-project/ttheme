@@ -46,7 +46,7 @@ export function findGroup(): string {
 }
 
 export function underFind(name: string): string {
-  return `Find · ${name}`
+  return `Find: ${name}`
 }
 
 export const LABELS = {

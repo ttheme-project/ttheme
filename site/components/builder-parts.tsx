@@ -313,7 +313,7 @@ export function SeedsPanel({
         <Button size="sm" data-seeds-keep>
           Keep these colors
         </Button>
-        <Button variant="ghost" size="sm" data-seeds-cancel>
+        <Button variant="ghost" size="sm" data-seeds-cancel hidden>
           Cancel
         </Button>
       </div>

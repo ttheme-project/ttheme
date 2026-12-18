@@ -60,7 +60,7 @@ export interface Stored {
 
 export interface Seeding {
   seeds: Seeds
-  before: Edit
+  before: Edit | null
 }
 
 interface Seeded {
@@ -71,7 +71,7 @@ interface Seeded {
 export type Shelf = { state: 'none' } | { state: 'kept' | 'refused'; stored: Stored }
 
 export interface BuilderData {
-  first: Opening
+  first: Opening | null
   link: string | null
   panes: string[]
   uses: number[][]
@@ -145,10 +145,13 @@ export function blankEdit(colors: Hex[], id: string, at: number, name = BLANK_NA
   })
 }
 
-export function startBlank(open: Edit, seeding: Seeding | null, id: string, at: number, name?: string): Seeded {
+export function startBlank(open: Edit | null, seeding: Seeding | null, id: string, at: number, name?: string): Seeded {
   const seeds = { ...SEEDS }
 
-  return { edit: blankEdit(listOf(grow(seeds)), id, at, name), seeding: { seeds, before: seeding?.before ?? open } }
+  return {
+    edit: blankEdit(listOf(grow(seeds)), id, at, name),
+    seeding: { seeds, before: seeding ? seeding.before : open },
+  }
 }
 
 export function reseeded(edit: Edit, seeding: Seeding, key: string, value: number, at: number): Seeded | null {

@@ -1,4 +1,4 @@
-  Preview   Browse  [Config]  tab Preview
+  Preview   Browse  [Config]
  Config (32/32)                                                                 ~/ttheme/config.zsh
  ╭────────────────────────────────────────────────────────────────────────────────────────────────╮
  │ ⌕ Search… ‹hint› │
@@ -15,7 +15,7 @@
    Advanced    │           ctrl+u               Clear the filter                   │              │
                │   Finish  enter                Save every change                  │ ─────────────┤
                │           esc                  Leave, asking first if unsaved     │              │
-               │           tab  shift+tab       Switch to Preview                  │E_TAB_PALETTE │
+               │           tab  shift+tab       Switch tabs                        │E_TAB_PALETTE │
                │   Help    ? / esc              Close help                         │ ─────────────╯
                │                                                                   │
                │   Marks   • Not saved yet   ● [x] Current value                   │

@@ -1,9 +1,8 @@
 import type { Hex } from '../core/color.ts'
 import { hubTitle } from '../messages/tui/hub.ts'
-import { cap } from './keycaps.ts'
 import { markOf, tabOf } from './parts.ts'
 import { LOOKS, painter } from './style.ts'
-import { keyZone, zone } from './zones.ts'
+import { zone } from './zones.ts'
 
 export const HUB_TABS = [
   { name: 'preview', title: hubTitle('preview') },
@@ -32,12 +31,6 @@ export function hubGoto(active: HubTab, step: number): number {
   return HUB_SWITCH + ((at + step + HUB_TABS.length) % HUB_TABS.length) + 1
 }
 
-export function hubNext(active: HubTab, step = 1): string {
-  const at = HUB_TABS.findIndex((tab) => tab.name === active)
-
-  return HUB_TABS[(at + step + HUB_TABS.length) % HUB_TABS.length]?.title ?? ''
-}
-
 export function hubTo(tab: HubTab): number {
   return HUB_SWITCH + HUB_TABS.findIndex((one) => one.name === tab) + 1
 }
@@ -52,7 +45,5 @@ export function hubBar(active: HubTab, color: boolean, inks?: readonly Hex[]): s
     return tabOf(p, title, name === active, (text) => zone(spot, text, name === active ? undefined : LOOKS.flat))
   })
 
-  const next = keyZone('tab', p.dim(`${cap('tab')} ${hubNext(active)}`))
-
-  return ` ${mark ? `${mark}  ` : ''}${tabs.join(' ')}  ${next}`
+  return ` ${mark ? `${mark}  ` : ''}${tabs.join(' ')}`
 }

@@ -1,4 +1,4 @@
-  Preview   Browse  [Config]  tab Preview
+  Preview   Browse  [Config]
  Config (32/32)                                                                 ~/ttheme/config.zsh
  ╭────────────────────────────────────────────────────────────────────────────────────────────────╮
  │ ⌕ Search… ‹hint› │

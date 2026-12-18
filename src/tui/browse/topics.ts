@@ -1,6 +1,6 @@
 import * as say from '../../messages/tui/browse-help.ts'
 import type { Legend, Topic } from '../help.ts'
-import { hubNext, type HubTab } from '../hub.ts'
+import type { HubTab } from '../hub.ts'
 import type { PaletteList } from '../palette-list.ts'
 import { MARKS } from '../style.ts'
 import type { Place } from './model.ts'
@@ -30,7 +30,7 @@ export function browseTopics(host: TopicsHost): Topic[] {
         {
           group: 'Finish',
           keys: 'tab  shift+tab',
-          does: say.switchTo(hubNext(host.hub)),
+          does: say.switchTabs(),
           run: () => host.key('tab'),
           onBar: true,
         },

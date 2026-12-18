@@ -2,10 +2,10 @@
 paths:
   - "shell/**"
   - "src/terminals/**"
-  - "src/core/{backdrop-tone,wired}.ts"
+  - "src/core/{backdrop-tone,terminals}.ts"
   - "src/store/{wiring,edits,installed,host}*.ts"
-  - "src/pictures/{backdrop,drawn,redrawing}*.ts"
-  - "src/cli/{sync,images,redraw,init,uninstall}*.ts"
+  - "src/pictures/{backdrop,redrawing}*.ts"
+  - "src/cli/{sync,images,redraw,uninstall,init/}*.ts"
   - "tests/terminal-prefs.zsh"
   - "tests/{compat,sandbox,tui}*"
   - "tests/compat/**"

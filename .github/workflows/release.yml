@@ -99,7 +99,13 @@ jobs:
         run: |
           previous=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
           printf '\n' >> notes.md
-          gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$GITHUB_REF_NAME" -f previous_tag_name="$previous" --jq .body >> notes.md
+          gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$GITHUB_REF_NAME" -f previous_tag_name="$previous" --jq .body | awk '
+            /^## What.s Changed$/ { head = $0; next }
+            /^## / { head = "" }
+            /^\* site: / || /^\* build\(deps(-dev)?\): .* in \/site( |$)/ { next }
+            /^\* / && head != "" { print head; head = "" }
+            { print }
+          ' >> notes.md
           gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --notes-file notes.md --verify-tag
 
       - name: close the weekly release issue

@@ -228,7 +228,16 @@ export function cutoutPair(): string {
 }
 
 export type When =
-  'tabs' | 'newTabs' | 'terminals' | 'pictures' | 'newPictures' | 'lists' | 'screens' | 'findPanel' | 'none'
+  | 'tabs'
+  | 'newTabs'
+  | 'terminals'
+  | 'pictures'
+  | 'newPictures'
+  | 'lists'
+  | 'screens'
+  | 'findPanel'
+  | 'findAdvanced'
+  | 'none'
 
 export function when(on: When): string {
   return {
@@ -240,6 +249,7 @@ export function when(on: When): string {
     lists: 'Also alt+g in Preview',
     screens: 'Shows here at once',
     findPanel: 'Also s in find',
+    findAdvanced: 'Also a in find',
     none: '',
   }[on]
 }

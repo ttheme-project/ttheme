@@ -309,7 +309,7 @@ class LeadShowcase extends HTMLElement {
     this.#credits?.addEventListener('focusin', this.#focus)
     this.#hidden()
 
-    if (stored !== null || this.#leads.length < 2) return
+    if (this.#leads.length < 2) return
     this.#cycle = { stage: 'held', frozen: null }
     this.#schedule()
     this.#mark()

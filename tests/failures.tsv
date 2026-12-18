@@ -39,3 +39,13 @@ date	file	test	kind	fix	why
 2026-12-18	tests/rules.test.ts	no text uses a middle dot	caught regression	#142	this change first headed find's Config sections Find · Sites and the like; they now read Find: Sites
 2026-12-18	tests/screens/config-keys.txt	config-keys	change detector	#142	held the list and the panel behind ? grown into the Help box's rows, which now stay blank under help so nothing behind it moves
 2026-12-18	tests/agents.test.ts	the instruction files keep to their budgets	caught regression	#143	this change first gave init its own glob line in .claude/rules/terminals.md, 201 lines over the budget of 200; init now sits in the same brace as sync and uninstall
+2026-12-18	src/core/booru.test.ts	cutout tags are named per site, a site left empty asks for none, and unnamed sites keep their own	change detector	#144	listed zerochan's cutout tag among the sites; this change took zerochan out
+2026-12-18	src/core/booru.test.ts	every site names the tag that sorts by score	change detector	#144	listed zerochan's order:fav among the sites; this change took zerochan out
+2026-12-18	src/core/booru.test.ts	a file danbooru also holds is fetched from its cdn, and a list that named no file takes that one	change detector	#144	pinned lend's fill for a post with no file, which only zerochan's lists sent; this change dropped the branch and the half of the test that reached it
+2026-12-18	src/tui/find/boards.test.ts	(typecheck)	change detector	#144	picked its two sites by account.needed, which this change removed with zerochan; it now picks the sites with no account
+2026-12-18	tests/screens/config-open.txt	config-open	change detector	#144	held Config's count of 33 settings; this change took Zerochan username out
+2026-12-18	tests/screens/config-choices.txt	config-choices	change detector	#144	held Config's count of 33 settings; this change took Zerochan username out
+2026-12-18	tests/screens/config-changed.txt	config-changed	change detector	#144	held Config's count of 33 settings; this change took Zerochan username out
+2026-12-18	tests/screens/config-leave.txt	config-leave	change detector	#144	held Config's count of 33 settings; this change took Zerochan username out
+2026-12-18	tests/screens/config-keys.txt	config-keys	change detector	#144	held Config's count of 33 settings; this change took Zerochan username out
+2026-12-18	tests/parity/facts.tsv	preview-config.panel.text	change detector	#144	held the panel with Config's old count of settings; recorded again in the same pattern of columns

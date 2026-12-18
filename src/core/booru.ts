@@ -1,4 +1,4 @@
-import { absolute, extension, records, type Suggestion, textOf, words } from './booru-parse.ts'
+import { absolute, records, type Suggestion, textOf, words } from './booru-parse.ts'
 import { chosen, siteNamed, SITES } from './booru-sites.ts'
 import {
   type Block,
@@ -237,11 +237,6 @@ export function lend(posts: readonly Post[], lent: ReadonlyMap<string, Lent>): v
       post.mirror = {
         file: found.file,
         preview: found.file.replace('/original/', '/360x360/').replace(/\.[a-z0-9]+$/i, '.jpg'),
-      }
-
-      if (!post.file) {
-        post.file = found.file
-        post.ext = extension(found.file)
       }
     }
   }

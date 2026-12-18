@@ -26,16 +26,40 @@ export const SECTIONS: readonly Section[] = [
 
 export const FIND_SECTIONS: ReadonlySet<Section> = new Set(['sites', 'filters', 'quality', 'results'])
 
-const LAYOUT: Record<Section, readonly Name[]> = {
-  general: ['TTHEME_TAB_PALETTE', 'TTHEME_ANNOUNCE', 'TTHEME_AUTO_UPDATE'],
-  appearance: ['TTHEME_MODE', 'TTHEME_TAB_COLOR', 'TTHEME_BG_BLUR', 'TTHEME_BG_STICKER', 'TTHEME_BG_COLORS'],
-  interface: ['TTHEME_GROUP', 'TTHEME_SORT', 'TTHEME_FX', 'TTHEME_HELP_BOX', 'TTHEME_KEYS', 'TTHEME_MOUSE'],
-  network: ['TTHEME_MARKETPLACE_LOOKUP', 'TTHEME_NAME_LOOKUP'],
-  sites: ['TTHEME_FIND_SITES', 'TTHEME_FIND_DANBOORU_USER', 'TTHEME_FIND_ZEROCHAN_USER'],
-  filters: ['TTHEME_FIND_RATING', 'TTHEME_FIND_BLOCK', 'TTHEME_FIND_HIDE', 'TTHEME_FIND_HIDE_TAGS', 'TTHEME_FIND_SOLO'],
-  quality: ['TTHEME_FIND_MIN_SCORE', 'TTHEME_FIND_MIN_SIZE', 'TTHEME_FIND_PNG'],
-  results: ['TTHEME_FIND_ORDER', 'TTHEME_FIND_POSTS', 'TTHEME_FIND_SETS', 'TTHEME_FIND_REMOVE_BG'],
-  advanced: ['TTHEME_FIND_HOSTS', 'TTHEME_FIND_CUTOUTS'],
+const SECTION_OF: Record<Name, Section> = {
+  TTHEME_TAB_PALETTE: 'general',
+  TTHEME_ANNOUNCE: 'general',
+  TTHEME_AUTO_UPDATE: 'general',
+  TTHEME_MODE: 'appearance',
+  TTHEME_TAB_COLOR: 'appearance',
+  TTHEME_BG_BLUR: 'appearance',
+  TTHEME_BG_STICKER: 'appearance',
+  TTHEME_BG_COLORS: 'appearance',
+  TTHEME_GROUP: 'interface',
+  TTHEME_SORT: 'interface',
+  TTHEME_FX: 'interface',
+  TTHEME_HELP_BOX: 'interface',
+  TTHEME_KEYS: 'interface',
+  TTHEME_MOUSE: 'interface',
+  TTHEME_MARKETPLACE_LOOKUP: 'network',
+  TTHEME_NAME_LOOKUP: 'network',
+  TTHEME_FIND_SITES: 'sites',
+  TTHEME_FIND_DANBOORU_USER: 'sites',
+  TTHEME_FIND_ZEROCHAN_USER: 'sites',
+  TTHEME_FIND_RATING: 'filters',
+  TTHEME_FIND_BLOCK: 'filters',
+  TTHEME_FIND_HIDE: 'filters',
+  TTHEME_FIND_HIDE_TAGS: 'filters',
+  TTHEME_FIND_SOLO: 'filters',
+  TTHEME_FIND_MIN_SCORE: 'quality',
+  TTHEME_FIND_MIN_SIZE: 'quality',
+  TTHEME_FIND_PNG: 'quality',
+  TTHEME_FIND_ORDER: 'results',
+  TTHEME_FIND_POSTS: 'results',
+  TTHEME_FIND_SETS: 'results',
+  TTHEME_FIND_REMOVE_BG: 'results',
+  TTHEME_FIND_HOSTS: 'advanced',
+  TTHEME_FIND_CUTOUTS: 'advanced',
 }
 
 export type Effect = 'sync' | 'redraw'
@@ -232,11 +256,13 @@ export function fieldsFor(modes: readonly string[]): Field[] {
     ].flatMap((field) => (field ? [[field.name, field] as const] : [])),
   )
 
+  const order = Object.keys(SECTION_OF).filter(isName)
+
   return SECTIONS.flatMap((section) =>
-    LAYOUT[section].flatMap((name) => {
+    order.flatMap((name) => {
       const field = made.get(name)
 
-      return field ? [{ ...field, section }] : []
+      return field && SECTION_OF[name] === section ? [{ ...field, section }] : []
     }),
   )
 }

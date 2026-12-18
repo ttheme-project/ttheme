@@ -52,6 +52,10 @@ export function accountExample(): string {
   return 'e.g. your_name, 123456 or your profile link'
 }
 
+export function noticeLink(site: string, url: string): string {
+  return `Why ${site} asks (forum #${url.split('/').at(-1) ?? ''})`
+}
+
 export function forgotName(): string {
   return 'Forgot your name?'
 }

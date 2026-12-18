@@ -1,5 +1,5 @@
 import { SITES } from '../../core/booru-sites.ts'
-import { PAGE, type Post, type Site, unsigned, wantedAccount } from '../../core/booru-terms.ts'
+import { PAGE, type Post, type Site, undecided, unsigned, wantedAccount } from '../../core/booru-terms.ts'
 import { exposed, hidden, lend, LENDER, postKey, previewOf, rated, rendition, tagsOf } from '../../core/booru.ts'
 import type { PaletteEntry } from '../../core/manifest.ts'
 import { need } from '../../core/need.ts'
@@ -410,6 +410,7 @@ export class Boards {
 
     const shut = this.sites().filter(unsigned)
     const asked = this.sites().filter((site) => !unsigned(site))
+    const told = this.site() ? shut : shut.filter(undecided)
 
     const plans = asked.flatMap((site) => {
       const query = this.tags.query(site)
@@ -420,19 +421,19 @@ export class Boards {
     const missing = asked.filter((site) => !plans.some((plan) => plan.site === site))
 
     const notes = [
-      ...shut.flatMap((site) => asking(site) ?? []),
+      ...told.flatMap((site) => asking(site) ?? []),
       ...plans.flatMap(({ notes }) => notes),
       ...(missing.length > 0 ? [say.noTagOn(this.entry.name, missing.map((site) => site.name).join(', '))] : []),
     ]
 
     board.note = notes.length > 0 ? notes.join('  ') : undefined
-    board.wants = shut[0]?.account?.setting
+    board.wants = told[0]?.account?.setting
 
     if (plans.length === 0) {
       board.state = 'resting'
     }
 
-    if (plans.length === 0 && shut.length > 0) {
+    if (plans.length === 0 && told.length > 0) {
       board.error = board.note
       this.tell({ text: board.note ?? '', tone: 'error' })
     }
@@ -487,7 +488,9 @@ export class Boards {
   }
 
   private prompt(board: Board): void {
-    if (board === this.board && board.wants && this.site()?.account?.setting === board.wants) {
+    const site = this.site()
+
+    if (board === this.board && board.wants && (!site || site.account?.setting === board.wants)) {
       this.asks(board.wants)
     }
   }

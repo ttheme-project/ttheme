@@ -3,19 +3,7 @@ import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { backdropTone } from '../core/backdrop-tone.ts'
 import { SITES } from '../core/booru-sites.ts'
-import {
-  blockSet,
-  credit,
-  exposed,
-  fileOf,
-  lend,
-  LENDER,
-  rated,
-  ratingSet,
-  rendition,
-  sourcePage,
-  uncredited,
-} from '../core/booru.ts'
+import { blockSet, exposed, fileOf, lend, LENDER, rated, ratingSet, rendition, sourcePage } from '../core/booru.ts'
 import type { PaletteEntry } from '../core/manifest.ts'
 import type { Wired } from '../core/terminals.ts'
 import { inert } from '../core/text.ts'
@@ -44,7 +32,7 @@ import {
   tuneOf,
   writeTune,
 } from '../pictures/backdrop.ts'
-import { fetchBytes, fetchCredits, fetchLent, fetchPost, fetchProfiles } from '../pictures/booru-net.ts'
+import { fetchBytes, fetchLent, fetchPost, fetchProfiles } from '../pictures/booru-net.ts'
 import { canRemoveBackground, keepable, removeBackground } from '../pictures/cutout.ts'
 import { TIMEOUT } from '../pictures/redrawing.ts'
 import { Renderer } from '../pictures/render.ts'
@@ -174,24 +162,15 @@ async function install(
   let profiles: Record<string, string[]> = {}
 
   const credited = (
-    uncredited(site, post)
-      ? fetchCredits(site, post.id, signal).then(
-          (found) => {
-            if (found) {
-              credit(post, found)
-            }
-          },
-          () => {},
-        )
-      : Promise.resolve()
+    post.named.artist.length > 0
+      ? fetchProfiles(post.named.artist, signal)
+      : Promise.resolve(new Map<string, string[]>())
+  ).then(
+    (found) => {
+      profiles = Object.fromEntries(found.entries().filter(([, urls]) => urls.length > 0))
+    },
+    () => {},
   )
-    .then(() => (post.named.artist.length > 0 ? fetchProfiles(post.named.artist, signal) : new Map<string, string[]>()))
-    .then(
-      (found) => {
-        profiles = Object.fromEntries(found.entries().filter(([, urls]) => urls.length > 0))
-      },
-      () => {},
-    )
 
   if (
     !rated(site, post, ratingSet(process.env.TTHEME_FIND_RATING)) ||

@@ -95,11 +95,11 @@ const FIND_ABOUT_TEXT = {
   TTHEME_FIND_SOLO: 'Only the posts tagged solo, the character alone',
   TTHEME_FIND_ORDER: 'How posts are ordered',
   TTHEME_FIND_SETS: 'The same picture posted again, here or on another site',
-  TTHEME_FIND_MIN_SCORE: 'The lowest score to list, zerochan keeps no score',
+  TTHEME_FIND_MIN_SCORE: 'The lowest score to list',
   TTHEME_FIND_MIN_SIZE: 'The shortest side a picture needs, in px',
   TTHEME_FIND_HIDE: 'Leaves out comics, monochrome, sketches or chibi',
   TTHEME_FIND_HIDE_TAGS: 'Leaves out posts with any of these tags, spaced',
-  TTHEME_FIND_PNG: 'Only PNG originals, zerochan only where danbooru has the file',
+  TTHEME_FIND_PNG: 'Only PNG originals',
 } as const
 
 const NOTE_TEXT = {
@@ -157,7 +157,6 @@ const NOTE_TEXT = {
   'TTHEME_FIND_REMOVE_BG:on': 'With macOS Vision',
   'TTHEME_FIND_REMOVE_BG:off': 'As it is',
   'TTHEME_FIND_SITES:danbooru': 'Needs your user number',
-  'TTHEME_FIND_SITES:zerochan': 'Asks for your username',
 } as const
 
 const SHOWN_TEXT = {
@@ -210,7 +209,6 @@ export function example(name: string): string {
       TTHEME_FIND_CUTOUTS: 'konachan=transparent,vector',
       TTHEME_FIND_HOSTS: 'danbooru=https://danbooru.donmai.us',
       TTHEME_FIND_DANBOORU_USER: '123456',
-      TTHEME_FIND_ZEROCHAN_USER: 'your name',
     }[name] ?? ''
   )
 }

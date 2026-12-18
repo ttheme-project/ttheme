@@ -131,7 +131,7 @@ export const CONFIG_SETTINGS = {
     default: 'all',
   },
   TTHEME_FIND_SOLO: {
-    doc: '# on keeps the posts tagged solo, the character alone, by danbooru or zerochan; off lists every post (default on)',
+    doc: '# on keeps the posts tagged solo, the character alone, by danbooru; off lists every post (default on)',
     default: 'on',
   },
   TTHEME_FIND_CUTOUTS: {
@@ -151,7 +151,7 @@ export const CONFIG_SETTINGS = {
     default: 'on',
   },
   TTHEME_FIND_MIN_SCORE: {
-    doc: '# the lowest score find lists: off, or a number such as 5, 10, 25, 50 or 100; danbooru, konachan and yande.re filter by it, zerochan keeps no score (default off)',
+    doc: '# the lowest score find lists: off, or a number such as 5, 10, 25, 50 or 100; every site filters by it (default off)',
     default: 'off',
   },
   TTHEME_FIND_MIN_SIZE: {
@@ -159,8 +159,8 @@ export const CONFIG_SETTINGS = {
     default: 'off',
   },
   TTHEME_FIND_SITES: {
-    doc: '# the sites find mixes in its all tab: any of danbooru, konachan, yande.re and zerochan (default all four)',
-    default: 'danbooru konachan yande.re zerochan',
+    doc: '# the sites find mixes in its all tab: any of danbooru, konachan and yande.re (default all three)',
+    default: 'danbooru konachan yande.re',
   },
   TTHEME_FIND_HIDE: {
     doc: '# the kinds of picture find leaves out by tag: comic, monochrome, sketch, chibi, or none to keep them all (default none)',
@@ -172,7 +172,7 @@ export const CONFIG_SETTINGS = {
     private: true,
   },
   TTHEME_FIND_PNG: {
-    doc: '# on lists PNG originals only; a zerochan post counts only where danbooru holds the same file (default off)',
+    doc: '# on lists PNG originals only (default off)',
     default: 'off',
   },
   TTHEME_FIND_HOSTS: {
@@ -181,12 +181,7 @@ export const CONFIG_SETTINGS = {
     private: true,
   },
   TTHEME_FIND_DANBOORU_USER: {
-    doc: "# your danbooru user number, sent with find's requests there: danbooru answers only requests that carry one (default none)",
-    default: '',
-    private: true,
-  },
-  TTHEME_FIND_ZEROCHAN_USER: {
-    doc: "# your zerochan username, sent with find's requests there as zerochan asks (default none)",
+    doc: "# your danbooru user number, sent with find's requests there as danbooru asks, or off to leave danbooru out and stop asking (default none)",
     default: '',
     private: true,
   },

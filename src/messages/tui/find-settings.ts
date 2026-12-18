@@ -27,7 +27,7 @@ export function removeBgAbout(): string {
 }
 
 export function minScoreAbout(): string {
-  return 'Posts scored at least this, danbooru, konachan and yande.re filter by it and zerochan keeps no score'
+  return 'Posts scored at least this, every site filters by it'
 }
 
 export function minSizeAbout(): string {
@@ -47,5 +47,5 @@ export function hideTagsAbout(): string {
 }
 
 export function pngAbout(): string {
-  return 'PNG originals only, danbooru counts it, the others are told by the file, and zerochan only where danbooru holds it'
+  return 'PNG originals only, danbooru counts it and the others are told by the file'
 }

@@ -20,6 +20,8 @@ paths:
 - A count danbooru gave up on is NaN, never 0.
 - Kin is settled when a post arrives, never by where it lands, and a near dHash only folds, never drops.
 - preview reads the `TTHEME_FIND_*` settings again after find returns.
+- An account setting of `off` is a skip: the all tab neither asks for that account nor notes it, and only the site's own tab asks again.
+- The account box looks an account up only after typing pauses, one lookup at a time, and saves only a number it found or, when the site stopped the lookup, the number typed.
 
 ## Screen
 

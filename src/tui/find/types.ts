@@ -1,6 +1,6 @@
 import type { Profile } from '../../core/artists.ts'
 import type { Coloring } from '../../core/backdrop-tone.ts'
-import type { Block, Kind, Narrow, Rating } from '../../core/booru-terms.ts'
+import type { Block, Kind, Narrow, Rating, Who } from '../../core/booru-terms.ts'
 import type { Hex } from '../../core/color.ts'
 import type { Edge, EdgeBlocks } from '../../core/picture-panel.ts'
 import type { Framing } from '../../pictures/drawing.ts'
@@ -205,10 +205,12 @@ export interface AccountAsk {
   about: string
   field: string
   link: string
-  unread: string
   typed: string
   read: string
-  focus: 'field' | 'save'
+  found?: Who
+  looking: boolean
+  told?: string
+  focus: 'field' | 'skip' | 'save'
   note?: string
 }
 
@@ -287,7 +289,7 @@ export type FindSpot =
   | KeySpot
   | HelpSpot
   | { kind: 'link'; url: string }
-  | { kind: 'account'; act: 'field' | 'save' }
+  | { kind: 'account'; act: 'field' | 'skip' | 'save' }
   | { kind: 'tile'; index: number }
   | { kind: 'query' }
   | { kind: 'site'; tab: number }

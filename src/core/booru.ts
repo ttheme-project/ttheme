@@ -161,10 +161,6 @@ export function sourcePage(source: string): string {
   return id ? `https://www.pixiv.net/artworks/${id}` : source
 }
 
-export function uncredited(site: Site, post: Post): boolean {
-  return site.credits !== undefined && post.named.artist.length === 0
-}
-
 export function credit(post: Post, found: Partial<Credit>): void {
   for (const role of ROLES) {
     const named = found.named?.[role] ?? []

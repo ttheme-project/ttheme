@@ -1,12 +1,4 @@
-import {
-  parseCount,
-  parseCounts,
-  parseDanbooru,
-  parseMoebooru,
-  parseZerochan,
-  parseZerochanCount,
-  parseZerochanPage,
-} from './booru-parse.ts'
+import { parseCount, parseCounts, parseDanbooru, parseMoebooru } from './booru-parse.ts'
 import {
   type Account,
   DANBOORU_ACCOUNT,
@@ -16,9 +8,6 @@ import {
   RATINGS,
   setting,
   type Site,
-  ZEROCHAN_ACCOUNT,
-  ZEROCHAN_FILES,
-  ZEROCHAN_SAMPLES,
 } from './booru-terms.ts'
 
 const HOSTS = hostMap(setting('TTHEME_FIND_HOSTS'))
@@ -181,56 +170,6 @@ function danbooru(raw: Spec): Site {
   }
 }
 
-function zerochanPath(tags: string): string {
-  return tags
-    .split(/\s+/)
-    .filter((tag) => tag && !/^(?:order|dimension):/.test(tag))
-    .map((tag) => tag.split('_').map(encodeURIComponent).join('+'))
-    .join(',')
-}
-
-function zerochanParams(tags: string) {
-  const words = tags.split(/\s+/)
-  const dimension = words.find((tag) => tag.startsWith('dimension:'))?.slice('dimension:'.length)
-
-  return { s: words.includes('order:fav') ? 'fav' : 'id', ...(dimension ? { d: dimension } : {}) }
-}
-
-function zerochan(raw: Spec): Site {
-  const spec = based(raw)
-
-  return {
-    ...spec,
-    scored: false,
-    narrow: ({ size }) => (size >= 1800 ? ['dimension:huge'] : size > 0 ? ['dimension:large'] : []),
-    cutouts: spec.cutouts[0] ?? '',
-    ratings: tiers(['g'], ['q'], ['e']),
-    rate: () => '',
-    best: 'order:fav',
-    tagBudget: 3,
-    ors: false,
-    missing: 404,
-    postsUrl: (tags, page) =>
-      `${spec.origin}/${zerochanPath(tags)}?${new URLSearchParams({
-        json: '',
-        l: String(PAGE),
-        p: String(page + 1),
-        ...zerochanParams(tags),
-      })}`,
-    countUrl: (tags) => `${spec.origin}/${zerochanPath(tags)}?${new URLSearchParams({ xml: '', l: '1' })}`,
-    postUrl: (id) => `${spec.origin}/${id}?json=`,
-    pageUrl: (id) => `${spec.origin}/${id}`,
-    parse: parseZerochan,
-    count: parseZerochanCount,
-    credits: parseZerochanPage,
-    counts: (tags) => zerochanPath(tags).split(',').length === 1 && !('d' in zerochanParams(tags)),
-    guesses: (post) =>
-      (post.tags.includes('transparent_background') ? ['png', 'jpg'] : ['jpg', 'png']).map((ext) =>
-        post.preview.replace(ZEROCHAN_SAMPLES, ZEROCHAN_FILES).replace(/\.600\.(\d+)\.jpg$/, `.full.$1.${ext}`),
-      ),
-  }
-}
-
 export function siteNamed(host: string): Site | undefined {
   const domain = originHost(`https://${host}`)
 
@@ -262,15 +201,6 @@ export const SITES: Site[] = [
     cutouts: ['transparent_png'],
     vouched: true,
     ansi: 5,
-  }),
-  zerochan({
-    key: 'zerochan',
-    name: 'zerochan',
-    origin: 'https://www.zerochan.net',
-    cutouts: ['transparent_background'],
-    vouched: false,
-    ansi: 3,
-    account: ZEROCHAN_ACCOUNT,
   }),
 ]
 

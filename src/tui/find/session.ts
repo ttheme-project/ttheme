@@ -13,15 +13,14 @@ type Booru = typeof booru
 export interface Net {
   fetchBytes: Booru['fetchBytes']
   fetchCount: Booru['fetchCount']
-  fetchCredits: Booru['fetchCredits']
   fetchLent: Booru['fetchLent']
   fetchPost: Booru['fetchPost']
   fetchPosts: Booru['fetchPosts']
   fetchProfiles: Booru['fetchProfiles']
   fetchRelated: Booru['fetchRelated']
   fetchSuggestions: Booru['fetchSuggestions']
+  fetchWho: Booru['fetchWho']
   headOf: Booru['headOf']
-  locate: Booru['locate']
   pausedUntil: Booru['pausedUntil']
 }
 

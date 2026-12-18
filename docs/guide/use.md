@@ -211,17 +211,18 @@ In `ttheme`, the panel beside the list belongs to the palette under the cursor, 
 pictures, smaller where the panel is narrow, and a click picks one. **Search
 picture** right under it opens **find**, and `f` does from anywhere in the panel.
 
-- **find** searches danbooru, konachan, yande.re and zerochan and lays the posts
+- **find** searches danbooru, konachan and yande.re and lays the posts
   out as a grid of thumbnails. `tab` moves between all and each site, `c` narrows
   to cutouts, `/` edits the search (or takes a post's link or number), `s`
   opens the filters and `y` copies a line that credits a post's artist, here and
   on the try-on. It lists only posts rated safe by default, and shows each
   post's number and artist. It is not offered in Terminal.app or inside tmux.
-  danbooru needs your danbooru user number. Until find has it, danbooru's tab
-  carries a `!`, and opening it asks for the number or your profile's address.
-  zerochan asks for your
-  username. **Danbooru ID** and **Zerochan username** in the filters (`a`) hold
-  both, and each site is sent only its own.
+  danbooru asks each request to carry your danbooru user number. The first
+  time find opens it asks for your account: type your username, your number or
+  your profile's address, and it looks the account up and shows its name and
+  number before you save. **Skip** leaves danbooru out and stops the asking;
+  danbooru's tab then carries a `!`, and opening it asks again. **Danbooru ID**
+  in Config holds the number, and only danbooru is sent it.
 - `enter` on a thumbnail shows the window the way the picture will look. `x`
   switches between the cut-out and the whole picture (on macOS `>=14`, cut on
   your Mac with nothing uploaded), `c` draws

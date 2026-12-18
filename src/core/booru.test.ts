@@ -1,21 +1,10 @@
 import { spyOn } from 'bun:test'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { cpuClock } from '../../tests/cpu.ts'
 import { fetchBytes, fetchLent, fetchPosts, redirected, retryAfter } from '../pictures/booru-net.ts'
-import {
-  parseCount,
-  parseCounts,
-  parseDanbooru,
-  parseMoebooru,
-  parseSuggestions,
-  parseTagList,
-  parseZerochan,
-  parseZerochanCount,
-  parseZerochanPage,
-} from './booru-parse.ts'
+import { parseCount, parseCounts, parseDanbooru, parseMoebooru, parseSuggestions, parseTagList } from './booru-parse.ts'
 import { cutoutMap, hostMap, originHost, SITES } from './booru-sites.ts'
-import type { Site } from './booru-terms.ts'
+import { DANBOORU_ACCOUNT, type Site } from './booru-terms.ts'
 import {
   blockSet,
   exposed,
@@ -41,7 +30,7 @@ import {
 const { preconnect } = fetch
 
 const site = (key: string) => SITES.find((s) => s.key === key) as Site
-const [dan, kona, yande, zero] = [site('danbooru'), site('konachan'), site('yande'), site('zerochan')]
+const [dan, kona, yande] = [site('danbooru'), site('konachan'), site('yande')]
 
 test('only the ratings a site calls safe pass, each site read in its own vocabulary', () => {
   assert.equal(rated(dan, { rating: 'g' }), true)
@@ -101,13 +90,9 @@ test('the advanced filters ask each site in its own terms, and danbooru takes th
   const all = { score: 10, size: 1080, png: true }
   assert.deepEqual(dan.narrow(all), ['score:>=10', 'width:>=1080', 'height:>=1080', 'filetype:png'])
   assert.deepEqual(yande.narrow(all), ['score:>=10', 'width:>=1080', 'height:>=1080'], 'moebooru tells png by the file')
-  assert.deepEqual(zero.narrow(all), ['dimension:large'], 'zerochan keeps no score and names no file type')
-  assert.deepEqual(zero.narrow({ score: 0, size: 1800, png: false }), ['dimension:huge'])
   assert.deepEqual(dan.narrow({ score: 0, size: 0, png: false }), [])
   assert.equal(tagsOf(`orla_(starfall) transparent_background ${dan.narrow(all).join(' ')} rating:g`), 2)
   assert.equal(tagsOf('orla_(starfall) transparent_background order:score'), 3, 'an order still counts')
-  const url = new URL(zero.postsUrl('wren_tidewell dimension:huge', 0))
-  assert.deepEqual([url.pathname, url.searchParams.get('d')], ['/wren+tidewell', 'huge'])
 })
 
 test('typed hide tags read as one lowercase list, commas or spaces, a leading minus dropped', () => {
@@ -119,13 +104,6 @@ test('typed hide tags read as one lowercase list, commas or spaces, a leading mi
   assert.deepEqual(tagList(undefined), [])
 })
 
-test('a zerochan count means something only for one plain tag, since its filters leave the count as it was', () => {
-  assert.equal(zero.counts?.('orla_starling'), true)
-  assert.equal(zero.counts?.('orla_starling dimension:huge'), false)
-  assert.equal(zero.counts?.('orla_starling transparent_background'), false)
-  assert.equal(dan.counts, undefined, 'the boorus count every query they are asked')
-})
-
 test('hidden kinds are told by tag, in every site spelling, and none hides nothing', () => {
   const post = { tags: ['pip_(starfall)', 'comic', 'line_art', 'solo'] }
   assert.deepEqual(hidden(post, ['comic', 'sketch']), ['comic', 'line_art'])
@@ -134,8 +112,8 @@ test('hidden kinds are told by tag, in every site spelling, and none hides nothi
 })
 
 test('the advanced settings read back with their defaults: every site, nothing hidden, no filter', () => {
-  assert.deepEqual(siteSet(undefined), ['danbooru', 'konachan', 'yande.re', 'zerochan'])
-  assert.deepEqual(siteSet('zerochan bogus'), ['zerochan'])
+  assert.deepEqual(siteSet(undefined), ['danbooru', 'konachan', 'yande.re'])
+  assert.deepEqual(siteSet('yande.re bogus'), ['yande.re'])
   assert.deepEqual(kindSet(undefined), [])
   assert.deepEqual(kindSet('none'), [])
   assert.deepEqual(kindSet('chibi comic'), ['comic', 'chibi'])
@@ -311,13 +289,29 @@ test('the url builders pass the tags through as given, rating included', () => {
   }
 })
 
+test('a danbooru account is asked for by a name, a number or a profile link, and off stops the asking', () => {
+  const { read, want, whoUrl, who } = DANBOORU_ACCOUNT
+  assert.deepEqual(want(' 4242 '), { id: '4242' })
+  assert.deepEqual(want('https://shima.donmai.us/users/4242?tab=posts'), { id: '4242' })
+  assert.deepEqual(want('paper boat'), { name: 'paper_boat' })
+  assert.equal(want('https://shima.donmai.us/profile'), undefined)
+  assert.equal(want('x'), undefined)
+  assert.deepEqual([read('off'), read('0'), read('paper_boat'), read('007')], ['off', '', '', '7'])
+  assert.equal(new URL(whoUrl('https://d.test', { name: 'paper_boat' })).searchParams.get('search[name]'), 'paper_boat')
+  assert.equal(new URL(whoUrl('https://d.test', { id: '4242' })).pathname, '/users/4242.json')
+  const found = { id: 4242, name: 'paper_boat', created_at: '2021-03-04T05:06:07.000-05:00' }
+  assert.deepEqual(who(JSON.stringify([found])), { id: '4242', name: 'paper_boat', joined: '2021' })
+  assert.deepEqual(who(JSON.stringify(found)), who(JSON.stringify([found])))
+  assert.equal(who('[]'), undefined)
+})
+
 test('danbooru is searched on shima, the name of its own that networks blocking the main one let through', () => {
   assert.equal(new URL(dan.postsUrl('x', 0)).host, 'shima.donmai.us')
 })
 
 test('a chosen list is cut to what each site can OR: its budget, or one where it cannot OR', () => {
   assert.deepEqual(pickedNames(dan, ['a', 'b', 'c']), ['a', 'b'])
-  assert.deepEqual(pickedNames(zero, ['a', 'b']), ['a'])
+  assert.deepEqual(pickedNames({ ors: false, tagBudget: 3 }, ['a', 'b']), ['a'])
   assert.deepEqual(pickedNames(yande, ['a', 'b', 'c']), ['a', 'b', 'c'])
   assert.deepEqual(pickedNames(kona, ['a', 'b', 'c']), ['a', 'b', 'c'])
 })
@@ -430,7 +424,6 @@ test('parseCounts reads the number danbooru answers a count query with', () => {
 test('postRef turns a pasted post page, a site:id or a bare number into one post to jump to', () => {
   assert.deepEqual(postRef('https://yande.re/post/show/200001', dan), { site: yande, id: 200001 })
   assert.deepEqual(postRef('https://danbooru.donmai.us/posts/12000001', yande), { site: dan, id: 12000001 })
-  assert.deepEqual(postRef('https://zerochan.net/3200001', dan), { site: zero, id: 3200001 })
   assert.deepEqual(postRef('konachan:244200', dan), { site: kona, id: 244200 })
   assert.deepEqual(postRef('7100001', dan), { site: dan, id: 7100001 })
   assert.equal(postRef('orla_(starfall)', dan), undefined)
@@ -497,9 +490,9 @@ test('a post takes from danbooru only the credits it lacks, one role at a time',
     }),
   )
 
-  const [zc] = parseZerochan(JSON.stringify({ items: [{ id: 5, width: 800, height: 1200, md5: 'bb', tags: [] }] }))
+  const [bare] = parseMoebooru(JSON.stringify([listed({ id: 5, md5: 'bb', tags: '', source: '' })]))
   lend(
-    [...posts, ...(zc ? [zc] : [])],
+    [...posts, ...(bare ? [bare] : [])],
     parseLent(
       JSON.stringify([
         {
@@ -522,7 +515,7 @@ test('a post takes from danbooru only the credits it lacks, one role at a time',
     [{ artist: ['paperboat'], character: ['orla'], copyright: [] }, 'https://x.com/a/status/1'],
   )
   assert.deepEqual(
-    [zc?.named, zc?.source],
+    [bare?.named, bare?.source],
     [{ artist: ['inkwell'], character: [], copyright: ['glass_arcade'] }, 'https://pixiv.net/3'],
   )
 })
@@ -549,43 +542,9 @@ test('a pixiv file or old illust link is credited as the artwork page it came fr
   }
 })
 
-test('a zerochan post page names its artist, cast and series by tag type, with its uploader and day', () => {
-  const page = `
-    <script type="application/ld+json">{ "datePublished": "2026-07-29T19:49:12+00:00" }</script>
-    <ul id="tags">
-      <li class="mangaka" data-tag="Inkwell" title="Added by user4127" data-user="user4127"><a>Inkwell</a></li>
-      <li class="character primary" data-tag="Wren Tidewell" data-user="user4127"><a>Wren Tidewell</a></li>
-      <li class="character" data-tag="Pip &#128008; &#99999999;" data-user="user4127"><a>Pip</a></li>
-      <li class="series fav" data-tag="Moon;Tide" data-user="user4127"><a>Moon;Tide</a></li>
-      <li class="game" data-tag="Night Parade &amp; Friends" data-user="user4127"><a>Night Parade</a></li>
-      <li class="theme" data-tag="Red Skirt" data-user="user4127"><a>Red Skirt</a></li>
-      <li class="source" data-tag="Fanart" data-user="user4127"><a>Fanart</a></li>
-    </ul>
-    <script>var uploader = {
-      name: 'user4127',
-      status: 2,
-    }</script>`
-
-  assert.deepEqual(parseZerochanPage(page), {
-    named: {
-      artist: ['inkwell'],
-      character: ['wren_tidewell', 'pip_\u{1f408}_&#99999999;'],
-      copyright: ['moon;tide', 'night_parade_&_friends'],
-    },
-    source: '',
-    owner: 'user4127',
-    posted: '2026-07-29',
-  })
-  assert.deepEqual(parseZerochanPage(''), {
-    named: { artist: [], character: [], copyright: [] },
-    source: '',
-    owner: '',
-  })
-})
-
 test('a file danbooru also holds is fetched from its cdn, and a list that named no file takes that one', () => {
   const [moe] = parseMoebooru(JSON.stringify([listed({ id: 1, md5: 'aa', tags: 'x' })]))
-  const [zc] = parseZerochan(JSON.stringify({ items: [{ id: 5, width: 800, height: 1200, md5: 'bb', tags: [] }] }))
+  const [bare] = parseMoebooru(JSON.stringify([listed({ id: 5, md5: 'bb', tags: 'y', file_url: '' })]))
 
   const lent = parseLent(
     JSON.stringify([
@@ -595,7 +554,7 @@ test('a file danbooru also holds is fetched from its cdn, and a list that named 
   )
 
   lend(
-    [moe, zc].filter((p) => p !== undefined),
+    [moe, bare].filter((p) => p !== undefined),
     lent,
   )
   assert.deepEqual(moe?.mirror, {
@@ -603,7 +562,7 @@ test('a file danbooru also holds is fetched from its cdn, and a list that named 
     preview: 'https://cdn.donmai.us/360x360/aa/00/aa.jpg',
   })
   assert.equal(moe?.file, 'https://x/7.png', 'the post keeps its own file')
-  assert.deepEqual([zc?.file, zc?.ext], ['https://cdn.donmai.us/original/bb/00/bb.jpg', 'jpg'])
+  assert.deepEqual([bare?.file, bare?.ext], ['https://cdn.donmai.us/original/bb/00/bb.jpg', 'jpg'])
 })
 
 test('the files to borrow for go to danbooru as one md5 list', () => {
@@ -621,82 +580,10 @@ test('parseTagList reads a moebooru tag search as completions with their post co
   )
 })
 
-test('zerochan names its tags in words, so they are read as tags, and nudity makes a post questionable', () => {
-  const [plain, nude] = parseZerochan(
-    JSON.stringify({
-      items: [
-        {
-          id: 3200001,
-          width: 2000,
-          height: 3805,
-          md5: 'cd77',
-          tag: 'Orla Starling',
-          tags: ['Orla Starling', 'Solo', 'Transparent Background'],
-        },
-        { id: 1, width: 900, height: 900, md5: 'ee', tag: 'Orla Starling', tags: ['Nude'] },
-      ],
-    }),
-  )
-
-  assert.deepEqual(plain?.tags, ['orla_starling', 'solo', 'transparent_background'])
-  assert.deepEqual([plain?.solo, plain?.file, plain?.ext], [true, '', ''], 'a list names no file')
-  assert.equal(plain?.preview, 'https://s1.zerochan.net/Orla.Starling.600.3200001.jpg')
-  assert.deepEqual([plain && rated(zero, plain), nude && rated(zero, nude)], [true, false])
-
-  const [detail] = parseZerochan(
-    JSON.stringify({
-      id: 3200001,
-      width: 2000,
-      height: 3805,
-      hash: 'cd77',
-      primary: 'Orla Starling',
-      full: 'https://static.zerochan.net/Orla.Starling.full.3200001.png',
-      tags: ['Solo'],
-    }),
-  )
-
-  assert.deepEqual(
-    [detail?.file, detail?.ext, detail?.md5],
-    ['https://static.zerochan.net/Orla.Starling.full.3200001.png', 'png', 'cd77'],
-  )
-  assert.deepEqual(parseZerochan('{ }'), [])
-})
-
-test('zerochan takes its words joined by plus in the path, extra tags after a comma, and sorts by favourites for score', () => {
-  const plain = new URL(zero.postsUrl('wren_tidewell', 0))
-  assert.equal(plain.pathname, '/wren+tidewell')
-  assert.deepEqual(
-    [plain.searchParams.get('p'), plain.searchParams.get('s'), plain.searchParams.get('l')],
-    ['1', 'id', '100'],
-  )
-  const best = new URL(zero.postsUrl('wren_tidewell transparent_background order:fav', 2))
-  assert.equal(best.pathname, '/wren+tidewell,transparent+background')
-  assert.deepEqual([best.searchParams.get('p'), best.searchParams.get('s')], ['3', 'fav'])
-  assert.equal(zero.rate(['safe']), '', 'zerochan has no rating to ask for')
-  assert.equal(parseZerochanCount('<description>Zerochan has 84,051 Orla Starling anime images'), 84051)
-})
-
-test('a zerochan file is looked for as jpg first, or png first when the post is a cutout', () => {
-  const [photo, cut] = parseZerochan(
-    JSON.stringify({
-      items: [
-        { id: 7, tag: 'Pip Lantern', tags: [] },
-        { id: 8, tag: 'Pip Lantern', tags: ['Transparent Background'] },
-      ],
-    }),
-  )
-
-  assert.deepEqual(photo && zero.guesses?.(photo), [
-    'https://static.zerochan.net/Pip.Lantern.full.7.jpg',
-    'https://static.zerochan.net/Pip.Lantern.full.7.png',
-  ])
-  assert.equal(cut && zero.guesses?.(cut)[0], 'https://static.zerochan.net/Pip.Lantern.full.8.png')
-})
-
 test("a redirect keeps the query the target left off, and keeps the target's own", () => {
   assert.equal(
-    redirected('https://www.zerochan.net/orla?json=&l=100', 'https://www.zerochan.net/Orla+Starling'),
-    'https://www.zerochan.net/Orla+Starling?json=&l=100',
+    redirected('https://yande.re/post.json?tags=orla&limit=100', 'https://yande.re/post/index.json'),
+    'https://yande.re/post/index.json?tags=orla&limit=100',
   )
   assert.equal(redirected('https://a.test/x?q=1', '/y?z=2'), 'https://a.test/y?z=2')
 })
@@ -727,13 +614,6 @@ test('find fetches only web addresses, wherever an answer or a redirect points',
   }
 })
 
-test('a page with no end to its list tags still reads in a moment', () => {
-  const spent = cpuClock()
-  const found = parseZerochanPage('<li class="mangaka" '.repeat(40_000))
-  assert.ok(spent() < 2000)
-  assert.deepEqual(found.named.artist, [])
-})
-
 test('a file past the most find keeps is refused before it fills memory', async () => {
   const fetched = spyOn(globalThis, 'fetch').mockImplementation(
     Object.assign(async () => new Response('x', { headers: { 'content-length': String(2 ** 40) } }), { preconnect }),
@@ -744,19 +624,6 @@ test('a file past the most find keeps is refused before it fills memory', async 
       fetchBytes(SITES[0] as Site, 'https://cdn.test/a.png', new AbortController().signal),
       /sent a file over 256 MB/,
     )
-  } finally {
-    fetched.mockRestore()
-  }
-})
-
-test('a tag zerochan does not know lists nothing instead of failing the search', async () => {
-  const fetched = spyOn(globalThis, 'fetch').mockImplementation(
-    Object.assign(async () => new Response('{ }', { status: 404 }), { preconnect }),
-  )
-
-  try {
-    assert.deepEqual(await fetchPosts(zero, 'nobody_here', 0, new AbortController().signal), [])
-    await assert.rejects(fetchPosts(yande, 'x', 0, new AbortController().signal), /yande\.re answered 404/)
   } finally {
     fetched.mockRestore()
   }

@@ -1,11 +1,10 @@
 import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { profilesOf } from '../core/artists.ts'
-import { extension, parseSuggestions, parseTagList, type Suggestion } from '../core/booru-parse.ts'
+import { parseSuggestions, parseTagList, type Suggestion } from '../core/booru-parse.ts'
 import { SITES } from '../core/booru-sites.ts'
-import { accountOf, AGENT, agentFor, type Credit, PAGE, type Post, type Site } from '../core/booru-terms.ts'
+import { accountOf, AGENT, agentFor, PAGE, type Post, type Site, type Wanted, type Who } from '../core/booru-terms.ts'
 import {
-  credit,
   lend,
   LENDER,
   type Lent,
@@ -14,7 +13,6 @@ import {
   parseLent,
   parseRelated,
   sourcePage,
-  uncredited,
 } from '../core/booru.ts'
 import { need } from '../core/need.ts'
 import { pngHead } from '../core/png.ts'
@@ -245,15 +243,7 @@ function statusOf(error: unknown): unknown {
 }
 
 async function listed(site: Site, url: string, signal: AbortSignal): Promise<string> {
-  try {
-    return await answerOf(site, await get(site, url, signal))
-  } catch (error) {
-    if (site.missing !== undefined && statusOf(error) === site.missing) {
-      return ''
-    }
-
-    throw error
-  }
+  return answerOf(site, await get(site, url, signal))
 }
 
 export async function fetchPosts(site: Site, tags: string, page: number, signal: AbortSignal): Promise<Post[]> {
@@ -270,8 +260,18 @@ export async function fetchPost(site: Site, id: number, signal: AbortSignal): Pr
   return found
 }
 
-export async function fetchCredits(site: Site, id: number, signal: AbortSignal): Promise<Credit | undefined> {
-  return site.credits?.(await listed(site, site.pageUrl(id), signal))
+export async function fetchWho(site: Site, wanted: Wanted, signal: AbortSignal): Promise<Who | undefined> {
+  const account = need(site.account, 'an account to look up')
+
+  try {
+    return account.who(await listed(site, account.whoUrl(site.origin, wanted), signal))
+  } catch (error) {
+    if (statusOf(error) === 404) {
+      return undefined
+    }
+
+    throw error
+  }
 }
 
 export async function fetchLent(
@@ -324,33 +324,6 @@ async function fetchArtistUrls(
   }
 
   return found
-}
-
-export async function locate(
-  site: Site,
-  post: Post,
-  signal: AbortSignal,
-): Promise<ReturnType<typeof pngHead> | undefined> {
-  if (post.file || !site.guesses) {
-    return undefined
-  }
-
-  for (const url of site.guesses(post)) {
-    try {
-      const response = await get(site, url, signal, { headers: { Range: `bytes=0-${HEAD}` } })
-      const head = pngHead(await firstBytes(response, HEAD + 1))
-      post.file = url
-      post.ext = extension(url)
-
-      return head
-    } catch (error) {
-      if (signal.aborted || statusOf(error) !== 404) {
-        throw error
-      }
-    }
-  }
-
-  throw new Error(`${site.name} keeps no png or jpg of ${post.id}`)
 }
 
 export async function fetchSuggestions(prefix: string, signal: AbortSignal): Promise<Suggestion[]> {
@@ -440,16 +413,6 @@ export async function postCredit(site: Site, id: number, signal: AbortSignal): P
   if (site !== LENDER && post.md5) {
     try {
       lend([post], await fetchLent([post.md5], signal))
-    } catch {}
-  }
-
-  if (uncredited(site, post)) {
-    try {
-      const found = await fetchCredits(site, post.id, signal)
-
-      if (found) {
-        credit(post, found)
-      }
     } catch {}
   }
 

@@ -138,7 +138,7 @@ function LeadStepper({ cast }: { cast: Theme[] }) {
             class="flex max-w-full items-baseline gap-1.5 overflow-hidden whitespace-nowrap"
           >
             <b data-text="name" class="min-w-0 truncate font-mono text-sm leading-4.5 font-semibold" />
-            <span class="flex-none text-xs leading-4.5 text-(--fg)/40">·</span>
+            <i class="size-0.75 flex-none self-center rounded-full bg-(--fg)/40" />
             <span data-text="work" class="min-w-0 shrink-1000 truncate text-xs leading-4.5 text-(--fg)/70" />
           </span>
           <RadioGroup variant="dot" label="try a character">

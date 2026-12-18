@@ -5,16 +5,14 @@ export interface CastMember {
   name: string
   face: number
   scale: number
-  stand: number
-  edge: number
   ink: readonly [number, number]
 }
 
 export const CAST: readonly CastMember[] = [
-  { name: 'hatsune-miku', face: 1061 / 756, scale: 1, stand: 0.92, edge: 286 / 756, ink: [426, 1388] },
-  { name: 'femme-soule', face: 770 / 756, scale: 1, stand: 1.1, edge: 120 / 756, ink: [456, 1384] },
-  { name: 'souryuu-asuka-langley', face: 930 / 756, scale: 1, stand: 1, edge: 172 / 756, ink: [521, 1311] },
-  { name: 'izumi-konata', face: 935 / 756, scale: 1, stand: 0.887, edge: 95 / 756, ink: [277, 1367] },
+  { name: 'hatsune-miku', face: 1061 / 756, scale: 1, ink: [426, 1388] },
+  { name: 'femme-soule', face: 770 / 756, scale: 1, ink: [456, 1384] },
+  { name: 'souryuu-asuka-langley', face: 930 / 756, scale: 1, ink: [521, 1311] },
+  { name: 'izumi-konata', face: 935 / 756, scale: 1, ink: [277, 1367] },
 ]
 
 export interface StickerCredit {

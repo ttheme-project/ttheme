@@ -46,6 +46,7 @@ type Search = { before: string | null; chose: boolean }
 class LeadShowcase extends HTMLElement {
   #leads: Theme[] = []
   #worn: Theme | null = null
+  #coming: Theme | null = null
   #looking: string | null = null
   #search: Search | null = null
   #cycle: Cycle = { stage: 'off' }
@@ -77,15 +78,20 @@ class LeadShowcase extends HTMLElement {
 
   #turn(by: number) {
     const count = this.#leads.length
-    const theme = this.#leads[(Math.max(this.#at, 0) + by + count) % count]
+    const from = this.#leads.findIndex((lead) => lead.name === (this.#coming ?? this.#worn)?.name)
+    const theme = this.#leads[from < 0 ? (by > 0 ? 0 : count - 1) : (from + by + count) % count]
 
     if (count < 2 || !theme) return
     choose(theme)
     announce(phrase`wearing ${theme.name}`)
   }
 
+  #zoom = () => {
+    this.#hero?.toggleAttribute('data-zoomed', (window.visualViewport?.scale ?? 1) > 1)
+  }
+
   #down = (event: PointerEvent) => {
-    const skipped = (event.target as Element).closest(SWIPE_SKIP)
+    const skipped = (event.target as Element).closest(SWIPE_SKIP) || this.#hero?.hasAttribute('data-zoomed')
 
     this.#touch = event.pointerType === 'touch' && event.isPrimary && !skipped ? [event.clientX, event.clientY] : null
   }
@@ -250,6 +256,8 @@ class LeadShowcase extends HTMLElement {
     hero?.addEventListener('pointerdown', this.#down)
     hero?.addEventListener('pointerup', this.#up)
     hero?.addEventListener('pointercancel', this.#drop)
+    window.visualViewport?.addEventListener('resize', this.#zoom)
+    this.#zoom()
 
     if (hero) {
       this.#view = new IntersectionObserver(([entry]) => this.#away((entry?.intersectionRatio ?? 0) < IN_VIEW), {
@@ -305,6 +313,7 @@ class LeadShowcase extends HTMLElement {
     this.#hero?.removeEventListener('pointerdown', this.#down)
     this.#hero?.removeEventListener('pointerup', this.#up)
     this.#hero?.removeEventListener('pointercancel', this.#drop)
+    window.visualViewport?.removeEventListener('resize', this.#zoom)
     this.#hero?.removeEventListener('focusin', this.#focus)
     this.#credits?.removeEventListener('pointerenter', this.#creditEnter)
     this.#credits?.removeEventListener('pointerleave', this.#creditLeave)
@@ -393,6 +402,7 @@ class LeadShowcase extends HTMLElement {
   #advance() {
     const next = this.#leads[(this.#at + 1) % this.#leads.length] as Theme
 
+    this.#coming = next
     fadeThrough(() => this.#draw(next))
   }
 
@@ -406,7 +416,14 @@ class LeadShowcase extends HTMLElement {
     if (this.#search) this.#search.chose = true
     this.#rest()
 
-    if (theme.name !== this.#worn?.name) fadeThrough(() => this.#draw(theme))
+    if (theme.name === this.#worn?.name) {
+      this.#coming = null
+
+      return
+    }
+
+    this.#coming = theme
+    fadeThrough(() => this.#draw(theme))
   }
 
   #wipe(from: Theme, to: Theme) {
@@ -455,6 +472,8 @@ class LeadShowcase extends HTMLElement {
     const before = this.#worn
 
     this.#worn = theme
+
+    if (this.#coming?.name === theme.name) this.#coming = null
 
     if (before && !still) this.#wipe(before, theme)
     show(theme)

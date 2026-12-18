@@ -58,7 +58,7 @@ export function LeadWorld({ stickers }: { stickers: Record<string, string> }) {
             height="756"
             decoding="async"
             fetchpriority={at === 0 ? 'high' : undefined}
-            style={`--face:${member.face.toFixed(4)};--scale:${member.scale.toFixed(4)};--stand:${member.stand.toFixed(4)};--edge:${member.edge.toFixed(4)}`}
+            style={`--face:${member.face.toFixed(4)};--scale:${member.scale.toFixed(4)}`}
           />
         ))}
       </div>
@@ -127,10 +127,14 @@ function LeadStepper({ cast }: { cast: Theme[] }) {
           <Icon node={ChevronLeft} class="size-5" />
         </Button>
         <div class="flex min-w-0 flex-1 flex-col items-center gap-0.5">
-          <span aria-hidden="true" translate="no" class="flex max-w-full items-baseline gap-1.5 whitespace-nowrap">
-            <b data-text="name" class="flex-none font-mono text-sm leading-4.5 font-semibold" />
+          <span
+            aria-hidden="true"
+            translate="no"
+            class="flex max-w-full items-baseline gap-1.5 overflow-hidden whitespace-nowrap"
+          >
+            <b data-text="name" class="min-w-0 truncate font-mono text-sm leading-4.5 font-semibold" />
             <span class="flex-none text-xs leading-4.5 text-(--fg)/40">·</span>
-            <span data-text="work" class="min-w-0 truncate text-xs leading-4.5 text-(--fg)/70" />
+            <span data-text="work" class="min-w-0 shrink-1000 truncate text-xs leading-4.5 text-(--fg)/70" />
           </span>
           <RadioGroup variant="dot" label="try a character">
             {cast.map((theme, at) => (

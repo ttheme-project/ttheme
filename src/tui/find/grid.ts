@@ -361,7 +361,6 @@ interface Host {
   credits: Credits
   paint: Paint
   paste: () => void
-  asks: (setting: string) => void
   turn: (key: string) => void
   leave: () => void
 }
@@ -376,7 +375,6 @@ export class GridKeys {
   private readonly credits: Credits
   private readonly paint: Paint
   private readonly paste: () => void
-  private readonly asks: (setting: string) => void
   private readonly turn: (key: string) => void
   private readonly leave: () => void
 
@@ -390,7 +388,6 @@ export class GridKeys {
     this.credits = host.credits
     this.paint = host.paint
     this.paste = host.paste
-    this.asks = host.asks
     this.turn = host.turn
     this.leave = host.leave
   }
@@ -474,15 +471,7 @@ export class GridKeys {
   }
 
   private openSettings(key: string): void {
-    const wanted = this.boards.wanted()
-
-    if (key === 'a' && wanted) {
-      this.asks(wanted)
-
-      return
-    }
-
-    this.settings.open(key === 'a')
+    this.settings.open(key === 'a', this.boards.wanted())
     this.paint.draw()
   }
 }

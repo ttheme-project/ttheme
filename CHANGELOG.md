@@ -4,9 +4,8 @@
 
 - Only `tab` and `shift+tab` switch between Preview, Browse and Config. `←` `→` no longer leave Preview, and `←` no longer leaves Browse's list of marketplaces; in Preview they open and close a work, as in Browse and init's list.
 - Config groups its settings by type: General, Appearance, Interface, Network, find's Sites, Filters, Quality and Results, and Advanced, and `pgup` `pgdn` jump a section. From 100 columns on, the sections stay listed on the left and the middle shows the one you are in, and where the window has room the Help box sits at the bottom. Settings read more plainly too: **Palette notice**, **Edge** (sticker or cut), **Key labels**, **Site addresses**, and in find **Hide content**, **Hide kinds**, **Start with**, **Duplicates**, **Remove background** and **Danbooru ID**.
-
-- find no longer searches zerochan, which asked every request to carry your zerochan username and often failed to answer a search. **Zerochan username** is gone from the settings.
-- find asks for your danbooru account the first time you open it, in a box that takes your username, your user number or your profile's address. It looks the account up and shows its name before you save, so a mistyped number never goes out as someone else's. **Skip** leaves danbooru out and stops the asking; opening the danbooru tab asks again, and **Danbooru ID** in Config holds the number.
+- find no longer searches zerochan, which asked every request to carry your zerochan username and often failed to answer a search. **Zerochan username** is gone from the settings. A palette from a marketplace leaves its zerochan pictures out; one of your own that names a zerochan picture needs that `[[picture]]` taken out before `ttheme edit` or `ttheme share` take it again.
+- find asks for your danbooru account the first time you open it, in a box that takes your username, your user number or your profile's address. It looks the account up and shows its name and number before you save, so a mistyped number does not go out as someone else's; where danbooru stops the lookup, a number is saved as typed. **Skip** leaves danbooru out and stops the asking; opening the danbooru tab asks again, and **Danbooru ID** in Config holds the number.
 
 ## 1.2.134
 

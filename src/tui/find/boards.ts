@@ -130,6 +130,7 @@ export class Boards {
   private aheading = false
   private readonly pages = new Map<string, Promise<Post[]>>()
   private showing?: Board
+  private dismissed?: string
 
   private readonly view: Owns<BoardsView>
   private readonly grid: () => Grid
@@ -187,6 +188,10 @@ export class Boards {
 
   wanted(): string | undefined {
     return this.board.wants
+  }
+
+  dismiss(): void {
+    this.dismissed = this.board.key
   }
 
   still(): void {
@@ -358,6 +363,7 @@ export class Boards {
   }
 
   async turn(): Promise<void> {
+    this.dismissed = undefined
     this.forget()
     const known = this.boards.get(this.boardKey)
 
@@ -411,6 +417,7 @@ export class Boards {
     const shut = this.sites().filter(unsigned)
     const asked = this.sites().filter((site) => !unsigned(site))
     const told = this.site() ? shut : shut.filter(undecided)
+    const off = shut.filter((site) => !told.includes(site))
 
     const plans = asked.flatMap((site) => {
       const query = this.tags.query(site)
@@ -422,6 +429,7 @@ export class Boards {
 
     const notes = [
       ...told.flatMap((site) => asking(site) ?? []),
+      ...(plans.length === 0 && off.length > 0 ? [say.leftOut(off.map((site) => site.name).join(', '))] : []),
       ...plans.flatMap(({ notes }) => notes),
       ...(missing.length > 0 ? [say.noTagOn(this.entry.name, missing.map((site) => site.name).join(', '))] : []),
     ]
@@ -433,7 +441,7 @@ export class Boards {
       board.state = 'resting'
     }
 
-    if (plans.length === 0 && told.length > 0) {
+    if (plans.length === 0 && shut.length > 0) {
       board.error = board.note
       this.tell({ text: board.note ?? '', tone: 'error' })
     }
@@ -490,7 +498,12 @@ export class Boards {
   private prompt(board: Board): void {
     const site = this.site()
 
-    if (board === this.board && board.wants && (!site || site.account?.setting === board.wants)) {
+    if (
+      board === this.board &&
+      board.wants &&
+      board.key !== this.dismissed &&
+      (!site || site.account?.setting === board.wants)
+    ) {
       this.asks(board.wants)
     }
   }

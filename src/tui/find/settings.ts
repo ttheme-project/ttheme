@@ -237,8 +237,10 @@ export class Settings {
     }
   }
 
-  open(advanced: boolean): void {
-    this.view.panel = { at: pageOf(this.view.settings, advanced)[0] ?? 0, advanced }
+  open(advanced: boolean, name?: string): void {
+    const named = SETTINGS.findIndex((setting) => setting.name === name)
+    const at = named >= 0 && Boolean(SETTINGS[named]?.advanced) === advanced ? named : undefined
+    this.view.panel = { at: at ?? pageOf(this.view.settings, advanced)[0] ?? 0, advanced }
     this.recount()
   }
 

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { arch, platform, release } from 'node:os'
 import pkg from '../../package.json' with { type: 'json' }
 import { SITES } from '../core/booru-sites.ts'
-import { unsigned } from '../core/booru-terms.ts'
+import { undecided } from '../core/booru-terms.ts'
 import { detectTerminal, editorOf, isTerminal, type Terminal } from '../core/terminals.ts'
 import { selectIt } from '../messages/clip.ts'
 import {
@@ -143,7 +143,7 @@ function wiredLine(homes: Homes): string {
 
 function neededLine(): string | undefined {
   const missing = SITES.flatMap((site) =>
-    site.account && unsigned(site) ? [missingSetting(site.account.setting, site.name)] : [],
+    undecided(site) && site.account ? [missingSetting(site.account.setting, site.name)] : [],
   )
 
   return missing.length > 0 ? missing.join('  ') : undefined

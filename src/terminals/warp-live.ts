@@ -8,7 +8,7 @@ import { mark } from '../core/trace.ts'
 import { writeAtomic } from '../store/edits.ts'
 import { readInstalled, worn } from '../store/installed.ts'
 import type { Homes } from '../store/paths.ts'
-import { modeFor } from '../store/wiring.ts'
+import { modeFor, settingValue } from '../store/wiring.ts'
 import { type WarpLook, type WarpPicture, warpTheme, warpThemeFile } from './emit/warp.ts'
 import { colorless } from './osc.ts'
 import type { Live } from './terminal.ts'
@@ -89,7 +89,8 @@ export function warpLive(env: Env, tty: boolean, homes: Homes, home = homedir())
   const views: string[] = []
   const own = env.TTHEME_WARP_WEARS ?? worn(readInstalled(homes))
   const mode = modeFor(homes)
-  const picture = pictureOf(dir, own && warpInstalled(dir, own, mode))
+  const hidden = settingValue(homes, 'TTHEME_BG') === 'off'
+  const picture = hidden ? undefined : pictureOf(dir, own && warpInstalled(dir, own, mode))
   let settle: NodeJS.Timeout | undefined
   let known: NodeJS.Timeout | undefined
 
@@ -137,7 +138,7 @@ export function warpLive(env: Env, tty: boolean, homes: Homes, home = homedir())
   return {
     slots: [],
     paint: (entry) => {
-      if (entry.name === own) {
+      if (entry.name === own && !hidden) {
         show(entry, warpInstalled(dir, entry.name, mode))
       } else if (picture) {
         show(entry, undefined, picture)

@@ -6,7 +6,7 @@ import { inert } from '../core/text.ts'
 import { stem as fileStem } from '../core/theme.ts'
 import { listing, writeAtomic } from '../store/edits.ts'
 import { LOOK_SEP, lookName } from '../store/looks.ts'
-import { CONF_FIT, CONF_IMAGE, CONF_INCLUDE, CONF_OPACITY, CONF_OPTIONAL, CONF_POSITION } from './conf.ts'
+import { CONF_FIT, CONF_HIDDEN, CONF_IMAGE, CONF_INCLUDE, CONF_OPACITY, CONF_OPTIONAL, CONF_POSITION } from './conf.ts'
 import { canRemoveBackground } from './cutout.ts'
 import { coloringOf, edgeLine, type Picture, type Rack, readText } from './store.ts'
 
@@ -72,6 +72,7 @@ function imageLines(dir: string, picture: Picture): string[] {
     `${CONF_OPACITY} = ${picture.opacity}`,
     `${CONF_INCLUDE} = ${CONF_OPTIONAL}${picture.stem}.tune.conf`,
     `${CONF_INCLUDE} = ${CONF_OPTIONAL}${picture.stem}.off.conf`,
+    `${CONF_INCLUDE} = ${CONF_OPTIONAL}${CONF_HIDDEN}`,
   ]
 }
 

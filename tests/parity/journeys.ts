@@ -963,6 +963,50 @@ export const JOURNEYS: Journey[] = [
     },
   },
   {
+    id: 'pictures-off',
+    about:
+      'with Pictures off every palette shows without its picture: a new tab on the default palette and a painted tab alike',
+    async run(p) {
+      p.config(': ${TTHEME_BG:=off}')
+      await p.cli('sync')
+      const a = await p.open()
+      await p.look('new', { want: 'ttheme-project@ttheme/lucky-star/izumi-konata', unpainted: true, picture: 'none' })
+      await p.type(a, 'ttheme use kita-ikuyo')
+      await p.look('used', { want: 'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo', picture: 'none' })
+    },
+  },
+  {
+    id: 'pictures-config',
+    about: 'Pictures off saved in the Config tab takes the picture off every open tab, painted or not',
+    async run(p) {
+      const a = await p.open()
+      const b = await p.open()
+      await p.type(b, 'ttheme use kita-ikuyo')
+      await p.launch(b, 'ttheme')
+      await p.keys(b, 'alt-c', 'pgdn', 'down', 'down', 'right', 'enter', '1s')
+      await p.quit(b)
+      await p.look('painted', { want: 'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo', picture: 'none' })
+      await p.focus(a)
+      await p.look('unpainted', {
+        want: 'ttheme-project@ttheme/lucky-star/izumi-konata',
+        unpainted: true,
+        picture: 'none',
+      })
+    },
+  },
+  {
+    id: 'pictures-back',
+    about: 'Pictures on again in the Config tab gives a tab the picture it had before Pictures went off',
+    async run(p) {
+      const a = await p.open()
+      await p.type(a, 'ttheme use kita-ikuyo')
+      await p.launch(a, 'ttheme')
+      await p.keys(a, 'alt-c', 'pgdn', 'down', 'down', 'right', 'enter', '1s', 'left', 'enter', '1s')
+      await p.quit(a)
+      await p.look('back', { want: 'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo' })
+    },
+  },
+  {
     id: 'mode',
     about: 'light mode saved in the Config tab reaches every tab, painted or not, and new tabs',
     async run(p) {

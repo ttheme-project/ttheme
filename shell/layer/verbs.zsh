@@ -181,7 +181,7 @@ __tt_switch() {
 
 __tt_config() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
-  local blur sticker tab tint mode
+  local blur sticker tab tint mode pics
   if [[ ! -e $TTHEME_CONFIG ]]; then
     mkdir -p ${TTHEME_CONFIG:h} || return 1
     __tt_put $TTHEME_CONFIG "$TTHEME_CONFIG_TEMPLATE"
@@ -191,9 +191,14 @@ __tt_config() {
   tab=${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_TAB_PALETTE:='*}
   tint=${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_TAB_COLOR:='*}
   mode=${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_MODE:='*}
+  pics=${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_BG:='*}
   ${=${VISUAL:-${EDITOR:-vi}}} $TTHEME_CONFIG || return
   [[ ${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_BG_BLUR:='*} == "$blur" && ${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_BG_STICKER:='*} == "$sticker" ]] || __tt_redraw
-  [[ ${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_TAB_PALETTE:='*} == "$tab" && ${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_TAB_COLOR:='*} == "$tint" ]] || { __tt_cli sync && __tt_reload }
+  if [[ ${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_BG:='*} != "$pics" ]]; then
+    __tt_cli sync && __tt_reload && (( $+functions[__tt_bg_refresh] )) && __tt_bg_refresh $TTHEME_ORDER
+  elif [[ ${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_TAB_PALETTE:='*} != "$tab" || ${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_TAB_COLOR:='*} != "$tint" ]]; then
+    __tt_cli sync && __tt_reload
+  fi
   if [[ ${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_MODE:='*} != "$mode" ]]; then
     __tt_resync here
     print -r -- "Open tabs take the new mode, and every tab the other settings at its next prompt ($TTHEME_CONFIG)"
@@ -223,7 +228,6 @@ __tt_mode() {
 
 __tt_preset() {
   local was=$TTHEME_STARTUP
-  local -a before=("")
   if (( ! $# )); then
     if [[ -t 0 && -t 1 ]]; then
       __tt_preview hub "" config
@@ -232,18 +236,15 @@ __tt_preset() {
     fi
     return
   fi
-  zstat -F %s.%N -A before +mtime -- $TTHEME_DATA/backgrounds/images.json 2>/dev/null
   __tt_cli preset "$@" || return
-  __tt_preset_done "$was" "$before[1]"
+  __tt_preset_done "$was"
 }
 
 __tt_preset_done() {
-  local -a after=("")
   __tt_reload
   __tt_fresh here
   [[ -z $1 && -n $TTHEME_STARTUP ]] && __tt_active && __tt_resume
-  zstat -F %s.%N -A after +mtime -- $TTHEME_DATA/backgrounds/images.json 2>/dev/null
-  [[ $after[1] == "$2" ]] || { (( $+functions[__tt_bg_refresh] )) && __tt_bg_refresh $TTHEME_ORDER }
+  (( $+functions[__tt_bg_refresh] )) && __tt_bg_refresh $TTHEME_ORDER
   return 0
 }
 

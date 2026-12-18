@@ -228,7 +228,7 @@ __tt_preview() {
   zmodload -F zsh/datetime p:EPOCHREALTIME 2>/dev/null
   zmodload -F zsh/zselect b:zselect 2>/dev/null
   [[ $functions[TRAPURG] == *__tt_urged* ]] && trap '' URG
-  local mode=$1 pdir=${2:-$PWD} pvstart=${3-} hubwas="" pvimgat=""
+  local mode=$1 pdir=${2:-$PWD} pvstart=${3-} hubwas=""
   local -i hub=0 hubleft=0 vchk=0 vwarn=0 vnew=0 vgood=0 vspin=0 pvupdate=0 pvpreset=0 pvdone=0
   local vline=""
   [[ $mode == hub ]] && hub=1
@@ -386,7 +386,7 @@ __tt_preview() {
       (( ${#bgedit} + ${#bgswap} )) && [[ -n ${TTHEME_PALETTE[$cn]} ]] && { __tt_shown "$cn" && __tt_reload }
     fi
     if (( pvpreset )); then
-      __tt_preset_done "${hubwas%% *}" "$pvimgat"
+      __tt_preset_done "${hubwas%% *}"
     elif (( hubleft )); then
       __tt_installs_done "$hubwas"
     fi

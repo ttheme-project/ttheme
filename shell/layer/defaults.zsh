@@ -19,6 +19,8 @@
 
 : ${TTHEME_KEYS:=auto}
 
+: ${TTHEME_BG:=on}
+
 : ${TTHEME_BG_BLUR:=0}
 
 : ${TTHEME_BG_STICKER:=on}

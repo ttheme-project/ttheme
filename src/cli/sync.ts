@@ -9,7 +9,7 @@ import { owned, publisherOf, stem, type Theme } from '../core/theme.ts'
 import { reloads, writeFile } from '../messages/terminals.ts'
 import { retint } from '../pictures/backdrop.ts'
 import { type ProfileBackground, readBackdrop } from '../pictures/conf.ts'
-import { backgroundsDir, freshenConfs, freshenLooks, paintFor } from '../pictures/store.ts'
+import { backgroundsDir, freshenConfs, freshenLooks, hidePictures, paintFor } from '../pictures/store.ts'
 import { forgetAppearance, knowAppearance } from '../store/appearance.ts'
 import { available, nameOf, nearest, type View, viewOf, writeKept } from '../store/available.ts'
 import { compileZsh, editUserFile, listing, relink, restoreUserFile, symlinked, writeAtomic } from '../store/edits.ts'
@@ -20,7 +20,7 @@ import { type DataHome, type Homes, ttShell } from '../store/paths.ts'
 import { activePreset } from '../store/presets.ts'
 import { marketplacesOf } from '../store/sources.ts'
 import { readTone, tunedNames } from '../store/tone.ts'
-import { modeFor, modeSetting } from '../store/wiring.ts'
+import { modeFor, modeSetting, settingValue } from '../store/wiring.ts'
 import { ownedIn, readText, themeFiles, tilde } from '../terminals/common.ts'
 import { wirings } from '../terminals/index.ts'
 import { settingsFor } from '../terminals/terminal.ts'
@@ -192,6 +192,7 @@ export function sync(
   retint(homes.dataHome, new Map(entries.map((entry) => [entry.name, paintFor(entry)])))
   freshenConfs(homes.dataHome)
   freshenLooks(homes.dataHome, pinnedLooks(homes.configHome))
+  hidePictures(homes.dataHome, settingValue(homes, 'TTHEME_BG') === 'off')
   writeKept(homes.dataHome, kept)
   const ctx = context(homes, entries, state, home, host, view.mode)
   const out = writer(ctx)

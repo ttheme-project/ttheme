@@ -79,6 +79,11 @@ __tt_hear() {
 
 __tt_warp_value() {
   setopt localoptions extendedglob
+  if [[ $TTHEME_BG == off ]]; then
+    local -A plain=(${=TTHEME_WARP_PLAIN})
+    local file=${plain[${${1//@/--}//\//--}]}
+    [[ -n $file && -r $TTHEME_WARP_THEMES/$file ]] && { __tt_warp_ref $file $1; return }
+  fi
   local -a files=($TTHEME_WARP_THEMES/ttheme-${${1//@/--}//\//--}.${TTHEME_MODE_WORN:-dark}.[0-9a-f](#c8).yaml(Nom))
   (( ${#files} )) || { REPLY=""; return 1 }
   __tt_warp_ref ${files[1]:t} $1

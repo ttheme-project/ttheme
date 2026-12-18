@@ -92,7 +92,7 @@ __tt_pv_want() {
   REPLY=""
   if [[ $screen == edit ]]; then
     __tt_pv_shows $tename
-  elif [[ -n $an ]]; then
+  elif [[ -n $an && $TTHEME_BG != off ]]; then
     __tt_pv_shows $an
   fi
   return 0

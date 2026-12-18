@@ -94,6 +94,10 @@ export const CONFIG_SETTINGS = {
     doc: "# key symbols in ttheme's screens: auto draws ⌃ ⌥ ⇧ on a Mac and ctrl+ elsewhere and over ssh, where the keyboard may not be a Mac's; mac or text picks one (default auto)",
     default: 'auto',
   },
+  TTHEME_BG: {
+    doc: "# background pictures: on shows each palette's picture behind the text, off shows its colors alone in every tab and in ttheme's try-on, while Preview's picture panel and find still show pictures; changing it reaches every open tab (default on)",
+    default: 'on',
+  },
   TTHEME_BG_BLUR: {
     doc: '# soften the background pictures behind the text: a blur radius in screen pixels, 0 keeps them sharp; changing it draws every picture again (default 0)',
     default: '0',
@@ -231,6 +235,7 @@ export const SETTING_NAMES = Object.keys(CONFIG_SETTINGS)
 
 export const SHARED_SETTINGS: readonly (keyof typeof CONFIG_SETTINGS)[] = [
   'TTHEME_MODE',
+  'TTHEME_BG',
   'TTHEME_BG_BLUR',
   'TTHEME_BG_STICKER',
   'TTHEME_BG_COLORS',

@@ -207,7 +207,7 @@ __tt_bg_refresh() {
 __tt_pv_bg_open() {
   bgcw=0 bgch=0 bginc="" bgrel=0 bgmx=0 bgmy=0 bganchor=0 TTHEME_BG_FAILED=()
   local REPLY
-  __tt_bg_shown && bginc=$REPLY
+  [[ $TTHEME_BG != off ]] && __tt_bg_shown && bginc=$REPLY
   (( TTHEME_TMUX )) && return 0
   __tt_bg_cells
   TTHEME_TYPED=

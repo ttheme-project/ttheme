@@ -7,7 +7,7 @@ export function TabMark({
 }: {
   colors?: readonly string[]
   on?: boolean
-  size?: 'tab' | 'fit' | 'pick'
+  size?: 'tab' | 'pick'
 }) {
   return (
     <i

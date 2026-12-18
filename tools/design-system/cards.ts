@@ -521,37 +521,18 @@ const cards: Card[] = [
       const sort = cut(pages.markets, 'aria-label="sort"')
       const view = cut(pages.markets, 'aria-label="view"')
       const cast = ofWork('evangelion').slice(0, 3)
-      const { paint } = await imp('lib/themes.ts')
-      const fit = await ui.RadioGroup({
-        variant: 'fit',
-        label: 'terminal tabs',
-        class: 'flex-none',
-        children: (
-          await Promise.all(
-            cast.map((theme: Any, at: number) =>
-              ui.RadioGroupItem({
-                variant: 'fit',
-                name: 'lead-tab',
-                value: theme.name,
-                checked: at === 0,
-                children: `<i aria-hidden="true" class="size-1.5 flex-none rounded-full forced-color-adjust-none" style="background:${paint(theme, (shade: Any) => shade.cursor)}"></i><span translate="no">${theme.name}</span>`,
-              }),
-            ),
-          )
-        ).join(''),
-      })
-      const wear = await ui.RadioGroup({
-        variant: 'wear',
+      const dot = await ui.RadioGroup({
+        variant: 'dot',
         label: 'try a character',
         children: (
           await Promise.all(
             cast.map((theme: Any, at: number) =>
               ui.RadioGroupItem({
-                variant: 'wear',
-                name: 'lead-pill',
+                variant: 'dot',
+                name: 'lead-pick',
                 value: theme.name,
                 checked: at === 0,
-                children: `<span style="${wearStyle(theme)}" class="contents"><i aria-hidden="true"></i><span translate="no">${theme.name}</span></span>`,
+                children: `<span class="sr-only" translate="no">${theme.name}</span>`,
               }),
             ),
           )
@@ -566,9 +547,8 @@ const cards: Card[] = [
         ${cell('underline (browse: sort, view)', `<div style="display:flex;justify-content:flex-end;align-items:flex-end">${sort}${view.replace('class="', 'class="flex-none pl-6 ')}</div>`)}
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px">
           ${cell('tab (a window’s own palette: the workspace’s views)', windowed(`<div style="display:flex">${tab}</div>`))}
-          ${cell('fit (the landing’s terminal tabs)', windowed(`<div style="display:flex">${fit}</div>`))}
-        </div>
-        ${cell('wear (the landing’s “try a character”)', `<div data-lead-pills style="max-width:640px">${wear}</div>`)}`),
+          ${cell('dot (the landing’s “try a character”)', windowed(`<div style="display:flex;justify-content:center">${dot}</div>`))}
+        </div>`),
       )
     },
   },
@@ -764,7 +744,6 @@ const cards: Card[] = [
       return page(`<div style="display:grid;grid-template-columns:300px 1fr;gap:40px;align-items:start">
         ${col(`
           ${cell('TabMark colors={markColors(theme)}: off, then on', await marks('tab'))}
-          ${cell('size="fit": the landing window’s tabs', await marks('fit'))}
           ${cell('size="pick": a character pill or card', await marks('pick'))}
         `)}
         ${col(`

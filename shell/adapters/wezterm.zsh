@@ -1,6 +1,7 @@
 source "$TTHEME_CODE/adapters/_bg.zsh"
 
-typeset -g TTHEME_WEZTERM_SHOWN="" TTHEME_WEZTERM_VIEW=""
+__tt_keep TTHEME_WEZTERM_SHOWN
+typeset -g TTHEME_WEZTERM_VIEW=""
 
 __tt_keepable() { (( ${TTHEME_TERMINALS[(Ie)wezterm]} )) }
 

@@ -16,8 +16,10 @@ changes until you confirm.
    ttheme requires Node.js `>=22` and zsh, which macOS ships, with bunx too. It
    asks a few questions, lists every file it will change, and writes nothing
    until you say yes. ttheme then updates itself in the background and keeps
-   every setting you made. Run `init` again and it asks only the questions it has
-   not asked before, and `init --prompt` asks them all again from your choices.
+   every setting you made, and a tab opened before an update moves to the new
+   version at its next prompt. Run `init` again and it asks only the questions
+   it has not asked before, and `init --prompt` asks them all again from your
+   choices.
 
    See [Terminal Support](../reference/terminals.md) for the terminals it wires.
 

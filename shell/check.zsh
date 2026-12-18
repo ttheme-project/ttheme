@@ -2402,4 +2402,36 @@ out=$(PATH=$XDG_CONFIG_HOME/fakebin:$PATH HTTPS_PROXY=http://proxy.invalid:3128 
   ( __tt_terminal_shape "$bad;1" ) 2>/dev/null
   [[ ! -e $ran && ! -e $TTHEME_STATE_DIR/terminal-app.window ]] || { print -u2 "Terminal.app's window shape took an answer that is not two numbers"; exit 1 }
 ) || exit 1
+zsh -f <<'EOF' || exit 1
+source $XDG_DATA_HOME/ttheme/ttheme.zsh
+snap() {
+  local n h k
+  reply=()
+  for n in ${(ko)functions[(I)(__tt_*|ttheme|TRAPURG)]}; do reply+=("function $n ${functions[$n]}"); done
+  for n in ${(ko)parameters[(I)(TTHEME_*|__tt_*)]}; do reply+=("$(typeset -p $n)"); done
+  for h in chpwd precmd preexec zshexit; do reply+=("hook $h ${(P)${:-${h}_functions}}"); done
+  reply+=("widgets ${(j: :)${(o)${(M)${(f)"$(zle -la)"}:#__tt_*}}}" "zle hooks ${(M)${(f)"$(zstyle -L 'zle-*')"}:#*__tt_*}")
+  for k in emacs viins vicmd; do reply+=("keys $k ${(j: :)${(o)${(M)${(f)"$(bindkey -M $k)"}:#* __tt_*}}}"); done
+}
+__tt_hook
+snap
+first=("${reply[@]}")
+prior=($TTHEME_PRIOR) kept=($TTHEME_KEPT)
+precmd_functions+=(__tt_withdrawn)
+__tt_unload
+left=(${(k)functions[(I)(__tt_*|ttheme)]} ${(M)${(f)"$(zle -la)"}:#__tt_*} ${(M)${(f)"$(zstyle -L 'zle-*')"}:#*__tt_*})
+[[ ${functions[TRAPURG]-} == *__tt_* ]] && left+=(TRAPURG)
+for k in emacs viins vicmd; do left+=(${(M)${(f)"$(bindkey -M $k)"}:#* __tt_*}); done
+for n in ${(k)parameters[(I)(TTHEME_*|__tt_*)]}; do
+  [[ $n == TTHEME_PRIOR || ${parameters[$n]} == *export* ]] || (( ${prior[(Ie)$n]} || ${kept[(Ie)$n]} )) || left+=($n)
+done
+(( ! ${#left} )) || { print -u2 "unloading the layer left behind what loading it made: ${(j:, :)left}"; exit 1 }
+TTHEME_SWAPPING=1
+source $XDG_DATA_HOME/ttheme/ttheme.zsh || { print -u2 "the layer did not load again over the one it unloaded"; exit 1 }
+unset TTHEME_SWAPPING
+(( ${precmd_functions[(Ie)__tt_withdrawn]} )) && { print -u2 "a hook whose function the new layer lacks outlived the swap"; exit 1 }
+__tt_hook
+snap
+[[ ${(F)reply} == ${(F)first} ]] || { print -u2 "the layer loaded again over itself differs from the one first loaded:"; print -u2 -l -- ${${reply:|first}[1,8]}; exit 1 }
+EOF
 print "shell layer ok — ${#TTHEME_PALETTE} palettes, adapter=$adapter"

@@ -1,0 +1,23 @@
+name: Docs
+description: A docs page that is hard to follow, wrong or missing something
+labels: [documentation]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The page's address on ttheme.dev, for example /docs/guide/use.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What was hard to follow
+      description: The part that lost you, was wrong or left something out, quoted if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: How it could read
+      description: A rewrite or what you expected to find there, if you have one.

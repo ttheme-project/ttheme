@@ -24,6 +24,7 @@ An update used to leave every open tab on the version it started with, so `tthem
 - Picking a color in the palette editor and on the site's builder leaves the rest of the sample at full strength; the `w` key and the builder's "Show where it's used" switch, which faded what did not use the color, are gone. The editor still underlines where the color is used, and the builder still lists it.
 - Undo and redo on the site's builder (⌘Z, ⇧⌘Z) work with a Korean or other non-Latin input source on, as ⌘K already did.
 - A tab opened before an update moves to the new version at its next prompt and keeps its palette, its pins and everything in the shell, where `ttheme` used to stop with "Open a new terminal". The prompt no longer announces the update either.
+- Every docs page on the site opens with a note that the docs are still being reviewed, and its "Help with the Docs" link opens a new Docs issue form with the page filled in, to say what was hard to follow.
 
 ## 1.2.133
 

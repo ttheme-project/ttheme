@@ -56,10 +56,6 @@ export function noticeLink(site: string, url: string): string {
   return `Why ${site} asks (forum #${url.split('/').at(-1) ?? ''})`
 }
 
-export function forgotName(): string {
-  return 'Forgot your name?'
-}
-
 export function noPost(site: string, id: number): string {
   return `${site} has no post ${id}`
 }

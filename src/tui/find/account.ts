@@ -42,8 +42,7 @@ function accountDialog(ask: AccountAsk, cols: number): string[] {
   const row = (content: string) => boxed(p, content, w)
   const room = w - 6
   const ink = slotFg(ask.siteAnsi)
-  const forgot = say.forgotName()
-  const shown = cut(say.profileLink(ask.site, new URL(ask.link).host), room - columns(forgot) - 3)
+  const shown = cut(say.profileLink(ask.site, new URL(ask.link).host), room - 2)
 
   const linkTo = (url: string, text: string) =>
     zone({ kind: 'link', url } satisfies FindSpot, `${ink}${MARKS.link} ${linked(text, url)}${FG_RESET}`, LOOKS.bold)
@@ -75,7 +74,7 @@ function accountDialog(ask: AccountAsk, cols: number): string[] {
     ...field.map((line) => row(`  ${line}`)),
     row(`  ${told(ask, p, ink, room)}`),
     row(''),
-    row(`  ${p.dim(forgot)} ${link}`),
+    row(`  ${link}`),
     row(''),
     row(`${' '.repeat(Math.max(0, Math.floor((w - 2 - columns(buttons)) / 2)))}${buttons}`),
     row(''),

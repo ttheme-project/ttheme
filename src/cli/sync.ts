@@ -82,7 +82,9 @@ function context(homes: Homes, entries: PaletteEntry[], state: Installed, home: 
   const themes = entries.map(toTheme)
   const pinned = looksOf(homes.configHome, themes)
   const backdrops = backdropsOf(homes.dataHome, [...themes, ...pinned], home)
-  const looks = pinned.filter((look) => backdrops.has(look.name))
+  const hidden = settingValue(homes, 'TTHEME_BG') === 'off'
+  const confs = new Set(hidden ? listing(backgroundsDir(homes.dataHome)) : [])
+  const looks = pinned.filter((look) => backdrops.has(look.name) || confs.has(`${stem(look.name)}.conf`))
 
   return { ...now(homes, state, home, mode), entries, themes, looks, backdrops, host }
 }

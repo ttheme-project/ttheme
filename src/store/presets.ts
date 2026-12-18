@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, renameSync, rmSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { isRecord, textAt } from '../core/record.ts'
 import { writeAtomic } from './edits.ts'
@@ -7,6 +7,12 @@ import { type Homes, ttState } from './paths.ts'
 export const DEFAULT_PRESET = 'default'
 
 const NAME = /^[a-z0-9][a-z0-9_-]{0,31}$/
+
+const CONFIG_FILE = 'config.zsh'
+
+const PINS_FILE = 'pins'
+
+const STARTUP_FILE = 'startup.json'
 
 export type PresetHomes = Pick<Homes, 'configHome' | 'stateHome'>
 
@@ -33,6 +39,10 @@ export function presetDir(configHome: string, preset: string): string {
 
 export function activePath(stateHome: Homes['stateHome']): string {
   return join(ttState(stateHome), 'preset')
+}
+
+function switchPath(stateHome: Homes['stateHome']): string {
+  return join(ttState(stateHome), 'preset.was')
 }
 
 function isDir(path: string): boolean {
@@ -72,15 +82,15 @@ export function activePreset(homes: PresetHomes): string {
 }
 
 export function configPath(homes: PresetHomes, preset?: string): string {
-  return join(presetDir(homes.configHome, preset ?? activePreset(homes)), 'config.zsh')
+  return join(presetDir(homes.configHome, preset ?? activePreset(homes)), CONFIG_FILE)
 }
 
 export function pinsPath(homes: PresetHomes, preset?: string): string {
-  return join(presetDir(homes.configHome, preset ?? activePreset(homes)), 'pins')
+  return join(presetDir(homes.configHome, preset ?? activePreset(homes)), PINS_FILE)
 }
 
 export function startupPath(configHome: string, preset: string): string {
-  return join(presetDir(configHome, preset), 'startup.json')
+  return join(presetDir(configHome, preset), STARTUP_FILE)
 }
 
 export function readStartup(configHome: string, preset: string): Startup {
@@ -100,13 +110,17 @@ export function readStartup(configHome: string, preset: string): Startup {
   }
 }
 
-export function writeStartup(configHome: string, preset: string, start: Startup): void {
+function startupText(start: Startup): string {
   const doc = {
     ...(start.startup ? { startup: start.startup } : {}),
     ...(start.off ? { off: true } : {}),
   }
 
-  const text = `${JSON.stringify(doc, null, 2)}\n`
+  return `${JSON.stringify(doc, null, 2)}\n`
+}
+
+export function writeStartup(configHome: string, preset: string, start: Startup): void {
+  const text = startupText(start)
   const path = startupPath(configHome, preset)
 
   if (!existsSync(path) || readFileSync(path, 'utf8') !== text) {
@@ -122,14 +136,42 @@ export function makePreset(
   from = activePreset(homes),
 ): void {
   const pins = pinsPath(homes, from)
+  const making = join(presetsDir(homes.configHome), `.${preset}.${process.pid}`)
+  rmSync(making, { recursive: true, force: true })
 
-  writeAtomic(configPath(homes, preset), config)
+  try {
+    writeAtomic(join(making, CONFIG_FILE), config)
 
-  if (existsSync(pins)) {
-    writeAtomic(pinsPath(homes, preset), readFileSync(pins))
+    if (existsSync(pins)) {
+      writeAtomic(join(making, PINS_FILE), readFileSync(pins))
+    }
+
+    writeAtomic(join(making, STARTUP_FILE), startupText(start))
+    renameSync(making, presetDir(homes.configHome, preset))
+  } catch (error) {
+    rmSync(making, { recursive: true, force: true })
+    throw error
+  }
+}
+
+export function switchingFrom(homes: PresetHomes): string | undefined {
+  let name: string
+
+  try {
+    name = readFileSync(switchPath(homes.stateHome), 'utf8').trim()
+  } catch {
+    return undefined
   }
 
-  writeStartup(homes.configHome, preset, start)
+  return isPresetName(name) && hasPreset(homes.configHome, name) ? name : DEFAULT_PRESET
+}
+
+export function beginSwitch(homes: PresetHomes, from: string): void {
+  writeAtomic(switchPath(homes.stateHome), `${from}\n`)
+}
+
+export function endSwitch(homes: PresetHomes): void {
+  rmSync(switchPath(homes.stateHome), { force: true })
 }
 
 export function usePreset(homes: PresetHomes, preset: string): void {

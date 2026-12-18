@@ -4,6 +4,7 @@ import { CONFIG_SETTINGS } from '../../store/wiring.ts'
 import { HUB_SWITCH } from '../hub.ts'
 import { type Effect, fieldsFor, type Name } from './fields.ts'
 import { Config } from './model.ts'
+import { panel } from './panel.ts'
 import { configTopics } from './topics.ts'
 import type { ConfigOptions } from './types.ts'
 
@@ -239,5 +240,106 @@ test('yes saves before it leaves for the tab asked for', async () => {
 
   assert.deepEqual(saves, [{ pairs: [['TTHEME_MODE', 'light']], effects: ['sync'] }])
   assert.equal(model.next(), HUB_SWITCH + 2)
+  model.stop()
+})
+
+function presets(
+  used: string[],
+  switched: { written: boolean; note?: string } = { written: true },
+): NonNullable<ConfigOptions['presets']> {
+  return {
+    rows: () => [
+      { name: 'default', summary: 'dark' },
+      { name: 'outside', summary: 'light' },
+    ],
+    check: () => undefined,
+    use: (name) => {
+      used.push(name)
+
+      return Promise.resolve(switched)
+    },
+    drop: () => ({ written: true }),
+  }
+}
+
+test('saving while New preset is picked but not named keeps the preset on and saves the rest', async () => {
+  const used: string[] = []
+  const { model, saves, press, to } = config({}, { presets: presets(used) })
+  to('TTHEME_PRESET')
+  press('right', 'right')
+  assert.equal(model.valueOf('TTHEME_PRESET'), '+')
+
+  to('TTHEME_MODE')
+  press('left', 'enter')
+  await model.idle()
+
+  assert.deepEqual(saves, [{ pairs: [['TTHEME_MODE', 'light']], effects: ['sync'] }])
+  assert.deepEqual(used, [])
+  assert.equal(model.valueOf('TTHEME_PRESET'), 'default')
+  assert.equal(model.values.dirty(), false)
+  assert.equal(model.state, 'active')
+  model.stop()
+})
+
+test('a preset that fails to switch keeps the settings saved before it as saved', async () => {
+  const used: string[] = []
+  const { model, saves, press, to } = config({}, { presets: presets(used, { written: false, note: 'no room' }) })
+  to('TTHEME_MODE')
+  press('left')
+  to('TTHEME_PRESET')
+  press('right', 'enter')
+  await model.idle()
+
+  assert.equal(saves.length, 1)
+  assert.deepEqual(used, ['outside'])
+  assert.deepEqual(model.values.pairs(), [['TTHEME_PRESET', 'outside']])
+  assert.equal(model.notice?.tone, 'error')
+  assert.equal(model.state, 'active')
+  model.stop()
+})
+
+test('the arrows step off a typed preset name to its neighbors', () => {
+  const { model, press, to } = config({}, { presets: presets([]) })
+  to('TTHEME_PRESET')
+  press('right', 'right', 'enter', ...'trip'.split(''), 'enter')
+  assert.equal(model.valueOf('TTHEME_PRESET'), 'trip')
+
+  press('right')
+  assert.equal(model.valueOf('TTHEME_PRESET'), '+')
+
+  press('enter', ...'trip'.split(''), 'enter', 'left')
+  assert.equal(model.valueOf('TTHEME_PRESET'), 'outside')
+  model.stop()
+})
+
+test('a preset name being typed shows in the panel at every width, with its error', () => {
+  const { model, press, to } = config({}, { presets: { ...presets([]), check: () => 'not a name' } })
+  to('TTHEME_PRESET')
+  press('right', 'right', 'enter', ...'trip'.split(''))
+  const field = model.focusedField()
+  assert.ok(field)
+
+  assert.ok(panel(model.shownOf(field), 60, 30, true).some((line) => line.includes('trip█')))
+
+  press('enter')
+  assert.ok(panel(model.shownOf(field), 60, 30, true).some((line) => line.includes('not a name')))
+  model.stop()
+})
+
+test('the header and the saved note name the file a setting went to while a preset is on', async () => {
+  const { model, press, to } = config(
+    {},
+    { presets: presets([]), presetPath: '~/.config/ttheme/presets/outside/config.zsh' },
+  )
+
+  to('TTHEME_MODE')
+  assert.equal(model.fileOf(model.focusedField()), '~/.config/ttheme/presets/outside/config.zsh')
+
+  to('TTHEME_SORT')
+  assert.equal(model.fileOf(model.focusedField()), '~/.config/ttheme/config.zsh')
+
+  press('right', 'enter')
+  await model.idle()
+  assert.ok(model.notice?.text.endsWith(' ~/.config/ttheme/config.zsh'))
   model.stop()
 })

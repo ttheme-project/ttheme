@@ -354,8 +354,18 @@ export function ticked(field: Field, chosen: readonly string[]): string {
   return kept.length > 0 ? kept.join(' ') : (field.none ?? '')
 }
 
-export function stepped(field: Field, value: string, step: -1 | 1): string {
+function valuesOf(field: Field, value: string): string[] {
   const values = field.choices.map((choice) => choice.value)
+
+  if (field.name !== PRESET || value === NEW_PRESET || values.includes(value)) {
+    return values
+  }
+
+  return values.flatMap((one) => (one === NEW_PRESET ? [value, one] : [one]))
+}
+
+export function stepped(field: Field, value: string, step: -1 | 1): string {
+  const values = valuesOf(field, value)
   const at = values.indexOf(value)
 
   if (at !== -1) {
@@ -369,7 +379,7 @@ export function stepped(field: Field, value: string, step: -1 | 1): string {
 }
 
 export function cycled(field: Field, value: string): string {
-  const values = field.choices.map((choice) => choice.value)
+  const values = valuesOf(field, value)
   const at = values.indexOf(value)
 
   return values[(at + 1) % values.length] ?? value

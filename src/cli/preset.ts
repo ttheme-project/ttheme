@@ -8,7 +8,18 @@ import { type Host, systemHost } from '../store/host.ts'
 import { type Installed, presetStartup, readInstalled, worn } from '../store/installed.ts'
 import { pinCount } from '../store/looks.ts'
 import { type Homes, homesOf } from '../store/paths.ts'
-import { activePreset, hasPreset, isPresetName, makePreset, presetNames, usePreset } from '../store/presets.ts'
+import {
+  activePreset,
+  beginSwitch,
+  endSwitch,
+  hasPreset,
+  isPresetName,
+  makePreset,
+  presetNames,
+  type Startup,
+  switchingFrom,
+  usePreset,
+} from '../store/presets.ts'
 import { modeSetting, presetConfig, settingValue } from '../store/wiring.ts'
 import type { Pointed } from '../terminals/types.ts'
 import { pending } from '../tui/pending.ts'
@@ -54,14 +65,22 @@ export interface Switched {
   pointed: ReadonlyMap<Wired, Pointed>
 }
 
+function startingOn(state: Installed, start: Startup): Installed {
+  const { startup: _startup, off: _off, ...rest } = state
+
+  return { ...rest, ...start }
+}
+
 export async function switchPreset(homes: Homes, preset: string, host: Host = systemHost()): Promise<Switched> {
-  const was = activePreset(homes)
-  const before = readInstalled(homes)
+  const was = switchingFrom(homes) ?? activePreset(homes)
+  const before = startingOn(readInstalled(homes), presetStartup(homes.configHome, was))
   const manifest = readMarketplaces(homes)
+  beginSwitch(homes, was)
   usePreset(homes, preset)
+  let after: Installed
 
   try {
-    const after = readInstalled(homes)
+    after = readInstalled(homes)
     settle(homes, after, host)
     const wait = pending(drawing())
 
@@ -74,12 +93,17 @@ export async function switchPreset(homes: Homes, preset: string, host: Host = sy
     } finally {
       wait.done()
     }
-
-    return { before, after, pointed: commit(homes, manifest, before, after, false, host) }
   } catch (error) {
     usePreset(homes, was)
+    settle(homes, before, host)
+    endSwitch(homes)
     throw error
   }
+
+  const pointed = commit(homes, manifest, before, after, false, host)
+  endSwitch(homes)
+
+  return { before, after, pointed }
 }
 
 export function switchedLines(homes: Homes, preset: string, { before, after, pointed }: Switched): string[] {
@@ -106,7 +130,7 @@ export async function runPreset(asked: string | undefined): Promise<number> {
 
   const active = activePreset(homes)
 
-  if (asked === active) {
+  if (asked === active && switchingFrom(homes) === undefined) {
     console.log(msg.alreadyOn(asked))
 
     return EXIT.unchanged

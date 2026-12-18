@@ -1688,3 +1688,44 @@ test('installed.json keeps every field it holds through a write and a read', () 
   writeInstalled(homes, state)
   assert.deepEqual(readInstalled(homes), state)
 })
+
+test('a pinned picture keeps its look in the zsh table while Pictures is off, so the tab gets that picture back', () => {
+  const home = fixture()
+  const homes = homesAt(home)
+  const name = 'ttheme-project@ttheme/orla'
+  const dir = join(ttData(homes.dataHome), 'backgrounds')
+  mkdirSync(dir, { recursive: true })
+  mkdirSync(join(home, 'ttheme'), { recursive: true })
+
+  writeFileSync(
+    join(dir, 'ttheme-project--ttheme--orla.b2.png'),
+    encodeRgba({ width: 2, height: 1, data: new Uint8Array([255, 255, 255, 255, 255, 255, 255, 0]) }),
+  )
+
+  const picture = {
+    key: 'b2',
+    stem: 'ttheme-project--ttheme--orla.b2',
+    fill: 'ttheme-project--ttheme--orla.b2.png',
+    opacity: 0.3,
+  }
+
+  writeFileSync(
+    join(dir, 'images.json'),
+    JSON.stringify({ version: 1, palettes: { [name]: { active: 'b2', pictures: [picture] } } }),
+  )
+
+  writeFileSync(join(home, 'ttheme', 'pins'), `/work  ${name}:b2\n`)
+  const state: Installed = { terminals: ['ghostty'], palettes: [name] }
+
+  const looks = () =>
+    /^typeset -gA TTHEME_LOOK=\(\n(.*)\n\)$/m.exec(
+      readFileSync(join(ttShell(homes.dataHome), 'start.zsh'), 'utf8'),
+    )?.[1] ?? ''
+
+  sync(homes, manifest, state)
+  assert.match(looks(), /^ {2}ttheme-project@ttheme\/orla:b2 /)
+
+  writeFileSync(join(home, 'ttheme', 'config.zsh'), ': ${TTHEME_BG:=off}\n')
+  sync(homes, manifest, state)
+  assert.match(looks(), /^ {2}ttheme-project@ttheme\/orla:b2 /)
+})

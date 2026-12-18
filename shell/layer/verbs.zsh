@@ -231,6 +231,7 @@ __tt_preset() {
   local was=$TTHEME_STARTUP
   if (( ! $# )); then
     if [[ -t 0 && -t 1 ]]; then
+      __tt_paints || { __tt_unpainted && __tt_paints } || return 1
       __tt_preview hub "" config
     else
       __tt_cli preset

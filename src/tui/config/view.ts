@@ -110,7 +110,7 @@ function searchText(c: View): string {
 function heading(c: View, width: number): string {
   const left = ` ${c.p.bold(say.heading())} ${c.p.dim(`(${counts(c)})`)}`
 
-  return spread(left, c.p.dim(c.path), width)
+  return spread(left, c.p.dim(c.fileOf(c.focusedField())), width)
 }
 
 function railLines(c: View, room: number): string[] {

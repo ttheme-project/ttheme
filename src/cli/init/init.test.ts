@@ -20,8 +20,9 @@ import { readBundled, readMarketplaces } from '../../store/available.ts'
 import type { Host } from '../../store/host.ts'
 import type { Installed } from '../../store/installed.ts'
 import { homesOf, ttCache, ttData, ttShell, ttState, ttTerminals } from '../../store/paths.ts'
+import { makePreset, usePreset } from '../../store/presets.ts'
 import { renamedState } from '../../store/rename.ts'
-import { MANAGED, withSetting } from '../../store/wiring.ts'
+import { MANAGED, presetTemplate, withSetting } from '../../store/wiring.ts'
 import { sync } from '../sync.ts'
 import { applyUninstall, planUninstall } from '../uninstall.ts'
 import { startingMode } from './ask.ts'
@@ -260,6 +261,32 @@ test('init writes the mode it was given, and every palette is worn in it from th
   assert.equal(worn(), 'light')
   applyInit(planUpgrade(installedState(paths) as Installed, paths))
   assert.equal(worn(), 'light')
+})
+
+test('init asked for a mode while a preset is on writes it into that preset before the first table', () => {
+  const paths = makeFixture()
+  const ember = 'ttheme-project@ttheme/ember'
+
+  const worn = () => {
+    const [, background, foreground] =
+      /^ {2}ttheme-project@ttheme\/ember +"(#[0-9a-f]{6}) (#[0-9a-f]{6})/m.exec(
+        readFileSync(join(ttShell(paths.dataHome), 'palettes.zsh'), 'utf8'),
+      ) ?? []
+
+    return modeOf({ background: background as string, foreground: foreground as string })
+  }
+
+  applyInit(planInit(options({ palettes: [ember] }), paths))
+  makePreset(paths, 'outside', { startup: ember }, presetTemplate())
+  usePreset(paths, 'outside')
+  applyInit(planInit(options({ palettes: [ember], mode: 'light' }), paths))
+
+  assert.equal(worn(), 'light')
+  assert.match(
+    readFileSync(join(paths.configHome, 'ttheme', 'presets', 'outside', 'config.zsh'), 'utf8'),
+    /^: \$\{TTHEME_MODE:=light\}$/m,
+  )
+  assert.match(readFileSync(join(paths.configHome, 'ttheme', 'config.zsh'), 'utf8'), /^# : \$\{TTHEME_MODE:=dark\}$/m)
 })
 
 test('setting it up again starts the mode question on the mode it had, a first init on system where a terminal follows the system or the portal names a side', () => {

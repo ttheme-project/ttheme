@@ -81,8 +81,8 @@ window has room, the Help box sits at the bottom, above the keys.
   reaches them all, as one changed with `ttheme config` does.
 - A setting your shell sets itself, exported or assigned in `.zshrc`, wins
   over the file: Config shows it as from shell and leaves it alone. **Mode**,
-  **Blur**, **Edge** and **Colors** come from the file alone, so Config
-  changes them whatever the shell sets.
+  **Pictures**, **Blur**, **Edge** and **Colors** come from the file alone, so
+  Config changes them whatever the shell sets.
 
 ## This Tab, New Tabs and the Default
 

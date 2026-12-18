@@ -81,8 +81,9 @@ __tt_warp_value() {
   setopt localoptions extendedglob
   if [[ $TTHEME_BG == off ]]; then
     local -A plain=(${=TTHEME_WARP_PLAIN})
-    local file=${plain[${${1//@/--}//\//--}]}
-    [[ -n $file && -r $TTHEME_WARP_THEMES/$file ]] && { __tt_warp_ref $file $1; return }
+    local pal=${1%:*}
+    local file=${plain[${${pal//@/--}//\//--}]}
+    [[ -n $file && -r $TTHEME_WARP_THEMES/$file ]] && { __tt_warp_ref $file $pal; return }
   fi
   local -a files=($TTHEME_WARP_THEMES/ttheme-${${1//@/--}//\//--}.${TTHEME_MODE_WORN:-dark}.[0-9a-f](#c8).yaml(Nom))
   (( ${#files} )) || { REPLY=""; return 1 }
@@ -388,9 +389,10 @@ __tt_warp_tick() {
     fi
   fi
   zstat -F %s.%N -A at +mtime -- $TTHEME_HOME/shell/start.zsh 2>/dev/null && [[ $at[1] != "$TTHEME_PALETTES_AT" ]] && __tt_palettes_load
+  __tt_reconfig
   (( came )) && __tt_warp_poke
   [[ -n $TTHEME_WARP_ID && -r $TTHEME_WARP_TABS/$TTHEME_WARP_ID ]] && rec=(${=${"$(<$TTHEME_WARP_TABS/$TTHEME_WARP_ID)"}})
-  line="$TTHEME_WARP_ID ${rec[1,4]}"
+  line="$TTHEME_WARP_ID ${rec[1,4]} $TTHEME_BG"
   [[ "$line $TTHEME_PALETTES_AT" == "$TTHEME_WARP_LAST" ]] && return 0
   TTHEME_WARP_LAST="$line $TTHEME_PALETTES_AT"
   (( $#rec )) && __tt_warp_line $rec[1,4] && __tt_warp_wear "$REPLY"

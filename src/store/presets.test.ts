@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -9,12 +9,16 @@ import { type Homes, homesOf } from './paths.ts'
 import {
   activePath,
   activePreset,
+  beginSwitch,
   configPath,
   DEFAULT_PRESET,
   dropPreset,
+  endSwitch,
+  hasPreset,
   makePreset,
   pinsPath,
   presetNames,
+  switchingFrom,
   usePreset,
 } from './presets.ts'
 import { moveNames } from './rename.ts'
@@ -124,4 +128,40 @@ test("every preset's pins name looks, and a rename reaches every preset", () => 
     readFileSync(join(at.configHome, 'ttheme', 'presets', 'outside', 'startup.json'), 'utf8'),
     /alice@pastel\/dusk-two/,
   )
+})
+
+test("a rename while another preset is on reaches default's palette in installed.json too", () => {
+  const at = homes()
+  makePreset(at, 'outside', { startup: DAWN }, presetTemplate())
+  usePreset(at, 'outside')
+
+  moveNames(at, new Map([[DUSK, 'alice@pastel/dusk-two']]), [])
+  assert.equal(readInstalled(at).startup, DAWN)
+
+  usePreset(at, DEFAULT_PRESET)
+  assert.equal(readInstalled(at).startup, 'alice@pastel/dusk-two')
+})
+
+test('a preset that fails while it is made leaves no folder behind, so a second try asks again', () => {
+  const at = homes()
+  mkdirSync(join(at.configHome, 'ttheme', 'pins'))
+
+  assert.throws(() => makePreset(at, 'outside', { startup: DUSK }, presetTemplate()))
+  assert.equal(hasPreset(at.configHome, 'outside'), false)
+  assert.deepEqual(readdirSync(join(at.configHome, 'ttheme', 'presets')), [])
+})
+
+test('a switch that never finished names the preset it left, or default once that one is gone', () => {
+  const at = homes()
+  assert.equal(switchingFrom(at), undefined)
+
+  makePreset(at, 'outside', {}, presetTemplate())
+  beginSwitch(at, 'outside')
+  assert.equal(switchingFrom(at), 'outside')
+
+  dropPreset(at, 'outside')
+  assert.equal(switchingFrom(at), DEFAULT_PRESET)
+
+  endSwitch(at)
+  assert.equal(switchingFrom(at), undefined)
 })

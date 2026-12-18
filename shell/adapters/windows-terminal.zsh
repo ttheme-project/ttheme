@@ -12,6 +12,11 @@ __tt_tab_own() {
 
 __tt_tab_color() {
   REPLY=""
+  if [[ $TTHEME_TAB_COLOR == off && -n $TTHEME_TAB_TINTED ]]; then
+    unset TTHEME_TAB_TINTED
+    REPLY=$'\e]104;264\e\\'
+    return 0
+  fi
   [[ $TTHEME_TAB_COLOR != off && $1 == '#'?????? ]] && ! __tt_tab_own || return 0
   typeset -gx TTHEME_TAB_TINTED=1
   REPLY=$'\e]4;264;'$1$'\e\\'

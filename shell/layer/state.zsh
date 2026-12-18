@@ -109,8 +109,25 @@ __tt_preset_paths() {
   emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
   local base=${XDG_CONFIG_HOME:-$HOME/.config}/ttheme dir
   dir=$base
-  [[ ${TTHEME_PRESET:-default} == default ]] || dir+=/presets/$TTHEME_PRESET
-  typeset -g TTHEME_CONFIG=$dir/config.zsh TTHEME_CONFIG_BASE=$base/config.zsh TTHEME_PINS_FILE=$dir/pins
+  [[ ${TTHEME_PRESET:-default} == default || ! -d $base/presets/$TTHEME_PRESET ]] || dir+=/presets/$TTHEME_PRESET
+  [[ "$dir/config.zsh $base/config.zsh $dir/pins" != "${TTHEME_CONFIG-} ${TTHEME_CONFIG_BASE-} ${TTHEME_PINS_FILE-}" ]] || return 1
+  typeset -g TTHEME_CONFIG=$dir/config.zsh TTHEME_CONFIG_BASE=$base/config.zsh TTHEME_PINS_FILE=$dir/pins TTHEME_CONFIG_AT=- TTHEME_PINS_AT=-
+}
+
+__tt_preset_here() {
+  emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
+  local line
+  local -a at=("")
+  zstat -F %s.%N -A at +mtime -- $TTHEME_HOME/shell/start.zsh 2>/dev/null
+  if [[ $at[1] != "$TTHEME_PALETTES_AT" ]]; then
+    {
+      while IFS= read -r line; do
+        [[ $line == 'typeset -g TTHEME_PRESET='* ]] && typeset -g TTHEME_PRESET=${(Q)line#*=}
+      done
+    } < $TTHEME_HOME/shell/start.zsh 2>/dev/null
+  fi
+  [[ ${TTHEME_PRESET:-default} == default && $TTHEME_CONFIG == "$TTHEME_CONFIG_BASE" ]] || __tt_preset_paths
+  return 0
 }
 
 __tt_config_at() {
@@ -158,9 +175,8 @@ __tt_palettes_load() {
   (( ! TTHEME_PALETTES_IN )) || source $TTHEME_HOME/shell/palettes.zsh || TTHEME_PALETTES_IN=0
   source $TTHEME_HOME/shell/start.zsh || return 1
   TTHEME_PALETTES_AT=$at[1]
-  [[ ${TTHEME_PRESET-} == "$preset" || -z ${TTHEME_CONFIG-} ]] && return 0
-  __tt_preset_paths
-  TTHEME_CONFIG_AT=- TTHEME_PINS_AT=-
+  [[ ${TTHEME_PRESET-} == "$preset" || -z ${TTHEME_CONFIG-} ]] || __tt_preset_paths
+  return 0
 }
 
 __tt_palettes() {
@@ -202,7 +218,7 @@ __tt_respec() {
 
 __tt_fresh() {
   emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
-  local -a at reply
+  local -a at reply named
   local was=$TTHEME_STARTUP start="$TTHEME_STARTUP ${TTHEME_PALETTE[$TTHEME_STARTUP]}" held=$TTHEME_PAINTED
   if ! zstat -F %s.%N -A at +mtime -- $TTHEME_HOME/shell/start.zsh 2>/dev/null; then
     [[ -e $TTHEME_HOME ]] || __tt_gone
@@ -210,12 +226,14 @@ __tt_fresh() {
   fi
   if [[ $at[1] != "$TTHEME_PALETTES_AT" ]]; then
     __tt_specs_named
-    __tt_palettes_load && { __tt_respec $reply; __tt_follow "$start" && { __tt_sync; __tt_followed }; __tt_reloaded ${${1:-behind}:#woke}; [[ -z $held ]] || __tt_hold "$start" }
+    named=($reply)
+    __tt_palettes_load && { __tt_reconfig; __tt_respec $named; __tt_follow "$start" && { __tt_sync; __tt_followed }; __tt_reloaded ${${1:-behind}:#woke}; [[ -z $held ]] || __tt_hold "$start" }
     [[ -n $was && -z $TTHEME_STARTUP && -n $TTHEME_SPEC ]] && __tt_active && __tt_off_here
     TTHEME_APPEARANCE_AT=
   fi
   (( TTHEME_MODE_SYSTEM )) && __tt_appeared
   (( TTHEME_LOOKS_SEEN )) || { TTHEME_LOOKS_SEEN=1; __tt_looks_sync && __tt_active && __tt_dir_sync }
+  [[ ${TTHEME_PRESET:-default} == default ]] || __tt_preset_paths
   __tt_reconfig
   at=("")
   zstat -F %s.%N -A at +mtime -- $TTHEME_PINS_FILE 2>/dev/null

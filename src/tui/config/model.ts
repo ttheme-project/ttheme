@@ -1,4 +1,5 @@
 import type { Writable } from 'node:stream'
+import { messageOf } from '../../core/caught.ts'
 import type { Hex } from '../../core/color.ts'
 import { characters, inert } from '../../core/text.ts'
 import * as say from '../../messages/tui/config.ts'
@@ -49,6 +50,11 @@ export type Modal =
 
 type State = 'active' | 'cancel'
 
+interface Settled {
+  saved: Saved
+  switched?: Saved
+}
+
 interface Entry {
   field: Field
   text: Input
@@ -76,6 +82,7 @@ export class Config {
   readonly filter = new Input()
   readonly hint: SearchHint
   readonly path: string
+  readonly presetPath: string | undefined
   readonly owns: boolean
   readonly output: (Writable & { columns?: number; rows?: number }) | undefined
   readonly topicsHost: TopicsHost
@@ -115,6 +122,7 @@ export class Config {
     this.release = opts.release
     this.standing = opts.release?.()
     this.path = opts.path
+    this.presetPath = opts.presetPath
     this.io = opts.io
     this.presets = opts.presets
     this.owns = opts.owns ?? false
@@ -187,6 +195,14 @@ export class Config {
       ...(scope ? { scope } : {}),
       ...(typing ? { typing } : {}),
     }
+  }
+
+  fileOf(field: Field | undefined): string {
+    return field && this.presetPath !== undefined && isPresetSetting(field.name) ? this.presetPath : this.path
+  }
+
+  private filesOf(names: readonly Name[]): string[] {
+    return [...new Set(names.map((name) => this.fileOf(this.byName.get(name))))]
   }
 
   private scopeOf(field: Field): 'preset' | 'common' | undefined {
@@ -636,6 +652,12 @@ export class Config {
       return
     }
 
+    const named = this.byName.get(PRESET)
+
+    if (named && this.values.value(named) === NEW_PRESET) {
+      this.values.set(named, this.values.saved(named))
+    }
+
     if (!this.values.dirty()) {
       this.finish()
 
@@ -645,8 +667,9 @@ export class Config {
     const pairs = this.values.pairs()
     const preset = pairs.find(([name]) => name === PRESET)?.[1]
     const settings = pairs.filter(([name]) => name !== PRESET)
+    const names = settings.map(([name]) => name)
     const effects = new Set<Effect>(settings.flatMap(([name]) => this.byName.get(name)?.effect ?? []))
-    const switching = preset !== undefined && preset !== NEW_PRESET && this.presets !== undefined
+    const switching = preset !== undefined && this.presets !== undefined
     this.busy = say.saving()
     this.request()
 
@@ -662,23 +685,28 @@ export class Config {
     }
 
     this.saving = this.settle(settings, effects, switching ? preset : undefined, report)
-      .catch(() => ({ written: false, note: say.notWritten(this.path) }))
-      .then(({ written, note }) => {
+      .catch((): Settled => ({ saved: { written: false } }))
+      .then(({ saved, switched }) => {
         this.busy = undefined
 
-        if (written && switching) {
+        if (switched?.written) {
           this.quit(HUB_PRESET)
 
           return
         }
 
-        if (written) {
-          this.values.commit()
-        } else {
+        if (saved.written) {
+          this.values.commit(new Set(names))
+        }
+
+        if (!saved.written || switched) {
           this.leaving = undefined
         }
 
-        this.notice = note ? { text: inert(note), tone: 'error' } : { text: inert(say.saved(this.path)), tone: 'ok' }
+        const files = saved.paths ?? this.filesOf(names)
+        const note = saved.written ? (saved.note ?? switched?.note) : (saved.note ?? say.notWritten(files.join(', ')))
+
+        this.notice = note ? { text: inert(note), tone: 'error' } : { text: inert(say.saved(files)), tone: 'ok' }
         this.finish()
       })
   }
@@ -688,16 +716,20 @@ export class Config {
     effects: ReadonlySet<Effect>,
     preset: string | undefined,
     report: Report,
-  ): Promise<Saved> {
+  ): Promise<Settled> {
     const saved = settings.length > 0 ? await this.io.save(settings, effects, report) : { written: true }
 
     if (!saved.written || preset === undefined || !this.presets) {
-      return saved
+      return { saved }
     }
 
     report.status(say.switching(preset))
 
-    return this.presets.use(preset, report)
+    try {
+      return { saved, switched: await this.presets.use(preset, report) }
+    } catch (error) {
+      return { saved, switched: { written: false, note: messageOf(error) } }
+    }
   }
 
   private finish(): void {

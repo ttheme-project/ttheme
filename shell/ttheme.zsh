@@ -427,7 +427,9 @@ if (( ${+functions[compdef]} )); then
       __tt_complete_names
       compadd -- $reply
     elif [[ $words[2] == preset && $CURRENT == 3 ]]; then
-      compadd -- default ${XDG_CONFIG_HOME:-$HOME/.config}/ttheme/presets/[a-z0-9]*(N/:t)
+      setopt localoptions extendedglob
+      reply=(${XDG_CONFIG_HOME:-$HOME/.config}/ttheme/presets/[a-z0-9][a-z0-9_-](#c0,31)(N/:t))
+      compadd -- default ${reply:#default}
     elif [[ $words[2] == share && $words[CURRENT-1] == --tone ]]; then
       compadd -- tuned original
     elif [[ $words[2] == (check|share) ]]; then

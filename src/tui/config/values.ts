@@ -75,12 +75,13 @@ export class Values {
     })
   }
 
-  commit(): void {
+  commit(names?: ReadonlySet<Name>): void {
     for (const [name, value] of this.edits) {
-      this.kept.set(name, value)
+      if (names === undefined || names.has(name)) {
+        this.kept.set(name, value)
+        this.edits.delete(name)
+      }
     }
-
-    this.edits.clear()
   }
 
   discard(): void {

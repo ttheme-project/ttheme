@@ -56,6 +56,11 @@ __tt_cli_env() { pass+=(TTHEME_ITERM_SWITCH=$TTHEME_ITERM_SWITCH) }
 
 __tt_tab_color() {
   REPLY=""
+  if [[ $TTHEME_TAB_COLOR == off && -n $TTHEME_TAB_TINTED ]]; then
+    unset TTHEME_TAB_TINTED
+    REPLY=$'\e]1337;SetColors=tab=default\a'
+    return 0
+  fi
   [[ $TTHEME_TAB_COLOR != off && $1 == '#'?????? ]] || return 0
   typeset -gx TTHEME_TAB_TINTED=1
   REPLY=$'\e]1337;SetColors=tab=p3:'${1#\#}$'\a'

@@ -97,14 +97,14 @@ date	file	test	kind	fix	why
 2026-12-18	tests/parity/facts.tsv	preview-tab.pick.text	change detector	#148	held the screen's text with the old tab bar and key bar; recorded again as this change draws them
 2026-12-18	tests/parity/facts.tsv	preview-tune.tune.text	change detector	#148	held the screen's text with the old tab bar and key bar; recorded again as this change draws them
 2026-12-18	tests/rules.test.ts	no text uses a middle dot	caught regression	#149	the landing's character card wrote a middle dot between the character's name and its work; it is a round mark now
-2026-12-18	tests/screens/config-open.txt	config-open	change detector	#PR	held Config with Mode on its first row; Preset is the first row now, its panel naming the command
-2026-12-18	tests/screens/config-choices.txt	config-choices	change detector	#PR	held Config with Mode on its first row; Preset is the first row now
-2026-12-18	tests/screens/config-changed.txt	config-changed	change detector	#PR	held Config with Mode on its first row; Preset is the first row now
-2026-12-18	tests/screens/config-leave.txt	config-leave	change detector	#PR	held Config with Mode on its first row; Preset is the first row now
-2026-12-18	tests/screens/config-keys.txt	config-keys	change detector	#PR	held Config with Mode on its first row; Preset is the first row now
-2026-12-18	tests/parity/facts.tsv	preview-config.panel.text	change detector	#PR	held the Config tab's text without its Preset row; recorded again as this change draws it
-2026-12-18	shell/check.zsh	saving a setting replaced a linked config.zsh, or never reached it	change detector	#PR	pointed TTHEME_CONFIG alone at the linked file, as when one config.zsh held every setting; the shared settings go to TTHEME_CONFIG_BASE now, so the check points both
-2026-12-18	shell/check.zsh	reading config.zsh again lost a value the shell set, or kept one only the file decides	change detector	#PR	pointed TTHEME_CONFIG alone at its file, as when one config.zsh held every setting; the shared settings come from TTHEME_CONFIG_BASE now, so the check points both
-2026-12-19	src/terminals/stem.test.ts	every mangling in the shell layer is the canonical form the rules make	caught regression	#PR	Warp's plain theme lookup mangled the palette cut from a look inside one expansion, a form the rule cannot read; the palette goes into a variable first
-2026-12-19	tests/screens/config-open.txt	config-open	change detector	#PR	the Preset panel names `ttheme preset` in backticks now, as every command
-2026-12-19	tests/screens/config-keys.txt	config-keys	change detector	#PR	the Preset panel names `ttheme preset` in backticks now, as every command
+2026-12-18	tests/screens/config-open.txt	config-open	change detector	#151	held Config with Mode on its first row; Preset is the first row now, its panel naming the command
+2026-12-18	tests/screens/config-choices.txt	config-choices	change detector	#151	held Config with Mode on its first row; Preset is the first row now
+2026-12-18	tests/screens/config-changed.txt	config-changed	change detector	#151	held Config with Mode on its first row; Preset is the first row now
+2026-12-18	tests/screens/config-leave.txt	config-leave	change detector	#151	held Config with Mode on its first row; Preset is the first row now
+2026-12-18	tests/screens/config-keys.txt	config-keys	change detector	#151	held Config with Mode on its first row; Preset is the first row now
+2026-12-18	tests/parity/facts.tsv	preview-config.panel.text	change detector	#151	held the Config tab's text without its Preset row; recorded again as this change draws it
+2026-12-18	shell/check.zsh	saving a setting replaced a linked config.zsh, or never reached it	change detector	#151	pointed TTHEME_CONFIG alone at the linked file, as when one config.zsh held every setting; the shared settings go to TTHEME_CONFIG_BASE now, so the check points both
+2026-12-18	shell/check.zsh	reading config.zsh again lost a value the shell set, or kept one only the file decides	change detector	#151	pointed TTHEME_CONFIG alone at its file, as when one config.zsh held every setting; the shared settings come from TTHEME_CONFIG_BASE now, so the check points both
+2026-12-19	src/terminals/stem.test.ts	every mangling in the shell layer is the canonical form the rules make	caught regression	#151	Warp's plain theme lookup mangled the palette cut from a look inside one expansion, a form the rule cannot read; the palette goes into a variable first
+2026-12-19	tests/screens/config-open.txt	config-open	change detector	#151	the Preset panel names `ttheme preset` in backticks now, as every command
+2026-12-19	tests/screens/config-keys.txt	config-keys	change detector	#151	the Preset panel names `ttheme preset` in backticks now, as every command

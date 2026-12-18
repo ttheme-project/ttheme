@@ -17,7 +17,7 @@ export function configTopics(host: TopicsHost): Topic[] {
   const screens: Topic[] = host.hub
     ? [
         {
-          group: 'Help',
+          group: 'Finish',
           keys: 'tab  shift+tab',
           does: say.switchTo(hubNext(host.hub)),
           run: () => host.key('tab'),

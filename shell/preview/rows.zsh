@@ -125,6 +125,29 @@ __tt_pv_toggle() {
   __tt_pv_rows
 }
 
+__tt_pv_fold() {
+  [[ -n $flt ]] && return 0
+  local g=${rval[cur]} up=${rtop[cur]}
+  case ${rtype[cur]} in
+    hdr|cat)
+      if [[ $1 == open ]]; then
+        [[ -n ${exp[$g]} ]] || __tt_pv_toggle
+      elif [[ -n ${exp[$g]} ]]; then
+        __tt_pv_toggle
+      elif [[ ${rtype[cur]} == cat ]]; then
+        __tt_pv_at $up
+      fi
+      ;;
+    thm)
+      [[ $1 == open ]] && return 0
+      exp[$up]=""
+      __tt_pv_rows
+      __tt_pv_at $up
+      ;;
+  esac
+  return 0
+}
+
 typeset -gA TTHEME_GLYPHS=(
   0 111101101101111 1 010110010010111 2 111001111100111 3 111001111001111 4 101101111001001
   5 111100111001111 6 111100111101111 7 111001001001001 8 111101111101111 9 111101111001111

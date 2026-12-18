@@ -445,8 +445,6 @@ export class Browse {
       this.back()
     } else if (panel) {
       this.panel.inside.fold(false)
-    } else if (this.hub) {
-      this.leave(hubGoto(this.hub, -1))
     }
   }
 

@@ -28,8 +28,8 @@ export function browseTopics(host: TopicsHost): Topic[] {
   const screens: Topic[] = host.hub
     ? [
         {
-          group: 'Help',
-          keys: host.place() === 'cards' ? '← / tab  shift+tab' : 'tab  shift+tab',
+          group: 'Finish',
+          keys: 'tab  shift+tab',
           does: say.switchTo(hubNext(host.hub)),
           run: () => host.key('tab'),
           onBar: true,

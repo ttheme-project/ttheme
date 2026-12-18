@@ -146,6 +146,8 @@ __tt_pv_handle() {
       ;;
     next) (( hub )) && { __tt_pv_screen 1 || return 1 } ;;
     previous) (( hub )) && { __tt_pv_screen -1 || return 1 } ;;
+    open) __tt_pv_fold open ;;
+    collapse) __tt_pv_fold close ;;
     edge)
       if [[ $key == home ]]; then
         cur=1

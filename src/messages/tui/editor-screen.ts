@@ -14,7 +14,6 @@ export const editorWords = {
   levels: '● normal  ○ bright',
   color: 'Color',
   relations: 'Relations',
-  switch: 'switch',
   usesBelow: 'Uses underlined below',
   filter: 'Type to filter',
   takeFrom: 'Take colors from',

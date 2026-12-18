@@ -1,24 +1,24 @@
  Browse (6/6  2 picked)
- ╭─── ╭─ Help ───────────────────────────────────────────────────────────────────────────────╮ ───╮
- │ ⌕ S│ ⌕ Type to filter                                                                     │    │
- ╰─── │                                                                                      │ ───╯
-      │   Move          ↑↓ / ctrl+j  ctrl+k    Move up or down                               │ ───╮
-    + │                 pgup  pgdn  home  end  Move a page, or to either end                 │    │
-    ⌕ │ ▶               → / enter              Open a marketplace or a work                  │ …  │
-      │                 ← / esc                Back to the marketplaces                      │    │
- ▌  ● │   Palettes      space                  Pick or unpick                                │    │
- ▌    │                 ctrl+r                 Take an update (⇡)                            │    │
- ▌    │   Filter        type                   Filter the list                               │    │
-      │                 ctrl+u                 Clear the filter                              │    │
-      │   Marketplaces  enter on + Add         Add one from GitHub or a folder               │    │
-      │                 enter on ⌕ Search      Find one on GitHub                            │    │
-      │                 ↓  past the palettes   Update, auto-update or remove it              │    │
-      │   Finish        enter                  Review and apply                              │    │
-      │                 esc                    Leave, asking first about changes not applied │    │
-      │   Help          ? / esc                Close help                                    │    │
-      │                                                                                      │ ───┤
-      │                                                                                      │    │
-      │                                                                                      │    │
-      │                                                                                      │    │
-      ╰──────────────────────────────────────────────────────────────────────────────────────╯ ───╯
- [BROWSE (HELP)] ↑↓ choose   enter run   type to filter                               ? / esc close
+ ╭─── ╭─ Help ──────────────────────────────────────────────────────────────────────────────╮ ────╮
+ │ ⌕ S│ ⌕ Type to filter                                                                    │     │
+ ╰─── │                                                                                     │ ────╯
+      │   Move          ↑↓ / ctrl+j ctrl+k    Move up or down                               │ ────╮
+    + │                 pgup pgdn / home end  Move a page, or to either end                 │     │
+    ⌕ │ ▶               → / enter             Open a marketplace or a work                  │ら…  │
+      │                 ← / esc               Back to the marketplaces                      │     │
+ ▌  ● │   Palettes      space                 Pick or unpick                                │     │
+ ▌    │                 ctrl+r                Take an update (⇡)                            │     │
+ ▌    │   Filter        type                  Filter the list                               │     │
+      │                 ctrl+u                Clear the filter                              │     │
+      │   Marketplaces  enter on + Add        Add one from GitHub or a folder               │     │
+      │                 enter on ⌕ Search     Find one on GitHub                            │     │
+      │                 ↓  past the palettes  Update, auto-update or remove it              │     │
+      │   Finish        enter                 Review and apply                              │     │
+      │                 esc                   Leave, asking first about changes not applied │     │
+      │   Help          ? / esc               Close help                                    │     │
+      │                                                                                     │ ────┤
+      │                                                                                     │     │
+      │                                                                                     │     │
+      │                                                                                     │     │
+      ╰─────────────────────────────────────────────────────────────────────────────────────╯ ────╯
+ [BROWSE (HELP)] ↑↓ choose   enter run   type to filter                                   esc close

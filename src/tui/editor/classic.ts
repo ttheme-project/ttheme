@@ -10,7 +10,6 @@ import { capped } from '../keycaps.ts'
 import { boxed, boxEdge, checkOf, moreOf, pillOf, SEP } from '../parts.ts'
 import { FG_RESET, INK_RESET, LOOKS, MARKS, type Paint, RESET } from '../style.ts'
 import { trackOf } from '../track.ts'
-import { keyZone } from '../zones.ts'
 import type { Editing } from './model.ts'
 import {
   baseButton,
@@ -220,11 +219,7 @@ function viewTabs(p: Paint, e: Editing, width: number): string {
   const tab = (name: string, view: Editing['view']) =>
     spot({ kind: 'view', view }, e.view !== view ? p.dim(` ${name} `) : pillOf(p, name))
 
-  return spread(
-    `${tab(words.color, 'slot')}${tab(words.relations, 'relations')}`,
-    keyZone('g', `${p.bold('g')} ${p.dim(words.switch)}`),
-    width,
-  )
+  return spread(`${tab(words.color, 'slot')}${tab(words.relations, 'relations')}`, '', width)
 }
 
 export function detailPane(p: Paint, e: Editing, width: number, height: number, ink: Hex | undefined): Plotted {

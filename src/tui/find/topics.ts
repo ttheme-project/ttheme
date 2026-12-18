@@ -64,7 +64,7 @@ export const KEYS: Record<Mode['on'], Key[]> = {
   tune: TUNE_KEYS,
   grid: [
     { group: 'Move', keys: '←↑↓→ / h j k l', does: does.moveBetween() },
-    { group: 'Move', keys: 'pgup  pgdn  home  end', does: does.movePage() },
+    { group: 'Move', keys: 'pgup pgdn / home end', does: does.movePage() },
     { group: 'Picture', keys: 'enter', does: does.tryItOn(), press: 'enter' },
     { group: 'Picture', keys: 'space', does: does.unfoldSet(), press: ' ' },
     OPEN,
@@ -78,7 +78,7 @@ export const KEYS: Record<Mode['on'], Key[]> = {
     },
     {
       group: 'Search',
-      keys: 'tab  shift+tab',
+      keys: 'tab shift+tab',
       does: does.switchSite(),
       more: does.siteNames(SITES.map((site) => site.name).join(', ')),
       press: 'tab',

@@ -29,7 +29,7 @@ export function browseTopics(host: TopicsHost): Topic[] {
     ? [
         {
           group: 'Finish',
-          keys: 'tab  shift+tab',
+          keys: 'tab shift+tab',
           does: say.switchTabs(),
           run: () => host.key('tab'),
           onBar: true,
@@ -40,8 +40,8 @@ export function browseTopics(host: TopicsHost): Topic[] {
   const close: Topic = { group: 'Help', keys: '? / esc', does: say.closeHelp(), run: () => {}, onBar: true }
 
   const moving: Topic[] = [
-    { group: 'Move', keys: '↑↓ / ctrl+j  ctrl+k', does: say.moveUpDown() },
-    { group: 'Move', keys: 'pgup  pgdn  home  end', does: say.movePage() },
+    { group: 'Move', keys: '↑↓ / ctrl+j ctrl+k', does: say.moveUpDown() },
+    { group: 'Move', keys: 'pgup pgdn / home end', does: say.movePage() },
   ]
 
   const filtering: [Topic, Topic] = [

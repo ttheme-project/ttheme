@@ -19,14 +19,14 @@ test('Mac key symbols only where ttheme runs on a Mac outside ssh, unless TTHEME
   assert.equal(capsFor({ TTHEME_KEYS: 'text' }, 'darwin'), 'text')
 })
 
-test('in a line of help, a named key turns into its symbol only where a key stands', () => {
+test('on a Mac only modifiers and backspace turn into symbols, named keys stay words', () => {
   useCaps('mac')
-  assert.equal(capped('enter  tab  opens the picker under the slot'), '↩  ⇥  opens the picker under the slot')
-  assert.equal(capped('⇧←→  another tab  home  end  the ends'), '⇧←→  another tab  ↖  ↘  the ends')
-  assert.equal(capped('space adds it, enter adds it and goes back'), 'space adds it, ↩ adds it and goes back')
-  assert.equal(capped('they pass the gate. enter moves on'), 'they pass the gate. ↩ moves on')
-  assert.equal(capped('Reset? enter again'), 'Reset? ↩ again')
-  assert.equal(capped('the end of the tab'), 'the end of the tab')
+  assert.equal(capped('enter  tab  opens the picker under the slot'), 'enter  tab  opens the picker under the slot')
+  assert.equal(capped('Any text  bksp  ctrl+u clears'), 'Any text  ⌫  ⌃U clears')
+  assert.equal(capped('the bksp of it'), 'the bksp of it')
+  assert.equal(cap('shift+tab'), '⇧tab')
+  assert.equal(cap('alt+shift+ctrl+a'), '⌃⌥⇧A')
+  assert.equal(cap('pgup pgdn / home end'), 'pgup pgdn / home end')
 })
 
 test('the shell layer decides as the CLI does, on this machine, with and without ssh', () => {

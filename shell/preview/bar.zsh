@@ -306,7 +306,7 @@ __tt_pv_foot() {
   [[ $screen == (edit|sample) ]] && area=$tb
   __tt_pv_tint && al=$TTHEME_SGR[reverse]$TTHEME_SGR[bold]$REPLY
   if (( help )); then
-    badge="$area (HELP)" rk='?' right=$b"? / $ke"$z$d" close"$z
+    badge="$area (HELP)" rk=esc right=$b$ke$z$d" close"$z
   elif (( tips )); then
     badge="$area (HELP)" lead="Press a key to use it" kk=('?') kl=("all keys")
     rk=esc right=$b$ke$z$d" close"$z

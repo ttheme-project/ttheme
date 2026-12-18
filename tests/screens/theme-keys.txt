@@ -3,7 +3,7 @@
          │                                                                               │
  ╭▶ Palet│  Move                                                                         │
  │ Backgr│    ↑↓ / j k           Move between rows                                       │
- │ Foregr│    home  end          Go to the first or last row                             │
+ │ Foregr│    home end           Go to the first or last row                             │
  │ Cursor│  Picture                                                                      │
  │ Select│    ←→ / , .           Choose a picture                                        │
  ├─ ANSI │    f                  Find a picture online                                   │
@@ -11,7 +11,7 @@
  │ Red   │    ←→ / h l           Change size, position, opacity or edge                  │
  │ Green │    shift+←→           Change it by 10                                         │
  │ Yellow│    1-9                Place it                                                │
- │ Blue  │    =  +               Reset this row, or every row                            │
+ │ Blue  │    = / +              Reset this row, or every row                            │
  │ Magent│    space              Hide or show the picture                                │
  │ Cyan  │    c                  Original or tinted                                      │
  │ White │    y                  Copy the artist credit                                  │
@@ -21,4 +21,4 @@
  ╰───────│  ↓ 5 more                                                                     │
       App│                                                                               │
          ╰───────────────────────────────────────────────────────────────────────────────╯
- [EDIT (HELP)]                                                                        ? / esc close
+ [EDIT (HELP)]                                                                            esc close

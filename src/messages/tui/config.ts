@@ -122,7 +122,7 @@ const NOTE_TEXT = {
   'TTHEME_HELP_BOX:on': 'Always shown',
   'TTHEME_HELP_BOX:off': 'Only behind ?',
   'TTHEME_KEYS:auto': '⌃ ⌥ ⇧ on a Mac, ctrl+ elsewhere and over ssh',
-  'TTHEME_KEYS:mac': '⌃ ⌥ ⇧ ↩ ⎋ everywhere',
+  'TTHEME_KEYS:mac': '⌃ ⌥ ⇧ everywhere',
   'TTHEME_KEYS:text': 'ctrl+r, esc and the like everywhere',
   'TTHEME_FX:typewriter': 'Types itself',
   'TTHEME_FX:decode': 'Decodes',

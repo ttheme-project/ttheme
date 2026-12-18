@@ -91,7 +91,7 @@ export const CONFIG_SETTINGS = {
     default: 'on',
   },
   TTHEME_KEYS: {
-    doc: "# key symbols in ttheme's screens: auto draws ⌃ ⌥ ⇧ ↩ ⎋ ⇥ on a Mac and ctrl+r, esc and the like elsewhere and over ssh, where the keyboard may not be a Mac's; mac or text picks one (default auto)",
+    doc: "# key symbols in ttheme's screens: auto draws ⌃ ⌥ ⇧ on a Mac and ctrl+ elsewhere and over ssh, where the keyboard may not be a Mac's; mac or text picks one (default auto)",
     default: 'auto',
   },
   TTHEME_BG_BLUR: {

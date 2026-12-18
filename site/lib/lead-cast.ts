@@ -10,7 +10,7 @@ export interface CastMember {
 
 export const CAST: readonly CastMember[] = [
   { name: 'hatsune-miku', face: 1061 / 756, scale: 1, ink: [426, 1388] },
-  { name: 'femme-soule', face: 770 / 756, scale: 1, ink: [456, 1384] },
+  { name: 'femme-soule', face: 770 / 756, scale: 1, ink: [455, 1385] },
   { name: 'souryuu-asuka-langley', face: 930 / 756, scale: 1, ink: [521, 1311] },
   { name: 'izumi-konata', face: 935 / 756, scale: 1, ink: [277, 1367] },
 ]

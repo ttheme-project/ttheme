@@ -96,3 +96,4 @@ date	file	test	kind	fix	why
 2026-12-18	tests/parity/facts.tsv	preview-hover.hover.text	change detector	#148	held the screen's text with the old tab bar and key bar; recorded again as this change draws them
 2026-12-18	tests/parity/facts.tsv	preview-tab.pick.text	change detector	#148	held the screen's text with the old tab bar and key bar; recorded again as this change draws them
 2026-12-18	tests/parity/facts.tsv	preview-tune.tune.text	change detector	#148	held the screen's text with the old tab bar and key bar; recorded again as this change draws them
+2026-12-18	tests/rules.test.ts	no text uses a middle dot	caught regression	#149	the landing's character card wrote a middle dot between the character's name and its work; it is a round mark now

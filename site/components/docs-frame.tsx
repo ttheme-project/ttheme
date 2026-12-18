@@ -145,7 +145,7 @@ export function TocDetails({ toc }: { toc: Heading[] }) {
   )
 }
 
-function DocsNotice({ path }: { path: string }) {
+export function DocsNotice({ path }: { path: string }) {
   return (
     <aside
       aria-labelledby="docs-notice"

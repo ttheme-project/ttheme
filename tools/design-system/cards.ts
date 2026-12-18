@@ -52,6 +52,7 @@ const parts = {
   ...(await imp('components/builder-parts.tsx')),
   ...(await imp('components/cast-members.tsx')),
   ...(await imp('components/command-row.tsx')),
+  ...(await imp('components/docs-frame.tsx')),
   ...(await imp('components/palette-mark.tsx')),
   ...(await imp('components/ansi-strip.tsx')),
   ...(await imp('components/tab-mark.tsx')),
@@ -891,6 +892,15 @@ const cards: Card[] = [
         ${cell('Docs open', `<div class="overflow-hidden rounded-2xl border border-border" style="width:390px;height:752px">${unfoldNth(sheet, 2)}</div>`)}
       </div>`
     },
+  },
+  {
+    name: 'DocsNotice',
+    group: TTHEME,
+    body: async () =>
+      page(
+        col(`
+        ${cell('DocsNotice over a page’s head, inside the docs’ page card', `<div class="grid gap-6 rounded-3xl border border-border bg-card p-8 shadow-md">${await parts.DocsNotice({ path: '/docs/guide/use' })}${await parts.PageHead({ trail: [{ label: 'Guide', safeIcon: icon('Signpost', 'size-3.5') }], title: 'How to Use ttheme', safeLede: 'Try palettes on, pin them to folders, switch light and dark and add pictures.' })}</div>`)}`),
+      ),
   },
   {
     name: 'PageHead',

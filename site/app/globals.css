@@ -1781,12 +1781,20 @@ pill-train {
     --dip: 56px;
     --notch: polygon(0 172px, 50% calc(172px + min(200px, 25vw)), 100% 172px, 100% 100%, 0 100%);
     --notch-from: polygon(0 100%, 50% 100%, 100% 100%, 100% 100%, 0 100%);
-    --hero: max(100svh, 640px);
+    --screen: max(100svh, 640px);
     --pad: calc(var(--spacing) * 11);
     --gap: calc(var(--spacing) * 3);
     --stack: calc(var(--spacing) * 62.75 + var(--gap) * 2);
-    --cast-bottom: calc(var(--hero) - var(--pad) - var(--stack) - var(--gap));
-    --cast-height: min(106.7vw, calc(var(--cast-bottom) - 174px));
+    --fit: calc(var(--screen) - var(--pad) - var(--stack) - var(--gap) - 174px);
+    --cast-height: min(106.7vw, 900px, max(var(--fit), 84vw));
+    --cast-bottom: calc(174px + var(--cast-height));
+    --hero: max(var(--screen), calc(var(--cast-bottom) + var(--gap) + var(--stack) + var(--pad)));
+  }
+
+  [data-lead-world] {
+    position: relative;
+    height: calc(var(--hero) + var(--dip));
+    margin-bottom: calc((var(--hero) + var(--dip)) * -1);
   }
 
   [data-lead-field] > i {
@@ -1886,7 +1894,7 @@ pill-train {
 
 @media (width < 640px) {
   [data-lead-stage] {
-    --hero: max(100svh, 720px);
+    --screen: max(100svh, 720px);
     --pad: calc(var(--spacing) * 5);
     --gap: calc(var(--spacing) * 2);
   }

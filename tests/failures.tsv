@@ -49,3 +49,5 @@ date	file	test	kind	fix	why
 2026-12-18	tests/screens/config-leave.txt	config-leave	change detector	#144	held Config's count of 33 settings; this change took Zerochan username out
 2026-12-18	tests/screens/config-keys.txt	config-keys	change detector	#144	held Config's count of 33 settings; this change took Zerochan username out
 2026-12-18	tests/parity/facts.tsv	preview-config.panel.text	change detector	#144	held the panel with Config's old count of settings; recorded again in the same pattern of columns
+2026-12-18	site/lib/builder-view.test.ts	a draft the browser refused to write is named as not kept, apart from a browser that keeps none	change detector	#147	held the status line as one string; this change writes it as a Phrase so the palette's name stays out of a page translation
+2026-12-18	site/lib/builder-view.test.ts	a share link answered for an older palette leaves the newer one alone	change detector	#147	passed linkOf the palette's name, which only the share card's alt read; this change took the name out of that alt and the argument with it

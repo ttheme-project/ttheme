@@ -205,6 +205,7 @@ export interface AccountAsk {
   about: string
   field: string
   link: string
+  notice: string
   typed: string
   read: string
   found?: Who

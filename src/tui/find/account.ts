@@ -45,11 +45,11 @@ function accountDialog(ask: AccountAsk, cols: number): string[] {
   const forgot = say.forgotName()
   const shown = cut(say.profileLink(ask.site, new URL(ask.link).host), room - columns(forgot) - 3)
 
-  const link = zone(
-    { kind: 'link', url: ask.link } satisfies FindSpot,
-    `${ink}${MARKS.link} ${linked(shown, ask.link)}${FG_RESET}`,
-    LOOKS.bold,
-  )
+  const linkTo = (url: string, text: string) =>
+    zone({ kind: 'link', url } satisfies FindSpot, `${ink}${MARKS.link} ${linked(text, url)}${FG_RESET}`, LOOKS.bold)
+
+  const link = linkTo(ask.link, shown)
+  const notice = linkTo(ask.notice, cut(say.noticeLink(ask.site, ask.notice), room - 2))
 
   const typing = ask.focus === 'field'
   const box = framed(p, w - 6, ask.typed ? `${ask.typed}${typing ? '_' : ''}` : p.dim(say.accountExample()), typing)
@@ -69,6 +69,7 @@ function accountDialog(ask: AccountAsk, cols: number): string[] {
     boxTitle(w, ` ${ask.title} `, p.dim, p.bold),
     row(''),
     ...wrapped(ask.about, room).map((line) => row(`  ${line}`)),
+    row(`  ${notice}`),
     row(''),
     row(`  ${ask.field}`),
     ...field.map((line) => row(`  ${line}`)),
@@ -176,6 +177,7 @@ export class Account {
       about: account.ask,
       field: account.field,
       link: account.profile(site.origin),
+      notice: account.notice(site.origin),
       typed: '',
       read: '',
       looking: false,

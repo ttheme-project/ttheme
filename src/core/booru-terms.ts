@@ -57,6 +57,7 @@ export interface Account {
   unread: string
   notId: string
   profile(origin: string): string
+  notice(origin: string): string
   read(raw: string | undefined): string
   want(typed: string): Wanted | undefined
   whoUrl(origin: string, wanted: Wanted): string
@@ -94,6 +95,7 @@ export const DANBOORU_ACCOUNT: Account = {
   notId: 'Not a user number, a profile link or off',
   ask: 'danbooru asks each request to carry your user id. Type your username, number or profile.',
   profile: (origin) => `${origin}/profile`,
+  notice: (origin) => `${origin}/forum_topics/37341`,
   read: (raw) => {
     const typed = (raw ?? '').trim()
 

@@ -296,9 +296,11 @@ class LeadShowcase extends HTMLElement {
 
     this.#mark()
 
-    if (reducedMotion()) return
-    this.addEventListener('pointermove', this.#point)
-    this.addEventListener('pointerleave', this.#unpoint)
+    if (!reducedMotion()) {
+      this.addEventListener('pointermove', this.#point)
+      this.addEventListener('pointerleave', this.#unpoint)
+    }
+
     document.addEventListener('visibilitychange', this.#hidden)
     this.#window?.addEventListener('pointerenter', this.#enter)
     this.#window?.addEventListener('pointerleave', this.#leave)

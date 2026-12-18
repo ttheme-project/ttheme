@@ -1,8 +1,9 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import type { Coloring } from '../core/backdrop-tone.ts'
 import { type Mode, type Setting, SETTINGS } from '../core/mode.ts'
 import { readAppearance } from './appearance.ts'
-import { configPath, type PresetHomes } from './presets.ts'
+import { writeAtomic } from './edits.ts'
+import { activePreset, configPath, DEFAULT_PRESET, type PresetHomes } from './presets.ts'
 
 export const BLOCK_BEGIN = '# ttheme begin'
 export const BLOCK_END = '# ttheme end'
@@ -52,19 +53,25 @@ export function zshrcBlock(): string {
 
 const CONFIG_HEADER = '# ttheme settings: uncomment a line to change it; exported variables win over this file'
 
+const PRESET_HEADER =
+  "# this preset's own settings, which ttheme preset switches with it: uncomment a line to change it; every other setting is the same in every preset and lives in ~/.config/ttheme/config.zsh"
+
 export const CONFIG_SETTINGS = {
   TTHEME_MODE: {
     doc: '# the mode every palette shows in: system, which follows the appearance of the system where a wired Ghostty, iTerm2, kitty, WezTerm or Contour reports it or, on Linux, the desktop portal does, or light or dark, which each palette carries both of; changing it reaches every open tab (default dark)',
     default: 'dark',
+    preset: true,
     fresh: 'system',
   },
   TTHEME_TAB_PALETTE: {
     doc: '# new tabs: off keeps the configured terminal theme, seq rotates through the palettes (default off)',
     default: 'off',
+    preset: true,
   },
   TTHEME_TAB_COLOR: {
     doc: "# the tab of a tab wearing a palette, in iTerm2, kitty, Konsole and Windows Terminal: on colors it in the palette's cursor color, off leaves it to your profile and config (default on)",
     default: 'on',
+    preset: true,
   },
   TTHEME_ANNOUNCE: {
     doc: '# the palette notice under "Last login:": 1 shows it, 0 silences it (default 1)',
@@ -97,30 +104,37 @@ export const CONFIG_SETTINGS = {
   TTHEME_BG: {
     doc: "# background pictures: on shows each palette's picture behind the text, off shows its colors alone in every tab and in ttheme's try-on, while Preview's picture panel and find still show pictures; changing it reaches every open tab (default on)",
     default: 'on',
+    preset: true,
   },
   TTHEME_BG_BLUR: {
     doc: '# soften the background pictures behind the text: a blur radius in screen pixels, 0 keeps them sharp; changing it draws every picture again (default 0)',
     default: '0',
+    preset: true,
   },
   TTHEME_BG_STICKER: {
     doc: "# the white edge around a picture that stands on its own: on cuts it like a sticker, off leaves the edge as it is; changing it draws every picture again but one whose Edge you picked in preview's panel (default on)",
     default: 'on',
+    preset: true,
   },
   TTHEME_BG_COLORS: {
     doc: '# the colors new background pictures are drawn in: original keeps its own, tone tints a picture in one color of its palette; preview switches each picture later (default original)',
     default: 'original',
+    preset: true,
   },
   TTHEME_AUTO_UPDATE: {
     doc: '# checks in the background: on refreshes the marketplaces you set to update on their own once a day and installs the newest ttheme a day after it first sees a newer one, keeping every setting; off leaves both to ttheme update (default on)',
     default: 'on',
+    preset: true,
   },
   TTHEME_MARKETPLACE_LOOKUP: {
     doc: "# the list in browse's Search marketplace: on downloads the marketplaces carrying the ttheme-marketplace topic when it opens; off waits for space (default on)",
     default: 'on',
+    preset: true,
   },
   TTHEME_NAME_LOOKUP: {
     doc: "# names in browse's Search marketplace: aninames reads a work's title typed in any language from names.ttheme.dev once you stop typing and finds the works it means, and init and update read the list of works from there; off matches the text alone and lists palettes without their works (default aninames)",
     default: 'aninames',
+    preset: true,
   },
   TTHEME_FIND_RATING: {
     doc: '# the ratings find lists, any of safe, questionable and explicit, each booru read in its own rating vocabulary (default safe)',
@@ -233,6 +247,18 @@ function ensureSetting(content: string, name: keyof typeof CONFIG_SETTINGS): str
 
 export const SETTING_NAMES = Object.keys(CONFIG_SETTINGS)
 
+export const PRESET_SETTINGS = Object.entries(CONFIG_SETTINGS).flatMap(([name, setting]) =>
+  'preset' in setting && setting.preset && isSetting(name) ? [name] : [],
+)
+
+export function isPresetSetting(name: string): boolean {
+  return (PRESET_SETTINGS as readonly string[]).includes(name)
+}
+
+export function settingFile(homes: PresetHomes, name: string, preset?: string): string {
+  return configPath(homes, isPresetSetting(name) ? preset : DEFAULT_PRESET)
+}
+
 export const SHARED_SETTINGS: readonly (keyof typeof CONFIG_SETTINGS)[] = [
   'TTHEME_MODE',
   'TTHEME_BG',
@@ -247,7 +273,7 @@ export function settingValue(homes: PresetHomes, name: keyof typeof CONFIG_SETTI
   let text = ''
 
   try {
-    text = readFileSync(configPath(homes, preset), 'utf8')
+    text = readFileSync(settingFile(homes, name, preset), 'utf8')
   } catch {}
 
   const raw = new RegExp(String.raw`^: \$\{${name}:=([^}\n]*)\}`, 'm').exec(text)?.[1] ?? CONFIG_SETTINGS[name].default
@@ -285,6 +311,36 @@ export function configTemplate(): string {
   const sections = Object.entries(CONFIG_SETTINGS).map(([name, s]) => `${s.doc}\n${settingLine(name, s.default)}`)
 
   return `${[CONFIG_HEADER, ...sections].join('\n\n')}\n`
+}
+
+export function presetTemplate(): string {
+  const sections = PRESET_SETTINGS.map((name) => {
+    const setting = CONFIG_SETTINGS[name]
+
+    return `${setting.doc}\n${settingLine(name, setting.default)}`
+  })
+
+  return `${[PRESET_HEADER, ...sections].join('\n\n')}\n`
+}
+
+export function presetConfig(homes: PresetHomes, from: string): string {
+  return withSettings(
+    presetTemplate(),
+    PRESET_SETTINGS.map((name) => [name, settingValue(homes, name, from)] as const),
+  )
+}
+
+export function writeSettings(homes: PresetHomes, pairs: readonly (readonly [string, string])[]): string[] {
+  const preset = activePreset(homes)
+  const files = Map.groupBy(pairs, ([name]) => settingFile(homes, name, preset))
+
+  for (const [file, some] of files) {
+    const own = preset !== DEFAULT_PRESET && file === configPath(homes, preset)
+    const before = existsSync(file) ? readFileSync(file, 'utf8') : own ? presetTemplate() : ''
+    writeAtomic(file, withSettings(before, some))
+  }
+
+  return [...files.keys()]
 }
 
 export function withSetting(content: string, name: string, value: string): string {

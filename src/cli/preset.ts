@@ -9,7 +9,7 @@ import { type Installed, presetStartup, readInstalled, worn } from '../store/ins
 import { pinCount } from '../store/looks.ts'
 import { type Homes, homesOf } from '../store/paths.ts'
 import { activePreset, hasPreset, isPresetName, makePreset, presetNames, usePreset } from '../store/presets.ts'
-import { modeSetting, settingValue } from '../store/wiring.ts'
+import { modeSetting, presetConfig, settingValue } from '../store/wiring.ts'
 import type { Pointed } from '../terminals/types.ts'
 import { pending } from '../tui/pending.ts'
 import { interactive } from '../tui/terminal.ts'
@@ -40,10 +40,12 @@ export function presetList(homes: Homes, state: Installed): string[] {
 }
 
 export function makeFrom(homes: Homes, preset: string, state: Installed): void {
-  makePreset(homes, preset, {
-    ...(state.startup ? { startup: state.startup } : {}),
-    ...(state.off ? { off: true } : {}),
-  })
+  makePreset(
+    homes,
+    preset,
+    { ...(state.startup ? { startup: state.startup } : {}), ...(state.off ? { off: true } : {}) },
+    presetConfig(homes, activePreset(homes)),
+  )
 }
 
 export interface Switched {

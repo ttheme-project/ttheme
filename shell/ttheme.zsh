@@ -71,7 +71,7 @@ else
   return 1
 fi
 
-typeset -g TTHEME_CONFIG TTHEME_PINS_FILE TTHEME_DATA=${TTHEME_DATA:-${XDG_DATA_HOME:-$HOME/.local/share}/ttheme}
+typeset -g TTHEME_CONFIG TTHEME_CONFIG_BASE TTHEME_PINS_FILE TTHEME_DATA=${TTHEME_DATA:-${XDG_DATA_HOME:-$HOME/.local/share}/ttheme}
 __tt_preset_paths
 
 typeset -gA TTHEME_CONFIG_SET
@@ -88,15 +88,23 @@ typeset -gA TTHEME_CONFIG_SET
   done
 }
 
-[[ -r $TTHEME_CONFIG ]] && source "$TTHEME_CONFIG"
+() {
+  emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
+  local name
+  local -a held=()
+  for name in $TTHEME_SETTINGS; do
+    [[ -n ${(P)name-} ]] && held+=($name)
+  done
+  __tt_config_source $held
+}
 
 typeset -g TTHEME_CONFIG_AT=""
 
 () {
   emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
-  local -a at=("")
-  zstat -F %s.%N -A at +mtime -- $TTHEME_CONFIG 2>/dev/null
-  TTHEME_CONFIG_AT=$at[1]
+  local REPLY
+  __tt_config_at
+  TTHEME_CONFIG_AT=$REPLY
 }
 
 typeset -g TTHEME_PINS_RAW="" TTHEME_PINS_AT=""

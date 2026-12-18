@@ -3,8 +3,12 @@
 Where ttheme keeps your settings and files, and every setting it reads with the
 values it takes and its default.
 
-Settings live in `~/.config/ttheme/config.zsh`, or in the `config.zsh` of the
-preset on ([Presets](../guide/use.md#presets-for-home-and-away)). `ttheme config` opens it in
+Settings live in `~/.config/ttheme/config.zsh`. Ten of them, `TTHEME_MODE`,
+`TTHEME_BG`, `TTHEME_TAB_COLOR`, `TTHEME_TAB_PALETTE`, `TTHEME_BG_BLUR`,
+`TTHEME_BG_STICKER`, `TTHEME_BG_COLORS`, `TTHEME_AUTO_UPDATE`,
+`TTHEME_MARKETPLACE_LOOKUP` and `TTHEME_NAME_LOOKUP`, belong to each preset and
+live in the `config.zsh` of the preset on
+([Presets](../guide/use.md#presets-for-home-and-away)). `ttheme config` opens the preset's file in
 `$EDITOR`, the Config tab in `ttheme` edits every one in place, and `alt+g` in
 Preview picks how the list is grouped and sorted. `alt+c` in Preview opens
 Config; on a Mac where option types characters, `alt+c` and `alt+g` work while
@@ -32,7 +36,7 @@ rest.
 | `installed.json` | The palettes, terminals and marketplaces you set up, and the palette new tabs start with | `init`, `ttheme add`, `ttheme` |
 | `tone.json` | The colors you tuned over a marketplace's palettes | `ttheme tone`, the editor |
 | `pins` | Your folder and ssh pins | `ttheme pin`, `ttheme unpin` |
-| `presets/` | Your other presets, each a folder with its own `config.zsh`, `pins` and `startup.json` | `ttheme preset` |
+| `presets/` | Your other presets, each a folder with its own `config.zsh` of the ten settings a preset keeps, `pins` and `startup.json` | `ttheme preset` |
 | `marketplace/` | Your own palettes | `ttheme new`, `ttheme edit`, or you |
 
 `~/.local/share/ttheme` holds what ttheme cannot fetch again: your pictures

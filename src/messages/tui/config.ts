@@ -278,6 +278,10 @@ export function presetToMake(): string {
   return 'New, a copy of the one on'
 }
 
+export function scope(kind: 'preset' | 'common'): string {
+  return kind === 'preset' ? 'Each preset keeps its own' : 'The same in every preset'
+}
+
 export function presetCommand(): string {
   return 'ttheme preset'
 }

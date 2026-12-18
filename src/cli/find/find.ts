@@ -1,15 +1,12 @@
 import { execFile } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
 import { promisify } from 'node:util'
 import type { PaletteEntry } from '../../core/manifest.ts'
 import { need } from '../../core/need.ts'
 import * as booru from '../../pictures/booru-net.ts'
 import { find, readAvailable } from '../../store/available.ts'
-import { writeAtomic } from '../../store/edits.ts'
 import { readInstalled } from '../../store/installed.ts'
 import { type Homes, homesOf } from '../../store/paths.ts'
-import { configPath } from '../../store/presets.ts'
-import { withSetting } from '../../store/wiring.ts'
+import { writeSettings } from '../../store/wiring.ts'
 import { viewsInWindow, viewVar } from '../../terminals/terminal.ts'
 import type { Start } from '../../tui/find/attach.ts'
 import { Finder, type FindIO } from '../../tui/find/finder.ts'
@@ -24,17 +21,11 @@ function ioFor(homes: Homes, entry: PaletteEntry): FindIO {
   return {
     net: booru,
     store: (pairs) => {
-      const path = configPath(homes)
-      const before = existsSync(path) ? readFileSync(path, 'utf8') : ''
-
       for (const [name, value] of pairs) {
         process.env[name] = value
       }
 
-      writeAtomic(
-        path,
-        pairs.reduce((text, [name, value]) => withSetting(text, name, value), before),
-      )
+      writeSettings(homes, pairs)
     },
     visit,
     aligns: () => alignsFor(readInstalled(homes).terminals),

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- `ttheme preset outside` switches every tab to a preset, its own settings, pins, default palette and on or off, so home and outside each keep theirs. The first time a name comes up ttheme asks, then makes it as a copy of the preset on; `ttheme preset default` goes back to what you had. While a preset is on, a pin, `ttheme default`, `off`, `light` and every setting you change go into it.
+- `ttheme preset outside` switches every tab to a preset, its own settings, pins, default palette and on or off, so home and outside each keep theirs. The first time a name comes up ttheme asks, then makes it as a copy of the preset on; `ttheme preset default` goes back to what you had. While a preset is on, a pin, `ttheme default`, `off`, `light` and ten settings that shape how tabs look and what ttheme downloads go into it; your danbooru account, keys, lists and find's filters stay the same in every preset.
 - **Pictures** in Config (`TTHEME_BG=off`) takes every picture off at once, so every tab and the try-on in `ttheme` show palettes' colors alone, while the panel's Pictures row and find still show pictures you open. Turn it off in a preset to keep characters off screen outside.
 - **Preset** is the first row of Config, and `ttheme preset` alone opens it: `←` `→` choose a preset, each shown with its mode, default palette and pins, `enter` switches to it, **New preset** makes one and `bksp` deletes one.
 - The builder on ttheme.dev opens on blank seeds instead of a palette; Start still picks any palette or opens a share link.

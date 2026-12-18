@@ -23,6 +23,7 @@ export interface Shown {
   saved: string
   locked: boolean
   cursor: number
+  scope?: 'preset' | 'common'
   typing?: Typing
 }
 
@@ -125,7 +126,8 @@ export function panel(view: Shown, width: number, most: number, lit: boolean, fi
   const typed = field.kind === 'text' || (field.kind === 'number' && view.typing !== undefined)
   const middle = [...(typed ? textRows(view, inner) : choiceRows(view, inner)), ...extra(view, inner)]
   const applies = say.when(field.when)
-  const foot = [...(applies ? wrapText(applies, inner) : []), ...standing(view, inner)]
+  const scope = view.scope ? wrapText(say.scope(view.scope), inner) : []
+  const foot = [...(applies ? wrapText(applies, inner) : []), ...scope, ...standing(view, inner)]
   const room = Math.max(1, most - 3 - foot.length)
   const about = wrapText(field.about, inner)
   const kept = about.length + 1 + middle.length <= room ? about : about.slice(0, Math.max(0, room - middle.length - 1))

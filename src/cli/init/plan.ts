@@ -15,11 +15,11 @@ import type { Host } from '../../store/host.ts'
 import { type Installed, type Question, readInstalled, startupPalette, worn } from '../../store/installed.ts'
 import { heldAt, heldHomes } from '../../store/layout.ts'
 import { type Homes, ttData, ttState } from '../../store/paths.ts'
-import { configPath } from '../../store/presets.ts'
+import { activePreset, configPath, DEFAULT_PRESET } from '../../store/presets.ts'
 import { renamedState, type Renames, renamesWith, rewriter } from '../../store/rename.ts'
 import { fromTilde, marketplacesOf } from '../../store/sources.ts'
 import { placeVersion, pointCurrent, pruneVersions } from '../../store/versions.ts'
-import { BLOCK_BEGIN, configFile, upsertBlock, withSetting, zshrcBlock } from '../../store/wiring.ts'
+import { BLOCK_BEGIN, configFile, presetTemplate, upsertBlock, withSetting, zshrcBlock } from '../../store/wiring.ts'
 import { tilde } from '../../terminals/common.ts'
 import { WIRINGS, wirings } from '../../terminals/index.ts'
 import { bashBlock, bashCandidates, bashFiles, fishFunction, fishText, ownsFish } from '../../terminals/shells.ts'
@@ -108,15 +108,32 @@ export function planInit(opts: InitOptions, paths: InitPaths): InitPlan {
   const fish = fishFunction(paths.configHome)
   const ours = !existsSync(fish) || ownsFish(readFileSync(fish, 'utf8'))
 
-  const writes: InitPlan['writes'] =
-    shells.includes('fish') && ours ? [{ file: fish, content: fishText(), about: msg.aboutCommand() }] : []
+  const preset = activePreset(paths)
+  const own = preset === DEFAULT_PRESET ? undefined : configPath(paths, preset)
 
-  const config = configPath(paths)
+  const writes: InitPlan['writes'] = [
+    ...(shells.includes('fish') && ours ? [{ file: fish, content: fishText(), about: msg.aboutCommand() }] : []),
+    ...(own && opts.mode !== undefined
+      ? [
+          {
+            file: own,
+            content: withSetting(
+              existsSync(own) ? readFileSync(own, 'utf8') : presetTemplate(),
+              'TTHEME_MODE',
+              opts.mode,
+            ),
+            about: msg.aboutPresetMode(preset),
+          },
+        ]
+      : []),
+  ]
+
+  const config = configPath(paths, DEFAULT_PRESET)
   const seeded = configFile(existsSync(config) ? readFileSync(config, 'utf8') : '')
 
   const settings = {
     file: config,
-    content: opts.mode === undefined ? seeded : withSetting(seeded, 'TTHEME_MODE', opts.mode),
+    content: opts.mode === undefined || own ? seeded : withSetting(seeded, 'TTHEME_MODE', opts.mode),
   }
 
   const installed: Installed = {

@@ -181,10 +181,11 @@ __tt_switch() {
 
 __tt_config() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
-  local blur sticker tab tint mode pics
+  local blur sticker tab tint mode pics template=$TTHEME_CONFIG_TEMPLATE
+  [[ $TTHEME_CONFIG == "$TTHEME_CONFIG_BASE" ]] || template=$TTHEME_PRESET_TEMPLATE
   if [[ ! -e $TTHEME_CONFIG ]]; then
     mkdir -p ${TTHEME_CONFIG:h} || return 1
-    __tt_put $TTHEME_CONFIG "$TTHEME_CONFIG_TEMPLATE"
+    __tt_put $TTHEME_CONFIG "$template"
   fi
   blur=${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_BG_BLUR:='*}
   sticker=${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_BG_STICKER:='*}
@@ -278,16 +279,31 @@ __tt_config_line() {
 
 __tt_config_write() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
-  local line name doc
+  local name value
+  local -a base=() own=()
+  for name value in "$@"; do
+    if [[ $TTHEME_CONFIG != "$TTHEME_CONFIG_BASE" ]] && (( ${TTHEME_SETTINGS_PRESET[(Ie)$name]} )); then
+      own+=("$name" "$value")
+    else
+      base+=("$name" "$value")
+    fi
+  done
+  (( ! ${#base} )) || __tt_config_put $TTHEME_CONFIG_BASE "$TTHEME_CONFIG_TEMPLATE" "${base[@]}" || return 1
+  (( ! ${#own} )) || __tt_config_put $TTHEME_CONFIG "$TTHEME_PRESET_TEMPLATE" "${own[@]}"
+}
+
+__tt_config_put() {
+  local file=$1 template=$2 line name doc
+  shift 2
   local -a out=()
   local -A want=("$@")
   local -i i
-  if [[ ! -e $TTHEME_CONFIG ]]; then
-    mkdir -p ${TTHEME_CONFIG:h} 2>/dev/null || return 1
-    __tt_put $TTHEME_CONFIG "$TTHEME_CONFIG_TEMPLATE" 2>/dev/null || return 1
+  if [[ ! -e $file ]]; then
+    mkdir -p ${file:h} 2>/dev/null || return 1
+    __tt_put $file "$template" 2>/dev/null || return 1
   fi
-  [[ -r $TTHEME_CONFIG && -w $TTHEME_CONFIG ]] || return 1
-  for line in "${(@f)$(<$TTHEME_CONFIG)}"; do
+  [[ -r $file && -w $file ]] || return 1
+  for line in "${(@f)$(<$file)}"; do
     for name in ${(k)want}; do
       [[ $line == (|\#)(| )': ${'${name}[:=}]* ]] || continue
       __tt_config_line $name ${want[$name]}
@@ -301,14 +317,14 @@ __tt_config_write() {
     name=${@[i]}
     (( ${+want[$name]} )) || continue
     doc=""
-    for line in "${(@f)TTHEME_CONFIG_TEMPLATE}"; do
+    for line in "${(@f)template}"; do
       [[ $line == (|'# ')": \${$name:="* ]] && break
       doc=$line
     done
     __tt_config_line $name ${want[$name]}
     out+=("" "$doc" "$REPLY")
   done
-  __tt_put $TTHEME_CONFIG "${out[@]}" 2>/dev/null
+  __tt_put $file "${out[@]}" 2>/dev/null
 }
 
 __tt_resolve() {

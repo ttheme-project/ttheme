@@ -107,9 +107,42 @@ __tt_sweep() {
 
 __tt_preset_paths() {
   emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
-  local dir=${XDG_CONFIG_HOME:-$HOME/.config}/ttheme
+  local base=${XDG_CONFIG_HOME:-$HOME/.config}/ttheme dir
+  dir=$base
   [[ ${TTHEME_PRESET:-default} == default ]] || dir+=/presets/$TTHEME_PRESET
-  typeset -g TTHEME_CONFIG=$dir/config.zsh TTHEME_PINS_FILE=$dir/pins
+  typeset -g TTHEME_CONFIG=$dir/config.zsh TTHEME_CONFIG_BASE=$base/config.zsh TTHEME_PINS_FILE=$dir/pins
+}
+
+__tt_config_at() {
+  local -a base=("") own=("")
+  zstat -F %s.%N -A base +mtime -- $TTHEME_CONFIG_BASE 2>/dev/null
+  zstat -F %s.%N -A own +mtime -- $TTHEME_CONFIG 2>/dev/null
+  REPLY="$base[1] $own[1]"
+}
+
+__tt_config_source() {
+  emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
+  local name
+  local -a common
+  local -A was=()
+  [[ -r $TTHEME_CONFIG_BASE ]] && source $TTHEME_CONFIG_BASE
+  [[ $TTHEME_CONFIG != "$TTHEME_CONFIG_BASE" ]] || return 0
+  common=(${TTHEME_SETTINGS:|TTHEME_SETTINGS_PRESET})
+  for name in $common; do
+    (( ${+parameters[$name]} )) && was[$name]=${(P)name}
+  done
+  for name in ${TTHEME_SETTINGS_PRESET:|argv}; do
+    unset $name
+  done
+  [[ -r $TTHEME_CONFIG ]] && source $TTHEME_CONFIG
+  for name in $common; do
+    if (( ! ${+was[$name]} )); then
+      unset $name
+    elif [[ ${(P)name-} != "${was[$name]}" ]]; then
+      typeset -g $name=${was[$name]}
+    fi
+  done
+  return 0
 }
 
 __tt_palettes_load() {
@@ -205,12 +238,12 @@ __tt_held() {
 
 __tt_reconfig() {
   emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
-  local name
-  local -a at=("") held exported
+  local name REPLY
+  local -a held exported
   local -A was=()
-  zstat -F %s.%N -A at +mtime -- $TTHEME_CONFIG 2>/dev/null
-  [[ $at[1] == "$TTHEME_CONFIG_AT" ]] && return 1
-  TTHEME_CONFIG_AT=$at[1]
+  __tt_config_at
+  [[ $REPLY == "$TTHEME_CONFIG_AT" ]] && return 1
+  TTHEME_CONFIG_AT=$REPLY
   __tt_held
   held=($reply)
   for name in ${TTHEME_SETTINGS:|held}; do
@@ -218,7 +251,7 @@ __tt_reconfig() {
     was[$name]=${(P)name-}
     unset $name
   done
-  [[ -r $TTHEME_CONFIG ]] && source $TTHEME_CONFIG
+  __tt_config_source $held
   source $TTHEME_CODE/layer/defaults.zsh
   for name in $exported; do
     (( ${+parameters[$name]} )) && export $name

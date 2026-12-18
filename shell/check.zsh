@@ -694,17 +694,22 @@ cd $proj-sibling; __tt_chpwd > /dev/null
 REPLY=; __tt_tilde $HOME/proj-home
 [[ $REPLY == "~/proj-home" ]] || { print -u2 "__tt_tilde kept the home prefix: $REPLY"; exit 1 }
 (
-  start=$XDG_DATA_HOME/ttheme/shell/start.zsh own=$XDG_CONFIG_HOME/ttheme/presets/outside
+  start=$XDG_DATA_HOME/ttheme/shell/start.zsh own=$XDG_CONFIG_HOME/ttheme/presets/outside base=$XDG_CONFIG_HOME/ttheme/config.zsh
   mkdir -p $own
-  print -r -- ': ${TTHEME_SORT:=cast}' > $own/config.zsh
+  print -l ': ${TTHEME_TAB_COLOR:=off}' ': ${TTHEME_SORT:=cast}' > $own/config.zsh
   print -r -- "$proj-sibling  ttheme-project@ttheme/vocaloid/kaito" > $own/pins
+  [[ -e $base ]] && cp -p $base $base.was
+  print -l ': ${TTHEME_GROUP:=marketplace}' ': ${TTHEME_TAB_PALETTE:=seq}' > $base
   cp -p $start $start.was
   print -r -- 'typeset -g TTHEME_PRESET=outside' >> $start
   touch -t 203101010000 $start
   __tt_fresh > /dev/null
   mv -f $start.was $start
-  [[ $TTHEME_CONFIG == $own/config.zsh && $TTHEME_PINS_FILE == $own/pins && $TTHEME_SORT == cast && ${#TTHEME_PINS} == 1 && $TTHEME_PINS[$proj-sibling] == ttheme-project@ttheme/vocaloid/kaito ]] ||
-    { print -u2 "a tab whose start.zsh names another preset did not read that preset's config.zsh and pins: config=$TTHEME_CONFIG sort=$TTHEME_SORT pins=${(kv)TTHEME_PINS}"; exit 1 }
+  if [[ -e $base.was ]]; then mv -f $base.was $base; else rm -f $base; fi
+  [[ $TTHEME_CONFIG == $own/config.zsh && $TTHEME_CONFIG_BASE == $base && $TTHEME_PINS_FILE == $own/pins && ${#TTHEME_PINS} == 1 && $TTHEME_PINS[$proj-sibling] == ttheme-project@ttheme/vocaloid/kaito ]] ||
+    { print -u2 "a tab whose start.zsh names another preset did not take that preset's config.zsh and pins: config=$TTHEME_CONFIG pins=${(kv)TTHEME_PINS}"; exit 1 }
+  [[ $TTHEME_TAB_COLOR == off && $TTHEME_TAB_PALETTE == off && $TTHEME_GROUP == marketplace && $TTHEME_SORT == abc ]] ||
+    { print -u2 "a preset's settings mixed with the shared ones: its own tab color $TTHEME_TAB_COLOR, default's new tabs $TTHEME_TAB_PALETTE, the shared group $TTHEME_GROUP, its stray sort $TTHEME_SORT"; exit 1 }
 ) || exit 1
 odd=$proj/$'odd\e]0;t\a\nssh:*'
 mkdir -p $odd
@@ -2051,14 +2056,14 @@ out=$(PATH=$XDG_CONFIG_HOME/fakebin:$PATH HTTPS_PROXY=http://proxy.invalid:3128 
   mkdir -p $XDG_CONFIG_HOME/dotfiles $XDG_CONFIG_HOME/linked
   print -r -- "$TTHEME_CONFIG_TEMPLATE" >| $XDG_CONFIG_HOME/dotfiles/config.zsh
   ln -s $XDG_CONFIG_HOME/dotfiles/config.zsh $XDG_CONFIG_HOME/linked/config.zsh
-  TTHEME_CONFIG=$XDG_CONFIG_HOME/linked/config.zsh
+  TTHEME_CONFIG=$XDG_CONFIG_HOME/linked/config.zsh TTHEME_CONFIG_BASE=$XDG_CONFIG_HOME/linked/config.zsh
   __tt_config_write TTHEME_SORT cast || { print -u2 "saving a setting failed under noclobber"; exit 1 }
   [[ -L $TTHEME_CONFIG && "$(<$XDG_CONFIG_HOME/dotfiles/config.zsh)" == *': ${TTHEME_SORT:=cast}'* ]] ||
     { print -u2 "saving a setting replaced a linked config.zsh, or never reached it"; exit 1 }
 ) || exit 1
 (
   mkdir -p $XDG_CONFIG_HOME/reconf
-  TTHEME_CONFIG=$XDG_CONFIG_HOME/reconf/config.zsh TTHEME_CONFIG_AT=""
+  TTHEME_CONFIG=$XDG_CONFIG_HOME/reconf/config.zsh TTHEME_CONFIG_BASE=$XDG_CONFIG_HOME/reconf/config.zsh TTHEME_CONFIG_AT=""
   print -rl -- ': ${TTHEME_GROUP:=marketplace}' ': ${TTHEME_FX:=glitch}' ': ${TTHEME_MOUSE:=on}' ': ${TTHEME_BG_BLUR:=2}' >| $TTHEME_CONFIG
   unset "TTHEME_CONFIG_SET[TTHEME_MOUSE]"
   TTHEME_CONFIG_SET[TTHEME_GROUP]=work TTHEME_CONFIG_SET[TTHEME_FX]=typewriter
@@ -2079,7 +2084,7 @@ out=$(PATH=$XDG_CONFIG_HOME/fakebin:$PATH HTTPS_PROXY=http://proxy.invalid:3128 
 ) || exit 1
 (
   mkdir -p $XDG_CONFIG_HOME/moded
-  TTHEME_CONFIG=$XDG_CONFIG_HOME/moded/config.zsh calls=$XDG_CONFIG_HOME/moded/calls
+  TTHEME_CONFIG=$XDG_CONFIG_HOME/moded/config.zsh TTHEME_CONFIG_BASE=$XDG_CONFIG_HOME/moded/config.zsh calls=$XDG_CONFIG_HOME/moded/calls
   print -r -- "$TTHEME_CONFIG_TEMPLATE" >| $TTHEME_CONFIG
   __tt_cli() { print -r -- "$*" >> $calls }
   __tt_reload() { : }
@@ -2108,7 +2113,7 @@ out=$(PATH=$XDG_CONFIG_HOME/fakebin:$PATH HTTPS_PROXY=http://proxy.invalid:3128 
 ) || exit 1
 (
   mkdir -p $XDG_CONFIG_HOME/resync/backgrounds
-  TTHEME_CONFIG=$XDG_CONFIG_HOME/resync/config.zsh TTHEME_DATA=$XDG_CONFIG_HOME/resync calls=$XDG_CONFIG_HOME/resync/calls
+  TTHEME_CONFIG=$XDG_CONFIG_HOME/resync/config.zsh TTHEME_CONFIG_BASE=$XDG_CONFIG_HOME/resync/config.zsh TTHEME_DATA=$XDG_CONFIG_HOME/resync calls=$XDG_CONFIG_HOME/resync/calls
   store=$TTHEME_DATA/backgrounds/images.json
   TTHEME_ORDER=(ttheme-project@ttheme/vocaloid/hatsune-miku)
   __tt_reload() { print -r -- reload >> $calls }

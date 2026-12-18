@@ -201,9 +201,9 @@ when it was installed (`~/art/**  ttheme-project@ttheme/lucky-star/izumi-konata:
 
 ## Presets for Home and Away
 
-A preset is everything that decides how your tabs look, kept for one place or
-one mood: every setting, every pin, the palette new tabs open with and whether
-ttheme is on. Every tab switches to a preset at once.
+A preset is what decides how your tabs look, kept for one place or one mood:
+its pins, the palette new tabs open with, whether ttheme is on, and ten
+settings. Every tab switches to a preset at once.
 
 ```sh
 ttheme preset outside   # the first time, make it as a copy of the preset on
@@ -216,14 +216,21 @@ its mode, default palette and pins, and `enter` switches every tab to it and
 closes ttheme. **New preset** at the end of the list takes a name, and `bksp`
 deletes the preset you chose, though never `default` or the one on.
 
-While a preset is on, what you change goes into it and the other presets keep
-theirs: a pin, `ttheme default`, `ttheme off` and `on`, `light` and `dark`, and
-every setting in Config. So a folder you pin in one preset shows its palette
-only while that preset is on.
+While a preset is on, what you change of its own goes into it and the other
+presets keep theirs: a pin, `ttheme default`, `ttheme off` and `on`, `light` and
+`dark`, and in Config **Mode**, **Pictures**, **Tab color**, **New tabs**,
+**Blur**, **Edge**, **Colors**, **Auto-update**, **Marketplace list** and **Name
+lookup**. So a folder you pin in one preset shows its palette only while that
+preset is on. Every other setting, your danbooru account, keys, lists and find's
+filters among them, is the same in every preset, and so are the marketplaces and
+palettes you added, your tuned colors and your pictures. Config says under each
+setting which kind it is once you have a second preset. A preset with Blur or
+Edge of its own draws every picture again when you switch to it.
 
-`default` is what `~/.config/ttheme` holds itself, and every other preset is a
-folder in `~/.config/ttheme/presets` with its own `config.zsh` and `pins` and a
-`startup.json` for the palette new tabs open with. Which preset is on belongs to
+`default` is what `~/.config/ttheme` holds itself, the settings every preset
+shares included, and every other preset is a folder in
+`~/.config/ttheme/presets` with a `config.zsh` of its ten settings, its `pins`
+and a `startup.json` for the palette new tabs open with. Which preset is on belongs to
 the machine, in `~/.local/state/ttheme/preset`, so a laptop can be `outside`
 while a desktop sharing the same dotfiles stays on `default`.
 

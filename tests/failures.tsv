@@ -38,3 +38,4 @@ date	file	test	kind	fix	why
 2026-12-18	tests/parity/facts.tsv	preview-config.panel.text	change detector	#142	held the panel Config opened on, Mode's, which the regrouped Config no longer opens on; the journey now presses pgdn to reach Mode and keeps checking where system is offered
 2026-12-18	tests/rules.test.ts	no text uses a middle dot	caught regression	#142	this change first headed find's Config sections Find · Sites and the like; they now read Find: Sites
 2026-12-18	tests/screens/config-keys.txt	config-keys	change detector	#142	held the list and the panel behind ? grown into the Help box's rows, which now stay blank under help so nothing behind it moves
+2026-12-18	tests/agents.test.ts	the instruction files keep to their budgets	caught regression	#143	this change first gave init its own glob line in .claude/rules/terminals.md, 201 lines over the budget of 200; init now sits in the same brace as sync and uninstall

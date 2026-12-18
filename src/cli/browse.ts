@@ -38,7 +38,7 @@ import { colorless } from '../terminals/osc.ts'
 import { sendColors } from '../terminals/terminal.ts'
 import { BrowsePanel } from '../tui/browse/browse.ts'
 import type { BrowseIo, BrowseResult, Marketplace } from '../tui/browse/types.ts'
-import { HUB_CLOSED, HUB_UPDATE, hubOf } from '../tui/hub.ts'
+import { HUB_CLOSED, HUB_UPDATE, hubFrom, hubOf } from '../tui/hub.ts'
 import { promptFx } from '../tui/palette-rows.ts'
 import { into, say } from '../tui/pending.ts'
 import { interactive } from '../tui/terminal.ts'
@@ -288,6 +288,7 @@ export async function runBrowse(): Promise<number> {
   }
 
   const hub = hubOf(process.env)
+  const from = hubFrom(process.env)
   const homes = homesOf()
   const state = readInstalled(homes)
   const was = readKept(homes.dataHome)
@@ -331,6 +332,7 @@ export async function runBrowse(): Promise<number> {
     ...(hub
       ? {
           hub,
+          ...(from ? { from } : {}),
           release: () => releaseLine(),
           ...(mark.length === 3 ? { mark } : {}),
         }

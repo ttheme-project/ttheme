@@ -17,6 +17,7 @@ __tt_pv_getch() {
     [[ -n $pvjob ]] && t=0.08
     __tt_pv_bg_busy && t=0.05
     (( gstep )) && __tt_pv_hints && t=0.06
+    (( pvslx >= 0 )) && t=0.016
     step=$(( t * 100 + 0.5 ))
     at=$EPOCHREALTIME
     read -sk 1 -t $t 2>/dev/null && return 0
@@ -38,6 +39,7 @@ __tt_pv_getch() {
     fi
     (( vchk )) && __tt_pv_standing && return 1
     (( vspin )) && __tt_pv_spin
+    (( pvslx >= 0 )) && { __tt_pv_slide; return 1 }
     __tt_pv_hints || continue
     (( gstep )) && { gstep=$(( gstep - 1 )); tick=1; return 1 }
     (( SECONDS >= exnext )) && { __tt_pv_roll; gstep=8; tick=1; return 1 }
@@ -311,6 +313,8 @@ __tt_pv_mouse() {
 __tt_pv_layer() {
   if (( help )); then
     REPLY=help
+  elif (( tips )); then
+    REPLY=tips
   elif [[ -n $pick ]]; then
     REPLY=pick
   else
@@ -530,8 +534,9 @@ __tt_pv_screen() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
   local err REPLY q=$2
   local -a held=() reply=()
-  local -i at=${TTHEME_HUB_TABS[(Ie)preview]} n=${#TTHEME_HUB_TABS} rc
+  local -i at=${TTHEME_HUB_TABS[(Ie)preview]} n=${#TTHEME_HUB_TABS} rc from
   local -i to=$(( (at - 1 + $1 + n) % n + 1 ))
+  from=$at
   __tt_held
   held=($reply)
   __tt_pv_leave
@@ -540,7 +545,7 @@ __tt_pv_screen() {
   while (( to != at )); do
     hubwas="$TTHEME_STARTUP ${TTHEME_PALETTE[$TTHEME_STARTUP]}"
     __tt_name_of "$orig"
-    err=$(TTHEME_KEYACK_OWED=$owed TTHEME_HUB_HELD=${(j: :)held} TTHEME_HUB_SEARCH=$q TTHEME_HUB=${TTHEME_HUB_TABS[to]} TTHEME_HUB_LOOK=${TTHEME_PAINTED:+$orig} TTHEME_HUB_MARK=${TTHEME_PAINTED:+$TTHEME_MARK_INKS[$REPLY]} __tt_cli ${TTHEME_HUB_TABS[to]} 2>&1 >/dev/tty)
+    err=$(TTHEME_KEYACK_OWED=$owed TTHEME_HUB_HELD=${(j: :)held} TTHEME_HUB_SEARCH=$q TTHEME_HUB=${TTHEME_HUB_TABS[to]} TTHEME_HUB_FROM=${TTHEME_HUB_TABS[from]} TTHEME_HUB_LOOK=${TTHEME_PAINTED:+$orig} TTHEME_HUB_MARK=${TTHEME_PAINTED:+$TTHEME_MARK_INKS[$REPLY]} __tt_cli ${TTHEME_HUB_TABS[to]} 2>&1 >/dev/tty)
     rc=$? q="" owed=0
     __tt_reconfig && __tt_pv_reconfigured $reply
     if (( rc == TTHEME_HUB_CLOSED || rc == TTHEME_HUB_UPDATE )); then
@@ -549,13 +554,17 @@ __tt_pv_screen() {
       __tt_pv_lost
       return 1
     elif (( rc > TTHEME_HUB_SWITCH && rc <= TTHEME_HUB_SWITCH + n )); then
-      to=$(( rc - TTHEME_HUB_SWITCH ))
+      from=$to to=$(( rc - TTHEME_HUB_SWITCH ))
     else
       err=${${err//$'\n'/ }## #}
       msg=${err:-"${TTHEME_HUB_TITLES[to]} failed"} msgt=300
-      to=$at
+      from=$at to=$at
     fi
   done
+  if (( from != at )); then
+    __tt_pv_span $from
+    pvslx=$reply[1] pvslw=$reply[2]
+  fi
   __tt_pv_back
   [[ -z ${TTHEME_KEYACK-} ]] || pvon=1
   return 0

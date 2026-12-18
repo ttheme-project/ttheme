@@ -37,3 +37,11 @@ export function helpNoMatch(typed: string): string {
 export function helpMarks(): string {
   return 'Marks'
 }
+
+export function tipsLead(): string {
+  return 'Press a key to use it'
+}
+
+export function tipsAll(): string {
+  return 'all keys'
+}

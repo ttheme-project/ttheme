@@ -15,7 +15,7 @@ import { settingsFor } from '../terminals/terminal.ts'
 import { ConfigPanel } from '../tui/config/config.ts'
 import type { Effect, Name } from '../tui/config/fields.ts'
 import type { Report, Saved } from '../tui/config/types.ts'
-import { HUB_CLOSED, HUB_UPDATE } from '../tui/hub.ts'
+import { HUB_CLOSED, HUB_UPDATE, hubFrom } from '../tui/hub.ts'
 import { into } from '../tui/pending.ts'
 import { interactive } from '../tui/terminal.ts'
 import { runSync } from './installs.ts'
@@ -81,6 +81,7 @@ export async function runConfig(): Promise<number> {
   const mode = modeSetting(homes.configHome)
   const modes = mode === 'system' && !offered.includes('system') ? SETTINGS : offered
   const mark = (process.env.TTHEME_HUB_MARK ?? '').split(' ').filter(isHex)
+  const from = hubFrom(process.env)
   const shown = fromHome(path, homedir(), '~') ?? path
 
   process.stdout.write('\x1b[?2026h')
@@ -93,6 +94,7 @@ export async function runConfig(): Promise<number> {
     path: shown,
     io: { save: (pairs, effects, report) => save(homes, path, pairs, effects, report, shown) },
     hub: 'config',
+    ...(from ? { from } : {}),
     release: () => releaseLine(),
     ...(mark.length === 3 ? { mark } : {}),
     color: !colorless(),

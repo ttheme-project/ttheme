@@ -6,7 +6,7 @@ import * as say from '../../messages/tui/browse.ts'
 import { shownSource } from '../../store/sources.ts'
 import { fit, wrapText } from '../ansi.ts'
 import { type Bar, barLine, type Hint } from '../bar.ts'
-import { hubBar, type HubTab } from '../hub.ts'
+import { hubBar, type HubLook, type HubTab } from '../hub.ts'
 import { lineStep, pageStep } from '../keys.ts'
 import { SEP } from '../parts.ts'
 import { MARKS, type Paint, SPINNER } from '../style.ts'
@@ -149,7 +149,7 @@ export class Review {
           : { badge: `${BROWSE} (APPLY)`, keys: scroll, right: ['enter', 'close'] })
 
     const text = [
-      ...(hub ? [fit(hubBar(hub, this.host.color, this.host.inks()), width, false)] : []),
+      ...(hub ? [fit(hubBar(hub, this.host.color, inkLook(this.host.inks())), width, false)] : []),
       fit(` ${title}`, width, false),
       ...body.map((line) => fit(line, width, false)),
       ` ${barLine(p, bar, width - 1)}`,
@@ -269,4 +269,8 @@ export class Review {
 
     return lines
   }
+}
+
+function inkLook(inks: readonly Hex[] | undefined): HubLook {
+  return inks ? { inks } : {}
 }

@@ -9,6 +9,7 @@ export const ROLES = {
   accent: ['36', '39'],
   pill: ['7;1;36', '22;27;39'],
   chip: ['100;1', '22;49'],
+  track: ['100;2', '22;49'],
   hot: ['100;1;4', '22;24;49'],
   danger: ['7;1;31', '22;27;39'],
   alert: ['7;1;33', '22;27;39'],
@@ -225,6 +226,7 @@ export interface Paint {
   accent(text: string): string
   pill(text: string): string
   chip(text: string): string
+  track(text: string): string
   danger(text: string): string
   alert(text: string): string
   good(text: string): string
@@ -300,6 +302,7 @@ export function painter(color: boolean): Paint {
     accent: role('accent'),
     pill: role('pill'),
     chip: role('chip'),
+    track: role('track'),
     danger: role('danger'),
     alert: role('alert'),
     good: role('good'),

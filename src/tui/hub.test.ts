@@ -81,17 +81,3 @@ test("preview's click zones for the hub bar cover the cells the Node ones do", (
   const [shell] = shellBars([80])
   assert.deepEqual(shell?.zones, nodeBar().spans)
 })
-
-test('preview leaves the hub bar hint off when the window is too narrow for it', () => {
-  const node = nodeBar()
-  const tabs = node.line.replace(/ {2}tab \w+$/, '')
-  const [fits, tight, narrow] = shellBars([node.line.length, node.line.length - 1, 10])
-
-  assert.equal(fits?.line, node.line)
-  assert.equal(tight?.line, tabs)
-  assert.equal(narrow?.line, tabs)
-  assert.deepEqual(
-    tight?.zones,
-    node.spans.filter((span) => span.endsWith(' key tab') === false),
-  )
-})

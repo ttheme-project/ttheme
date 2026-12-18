@@ -1,6 +1,6 @@
 import type { Hex } from '../core/color.ts'
 import { PIXELS } from '../core/mark.ts'
-import { characters } from '../core/text.ts'
+import { cells, characters } from '../core/text.ts'
 import { contrastCheck, moreCount } from '../messages/tui/parts.ts'
 import { fit } from './ansi.ts'
 import { cap } from './keycaps.ts'
@@ -82,6 +82,16 @@ export function buttonOf(p: Paint, label: string, state: 'idle' | 'focus' | 'off
 
 export function pillOf(p: Paint, label: string): string {
   return p.color ? p.pill(` ${label} `) : `[${label}]`
+}
+
+export function tipOf(p: Paint, key: string): string {
+  return p.color ? p.pill(cap(key)) : `[${cap(key)}]`
+}
+
+export function tipEdge(p: Paint, width: number, key: string): string {
+  const tip = tipOf(p, key)
+
+  return `${p.dim('╭─')}${tip}${p.dim(`${'─'.repeat(Math.max(0, width - 3 - cells(tip)))}╮`)}`
 }
 
 export function hintOf(p: Paint, key: string, label: string): string {

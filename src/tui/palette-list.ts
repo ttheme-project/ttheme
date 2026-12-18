@@ -21,6 +21,7 @@ import {
   type Row,
   rowKey,
   rowLabel,
+  type RowSpot,
   rowSpot,
   ruled,
   type Seat,
@@ -30,6 +31,9 @@ import {
   workRows,
 } from './palette-rows.ts'
 import { ansiBar, ansiFg, ansiSquares, FG_RESET, INK_RESET, MARKS, type Paint, painter } from './style.ts'
+import { spotGuard, type Target } from './zones.ts'
+
+const isRowSpot = spotGuard<RowSpot>({ row: true })
 
 export const MIN_ITEMS = 3
 
@@ -192,6 +196,10 @@ export class PaletteList<X extends Extra = Extra> {
 
   focusedRow(): Row<X> | undefined {
     return this.rows[this.cursor]
+  }
+
+  holds(target: Target): boolean {
+    return isRowSpot(target) && target.part === 'row' && target.at === this.cursor && target.pane === this.pane
   }
 
   value(): string {

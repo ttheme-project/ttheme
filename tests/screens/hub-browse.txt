@@ -21,4 +21,4 @@
                                                  │    ↻ Auto-update           on                  │
                                                  │    × Remove marketplace                        │
                                                  ╰────────────────────────────────────────────────╯
- [BROWSE] → open   space pick   ? keys    v‹version›
+ [BROWSE] → open   space pick   tab switch   ? keys    v‹version›

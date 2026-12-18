@@ -4,7 +4,7 @@ import { Screen } from '../screen.ts'
 import { ALT_SCREEN, HIDE_CURSOR, NO_WRAP, PASTES, pointing, type Terminal, within } from '../terminal.ts'
 import { Config } from './model.ts'
 import { type ConfigOptions, isSpot } from './types.ts'
-import { drawConfig } from './view.ts'
+import { drawConfig, tipsOf } from './view.ts'
 
 const POINTER = pointing({ ...process.env, TTHEME_MOUSE: 'on' })
 
@@ -45,7 +45,7 @@ export class ConfigPanel {
       }
 
       const glide = new Glide(
-        () => model.list.step(),
+        () => [model.list.step(), model.slide?.step() === true].includes(true),
         () => model.request(),
       )
 
@@ -65,7 +65,7 @@ export class ConfigPanel {
             model.hint.unfold()
           }
 
-          if (model.list.moving()) {
+          if (model.list.moving() || model.slide?.moving()) {
             glide.start()
           }
 
@@ -76,6 +76,7 @@ export class ConfigPanel {
               (model.modal === undefined && model.entry === undefined && model.busy === undefined) ||
               !isSpot(target) ||
               !['setting', 'choice', 'hub', 'page'].includes(target.kind),
+            tips: tipsOf(model),
             snapshot: () => model.describe(),
           }
         },

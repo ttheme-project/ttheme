@@ -10,6 +10,8 @@ import {
   helpRun,
   helpTitle,
   helpToFilter,
+  tipsAll,
+  tipsLead,
 } from '../messages/tui/help.ts'
 import { fit, pieces } from './ansi.ts'
 import type { Bar, Hint } from './bar.ts'
@@ -133,6 +135,10 @@ export function keysStrip(p: Paint, topics: readonly Topic[], width: number, lin
     ...body.map((text) => boxed(p, text, width)),
     p.dim(boxEdge(width, 'bottom')),
   ]
+}
+
+export function tipsBar(area: string): Bar {
+  return { badge: helpBadge(area), lead: tipsLead(), keys: [['?', tipsAll()]], right: ['esc', helpClose()] }
 }
 
 export class Help {

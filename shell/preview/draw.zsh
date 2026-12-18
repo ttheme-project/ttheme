@@ -186,7 +186,16 @@ __tt_pv_draw() {
   if (( tall )); then
     __tt_pv_chip $(( hub + 1 )) $(( lw - 12 - ${#cnt} ))
     out+=" "$bd"Preview"$zz" "$dd"($cnt)"$zz$'\e[K'$REPLY$'\n'
-    out+=" "$dd"╭"$edge"╮"$zz$'\e[K\n'$line$'\e[K\n'" "$dd"╰"$edge"╯"$zz$'\e[K\n'
+    if (( tips )); then
+      __tt_pv_tip type
+      out+=" "$dd"╭─"$zz$REPLY
+      __tt_cap type
+      (( color )) || REPLY="[$REPLY]"
+      out+=$dd${(l:lw - 4 - ${(m)#REPLY}::─:)}"╮"$zz$'\e[K\n'
+    else
+      out+=" "$dd"╭"$edge"╮"$zz$'\e[K\n'
+    fi
+    out+=$line$'\e[K\n'" "$dd"╰"$edge"╯"$zz$'\e[K\n'
   else
     out+=$line$'\e[K\n'
     (( hub )) || out+=$'\e[K\n'
@@ -206,9 +215,10 @@ __tt_pv_draw() {
       mhi=$i mhov="row $i"
     fi
   fi
+  local rowtip
   for (( k = 0; k < ph - hd - 2; k++ )); do
     i=$(( top + k ))
-    line=""
+    line="" rowtip=""
     if (( k < h )); then
       if (( ! N )); then
         (( k == 0 )) && { __tt_clip "   ${dd}No palettes match '$flt'$zz" $lw; line=$REPLY }
@@ -225,6 +235,13 @@ __tt_pv_draw() {
       elif (( i <= N )); then
         __tt_pv_row $i
         line=$REPLY
+        if (( tips && i == cur )) && [[ ${rtype[i]} != rule ]]; then
+          __tt_cap enter
+          if (( ${(m)#REPLY} <= 1 )); then
+            __tt_pv_tip enter
+            rowtip=$'\e[1G'$REPLY
+          fi
+        fi
         pvz+=("$(( hd + 2 + k )) 1 $lw row $i")
         case ${rtype[i]} in
           hdr) pvz+=("$(( hd + 2 + k )) 3 5 fold $i") ;;
@@ -236,7 +253,7 @@ __tt_pv_draw() {
       [[ $mhov == "more 1" ]] && line="   "$TTHEME_MARKS[below]" $(( N - top - h + 1 )) more"
       pvz+=("$(( hd + 2 + k )) 1 $lw more 1")
     fi
-    out+=$line$'\e[K\n'
+    out+=$line$'\e[K'$rowtip$'\n'
   done
   __tt_pv_foot $se
   [[ $screen == group ]] && __tt_pv_gdraw

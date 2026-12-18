@@ -4,7 +4,7 @@ import { Screen } from '../screen.ts'
 import { ALT_SCREEN, HIDE_CURSOR, NO_WRAP, PASTES, pointing, within } from '../terminal.ts'
 import { Browse } from './model.ts'
 import { type BrowseOptions, type BrowseResult, isSpot } from './types.ts'
-import { drawBrowse } from './view.ts'
+import { drawBrowse, tipsOf } from './view.ts'
 
 export class BrowsePanel {
   private readonly model: Browse
@@ -28,7 +28,7 @@ export class BrowsePanel {
       }
 
       const glide = new Glide(
-        () => lists.map((list) => list.step()).includes(true),
+        () => [...lists.map((list) => list.step()), model.slide?.step() === true].includes(true),
         () => model.request(),
       )
 
@@ -45,7 +45,7 @@ export class BrowsePanel {
           const lines = text.split('\n')
           model.lay(laid)
 
-          if (lists.some((list) => list.moving())) {
+          if (lists.some((list) => list.moving()) || model.slide?.moving()) {
             glide.start()
           }
 
@@ -54,6 +54,7 @@ export class BrowsePanel {
             ticking:
               model.review.phase === 'applying' || model.form.fetching() || model.standing?.standing === 'checking',
             hovers: (target) => model.free() || !isSpot(target) || !['row', 'hub', 'form'].includes(target.kind),
+            tips: tipsOf(model),
             snapshot: () => model.describe(),
           }
         },

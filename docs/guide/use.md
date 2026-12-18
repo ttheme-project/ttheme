@@ -36,9 +36,9 @@ installed as the cursor lands on it, so you choose by looking.
 ```
 
 - `↑` `↓` move, and the tab shows each palette the moment the cursor lands on it.
-  `enter` or `space` opens a work and closes it again.
-- `←` `→` or `tab` switch between Preview, Browse and Config, and `←` in Browse's
-  list comes back.
+  `enter` or `space` opens a work and closes it again, and so do `→` and `←`.
+- `tab` and `shift+tab` switch between Preview, Browse and Config; `←` `→` stay
+  in the one you are on.
 - Typing filters the list. It matches palette names, works and characters, and a
   character's names in their original language too, so `hitori` and `ひとり`
   both find `gotoh-hitori`.

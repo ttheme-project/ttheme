@@ -1,7 +1,7 @@
 __tt_pv_norm() { REPLY=${(L)1//[^[:alnum:]]/} }
 
 typeset -ga __tt_pv_acts_help=('quit ctrl-c' 'close ? esc')
-typeset -ga __tt_pv_acts_palettes=('quit ctrl-c' 'clear esc ctrl-u' 'select enter shift-enter' 'move down up' 'next tab right' 'previous shift-tab left' 'edge home end' 'page pgdn pgup' 'toggle space' 'update alt-u' 'group alt-g' 'settings alt-c' 'help ?' 'erase backspace' 'type [[:print:]]' 'paste paste')
+typeset -ga __tt_pv_acts_palettes=('quit ctrl-c' 'clear esc ctrl-u' 'select enter shift-enter' 'move down up' 'next tab' 'previous shift-tab' 'open right' 'collapse left' 'edge home end' 'page pgdn pgup' 'toggle space' 'update alt-u' 'group alt-g' 'settings alt-c' 'help ?' 'erase backspace' 'type [[:print:]]' 'paste paste')
 typeset -ga __tt_pv_acts_pick=('quit ctrl-c' 'cancel esc' 'previous left shift-tab' 'next right tab' 'select enter shift-enter')
 typeset -ga __tt_pv_acts_group=('quit ctrl-c' 'move down up j k' 'pick space enter' 'close esc alt-g ©' 'help ?')
 typeset -ga __tt_pv_acts_sample=('quit ctrl-c' 'close esc enter' 'apply shift-enter' 'help ?' 'previous left shift-left' 'next right shift-right')

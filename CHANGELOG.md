@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Only `tab` and `shift+tab` switch between Preview, Browse and Config. `←` `→` no longer leave Preview, and `←` no longer leaves Browse's list of marketplaces; in Preview they open and close a work, as in Browse and init's list.
+
 ## 1.2.134
 
 ### Updates reach the tabs you already have open (｡•ᴗ•｡)

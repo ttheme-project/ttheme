@@ -46,37 +46,15 @@ export function trackRuns(labels: readonly string[], thumb: Span, off: readonly 
 export interface TrackLook {
   thumb?: Span
   off?: readonly boolean[]
-  tips?: readonly (string | undefined)[]
   quiet?: boolean
   zone?: (label: number, text: string) => string
 }
 
 export function trackOf(p: Paint, labels: readonly string[], at: number, look: TrackLook = {}): string {
   const zoned = look.zone ?? ((_: number, text: string) => text)
-  const tip = (i: number) => look.tips?.[i]
 
   if (!p.color) {
-    return labels
-      .map((label, i) => {
-        const shown = tip(i) ? `[${tip(i)}] ${label}` : label
-
-        return zoned(i, i === at ? `[${shown}]` : ` ${shown} `)
-      })
-      .join(' ')
-  }
-
-  if (look.tips) {
-    return labels
-      .map((label, i) => {
-        const key = tip(i)
-
-        if (i === at) {
-          return zoned(i, p.pill(` ${label} `))
-        }
-
-        return zoned(i, key ? `${p.track(' ')}${p.pill(key)}${p.track(` ${label} `)}` : p.track(` ${label} `))
-      })
-      .join('')
+    return labels.map((label, i) => zoned(i, i === at ? `[${label}]` : ` ${label} `)).join(' ')
   }
 
   const thumb = (text: string) => (look.quiet ? p.chip(text) : p.pill(text))

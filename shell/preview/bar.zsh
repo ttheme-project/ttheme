@@ -188,10 +188,10 @@ __tt_pv_thumb() {
 
 __tt_pv_bar() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
-  local z=$TTHEME_SGR[reset] on=$pl tr=$TTHEME_SGR[track] trx=$TTHEME_SGR[/track] line=" " title label mk up mo tip
+  local z=$TTHEME_SGR[reset] line=" " mk up mo
   local -a ink reply
   local -i i at=${TTHEME_HUB_TABS[(Ie)preview]} n=${#TTHEME_HUB_TITLES} tx tw trackhov=0 trackpress=$mhp
-  (( color )) || z= on= tr= trx=
+  (( color )) || z=
   local -i zc=2
   if (( color )); then
     __tt_name_of "$applied"
@@ -205,41 +205,20 @@ __tt_pv_bar() {
     fi
     line+=$mk"  " zc+=4
   fi
-  if (( ! ${tips:-0} )); then
-    for (( i = 1; i <= n; i++ )); do
-      pvz+=("1 $zc $(( zc + ${(m)#TTHEME_HUB_TITLES[i]} + 1 )) hub $i")
-      (( zc += ${(m)#TTHEME_HUB_TITLES[i]} + 2 + ! color ))
-    done
-    [[ $mhov == "hub "<-> ]] && trackhov=${mhov#hub }
-    __tt_pv_span $at
-    __tt_pv_thumb hub $reply[1] $reply[2]
-    tx=$reply[1] tw=$reply[2]
-    __tt_track $at $tx $tw $TTHEME_HUB_TITLES
-    REPLY=$line$REPLY$z
-    return 0
-  fi
   for (( i = 1; i <= n; i++ )); do
-    title=${TTHEME_HUB_TITLES[i]} tip=""
-    (( i == at % n + 1 )) && tip=tab
-    if (( ! color )); then
-      (( i > 1 )) && { line+=" "; (( ++zc )) }
-      label=$title
-      [[ -n $tip ]] && label="[$tip] $title"
-      pvz+=("1 $zc $(( zc + ${(m)#label} + 1 )) hub $i")
-      (( zc += ${(m)#label} + 2 ))
-      if (( i == at )); then line+="[$label]"; else line+=" $label "; fi
-      continue
-    fi
-    label=" $title "
-    [[ -n $tip ]] && label=" $tip $title "
-    pvz+=("1 $zc $(( zc + ${(m)#label} - 1 )) hub $i")
-    (( zc += ${(m)#label} ))
-    if [[ -n $tip ]]; then
-      line+=$tr" "$trx$on$tip$TTHEME_SGR[/pill]$tr" $title "$trx
-    else
-      line+=$on$label$TTHEME_SGR[/pill]
-    fi
+    pvz+=("1 $zc $(( zc + ${(m)#TTHEME_HUB_TITLES[i]} + 1 )) hub $i")
+    (( zc += ${(m)#TTHEME_HUB_TITLES[i]} + 2 + ! color ))
   done
+  [[ $mhov == "hub "<-> ]] && trackhov=${mhov#hub }
+  __tt_pv_span $at
+  __tt_pv_thumb hub $reply[1] $reply[2]
+  tx=$reply[1] tw=$reply[2]
+  __tt_track $at $tx $tw $TTHEME_HUB_TITLES
+  line+=$REPLY
+  if (( ${tips:-0} )); then
+    __tt_pv_tip tab
+    line+="  "$REPLY
+  fi
   REPLY=$line$z
 }
 

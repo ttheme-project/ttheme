@@ -426,16 +426,19 @@ test('inside the tabs, tab asks for the next screen at once, or first asks about
   assert.equal(discard.result, 'cancel')
   assert.equal(discard.next, hubTo('config'))
 
-  const apply = await drive([...ORLA, ' ', PLAIN_TAB, 'y', 20, '\r'], { hub: 'browse', installed: [] })
+  const apply = await drive([...ORLA, ' ', PLAIN_TAB, 'y', 50], { hub: 'browse', installed: [] })
   assert.equal(apply.result, 'submit')
-  assert.equal(apply.next, undefined)
+  assert.equal(apply.next, hubTo('config'))
   assert.equal(apply.panel.picked.size, 1)
   assert.ok(apply.ran)
 })
 
 test('ctrl-c or esc with something staged asks before leaving, esc stays, and a second ctrl-c leaves without it', async () => {
   const { frames, last, result, ran } = await drive([...ORLA, ' ', '\x03', '\x1b', '\x1b', '\x1b', '\x03'])
-  assert.match(frames, /\[BROWSE \(LEAVE\)\] Apply 1 change before you leave\? {2}\[Apply\] {2}Discard {3}Stay/)
+  assert.match(
+    frames,
+    /\[BROWSE \(LEAVE\)\] Apply 1 change before you leave\? {2}\[Apply\] {2}Review {3}Discard {3}Stay/,
+  )
   assert.match(last, /Apply 1 change before you leave\?/)
   assert.equal(result, 'cancel')
   assert.equal(ran, false)
@@ -446,7 +449,7 @@ test('ctrl-c on the review asks there before leaving, and esc goes back to the r
   const shown = frames.split(FRAME)
   const asked = shown.findIndex((frame) => /Review changes[\s\S]*Apply 1 change before you leave\?/.test(frame))
   assert.ok(asked > 0, 'the review shows the question')
-  assert.match(shown[asked] ?? '', /\[Apply\] {2}Discard {3}Stay/)
+  assert.match(shown[asked] ?? '', /\[Apply\] {2}Review {3}Discard {3}Stay/)
   assert.match(shown[asked + 1] ?? '', /Review changes[\s\S]*\[BROWSE \(APPLY\)\] enter apply +esc back/)
   assert.equal(result, 'cancel')
   assert.equal(ran, false)
@@ -455,7 +458,7 @@ test('ctrl-c on the review asks there before leaving, and esc goes back to the r
 test('a question in a narrow window shortens so its answers stay whole', async () => {
   for (const columns of [40, 49, 64]) {
     const leave = await drive([...ORLA, ' ', '\x03', '\x03'], { columns })
-    assert.match(leave.frames, /Apply 1\? {2}\[Apply\] {2}Discard {3}Stay/)
+    assert.match(leave.frames, /\[Apply\] {2}Review {3}Discard {3}Stay/)
   }
 
   const remove = await drive([DOWN, RIGHT, UP, '\r', 'n', '\x03'], { columns: 60 })

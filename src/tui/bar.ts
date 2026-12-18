@@ -120,7 +120,7 @@ export function barLine(p: Paint, bar: Bar, width: number): string {
       note = undefined
     } else if (drop >= 0) {
       keys = keys.toSpliced(drop, 1)
-    } else if (bar.short && lead !== bar.short) {
+    } else if (bar.short && lead !== undefined && lead !== bar.short) {
       lead = bar.short
     } else if (right) {
       right = undefined
@@ -128,6 +128,8 @@ export function barLine(p: Paint, bar: Bar, width: number): string {
       standing = undefined
     } else if (bar.short && badge) {
       badge = ''
+    } else if (bar.answers && lead) {
+      lead = undefined
     } else {
       return fit(line, width, false)
     }

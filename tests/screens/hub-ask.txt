@@ -17,8 +17,8 @@
                                                          │ Contrast 9/13  ✗ accent hue outside i… │
                                                          │                                        │
                                                          ├────────────────────────────────────────┤
-                                                         │    ⇡ Update now            Never upda… │
-                                                         │    ↻ Auto-update           on          │
-                                                         │    × Remove marketplace                │
-                                                         ╰────────────────────────────────────────╯
- [BROWSE (LEAVE)] Apply 1 change before you leave?  [Apply]  Discard   Stay    ←→ choose
+ ╭─ Changes ──────────────────────────────────────────────────────────────────────────────────────╮
+ │ Palettes (1 to install)                                                                        │
+ │   + ttheme-project@ttheme/briarwood-rocks/briony  Briarwood Rocks!                             │
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────╯
+ [BROWSE (LEAVE)] Apply 1 change before you leave?  [Apply]  Review   Discard   Stay    ←→ choose

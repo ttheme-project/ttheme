@@ -71,23 +71,26 @@ export class BrowsePanel {
       screen.now()
 
       try {
-        return await terminal.loop(
-          (event) => {
-            if (event.kind === 'key') {
-              model.key(event.key)
-            } else if (event.kind === 'paste') {
-              model.pasted(event.text)
-            } else if (event.kind === 'mouse') {
-              model.mouse(event, screen.point(event))
-            }
+        return await Promise.race([
+          terminal.loop(
+            (event) => {
+              if (event.kind === 'key') {
+                model.key(event.key)
+              } else if (event.kind === 'paste') {
+                model.pasted(event.text)
+              } else if (event.kind === 'mouse') {
+                model.mouse(event, screen.point(event))
+              }
 
-            return model.state === 'active' ? undefined : model.state
-          },
-          () => {
-            model.follow()
-            screen.soon()
-          },
-        )
+              return model.state === 'active' ? undefined : model.state
+            },
+            () => {
+              model.follow()
+              screen.soon()
+            },
+          ),
+          model.ended,
+        ])
       } finally {
         glide.stop()
         screen.stop()

@@ -259,10 +259,12 @@ class PaletteBuilder extends HTMLElement {
     const link = this.#data.link !== null
     const asked = link ? undefined : askedDraft(location.search, this.#drafts)
     const back = link ? undefined : (asked ?? tabDraft(this.#drafts))
-    this.#edit = back ?? editOf(this.#data.first.draft, this.#data.first.name, link, freshId(), Date.now())
+    const first = this.#data.first
 
-    if (!link && !back) {
-      const blank = startBlank(this.#edit, null, freshId(), Date.now(), newName(location.search))
+    if (back) this.#edit = back
+    else if (first) this.#edit = editOf(first.draft, first.name, link, freshId(), Date.now())
+    else {
+      const blank = startBlank(null, null, freshId(), Date.now(), newName(location.search))
       this.#seeding = blank.seeding
       this.#edit = blank.edit
     }
@@ -670,6 +672,9 @@ class PaletteBuilder extends HTMLElement {
     const fresh = this.querySelector<HTMLElement>('[data-seed-default]')
 
     if (fresh) fresh.hidden = !seedsAtDefault(seeds)
+    const cancel = this.querySelector<HTMLElement>('[data-seeds-cancel]')
+
+    if (cancel) cancel.hidden = !this.#seeding?.before
 
     for (const row of seedRowsOf(seeds)) {
       const shown = this.querySelector(`[data-seed-value="${row.key}"]`)
@@ -1089,7 +1094,7 @@ class PaletteBuilder extends HTMLElement {
   #cancelSeeds() {
     const seeding = this.#seeding
 
-    if (!seeding) return
+    if (!seeding?.before) return
     const blank = this.#state.id
     window.clearTimeout(this.#owed?.timer)
     this.#owed = null

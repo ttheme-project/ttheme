@@ -1,5 +1,5 @@
 import type { BuilderData, Opening, Start } from '@/lib/builder'
-import { entries, fallback, themes } from '@/lib/builtin'
+import { entries, themes } from '@/lib/builtin'
 import { searchText } from '@/lib/gallery'
 import { stocks } from '@/lib/marketplaces'
 import { markOf } from '@/lib/marks'
@@ -45,16 +45,11 @@ interface BuilderPageData {
 
 const GRID = { cols: 120, rows: 34 }
 
-function opening(shared: Shared | null): Opening {
-  if (shared) {
-    const draft = shared.drafts[shared.index] as Draft
+function opening(shared: Shared | null): Opening | null {
+  if (!shared) return null
+  const draft = shared.drafts[shared.index] as Draft
 
-    return { name: draft.name, draft }
-  }
-
-  const lead = entries.find((entry) => entry.name === fallback.id) as PaletteEntry
-
-  return { name: lead.name, draft: draftOf(lead) }
+  return { name: draft.name, draft }
 }
 
 export function builderData(shared: Shared | null): BuilderPageData {

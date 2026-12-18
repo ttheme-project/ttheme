@@ -13,9 +13,9 @@ test('a blank started over another blank still cancels back to the palette open 
   const first = startBlank(had, null, 'first', 1)
   const second = startBlank(first.edit, first.seeding, 'second', 2)
 
-  expect(first.seeding.before.id).toBe('had')
+  expect(first.seeding.before?.id).toBe('had')
   expect(second.edit.id).toBe('second')
-  expect(second.seeding.before.id).toBe('had')
+  expect(second.seeding.before?.id).toBe('had')
 })
 
 test('a deleted draft comes back by its age, wherever the list moved under it', () => {

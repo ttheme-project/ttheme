@@ -42,8 +42,8 @@ export function BuilderPage({
   shared: Shared | null
 }) {
   const seeded = listOf(grow(SEEDS))
-  const blank = shared === null
-  const edit = blank ? blankEdit(seeded, 'first', 0) : editOf(data.first.draft, data.first.name, true, 'first', 0)
+  const blank = data.first === null
+  const edit = data.first ? editOf(data.first.draft, data.first.name, true, 'first', 0) : blankEdit(seeded, 'first', 0)
   const list = edit.made
   const missed = misses(list)
   const gate = gateOf(list)

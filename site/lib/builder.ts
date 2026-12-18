@@ -125,10 +125,10 @@ export function editOf(draft: Draft, source: string | null, own: boolean, id: st
   })
 }
 
-export function newName(search: string): string | null {
+export function newName(search: string): string | undefined {
   const name = new URLSearchParams(search).get(NEW_KEY)
 
-  return name === null ? null : name && !slugProblem(name) ? name : BLANK_NAME
+  return name === null ? undefined : name && !slugProblem(name) ? name : BLANK_NAME
 }
 
 export function blankEdit(colors: Hex[], id: string, at: number, name = BLANK_NAME): Edit {

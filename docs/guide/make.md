@@ -116,12 +116,12 @@ adds it as a plugin.
 ## On the Web
 
 [ttheme.dev/builder](https://ttheme.dev/builder) is the same builder in the
-browser: start from any palette, a share link or blank seeds, and tune both
-modes against the contrast checks. A palette you changed stays in that browser as
-a draft, up to thirty, which its **drafts** tab lists and reopens. Export takes
-the palette open with every draft of the same work as one set: a `.toml` that
-`ttheme add <file>.toml` installs into your own marketplace, a share link, or a
-marketplace ready to push.
+browser: it opens on blank seeds, and **Start** switches to any palette or a
+share link. Tune both modes against the contrast checks. A palette you changed
+stays in that browser as a draft, up to thirty, which its **drafts** tab lists
+and reopens. Export takes the palette open with every draft of the same work as
+one set: a `.toml` that `ttheme add <file>.toml` installs into your own
+marketplace, a share link, or a marketplace ready to push.
 
 When a search on [ttheme.dev/browse](https://ttheme.dev/browse) finds
 no palette of a work, **make one** opens the builder on blank

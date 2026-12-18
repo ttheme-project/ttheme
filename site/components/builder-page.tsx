@@ -1,6 +1,6 @@
 import { History, Info, Palette } from 'lucide'
 import { TabsCount, TabsList, TabsPanel, TabsTrigger } from '@/components/ui/tabs'
-import { type BuilderData, editOf, madeMode, nameTrouble } from '@/lib/builder'
+import { blankEdit, type BuilderData, editOf, madeMode, nameTrouble } from '@/lib/builder'
 import {
   aboutOf,
   draftListOf,
@@ -41,14 +41,15 @@ export function BuilderPage({
   facts: Facts
   shared: Shared | null
 }) {
-  const edit = editOf(data.first.draft, data.first.name, shared !== null, 'first', 0)
+  const seeded = listOf(grow(SEEDS))
+  const blank = shared === null
+  const edit = blank ? blankEdit(seeded, 'first', 0) : editOf(data.first.draft, data.first.name, true, 'first', 0)
   const list = edit.made
   const missed = misses(list)
   const gate = gateOf(list)
   const linked = new Set(brightLinks(list).keys())
   const rows = rowsOf(list, missed, new Set(), 'hex', null, linked, false)
   const mode = madeMode(edit)
-  const seeded = listOf(grow(SEEDS))
   const about = aboutOf(edit, 'made')
 
   return (
@@ -75,7 +76,7 @@ export function BuilderPage({
                 aria-controls="builder-colors"
               >
                 <Icon node={Palette} class="size-3.5" />
-                <span data-first-tab>Colors</span>
+                <span data-first-tab>{blank ? 'Seeds' : 'Colors'}</span>
               </TabsTrigger>
               <TabsTrigger
                 variant="track"
@@ -106,8 +107,8 @@ export function BuilderPage({
             class="app:min-h-0 app:flex-1 app:overflow-y-auto app:overscroll-contain app:scrollbar-thin app:scrollbar-thumb-border app:scrollbar-track-transparent app:scrollbar-gutter-stable"
           >
             <TabsPanel id="builder-colors" aria-labelledby="builder-tab-colors" selected>
-              <SeedsPanel seeds={seedRowsOf(SEEDS)} list={seeded} gate={gateOf(seeded)} />
-              <ColorsPanel rows={rows} format="hex" />
+              <SeedsPanel seeds={seedRowsOf(SEEDS)} list={seeded} gate={gateOf(seeded)} open={blank} />
+              <ColorsPanel rows={rows} format="hex" hidden={blank} />
             </TabsPanel>
             <AboutPanel
               about={about}
@@ -120,7 +121,7 @@ export function BuilderPage({
         <BuilderBar
           name={edit.name}
           problem={nameTrouble(edit.name)}
-          source={data.first.name}
+          source={edit.source}
           mark={marksIn(list)}
           changed={0}
           gate={gate}

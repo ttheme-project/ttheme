@@ -259,11 +259,10 @@ class PaletteBuilder extends HTMLElement {
     const link = this.#data.link !== null
     const asked = link ? undefined : askedDraft(location.search, this.#drafts)
     const back = link ? undefined : (asked ?? tabDraft(this.#drafts))
-    const fresh = link || back ? null : newName(location.search)
     this.#edit = back ?? editOf(this.#data.first.draft, this.#data.first.name, link, freshId(), Date.now())
 
-    if (fresh !== null) {
-      const blank = startBlank(this.#edit, null, freshId(), Date.now(), fresh)
+    if (!link && !back) {
+      const blank = startBlank(this.#edit, null, freshId(), Date.now(), newName(location.search))
       this.#seeding = blank.seeding
       this.#edit = blank.edit
     }

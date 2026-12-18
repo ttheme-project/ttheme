@@ -276,9 +276,19 @@ export function SeedStrip({ list }: { list: string[] }) {
   )
 }
 
-export function SeedsPanel({ seeds, list, gate }: { seeds: SeedRow[]; list: string[]; gate: Gate }) {
+export function SeedsPanel({
+  seeds,
+  list,
+  gate,
+  open,
+}: {
+  seeds: SeedRow[]
+  list: string[]
+  gate: Gate
+  open: boolean
+}) {
   return (
-    <section data-panel-body="seeds" hidden class="grid content-start gap-4 pb-6">
+    <section data-panel-body="seeds" hidden={!open} class="grid content-start gap-4 pb-6">
       <div class="flex h-13 items-center gap-2 border-b border-border pr-3 pl-4 text-sm font-semibold">
         <span data-seed-verdict class="contents">
           <Verdict ok={gate.passed === gate.lines.length} />
@@ -427,9 +437,9 @@ export function PairRows({ pairs }: { pairs: PairView[] }) {
   )
 }
 
-export function ColorsPanel({ rows, format }: { rows: Rows; format: RowFormat }) {
+export function ColorsPanel({ rows, format, hidden }: { rows: Rows; format: RowFormat; hidden: boolean }) {
   return (
-    <section data-panel-body="colors" class="relative pb-6">
+    <section data-panel-body="colors" hidden={hidden} class="relative pb-6">
       <div class="flex h-11 items-center justify-between gap-2 border-b border-border pr-3 pl-4">
         <span class="text-2xs font-bold tracking-caps text-muted-foreground uppercase">values</span>
         <RadioGroup label="values in the list">

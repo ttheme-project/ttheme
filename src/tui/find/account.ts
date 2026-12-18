@@ -148,6 +148,7 @@ interface Host {
   paint: Paint
   signal: AbortSignal
   lookup: (site: Site, wanted: Wanted, signal: AbortSignal) => Promise<Who | undefined>
+  skipped: () => void
   visit: (url: string) => boolean
   paste: () => void
   put: (setting: string, value: string) => void
@@ -158,6 +159,7 @@ export class Account {
   private readonly paint: Paint
   private readonly signal: AbortSignal
   private readonly lookup: Host['lookup']
+  private readonly skipped: () => void
   private readonly visit: (url: string) => boolean
   private readonly paste: () => void
   private readonly put: (setting: string, value: string) => void
@@ -169,6 +171,7 @@ export class Account {
     this.paint = host.paint
     this.signal = host.signal
     this.lookup = host.lookup
+    this.skipped = host.skipped
     this.visit = host.visit
     this.paste = host.paste
     this.put = host.put
@@ -293,8 +296,9 @@ export class Account {
         return
       }
 
-      ask.read = 'id' in wanted ? wanted.id : ''
-      ask.told = wantedAccount(error)
+      const walled = wantedAccount(error) !== undefined
+      ask.read = walled && 'id' in wanted ? wanted.id : ''
+      ask.told = walled
         ? say.lookupWalled(site.name)
         : reason(site.name, error instanceof Error ? error : String(error))
     }
@@ -338,6 +342,7 @@ export class Account {
     const account = siteOf(ask)?.account
 
     this.close()
+    this.skipped()
 
     if (account && !account.read(setting(account.setting))) {
       this.put(account.setting, OFF)

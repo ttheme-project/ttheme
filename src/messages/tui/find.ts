@@ -16,6 +16,10 @@ export function wantsAccount(site: string, wants: string): string {
   return `${site} wants ${wants}, a sets it`
 }
 
+export function leftOut(sites: string): string {
+  return `${sites} is off, its own tab asks for your account`
+}
+
 export function accountTitle(site: string): string {
   return `Connect ${site}`
 }

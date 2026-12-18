@@ -343,6 +343,7 @@ export class Finder {
       paint: this.paint,
       signal: this.signal,
       lookup: (site, wanted, signal) => this.net.fetchWho(site, wanted, signal),
+      skipped: () => this.boards.dismiss(),
       visit: this.visit,
       paste: () => void this.own.fromClipboard(),
       put: (setting, value) => this.settings.put(setting, value),
@@ -369,7 +370,6 @@ export class Finder {
       credits: this.credits,
       paint: this.paint,
       paste: () => void this.own.fromClipboard(),
-      asks: (setting) => this.account.ask(setting),
       turn: (key) => this.turnTab(key),
       leave: () => this.installing.leave(2),
     })

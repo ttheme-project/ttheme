@@ -287,7 +287,8 @@ export function drawConfig(c: View, cols: number, rows: number): Drawn {
         ]
       : [spread(` ${c.p.dim(MARKS.search)} ${searchText(c)}`, c.p.dim(counts(c)), width)]
 
-  const keys = rows >= PINNED && c.modal?.kind !== 'help' ? strip(c, width - 1).map((line) => ` ${line}`) : []
+  const pinned = rows >= PINNED ? strip(c, width - 1).map((line) => ` ${line}`) : []
+  const keys = c.modal?.kind === 'help' ? pinned.map(() => '') : pinned
   const chrome = head.length + keys.length + 1 + (wide ? 0 : 1) + (c.hub ? 1 : 0)
 
   if (rows < chrome + MIN_ITEMS + 2) {

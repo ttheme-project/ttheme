@@ -7,11 +7,10 @@ import { editing } from '../behaviors.ts'
 import { plain } from '../field.ts'
 import { overlay } from '../help.ts'
 import type { Action } from '../kit/action.ts'
-import type { Placement } from '../kitty.ts'
 import { cut } from '../line.ts'
 import { boxed, boxEdge, boxTitle, buttonOf, framed } from '../parts.ts'
 import { FG_RESET, LOOKS, MARKS, painter, slotFg } from '../style.ts'
-import { unzoned, zone } from '../zones.ts'
+import { zone } from '../zones.ts'
 import { type FindLine, lineAt, lineOf, PICTURE, wrapped } from './draw.ts'
 import { foot } from './notes.ts'
 import type { Paint } from './paint.ts'
@@ -84,21 +83,11 @@ function accountDialog(ask: AccountAsk, cols: number): string[] {
   ]
 }
 
-export function accountOver(
-  lines: FindLine[],
-  images: Placement[],
-  cols: number,
-  rows: number,
-  ask: AccountAsk,
-  waiting: boolean,
-  tick: boolean,
-): Frame {
-  const dialog = accountDialog(ask, cols)
-  const w = Math.max(...dialog.map((line) => columns(unzoned(line))))
-  const x = Math.floor((cols - w) / 2)
-  const y = Math.max(0, Math.min(Math.max(1, Math.floor((rows - dialog.length) / 2)), rows - 1 - dialog.length))
-  lines[rows - 2] = lineOf(cols)
-  lines[rows - 1] = lineOf(cols)
+export function accountOver(lines: FindLine[], cols: number, rows: number, ask: AccountAsk): Frame {
+  for (let r = 0; r < rows; r++) {
+    lines[r] = lineOf(cols)
+  }
+
   foot(lineAt(lines, rows - 1), cols, {
     badge: `${PICTURE} (ACCOUNT)`,
     keys: [
@@ -113,21 +102,15 @@ export function accountOver(
   return {
     lines: overlay(
       lines.map((l) => l.render()),
-      dialog,
+      accountDialog(ask, cols),
       cols,
       rows,
       1,
     ),
-    images: images.filter(
-      (image) =>
-        image.col + image.cols <= x ||
-        image.col >= x + w ||
-        image.row + image.rows <= y ||
-        image.row >= y + dialog.length,
-    ),
+    images: [],
     zones: [],
-    loader: waiting,
-    tick,
+    loader: false,
+    tick: false,
   }
 }
 

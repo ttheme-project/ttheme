@@ -72,7 +72,7 @@ export function renderFind(told: FindView, cols: number, rows: number): Frame {
   }
 
   if (layer.on === 'account') {
-    return accountOver(lines, images, cols, rows, layer.account, waiting, view.reads.beat)
+    return accountOver(lines, cols, rows, layer.account)
   }
 
   if (layer.on === 'help' || layer.on === 'panel') {

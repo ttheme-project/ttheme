@@ -1,6 +1,5 @@
 import type { Hex } from '../core/color.ts'
 import { hubTitle } from '../messages/tui/hub.ts'
-import { cap } from './keycaps.ts'
 import { markOf } from './parts.ts'
 import { LOOKS, painter } from './style.ts'
 import { type Span, spanOf, trackOf } from './track.ts'
@@ -62,9 +61,7 @@ export function hubBar(active: HubTab, color: boolean, look: HubLook = {}): stri
   const at = HUB_TABS.findIndex((tab) => tab.name === active)
   const n = HUB_TABS.length
 
-  const tips = look.tips
-    ? HUB_TABS.map((_, i) => (i === at ? undefined : cap(i === (at + 1) % n ? 'tab' : 'shift+tab')))
-    : undefined
+  const tips = look.tips ? HUB_TABS.map((_, i) => (i === (at + 1) % n ? 'tab' : undefined)) : undefined
 
   const tabs = trackOf(p, TITLES, at, {
     ...(look.thumb ? { thumb: look.thumb } : {}),

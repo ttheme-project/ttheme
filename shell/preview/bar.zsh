@@ -220,10 +220,7 @@ __tt_pv_bar() {
   fi
   for (( i = 1; i <= n; i++ )); do
     title=${TTHEME_HUB_TITLES[i]} tip=""
-    if (( i != at )); then
-      if (( i == at % n + 1 )); then __tt_cap tab; else __tt_cap shift+tab; fi
-      tip=$REPLY
-    fi
+    (( i == at % n + 1 )) && tip=tab
     if (( ! color )); then
       (( i > 1 )) && { line+=" "; (( ++zc )) }
       label=$title

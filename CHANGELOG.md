@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.2.134
+
 ### Updates reach the tabs you already have open (｡•ᴗ•｡)
 
 An update used to leave every open tab on the version it started with, so `ttheme` there asked for a new terminal; now each tab moves to the new version at its next prompt and keeps its colors, its pins and its shell. In this release:

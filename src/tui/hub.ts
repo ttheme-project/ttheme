@@ -16,6 +16,7 @@ export type HubTab = (typeof HUB_TABS)[number]['name']
 export const HUB_CLOSED = 10
 export const HUB_SWITCH = 20
 export const HUB_UPDATE = 30
+export const HUB_PRESET = 40
 
 const TITLES = HUB_TABS.map((tab) => tab.title)
 

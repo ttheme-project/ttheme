@@ -4,7 +4,7 @@ import { fit, spread, wrapText } from '../ansi.ts'
 import { boxEdge, boxTitle, framed } from '../parts.ts'
 import { close, LOOKS, MARKS, open, type Paint } from '../style.ts'
 import { zone } from '../zones.ts'
-import { type Choice, defaultOf, editable, type Field, shown, ticks } from './fields.ts'
+import { type Choice, defaultOf, editable, type Field, NEW_PRESET, PRESET, shown, ticks } from './fields.ts'
 
 export interface ChoiceSpot {
   kind: 'choice'
@@ -29,7 +29,21 @@ export interface Shown {
 const TICKED = '[x]'
 const UNTICKED = '[ ]'
 
+function named(field: Field, value: string): Choice[] {
+  if (value === NEW_PRESET || field.choices.some((choice) => choice.value === value)) {
+    return [...field.choices]
+  }
+
+  const mine: Choice = { value, label: value, note: say.presetToMake() }
+
+  return field.choices.flatMap((choice) => (choice.value === NEW_PRESET ? [mine, choice] : [choice]))
+}
+
 function custom(field: Field, value: string): Choice[] {
+  if (field.name === PRESET) {
+    return named(field, value)
+  }
+
   if (field.kind !== 'number' && field.name !== 'TTHEME_BG_BLUR') {
     return [...field.choices]
   }
@@ -93,12 +107,14 @@ function extra(view: Shown, inner: number): string[] {
 
 function standing(view: Shown, inner: number): string[] {
   const { p, field } = view
-  const was = view.saved !== view.value ? `   ${say.was(shown(field, view.saved))}` : ''
-  const standard = `${say.defaultIs(shown(field, defaultOf(field)))}${was}`
+  const preset = field.name === PRESET
+  const was = view.saved !== view.value ? `${preset ? '' : '   '}${say.was(shown(field, view.saved))}` : ''
+  const standard = preset ? was : `${say.defaultIs(shown(field, defaultOf(field)))}${was}`
+  const name = preset ? say.presetCommand() : field.name
 
-  return cells(standard) + 2 + cells(field.name) <= inner
-    ? [p.dim(spread(standard, field.name, inner))]
-    : [p.dim(standard), p.dim(spread('', field.name, inner))]
+  return cells(standard) + 2 + cells(name) <= inner
+    ? [p.dim(spread(standard, name, inner))]
+    : [p.dim(standard), p.dim(spread('', name, inner))]
 }
 
 export function panel(view: Shown, width: number, most: number, lit: boolean, fill = false): string[] {

@@ -7,7 +7,7 @@ import { hubBar, type HubLook, hubSpan } from '../hub.ts'
 import { framed, moreOf, tipEdge, tipOf } from '../parts.ts'
 import { LOOKS, MARKS, SPINNER } from '../style.ts'
 import { type Tip, zone } from '../zones.ts'
-import { type Field, FIND_SECTIONS, type Section, SECTIONS, sectionTitle, shown } from './fields.ts'
+import { type Field, FIND_SECTIONS, NEW_PRESET, PRESET, type Section, SECTIONS, sectionTitle, shown } from './fields.ts'
 import type { Line } from './list.ts'
 import type { View } from './model.ts'
 import { brief, panel } from './panel.ts'
@@ -156,7 +156,21 @@ function strip(c: View, width: number): string[] {
   return STRIP_LINES.map((lines) => keysStrip(c.p, topics, width, lines)).find((box) => box.length > 0) ?? []
 }
 
+function presetHints(c: View, field: Field): Hint[] {
+  const value = c.values.value(field)
+
+  const enter: Hint[] = value === NEW_PRESET ? [['enter', 'name']] : c.values.changed(field) ? [['enter', 'apply']] : []
+
+  const save: Hint[] = enter.length === 0 && c.values.dirty() ? [['enter', 'save']] : []
+
+  return [['↑↓', 'move'], ['←→', 'choose'], ...enter, ...save, ...(c.droppable() ? [['bksp', 'delete'] as Hint] : [])]
+}
+
 function hints(c: View, field: Field | undefined): Hint[] {
+  if (field?.name === PRESET) {
+    return presetHints(c, field)
+  }
+
   const locked = !field || c.values.locked(field)
   const typing = !locked && (field.kind === 'text' || field.kind === 'number')
   const save: Hint[] = c.values.dirty() && !typing ? [['enter', 'save']] : []
@@ -203,6 +217,18 @@ export function footer(c: View): Bar {
       badge: `${CONFIG} (LEAVE)`,
       lead: say.leaveLead(n),
       short: say.leaveShort(n),
+      answers: { labels, at: modal.at, thumb: c.slides.thumb('answer', answerSpan({ labels, at: modal.at })) },
+      keys: [['←→', say.chooseHint()]],
+    }
+  }
+
+  if (modal?.kind === 'drop') {
+    const labels = say.dropAnswers()
+
+    return {
+      badge: `${CONFIG} (DELETE)`,
+      lead: say.dropLead(modal.name),
+      short: say.dropShort(modal.name),
       answers: { labels, at: modal.at, thumb: c.slides.thumb('answer', answerSpan({ labels, at: modal.at })) },
       keys: [['←→', say.chooseHint()]],
     }

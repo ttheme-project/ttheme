@@ -5,7 +5,7 @@ import type { HelpSpot } from '../help.ts'
 import type { HubSpot, HubTab } from '../hub.ts'
 import type { ReleaseLine } from '../notice.ts'
 import { type KeySpot, spotGuard } from '../zones.ts'
-import type { Effect, Name, Section } from './fields.ts'
+import type { Effect, Name, PresetRow, Section } from './fields.ts'
 import type { ChoiceSpot } from './panel.ts'
 
 export interface Report {
@@ -22,6 +22,13 @@ export interface ConfigIo {
   save(pairs: readonly [Name, string][], effects: ReadonlySet<Effect>, report: Report): Promise<Saved>
 }
 
+export interface PresetsIo {
+  rows(): readonly PresetRow[]
+  check(typed: string): string | undefined
+  use(name: string, report: Report): Promise<Saved>
+  drop(name: string): Saved
+}
+
 export interface ConfigOptions {
   modes: readonly string[]
   saved: (name: Name) => string | undefined
@@ -29,6 +36,7 @@ export interface ConfigOptions {
   env?: Record<string, string | undefined>
   path: string
   io: ConfigIo
+  presets?: PresetsIo
   hub?: HubTab
   from?: HubTab
   mark?: readonly Hex[]

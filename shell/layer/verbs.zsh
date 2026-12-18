@@ -222,19 +222,28 @@ __tt_mode() {
 }
 
 __tt_preset() {
-  local store=$TTHEME_DATA/backgrounds/images.json was=$TTHEME_STARTUP
-  local -a before=("") after=("")
+  local was=$TTHEME_STARTUP
+  local -a before=("")
   if (( ! $# )); then
-    __tt_cli preset
+    if [[ -t 0 && -t 1 ]]; then
+      __tt_preview hub "" config
+    else
+      __tt_cli preset
+    fi
     return
   fi
-  zstat -F %s.%N -A before +mtime -- $store 2>/dev/null
+  zstat -F %s.%N -A before +mtime -- $TTHEME_DATA/backgrounds/images.json 2>/dev/null
   __tt_cli preset "$@" || return
+  __tt_preset_done "$was" "$before[1]"
+}
+
+__tt_preset_done() {
+  local -a after=("")
   __tt_reload
   __tt_fresh here
-  [[ -z $was && -n $TTHEME_STARTUP ]] && __tt_active && __tt_resume
-  zstat -F %s.%N -A after +mtime -- $store 2>/dev/null
-  [[ $after[1] == "$before[1]" ]] || { (( $+functions[__tt_bg_refresh] )) && __tt_bg_refresh $TTHEME_ORDER }
+  [[ -z $1 && -n $TTHEME_STARTUP ]] && __tt_active && __tt_resume
+  zstat -F %s.%N -A after +mtime -- $TTHEME_DATA/backgrounds/images.json 2>/dev/null
+  [[ $after[1] == "$2" ]] || { (( $+functions[__tt_bg_refresh] )) && __tt_bg_refresh $TTHEME_ORDER }
   return 0
 }
 

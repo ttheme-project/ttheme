@@ -228,8 +228,8 @@ __tt_preview() {
   zmodload -F zsh/datetime p:EPOCHREALTIME 2>/dev/null
   zmodload -F zsh/zselect b:zselect 2>/dev/null
   [[ $functions[TRAPURG] == *__tt_urged* ]] && trap '' URG
-  local mode=$1 pdir=${2:-$PWD} hubwas=""
-  local -i hub=0 hubleft=0 vchk=0 vwarn=0 vnew=0 vgood=0 vspin=0 pvupdate=0
+  local mode=$1 pdir=${2:-$PWD} pvstart=${3-} hubwas="" pvimgat=""
+  local -i hub=0 hubleft=0 vchk=0 vwarn=0 vnew=0 vgood=0 vspin=0 pvupdate=0 pvpreset=0 pvdone=0
   local vline=""
   [[ $mode == hub ]] && hub=1
   local -a __tt_pv_acts_palettes=($__tt_pv_acts_palettes)
@@ -283,7 +283,8 @@ __tt_preview() {
     printf '\e[?2026h\e[?1049h\e[?7l\e[?25l\e[?2004h'
     __tt_pv_pointer
     [[ -z ${TTHEME_KEYACK-} ]] || pvon=1
-    while :; do
+    [[ -n $pvstart ]] && ! __tt_pv_tab $pvstart && pvdone=1
+    while (( ! pvdone )); do
       (( EPOCHREALTIME - pvsized < 0.2 )) || __tt_pv_size
       (( mhrow )) && __tt_pv_hovered
       printf '\e[?2026h'
@@ -384,7 +385,11 @@ __tt_preview() {
     else
       (( ${#bgedit} + ${#bgswap} )) && [[ -n ${TTHEME_PALETTE[$cn]} ]] && { __tt_shown "$cn" && __tt_reload }
     fi
-    (( hubleft )) && __tt_installs_done "$hubwas"
+    if (( pvpreset )); then
+      __tt_preset_done "${hubwas%% *}" "$pvimgat"
+    elif (( hubleft )); then
+      __tt_installs_done "$hubwas"
+    fi
     trap - INT
   }
   (( pvupdate )) && { __tt_installs update; return }

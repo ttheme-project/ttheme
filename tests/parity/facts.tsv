@@ -404,6 +404,14 @@ preset-pin.back.colors	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=
 preset-pin.back.picture	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 preset-pin.back.wears	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	none	=	=
 preset-pin.back.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+preset-config.here.colors	ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=	=	=	=	=	=	=	bg:ttheme-project@ttheme/lucky-star/izumi-konata fg:ttheme-project@ttheme/vocaloid/hatsune-miku cursor:ttheme-project@ttheme/vocaloid/hatsune-miku ansi:ttheme-project@ttheme/vocaloid/hatsune-miku	own	=	=
+preset-config.here.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+preset-config.here.wears	ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=	=	=	=	=	=	=	=	none	=	=
+preset-config.here.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+preset-config.other.colors	ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=	=	=	=	=	=	=	bg:ttheme-project@ttheme/lucky-star/izumi-konata fg:ttheme-project@ttheme/vocaloid/hatsune-miku cursor:ttheme-project@ttheme/vocaloid/hatsune-miku ansi:ttheme-project@ttheme/vocaloid/hatsune-miku	own	=	=
+preset-config.other.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+preset-config.other.wears	ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=	=	=	=	=	=	=	=	none	=	=
+preset-config.other.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 mode.here.colors	ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=	=	=	=	bg:ttheme-project@ttheme/vocaloid/hatsune-miku fg:ttheme-project@ttheme/vocaloid/hatsune-miku cursor:ttheme-project@ttheme/vocaloid/hatsune-miku ansi:other	=	=	bg:other fg:ttheme-project@ttheme/vocaloid/hatsune-miku cursor:ttheme-project@ttheme/vocaloid/hatsune-miku ansi:ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=
 mode.here.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 mode.here.wears	ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=	=	=	=	=	=	=	=	=	=	=

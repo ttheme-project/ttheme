@@ -33,6 +33,7 @@ export function configTopics(host: TopicsHost): Topic[] {
     { group: 'Change', keys: '←→', does: say.changeIt(), onBar: true },
     { group: 'Change', keys: 'space', does: say.tickIt(), run: () => host.tick() },
     { group: 'Change', keys: 'enter on a text', does: say.typeIt() },
+    { group: 'Change', keys: 'bksp on a preset', does: say.deleteIt(), onBar: true },
     { group: 'Filter', keys: 'type', does: say.filterList() },
     { group: 'Filter', keys: 'ctrl+u', does: say.clearFilter() },
     {

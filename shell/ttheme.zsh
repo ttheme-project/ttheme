@@ -71,7 +71,8 @@ else
   return 1
 fi
 
-typeset -g TTHEME_CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}/ttheme/config.zsh TTHEME_DATA=${TTHEME_DATA:-${XDG_DATA_HOME:-$HOME/.local/share}/ttheme}
+typeset -g TTHEME_CONFIG TTHEME_PINS_FILE TTHEME_DATA=${TTHEME_DATA:-${XDG_DATA_HOME:-$HOME/.local/share}/ttheme}
+__tt_preset_paths
 
 typeset -gA TTHEME_CONFIG_SET
 
@@ -98,7 +99,6 @@ typeset -g TTHEME_CONFIG_AT=""
   TTHEME_CONFIG_AT=$at[1]
 }
 
-typeset -g TTHEME_PINS_FILE=${TTHEME_CONFIG:h}/pins
 typeset -g TTHEME_PINS_RAW="" TTHEME_PINS_AT=""
 typeset -gA TTHEME_PINS=()
 __tt_kept TTHEME_SPEC TTHEME_PIN TTHEME_PIN_SPEC TTHEME_BASE_SPEC TTHEME_BASE_BARE
@@ -357,6 +357,7 @@ __tt_verb() {
   __tt_arity "$@" || return
   [[ $1 == config ]] && { __tt_config; return }
   [[ $1 == (system|light|dark) ]] && { __tt_mode $1; return }
+  [[ $1 == preset ]] && { __tt_preset "${@:2}"; return }
   (( ${#TTHEME_PALETTE} )) || { __tt_empty; return }
 
   local REPLY
@@ -417,6 +418,8 @@ if (( ${+functions[compdef]} )); then
     elif [[ $words[2] == (use|default|edit) && $CURRENT == 3 ]]; then
       __tt_complete_names
       compadd -- $reply
+    elif [[ $words[2] == preset && $CURRENT == 3 ]]; then
+      compadd -- default ${XDG_CONFIG_HOME:-$HOME/.config}/ttheme/presets/[a-z0-9]*(N/:t)
     elif [[ $words[2] == share && $words[CURRENT-1] == --tone ]]; then
       compadd -- tuned original
     elif [[ $words[2] == (check|share) ]]; then

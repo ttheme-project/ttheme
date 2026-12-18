@@ -111,6 +111,13 @@ export const VERB_SPECS: VerbSpec[] = [
     shell: true,
   },
   {
+    name: 'preset',
+    args: ['[name]'],
+    about:
+      'Switch every tab to a preset, its own settings, pins and default palette: default holds what you had before the first, a name not made yet becomes a copy of the preset on after asking, and with no name it lists them',
+    section: 'startup',
+  },
+  {
     name: 'browse',
     args: [],
     about:

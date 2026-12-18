@@ -85,7 +85,7 @@ function profileText(ctx: Ctx): string {
     return `# ${GENERATED}\n{}\n`
   }
 
-  const setting = modeSetting(ctx.configHome)
+  const setting = modeSetting(ctx)
 
   return setting === 'system'
     ? `# ${GENERATED}\ncolors:\n    dark: ${NAME}.dark\n    light: ${NAME}.light\n`

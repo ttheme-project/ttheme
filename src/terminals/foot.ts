@@ -143,7 +143,7 @@ function ownText(ctx: Ctx): string {
   }
 
   const shades = footShades(theme)
-  const setting = modeSetting(ctx.configHome)
+  const setting = modeSetting(ctx)
 
   if (setting === 'system') {
     return [

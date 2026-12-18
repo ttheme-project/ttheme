@@ -1,6 +1,5 @@
 import { execFile } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { promisify } from 'node:util'
 import type { PaletteEntry } from '../../core/manifest.ts'
 import { need } from '../../core/need.ts'
@@ -9,6 +8,7 @@ import { find, readAvailable } from '../../store/available.ts'
 import { writeAtomic } from '../../store/edits.ts'
 import { readInstalled } from '../../store/installed.ts'
 import { type Homes, homesOf } from '../../store/paths.ts'
+import { configPath } from '../../store/presets.ts'
 import { withSetting } from '../../store/wiring.ts'
 import { viewsInWindow, viewVar } from '../../terminals/terminal.ts'
 import type { Start } from '../../tui/find/attach.ts'
@@ -24,7 +24,7 @@ function ioFor(homes: Homes, entry: PaletteEntry): FindIO {
   return {
     net: booru,
     store: (pairs) => {
-      const path = join(homes.configHome, 'ttheme', 'config.zsh')
+      const path = configPath(homes)
       const before = existsSync(path) ? readFileSync(path, 'utf8') : ''
 
       for (const [name, value] of pairs) {

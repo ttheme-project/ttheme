@@ -170,13 +170,13 @@ export function ghosttyOwnText(
 }
 
 function rotates(now: Now): boolean {
-  return settingValue(now.configHome, 'TTHEME_TAB_PALETTE') !== 'off'
+  return settingValue(now, 'TTHEME_TAB_PALETTE') !== 'off'
 }
 
 function ownText(now: Now): string {
   return ghosttyOwnText(
     ttData(now.dataHome),
-    now.startup && ghosttyTheme(now.startup, modeSetting(now.configHome)),
+    now.startup && ghosttyTheme(now.startup, modeSetting(now)),
     rotates(now) && setBy(now, 'command') === undefined,
     setBy(now, 'shell-integration') === undefined,
   )

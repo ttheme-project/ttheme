@@ -693,6 +693,19 @@ cd $proj-sibling; __tt_chpwd > /dev/null
 [[ ${#TTHEME_PINS} == 3 && $TTHEME_PINS[$HOME/proj-home/**] == ttheme-project@ttheme/vocaloid/megurine-luka && ${TTHEME_PINS[$proj two/**]} == ttheme-project@ttheme/k-on/akiyama-mio && $TTHEME_PIN == "$proj-sibling" ]] || { print -u2 "hand-written pins did not load on cd: ${(kv)TTHEME_PINS} pin=$TTHEME_PIN"; exit 1 }
 REPLY=; __tt_tilde $HOME/proj-home
 [[ $REPLY == "~/proj-home" ]] || { print -u2 "__tt_tilde kept the home prefix: $REPLY"; exit 1 }
+(
+  start=$XDG_DATA_HOME/ttheme/shell/start.zsh own=$XDG_CONFIG_HOME/ttheme/presets/outside
+  mkdir -p $own
+  print -r -- ': ${TTHEME_SORT:=cast}' > $own/config.zsh
+  print -r -- "$proj-sibling  ttheme-project@ttheme/vocaloid/kaito" > $own/pins
+  cp -p $start $start.was
+  print -r -- 'typeset -g TTHEME_PRESET=outside' >> $start
+  touch -t 203101010000 $start
+  __tt_fresh > /dev/null
+  mv -f $start.was $start
+  [[ $TTHEME_CONFIG == $own/config.zsh && $TTHEME_PINS_FILE == $own/pins && $TTHEME_SORT == cast && ${#TTHEME_PINS} == 1 && $TTHEME_PINS[$proj-sibling] == ttheme-project@ttheme/vocaloid/kaito ]] ||
+    { print -u2 "a tab whose start.zsh names another preset did not read that preset's config.zsh and pins: config=$TTHEME_CONFIG sort=$TTHEME_SORT pins=${(kv)TTHEME_PINS}"; exit 1 }
+) || exit 1
 odd=$proj/$'odd\e]0;t\a\nssh:*'
 mkdir -p $odd
 REPLY=; __tt_pin_where "$odd/**"

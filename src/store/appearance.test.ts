@@ -6,15 +6,16 @@ import { test } from 'node:test'
 import { ghosttyTheme } from '../terminals/ghostty.ts'
 import { appearancePath, knowAppearance, portalAppearance, portalStates } from './appearance.ts'
 import type { Host } from './host.ts'
+import { type Homes, homesOf } from './paths.ts'
 import { modeFor } from './wiring.ts'
 
-function inState<T>(run: (configHome: string) => T): T {
+function inState<T>(run: (homes: Homes) => T): T {
   const base = mkdtempSync(join(tmpdir(), 'ttheme-appearance-'))
   const was = process.env.XDG_STATE_HOME
   process.env.XDG_STATE_HOME = join(base, 'state')
 
   try {
-    return run(join(base, 'config'))
+    return run(homesOf({ XDG_CONFIG_HOME: join(base, 'config'), XDG_STATE_HOME: join(base, 'state') }, base))
   } finally {
     if (was === undefined) {
       delete process.env.XDG_STATE_HOME
@@ -24,7 +25,7 @@ function inState<T>(run: (configHome: string) => T): T {
   }
 }
 
-function setting(configHome: string, value: string): void {
+function setting({ configHome }: Homes, value: string): void {
   mkdirSync(join(configHome, 'ttheme'), { recursive: true })
   writeFileSync(join(configHome, 'ttheme', 'config.zsh'), `: \${TTHEME_MODE:=${value}}\n`)
 }
@@ -36,14 +37,14 @@ const answering = (platform: NodeJS.Platform, answer: string | undefined): Host 
 })
 
 test('system wears the appearance last heard, and dark until one is', () => {
-  inState((configHome) => {
-    setting(configHome, 'system')
-    assert.equal(modeFor(configHome), 'dark')
+  inState((homes) => {
+    setting(homes, 'system')
+    assert.equal(modeFor(homes), 'dark')
     mkdirSync(join(appearancePath(), '..'), { recursive: true })
     writeFileSync(appearancePath(), 'light\n')
-    assert.equal(modeFor(configHome), 'light')
-    setting(configHome, 'dark')
-    assert.equal(modeFor(configHome), 'dark')
+    assert.equal(modeFor(homes), 'light')
+    setting(homes, 'dark')
+    assert.equal(modeFor(homes), 'dark')
   })
 })
 

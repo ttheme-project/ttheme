@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { presetDir, presetNames } from './presets.ts'
 
 export const LOOK_SEP = ':'
 
@@ -10,10 +11,6 @@ const PINNED = /^(?:[~/]|ssh:)\S*\s/
 export interface LookParts {
   palette: string
   key: string
-}
-
-export function pinsPath(configHome: string): string {
-  return join(configHome, 'ttheme', 'pins')
 }
 
 export function lookName(palette: string, key: string): string {
@@ -32,26 +29,36 @@ export function lookParts(name: string): LookParts | undefined {
   return KEY.test(key) ? { palette: name.slice(0, at), key } : undefined
 }
 
-export function pinnedLooks(configHome: string): string[] {
-  let text: string
-
+function readPins(path: string): string {
   try {
-    text = readFileSync(pinsPath(configHome), 'utf8')
+    return readFileSync(path, 'utf8')
   } catch {
-    return []
+    return ''
   }
+}
 
-  const looks = text.split('\n').flatMap((line) => {
-    const kept = line.trimEnd()
+export function pinnedLooks(configHome: string): string[] {
+  const looks = presetNames(configHome).flatMap((preset) =>
+    readPins(join(presetDir(configHome, preset), 'pins'))
+      .split('\n')
+      .flatMap((line) => {
+        const kept = line.trimEnd()
 
-    if (!PINNED.test(kept)) {
-      return []
-    }
+        if (!PINNED.test(kept)) {
+          return []
+        }
 
-    const name = kept.slice(kept.search(/\S+$/))
+        const name = kept.slice(kept.search(/\S+$/))
 
-    return lookParts(name) ? [name] : []
-  })
+        return lookParts(name) ? [name] : []
+      }),
+  )
 
-  return [...new Set(looks)].sort()
+  return [...new Set(looks)].toSorted()
+}
+
+export function pinCount(configHome: string, preset: string): number {
+  return readPins(join(presetDir(configHome, preset), 'pins'))
+    .split('\n')
+    .filter((line) => PINNED.test(line.trimEnd())).length
 }

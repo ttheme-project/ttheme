@@ -221,6 +221,23 @@ __tt_mode() {
   print -r -- "Open tabs take the $want mode, and so do new ones ($TTHEME_CONFIG)"
 }
 
+__tt_preset() {
+  local store=$TTHEME_DATA/backgrounds/images.json was=$TTHEME_STARTUP
+  local -a before=("") after=("")
+  if (( ! $# )); then
+    __tt_cli preset
+    return
+  fi
+  zstat -F %s.%N -A before +mtime -- $store 2>/dev/null
+  __tt_cli preset "$@" || return
+  __tt_reload
+  __tt_fresh here
+  [[ -z $was && -n $TTHEME_STARTUP ]] && __tt_active && __tt_resume
+  zstat -F %s.%N -A after +mtime -- $store 2>/dev/null
+  [[ $after[1] == "$before[1]" ]] || { (( $+functions[__tt_bg_refresh] )) && __tt_bg_refresh $TTHEME_ORDER }
+  return 0
+}
+
 __tt_resync() {
   local store=$TTHEME_DATA/backgrounds/images.json
   local -a was=("") now=("")

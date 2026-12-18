@@ -105,9 +105,17 @@ __tt_sweep() {
   done
 }
 
+__tt_preset_paths() {
+  emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
+  local dir=${XDG_CONFIG_HOME:-$HOME/.config}/ttheme
+  [[ ${TTHEME_PRESET:-default} == default ]] || dir+=/presets/$TTHEME_PRESET
+  typeset -g TTHEME_CONFIG=$dir/config.zsh TTHEME_PINS_FILE=$dir/pins
+}
+
 __tt_palettes_load() {
   emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
   local -a at=("")
+  local preset=${TTHEME_PRESET-}
   zstat -F %s.%N -A at +mtime -- $TTHEME_HOME/shell/start.zsh 2>/dev/null
   if [[ $1 != any ]] && ! __tt_ours; then
     TTHEME_PALETTES_AT=$at[1] TTHEME_BEHIND=1
@@ -117,6 +125,9 @@ __tt_palettes_load() {
   (( ! TTHEME_PALETTES_IN )) || source $TTHEME_HOME/shell/palettes.zsh || TTHEME_PALETTES_IN=0
   source $TTHEME_HOME/shell/start.zsh || return 1
   TTHEME_PALETTES_AT=$at[1]
+  [[ ${TTHEME_PRESET-} == "$preset" || -z ${TTHEME_CONFIG-} ]] && return 0
+  __tt_preset_paths
+  TTHEME_CONFIG_AT=- TTHEME_PINS_AT=-
 }
 
 __tt_palettes() {

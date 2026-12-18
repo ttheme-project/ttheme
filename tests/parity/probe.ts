@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { dataHome, ttShell } from '../../src/store/paths.ts'
+import { DEFAULT_PRESET, pinsPath } from '../../src/store/presets.ts'
 import { type Facts, glob } from './facts.ts'
 import { cli, type Fixture, PICTURED } from './home.ts'
 import type { Journey, Probe, Want } from './journeys.ts'
@@ -300,12 +301,12 @@ export function probe(
         },
       }
     },
-    pin(dir, palette) {
+    pin(dir, palette, preset) {
       mkdirSync(join(fixture.place.home, dir), { recursive: true })
-      writeFileSync(join(fixture.place.configHome, 'ttheme', 'pins'), `~/${dir}/**  ${palette}\n`)
+      writeFileSync(pinsPath(fixture.place, preset), `~/${dir}/**  ${palette}\n`)
     },
     pinHost(host, palette) {
-      writeFileSync(join(fixture.place.configHome, 'ttheme', 'pins'), `ssh:${host}  ${palette}\n`)
+      writeFileSync(pinsPath(fixture.place, DEFAULT_PRESET), `ssh:${host}  ${palette}\n`)
     },
     cli: (...args) => cli(fixture.place, ...args),
   }

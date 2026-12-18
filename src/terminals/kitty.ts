@@ -76,8 +76,8 @@ function ownText(now: Now): string {
     kittyWatcherPath(now.dataHome),
     mode,
     readText(kittyConfig(now.configHome)),
-    modeSetting(now.configHome) === 'system' ? appearancePath() : undefined,
-    settingValue(now.configHome, 'TTHEME_TAB_COLOR') !== 'off',
+    modeSetting(now) === 'system' ? appearancePath() : undefined,
+    settingValue(now, 'TTHEME_TAB_COLOR') !== 'off',
   )
 }
 

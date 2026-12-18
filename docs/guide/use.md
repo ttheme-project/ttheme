@@ -199,6 +199,29 @@ Pins live in `~/.config/ttheme/pins`, one per line, and the file is yours to edi
 A pinned picture follows the palette after a colon, by the key ttheme gave it
 when it was installed (`~/art/**  ttheme-project@ttheme/lucky-star/izumi-konata:danbooru_1234`).
 
+## Presets for Home and Away
+
+A preset is everything that decides how your tabs look, kept for one place or
+one mood: every setting, every pin, the palette new tabs open with and whether
+ttheme is on. Every tab switches to a preset at once.
+
+```sh
+ttheme preset outside   # the first time, make it as a copy of the preset on
+ttheme preset default   # back to what you had before your first preset
+ttheme preset           # every preset, the one on marked
+```
+
+While a preset is on, what you change goes into it and the other presets keep
+theirs: a pin, `ttheme default`, `ttheme off` and `on`, `light` and `dark`, and
+every setting in Config. So a folder you pin in one preset shows its palette
+only while that preset is on.
+
+`default` is what `~/.config/ttheme` holds itself, and every other preset is a
+folder in `~/.config/ttheme/presets` with its own `config.zsh` and `pins` and a
+`startup.json` for the palette new tabs open with. Which preset is on belongs to
+the machine, in `~/.local/state/ttheme/preset`, so a laptop can be `outside`
+while a desktop sharing the same dotfiles stays on `default`.
+
 ## Pictures
 
 A palette can carry a picture of its character behind your text. ttheme ships

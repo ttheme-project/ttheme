@@ -120,7 +120,7 @@ function browseIo(
       const read = readAll(homes, false)
 
       return {
-        marketplace: marketplaceState(homes, state, source, readTries(), read, modeFor(homes.configHome)),
+        marketplace: marketplaceState(homes, state, source, readTries(), read, modeFor(homes)),
         updates: updateNames(homes, read.manifest),
       }
     },
@@ -135,7 +135,7 @@ function browseIo(
           id,
           ...(info.description ? { description: info.description } : {}),
           shown: shownSource(source),
-          entries: inWear(modeFor(homes.configHome), entries),
+          entries: inWear(modeFor(homes), entries),
           works,
           auto: false,
           status: shared.alwaysUpToDate(),
@@ -150,7 +150,7 @@ function browseIo(
         id: got.id,
         ...('info' in got && got.info.description ? { description: got.info.description } : {}),
         shown: shownSource(source),
-        entries: inWear(modeFor(homes.configHome), got.entries),
+        entries: inWear(modeFor(homes), got.entries),
         works: got.works,
         auto: autoUpdates(source, {}),
         status: msg.notAddedYet(),
@@ -296,7 +296,7 @@ export async function runBrowse(): Promise<number> {
   const auto = autoWanted()
   const read = readAll(homes)
   const { manifest } = read
-  const mode = modeFor(homes.configHome)
+  const mode = modeFor(homes)
   const view = untuned(homes, manifest, false)
 
   const marketplaces = marketplacesOf(state.marketplaces).map((source) =>

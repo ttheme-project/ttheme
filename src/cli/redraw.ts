@@ -63,8 +63,8 @@ export async function redrawPictures(
     return 0
   }
 
-  const blurring = blurOf(homes.configHome)
-  const sticker = stickerOf(homes.configHome)
+  const blurring = blurOf(homes)
+  const sticker = stickerOf(homes)
   const shown = (view ?? viewOf(homes, undefined, true, Object.keys(store.palettes))).available
   const entries = new Map(shown.palettes.map((entry) => [entry.name, entry]))
   const swaps: Job[] = []
@@ -244,11 +244,11 @@ async function redrawAs(
       name,
       picture.key,
       paintFor(entry),
-      blurOf(homes.configHome),
+      blurOf(homes),
       aligns,
       user,
       'coloring' in change ? change.coloring : undefined,
-      stickerOf(homes.configHome),
+      stickerOf(homes),
       'edge' in change ? change.edge : undefined,
     )
   } catch (error) {

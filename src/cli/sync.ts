@@ -17,6 +17,7 @@ import { type Host, systemHost } from '../store/host.ts'
 import { type Installed, readInstalled, worn, writeInstalled } from '../store/installed.ts'
 import { lookParts, pinnedLooks } from '../store/looks.ts'
 import { type DataHome, type Homes, ttShell } from '../store/paths.ts'
+import { activePreset } from '../store/presets.ts'
 import { marketplacesOf } from '../store/sources.ts'
 import { readTone, tunedNames } from '../store/tone.ts'
 import { modeFor, modeSetting } from '../store/wiring.ts'
@@ -47,7 +48,7 @@ export function resolve(manifest: Manifest, names: string[]): PaletteEntry[] {
   return manifest.palettes.filter((p) => wanted.has(p.name))
 }
 
-function now(homes: Homes, state: Installed, home: string, mode = modeFor(homes.configHome)): Now {
+function now(homes: Homes, state: Installed, home: string, mode = modeFor(homes)): Now {
   return { ...homes, home, state, startup: worn(state), mode }
 }
 
@@ -167,8 +168,8 @@ function layer(ctx: Ctx, host: Host): Record<string, string> {
   )
 }
 
-export function settle(configHome: string, state: Installed, host: Host): void {
-  if (modeSetting(configHome) === 'system') {
+export function settle(homes: Homes, state: Installed, host: Host): void {
+  if (modeSetting(homes) === 'system') {
     knowAppearance(host, !settingsFor(state.terminals, host).includes('system'))
   } else {
     forgetAppearance()
@@ -183,7 +184,7 @@ export function sync(
   host: Host = systemHost(),
   settled?: View,
 ): string[] {
-  settle(homes.configHome, state, host)
+  settle(homes, state, host)
   const view = settled ?? viewOf(homes, manifest)
   const kept = resolve(view.untuned, state.palettes)
   const entries = resolve(view.available, state.palettes)
@@ -213,7 +214,7 @@ function writeTables(
 ): string[] {
   const dir = ttShell(ctx.dataHome)
 
-  const system = modeSetting(ctx.configHome) === 'system'
+  const system = modeSetting(ctx) === 'system'
   const offered = settingsFor(ctx.state.terminals, host)
 
   const tables = shellTables(ctx.entries, works, {
@@ -221,6 +222,7 @@ function writeTables(
     asked: pinnedLooks(ctx.configHome),
     untuned,
     startup: ctx.startup,
+    preset: activePreset(ctx),
     terminals: ctx.state.terminals,
     layer: layer(ctx, host),
     tuned: tunedNames(readTone(ctx.configHome), ctx.entries),

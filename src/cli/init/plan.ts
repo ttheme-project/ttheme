@@ -15,6 +15,7 @@ import type { Host } from '../../store/host.ts'
 import { type Installed, type Question, readInstalled, startupPalette, worn } from '../../store/installed.ts'
 import { heldAt, heldHomes } from '../../store/layout.ts'
 import { type Homes, ttData, ttState } from '../../store/paths.ts'
+import { configPath } from '../../store/presets.ts'
 import { renamedState, type Renames, renamesWith, rewriter } from '../../store/rename.ts'
 import { fromTilde, marketplacesOf } from '../../store/sources.ts'
 import { placeVersion, pointCurrent, pruneVersions } from '../../store/versions.ts'
@@ -110,11 +111,11 @@ export function planInit(opts: InitOptions, paths: InitPaths): InitPlan {
   const writes: InitPlan['writes'] =
     shells.includes('fish') && ours ? [{ file: fish, content: fishText(), about: msg.aboutCommand() }] : []
 
-  const configPath = join(paths.configHome, 'ttheme', 'config.zsh')
-  const seeded = configFile(existsSync(configPath) ? readFileSync(configPath, 'utf8') : '')
+  const config = configPath(paths)
+  const seeded = configFile(existsSync(config) ? readFileSync(config, 'utf8') : '')
 
   const settings = {
-    file: configPath,
+    file: config,
     content: opts.mode === undefined ? seeded : withSetting(seeded, 'TTHEME_MODE', opts.mode),
   }
 

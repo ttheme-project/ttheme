@@ -119,6 +119,10 @@ export class Slides {
     return next
   }
 
+  knob(name: string, target: number): number {
+    return this.thumb(name, { x: target, w: 1 }).x
+  }
+
   moving(): boolean {
     const going = this.going
     this.last = this.now

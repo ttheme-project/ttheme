@@ -30,7 +30,6 @@ function shellBars(widths: number[]): Drawn[] {
     ...['__tt_pv_bar', '__tt_pv_span', '__tt_pv_span_of', '__tt_pv_thumb', '__tt_pv_chase'].map((name) =>
       shellFunction('preview.zsh', name),
     ),
-    'typeset -A pvgx pvgw pvgseen',
     'local -i color=0 cur=1 mhp=0 pvgframe=0 pvmoving=0',
     'local -a rtype=(row) pvz',
     'local applied= mhov= pl= ac=',

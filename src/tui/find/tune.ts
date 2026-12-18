@@ -346,6 +346,7 @@ function tuneRows(lines: FindLine[], r0: number, col: number, end: number, view:
       }
 
       knob = Math.max(0, Math.min(track - 1, knob))
+      knob = view.slide?.(k === TUNE.size ? 'size' : 'opacity', { x: knob, w: 1 }).x ?? knob
       lines[r]?.run(valueAt, [
         ['━'.repeat(knob), accent],
         [MARKS.on, B],

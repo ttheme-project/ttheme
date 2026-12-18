@@ -45,7 +45,7 @@ function channelLines(p: Paint, e: Editing, at: Oklch, barWidth: number): string
     const bar = gradient(
       p,
       channelSamples(at, channel, barWidth),
-      position(value, channel.min, channel.max, barWidth),
+      e.slides.knob(channel.key, position(value, channel.min, channel.max, barWidth)),
       here,
       channel.key === 'c' && held !== undefined ? position(held, channel.min, channel.max, barWidth) : undefined,
     )

@@ -36,3 +36,4 @@ date	file	test	kind	fix	why
 2026-12-18	tests/screens/config-leave.txt	config-leave	change detector	f982f424	held the leave question over the old list, which now shows Appearance alone beside the section list
 2026-12-18	tests/screens/config-keys.txt	config-keys	change detector	f982f424	held the old key list, where pgup pgdn home end moved a page and tab sat under Help
 2026-12-18	tests/parity/facts.tsv	preview-config.panel.text	change detector	a1d397bb	held the panel Config opened on, Mode's, which the regrouped Config no longer opens on; the journey now presses pgdn to reach Mode and keeps checking where system is offered
+2026-12-18	tests/rules.test.ts	no text uses a middle dot	caught regression	0f18bf28	f982f424 headed find's Config sections Find · Sites and the like; they now read Find: Sites

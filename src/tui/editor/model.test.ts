@@ -634,7 +634,7 @@ test('the picker floats over the slot list under its slot, and the rows under it
   const list = renderEditor(e, 140, 40, false)
   const open = renderEditor(press(e, 'enter'), 140, 40, false)
   const at = list.findIndex((line) => line.startsWith('│▌ Red'))
-  const end = open.findIndex((line) => /^.{2}╰─ ↑↓/.test(line))
+  const end = open.findIndex((line, i) => i > at && /^.{2}╰─+╯/.test(line))
   assert.equal(open[at], list[at])
   assert.match(open[at + 1] ?? '', /^│ ╭─ L × C/)
   assert.deepEqual(

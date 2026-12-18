@@ -36,10 +36,6 @@ export function hueLabel(hue: string): string {
   return `H ${hue}°`
 }
 
-export function pickerHints(): string {
-  return '↑↓ L  ←→ C  shift+←→ H  tab ◐'
-}
-
 export function sidebarTitle(): string {
   return 'Colors'
 }

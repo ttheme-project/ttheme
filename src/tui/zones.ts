@@ -277,6 +277,28 @@ function blank(line: string, from: number, to: number): boolean {
   return true
 }
 
+const WALLS = new Set(['│', '┃', '╮', '╯', '┤', '▌', '▐'])
+
+function wallAfter(line: string, from: number): number {
+  let x = 0
+
+  for (const piece of pieces(line)) {
+    if (piece.sequence) {
+      continue
+    }
+
+    for (const ch of characters(piece.text)) {
+      if (x >= from && WALLS.has(ch)) {
+        return x
+      }
+
+      x += cells(ch)
+    }
+  }
+
+  return Number.POSITIVE_INFINITY
+}
+
 export function tipped(lines: readonly string[], zones: readonly Zone[], tips: readonly Tip[]): string[] {
   const out = [...lines]
   const room = Math.max(0, ...lines.map((line) => cells(line)))
@@ -292,8 +314,12 @@ export function tipped(lines: readonly string[], zones: readonly Zone[], tips: r
     const w = cells(tip.text)
     const end = at.col + at.width
 
-    const spots: [number, boolean][] = [
-      [end + 1, end + 1 + w <= room && blank(line, end, end + w + 2)],
+    const limit = Math.min(room + 1, wallAfter(line, end))
+    const right = Array.from({ length: Math.max(0, limit - w - end - 1) }, (_, i) => end + 1 + i)
+    const free = right.find((x) => blank(line, x - 1, x + w + 1))
+
+    const spots: [number | undefined, boolean][] = [
+      [free, free !== undefined],
       [end - w, end - w > at.col && blank(line, end - w - 1, end)],
       [at.col - w - 1, at.col - w - 1 >= 0 && blank(line, at.col - w - 2, at.col)],
       [end + 1, end + 1 + w <= room && blank(line, end, end + w + 1)],

@@ -155,9 +155,9 @@ __tt_pv_chip() {
   if (( tips )) && __tt_pv_alt; then
     __tt_cap alt+g
     local -i tw=$(( ${(m)#REPLY} + (color ? 0 : 2) ))
-    if (( room - ${(m)#text} - 2 > tw + 1 )); then
+    if (( lw + 2 + tw <= (split ? sc - 1 : pw) )); then
       __tt_pv_tip alt+g
-      tip=$'\e['$(( at - tw - 1 ))'G'$REPLY
+      tip=$'\e['$(( lw + 2 ))'G'$REPLY
     fi
   fi
   if (( ! color )); then
@@ -169,7 +169,7 @@ __tt_pv_chip() {
   else
     REPLY=$'\e['$at'G'$TTHEME_SGR[chip]" $text "$TTHEME_SGR[/chip]
   fi
-  REPLY=$tip$REPLY
+  REPLY+=$tip
   pvz+=("$1 $at $end group")
 }
 

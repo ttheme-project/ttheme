@@ -340,6 +340,7 @@ export function editorTips(p: Paint, e: Editing): Tip[] {
     ...BUTTON_KEYS.map(keyed),
     tip('g', (spot) => spot?.kind === 'view' && spot.view !== e.view),
     tip('enter', (spot) => (spot?.kind === 'slot' || spot?.kind === 'open') && spot.slot === e.slot()),
+    tip('tab', (spot) => spot?.kind === 'channel' && spot.channel === CONTRAST),
     ...(gateMisses(e) > 0 ? [tip('n', (spot) => spot?.kind === 'gate')] : []),
     tip('[ ]', (spot) => spot?.kind === 'version' && spot.index === version),
     tip('shift+←→', (spot) => spot?.kind === 'scene' && spot.scene === last),

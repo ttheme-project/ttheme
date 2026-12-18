@@ -4,9 +4,8 @@ import { PLANE_BOTTOM, PLANE_TOP, reach, shareOf } from '../../core/plane.ts'
 import type { Colors } from '../../core/seeds.ts'
 import { colorText, type Format } from '../../core/slots.ts'
 import { cells } from '../../core/text.ts'
-import { hueLabel, linkChoices, linkVerb, pickerHints, planeLabel } from '../../messages/tui/builder.ts'
+import { hueLabel, linkChoices, linkVerb, planeLabel } from '../../messages/tui/builder.ts'
 import { fit, spread, wrapText } from '../ansi.ts'
-import { capped } from '../keycaps.ts'
 import { buttonOf, pillOf, SEP } from '../parts.ts'
 import { INK_RESET, MARKS, type Paint } from '../style.ts'
 import { cover, keyZone } from '../zones.ts'
@@ -32,7 +31,6 @@ export const PICKER_COL = 2
 const PLANE_MOST = 6
 const PLANE_LEAST = 3
 const ART_MOST = 7
-const HINTS = pickerHints()
 
 function lightnessAt(sample: number, rows: number): number {
   return PLANE_TOP - (sample * (PLANE_TOP - PLANE_BOTTOM)) / (rows * 2 - 1)
@@ -188,8 +186,6 @@ function pickerLines(e: Editing, p: Paint, outer: number, room: number): Popup {
   const tab = (label: string, format: Format) =>
     spot({ kind: 'format', format }, e.format === format ? pillOf(p, label) : p.dim(` ${label} `))
 
-  const bottom = fit(` ${capped(HINTS)} `, outer - 4, false)
-
   const lines = [
     `${p.dim('╭─')}${p.dim(left)}${p.dim('─'.repeat(dashes))}${p.dim(right)}${p.dim('─╮')}`,
     ...planeLines(p, at, hex, width, rows, origin?.lch).map((line) => boxed(line)),
@@ -210,7 +206,7 @@ function pickerLines(e: Editing, p: Paint, outer: number, room: number): Popup {
     boxed(valueLine(e, p, width)),
     ...(link ? [boxed(link)] : []),
     ...extra.map((line) => boxed(line)),
-    `${p.dim('╰─')}${p.dim(bottom)}${p.dim('─'.repeat(Math.max(0, outer - 4 - cells(bottom))))}${p.dim('─╯')}`,
+    p.dim(`╰${'─'.repeat(Math.max(0, outer - 2))}╯`),
   ]
 
   return { lines: lines.map((line) => spot({ kind: 'picker' }, line)) }
@@ -269,7 +265,7 @@ function artLines(e: Editing, p: Paint, outer: number, room: number): Popup {
     lines.push(padded(link))
   }
 
-  lines.push(...extra.map((line) => padded(line)), padded(p.dim(capped(HINTS))))
+  lines.push(...extra.map((line) => padded(line)))
 
   return {
     lines: lines.map((line) => spot({ kind: 'picker' }, line)),

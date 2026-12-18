@@ -19,6 +19,7 @@ class KaomojiRain extends HTMLElement {
       const drop = document.createElement('span')
       drop.className = 'absolute -top-8 animate-rain font-display text-base font-extrabold'
       drop.textContent = FACES[index % FACES.length] as string
+      drop.translate = false
       drop.style.left = `${Math.random() * 96}%`
       drop.style.color = `var(--a${SLOTS[index % SLOTS.length]})`
       drop.style.animationDelay = `${index * 45}ms`

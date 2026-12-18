@@ -1,3 +1,6 @@
+import { PhraseText } from '@/components/phrase'
+import { type Phrase, plain } from '@/lib/phrase'
+import { html } from '@/lib/render'
 import { plural } from '@/lib/utils'
 
 let tallying = 0
@@ -12,6 +15,10 @@ export function readJson<T>(host: Element, selector: string): T {
 
 export function fill(target: Element | null, markup: string) {
   if (target) target.innerHTML = markup
+}
+
+export function say(target: Element | null, phrase: Phrase) {
+  if (target) target.innerHTML = html(PhraseText({ phrase }))
 }
 
 export function swap(target: Element | null, markup: string) {
@@ -65,19 +72,22 @@ export function morph(target: Element | null, markup: string) {
   else target.innerHTML = markup
 }
 
-export function announce(text: string) {
+export function announce(phrase: Phrase) {
   const region = document.querySelector('[data-announce]')
 
   if (!region) return
   region.textContent = ''
   window.setTimeout(() => {
-    region.textContent = text
+    region.innerHTML = html(PhraseText({ phrase }))
   }, 50)
 }
 
 export function tally(count: number) {
   window.clearTimeout(tallying)
-  tallying = window.setTimeout(() => announce(count === 0 ? 'no palette matches' : plural(count, 'palette')), 500)
+  tallying = window.setTimeout(
+    () => announce(plain(count === 0 ? 'no palette matches' : plural(count, 'palette'))),
+    500,
+  )
 }
 
 export function reducedMotion(): boolean {

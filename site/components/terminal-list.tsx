@@ -54,7 +54,11 @@ export function TerminalList({ icons }: { icons: Record<string, string> }) {
             Works where you already type
           </h2>
           <p class="text-soft-foreground">
-            One <code class="font-mono">init</code> wires every terminal you pick, and each tab repaints only itself.
+            One{' '}
+            <code translate="no" class="font-mono">
+              init
+            </code>{' '}
+            wires every terminal you pick, and each tab repaints only itself.
           </p>
         </div>
         <a

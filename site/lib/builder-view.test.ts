@@ -3,6 +3,7 @@ import { grow, SEEDS } from '../../src/core/seeds.ts'
 import { listOf } from '../../src/core/slots.ts'
 import { blankEdit, type Edit } from './builder'
 import { fileOf, linkOf, setMembersOf, shared, sharingOf, statusOf } from './builder-view'
+import { phrase, plain } from './phrase'
 
 const base = blankEdit(listOf(grow(SEEDS)), 'open', 0)
 
@@ -35,9 +36,11 @@ test('a draft the browser refused to write is named as not kept, apart from a br
 
   expect(statusOf(open, { state: 'refused', stored })).toEqual({
     ok: false,
-    text: 'orla was not kept in this browser — export before you leave',
+    text: phrase`${'orla'} was not kept in this browser — export before you leave`,
   })
-  expect(statusOf(open, { state: 'none' }).text).toBe('This browser keeps no drafts — export before you leave')
+  expect(statusOf(open, { state: 'none' }).text).toEqual(
+    plain('This browser keeps no drafts — export before you leave'),
+  )
   expect(statusOf(open, { state: 'kept', stored }).ok).toBe(true)
 })
 
@@ -50,6 +53,6 @@ test('a share link answered for an older palette leaves the newer one alone', ()
   expect(made).toEqual({ state: 'made', key: 'newer', code: 'tt8:orla' })
   expect(shared(made, 'older', { problem: 'offline' })).toBe(made)
   expect(sharingOf(made, 'newer')).toBe(made)
-  expect(linkOf(made, 'orla', undefined)).toMatchObject({ code: 'tt8:orla', failed: null })
-  expect(linkOf(asking, 'orla', undefined)).toEqual({ name: 'orla', link: null, code: null, failed: null })
+  expect(linkOf(made, undefined)).toMatchObject({ code: 'tt8:orla', failed: null })
+  expect(linkOf(asking, undefined)).toEqual({ link: null, code: null, failed: null })
 })

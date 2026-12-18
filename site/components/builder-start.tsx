@@ -40,14 +40,14 @@ export function StartEntries({ list }: { list: StartList }) {
 
   return (
     <>
-      {list.groups.map((group) => (
-        <ComboboxGroup label={group.title}>
-          <p aria-hidden="true" class={HEAD}>
+      {list.groups.map((group, at) => (
+        <ComboboxGroup aria-labelledby={`builder-start-group-${at}`}>
+          <p id={`builder-start-group-${at}`} aria-hidden="true" class={HEAD}>
             <span translate="no" safe>
               {group.title}
             </span>
             {group.native ? (
-              <span class="truncate font-medium tracking-normal normal-case" lang={group.lang} safe>
+              <span class="truncate font-medium tracking-normal normal-case" lang={group.lang} translate="no" safe>
                 {group.native}
               </span>
             ) : null}

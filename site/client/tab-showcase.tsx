@@ -1,16 +1,17 @@
 import {
   FIRST_TABS,
   MOST_TABS,
-  newTabLabel,
+  NewTabLabel,
   TabSession,
   TabUse,
   type WindowTab,
   WindowTabs,
 } from '@/components/tab-window'
+import { phrase } from '@/lib/phrase'
 import { html } from '@/lib/render'
 import type { Theme } from '@/lib/themes'
 import { wearStyle } from '@/lib/wear'
-import { announce, morph, readJson, swap } from './dom'
+import { announce, fill, morph, readJson, swap } from './dom'
 
 interface OpenTab {
   id: number
@@ -63,9 +64,9 @@ class TabShowcase extends HTMLElement {
     swap(this.querySelector('[data-tab-window] [role="radiogroup"]'), html(<WindowTabs tabs={open} active={tab.id} />))
     this.querySelector(`[data-tab-window] input[value="${tab.id}"]`)?.parentElement?.setAttribute('data-fresh', '')
     const next = this.#leads[this.#after(tab)] as Theme
-    this.querySelector('[data-new-tab]')?.setAttribute('aria-label', newTabLabel(next))
+    fill(this.querySelector('[data-new-tab-label]'), html(<NewTabLabel next={next} />))
     this.#paint()
-    announce(`new tab on ${(this.#leads[tab.index] as Theme).name}`)
+    announce(phrase`new tab on ${(this.#leads[tab.index] as Theme).name}`)
   }
 
   #paint() {

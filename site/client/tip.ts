@@ -23,11 +23,18 @@ function hide() {
   if (tip?.matches(':popover-open')) tip.hidePopover()
 }
 
-export function flash(target: Element, text: string, hold: number) {
+export function flash(target: Element, text: string, hold: number, face = '') {
   const spot = target.getBoundingClientRect()
   const panel = box()
   window.clearTimeout(held)
   panel.textContent = text
+
+  if (face) {
+    const kaomoji = document.createElement('span')
+    kaomoji.translate = false
+    kaomoji.textContent = ` ${face}`
+    panel.append(kaomoji)
+  }
 
   if (!panel.matches(':popover-open')) panel.showPopover()
   const { width, height } = panel.getBoundingClientRect()

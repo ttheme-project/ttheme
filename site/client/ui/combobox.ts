@@ -185,10 +185,19 @@ document.addEventListener('openchange', (event) => {
   }
 })
 
+function holdsItems(nodes: NodeList): boolean {
+  return [...nodes].some(
+    (node) =>
+      node instanceof Element &&
+      (node.matches('[data-slot="combobox-item"]') || node.querySelector('[data-slot="combobox-item"]') !== null),
+  )
+}
+
 const lists = new MutationObserver((records) => {
   const roots = new Set<HTMLElement>()
 
-  for (const { target } of records) {
+  for (const { target, addedNodes, removedNodes } of records) {
+    if (!holdsItems(addedNodes) && !holdsItems(removedNodes)) continue
     const root = rootOf(target)
 
     if (root) roots.add(root)

@@ -12,6 +12,7 @@ import {
 import { MOST_DRAFTS } from '@/lib/drafts'
 import { markOf } from '@/lib/marks'
 import type { Mode } from '@/lib/mode'
+import { around, type Phrase, phrase, plain } from '@/lib/phrase'
 import { pictureOf } from '@/lib/pictures'
 import { gateLinesOf, slotViewOf } from '@/lib/slot-view'
 import type { GateLine, Picture, SlotFormat, SlotView } from '@/lib/view-types'
@@ -228,7 +229,7 @@ export interface ModesView {
 
 export interface StatusView {
   ok: boolean
-  text: string
+  text: Phrase
 }
 
 export interface FileView {
@@ -246,7 +247,6 @@ interface SetMembers {
 }
 
 export interface LinkView {
-  name: string
   link: string | null
   code: string | null
   failed: string | null
@@ -465,27 +465,28 @@ export function shared(sharing: Sharing, key: string, answer: { code: string } |
     : { state: 'failed', key, problem: answer.problem }
 }
 
-export function linkOf(sharing: Sharing, name: string, problem: string | undefined): LinkView {
-  if (problem) return { name, link: null, code: null, failed: problem }
+export function linkOf(sharing: Sharing, problem: string | undefined): LinkView {
+  if (problem) return { link: null, code: null, failed: problem }
 
-  if (sharing.state === 'made') return { name, link: shareLink(sharing.code), code: sharing.code, failed: null }
+  if (sharing.state === 'made') return { link: shareLink(sharing.code), code: sharing.code, failed: null }
 
-  return { name, link: null, code: null, failed: sharing.state === 'failed' ? sharing.problem : null }
+  return { link: null, code: null, failed: sharing.state === 'failed' ? sharing.problem : null }
 }
 
 export function statusOf(edit: Edit, shelf: Shelf): StatusView {
-  if (shelf.state === 'none') return { ok: false, text: 'This browser keeps no drafts — export before you leave' }
+  if (shelf.state === 'none')
+    return { ok: false, text: plain('This browser keeps no drafts — export before you leave') }
 
   if (shelf.state === 'refused')
-    return { ok: false, text: `${edit.name} was not kept in this browser — export before you leave` }
+    return { ok: false, text: phrase`${edit.name} was not kept in this browser — export before you leave` }
 
   if (!shelf.stored.drafts.some((draft) => draft.id === edit.id))
-    return { ok: true, text: `${edit.name} — a change keeps it in this browser` }
+    return { ok: true, text: phrase`${edit.name} — a change keeps it in this browser` }
   const named = nameTrouble(edit.name)
 
   return named
-    ? { ok: false, text: `Kept in this browser, but the name ${named}` }
-    : { ok: true, text: `Kept in this browser as ${edit.name}${writesOther(edit) ? ', both modes' : ''}` }
+    ? { ok: false, text: plain(`Kept in this browser, but the name ${named}`) }
+    : { ok: true, text: around('Kept in this browser as ', edit.name, writesOther(edit) ? ', both modes' : '') }
 }
 
 const SLOT_VARS = ['--bg', '--fg', '--cu', '--se', ...Array.from({ length: 16 }, (_, i) => `--a${i}`)]

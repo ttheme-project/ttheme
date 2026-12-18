@@ -87,6 +87,7 @@ import {
 } from '@/lib/builder-view'
 import { DRAFT_KEY, STORE } from '@/lib/drafts'
 import type { Mode } from '@/lib/mode'
+import { phrase, plain } from '@/lib/phrase'
 import { html } from '@/lib/render'
 import { scenePanes } from '@/lib/scene-panes'
 import { hueTrack } from '@/lib/slot-view'
@@ -463,7 +464,7 @@ class PaletteBuilder extends HTMLElement {
 
     if (!gone) return
     this.querySelector<HTMLElement>('[data-draft-undo]')?.focus()
-    announce(`deleted ${edit.name}`)
+    announce(phrase`deleted ${edit.name}`)
   }
 
   #undoDelete() {
@@ -479,7 +480,7 @@ class PaletteBuilder extends HTMLElement {
 
     if (!back) return
     this.querySelector<HTMLElement>(`[data-draft-open="${gone.id}"]`)?.focus()
-    announce(`${gone.name} is back`)
+    announce(phrase`${gone.name} is back`)
   }
 
   #schedule(work: () => void) {
@@ -989,7 +990,7 @@ class PaletteBuilder extends HTMLElement {
 
     if (this.#picker) this.#pick(this.#picker.slot)
     this.#render()
-    announce(`editing the ${mode} colors`)
+    announce(plain(`editing the ${mode} colors`))
   }
 
   #undo(back: boolean) {
@@ -1003,7 +1004,7 @@ class PaletteBuilder extends HTMLElement {
     this.#edit = { ...this.#state, ...snapshot, at: Date.now() }
     this.#render()
     this.#save()
-    announce(back ? 'undone' : 'redone')
+    announce(plain(back ? 'undone' : 'redone'))
   }
 
   #toggleLink(bright: number) {
@@ -1026,7 +1027,7 @@ class PaletteBuilder extends HTMLElement {
     this.#edit = editOf(start.draft, start.name, own, freshId(), Date.now())
     this.#reset()
     this.#closeStart()
-    announce(`started from ${start.name}`)
+    announce(phrase`started from ${start.name}`)
   }
 
   #reset(panel = 'colors') {
@@ -1054,7 +1055,7 @@ class PaletteBuilder extends HTMLElement {
     this.#edit = { ...draft }
     this.#deleted = null
     this.#reset('drafts')
-    announce(`opened ${draft.name}`)
+    announce(phrase`opened ${draft.name}`)
   }
 
   #startBlank() {
@@ -1219,7 +1220,7 @@ class PaletteBuilder extends HTMLElement {
 
   #drawLink() {
     const edit = this.#state
-    const view = linkOf(this.#sharing, edit.name, exportProblem(edit))
+    const view = linkOf(this.#sharing, exportProblem(edit))
     this.#fill(this.querySelector('[data-export-panel="link"]'), html(<LinkPanel view={view} />))
   }
 
@@ -1336,7 +1337,7 @@ class PaletteBuilder extends HTMLElement {
       const solved = solveLightness(list[slot] as Hex, now, picker.keep, against, ratioAt(value / 1000))
       this.#set(slot, solved.hex, `contrast:${slot}`)
 
-      if (solved.stops !== undefined) announce(`the ratio stops at ${solved.stops.toFixed(2)} to 1 on this side`)
+      if (solved.stops !== undefined) announce(plain(`the ratio stops at ${solved.stops.toFixed(2)} to 1 on this side`))
 
       return
     }
@@ -1441,7 +1442,7 @@ class PaletteBuilder extends HTMLElement {
       this.#settle()
       this.#commit(resetAll(this.#state))
       this.#relink()
-      announce('back to the colors it started from')
+      announce(plain('back to the colors it started from'))
 
       return
     }

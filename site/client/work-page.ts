@@ -1,3 +1,4 @@
+import { around } from '@/lib/phrase'
 import { plural } from '@/lib/utils'
 import { announce } from './dom'
 
@@ -61,7 +62,7 @@ class WorkPage extends HTMLElement {
       }
     }
 
-    if (who !== null) announce(`${who}: ${plural(holding, 'marketplace')} of ${markets.length}`)
+    if (who !== null) announce(around('', who, `: ${plural(holding, 'marketplace')} of ${markets.length}`))
   }
 }
 

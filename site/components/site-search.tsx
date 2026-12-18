@@ -87,7 +87,12 @@ function Shelf({ shelf, worn, arts }: { shelf: WorkShelf; worn: string; arts: Ar
   const pictured = shelf.work ? arts.get(shelf.work.id) : undefined
 
   return (
-    <ComboboxGroup label={shelf.work?.name ?? 'Originals'} data-shelf data-lead={lead.name} data-work={shelf.work?.id}>
+    <ComboboxGroup
+      aria-labelledby={`site-search-${shelf.key}-work`}
+      data-shelf
+      data-lead={lead.name}
+      data-work={shelf.work?.id}
+    >
       <MeltCard size="shelf" style={tileLook(wearing ?? lead)}>
         {pictured ? (
           <WorkArt
@@ -111,13 +116,22 @@ function Shelf({ shelf, worn, arts }: { shelf: WorkShelf; worn: string; arts: Ar
             </LinkButton>
           ) : null}
         </span>
-        <p aria-hidden="true" translate="no" class="relative mb-1 grid min-w-0 justify-items-start gap-px px-1.5">
-          <span class="max-w-full truncate font-display text-base leading-tight font-black" safe>
+        <p
+          id={`site-search-${shelf.key}-work`}
+          aria-hidden="true"
+          class="relative mb-1 grid min-w-0 justify-items-start gap-px px-1.5"
+        >
+          <span
+            translate={shelf.work ? 'no' : undefined}
+            class="max-w-full truncate font-display text-base leading-tight font-black"
+            safe
+          >
             {shelf.work?.name ?? 'Originals'}
           </span>
           {shelf.work?.native ? (
             <span
               lang={shelf.work.lang ?? undefined}
+              translate="no"
               class="max-w-44 truncate font-display text-2xs font-extrabold text-soft-foreground transition-colors duration-200 motion-reduce:transition-none"
               safe
             >
@@ -227,7 +241,13 @@ function MarketRow({ markets, query }: { markets: SearchMarket[]; query: string 
             is a marketplace
           </>
         ) : (
-          <span safe>{`Marketplaces matching “${query}”`}</span>
+          <span>
+            Marketplaces matching “
+            <span translate="no" safe>
+              {query}
+            </span>
+            ”
+          </span>
         )}
       </span>
       <Icon node={ArrowRight} class="size-4 flex-none text-muted-foreground" />
@@ -265,13 +285,23 @@ export function SearchShelves({ view }: { view: SearchView }) {
         </div>
       ) : null}
       {view.state === 'naming' ? (
-        <p class="px-2.5 py-2 text-xs text-muted-foreground" safe>{`Looking up “${view.query}”…`}</p>
+        <p class="px-2.5 py-2 text-xs text-muted-foreground">
+          Looking up “
+          <span translate="no" safe>
+            {view.query}
+          </span>
+          ”…
+        </p>
       ) : null}
       {empty && view.state !== 'naming' ? (
         <Empty size="block">
           <EmptyTitle>
-            <span safe>
-              {view.state === 'failed' ? `No work matches “${view.query}”` : `No work called “${view.label}” yet`}
+            <span>
+              {view.state === 'failed' ? 'No work matches “' : 'No work called “'}
+              <span translate="no" safe>
+                {view.state === 'failed' ? view.query : view.label}
+              </span>
+              {view.state === 'failed' ? '”' : '” yet'}
             </span>{' '}
             <EmptyFace />
           </EmptyTitle>
@@ -304,7 +334,7 @@ export function SearchFoot({ href, query, trying }: { href: string | null; query
         <span class="flex min-w-0 items-center gap-2 font-semibold text-foreground [&_[data-slot=mark]]:h-4">
           <Mark />
           <span class="truncate">Search your favorite work or character!</span>
-          <span aria-hidden="true" class="flex-none font-normal text-muted-foreground">
+          <span aria-hidden="true" translate="no" class="flex-none font-normal text-muted-foreground">
             (・ω・)
           </span>
         </span>

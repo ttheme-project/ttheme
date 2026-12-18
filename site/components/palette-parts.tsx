@@ -56,7 +56,7 @@ export function GateList({ theme, gate }: { theme: Theme; gate: GateRule[] }) {
             <span class="text-soft-foreground" safe>
               {ruleLabel(rule.label)}
             </span>
-            <code class="font-mono text-xs tabular-nums" safe>
+            <code translate="no" class="font-mono text-xs tabular-nums" safe>
               {applies ? reading(value, rule.unit) : '—'}
             </code>
             <Badge variant={applies ? (ok ? 'success' : 'warning') : 'outline'}>
@@ -86,7 +86,6 @@ function CopySwatch({ name, color, miss }: { name: string; color: string; miss: 
       type="button"
       data-copy={color}
       data-copy-hold="1200"
-      aria-label={`copy ${color} ${name}${miss ? ', fails a contrast check' : ''}`}
       class="group/copy min-w-0 overflow-hidden rounded-md border bg-card text-left transition-transform duration-150 outline-none hover:-translate-y-px hover:shadow-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:hover:translate-y-0"
     >
       <span
@@ -99,15 +98,17 @@ function CopySwatch({ name, color, miss }: { name: string; color: string; miss: 
         data-verdict={miss ? 'warn' : 'ok'}
         style={`--swatch:${color}`}
       >
-        <span class="group-data-copied/copy:hidden" safe>
+        <span class="sr-only">copy </span>
+        <span class="group-data-copied/copy:hidden" translate="no" safe>
           {color}
         </span>
         <Icon node={Check} class="hidden size-3.5 group-data-copied/copy:block" />
         <Judged />
       </span>{' '}
-      <span class="block px-2 py-1.5 font-mono text-xs" safe>
+      <span class="block px-2 py-1.5 font-mono text-xs" translate="no" safe>
         {name}
       </span>
+      {miss ? <span class="sr-only">, fails a contrast check</span> : null}
     </button>
   )
 }

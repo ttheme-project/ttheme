@@ -15,6 +15,7 @@ import {
 } from '@/lib/builder-view'
 import type { Facts } from '@/lib/facts'
 import { Icon } from '@/lib/icons'
+import { plain } from '@/lib/phrase'
 import { json } from '@/lib/render'
 import type { Shared } from '@/lib/share'
 import type { Pane } from '@/lib/view-types'
@@ -56,7 +57,7 @@ export function BuilderPage({
       facts={facts}
       status={
         <span data-status class="flex min-w-0 items-center gap-2">
-          <StatusText status={{ ok: true, text: 'Your drafts stay in this browser' }} />
+          <StatusText status={{ ok: true, text: plain('Your drafts stay in this browser') }} />
         </span>
       }
     >
@@ -140,7 +141,7 @@ export function BuilderPage({
         {shared ? <AddPopover shared={shared} /> : null}
         <ExportDialog
           file={fileOf(edit)}
-          link={{ name: edit.name, link: null, code: null, failed: null }}
+          link={{ link: null, code: null, failed: null }}
           market={marketOf('', '')}
           description=""
         />

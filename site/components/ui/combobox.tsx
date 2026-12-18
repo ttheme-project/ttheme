@@ -44,7 +44,7 @@ function ComboboxList({ label, ...props }: PartProps & { id: string; label: stri
   return <div role="listbox" aria-label={label} tabindex="-1" data-slot="combobox-list" {...props} />
 }
 
-function ComboboxGroup({ class: className, label, ...props }: PartProps & { label: string }) {
+function ComboboxGroup({ class: className, label, ...props }: PartProps & { label?: string }) {
   return (
     <fieldset
       aria-label={label}

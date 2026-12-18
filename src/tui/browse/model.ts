@@ -61,6 +61,10 @@ export interface Laid {
 
 export type Shown = Readonly<Browse>
 
+const LEAVE_ANSWERS = ['apply', 'review', 'discard', 'stay'] as const
+
+type LeaveAnswer = (typeof LEAVE_ANSWERS)[number]
+
 export class Browse {
   readonly staged: Staged
   readonly field = new Field()
@@ -73,6 +77,11 @@ export class Browse {
   readonly p: Paint
   readonly hub: HubTab | undefined
   readonly slides = new Slides()
+  private leaving: { to: number | undefined } | undefined
+  private end: () => void = () => {}
+  readonly ended = new Promise<'submit'>((resolve) => {
+    this.end = () => resolve('submit')
+  })
   private readonly release: (() => ReleaseLine) | undefined
   standing: ReleaseLine | undefined
   readonly owns: boolean
@@ -131,7 +140,16 @@ export class Browse {
       beat: () => this.beat,
       more: (step, count) => more(this.p, step, count),
       redraw: () => this.redraw(),
-      apply: (result, report) => this.network.track(this.io.apply(result, report)),
+      apply: (result, report) => {
+        const run = this.network.track(this.io.apply(result, report))
+
+        run.then(
+          () => this.moveOn(),
+          () => {},
+        )
+
+        return run
+      },
     })
     this.list = new PaletteList<Row>({
       entries: this.staged.entries(),
@@ -377,14 +395,15 @@ export class Browse {
   }
 
   private leaveActions(to: number | undefined, at: number): Action[] {
-    const answers = [true, false, undefined]
+    const answers = LEAVE_ANSWERS
 
     return [
       { name: 'choose', keys: ['left', 'right'], run: (key) => this.choose(key === 'left' ? -1 : 1, answers.length) },
-      { name: 'confirm', keys: ['enter'], run: () => this.answerLeave(answers[at], to) },
-      { name: 'cancel', keys: ['esc'], run: () => this.answerLeave(undefined, to) },
-      { name: 'yes', keys: ['y', 'Y'], run: () => this.answerLeave(true, to) },
-      { name: 'no', keys: ['n', 'N'], run: () => this.answerLeave(false, to) },
+      { name: 'confirm', keys: ['enter'], run: () => this.answerLeave(answers[at] ?? 'stay', to) },
+      { name: 'cancel', keys: ['esc'], run: () => this.answerLeave('stay', to) },
+      { name: 'yes', keys: ['y', 'Y'], run: () => this.answerLeave('apply', to) },
+      { name: 'review', keys: ['r', 'R'], run: () => this.answerLeave('review', to) },
+      { name: 'no', keys: ['n', 'N'], run: () => this.answerLeave('discard', to) },
     ]
   }
 
@@ -412,6 +431,8 @@ export class Browse {
   private closeReview(closed: boolean): void {
     if (closed) {
       this.state = 'submit'
+    } else if (this.review.phase === 'browse') {
+      this.leaving = undefined
     }
   }
 
@@ -522,14 +543,30 @@ export class Browse {
     }
   }
 
-  private answerLeave(yes: boolean | undefined, to: number | undefined): void {
+  private answerLeave(answer: LeaveAnswer, to: number | undefined): void {
     this.modal = undefined
 
-    if (yes === true) {
+    if (answer === 'apply' || answer === 'review') {
+      this.leaving = { to }
+    }
+
+    if (answer === 'apply') {
       this.review.begin()
-    } else if (yes === false) {
+    } else if (answer === 'review') {
+      this.review.open()
+    } else if (answer === 'discard') {
       this.goto = to
       this.state = 'cancel'
+    }
+  }
+
+  private moveOn(): void {
+    const leaving = this.leaving
+
+    if (leaving && this.state === 'active') {
+      this.goto = leaving.to
+      this.state = 'submit'
+      this.end()
     }
   }
 

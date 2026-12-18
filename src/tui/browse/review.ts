@@ -115,7 +115,7 @@ export class Review {
     const { p, hub } = this.host
     const width = cols - 1
     const review = this.phase === 'review'
-    const lines = review ? this.reviewLines() : this.progressLines()
+    const lines = review ? this.changes() : this.progressLines()
 
     const title =
       this.phase === 'review'
@@ -197,7 +197,7 @@ export class Review {
     return rows
   }
 
-  private reviewLines(): string[] {
+  changes(): string[] {
     const { p, staged } = this.host
     const marketplaces = this.marketplaceChanges()
     const { names, dropped } = staged.pending()

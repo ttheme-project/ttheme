@@ -7,6 +7,7 @@
 - The tab bar is one track now: its highlight slides over to the tab you switch to, and the key bar names `tab` for it. In Preview, Browse and Config `?` first marks each key on the thing it works on, the tabs, the search box, the row you are on and the Group button, and `?` again lists every key. The Group button and the marketplace list no longer carry their key beside them.
 - The same sliding track now answers every question and picks every one-of-a-few: leaving or removing in Browse, leaving Config, leaving the palette editor, where to apply or pin in Preview, what to unpin, the picture's Colors and Edge, find's sites and the sample's scenes. ←→ moves the highlight and enter answers; y, n and esc still answer at once.
 - A slider's knob glides to its new place too, in the picture's Size and Opacity and the palette editor's L, C, H and contrast bars, and Preview's Group menu unrolls from its button and rolls back up into it.
+- Leaving Browse with something picked lists the changes above the question and answers Apply, Review, Discard or Stay; Apply installs right there and, once it is done, goes on to where you were going.
 
 ## 1.2.135
 

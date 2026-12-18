@@ -8,9 +8,9 @@ import { keysBox, overlay, tipsBar } from '../help.ts'
 import { hubBar, type HubLook, hubSpan } from '../hub.ts'
 import { capped } from '../keycaps.ts'
 import type { Card, Scrolled } from '../palette-list.ts'
-import { framed, SEP, tipEdge, tipOf } from '../parts.ts'
+import { boxed, boxEdge, boxTitle, framed, SEP, tipEdge, tipOf } from '../parts.ts'
 import { MARKS } from '../style.ts'
-import type { Tip } from '../zones.ts'
+import { cover, type Tip, unzoned } from '../zones.ts'
 import { BROWSE, button, cap, EMPTY, MIN_ITEMS, more, whereOf } from './draw.ts'
 import type { Laid, Modal, Shown } from './model.ts'
 import { browseTopics } from './topics.ts'
@@ -209,6 +209,20 @@ function asked(modal: Modal | undefined): Asked | undefined {
   return modal && modal.kind !== 'help' && modal.kind !== 'keys' ? modal : undefined
 }
 
+function changesBox(b: Shown, width: number, most: number): string[] {
+  const { p } = b
+  const all = b.review.changes()
+  const room = Math.max(1, most - 2)
+  const shown = all.length > room ? [...all.slice(0, room - 1), ` ${more(p, 1, all.length - room + 1)}`] : all
+  const inner = width - 2
+
+  return [
+    boxTitle(inner + 2, say.changesTitle(), p.dim, p.bold),
+    ...shown.map((line) => boxed(p, fit(line, inner), inner + 2)),
+    p.dim(boxEdge(inner + 2, 'bottom')),
+  ]
+}
+
 function answers(b: Shown, labels: string[], at: number): Answers {
   return { labels, at, thumb: b.slides.thumb('answer', answerSpan({ labels, at })) }
 }
@@ -365,6 +379,15 @@ export function drawBrowse(b: Shown, cols: number, rows: number): Drawn {
 
   const help = modal?.kind === 'help' ? modal.help.box(b.p, cols, rows) : undefined
   const scrolls: Laid['scrolls'] = [[list, view.scroll]]
+
+  if (modal?.kind === 'leave') {
+    const box = changesBox(b, width - 1, Math.max(3, Math.floor(rows / 2)))
+    const at = frame.length - 1 - box.length
+
+    box.forEach((line, i) => {
+      frame[at + i] = cover(unzoned(frame[at + i] ?? ''), 1, line)
+    })
+  }
 
   if (main.scroll) {
     scrolls.push([b.panel.inside, main.scroll])

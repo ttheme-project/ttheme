@@ -291,7 +291,7 @@ export function updatedSummary(n: number): string {
 }
 
 export function leaveAnswers(): string[] {
-  return ['Apply', 'Discard', 'Stay']
+  return ['Apply', 'Review', 'Discard', 'Stay']
 }
 
 export function removeAnswers(): string[] {
@@ -300,4 +300,8 @@ export function removeAnswers(): string[] {
 
 export function chooseHint(): string {
   return 'choose'
+}
+
+export function changesTitle(): string {
+  return ' Changes '
 }

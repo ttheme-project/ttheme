@@ -111,7 +111,7 @@ import {
 import { zip } from '../../src/core/zip.ts'
 import { announce, fill, morph, readJson, reducedMotion } from './dom'
 import { Inspector } from './inspector'
-import { composing, typing } from './keys'
+import { composing, letter, typing } from './keys'
 import type { OpenChange, PressedChange, ValueChange } from './ui/change'
 import { press } from './ui/pressed'
 
@@ -1588,7 +1588,7 @@ class PaletteBuilder extends HTMLElement {
       return
     }
 
-    if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'z' && !typing(event.target)) {
+    if ((event.metaKey || event.ctrlKey) && !event.altKey && letter(event, 'z') && !typing(event.target)) {
       event.preventDefault()
       this.#undo(!event.shiftKey)
 

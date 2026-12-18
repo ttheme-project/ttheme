@@ -15,5 +15,8 @@ export function printable(event: KeyboardEvent): boolean {
 }
 
 export function letter(event: KeyboardEvent, char: string): boolean {
-  return event.key.toLowerCase() === char || (event.code === `Key${char.toUpperCase()}` && !/^[a-z]$/i.test(event.key))
+  return (
+    event.key.toLowerCase() === char ||
+    (event.code === `Key${char.toUpperCase()}` && /^(?!\p{Script=Latin})\p{L}$/u.test(event.key))
+  )
 }

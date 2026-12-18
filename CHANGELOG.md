@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+### find asks for your danbooru account once, by name! Plus a regrouped Config and tab-only switching (ﾉ>ω<)ﾉ
+
+danbooru asks every request to carry your user id, and find took the number only from danbooru's own tab and saved whatever was typed; now it asks once, takes your username, number or profile's address, and shows the account it found before you save. In this release:
+
+- find asks for your danbooru account once and shows it before saving
+- Config groups its settings by type, with the sections listed beside them
+- Only tab and shift+tab switch between Preview, Browse and Config
+
+Plus find no longer searches zerochan.
+
+#### New in this release
+
+- **find:** The first time find opens, a box asks for your danbooru account by username, user number or profile's address, looks it up and shows its name and number before you save, with a link to danbooru's notice on why it asks. **Skip** leaves danbooru out and stops the asking.
+- **Config:** Settings sit in sections by type, General, Appearance, Interface, Network, find's Sites, Filters, Quality and Results, and Advanced; `pgup` `pgdn` jump a section, and wide windows list the sections on the left with the Help box at the bottom.
+
+#### Bug fixes
+
+- **find:** A mistyped danbooru number no longer goes out as someone else's account: find saves only a number it found, or one typed where danbooru stops the lookup.
+
+#### All changes
+
 - Only `tab` and `shift+tab` switch between Preview, Browse and Config. `←` `→` no longer leave Preview, and `←` no longer leaves Browse's list of marketplaces; in Preview they open and close a work, as in Browse and init's list.
 - Config groups its settings by type: General, Appearance, Interface, Network, find's Sites, Filters, Quality and Results, and Advanced, and `pgup` `pgdn` jump a section. From 100 columns on, the sections stay listed on the left and the middle shows the one you are in, and where the window has room the Help box sits at the bottom. Settings read more plainly too: **Palette notice**, **Edge** (sticker or cut), **Key labels**, **Site addresses**, and in find **Hide content**, **Hide kinds**, **Start with**, **Duplicates**, **Remove background** and **Danbooru ID**.
 - find no longer searches zerochan, which asked every request to carry your zerochan username and often failed to answer a search. **Zerochan username** is gone from the settings. A palette from a marketplace leaves its zerochan pictures out; one of your own that names a zerochan picture needs that `[[picture]]` taken out before `ttheme edit` or `ttheme share` take it again.

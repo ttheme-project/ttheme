@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide'
+import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide'
 import { Button, LinkButton } from '@/components/ui/button'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { marketplacePath } from '@/lib/gallery'
@@ -14,6 +14,10 @@ import { TerminalScreen } from './terminal'
 import { TerminalFrame, WINDOW_TITLE } from './terminal-frame'
 
 const LEAD = 'use'
+
+export const PAUSE = 'Pause the characters'
+
+export const PLAY = 'Play the characters'
 
 const PROMPT = '«6»~/dotfiles «8»main «13»❯ «»'
 
@@ -120,6 +124,7 @@ function LeadStepper({ cast }: { cast: Theme[] }) {
   return (
     <div
       data-lead-stepper
+      data-playing
       class="flex flex-col rounded-2xl bg-(--bg) text-(--fg) shadow-md inset-ring inset-ring-(--fg)/18"
     >
       <div data-lead-capsule class="flex h-16 items-center px-1">
@@ -136,15 +141,28 @@ function LeadStepper({ cast }: { cast: Theme[] }) {
             <span class="flex-none text-xs leading-4.5 text-(--fg)/40">·</span>
             <span data-text="work" class="min-w-0 shrink-1000 truncate text-xs leading-4.5 text-(--fg)/70" />
           </span>
-          <RadioGroup variant="dot" label="try a character">
-            {cast.map((theme, at) => (
-              <RadioGroupItem variant="dot" name="lead-pick" value={theme.name} checked={at === 0}>
-                <span class="sr-only" translate="no" safe>
-                  {theme.name}
-                </span>
-              </RadioGroupItem>
-            ))}
-          </RadioGroup>
+          <div class="flex items-center gap-1">
+            <Button variant="scene" size="icon-sm" data-lead-play aria-label={PAUSE}>
+              <span data-lead-icon="pause">
+                <Icon node={Pause} class="size-3.5" />
+              </span>
+              <span data-lead-icon="play">
+                <Icon node={Play} class="size-3.5" />
+              </span>
+            </Button>
+            <RadioGroup variant="dot" label="try a character">
+              {cast.map((theme, at) => (
+                <RadioGroupItem variant="dot" name="lead-pick" value={theme.name} checked={at === 0}>
+                  <i data-lead-tick aria-hidden="true">
+                    <i />
+                  </i>
+                  <span class="sr-only" translate="no" safe>
+                    {theme.name}
+                  </span>
+                </RadioGroupItem>
+              ))}
+            </RadioGroup>
+          </div>
         </div>
         <Button variant="scene" size="icon-lg" data-lead-step="1" aria-label="Next character">
           <Icon node={ChevronRight} class="size-5" />
@@ -194,15 +212,6 @@ export function LeadHero({ cast }: { cast: Theme[] }) {
           <span data-lead-title aria-hidden="true" translate="no" class={WINDOW_TITLE}>
             ttheme / <span data-text="name" /> / <span data-text="work" />
           </span>
-        }
-        controls={
-          cast.length > 1 ? (
-            <i
-              data-lead-progress
-              aria-hidden="true"
-              class="pointer-events-none absolute inset-x-0 -bottom-px h-0.5 origin-left scale-x-0 bg-primary opacity-0 transition-opacity duration-150 ease-[ease]"
-            />
-          ) : undefined
         }
       >
         <TerminalScreen

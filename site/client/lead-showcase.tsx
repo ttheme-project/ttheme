@@ -1,4 +1,5 @@
 import { LeadUse } from '@/components/home'
+import { PAUSE, PLAY } from '@/components/lead-stage'
 import { SEARCH_POPUP } from '@/components/site-search'
 import { isCast } from '@/lib/lead-cast'
 import { phrase } from '@/lib/phrase'
@@ -60,6 +61,7 @@ class LeadShowcase extends HTMLElement {
   #offMode = () => {}
 
   #click = (event: MouseEvent) => {
+    if ((event.target as Element).closest('[data-lead-play]')) return this.#toggle()
     const step = (event.target as Element).closest<HTMLElement>('[data-lead-step]')
 
     if (step) return this.#turn(Number(step.dataset.leadStep))
@@ -73,9 +75,35 @@ class LeadShowcase extends HTMLElement {
     announce(phrase`wearing ${theme.name}`)
   }
 
+  #toggle() {
+    if (this.#cycle.stage === 'off') {
+      this.#holds.delete('paused')
+      this.#cycle = { stage: 'held', frozen: null }
+      this.#schedule()
+    } else this.#hold('paused', !this.#holds.has('paused'))
+    this.#mark()
+  }
+
+  #mark() {
+    const on = this.#cycle.stage !== 'off' && !this.#holds.has('paused')
+
+    this.#stepper?.toggleAttribute('data-playing', on)
+    this.querySelector('[data-lead-play]')?.setAttribute('aria-label', on ? PAUSE : PLAY)
+  }
+
+  get #heading(): Theme | null {
+    return this.#coming ?? this.#worn
+  }
+
+  #after(theme: Theme | null): Theme {
+    const at = this.#leads.findIndex((lead) => lead.name === theme?.name)
+
+    return this.#leads[(at + 1) % this.#leads.length] as Theme
+  }
+
   #turn(by: number) {
     const count = this.#leads.length
-    const from = this.#leads.findIndex((lead) => lead.name === (this.#coming ?? this.#worn)?.name)
+    const from = this.#leads.findIndex((lead) => lead.name === this.#heading?.name)
     const theme = this.#leads[from < 0 ? (by > 0 ? 0 : count - 1) : (from + by + count) % count]
 
     if (count < 2 || !theme) return
@@ -142,7 +170,9 @@ class LeadShowcase extends HTMLElement {
   #creditLeave = () => this.#hold('credit', false)
 
   #focus = (event: FocusEvent) => {
-    if ((event.target as Element).matches(':focus-visible')) this.#rest()
+    const target = event.target as Element
+
+    if (target.matches(':focus-visible') && !target.closest('[data-lead-play]')) this.#rest()
   }
 
   #point = (event: PointerEvent) => {
@@ -210,8 +240,16 @@ class LeadShowcase extends HTMLElement {
     return this.querySelector('[data-lead-window]')
   }
 
-  get #line(): HTMLElement | null {
-    return this.querySelector('[data-lead-progress]')
+  #fill(theme: Theme | null): HTMLElement | null {
+    const input = [...this.querySelectorAll<HTMLInputElement>(PICKS)].find((one) => one.value === theme?.name)
+
+    return input?.closest('[data-slot="radio-group-item"]')?.querySelector<HTMLElement>('[data-lead-tick] > i') ?? null
+  }
+
+  #runOn(theme: Theme | null) {
+    for (const input of this.querySelectorAll<HTMLInputElement>(PICKS)) {
+      input.closest('[data-slot="radio-group-item"]')?.toggleAttribute('data-run', input.value === theme?.name)
+    }
   }
 
   get #world(): HTMLElement | null {
@@ -261,6 +299,8 @@ class LeadShowcase extends HTMLElement {
       this.#view.observe(hero)
     }
 
+    this.#mark()
+
     if (reducedMotion()) return
     this.addEventListener('pointermove', this.#point)
     this.addEventListener('pointerleave', this.#unpoint)
@@ -278,6 +318,7 @@ class LeadShowcase extends HTMLElement {
     if (stored !== null || this.#leads.length < 2) return
     this.#cycle = { stage: 'held', frozen: null }
     this.#schedule()
+    this.#mark()
   }
 
   disconnectedCallback() {
@@ -311,10 +352,6 @@ class LeadShowcase extends HTMLElement {
     this.#credits?.removeEventListener('focusin', this.#focus)
   }
 
-  get #at(): number {
-    return this.#leads.findIndex((lead) => lead.name === this.#worn?.name)
-  }
-
   #lean([x, y]: [number, number]) {
     const world = this.#world
 
@@ -330,13 +367,15 @@ class LeadShowcase extends HTMLElement {
 
   #freeze() {
     this.#clock()?.pause()
-    this.#line?.style.removeProperty('opacity')
   }
 
   #rest() {
     if (this.#cycle.stage === 'off') return
-    this.#freeze()
+    this.#clock()?.cancel()
     this.#cycle = { stage: 'off' }
+    this.#holds.delete('paused')
+    this.#runOn(null)
+    this.#mark()
   }
 
   #hold(reason: string, on: boolean) {
@@ -361,24 +400,38 @@ class LeadShowcase extends HTMLElement {
   }
 
   #schedule() {
-    const line = this.#line
+    const cycle = this.#cycle
 
-    if (this.#cycle.stage === 'off') return
+    if (cycle.stage === 'off') return
+    const heading = this.#heading
+    const fill = this.#fill(heading)
 
-    if (this.#holds.size > 0 || !line) {
+    if (this.#holds.size > 0 || !fill) {
       this.#freeze()
       this.#cycle = { stage: 'held', frozen: this.#clock() }
 
       return
     }
 
+    if (cycle.stage === 'held' && cycle.frozen) {
+      cycle.frozen.play()
+      this.#cycle = { stage: 'running', run: cycle.frozen }
+
+      return
+    }
+
     this.#clock()?.cancel()
-    line.style.opacity = '1'
-    const coming = this.#leads[(this.#at + 1) % this.#leads.length]
-    const sticker = this.#stickers.find((one) => one.dataset.leadSticker === coming?.name)
+    this.#runOn(heading)
+    const coming = this.#after(heading)
+    const sticker = this.#stickers.find((one) => one.dataset.leadSticker === coming.name)
 
     if (sticker) wake(sticker)
-    const run = line.animate({ scale: ['0 1', '1 1'] }, { duration: CYCLE_MS, easing: 'linear', fill: 'forwards' })
+
+    const run = fill.animate(
+      { translate: ['-100% 0', '0 0'] },
+      { duration: CYCLE_MS, easing: 'linear', fill: 'forwards' },
+    )
+
     this.#cycle = { stage: 'running', run }
     run.finished.then(
       () => {
@@ -391,7 +444,7 @@ class LeadShowcase extends HTMLElement {
   }
 
   #advance() {
-    const next = this.#leads[(this.#at + 1) % this.#leads.length] as Theme
+    const next = this.#after(this.#heading)
 
     this.#coming = next
     fadeThrough(() => this.#draw(next))

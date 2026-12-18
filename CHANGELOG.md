@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-### find asks for your danbooru account once, by name! Plus a regrouped Config and tab-only switching (ﾉ>ω<)ﾉ
+## 1.2.135
+
+### find asks for your danbooru account once, by name! Plus a regrouped Config and tab-only switching (ﾉ\>ω\<)ﾉ
 
 danbooru asks every request to carry your user id, and find took the number only from danbooru's own tab and saved whatever was typed; now it asks once, takes your username, number or profile's address, and shows the account it found before you save. In this release:
 

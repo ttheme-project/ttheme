@@ -1,6 +1,6 @@
 {
   "name": "ttheme",
-  "version": "1.2.134",
+  "version": "1.2.135",
   "type": "module",
   "bin": {
     "ttheme": "bin/ttheme.js"

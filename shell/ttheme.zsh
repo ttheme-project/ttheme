@@ -101,7 +101,7 @@ typeset -g TTHEME_CONFIG_AT=""
 typeset -g TTHEME_PINS_FILE=${TTHEME_CONFIG:h}/pins
 typeset -g TTHEME_PINS_RAW="" TTHEME_PINS_AT=""
 typeset -gA TTHEME_PINS=()
-__tt_keep TTHEME_SPEC TTHEME_PIN TTHEME_PIN_SPEC TTHEME_BASE_SPEC TTHEME_BASE_BARE
+__tt_kept TTHEME_SPEC TTHEME_PIN TTHEME_PIN_SPEC TTHEME_BASE_SPEC TTHEME_BASE_BARE
 typeset -g TTHEME_SSH_SPEC="" TTHEME_SSH_BACK="" TTHEME_SSH_BARE=""
 typeset -g TTHEME_LOOKS_TRIED=""
 typeset -gi TTHEME_LOOKS_SEEN=0
@@ -135,7 +135,7 @@ typeset -g TTHEME_STATE_DIR=${XDG_STATE_HOME:-$HOME/.local/state}/ttheme
   TTHEME_OUTER_TERM=$outer TERM_PROGRAM= __tt_detect
 }
 
-__tt_keep -i TTHEME_TMUX=0 TTHEME_MUXED=0
+__tt_kept -i TTHEME_TMUX=0 TTHEME_MUXED=0
 
 __tt_tmux() {
   [[ $(tmux if -t "$TMUX_PANE" -F '#{==:#{allow-passthrough},off}' 'set -p allow-passthrough on' \; set -sq focus-events on \; display -p '#{client_control_mode}' 2>/dev/null) == 1 ]] && return 0
@@ -148,8 +148,8 @@ __tt_active() {
   [[ -n $TTHEME_FORCE ]] || { [[ $TTHEME_ADAPTER != unknown ]] && __tt_paints }
 }
 
-__tt_keep TTHEME_HEARD
-__tt_keep -i TTHEME_FRONT=-1
+__tt_kept TTHEME_HEARD TTHEME_APPEARANCE_SEEN
+__tt_kept -i TTHEME_FRONT=-1
 typeset -ga TTHEME_HOOKS=()
 typeset -gi TTHEME_RECHECK=0 TTHEME_FOCUS=0 TTHEME_RAN=0 TTHEME_APPEARANCE=0 TTHEME_APPEARANCE_RESETS=0 TTHEME_APPEARANCE_ON=0 TTHEME_WAKE_OWED=0
 
@@ -286,11 +286,11 @@ ttheme() {
   local REPLY was
   integer ret
   if __tt_behind; then
-    if __tt_swap; then
-      ttheme "$@"
-      return
-    fi
-    __tt_current
+    __tt_swap
+    case $? in
+      0) ttheme "$@"; return ;;
+      2) print -ru2 -- "ttheme: $REPLY is installed and this tab moves to it at its next prompt: run ttheme again then"; return 1 ;;
+    esac
     print -ru2 -- "ttheme: $REPLY is installed. Open a new terminal to start using ttheme!"
     return 1
   fi
@@ -481,8 +481,18 @@ fi
 () {
   emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
   if (( TTHEME_SWAPPING )); then
-    __tt_active && { __tt_dir_sync; __tt_hook }
-    __tt_sweep
+    if __tt_active; then
+      local held=$TTHEME_PAINTED
+      __tt_respec $TTHEME_SWAP_NAMED
+      __tt_follow "$TTHEME_SWAP_START" && { __tt_sync; __tt_followed }
+      __tt_reloaded behind
+      [[ -z $held ]] || __tt_hold "$TTHEME_SWAP_START"
+      [[ -n $TTHEME_SWAP_WAS && -z $TTHEME_STARTUP && -n $TTHEME_SPEC ]] && __tt_off_here
+      [[ -n $TTHEME_OWED ]] && { TTHEME_OWED=""; __tt_owed }
+      __tt_dir_sync
+      __tt_hook
+    fi
+    __tt_sweep $TTHEME_SWAP_HOOKS
     return 0
   fi
   __tt_active || return 0

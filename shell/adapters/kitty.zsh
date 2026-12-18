@@ -1,6 +1,6 @@
 source "$TTHEME_CODE/adapters/_bg.zsh"
 
-__tt_keep TTHEME_KITTY_SHOWN
+__tt_kept TTHEME_KITTY_SHOWN
 
 __tt_keepable() { (( ${TTHEME_TERMINALS[(Ie)kitty]} )) }
 

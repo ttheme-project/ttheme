@@ -208,7 +208,7 @@ __tt_pv_bg_save() { : }
 
 zmodload zsh/system
 
-typeset -g TTHEME_TYPED=""
+__tt_kept TTHEME_TYPED TTHEME_OWED
 typeset -gi TTHEME_RAW=0
 
 __tt_b64() {

@@ -19,7 +19,7 @@ __tt_behind() {
   [[ -n $REPLY && $REPLY != $TTHEME_LAYER ]]
 }
 
-__tt_keep() {
+__tt_kept() {
   emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
   local flag="" n
   [[ $1 == -* ]] && { flag=$1; shift }
@@ -48,6 +48,10 @@ __tt_unload() {
     fi
     zle -D $w
   done
+  for n in $TTHEME_SETTINGS; do
+    [[ -n ${(P)n-} ]] || continue
+    [[ ${+TTHEME_CONFIG_SET[$n]} == 1 && ${(P)n} == "${TTHEME_CONFIG_SET[$n]}" ]] || kept+=($n)
+  done
   [[ ${functions[TRAPURG]-} == *__tt_urged* ]] && unfunction TRAPURG
   (( $+functions[ttheme] )) && unfunction ttheme
   for n in ${(k)parameters[(I)(TTHEME_*|__tt_*)]}; do
@@ -61,26 +65,39 @@ __tt_unload() {
 __tt_swap() {
   emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
   unsetopt localtraps
-  local REPLY ver old=$TTHEME_CODE to=$TTHEME_HOME/current/ttheme.zsh
-  [[ -o interactive ]] && (( ! ZSH_SUBSHELL && ! ${+WIDGET} )) || return 1
+  local REPLY ver file h old=$TTHEME_CODE to=$TTHEME_HOME/current/ttheme.zsh start="$TTHEME_STARTUP ${TTHEME_PALETTE[$TTHEME_STARTUP]}" was=$TTHEME_STARTUP
+  local -a reply named hooks=($TTHEME_HOOKS)
+  [[ -o interactive ]] && (( ! ZSH_SUBSHELL && ! ${+WIDGET} )) || return 2
   __tt_current
   ver=$REPLY
-  [[ -n $ver && $ver != "${TTHEME_SWAP_REFUSED-}" && -r $to ]] || return 1
-  __tt_unload
-  typeset -g TTHEME_SWAPPING=1
-  if source $to; then
-    unset TTHEME_SWAPPING
-    return 0
-  fi
-  source $old/ttheme.zsh
-  unset TTHEME_SWAPPING
-  typeset -g TTHEME_SWAP_REFUSED=$ver
+  [[ -n $ver && $ver != "$TTHEME_LAYER" && $ver != "${TTHEME_SWAP_REFUSED-}" && -r $to ]] || return 1
+  __tt_specs_named
+  named=($reply)
+  for file in $to $old/ttheme.zsh; do
+    (( $+functions[__tt_unload] )) && __tt_unload
+    [[ -r $file ]] || break
+    typeset -g TTHEME_SWAPPING=1 TTHEME_SWAP_START=$start TTHEME_SWAP_WAS=$was
+    typeset -ga TTHEME_SWAP_NAMED=($named) TTHEME_SWAP_HOOKS=($hooks)
+    if source $file; then
+      unset TTHEME_SWAPPING TTHEME_SWAP_START TTHEME_SWAP_WAS TTHEME_SWAP_NAMED TTHEME_SWAP_HOOKS
+      [[ $file == $to ]] && return 0
+      typeset -g TTHEME_SWAP_REFUSED=$ver
+      return 1
+    fi
+  done
+  unset TTHEME_SWAPPING TTHEME_SWAP_START TTHEME_SWAP_WAS TTHEME_SWAP_NAMED TTHEME_SWAP_HOOKS
+  for h in chpwd precmd preexec periodic zshaddhistory zshexit zsh_directory_name; do
+    set -A ${h}_functions ${${(P)${:-${h}_functions}}:#__tt_*}
+  done
   return 1
 }
 
 __tt_sweep() {
   emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
   local h f
+  for f; do
+    (( ${TTHEME_HOOKS[(Ie)$f]} )) || add-zsh-hook -d ${f%%:*} ${f#*:}
+  done
   for h in chpwd precmd preexec periodic zshaddhistory zshexit zsh_directory_name; do
     for f in ${(M)${(P)${:-${h}_functions}}:#__tt_*}; do
       (( $+functions[$f] )) || add-zsh-hook -d $h $f

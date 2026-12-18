@@ -1,5 +1,7 @@
 source "$TTHEME_CODE/adapters/_startup.zsh"
 
+__tt_kept TTHEME_FOOT_SELECTED
+
 __tt_foot_wired() { [[ -n $TTHEME_FOOT_WIRED ]] && (( ${TTHEME_TERMINALS[(Ie)foot]} )) }
 
 __tt_keepable() { __tt_foot_wired }

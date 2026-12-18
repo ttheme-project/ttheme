@@ -1,6 +1,6 @@
 import type { Hex } from '../core/color.ts'
 import { hubTitle } from '../messages/tui/hub.ts'
-import { markOf } from './parts.ts'
+import { markOf, tipOf } from './parts.ts'
 import { LOOKS, painter } from './style.ts'
 import { type Span, spanOf, trackOf } from './track.ts'
 import { zone } from './zones.ts'
@@ -59,13 +59,9 @@ export function hubBar(active: HubTab, color: boolean, look: HubLook = {}): stri
   const p = painter(color)
   const mark = markOf(p, look.inks)
   const at = HUB_TABS.findIndex((tab) => tab.name === active)
-  const n = HUB_TABS.length
-
-  const tips = look.tips ? HUB_TABS.map((_, i) => (i === (at + 1) % n ? 'tab' : undefined)) : undefined
 
   const tabs = trackOf(p, TITLES, at, {
     ...(look.thumb ? { thumb: look.thumb } : {}),
-    ...(tips ? { tips } : {}),
     zone: (i, text) => {
       const tab = HUB_TABS[i]?.name ?? active
       const spot: HubSpot = { kind: 'hub', tab }
@@ -74,5 +70,5 @@ export function hubBar(active: HubTab, color: boolean, look: HubLook = {}): stri
     },
   })
 
-  return ` ${mark ? `${mark}  ` : ''}${tabs}`
+  return ` ${mark ? `${mark}  ` : ''}${tabs}${look.tips ? `  ${tipOf(p, 'tab')}` : ''}`
 }

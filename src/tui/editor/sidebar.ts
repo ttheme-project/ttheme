@@ -15,7 +15,7 @@ import {
 } from '../../messages/tui/builder.ts'
 import { spread } from '../ansi.ts'
 import { keysBox } from '../help.ts'
-import { boxed, boxEdge, keyAfter, pillOf } from '../parts.ts'
+import { boxed, boxEdge, pillOf } from '../parts.ts'
 import { MARKS, type Paint } from '../style.ts'
 import { keyZone } from '../zones.ts'
 import { ansiLabels, baseRow, boxWidth, pairRow } from './cells.ts'
@@ -28,29 +28,18 @@ const GATE_LEAST = 5
 function actionsRow(e: Editing, p: Paint, width: number): string {
   const pictures = e.options.find || e.pictures > 0
 
-  const button = (key: string, label: string, on: boolean, keyed: boolean) => {
-    const shown = on ? pillOf(p, label) : p.dim(label)
+  const button = (key: string, label: string, on: boolean) => keyZone(key, on ? pillOf(p, label) : p.dim(label))
 
-    return keyZone(key, keyed ? keyAfter(p, shown, key) : shown)
-  }
-
-  const row = (keyed: boolean) =>
-    [
-      button('s', applyButton(), true, keyed),
-      e.resettable() ? button('R', resetButton(), false, keyed) : '',
-      pictures
-        ? button('b', pictureButton(MARKS.pictures, e.pictures), e.pic && (e.pictures > 0 || !!e.options.find), keyed)
-        : '',
-      e.options.exports
-        ? button('x', exportButton(), e.modal?.kind === 'menu' && e.modal.menu === 'export', keyed)
-        : '',
-    ]
-      .filter(Boolean)
-      .join('  ')
-
-  const keyed = ` ${row(true)}`
-
-  return cells(keyed) <= width ? keyed : ` ${row(false)}`
+  return ` ${[
+    button('s', applyButton(), true),
+    e.resettable() ? button('R', resetButton(), false) : '',
+    pictures
+      ? button('b', pictureButton(MARKS.pictures, e.pictures), e.pic && (e.pictures > 0 || !!e.options.find))
+      : '',
+    e.options.exports ? button('x', exportButton(), e.modal?.kind === 'menu' && e.modal.menu === 'export') : '',
+  ]
+    .filter(Boolean)
+    .join('  ')}`
 }
 
 export function sidebar(e: Editing, p: Paint, c: Colors, side: number, height: number) {
@@ -60,8 +49,7 @@ export function sidebar(e: Editing, p: Paint, c: Colors, side: number, height: n
 
   const head = ` ${p.bold(sidebarTitle())}  ${gate}`
   const toggle = `${e.changedOnly ? p.bold(changedFilter()) : p.dim(changedFilter())}${dot}`
-  const keyed = keyZone('m', `${keyAfter(p, toggle, 'm')} `)
-  const tabs = spread(head, cells(head) + cells(keyed) + 1 <= side ? keyed : keyZone('m', `${toggle} `), side)
+  const tabs = spread(head, keyZone('m', `${toggle} `), side)
 
   const body = height - 1
   const missed = e.misses()

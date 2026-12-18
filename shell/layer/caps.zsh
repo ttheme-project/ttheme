@@ -50,10 +50,12 @@ __tt_chord() {
     (( ${TTHEME_KEYMODS[(Ie)$m]} % 2 )) || return 1
   done
   for m g in $TTHEME_KEYMODS; do
-    (( ${parts[(Ie)$m]} )) && held+="$g + "
+    (( ${parts[(Ie)$m]} )) && held+=$g
   done
   if [[ $k != *[^a-z]* && -n ${TTHEME_KEYCAPS[$k]} ]]; then
     k=$TTHEME_KEYCAPS[$k]
+  elif [[ $k == [a-z] ]]; then
+    k=${(U)k}
   fi
   REPLY=$held$k
 }

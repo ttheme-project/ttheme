@@ -18,7 +18,7 @@
                                                        │ default fixed         TTHEME_TAB_PALETTE │
                                                        ╰──────────────────────────────────────────╯
  ╭─ Help ─────────────────────────────────────────────────────────────────────────────────────────╮
- │ pgup  pgdn  Jump a section   space            Tick a choice   type    Filter the settings      │
- │ home  end   First or last    enter on a text  Type a value    ctrl+u  Clear the filter         │
+ │ pgup pgdn  Jump a section   space            Tick a choice   type    Filter the settings       │
+ │ home end   First or last    enter on a text  Type a value    ctrl+u  Clear the filter          │
  ╰────────────────────────────────────────────────────────────────────────────────────────────────╯
  [CONFIG] ↑↓ move   ←→ change   tab switch   ? keys    v‹version›

@@ -240,7 +240,7 @@ export class Help {
     return {
       badge: helpBadge(area),
       keys: [...keys, ['type', helpToFilter()]],
-      right: this.filter.value ? ['esc', helpClear()] : ['? / esc', helpClose()],
+      right: this.filter.value ? ['esc', helpClear()] : ['esc', helpClose()],
     }
   }
 

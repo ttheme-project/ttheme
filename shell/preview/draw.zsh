@@ -216,6 +216,7 @@ __tt_pv_draw() {
     fi
   fi
   local rowtip
+  local -i rowtw
   for (( k = 0; k < ph - hd - 2; k++ )); do
     i=$(( top + k ))
     line="" rowtip=""
@@ -237,9 +238,10 @@ __tt_pv_draw() {
         line=$REPLY
         if (( tips && i == cur )) && [[ ${rtype[i]} != rule ]]; then
           __tt_cap enter
-          if (( ${(m)#REPLY} <= 1 )); then
+          rowtw=$(( ${(m)#REPLY} + 2 * ! color ))
+          if (( lw + 2 + rowtw <= (split ? sc - 1 : pw) )); then
             __tt_pv_tip enter
-            rowtip=$'\e[1G'$REPLY
+            rowtip=$'\e['$(( lw + 2 ))'G'$REPLY
           fi
         fi
         pvz+=("$(( hd + 2 + k )) 1 $lw row $i")

@@ -18,7 +18,7 @@
                                                        │ default safe          TTHEME_FIND_RATING │
                                                        ╰──────────────────────────────────────────╯
  ╭─ Help ─────────────────────────────────────────────────────────────────────────────────────────╮
- │ pgup  pgdn  Jump a section   space            Tick a choice   type    Filter the settings      │
- │ home  end   First or last    enter on a text  Type a value    ctrl+u  Clear the filter         │
+ │ pgup pgdn  Jump a section   space            Tick a choice   type    Filter the settings       │
+ │ home end   First or last    enter on a text  Type a value    ctrl+u  Clear the filter          │
  ╰────────────────────────────────────────────────────────────────────────────────────────────────╯
  [CONFIG] ↑↓ move   ←→ choice   space tick   tab switch   ? keys    v‹version›

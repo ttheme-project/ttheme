@@ -7,7 +7,7 @@ import { cells } from '../../core/text.ts'
 import { hueLabel, linkChoices, linkVerb, pickerHints, planeLabel } from '../../messages/tui/builder.ts'
 import { fit, spread, wrapText } from '../ansi.ts'
 import { capped } from '../keycaps.ts'
-import { pillOf, SEP } from '../parts.ts'
+import { buttonOf, pillOf, SEP } from '../parts.ts'
 import { INK_RESET, MARKS, type Paint } from '../style.ts'
 import { cover, keyZone } from '../zones.ts'
 import type { Art, Drawn } from './art.ts'
@@ -154,7 +154,7 @@ function linkLine(e: Editing, p: Paint, width: number): string | undefined {
   const choices = linkChoices(bright, pair.on, other, lift, SEP)
   const text = choices.find((choice) => cells(choice) <= room) ?? choices.at(-1) ?? ''
 
-  return spread(p.dim(text), keyZone('l', `${p.bold('l')} ${p.dim(linkVerb(pair.on))}`), width)
+  return spread(p.dim(text), keyZone('l', buttonOf(p, linkVerb(pair.on), 'idle')), width)
 }
 
 function valueLine(e: Editing, p: Paint, width: number): string {

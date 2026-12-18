@@ -291,9 +291,15 @@ export function tipped(lines: readonly string[], zones: readonly Zone[], tips: r
 
     const w = cells(tip.text)
     const end = at.col + at.width
-    const fits = (x: number) => x >= 0 && x + w <= room && blank(line, x - 1, x + w + 1)
-    const right = Array.from({ length: Math.max(0, room - w - end) }, (_, i) => end + 1 + i)
-    const col = right.find(fits) ?? [end - w - 1, at.col - w - 1].find(fits)
+
+    const spots: [number, boolean][] = [
+      [end + 1, end + 1 + w <= room && blank(line, end, end + w + 2)],
+      [end - w, end - w > at.col && blank(line, end - w - 1, end)],
+      [at.col - w - 1, at.col - w - 1 >= 0 && blank(line, at.col - w - 2, at.col)],
+      [end + 1, end + 1 + w <= room && blank(line, end, end + w + 1)],
+    ]
+
+    const col = spots.find(([, fits]) => fits)?.[0]
 
     if (col !== undefined) {
       out[at.row] = cover(line, col, tip.text)

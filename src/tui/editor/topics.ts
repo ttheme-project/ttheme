@@ -12,7 +12,7 @@ import type { Legend, Topic } from '../help.ts'
 import { MARKS } from '../style.ts'
 import type { Editing } from './model.ts'
 
-const BOX_KEYS = new Set(['n  N', 'f', 'u', 'ctrl+r', 'space'])
+const BOX_KEYS = new Set(['n N', 'f', 'u', 'ctrl+r', 'space'])
 
 const BOX_LAYERS = new Set(['list', 'inspect', 'tune'])
 
@@ -52,7 +52,7 @@ export function editorTopics(e: Editing): Topic[] {
       { group: g.seeds, keys: '↑↓', ...w.seedChoose },
       { group: g.seeds, keys: '←→', ...w.seedStep },
       { group: g.seeds, keys: 'shift+←→', ...w.seedBig },
-      { group: g.seeds, keys: 'home  end', ...w.seedEnds },
+      { group: g.seeds, keys: 'home end', ...w.seedEnds },
       { group: g.seeds, keys: 'enter', ...w.seedKeep, ...when(true, 'enter') },
       { group: g.seeds, keys: 'o', ...w.seedOther, ...when(others, 'o') },
       ...pictures,
@@ -64,16 +64,16 @@ export function editorTopics(e: Editing): Topic[] {
   return [
     { group: g.move, keys: '↑↓', ...w.moveColors },
     { group: g.move, keys: '←→', ...w.moveSide },
-    { group: g.move, keys: 'home  end', ...w.moveEnds },
-    { group: g.move, keys: 'pgup  pgdn', ...w.moveGroup },
-    { group: g.contrast, keys: 'n  N', ...w.nextMiss, ...when(list && e.misses().size > 0, 'n') },
+    { group: g.move, keys: 'home end', ...w.moveEnds },
+    { group: g.move, keys: 'pgup pgdn', ...w.moveGroup },
+    { group: g.contrast, keys: 'n N', ...w.nextMiss, ...when(list && e.misses().size > 0, 'n') },
     { group: g.contrast, keys: 'f', ...w.fix, ...when(list, 'f') },
     { group: g.tune, keys: 'enter / tab', ...w.openPicker, ...when(plain, 'enter') },
     { group: g.tune, keys: '↑↓', ...w.lightness },
     { group: g.tune, keys: '←→', ...w.chroma, more: chromaMore(MARKS.off) },
     { group: g.tune, keys: 'shift+←→ / , .', ...w.hue },
-    { group: g.tune, keys: 'pgup  pgdn', ...w.lightnessBig },
-    { group: g.tune, keys: 'home  end  0-9', ...w.jump },
+    { group: g.tune, keys: 'pgup pgdn', ...w.lightnessBig },
+    { group: g.tune, keys: 'home end / 0-9', ...w.jump },
     {
       group: g.tune,
       keys: 'tab',
@@ -91,7 +91,7 @@ export function editorTopics(e: Editing): Topic[] {
     { group: g.edit, keys: 'r', does: putBackDoes(e.based()), more: putBackMore(e.roomy, MARKS.off) },
     { group: g.edit, keys: 'R', ...w.resetAll },
     { group: g.edit, keys: '#', ...w.type, ...when(true, '#') },
-    { group: g.edit, keys: '[  ]', ...w.versions, ...when(list && e.kept().length > 0, '[') },
+    { group: g.edit, keys: '[ ]', ...w.versions, ...when(list && e.kept().length > 0, '[') },
     { group: g.link, keys: 'l', ...w.link, ...when(ansi, 'l') },
     { group: g.link, keys: '=', ...w.snap },
     { group: g.view, keys: 'g', ...w.relations, ...when(true, 'g') },

@@ -53,8 +53,7 @@ typeset -gA TTHEME_MARKS=(
 )
 
 typeset -gA TTHEME_KEYCAPS=(
-  esc ⎋ enter ↩ tab ⇥ bksp ⌫ backspace ⌫ delete ⌦
-  pgup ⇞ pgdn ⇟ home ↖ end ↘
+  bksp ⌫ backspace ⌫
 )
 typeset -ga TTHEME_KEYMODS=(ctrl ⌃ alt ⌥ shift ⇧ cmd ⌘)
 

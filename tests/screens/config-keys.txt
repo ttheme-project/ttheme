@@ -2,23 +2,23 @@
  Config (32/32)                                                                 ~/ttheme/config.zsh
  ╭────────────────────────────────────────────────────────────────────────────────────────────────╮
  │ ⌕ Search… ‹hint› │
- ╰──────────── ╭─ Help ────────────────────────────────────────────────────────────╮ ─────────────╯
-▌  General     │ ⌕ Type to filter                                                  │ ─────────────╮
-   Appearance  │                                                                   │ with         │
-   Interface   │   Move    ↑↓ / ctrl+j  ctrl+k  Move between settings              │              │
-   Network     │           pgup  pgdn           Jump a section                     │ult palette   │
-   Find        │           home  end            First or last                      │e each time   │
-     Sites     │   Change  ←→                   Change it, or move between choices │              │
-     Filters   │ ▶         space                Tick a choice                      │              │
-     Quality   │           enter on a text      Type a value                       │              │
-     Results   │   Filter  type                 Filter the settings                │              │
-   Advanced    │           ctrl+u               Clear the filter                   │              │
-               │   Finish  enter                Save every change                  │ ─────────────┤
-               │           esc                  Leave, asking first if unsaved     │              │
-               │           tab  shift+tab       Switch tabs                        │E_TAB_PALETTE │
-               │   Help    ? / esc              Close help                         │ ─────────────╯
-               │                                                                   │
-               │   Marks   • Not saved yet   ● [x] Current value                   │
-               │                                                                   │
-               ╰───────────────────────────────────────────────────────────────────╯
- [CONFIG (HELP)] ↑↓ choose   enter run   type to filter                               ? / esc close
+ ╰───────────── ╭─ Help ───────────────────────────────────────────────────────────╮ ─────────────╯
+▌  General      │ ⌕ Type to filter                                                 │ ─────────────╮
+   Appearance   │                                                                  │ with         │
+   Interface    │   Move    ↑↓ / ctrl+j ctrl+k  Move between settings              │              │
+   Network      │           pgup pgdn           Jump a section                     │ult palette   │
+   Find         │           home end            First or last                      │e each time   │
+     Sites      │   Change  ←→                  Change it, or move between choices │              │
+     Filters    │ ▶         space               Tick a choice                      │              │
+     Quality    │           enter on a text     Type a value                       │              │
+     Results    │   Filter  type                Filter the settings                │              │
+   Advanced     │           ctrl+u              Clear the filter                   │              │
+                │   Finish  enter               Save every change                  │ ─────────────┤
+                │           esc                 Leave, asking first if unsaved     │              │
+                │           tab shift+tab       Switch tabs                        │E_TAB_PALETTE │
+                │   Help    ? / esc             Close help                         │ ─────────────╯
+                │                                                                  │
+                │   Marks   • Not saved yet   ● [x] Current value                  │
+                │                                                                  │
+                ╰──────────────────────────────────────────────────────────────────╯
+ [CONFIG (HELP)] ↑↓ choose   enter run   type to filter                                   esc close

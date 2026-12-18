@@ -8,16 +8,8 @@ export const MODIFIERS: [string, string][] = [
 ]
 
 export const KEYCAPS: [string, string][] = [
-  ['esc', '⎋'],
-  ['enter', '↩'],
-  ['tab', '⇥'],
   ['bksp', '⌫'],
   ['backspace', '⌫'],
-  ['delete', '⌦'],
-  ['pgup', '⇞'],
-  ['pgdn', '⇟'],
-  ['home', '↖'],
-  ['end', '↘'],
 ]
 
 const NAMED = new Map(KEYCAPS)
@@ -49,7 +41,9 @@ function chord(token: string): string | undefined {
 
   const held = MODIFIERS.flatMap(([name, glyph]) => (parts.includes(name) ? [glyph] : []))
 
-  return [...held, NAMED.get(last) ?? last].join(' + ')
+  const key = NAMED.get(last) ?? (/^[a-z]$/.test(last) ? last.toUpperCase() : last)
+
+  return [...held, key].join('')
 }
 
 export function cap(key: string): string {

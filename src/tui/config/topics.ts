@@ -1,6 +1,6 @@
 import * as say from '../../messages/tui/config.ts'
 import type { Legend, Topic } from '../help.ts'
-import { hubNext, type HubTab } from '../hub.ts'
+import type { HubTab } from '../hub.ts'
 import { MARKS } from '../style.ts'
 
 export const CHANGED = '•'
@@ -19,7 +19,7 @@ export function configTopics(host: TopicsHost): Topic[] {
         {
           group: 'Finish',
           keys: 'tab  shift+tab',
-          does: say.switchTo(hubNext(host.hub)),
+          does: say.switchTabs(),
           run: () => host.key('tab'),
           onBar: true,
         },

@@ -180,7 +180,7 @@ __tt_pv_draw() {
     return 0
   fi
   if (( hub )); then
-    __tt_pv_bar $(( split ? sc - 2 : pw - 1 ))
+    __tt_pv_bar
     out+=$REPLY$'\e[K\n'
   fi
   if (( tall )); then

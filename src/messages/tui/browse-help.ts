@@ -1,5 +1,5 @@
-export function switchTo(tab: string): string {
-  return `Switch to ${tab}`
+export function switchTabs(): string {
+  return 'Switch tabs'
 }
 
 export function closeHelp(): string {

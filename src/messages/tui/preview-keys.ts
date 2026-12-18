@@ -6,7 +6,7 @@ export interface PreviewKey {
   onBar?: boolean
 }
 
-export function previewKeys(next: string): readonly PreviewKey[] {
+export function previewKeys(): readonly PreviewKey[] {
   return [
     { where: 'list', group: 'Move', keys: '↑↓ / ctrl+j  ctrl+k', does: 'Move up or down' },
     { where: 'list', group: 'Move', keys: 'pgup  pgdn  home  end', does: 'Move a page, or to either end' },
@@ -19,7 +19,7 @@ export function previewKeys(next: string): readonly PreviewKey[] {
     { where: 'list', group: 'Finish', keys: 'esc', does: 'Cancel and put the tab back', onBar: true },
     { where: 'list', group: 'Finish', keys: 'alt+g', does: 'Group and sort the list', onBar: true },
     { where: 'hub', group: 'Finish', keys: 'alt+c', does: 'Open the settings in Config', onBar: true },
-    { where: 'hub', group: 'Finish', keys: 'tab  shift+tab', does: `Switch to ${next}`, onBar: true },
+    { where: 'hub', group: 'Finish', keys: 'tab  shift+tab', does: 'Switch tabs', onBar: true },
     { where: 'panel', group: 'Move', keys: '↑↓ / j k', does: 'Move between rows', onBar: true },
     { where: 'panel', group: 'Move', keys: 'home  end', does: 'Go to the first or last row' },
     { where: 'panel', group: 'Picture', keys: '←→ / , .', does: 'Choose a picture', onBar: true },

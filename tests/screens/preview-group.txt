@@ -1,4 +1,4 @@
- [Preview]  Browse   Config   shift+tab Config
+ [Preview]  Browse   Config
  Preview (3/3)    [Group marketplace / Sort A-Z]  alt+g
  ╭──────────────────────────── ╭─ Group ───────╮
  │ ⌕ Search… ‹hint› │

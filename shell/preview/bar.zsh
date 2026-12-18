@@ -140,18 +140,10 @@ __tt_pv_bg_copy() {
 
 __tt_pv_bar() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
-  local z=$TTHEME_SGR[reset] d=$TTHEME_SGR[dim] on=$pl line=" " title hint mk up mo
+  local z=$TTHEME_SGR[reset] d=$TTHEME_SGR[dim] on=$pl line=" " title mk up mo
   local -a ink
-  local -i i at=${TTHEME_HUB_TABS[(Ie)preview]} len=${#TTHEME_HUB_TITLES}
+  local -i i at=${TTHEME_HUB_TABS[(Ie)preview]}
   (( color )) || z= d= on=
-  hint="tab ${TTHEME_HUB_TITLES[at % ${#TTHEME_HUB_TITLES} + 1]}"
-  [[ ${rtype[cur]} == thm ]] && hint="shift+tab ${TTHEME_HUB_TITLES[(at + ${#TTHEME_HUB_TITLES} - 2) % ${#TTHEME_HUB_TITLES} + 1]}"
-  local hk=${hint%% *}
-  __tt_capped "$hint"
-  hint=$REPLY
-  for title in $TTHEME_HUB_TITLES; do
-    (( len += ${#title} + 2 ))
-  done
   local -i zc=2
   if (( color )); then
     __tt_name_of "$applied"
@@ -163,7 +155,7 @@ __tt_pv_bar() {
     else
       mk=$TTHEME_SGR[bold]">"$ac"ω"$TTHEME_SGR[/accent]$TTHEME_SGR[/bold]
     fi
-    line+=$mk"  " zc+=4 len+=4
+    line+=$mk"  " zc+=4
   fi
   for (( i = 1; i <= ${#TTHEME_HUB_TITLES}; i++ )); do
     title=${TTHEME_HUB_TITLES[i]}
@@ -184,14 +176,6 @@ __tt_pv_bar() {
       line+="[$title]"
     fi
   done
-  if (( len + ${#hint} + 2 <= $1 )); then
-    pvz+=("1 $(( zc + 2 )) $(( zc + 1 + ${(m)#hint} )) key $hk")
-    if (( color )) && [[ $mhov == "key $hk" ]]; then
-      line+="  "$TTHEME_SGR[chip]$hint$TTHEME_SGR[/chip]
-    else
-      line+="  "$d$hint$z
-    fi
-  fi
   REPLY=$line
 }
 

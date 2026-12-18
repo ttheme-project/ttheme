@@ -19,31 +19,14 @@ const ART_X = 'kecan0406dev'
 
 const ASK = 'Are you an illustrator?'
 
-export function ArtCallTab() {
+export function ArtCallStage() {
   return (
     <DialogTrigger
       dialog={ART_CALL}
       render={(props) => (
         <button
           {...props}
-          class="flex h-8 flex-none items-center gap-1.5 rounded-lg border border-dashed border-(--fg)/30 px-2.5 text-2xs font-medium text-(--fg)/70 outline-none hover:border-(--fg)/55 hover:text-(--fg) focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <Icon node={Paintbrush} class="size-3.5" />
-          <span class="sr-only">{ASK}</span>
-        </button>
-      )}
-    />
-  )
-}
-
-export function ArtCallPill() {
-  return (
-    <DialogTrigger
-      dialog={ART_CALL}
-      render={(props) => (
-        <button
-          {...props}
-          class="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-dashed border-(--fg)/30 px-3.5 text-xs font-medium text-(--fg)/80 outline-none hover:border-(--fg)/55 hover:text-(--fg) focus-visible:ring-2 focus-visible:ring-(--cu)"
+          class="flex h-11 w-full items-center justify-center gap-2 rounded-b-2xl text-sm font-medium text-(--fg)/70 outline-none transition-colors duration-150 hover:bg-(--fg)/12 hover:text-(--fg) focus-visible:inset-ring-2 focus-visible:inset-ring-(--cu)"
         >
           <Icon node={Paintbrush} class="size-3.5" />
           {ASK}

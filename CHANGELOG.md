@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The landing's character picker is one card on every screen: previous and next buttons around the character's name and work, dots to jump straight to one, and the call for illustrators beneath. Phones now lay the landing out like tablets, and the character always stands clear of the card, the install command and Browse Palettes.
 - The site reads well through your browser's Translate page: commands, palette, character and work names, color values and kaomoji stay as written, while the text around them, the screen reader labels and the search messages translate. A page translated into Japanese or Chinese draws its headings in one typeface.
 - The tab bar over Preview, Browse and Config no longer ends with the next tab's name, and the help says tab and shift+tab switch tabs.
 - The tab bar is one track now: its highlight slides over to the tab you switch to, and the key bar names `tab` for it. In Preview, Browse and Config `?` first marks each key on the thing it works on, the tabs, the search box, the row you are on and the Group button, and `?` again lists every key. The Group button and the marketplace list no longer carry their key beside them.

@@ -17,7 +17,11 @@ const IN_VIEW = 0.25
 
 const WIDE = '(min-width: 1180px)'
 
-const PICKS = 'input[name="lead-tab"], input[name="lead-pill"]'
+const PICKS = 'input[name="lead-pick"]'
+
+const SWIPE = 56
+
+const SWIPE_SKIP = 'a, button, input, label, pre, [data-slot="command-row"]'
 
 const STIFFNESS = 140
 
@@ -52,11 +56,15 @@ class LeadShowcase extends HTMLElement {
   #leaning: [number, number] = [0, 0]
   #speed: [number, number] = [0, 0]
   #tick = 0
+  #touch: [number, number] | null = null
   #frame = 0
   #off = () => {}
   #offMode = () => {}
 
   #click = (event: MouseEvent) => {
+    const step = (event.target as Element).closest<HTMLElement>('[data-lead-step]')
+
+    if (step) return this.#turn(Number(step.dataset.leadStep))
     const input = (event.target as Element).closest<HTMLInputElement>(PICKS)
 
     if (!input) return
@@ -65,6 +73,37 @@ class LeadShowcase extends HTMLElement {
     if (!theme) return
     choose(theme)
     announce(phrase`wearing ${theme.name}`)
+  }
+
+  #turn(by: number) {
+    const count = this.#leads.length
+    const theme = this.#leads[(Math.max(this.#at, 0) + by + count) % count]
+
+    if (count < 2 || !theme) return
+    choose(theme)
+    announce(phrase`wearing ${theme.name}`)
+  }
+
+  #down = (event: PointerEvent) => {
+    const skipped = (event.target as Element).closest(SWIPE_SKIP)
+
+    this.#touch = event.pointerType === 'touch' && event.isPrimary && !skipped ? [event.clientX, event.clientY] : null
+  }
+
+  #up = (event: PointerEvent) => {
+    const start = this.#touch
+
+    this.#touch = null
+
+    if (!start) return
+    const across = event.clientX - start[0]
+    const down = event.clientY - start[1]
+
+    if (Math.abs(across) >= SWIPE && Math.abs(across) > Math.abs(down) * 1.5) this.#turn(across < 0 ? 1 : -1)
+  }
+
+  #drop = () => {
+    this.#touch = null
   }
 
   #hidden = () => this.#hold('hidden', document.hidden)
@@ -162,6 +201,10 @@ class LeadShowcase extends HTMLElement {
     return this.querySelector('[data-lead-hero]')
   }
 
+  get #stepper(): HTMLElement | null {
+    return this.querySelector('[data-lead-stepper]')
+  }
+
   get #window(): HTMLElement | null {
     return this.querySelector('[data-lead-window]')
   }
@@ -204,6 +247,10 @@ class LeadShowcase extends HTMLElement {
     delete document.documentElement.dataset.picked
     const hero = this.#hero
 
+    hero?.addEventListener('pointerdown', this.#down)
+    hero?.addEventListener('pointerup', this.#up)
+    hero?.addEventListener('pointercancel', this.#drop)
+
     if (hero) {
       this.#view = new IntersectionObserver(([entry]) => this.#away((entry?.intersectionRatio ?? 0) < IN_VIEW), {
         threshold: IN_VIEW,
@@ -217,6 +264,8 @@ class LeadShowcase extends HTMLElement {
     document.addEventListener('visibilitychange', this.#hidden)
     this.#window?.addEventListener('pointerenter', this.#enter)
     this.#window?.addEventListener('pointerleave', this.#leave)
+    this.#stepper?.addEventListener('pointerenter', this.#enter)
+    this.#stepper?.addEventListener('pointerleave', this.#leave)
     this.#hero?.addEventListener('focusin', this.#focus)
     this.#credits?.addEventListener('pointerenter', this.#creditEnter)
     this.#credits?.addEventListener('pointerleave', this.#creditLeave)
@@ -251,6 +300,11 @@ class LeadShowcase extends HTMLElement {
     document.removeEventListener('visibilitychange', this.#hidden)
     this.#window?.removeEventListener('pointerenter', this.#enter)
     this.#window?.removeEventListener('pointerleave', this.#leave)
+    this.#stepper?.removeEventListener('pointerenter', this.#enter)
+    this.#stepper?.removeEventListener('pointerleave', this.#leave)
+    this.#hero?.removeEventListener('pointerdown', this.#down)
+    this.#hero?.removeEventListener('pointerup', this.#up)
+    this.#hero?.removeEventListener('pointercancel', this.#drop)
     this.#hero?.removeEventListener('focusin', this.#focus)
     this.#credits?.removeEventListener('pointerenter', this.#creditEnter)
     this.#credits?.removeEventListener('pointerleave', this.#creditLeave)

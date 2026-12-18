@@ -1,17 +1,15 @@
-import { ArrowRight } from 'lucide'
-import { LinkButton } from '@/components/ui/button'
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide'
+import { Button, LinkButton } from '@/components/ui/button'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { marketplacePath } from '@/lib/gallery'
 import { BrandIcon, Icon } from '@/lib/icons'
 import { CAST, STICKER_CREDITS, STICKER_SIZES, stickerSet } from '@/lib/lead-cast'
-import { markColors } from '@/lib/marks'
 import { OWN_NAME } from '@/lib/sessions'
 import { type Line, linesOf } from '@/lib/terminal'
 import { BUILTIN, type Theme } from '@/lib/themes'
-import { headlineEm, wearStyle } from '@/lib/wear'
-import { ArtCallPill, ArtCallTab } from './art-call'
+import { headlineEm } from '@/lib/wear'
+import { ArtCallStage } from './art-call'
 import { InitRow } from './command-row'
-import { TabMark } from './tab-mark'
 import { TerminalScreen } from './terminal'
 import { TerminalFrame, WINDOW_TITLE } from './terminal-frame'
 
@@ -118,40 +116,38 @@ export function LeadCredits() {
   )
 }
 
-function CastTabs({ cast }: { cast: Theme[] }) {
+function LeadStepper({ cast }: { cast: Theme[] }) {
   return (
-    <div class="mx-2 flex min-w-0 items-center gap-1.5">
-      <RadioGroup variant="fit" label="terminal tabs" class="flex-none">
-        {cast.map((theme, at) => (
-          <RadioGroupItem variant="fit" name="lead-tab" value={theme.name} checked={at === 0}>
-            <TabMark colors={markColors(theme)} size="fit" />
-            <span translate="no" safe>
-              {theme.name}
-            </span>
-          </RadioGroupItem>
-        ))}
-      </RadioGroup>
-      <ArtCallTab />
-    </div>
-  )
-}
-
-function CastPills({ cast }: { cast: Theme[] }) {
-  return (
-    <div data-lead-pills>
-      <RadioGroup variant="wear" label="try a character">
-        {cast.map((theme, at) => (
-          <RadioGroupItem variant="wear" name="lead-pill" value={theme.name} checked={at === 0}>
-            <span style={wearStyle(theme)} class="contents">
-              <TabMark colors={markColors(theme)} size="pick" />
-              <span translate="no" safe>
-                {theme.name}
-              </span>
-            </span>
-          </RadioGroupItem>
-        ))}
-      </RadioGroup>
-      <ArtCallPill />
+    <div
+      data-lead-stepper
+      class="flex flex-col rounded-2xl bg-(--bg) text-(--fg) shadow-md inset-ring inset-ring-(--fg)/18"
+    >
+      <div data-lead-capsule class="flex h-16 items-center px-1">
+        <Button variant="scene" size="icon-lg" data-lead-step="-1" aria-label="Previous character">
+          <Icon node={ChevronLeft} class="size-5" />
+        </Button>
+        <div class="flex min-w-0 flex-1 flex-col items-center gap-0.5">
+          <span aria-hidden="true" translate="no" class="flex max-w-full items-baseline gap-1.5 whitespace-nowrap">
+            <b data-text="name" class="flex-none font-mono text-sm leading-4.5 font-semibold" />
+            <span class="flex-none text-xs leading-4.5 text-(--fg)/40">·</span>
+            <span data-text="work" class="min-w-0 truncate text-xs leading-4.5 text-(--fg)/70" />
+          </span>
+          <RadioGroup variant="dot" label="try a character">
+            {cast.map((theme, at) => (
+              <RadioGroupItem variant="dot" name="lead-pick" value={theme.name} checked={at === 0}>
+                <span class="sr-only" translate="no" safe>
+                  {theme.name}
+                </span>
+              </RadioGroupItem>
+            ))}
+          </RadioGroup>
+        </div>
+        <Button variant="scene" size="icon-lg" data-lead-step="1" aria-label="Next character">
+          <Icon node={ChevronRight} class="size-5" />
+        </Button>
+      </div>
+      <i aria-hidden="true" class="mx-4 block h-px bg-(--fg)/14" />
+      <ArtCallStage />
     </div>
   )
 }
@@ -186,7 +182,6 @@ export function LeadHero({ cast }: { cast: Theme[] }) {
         </LinkButton>
         <InitRow class="bg-muted" />
       </div>
-      <CastPills cast={cast} />
       <TerminalFrame
         data-lead-window
         raised
@@ -206,7 +201,6 @@ export function LeadHero({ cast }: { cast: Theme[] }) {
           ) : undefined
         }
       >
-        <CastTabs cast={cast} />
         <TerminalScreen
           lines={WINDOW_LINES}
           decorative
@@ -215,9 +209,10 @@ export function LeadHero({ cast }: { cast: Theme[] }) {
         <TerminalScreen
           lines={SHORT_LINES}
           decorative
-          class="hidden overflow-hidden px-3 pt-1.5 pb-3 text-2xs [--term-leading:1.6] max-[640px]:block"
+          class="hidden overflow-hidden px-3.5 pt-2 pb-3.5 text-xs [--term-leading:1.6] max-[640px]:block"
         />
       </TerminalFrame>
+      <LeadStepper cast={cast} />
     </section>
   )
 }

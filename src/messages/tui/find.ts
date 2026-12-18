@@ -48,6 +48,10 @@ export function profileLink(site: string, host: string): string {
   return `${site} profile (${host})`
 }
 
+export function accountExample(): string {
+  return 'e.g. your_name, 123456 or your profile link'
+}
+
 export function forgotName(): string {
   return 'Forgot your name?'
 }

@@ -52,8 +52,7 @@ function accountDialog(ask: AccountAsk, cols: number): string[] {
   )
 
   const typing = ask.focus === 'field'
-  const empty = typing ? '_' : p.dim(ask.field)
-  const box = framed(p, w - 6, ask.typed ? `${ask.typed}${typing ? '_' : ''}` : empty, typing)
+  const box = framed(p, w - 6, ask.typed ? `${ask.typed}${typing ? '_' : ''}` : p.dim(say.accountExample()), typing)
   const field = box.map((line) => zone({ kind: 'account', act: 'field' } satisfies FindSpot, line, LOOKS.soft))
 
   const skip = zone(

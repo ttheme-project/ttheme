@@ -239,6 +239,7 @@ __tt_pv_reconfigured() {
     __tt_reload
   fi
   if (( mode + drawn + shown )); then
+    (( shown )) && (( $+functions[__tt_pv_bg_inc] )) && __tt_pv_bg_inc
     for img in ${(k)bgedit}; do
       staged[$img]="${bgsize[$img]} ${bgpos[$img]} ${bgop[$img]} ${bgoff[$img]}"
     done

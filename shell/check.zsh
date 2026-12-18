@@ -9,6 +9,7 @@ mkdir -p $XDG_DATA_HOME/ttheme/versions/$tt_ver $XDG_DATA_HOME/ttheme/shell
 cp -R shell/ttheme.zsh shell/preview.zsh shell/layer shell/preview shell/adapters $XDG_DATA_HOME/ttheme/versions/$tt_ver/
 cp dist/shell/palettes.zsh dist/shell/start.zsh $XDG_DATA_HOME/ttheme/shell/
 cp shell/entry.zsh $XDG_DATA_HOME/ttheme/ttheme.zsh
+cp shell/launch-tab.zsh $XDG_DATA_HOME/ttheme/launch-tab.zsh
 ln -s versions/$tt_ver $XDG_DATA_HOME/ttheme/current
 source $XDG_DATA_HOME/ttheme/ttheme.zsh
 b64d() {
@@ -543,6 +544,12 @@ REPLY=; __tt_bg_coloring ttheme-project@ttheme/lucky-star/hiiragi-kagami:safeboo
   [[ $bgop[$name] == 0.6 && -n $bgedit[$name] && $bgsrc[$name] == *7f7f7f7f* ]] ||
     { print -u2 "a Blur saved in Config lost the picture tuning preview keeps until it closes: op=$bgop[$name] edit=${(k)bgedit} src=$bgsrc[$name]"; exit 1 }
 ) || exit 1
+(
+  __tt_reload() { : }
+  bginc=ttheme-project@ttheme/lucky-star/hiiragi-kagami TTHEME_BG=off bgedit=()
+  __tt_pv_reconfigured TTHEME_BG
+  [[ -z $bginc ]] || { print -u2 "Pictures off saved in Config left preview sure the terminal still draws $bginc, so EDIT laid no picture under its panel"; exit 1 }
+) || exit 1
 screen=list tune= tpick= bgcw=0 out=
 (
   __tt_pv_draw() { : }
@@ -703,13 +710,51 @@ REPLY=; __tt_tilde $HOME/proj-home
   cp -p $start $start.was
   print -r -- 'typeset -g TTHEME_PRESET=outside' >> $start
   touch -t 203101010000 $start
+  __tt_respec() { painted_with=$TTHEME_TAB_COLOR }
   __tt_fresh > /dev/null
   mv -f $start.was $start
   if [[ -e $base.was ]]; then mv -f $base.was $base; else rm -f $base; fi
+  [[ $painted_with == off ]] ||
+    { print -u2 "a tab that took another preset painted with the tab color of the one it left: $painted_with"; exit 1 }
   [[ $TTHEME_CONFIG == $own/config.zsh && $TTHEME_CONFIG_BASE == $base && $TTHEME_PINS_FILE == $own/pins && ${#TTHEME_PINS} == 1 && $TTHEME_PINS[$proj-sibling] == ttheme-project@ttheme/vocaloid/kaito ]] ||
     { print -u2 "a tab whose start.zsh names another preset did not take that preset's config.zsh and pins: config=$TTHEME_CONFIG pins=${(kv)TTHEME_PINS}"; exit 1 }
   [[ $TTHEME_TAB_COLOR == off && $TTHEME_TAB_PALETTE == off && $TTHEME_GROUP == marketplace && $TTHEME_SORT == abc ]] ||
     { print -u2 "a preset's settings mixed with the shared ones: its own tab color $TTHEME_TAB_COLOR, default's new tabs $TTHEME_TAB_PALETTE, the shared group $TTHEME_GROUP, its stray sort $TTHEME_SORT"; exit 1 }
+) || exit 1
+(
+  start=$XDG_DATA_HOME/ttheme/shell/start.zsh own=$XDG_CONFIG_HOME/ttheme/presets/outside base=$XDG_CONFIG_HOME/ttheme/config.zsh
+  rm -rf $own
+  mkdir -p $own
+  : > $own/config.zsh
+  [[ -e $base ]] && cp -p $base $base.was
+  cp -p $start $start.was
+  print -r -- 'typeset -g TTHEME_PRESET=outside' >> $start
+  touch -t 203101010000 $start
+  __tt_pin_save ttheme-project@ttheme/evangelion/ayanami-rei "$proj-sibling" "$TTHEME_PALETTE[ttheme-project@ttheme/vocaloid/hatsune-miku]" > /dev/null
+  [[ -r $own/pins && $(<$own/pins) == *ttheme-project@ttheme/evangelion/ayanami-rei* ]]
+  saved=$?
+  rm -rf $own
+  __tt_fresh > /dev/null
+  __tt_config_write TTHEME_TAB_COLOR off
+  mv -f $start.was $start
+  [[ ! -e $own ]]
+  kept=$?
+  if [[ -e $base.was ]]; then mv -f $base.was $base; else rm -f $base; fi
+  (( ! saved )) || { print -u2 "a pin saved after another tab switched to a preset went into the preset it left: pins=$TTHEME_PINS_FILE"; exit 1 }
+  (( ! kept )) || { print -u2 "a preset folder deleted elsewhere came back when a setting was saved: config=$TTHEME_CONFIG"; exit 1 }
+) || exit 1
+(
+  own=$XDG_CONFIG_HOME/ttheme/presets/outside state=$HOME/.local/state/ttheme
+  mkdir -p $own $state
+  print -r -- "print -r -- read > ${(q)own}/read" > $own/config.zsh
+  print -r -- outside > $state/preset
+  SHELL=/usr/bin/true zsh -f $XDG_DATA_HOME/ttheme/launch-tab.zsh
+  read=$own/read
+  rm -f $state/preset
+  [[ -e $read ]]
+  took=$?
+  rm -rf $own
+  (( ! took )) || { print -u2 "a new tab read default's config.zsh while preset outside was on"; exit 1 }
 ) || exit 1
 odd=$proj/$'odd\e]0;t\a\nssh:*'
 mkdir -p $odd
@@ -1185,6 +1230,16 @@ __tt_fresh
   __tt_reloaded
   (( naps == 3 )) && [[ $shown == ${TTHEME_PALETTE[ttheme-project@ttheme/vocaloid/hatsune-miku]%% *} ]] ||
     { print -u2 "a Windows Terminal tab that ran the command did not wait for the settings reload's reset before it painted again: $naps waits, $shown"; exit 1 }
+) || exit 1
+(
+  source $TTHEME_CODE/adapters/windows-terminal.zsh
+  TTHEME_TAB_COLOR=on TTHEME_TAB_TINTED=
+  __tt_tab_color '#112233'
+  tinted=$REPLY
+  TTHEME_TAB_COLOR=off
+  __tt_tab_color '#112233'
+  [[ $tinted == $'\e]4;264;#112233\e\\' && $REPLY == $'\e]104;264\e\\' && -z $TTHEME_TAB_TINTED ]] ||
+    { print -u2 "a tinted Windows Terminal tab kept its tab color once Tab color went off: ${(q+)REPLY}"; exit 1 }
 ) || exit 1
 (
   source $TTHEME_CODE/adapters/windows-terminal.zsh
@@ -1865,6 +1920,23 @@ done
   print -r -- "$alive ttheme-project@ttheme/vocaloid/hatsune-miku ttheme-project@ttheme/vocaloid/kaito -" > $TTHEME_WARP_TABS/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
   __tt_warp_tick
   [[ "$(worn)" == "$(ours ttheme-project@ttheme/vocaloid/kaito)" ]] || { print -u2 "a palette the front tab took did not follow: $(worn)"; exit 1 }
+  pictured=$TTHEME_WARP_THEMES/ttheme-ttheme-project--ttheme--vocaloid--kaito.dark.11111111.yaml
+  print -r -- 'name: "ttheme-project@ttheme/vocaloid/kaito"' > $pictured
+  TTHEME_WARP_LAST=
+  __tt_warp_tick
+  shown=$(worn)
+  [[ -e $TTHEME_CONFIG ]] && cp -p $TTHEME_CONFIG $TTHEME_CONFIG.was
+  print -r -- ': ${TTHEME_BG:=off}' >> $TTHEME_CONFIG
+  __tt_warp_tick
+  hidden=$(worn)
+  REPLY=; __tt_warp_value ttheme-project@ttheme/vocaloid/kaito:b2
+  look=$REPLY
+  if [[ -e $TTHEME_CONFIG.was ]]; then mv -f $TTHEME_CONFIG.was $TTHEME_CONFIG; else rm -f $TTHEME_CONFIG; fi
+  rm -f $pictured
+  __tt_warp_tick
+  [[ $shown == *11111111* && $hidden == *00000000* ]] ||
+    { print -u2 "the follower kept the picture on after Pictures went off in config.zsh: $shown, then $hidden"; exit 1 }
+  [[ $look == *kaito.dark.00000000.yaml* ]] || { print -u2 "a pinned picture's tab took no plain theme while Pictures is off: $look"; exit 1 }
   TTHEME_STARTUP= TTHEME_WARP_LAST=
   __tt_warp_tick
   [[ "$(worn)" == 'theme = "Dracula"' && ! -e $TTHEME_STATE_DIR/warp.base ]] ||

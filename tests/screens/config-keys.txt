@@ -15,7 +15,7 @@
    Advanced     │           ctrl+u              Clear the filter                   │ ─────────────┤
                 │   Finish  enter               Save every change                  │ and ttheme   │
                 │           esc                 Leave, asking first if unsaved     │              │
-                │           tab shift+tab       Switch tabs                        │ttheme preset │
+                │           tab shift+tab       Switch tabs                        │theme preset` │
                 │   Help    ? / esc             Close help                         │ ─────────────╯
                 │                                                                  │
                 │   Marks   • Not saved yet   ● [x] Current value                  │

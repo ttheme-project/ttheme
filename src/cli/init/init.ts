@@ -109,6 +109,10 @@ export function applyInit(plan: InitPlan, host: Host = systemHost()): Map<Wired,
     writeAtomic(plan.settings.file, plan.settings.content)
   }
 
+  for (const w of plan.writes) {
+    writeAtomic(w.file, w.content)
+  }
+
   for (const f of plan.forget) {
     rmSync(f, { force: true })
   }
@@ -155,10 +159,6 @@ export function applyInit(plan: InitPlan, host: Host = systemHost()): Map<Wired,
     mkdirSync(dirname(e.file), { recursive: true })
     const current = existsSync(e.file) ? readFileSync(e.file, 'utf8') : ''
     editUserFile(e.file, upsertBlock(current, e.block))
-  }
-
-  for (const w of plan.writes) {
-    writeAtomic(w.file, w.content)
   }
 
   if (moved.length > 0 && plan.installed.terminals.includes('ghostty')) {

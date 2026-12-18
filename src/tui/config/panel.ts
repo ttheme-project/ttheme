@@ -123,7 +123,7 @@ export function panel(view: Shown, width: number, most: number, lit: boolean, fi
   const inner = Math.max(1, width - 4)
   const frame = (text: string) => (lit ? p.accent(text) : p.dim(text))
   const side = (text: string) => `${frame('│')} ${fit(text, inner)} ${frame('│')}`
-  const typed = field.kind === 'text' || (field.kind === 'number' && view.typing !== undefined)
+  const typed = field.kind === 'text' || view.typing !== undefined
   const middle = [...(typed ? textRows(view, inner) : choiceRows(view, inner)), ...extra(view, inner)]
   const applies = say.when(field.when)
   const scope = view.scope ? wrapText(say.scope(view.scope), inner) : []

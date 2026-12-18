@@ -16,7 +16,7 @@ the filter is empty, and type `ç` and `©` once it holds text. Every open tab
 reads the file again at its next prompt once it changes. Each default sits on a commented line, so a default a later
 version changes reaches you; a line you uncomment keeps your value. A setting
 your shell sets itself, exported or assigned in `.zshrc`, wins over the file,
-save `TTHEME_MODE`, `TTHEME_BG_BLUR`, `TTHEME_BG_STICKER` and
+save `TTHEME_MODE`, `TTHEME_BG`, `TTHEME_BG_BLUR`, `TTHEME_BG_STICKER` and
 `TTHEME_BG_COLORS`, which ttheme reads from the file alone, as
 [Environment Variables](environment.md) says.
 

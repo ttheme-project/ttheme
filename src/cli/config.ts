@@ -8,8 +8,16 @@ import { notWritten, writing } from '../messages/tui/config.ts'
 import { systemHost } from '../store/host.ts'
 import { readInstalled } from '../store/installed.ts'
 import { type Homes, homesOf } from '../store/paths.ts'
-import { activePreset, configPath, dropPreset, hasPreset, isPresetName, presetNames } from '../store/presets.ts'
-import { fromHome, modeSetting, settingValue, writeSettings } from '../store/wiring.ts'
+import {
+  activePreset,
+  configPath,
+  DEFAULT_PRESET,
+  dropPreset,
+  hasPreset,
+  isPresetName,
+  presetNames,
+} from '../store/presets.ts'
+import { fromHome, modeSetting, settingFile, settingValue, writeSettings } from '../store/wiring.ts'
 import { colorless } from '../terminals/osc.ts'
 import { settingsFor } from '../terminals/terminal.ts'
 import { ConfigPanel } from '../tui/config/config.ts'
@@ -23,13 +31,15 @@ import { makeFrom, presetSummary, switchedLines, switchPreset } from './preset.t
 import { redrawPictures } from './redraw.ts'
 import { releaseLine } from './release.ts'
 
-function write(homes: Homes, pairs: readonly [Name, string][]): boolean {
-  try {
-    writeSettings(homes, pairs)
+function shownPath(path: string): string {
+  return fromHome(path, homedir(), '~') ?? path
+}
 
-    return true
+function write(homes: Homes, pairs: readonly [Name, string][]): string[] | undefined {
+  try {
+    return writeSettings(homes, pairs).map(shownPath)
   } catch {
-    return false
+    return undefined
   }
 }
 
@@ -38,10 +48,14 @@ async function save(
   pairs: readonly [Name, string][],
   effects: ReadonlySet<Effect>,
   report: Report,
-  shown: string,
 ): Promise<Saved> {
-  if (!write(homes, pairs)) {
-    return { written: false, note: notWritten(shown) }
+  const paths = write(homes, pairs)
+
+  if (paths === undefined) {
+    const preset = activePreset(homes)
+    const files = [...new Set(pairs.map(([name]) => shownPath(settingFile(homes, name, preset))))]
+
+    return { written: false, note: notWritten(files.join(', ')) }
   }
 
   for (const [name, value] of pairs) {
@@ -49,7 +63,7 @@ async function save(
   }
 
   if (effects.size === 0) {
-    return { written: true }
+    return { written: true, paths }
   }
 
   try {
@@ -62,10 +76,10 @@ async function save(
       }
     })
   } catch (error) {
-    return { written: true, note: error instanceof Error ? error.message : String(error) }
+    return { written: true, paths, note: error instanceof Error ? error.message : String(error) }
   }
 
-  return { written: true }
+  return { written: true, paths }
 }
 
 export async function runConfig(): Promise<number> {
@@ -74,13 +88,12 @@ export async function runConfig(): Promise<number> {
   }
 
   const homes = homesOf()
-  const path = configPath(homes)
+  const active = activePreset(homes)
   const offered = settingsFor(readInstalled(homes).terminals, systemHost())
   const mode = modeSetting(homes)
   const modes = mode === 'system' && !offered.includes('system') ? SETTINGS : offered
   const mark = (process.env.TTHEME_HUB_MARK ?? '').split(' ').filter(isHex)
   const from = hubFrom(process.env)
-  const shown = fromHome(path, homedir(), '~') ?? path
 
   process.stdout.write('\x1b[?2026h')
 
@@ -134,8 +147,9 @@ export async function runConfig(): Promise<number> {
       name === PRESET ? activePreset(homes) : name === 'TTHEME_MODE' ? mode : settingValue(homes, name),
     held: (process.env.TTHEME_HUB_HELD ?? '').split(' ').filter(Boolean),
     env: process.env,
-    path: shown,
-    io: { save: (pairs, effects, report) => save(homes, pairs, effects, report, shown) },
+    path: shownPath(configPath(homes, DEFAULT_PRESET)),
+    ...(active === DEFAULT_PRESET ? {} : { presetPath: shownPath(configPath(homes, active)) }),
+    io: { save: (pairs, effects, report) => save(homes, pairs, effects, report) },
     presets,
     hub: 'config',
     ...(from ? { from } : {}),

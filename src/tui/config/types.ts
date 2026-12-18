@@ -16,6 +16,7 @@ export interface Report {
 export interface Saved {
   written: boolean
   note?: string
+  paths?: readonly string[]
 }
 
 export interface ConfigIo {
@@ -35,6 +36,7 @@ export interface ConfigOptions {
   held?: readonly string[]
   env?: Record<string, string | undefined>
   path: string
+  presetPath?: string
   io: ConfigIo
   presets?: PresetsIo
   hub?: HubTab

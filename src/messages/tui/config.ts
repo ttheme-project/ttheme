@@ -283,7 +283,7 @@ export function scope(kind: 'preset' | 'common'): string {
 }
 
 export function presetCommand(): string {
-  return 'ttheme preset'
+  return '`ttheme preset`'
 }
 
 export function dropLead(name: string): string {
@@ -350,8 +350,8 @@ export function writing(): string {
   return "Writing every terminal's config again"
 }
 
-export function saved(path: string): string {
-  return `Saved  ${path}`
+export function saved(paths: readonly string[]): string {
+  return `Saved  ${paths.join(', ')}`
 }
 
 export function notWritten(path: string): string {

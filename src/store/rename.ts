@@ -1,12 +1,14 @@
 import { existsSync, readdirSync, readFileSync, renameSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import type { PaletteEntry } from '../core/manifest.ts'
+import { isRecord, textAt } from '../core/record.ts'
 import { isBuiltin, OFFICIAL_SOURCE, publisherOf, slugOf, stem, tailOf } from '../core/theme.ts'
 import { writeAtomic } from './edits.ts'
 import type { Installed } from './installed.ts'
 import { readLocal, setsDir } from './local.ts'
 import { type Homes, ttData } from './paths.ts'
 import { DEFAULT_PRESET, pinsPath, presetNames, startupPath } from './presets.ts'
+import { installedPath } from './sources.ts'
 import { tonePath } from './tone.ts'
 
 const FORMER = 'ttheme'
@@ -130,15 +132,32 @@ function renameIn(dir: string, change: (text: string) => string): void {
   }
 }
 
+function renameStartup(path: string, renames: Renames): void {
+  let doc: unknown
+
+  try {
+    doc = JSON.parse(readFileSync(path, 'utf8'))
+  } catch {
+    return
+  }
+
+  const startup = textAt(doc, 'startup')
+  const to = startup === undefined ? undefined : renames.get(startup)
+
+  if (isRecord(doc) && to !== undefined) {
+    writeAtomic(path, `${JSON.stringify({ ...doc, startup: to }, null, 2)}\n`)
+  }
+}
+
 export function moveNames(homes: Homes, renames: Renames, locals: readonly string[]): void {
   const change = rewriter(renames)
 
   for (const preset of presetNames(homes.configHome)) {
     rewrite(pinsPath(homes, preset), change)
-
-    if (preset !== DEFAULT_PRESET) {
-      rewrite(startupPath(homes.configHome, preset), change)
-    }
+    renameStartup(
+      preset === DEFAULT_PRESET ? installedPath(homes.configHome) : startupPath(homes.configHome, preset),
+      renames,
+    )
   }
 
   rewrite(tonePath(homes.configHome), change)

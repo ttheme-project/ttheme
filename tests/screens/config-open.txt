@@ -15,7 +15,7 @@
    Advanced                                            ├──────────────────────────────────────────┤
                                                        │ Switches every tab on save, and ttheme   │
                                                        │ closes                                   │
-                                                       │                            ttheme preset │
+                                                       │                          `ttheme preset` │
                                                        ╰──────────────────────────────────────────╯
  ╭─ Help ─────────────────────────────────────────────────────────────────────────────────────────╮
  │ pgup pgdn  Jump a section   space            Tick a choice   type    Filter the settings       │

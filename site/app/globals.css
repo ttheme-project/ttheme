@@ -1513,6 +1513,10 @@ lead-showcase > [data-site-header] {
   padding-top: max(96px, calc(150px + (100lvh - 900px) / 2));
 }
 
+[data-lead-hero][data-zoomed] {
+  touch-action: auto;
+}
+
 [data-lead-copy] {
   width: min(550px, 100%);
   white-space: nowrap;

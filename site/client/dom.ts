@@ -134,5 +134,8 @@ export function fadeThrough(update: () => void) {
   }
 
   root.dataset.fading = ''
-  document.startViewTransition(update).finished.then(done, done)
+  const transition = document.startViewTransition(update)
+
+  transition.ready.catch(() => {})
+  transition.finished.then(done, done)
 }

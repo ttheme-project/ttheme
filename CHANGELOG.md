@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+### Updates reach the tabs you already have open (｡•ᴗ•｡)
+
+An update used to leave every open tab on the version it started with, so `ttheme` there asked for a new terminal; now each tab moves to the new version at its next prompt and keeps its colors, its pins and its shell. In this release:
+
+- Open tabs move to a new version at their next prompt
+- Picking a color keeps the rest of the sample at full strength
+- Undo and redo on the site's builder work under any input source
+
+#### New in this release
+
+- **Updates:** A tab opened before an update moves to the new version at its next prompt and keeps its palette, its pins and the terminal's shell integration, where `ttheme` used to ask for a new terminal.
+- **Palette editor:** Picking a color leaves the rest of the sample at full strength, and the editor and the site's builder still show where the color is used.
+
+#### Bug fixes
+
+- **Site:** Undo and redo on the builder (⌘Z, ⇧⌘Z) work with a Korean or other non-Latin input source on.
+
+#### All changes
+
 - Picking a color in the palette editor and on the site's builder leaves the rest of the sample at full strength; the `w` key and the builder's "Show where it's used" switch, which faded what did not use the color, are gone. The editor still underlines where the color is used, and the builder still lists it.
 - Undo and redo on the site's builder (⌘Z, ⇧⌘Z) work with a Korean or other non-Latin input source on, as ⌘K already did.
 - A tab opened before an update moves to the new version at its next prompt and keeps its palette, its pins and everything in the shell, where `ttheme` used to stop with "Open a new terminal". The prompt no longer announces the update either.

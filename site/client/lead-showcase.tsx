@@ -159,11 +159,14 @@ class LeadShowcase extends HTMLElement {
 
   #enter = () => {
     this.#hold('pointer', true)
-
-    for (const sticker of this.#stickers) wake(sticker)
+    this.#wakeAll()
   }
 
   #leave = () => this.#hold('pointer', false)
+
+  #wakeAll = () => {
+    for (const sticker of this.#stickers) wake(sticker)
+  }
 
   #creditEnter = () => this.#hold('credit', true)
 
@@ -307,8 +310,7 @@ class LeadShowcase extends HTMLElement {
     document.addEventListener('visibilitychange', this.#hidden)
     this.#window?.addEventListener('pointerenter', this.#enter)
     this.#window?.addEventListener('pointerleave', this.#leave)
-    this.#stepper?.addEventListener('pointerenter', this.#enter)
-    this.#stepper?.addEventListener('pointerleave', this.#leave)
+    this.#stepper?.addEventListener('pointerenter', this.#wakeAll)
     this.#hero?.addEventListener('focusin', this.#focus)
     this.#credits?.addEventListener('pointerenter', this.#creditEnter)
     this.#credits?.addEventListener('pointerleave', this.#creditLeave)
@@ -340,8 +342,7 @@ class LeadShowcase extends HTMLElement {
     document.removeEventListener('visibilitychange', this.#hidden)
     this.#window?.removeEventListener('pointerenter', this.#enter)
     this.#window?.removeEventListener('pointerleave', this.#leave)
-    this.#stepper?.removeEventListener('pointerenter', this.#enter)
-    this.#stepper?.removeEventListener('pointerleave', this.#leave)
+    this.#stepper?.removeEventListener('pointerenter', this.#wakeAll)
     this.#hero?.removeEventListener('pointerdown', this.#down)
     this.#hero?.removeEventListener('pointerup', this.#up)
     this.#hero?.removeEventListener('pointercancel', this.#drop)

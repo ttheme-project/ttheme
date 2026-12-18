@@ -175,6 +175,14 @@ function kindOf(setting: FindSetting): Kind {
   return SWITCHES.has(setting.choices.join(' ')) ? 'switch' : 'choice'
 }
 
+function findWhen(setting: FindSetting, panel: ReadonlySet<string>): When {
+  if (!panel.has(setting.name)) {
+    return 'none'
+  }
+
+  return setting.advanced ? 'findAdvanced' : 'findPanel'
+}
+
 function fromFind(setting: FindSetting, panel: ReadonlySet<string>): Made | undefined {
   if (!isName(setting.name)) {
     return undefined
@@ -188,7 +196,7 @@ function fromFind(setting: FindSetting, panel: ReadonlySet<string>): Made | unde
     label: setting.label,
     kind: kindOf(setting),
     about: say.findAbout(setting.name) ?? setting.about,
-    when: panel.has(setting.name) ? 'findPanel' : 'none',
+    when: findWhen(setting, panel),
     choices: choicesOf(setting.name, setting.choices),
     ...(setting.multi?.none ? { none: setting.multi.none } : {}),
     read: (raw) => initial(setting, raw),

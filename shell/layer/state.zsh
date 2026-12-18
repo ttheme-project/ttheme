@@ -14,11 +14,78 @@ __tt_current() {
 }
 
 __tt_behind() {
-  local REPLY
   [[ -n $TTHEME_LAYER ]] || return 1
   __tt_current
-  [[ -n $REPLY && $REPLY != $TTHEME_LAYER ]] || return 1
-  print -ru2 -- "ttheme: $REPLY is installed. Open a new terminal to start using ttheme!"
+  [[ -n $REPLY && $REPLY != $TTHEME_LAYER ]]
+}
+
+__tt_keep() {
+  emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
+  local flag="" n
+  [[ $1 == -* ]] && { flag=$1; shift }
+  for n; do
+    (( ${+parameters[${n%%=*}]} )) || typeset -g $flag ${n%%=*}=${${(M)n:#*=*}:+${n#*=}}
+    TTHEME_KEPT+=(${n%%=*})
+  done
+}
+
+__tt_unload() {
+  emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
+  unsetopt localtraps
+  local k w n line
+  local -a words widgets=(${(M)${(f)"$(zle -la 2>/dev/null)"}:#__tt_*}) kept=($TTHEME_PRIOR $TTHEME_KEPT)
+  for k in ${(f)"$(bindkey -l)"}; do
+    for line in ${(f)"$(bindkey -M $k)"}; do
+      words=(${(z)line})
+      (( ${widgets[(Ie)$words[-1]]} )) && bindkey -M $k -r ${(Q)words[1]}
+    done
+  done
+  for w in $widgets; do
+    if (( $+functions[add-zle-hook-widget] )); then
+      for n in isearch-exit isearch-update line-pre-redraw line-init line-finish history-line-set keymap-select; do
+        add-zle-hook-widget -d $n $w 2>/dev/null
+      done
+    fi
+    zle -D $w
+  done
+  [[ ${functions[TRAPURG]-} == *__tt_urged* ]] && unfunction TRAPURG
+  (( $+functions[ttheme] )) && unfunction ttheme
+  for n in ${(k)parameters[(I)(TTHEME_*|__tt_*)]}; do
+    [[ $n == TTHEME_PRIOR || ${parameters[$n]} == *(export|local|readonly)* ]] && continue
+    (( ${kept[(Ie)$n]} )) && continue
+    unset $n
+  done
+  unfunction -m '__tt_*'
+}
+
+__tt_swap() {
+  emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
+  unsetopt localtraps
+  local REPLY ver old=$TTHEME_CODE to=$TTHEME_HOME/current/ttheme.zsh
+  [[ -o interactive ]] && (( ! ZSH_SUBSHELL && ! ${+WIDGET} )) || return 1
+  __tt_current
+  ver=$REPLY
+  [[ -n $ver && $ver != "${TTHEME_SWAP_REFUSED-}" && -r $to ]] || return 1
+  __tt_unload
+  typeset -g TTHEME_SWAPPING=1
+  if source $to; then
+    unset TTHEME_SWAPPING
+    return 0
+  fi
+  source $old/ttheme.zsh
+  unset TTHEME_SWAPPING
+  typeset -g TTHEME_SWAP_REFUSED=$ver
+  return 1
+}
+
+__tt_sweep() {
+  emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
+  local h f
+  for h in chpwd precmd preexec periodic zshaddhistory zshexit zsh_directory_name; do
+    for f in ${(M)${(P)${:-${h}_functions}}:#__tt_*}; do
+      (( $+functions[$f] )) || add-zsh-hook -d $h $f
+    done
+  done
 }
 
 __tt_palettes_load() {
@@ -143,6 +210,10 @@ __tt_prompt() {
   [[ -n $TTHEME_SSH_SPEC ]] && __tt_ssh_back
   TTHEME_WAKE_OWED=0
   __tt_fresh
+  if [[ -n $TTHEME_BEHIND ]] && __tt_swap; then
+    __tt_prompt
+    return 0
+  fi
   __tt_portal_follow
   __tt_release
 }

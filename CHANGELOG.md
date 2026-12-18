@@ -4,6 +4,7 @@
 
 - Picking a color in the palette editor and on the site's builder leaves the rest of the sample at full strength; the `w` key and the builder's "Show where it's used" switch, which faded what did not use the color, are gone. The editor still underlines where the color is used, and the builder still lists it.
 - Undo and redo on the site's builder (⌘Z, ⇧⌘Z) work with a Korean or other non-Latin input source on, as ⌘K already did.
+- A tab opened before an update moves to the new version at its next prompt and keeps its palette, its pins and everything in the shell, where `ttheme` used to stop with "Open a new terminal". The prompt no longer announces the update either.
 
 ## 1.2.133
 

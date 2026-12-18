@@ -1,4 +1,4 @@
-import { installed, keptOnUpdate, outdatedBadge, outdatedHead, updated } from '../messages/update.ts'
+import { keptOnUpdate, outdatedBadge, outdatedHead, updated } from '../messages/update.ts'
 import { markOf } from './parts.ts'
 import { MARKS, type Paint } from './style.ts'
 
@@ -19,14 +19,6 @@ export function outdatedLines(p: Paint, latest: string, running: string, command
     `${' '.repeat(14)}${p.bold(command)} ${p.dim(keptOnUpdate())}`,
     '',
   ]
-}
-
-export function installedLines(p: Paint, version: string): string[] {
-  if (!p.color) {
-    return ['', installed(version), '']
-  }
-
-  return ['', `${markOf(p)}  ${p.good(MARKS.ok)} ${installed(p.bold(p.good(version)))}`, '']
 }
 
 export function updatedLine(p: Paint, version: string, url: string): string {

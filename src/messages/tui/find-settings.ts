@@ -1,13 +1,13 @@
 export function ratingAbout(): string {
-  return 'The ratings to list, each site read in its own words, space ticks one and one stays ticked'
+  return 'The ratings to list, each site read in its own words'
 }
 
 export function blockAbout(): string {
-  return 'Posts tagged with nudity or underwear are left out, space unticks one'
+  return 'Posts tagged with nudity or underwear are left out'
 }
 
 export function postsAbout(): string {
-  return 'Every post of the character, or only the transparent cutouts'
+  return 'What find lists first: every post of the character, or only the transparent cutouts'
 }
 
 export function soloAbout(): string {
@@ -27,15 +27,15 @@ export function removeBgAbout(): string {
 }
 
 export function minScoreAbout(): string {
-  return 'Posts scored at least this, danbooru, konachan and yande.re filter by it and zerochan keeps no score, ←→ steps or type any number'
+  return 'Posts scored at least this, danbooru, konachan and yande.re filter by it and zerochan keeps no score'
 }
 
 export function minSizeAbout(): string {
-  return 'The shorter side of a picture in px, every site filters it, ←→ steps or type any number'
+  return 'The shorter side of a picture in px, every site filters it'
 }
 
 export function sitesAbout(): string {
-  return 'The sites the all tab mixes, each keeps its own tab, space ticks one and one stays ticked'
+  return 'The sites the all tab mixes, each keeps its own tab'
 }
 
 export function hideAbout(): string {

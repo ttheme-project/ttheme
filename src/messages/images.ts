@@ -40,7 +40,7 @@ export function edgeBlocked(why: EdgeBlock): string {
     case 'uncut':
       return 'Cutting out needs macOS 14 or later'
     case 'off':
-      return "Remove bg is off in find's filters"
+      return "Remove background is off in find's filters"
     case 'failed':
       return 'Vision did not run on this Mac, so it could not be cut out'
     case 'empty':

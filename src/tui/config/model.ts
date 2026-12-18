@@ -274,7 +274,9 @@ export class Config {
 
   private listActions(): Action[] {
     return [
-      ...navigation({ move: (delta) => this.move(delta), page: () => this.list.page() }),
+      ...navigation({ move: (delta) => this.move(delta) }),
+      { name: 'section', keys: ['pgdn', 'pgup'], run: (key) => this.list.jump(key === 'pgdn' ? 1 : -1) },
+      { name: 'edge', keys: ['home', 'end'], run: (key) => this.list.edge(key === 'end') },
       this.updateAction(),
       ...choosing({ step: (by) => this.step(by) }),
       { name: 'toggle', keys: [' '], enabled: () => this.filter.value === '', run: () => this.toggle() },
@@ -497,7 +499,7 @@ export class Config {
   }
 
   private example(): string {
-    const fields = this.fields
+    const fields = this.fields.filter((one) => one.label !== say.section(one.section))
     const field = fields[Math.floor(Math.random() * fields.length)]
 
     return field ? `${field.label.toLowerCase()} | ${say.section(field.section).toLowerCase()}` : ''
@@ -647,6 +649,8 @@ export class Config {
         this.key(spot.key)
       } else if (spot.kind === 'page' && free) {
         this.move(spot.step * this.list.page(), false)
+      } else if (spot.kind === 'section' && free) {
+        this.list.reach(spot.section)
       } else if (spot.kind === 'hub' && free && this.hub && spot.tab !== this.hub) {
         this.leave(hubTo(spot.tab))
       } else if (spot.kind === 'choice' && free) {

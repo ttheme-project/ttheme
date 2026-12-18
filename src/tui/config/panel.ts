@@ -82,38 +82,44 @@ function textRows(view: Shown, inner: number): string[] {
 }
 
 function extra(view: Shown, inner: number): string[] {
-  const { p, field, locked } = view
+  const { p, locked } = view
 
   if (locked) {
-    return ['', ...wrapText(say.heldLead(field.name), inner).map(p.warn), ...wrapText(say.heldMore(), inner).map(p.dim)]
-  }
-
-  if (field.kind === 'number') {
-    return [p.dim(say.stepsOrTypes())]
+    return ['', ...wrapText(say.heldLead(), inner).map(p.warn), ...wrapText(say.heldMore(), inner).map(p.dim)]
   }
 
   return []
 }
 
-export function panel(view: Shown, width: number, most: number, lit: boolean): string[] {
+function standing(view: Shown, inner: number): string[] {
+  const { p, field } = view
+  const was = view.saved !== view.value ? `   ${say.was(shown(field, view.saved))}` : ''
+  const standard = `${say.defaultIs(shown(field, defaultOf(field)))}${was}`
+
+  return cells(standard) + 2 + cells(field.name) <= inner
+    ? [p.dim(spread(standard, field.name, inner))]
+    : [p.dim(standard), p.dim(spread('', field.name, inner))]
+}
+
+export function panel(view: Shown, width: number, most: number, lit: boolean, fill = false): string[] {
   const { p, field } = view
   const inner = Math.max(1, width - 4)
   const frame = (text: string) => (lit ? p.accent(text) : p.dim(text))
   const side = (text: string) => `${frame('│')} ${fit(text, inner)} ${frame('│')}`
   const typed = field.kind === 'text' || (field.kind === 'number' && view.typing !== undefined)
   const middle = [...(typed ? textRows(view, inner) : choiceRows(view, inner)), ...extra(view, inner)]
-  const was = view.saved !== view.value ? `   ${say.was(shown(field, view.saved))}` : ''
-  const standard = `${say.defaultIs(shown(field, defaultOf(field)))}${was}`
-  const foot = [...wrapText(say.when(field.when), inner), p.dim(spread(standard, field.name, inner))]
+  const applies = say.when(field.when)
+  const foot = [...(applies ? wrapText(applies, inner) : []), ...standing(view, inner)]
   const room = Math.max(1, most - 3 - foot.length)
   const about = wrapText(field.about, inner)
   const kept = about.length + 1 + middle.length <= room ? about : about.slice(0, Math.max(0, room - middle.length - 1))
   const top = [...kept, ...(kept.length > 0 ? [''] : []), ...middle]
   const body = top.length > room ? [...top.slice(0, room - 1), p.dim(MARKS.cut)] : top
+  const padded = fill ? [...body, ...Array.from({ length: Math.max(0, room - body.length) }, () => '')] : body
 
   return [
     boxTitle(width, ` ${field.label} `, frame, p.bold),
-    ...body.map(side),
+    ...padded.map(side),
     frame(boxEdge(width, 'mid')),
     ...foot.map(side),
     frame(boxEdge(width, 'bottom')),
@@ -128,7 +134,7 @@ export function brief(view: Shown, width: number): string {
   }
 
   if (locked) {
-    return fit(p.dim(say.heldLead(field.name)), width, false)
+    return fit(p.dim(say.heldLead()), width, false)
   }
 
   if (field.kind === 'multi') {

@@ -1947,4 +1947,5 @@ const KEYS = new Map([
   ['shift-left', '\x1b[1;2D'],
   ['shift-right', '\x1b[1;2C'],
   ['alt-c', '\x1bc'],
+  ['pgdn', '\x1b[6~'],
 ])

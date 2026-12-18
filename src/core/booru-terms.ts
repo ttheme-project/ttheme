@@ -54,7 +54,7 @@ export interface Account {
 
 export const DANBOORU_ACCOUNT: Account = {
   setting: 'TTHEME_FIND_DANBOORU_USER',
-  label: 'Danbooru id',
+  label: 'Danbooru ID',
   about: 'Your danbooru user number or profile link (danbooru needs it)',
   needed: true,
   wants: 'your user id',
@@ -73,8 +73,8 @@ export const DANBOORU_ACCOUNT: Account = {
 
 export const ZEROCHAN_ACCOUNT: Account = {
   setting: 'TTHEME_FIND_ZEROCHAN_USER',
-  label: 'Zerochan name',
-  about: 'Your zerochan username, which zerochan asks every request to carry',
+  label: 'Zerochan username',
+  about: 'Your zerochan username, which zerochan asks for',
   needed: false,
   wants: 'your username',
   field: 'Username',

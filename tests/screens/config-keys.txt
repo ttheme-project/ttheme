@@ -2,23 +2,23 @@
  Config (33/33)                                                                 ~/ttheme/config.zsh
  ╭────────────────────────────────────────────────────────────────────────────────────────────────╮
  │ ⌕ Search… ‹hint› │
- ╰────────────────────────────────────────────────────────────────────────────────────────────────╯
-         ╭─ Help ─────────────────────────────────────────────────────────────────────────╮ ──────╮
-   Tabs  │ ⌕ Type to filter                                                               │       │
-   Mode  │                                                                                │       │
-   New ta│   Move    ↑↓ / ctrl+j  ctrl+k    Move between settings                         │       │
-   Tab co│           pgup  pgdn  home  end  Move a page, or to either end                 │       │
-   Notice│   Change  ←→                     Change it, or move between ticks              │       │
-   Pictur│ ▶         space                  Change it, or tick one                        │ ──────┤
-   Blur  │           enter on a text        Type a text or a number                       │       │
-   Sticke│   Filter  type                   Filter by name or section                     │E_MODE │
-   Colors│           ctrl+u                 Clear the filter                              │ ──────╯
-   Screen│   Finish  enter                  Save every change                             │ ──────╮
-   Group │           esc                    Leave, asking first when something is unsaved │r end  │
-   Sort  │   Help    tab  shift+tab         Switch to Preview                             │       │
-   Mouse │           ? / esc                Close help                                    │       │
-   Help b│                                                                                │n      │
-   Key sy│   Marks   • Changed, not saved yet   ● [x] The value it holds                  │       │
-   Search│                                                                                │ ──────╯
- ↓ 23 mor╰────────────────────────────────────────────────────────────────────────────────╯
+ ╰──────────── ╭─ Help ────────────────────────────────────────────────────────────╮ ─────────────╯
+▌  General     │ ⌕ Type to filter                                                  │ ─────────────╮
+   Appearance  │                                                                   │ with         │
+   Interface   │   Move    ↑↓ / ctrl+j  ctrl+k  Move between settings              │              │
+   Network     │           pgup  pgdn           Jump a section                     │ult palette   │
+   Find        │           home  end            First or last                      │e each time   │
+     Sites     │   Change  ←→                   Change it, or move between choices │              │
+     Filters   │ ▶         space                Tick a choice                      │              │
+     Quality   │           enter on a text      Type a value                       │              │
+     Results   │   Filter  type                 Filter the settings                │              │
+   Advanced    │           ctrl+u               Clear the filter                   │              │
+               │   Finish  enter                Save every change                  │              │
+               │           esc                  Leave, asking first if unsaved     │              │
+               │           tab  shift+tab       Switch to Preview                  │              │
+               │   Help    ? / esc              Close help                         │              │
+               │                                                                   │ ─────────────┤
+               │   Marks   • Not saved yet   ● [x] Current value                   │              │
+               │                                                                   │E_TAB_PALETTE │
+               ╰───────────────────────────────────────────────────────────────────╯ ─────────────╯
  [CONFIG (HELP)] ↑↓ choose   enter run   type to filter                               ? / esc close

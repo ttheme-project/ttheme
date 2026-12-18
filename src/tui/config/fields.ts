@@ -2,16 +2,41 @@ import { SITES } from '../../core/booru-sites.ts'
 import type { When } from '../../messages/tui/config.ts'
 import * as say from '../../messages/tui/config.ts'
 import { CONFIG_SETTINGS } from '../../store/wiring.ts'
-import { EVERY_SETTING as FIND_SETTINGS, initial } from '../find/settings.ts'
+import { EVERY_SETTING as FIND_SETTINGS, initial, SETTINGS as FIND_PANEL } from '../find/settings.ts'
 import type { Setting as FindSetting } from '../find/types.ts'
 
 export type Name = keyof typeof CONFIG_SETTINGS
 
 export type Kind = 'switch' | 'choice' | 'multi' | 'number' | 'text'
 
-export type Section = 'tabs' | 'pictures' | 'screens' | 'updates' | 'find' | 'sites'
+export type Section =
+  'general' | 'appearance' | 'interface' | 'network' | 'sites' | 'filters' | 'quality' | 'results' | 'advanced'
 
-export const SECTIONS: readonly Section[] = ['tabs', 'pictures', 'screens', 'updates', 'find', 'sites']
+export const SECTIONS: readonly Section[] = [
+  'general',
+  'appearance',
+  'interface',
+  'network',
+  'sites',
+  'filters',
+  'quality',
+  'results',
+  'advanced',
+]
+
+export const FIND_SECTIONS: ReadonlySet<Section> = new Set(['sites', 'filters', 'quality', 'results'])
+
+const LAYOUT: Record<Section, readonly Name[]> = {
+  general: ['TTHEME_TAB_PALETTE', 'TTHEME_ANNOUNCE', 'TTHEME_AUTO_UPDATE'],
+  appearance: ['TTHEME_MODE', 'TTHEME_TAB_COLOR', 'TTHEME_BG_BLUR', 'TTHEME_BG_STICKER', 'TTHEME_BG_COLORS'],
+  interface: ['TTHEME_GROUP', 'TTHEME_SORT', 'TTHEME_FX', 'TTHEME_HELP_BOX', 'TTHEME_KEYS', 'TTHEME_MOUSE'],
+  network: ['TTHEME_MARKETPLACE_LOOKUP', 'TTHEME_NAME_LOOKUP'],
+  sites: ['TTHEME_FIND_SITES', 'TTHEME_FIND_DANBOORU_USER', 'TTHEME_FIND_ZEROCHAN_USER'],
+  filters: ['TTHEME_FIND_RATING', 'TTHEME_FIND_BLOCK', 'TTHEME_FIND_HIDE', 'TTHEME_FIND_HIDE_TAGS', 'TTHEME_FIND_SOLO'],
+  quality: ['TTHEME_FIND_MIN_SCORE', 'TTHEME_FIND_MIN_SIZE', 'TTHEME_FIND_PNG'],
+  results: ['TTHEME_FIND_ORDER', 'TTHEME_FIND_POSTS', 'TTHEME_FIND_SETS', 'TTHEME_FIND_REMOVE_BG'],
+  advanced: ['TTHEME_FIND_HOSTS', 'TTHEME_FIND_CUTOUTS'],
+}
 
 export type Effect = 'sync' | 'redraw'
 
@@ -36,12 +61,18 @@ export interface Field {
   accept?(ch: string): boolean
 }
 
+type Made = Omit<Field, 'section'>
+
 const BLUR_MOST = 8
 
 const SWITCHES = new Set(['on off', 'off on', '1 0'])
 
 function isName(name: string): name is Name {
   return Object.hasOwn(CONFIG_SETTINGS, name)
+}
+
+export function sectionTitle(section: Section): string {
+  return FIND_SECTIONS.has(section) ? say.underFind(say.section(section)) : say.section(section)
 }
 
 function choicesOf(name: string, values: readonly string[]): Choice[] {
@@ -60,16 +91,9 @@ function known(values: readonly string[], fallback: string): (raw: string | unde
   }
 }
 
-function one(
-  name: keyof typeof say.LABELS & Name,
-  section: Section,
-  values: readonly string[],
-  when: When,
-  effect?: Effect,
-): Field {
+function one(name: keyof typeof say.LABELS & Name, values: readonly string[], when: When, effect?: Effect): Made {
   return {
     name,
-    section,
     label: say.LABELS[name],
     kind: SWITCHES.has(values.join(' ')) ? 'switch' : 'choice',
     about: say.ABOUT[name],
@@ -80,12 +104,11 @@ function one(
   }
 }
 
-function blur(): Field {
+function blur(): Made {
   const presets = ['0', '1', '2', '3', '4']
 
   return {
     name: 'TTHEME_BG_BLUR',
-    section: 'pictures',
     label: say.LABELS.TTHEME_BG_BLUR,
     kind: 'choice',
     about: say.ABOUT.TTHEME_BG_BLUR,
@@ -127,14 +150,13 @@ function spaced(raw: string | undefined): string {
   return (raw ?? '').trim().split(/\s+/).filter(Boolean).join(' ')
 }
 
-function pairs(name: 'TTHEME_FIND_CUTOUTS' | 'TTHEME_FIND_HOSTS', pair: string, hosts: boolean): Field {
+function pairs(name: 'TTHEME_FIND_CUTOUTS' | 'TTHEME_FIND_HOSTS', pair: string, hosts: boolean): Made {
   return {
     name,
-    section: 'sites',
     label: say.LABELS[name],
     kind: 'text',
     about: say.ABOUT[name],
-    when: 'find',
+    when: 'none',
     choices: [],
     read: spaced,
     check: pairsCheck(pair, hosts),
@@ -153,7 +175,7 @@ function kindOf(setting: FindSetting): Kind {
   return SWITCHES.has(setting.choices.join(' ')) ? 'switch' : 'choice'
 }
 
-function fromFind(setting: FindSetting, section: Section): Field | undefined {
+function fromFind(setting: FindSetting, panel: ReadonlySet<string>): Made | undefined {
   if (!isName(setting.name)) {
     return undefined
   }
@@ -163,11 +185,10 @@ function fromFind(setting: FindSetting, section: Section): Field | undefined {
 
   return {
     name: setting.name,
-    section,
     label: setting.label,
     kind: kindOf(setting),
-    about: setting.about,
-    when: 'find',
+    about: say.findAbout(setting.name) ?? setting.about,
+    when: panel.has(setting.name) ? 'findPanel' : 'none',
     choices: choicesOf(setting.name, setting.choices),
     ...(setting.multi?.none ? { none: setting.multi.none } : {}),
     read: (raw) => initial(setting, raw),
@@ -176,37 +197,40 @@ function fromFind(setting: FindSetting, section: Section): Field | undefined {
   }
 }
 
-const SITE_SETTINGS = new Set(['TTHEME_FIND_SITES', 'TTHEME_FIND_DANBOORU_USER', 'TTHEME_FIND_ZEROCHAN_USER'])
-
 export function fieldsFor(modes: readonly string[]): Field[] {
-  const find = FIND_SETTINGS.flatMap((setting) => {
-    const field = fromFind(setting, SITE_SETTINGS.has(setting.name) ? 'sites' : 'find')
+  const panel = new Set(FIND_PANEL.map((setting) => setting.name))
 
-    return field ? [field] : []
-  })
+  const made = new Map<Name, Made>(
+    [
+      ...FIND_SETTINGS.map((setting) => fromFind(setting, panel)),
+      one('TTHEME_MODE', modes, 'tabs', 'sync'),
+      one('TTHEME_TAB_PALETTE', ['off', 'seq'], 'newTabs', 'sync'),
+      one('TTHEME_TAB_COLOR', ['on', 'off'], 'terminals', 'sync'),
+      one('TTHEME_ANNOUNCE', ['1', '0'], 'newTabs'),
+      blur(),
+      one('TTHEME_BG_STICKER', ['on', 'off'], 'pictures', 'redraw'),
+      one('TTHEME_BG_COLORS', ['original', 'tone'], 'newPictures'),
+      one('TTHEME_GROUP', ['work', 'marketplace'], 'lists'),
+      one('TTHEME_SORT', ['abc', 'cast'], 'lists'),
+      one('TTHEME_MOUSE', ['on', 'off'], 'screens'),
+      one('TTHEME_HELP_BOX', ['on', 'off'], 'screens'),
+      one('TTHEME_KEYS', ['auto', 'mac', 'text'], 'screens'),
+      one('TTHEME_FX', ['typewriter', 'decode', 'glitch'], 'screens'),
+      one('TTHEME_AUTO_UPDATE', ['on', 'off'], 'none'),
+      one('TTHEME_MARKETPLACE_LOOKUP', ['on', 'off'], 'none'),
+      one('TTHEME_NAME_LOOKUP', ['aninames', 'off'], 'none'),
+      pairs('TTHEME_FIND_HOSTS', say.hostPair(), true),
+      pairs('TTHEME_FIND_CUTOUTS', say.cutoutPair(), false),
+    ].flatMap((field) => (field ? [[field.name, field] as const] : [])),
+  )
 
-  return [
-    one('TTHEME_MODE', 'tabs', modes, 'tabs', 'sync'),
-    one('TTHEME_TAB_PALETTE', 'tabs', ['off', 'seq'], 'newTabs', 'sync'),
-    one('TTHEME_TAB_COLOR', 'tabs', ['on', 'off'], 'terminals', 'sync'),
-    one('TTHEME_ANNOUNCE', 'tabs', ['1', '0'], 'newTabs'),
-    blur(),
-    one('TTHEME_BG_STICKER', 'pictures', ['on', 'off'], 'pictures', 'redraw'),
-    one('TTHEME_BG_COLORS', 'pictures', ['original', 'tone'], 'newPictures'),
-    one('TTHEME_GROUP', 'screens', ['work', 'marketplace'], 'lists'),
-    one('TTHEME_SORT', 'screens', ['abc', 'cast'], 'lists'),
-    one('TTHEME_MOUSE', 'screens', ['on', 'off'], 'screens'),
-    one('TTHEME_HELP_BOX', 'screens', ['on', 'off'], 'screens'),
-    one('TTHEME_KEYS', 'screens', ['auto', 'mac', 'text'], 'screens'),
-    one('TTHEME_FX', 'screens', ['typewriter', 'decode', 'glitch'], 'screens'),
-    one('TTHEME_AUTO_UPDATE', 'updates', ['on', 'off'], 'updates'),
-    one('TTHEME_MARKETPLACE_LOOKUP', 'updates', ['on', 'off'], 'browse'),
-    one('TTHEME_NAME_LOOKUP', 'updates', ['aninames', 'off'], 'browse'),
-    ...find.filter((field) => field.section === 'find'),
-    ...find.filter((field) => field.section === 'sites'),
-    pairs('TTHEME_FIND_HOSTS', say.hostPair(), true),
-    pairs('TTHEME_FIND_CUTOUTS', say.cutoutPair(), false),
-  ]
+  return SECTIONS.flatMap((section) =>
+    LAYOUT[section].flatMap((name) => {
+      const field = made.get(name)
+
+      return field ? [{ ...field, section }] : []
+    }),
+  )
 }
 
 export function defaultOf(field: Field): string {
@@ -292,7 +316,7 @@ export function matches(field: Field, words: readonly string[]): boolean {
   const hay = [
     field.label,
     field.name.replace(/^TTHEME_/, '').replaceAll('_', ' '),
-    say.section(field.section),
+    sectionTitle(field.section),
     ...(field.kind === 'switch' ? [] : field.choices.flatMap((choice) => [choice.value, choice.label])),
   ]
     .join('\n')

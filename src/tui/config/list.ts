@@ -17,6 +17,7 @@ export class Settings implements Listing {
   private top = 0
   private drawn = 0
   private room = 1
+  private only: Section | undefined
   focus = 0
   glide = false
 
@@ -53,13 +54,25 @@ export class Settings implements Listing {
     return this.shown.map((field) => ({ value: field.name, label: field.label }))
   }
 
+  sections(): Section[] {
+    return SECTIONS.filter((section) => this.shown.some((field) => field.section === section))
+  }
+
   lines(): Line[] {
     return SECTIONS.flatMap((section) => {
+      if (this.only !== undefined && section !== this.only) {
+        return []
+      }
+
       const inside = this.shown.flatMap((field, at): Line[] =>
         field.section === section ? [{ kind: 'field', field, at }] : [],
       )
 
-      return inside.length > 0 ? [{ kind: 'section', section } satisfies Line, ...inside] : []
+      if (inside.length === 0) {
+        return []
+      }
+
+      return this.only === undefined ? [{ kind: 'section', section } satisfies Line, ...inside] : inside
     })
   }
 
@@ -73,6 +86,30 @@ export class Settings implements Listing {
     const to = this.focus + delta
 
     this.focus = wrap && Math.abs(delta) === 1 ? (to + n) % n : Math.min(n - 1, Math.max(0, to))
+  }
+
+  jump(step: -1 | 1): void {
+    const sections = this.sections()
+    const here = this.focused()?.section
+
+    if (sections.length === 0 || here === undefined) {
+      return
+    }
+
+    const at = sections.indexOf(here)
+    const to = sections[(at + step + sections.length) % sections.length]
+
+    if (to !== undefined) {
+      this.reach(to)
+    }
+  }
+
+  reach(section: Section): boolean {
+    return this.point(this.shown.findIndex((field) => field.section === section))
+  }
+
+  edge(last: boolean): void {
+    this.point(last ? this.shown.length - 1 : 0)
   }
 
   point(at: number): boolean {
@@ -93,7 +130,13 @@ export class Settings implements Listing {
     return Math.max(1, this.room - 1)
   }
 
-  window(room: number): Window {
+  window(room: number, only?: Section): Window {
+    if (only !== this.only) {
+      this.only = only
+      this.top = 0
+      this.drawn = 0
+    }
+
     const lines = this.lines()
     this.room = Math.max(1, room)
     const at = lines.findIndex((line) => line.kind === 'field' && line.at === this.focus)

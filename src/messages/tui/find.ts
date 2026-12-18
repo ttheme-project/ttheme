@@ -44,6 +44,10 @@ export function lookupWalled(site: string): string {
   return `${site} stops the lookup, paste your number or profile link`
 }
 
+export function profileLink(site: string, host: string): string {
+  return `${site} profile (${host})`
+}
+
 export function forgotName(): string {
   return 'Forgot your name?'
 }

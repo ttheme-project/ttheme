@@ -43,7 +43,7 @@ function accountDialog(ask: AccountAsk, cols: number): string[] {
   const room = w - 6
   const ink = slotFg(ask.siteAnsi)
   const forgot = say.forgotName()
-  const shown = cut(ask.link.replace(/^https?:\/\//, ''), room - columns(forgot) - 3)
+  const shown = cut(say.profileLink(ask.site, new URL(ask.link).host), room - columns(forgot) - 3)
 
   const link = zone(
     { kind: 'link', url: ask.link } satisfies FindSpot,

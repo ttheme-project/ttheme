@@ -5,6 +5,7 @@ function Kbd({ class: className, ...props }: PropsWithChildren<Omit<JSX.HtmlTag,
   return (
     <kbd
       data-slot="kbd"
+      translate="no"
       class={cn(
         "pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm bg-muted px-1.25 font-sans text-2xs font-medium text-muted-foreground inset-ring inset-ring-border select-none [&_svg:not([class*='size-'])]:size-3",
         className,

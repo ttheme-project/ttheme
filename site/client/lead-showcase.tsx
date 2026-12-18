@@ -1,6 +1,7 @@
 import { LeadUse } from '@/components/home'
 import { SEARCH_POPUP } from '@/components/site-search'
 import { isCast } from '@/lib/lead-cast'
+import { phrase } from '@/lib/phrase'
 import { html } from '@/lib/render'
 import { inMode, type Theme } from '@/lib/themes'
 import { LABEL, SHOW_EVENT, type Shown } from '@/lib/wear'
@@ -63,7 +64,7 @@ class LeadShowcase extends HTMLElement {
 
     if (!theme) return
     choose(theme)
-    announce(`wearing ${theme.name}`)
+    announce(phrase`wearing ${theme.name}`)
   }
 
   #hidden = () => this.#hold('hidden', document.hidden)

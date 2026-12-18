@@ -11,7 +11,7 @@ export function RepoLink({ href, repo, class: className }: { href: string; repo:
       class={cn('inline-flex min-w-0 items-center gap-1.5 transition-colors hover:text-foreground', className)}
     >
       <BrandIcon icon={siGithub} class="size-3 flex-none" />
-      <span class="truncate" safe>
+      <span class="truncate" translate="no" safe>
         {repo}
       </span>
       <NewTab class="size-3 flex-none" />

@@ -16,6 +16,7 @@ import { siGithub, type SimpleIcon, siNpm, siX } from 'simple-icons'
 import { ChoiceRow, CommandRow, TABBED, type Tabbed } from '@/components/command-row'
 import { DocIconTile } from '@/components/doc-icon'
 import { HeadingAnchor } from '@/components/heading-anchor'
+import { PhraseText } from '@/components/phrase'
 import { PinsPlayer } from '@/components/pins-player'
 import { TerminalScreen } from '@/components/terminal'
 import { TerminalFrame } from '@/components/terminal-frame'
@@ -26,6 +27,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { highlightHtml } from '@/lib/highlight'
 import { BrandIcon, Icon } from '@/lib/icons'
 import type { DocIcon } from '@/lib/menu'
+import { type Phrase, phrase, plain } from '@/lib/phrase'
 import { idsOf, playPins, readPins, swatchOf } from '@/lib/pins-play'
 import { html } from '@/lib/render'
 import { textLines, widthOf } from '@/lib/terminal'
@@ -183,18 +185,20 @@ function plainOf(tokens: readonly Token[] | undefined): string {
     .join('')
 }
 
-function copyButton(text: string, label: string): string {
+function copyButton(text: string, label: Phrase): string {
   return html(
     <button
       type="button"
       class={buttonVariants({ variant: 'ghost', size: 'icon-sm', class: 'group/copy' })}
-      aria-label={label}
       data-copy={text}
       data-copy-hold="1400"
-      data-copy-status="Copied (・ω・)"
+      data-copy-status="Copied"
     >
       <Icon node={Copy} class="group-data-copied/copy:hidden" />
       <Icon node={Check} class="hidden text-success group-data-copied/copy:block" />
+      <span class="sr-only">
+        <PhraseText phrase={label} />
+      </span>
     </button>,
   )
 }
@@ -255,7 +259,7 @@ function shell(text: string): string {
     })
     .join('\n')
 
-  const label = commands.length === 1 ? `copy ${commands[0]}` : `copy ${commands.length} commands`
+  const label = commands.length === 1 ? phrase`copy ${commands[0] ?? ''}` : plain(`copy ${commands.length} commands`)
 
   return `<div data-slot="shell"><pre tabindex="0" translate="no"><code>${rows}</code></pre>${copyButton(commands.join('\n'), label)}</div>\n`
 }
@@ -265,7 +269,7 @@ function body(kind: string | undefined, text: string): string {
 }
 
 function file(text: string, title: string, kind: string | undefined): string {
-  return `<figure data-slot="file"><figcaption><span translate="no">${escapeHtml(title)}</span>${copyButton(text, `copy ${title}`)}</figcaption><pre tabindex="0" translate="no"><code>${body(kind, text)}</code></pre></figure>\n`
+  return `<figure data-slot="file"><figcaption><span translate="no">${escapeHtml(title)}</span>${copyButton(text, phrase`copy ${title}`)}</figcaption><pre tabindex="0" translate="no"><code>${body(kind, text)}</code></pre></figure>\n`
 }
 
 function screen(text: string, title: string | undefined): string {
@@ -479,7 +483,7 @@ function markdown(doc: Doc, place: Place): Marked {
 
         return VERSION.test(text)
           ? `<code data-version translate="no">${escapeHtml(text)}</code>`
-          : `<code>${escapeHtml(text)}</code>`
+          : `<code translate="no">${escapeHtml(text)}</code>`
       },
       list(token) {
         const featured = token.ordered ? [] : token.items.map(featuredOf)

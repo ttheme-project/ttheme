@@ -1,3 +1,4 @@
+import { plain } from '@/lib/phrase'
 import { plural } from '@/lib/utils'
 import { announce } from './dom'
 import { composing, letter, typing } from './keys'
@@ -62,7 +63,10 @@ class DocsPage extends HTMLElement {
     if (field.name !== 'docs-query') return
     const shown = this.#filter(field.value)
     window.clearTimeout(this.#tallying)
-    this.#tallying = window.setTimeout(() => announce(shown === 0 ? 'No page matches' : plural(shown, 'page')), 500)
+    this.#tallying = window.setTimeout(
+      () => announce(plain(shown === 0 ? 'No page matches' : plural(shown, 'page'))),
+      500,
+    )
   }
 
   #submit = (event: KeyboardEvent) => {

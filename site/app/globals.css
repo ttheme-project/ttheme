@@ -212,6 +212,14 @@
   --star: #e3b341;
 }
 
+:root:not(:lang(en)) :is(.font-display, [data-doc-body] h2) {
+  font-family: 'Nunito', 'Nunito Fallback', 'Hiragino Maru Gothic ProN', 'Hiragino Maru Gothic Pro', sans-serif;
+}
+
+:root:lang(zh) :is(.font-display, [data-doc-body] h2) {
+  font-family: 'Nunito', 'Nunito Fallback', sans-serif;
+}
+
 :root[data-mode='light'] {
   --overlay: color-mix(in oklab, var(--shadow-ink) 34%, transparent);
   --shadow-ink: color-mix(in oklab, var(--fg) 62%, var(--bg));

@@ -64,10 +64,15 @@ export function DraftEntries({ list }: { list: DraftList }) {
                     variant="ghost"
                     size="icon-sm"
                     data-draft-delete={draft.id}
-                    aria-label={`delete ${draft.name}`}
                     class="flex-none text-faint-foreground hover:text-destructive"
                   >
                     <Icon node={Trash2} />
+                    <span class="sr-only">
+                      delete{' '}
+                      <span translate="no" safe>
+                        {draft.name}
+                      </span>
+                    </span>
                   </Button>
                 )}
               </li>

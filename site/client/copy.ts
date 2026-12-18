@@ -1,4 +1,5 @@
 import { APPLE } from '@/lib/keys'
+import { plain } from '@/lib/phrase'
 import { announce } from './dom'
 import { flash } from './tip'
 
@@ -31,9 +32,9 @@ async function copy(button: HTMLElement) {
 
   if (copied) button.dataset.copied = ''
   else select(button)
-  announce(copied ? 'copied' : `couldn't copy, press ${KEYS}`)
+  announce(plain(copied ? 'copied' : `couldn't copy, press ${KEYS}`))
 
-  if (status) flash(button, copied ? status : `Press ${KEYS}`, hold)
+  if (status) flash(button, copied ? status : `Press ${KEYS}`, hold, copied ? '(・ω・)' : '')
   window.clearTimeout(restoring.get(button))
   restoring.set(
     button,

@@ -259,7 +259,7 @@ export function DocsFrame({
                   {made ? (
                     <span>
                       Made from{' '}
-                      <code class="font-mono" safe>
+                      <code translate="no" class="font-mono" safe>
                         {source}
                       </code>
                     </span>

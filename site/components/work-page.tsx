@@ -166,7 +166,7 @@ function Total({ count, one }: { count: number; one: string }) {
   )
 }
 
-function MarketLabel({ shelf, works }: { shelf: Shelf; works: number }) {
+function MarketLabel({ shelf, works, heading }: { shelf: Shelf; works: number; heading: string }) {
   return (
     <div class="grid content-start justify-items-start gap-2 px-3 max-sm:px-1.5 md:sticky md:top-(--clearance) md:self-start">
       <MarketBadge builtin={shelf.id === BUILTIN} />
@@ -174,7 +174,7 @@ function MarketLabel({ shelf, works }: { shelf: Shelf; works: number }) {
         href={marketplacePath(shelf.id)}
         class="group/name inline-flex max-w-full items-center gap-2 rounded-sm font-display text-display-sm font-black outline-none transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <span translate="no" class="min-w-0 [overflow-wrap:anywhere]" safe>
+        <span id={heading} translate="no" class="min-w-0 [overflow-wrap:anywhere]" safe>
           {shelf.id}
         </span>
         <Icon
@@ -236,9 +236,14 @@ function NeighborWork({ neighbor }: { neighbor: Neighbor }) {
       </Collapsible>
       <a
         href={neighbor.path}
-        aria-label={`open ${neighbor.name}`}
         class="group/go absolute top-0 right-0 grid size-9 place-items-center rounded-lg text-muted-foreground outline-none focus-visible:inset-ring-2 focus-visible:inset-ring-ring"
       >
+        <span class="sr-only">
+          open{' '}
+          <span translate="no" safe>
+            {neighbor.name}
+          </span>
+        </span>
         <Icon
           node={ArrowRight}
           class="size-4 transition-[color,translate] duration-200 group-hover/go:text-primary motion-safe:group-hover/go:translate-x-0.5"
@@ -270,16 +275,17 @@ function Market({
   langs: Map<string, string | null>
 }) {
   const { shelf, palettes, catalog } = market
+  const heading = `market-${shelf.id.replace(/[^\w-]/g, '-')}`
 
   return (
     <section
       data-market={shelf.id}
-      aria-label={shelf.id}
+      aria-labelledby={heading}
       class="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-5 border-t pt-5 pb-6 transition-opacity duration-200 data-missing:opacity-45 md:grid-cols-[16.25rem_minmax(0,1fr)]"
     >
-      <MarketLabel shelf={shelf} works={catalog.works} />
+      <MarketLabel shelf={shelf} works={catalog.works} heading={heading} />
       <div class="grid min-w-0 content-start gap-3">
-        <nav aria-label={`works in ${shelf.id}`} class="grid min-w-0 content-start gap-2">
+        <nav aria-label="works" class="grid min-w-0 content-start gap-2">
           <ul class={cn(GLASS, 'grid min-w-0 rounded-2xl p-2')}>
             <Elsewhere count={catalog.before} />
             {catalog.previous.map((neighbor) => (
@@ -299,10 +305,7 @@ function Market({
                   <p data-missing-note hidden class="mx-3 mt-1.5 text-sm text-muted-foreground max-sm:mx-1.5">
                     No <span data-missing-who translate="no"></span> palette here yet
                   </p>
-                  <ol
-                    aria-label={`${work} palettes in ${shelf.id}`}
-                    class="my-0.5 ml-5.5 grid border-l pl-2.5 max-sm:ml-3 max-sm:pl-1.5"
-                  >
+                  <ol aria-label="palettes" class="my-0.5 ml-5.5 grid border-l pl-2.5 max-sm:ml-3 max-sm:pl-1.5">
                     {palettes.map((theme) => (
                       <Track
                         theme={theme}

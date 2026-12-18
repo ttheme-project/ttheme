@@ -2,6 +2,7 @@ import { type OtherWork, SEARCH_POPUP, SearchFoot, SearchShelves, type SearchVie
 import { CATEGORIES, categoryPath } from '@/lib/categories'
 import { BROWSE_PATH, MARKETPLACES_PATH, palettesPath, searchText } from '@/lib/gallery'
 import { makePath } from '@/lib/names'
+import { phrase, plain } from '@/lib/phrase'
 import { html } from '@/lib/render'
 import { marketsFor, type SearchWork, searchWorks } from '@/lib/search'
 import { BUILTIN, type Theme } from '@/lib/themes'
@@ -465,13 +466,15 @@ class SiteSearch extends HTMLElement {
 
     const said =
       palettes + works === 0
-        ? `no work or palette matches “${view.query}”`
-        : [
-            palettes ? `${palettes} ${palettes === 1 ? 'palette' : 'palettes'}` : '',
-            works ? `${works} more ${works === 1 ? 'work' : 'works'}` : '',
-          ]
-            .filter(Boolean)
-            .join(', ')
+        ? phrase`no work or palette matches “${view.query}”`
+        : plain(
+            [
+              palettes ? `${palettes} ${palettes === 1 ? 'palette' : 'palettes'}` : '',
+              works ? `${works} more ${works === 1 ? 'work' : 'works'}` : '',
+            ]
+              .filter(Boolean)
+              .join(', '),
+          )
 
     this.#saying = window.setTimeout(() => announce(said), SAY_MS)
   }

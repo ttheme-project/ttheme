@@ -30,7 +30,10 @@ paths:
 - Spell out a Tailwind class whole for each value; never build a class name from parts.
 - A link off the site opens in a new tab with `rel="noopener"` and ends in `NewTab`.
 - A stylesheet that turns on an OpenType feature adds it to `FEATURES` in `build.ts`.
-- `translate="no"` goes on the element that holds a name or a command, never on one that also holds prose.
+- `translate="no"` goes on the element that holds a name or a command, never on one that also holds prose: a sentence with a name in it wraps just the name, and a client writes such a sentence as a `Phrase` (`say()`, `announce()`).
+- Every `code`, `kbd`, kaomoji and `pre` but a `TerminalScreen` of prose is `translate="no"`, and so is every work's native name beside its `lang`.
+- A label with a name and words in it is page text, a control's own `sr-only` span or an `aria-labelledby`, never `aria-label`, `title` or `alt`, which a browser translates whole; a label that is the name alone sits on a `translate="no"` element.
+- A translated page rewrites `<html lang>`: a rule that picks a typeface by language reads it from there.
 - In forced colors a swatch takes `forced-color-adjust: none`, and nothing that holds text does.
 - A page wrapper that is a `grid` takes `grid-cols-[minmax(0,1fr)]`.
 - A swatch that stands for a palette is one element, never one element per color.

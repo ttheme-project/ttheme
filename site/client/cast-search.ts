@@ -1,5 +1,6 @@
 import { CastAsking, CastFailed, CastFound } from '@/components/cast-members'
 import { type CastAnswer, castPath, NAME_PAUSE } from '@/lib/names'
+import { phrase, plain } from '@/lib/phrase'
 import { html } from '@/lib/render'
 import { plural } from '@/lib/utils'
 import { announce, fill } from './dom'
@@ -53,7 +54,11 @@ class CastSearch extends HTMLElement {
         (answer) => {
           if (this.#asking !== asking) return
           fill(found, html(CastFound({ cast: answer.cast, query, work, lang })))
-          announce(answer.cast.length === 0 ? `no “${query}” in ${work}` : plural(answer.cast.length, 'character'))
+          announce(
+            answer.cast.length === 0
+              ? phrase`no “${query}” in ${work}`
+              : plain(plural(answer.cast.length, 'character')),
+          )
         },
         () => {
           if (this.#asking === asking && !asking.signal.aborted) fill(found, html(CastFailed()))

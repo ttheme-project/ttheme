@@ -26,7 +26,7 @@ function EmptyTitle({ class: className, ...props }: PartProps) {
 
 function EmptyFace(props: Omit<JSX.HtmlTag, 'class'>) {
   return (
-    <span data-slot="empty-face" aria-hidden="true" {...props}>
+    <span data-slot="empty-face" aria-hidden="true" translate="no" {...props}>
       ( ˘ω˘ )
     </span>
   )

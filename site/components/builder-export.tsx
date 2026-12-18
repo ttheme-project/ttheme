@@ -55,14 +55,19 @@ export function FilePanel({ view }: { view: FileView }) {
       <div class="flex flex-wrap gap-2">
         <LinkButton data-download-toml download={view.file} href="#">
           <Icon node={Download} />
-          <span safe>{`Download ${view.file}`}</span>
+          <span>
+            Download{' '}
+            <span translate="no" safe>
+              {view.file}
+            </span>
+          </span>
         </LinkButton>
         <Button
           variant="outline"
           class="group/copy"
           data-copy={view.text}
           data-copy-hold="1200"
-          data-copy-status="Copied (・ω・)"
+          data-copy-status="Copied"
         >
           <Icon node={Copy} class="group-data-copied/copy:hidden" />
           <Icon node={Check} class="hidden group-data-copied/copy:block" />
@@ -87,7 +92,7 @@ export function LinkPanel({ view }: { view: LinkView }) {
       <CommandRow command={`ttheme add ${view.link}`} class="bg-card" />
       <img
         src={`/builder/${view.code}/card.png`}
-        alt={`the card chat apps show for the link to ${view.name}`}
+        alt="the card chat apps show for this link"
         loading="lazy"
         class="aspect-[40/21] w-full rounded-xl border border-border bg-muted"
       />
@@ -99,7 +104,7 @@ export function LinkPanel({ view }: { view: LinkView }) {
         {view.link}
       </code>
       <div class="flex flex-wrap gap-2">
-        <Button class="group/copy" data-copy={view.link} data-copy-hold="1400" data-copy-status="Copied (・ω・)">
+        <Button class="group/copy" data-copy={view.link} data-copy-hold="1400" data-copy-status="Copied">
           <Icon node={Link} class="group-data-copied/copy:hidden" />
           <Icon node={Check} class="hidden group-data-copied/copy:block" />
           Copy link
@@ -122,7 +127,12 @@ export function MarketSteps({ view }: { view: MarketView }) {
     <>
       <LinkButton data-download-zip download={view.zip} href="#" class="w-fit">
         <Icon node={Download} />
-        <span safe>{`Download ${view.zip}`}</span>
+        <span>
+          Download{' '}
+          <span translate="no" safe>
+            {view.zip}
+          </span>
+        </span>
       </LinkButton>
       <p class={STEP}>then</p>
       <p class={NOTE}>Unzip it and push the folder to GitHub as a repository of its own:</p>
@@ -132,7 +142,11 @@ export function MarketSteps({ view }: { view: MarketView }) {
       />
       <CommandRow command={`gh repo create ${view.owner}/${view.repo} --public --source . --push`} class="bg-card" />
       <p class={NOTE}>
-        Give it the <code class="font-mono">ttheme-marketplace</code> topic so Browse's search and /marketplace list it:
+        Give it the{' '}
+        <code translate="no" class="font-mono">
+          ttheme-marketplace
+        </code>{' '}
+        topic so Browse's search and /marketplace list it:
       </p>
       <CommandRow command={`gh repo edit ${view.owner}/${view.repo} --add-topic ttheme-marketplace`} class="bg-card" />
       <p class={NOTE}>Anyone adds it — you too:</p>

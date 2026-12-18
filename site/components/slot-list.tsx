@@ -82,7 +82,7 @@ export function GateRows({ lines, names }: { lines: GateLine[]; names: string[] 
               {ruleLabel(rule.label)}
             </span>
             <span class="inline-flex items-center gap-2">
-              <code class="font-mono text-xs tabular-nums" safe>
+              <code translate="no" class="font-mono text-xs tabular-nums" safe>
                 {Number.isNaN(value) ? '—' : reading(value, rule.unit)}
               </code>
               <Badge variant={Number.isNaN(value) ? 'outline' : ok ? 'success' : 'warning'}>{escapeHtml(floor)}</Badge>

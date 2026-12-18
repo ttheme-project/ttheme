@@ -52,6 +52,7 @@ import { AnsiStrip } from './ansi-strip'
 import { Mark } from './mark'
 import { PaletteMark } from './palette-mark'
 import { ChecksHead, SectionLabel } from './palette-parts'
+import { PhraseText } from './phrase'
 import { PictureList } from './picture-list'
 import { GateRows, Group, Swatch, Verdict } from './slot-list'
 import { GateButton, TitleFacts, TitleLine, WorkspaceBar, WorkspaceTitle } from './workspace-shell'
@@ -204,7 +205,7 @@ export function BuilderBar({
               data-link-only
               data-copy={link}
               data-copy-hold="1400"
-              data-copy-status="Copied (・ω・)"
+              data-copy-status="Copied"
             >
               <Icon node={Link} class="group-data-copied/copy:hidden" />
               <Icon node={Check} class="hidden group-data-copied/copy:block" />
@@ -577,7 +578,7 @@ export function PickerHead({ p }: { p: PickerView }) {
           <span class="sr-only">{s.miss ? 'fails a contrast check' : 'passes its contrast checks'}</span>
         </span>
         {s.key === s.name.toLowerCase() ? null : (
-          <span class="font-mono text-xs text-muted-foreground" safe>
+          <span class="font-mono text-xs text-muted-foreground" translate="no" safe>
             {s.key}
           </span>
         )}
@@ -777,7 +778,7 @@ export function FileNote({ about }: { about: AboutView }) {
   return (
     <>
       Saved in{' '}
-      <code class="rounded-sm bg-muted px-1 font-mono text-soft-foreground" translate="no" safe>
+      <code translate="no" class="rounded-sm bg-muted px-1 font-mono text-soft-foreground" safe>
         {about.file}
       </code>
       {about.from ? (
@@ -925,8 +926,8 @@ export function StatusText({ status }: { status: StatusView }) {
   return (
     <>
       <i class={cn('size-1.5 flex-none rounded-full', status.ok ? 'bg-success' : 'bg-warning')} />
-      <span class="truncate" safe>
-        {status.text}
+      <span class="truncate">
+        <PhraseText phrase={status.text} />
       </span>
     </>
   )

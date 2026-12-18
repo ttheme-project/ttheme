@@ -116,7 +116,7 @@ export function InUseCard({
           <PaletteMark />
           <span translate="no" class="min-w-0 truncate font-display font-extrabold after:content-(--wear-name)" />
         </span>
-        <span data-in-use-work translate="no" class={NAME} safe>
+        <span data-in-use-work translate={work ? 'no' : undefined} class={NAME} safe>
           {work?.name ?? 'Originals'}
         </span>
         {work?.native ? (
@@ -333,7 +333,10 @@ export function BuilderMenu({ menu }: { menu: MenuFacts }) {
       </div>
       <MenuFoot>
         <span>
-          Share it as a link, install it with <code class="font-mono text-code text-foreground">ttheme add</code>
+          Share it as a link, install it with{' '}
+          <code translate="no" class="font-mono text-code text-foreground">
+            ttheme add
+          </code>
         </span>
         <MenuGo href="/builder" label="Open Builder" />
       </MenuFoot>
@@ -409,7 +412,7 @@ export function DocsMenu({ menu }: { menu: MenuFacts }) {
       <MenuFoot>
         <span class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
           <span>
-            <b class="font-mono font-medium text-foreground" safe>
+            <b class="font-mono font-medium text-foreground" translate="no" safe>
               {menu.release.version}
             </b>{' '}
             is out

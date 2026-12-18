@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The site reads well through your browser's Translate page: commands, palette, character and work names, color values and kaomoji stay as written, while the text around them, the screen reader labels and the search messages translate. A page translated into Japanese or Chinese draws its headings in one typeface.
+
 ## 1.2.135
 
 ### find asks for your danbooru account once, by name! Plus a regrouped Config and tab-only switching (ﾉ\>ω\<)ﾉ

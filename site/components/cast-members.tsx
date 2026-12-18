@@ -110,7 +110,11 @@ export function CastSearch({ id, work, lang }: { id: string; work: string; lang:
 export function CastAsking({ query }: { query: string }) {
   return (
     <p class={NOTE}>
-      Looking up <span safe>“{query}”</span>…
+      Looking up{' '}
+      <span translate="no" safe>
+        “{query}”
+      </span>
+      …
     </p>
   )
 }

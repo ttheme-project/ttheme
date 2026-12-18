@@ -23,7 +23,7 @@ function InspectorRow({ kind, slot, s, tag }: { kind: string; slot: number; s: N
           </span>
         ) : null}
       </span>
-      <span class="font-mono text-xs text-muted-foreground" safe>
+      <span class="font-mono text-xs text-muted-foreground" translate="no" safe>
         {s.key}
       </span>
     </button>
@@ -57,7 +57,7 @@ export function InspectorPopover({
       <div class="overflow-hidden rounded-xl">
         <div class="flex items-center justify-between gap-3 border-b border-border bg-muted px-3 py-2">
           <span class="text-2xs font-bold tracking-caps text-muted-foreground uppercase">colors</span>
-          <span class="truncate font-mono text-xs text-soft-foreground" safe>
+          <span class="truncate font-mono text-xs text-soft-foreground" translate="no" safe>
             {snippet}
           </span>
         </div>

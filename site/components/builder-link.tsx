@@ -53,7 +53,9 @@ export function LinkStrip({ shared }: { shared: Shared }) {
       {shared.palettes.map((theme, at) => (
         <LinkButton variant="ghost" size="sm" href={`?i=${at}`} aria-current={at === shared.index ? 'page' : undefined}>
           <PaletteMark colors={markColors(pinned(theme))} />
-          <span safe>{theme.name}</span>
+          <span translate="no" safe>
+            {theme.name}
+          </span>
         </LinkButton>
       ))}
     </nav>

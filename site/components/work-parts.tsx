@@ -52,7 +52,7 @@ export function Updated({ at }: { at: string | null }) {
     <span class="inline-flex h-7 items-center gap-1.5 px-1 text-xs text-muted-foreground">
       <Icon node={Clock} class="size-3.5" />
       Updated
-      <b class="font-mono font-normal text-soft-foreground" safe>
+      <b class="font-mono font-normal text-soft-foreground" translate="no" safe>
         {at}
       </b>
     </span>
@@ -105,10 +105,14 @@ export function WorkThumb({
   sizes,
   eager = false,
   also = null,
+  led = null,
+  original = false,
 }: {
   href: string
   name: string
   native: string | null
+  led?: string | null
+  original?: boolean
   lang: string | null | undefined
   count: number
   art: KeyArt | null
@@ -142,7 +146,7 @@ export function WorkThumb({
           class="absolute inset-x-3 -top-2.5 flex items-end gap-1 opacity-0 transition-opacity duration-150 group-data-scrubbing/thumb:opacity-100"
         />
         <span
-          translate="no"
+          translate={original ? undefined : 'no'}
           class="truncate font-display text-base leading-snug font-extrabold transition-colors duration-200 group-hover/thumb:text-primary max-sm:text-sm"
           safe
         >
@@ -158,6 +162,16 @@ export function WorkThumb({
               safe
             >
               {native}
+            </span>
+          ) : led ? (
+            <span
+              data-tile-native
+              class="min-w-0 flex-1 truncate font-display text-xs font-extrabold text-muted-foreground transition-colors duration-200 max-sm:text-2xs"
+            >
+              Led by{' '}
+              <span translate="no" safe>
+                {led}
+              </span>
             </span>
           ) : null}
           <span

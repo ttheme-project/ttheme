@@ -91,7 +91,8 @@ const RAIL_EAGER = 6
 interface Stack {
   id: string | null
   name: string
-  note: string | null
+  native: string | null
+  led: string | null
   lang: string | undefined
   themes: Theme[]
   lead: Theme
@@ -109,7 +110,8 @@ function stacksIn(shelf: Shelf): Stack[] {
     return {
       id: work?.id ?? null,
       name: work?.name ?? 'Originals',
-      note: work ? (work.native ?? `Led by ${lead.name}`) : null,
+      native: work?.native ?? null,
+      led: work && !work.native ? lead.name : null,
       lang: work?.lang ?? undefined,
       themes,
       lead,
@@ -454,37 +456,44 @@ function MarketShelf({ shelf, stacks, first }: { shelf: Shelf; stacks: Stack[]; 
           </span>
         </div>
         <span class="flex flex-none items-center gap-1.5">
-          <Button
-            variant="outline"
-            size="icon-round"
-            data-scroll="-1"
-            aria-label={`scroll ${shelf.id} back`}
-            class="max-sm:hidden"
-          >
+          <Button variant="outline" size="icon-round" data-scroll="-1" class="max-sm:hidden">
             <Icon node={ChevronLeft} />
+            <span class="sr-only">
+              scroll{' '}
+              <span translate="no" safe>
+                {shelf.id}
+              </span>{' '}
+              back
+            </span>
           </Button>
-          <Button
-            variant="outline"
-            size="icon-round"
-            data-scroll="1"
-            aria-label={`scroll ${shelf.id} on`}
-            class="max-sm:hidden"
-          >
+          <Button variant="outline" size="icon-round" data-scroll="1" class="max-sm:hidden">
             <Icon node={ChevronRight} />
+            <span class="sr-only">
+              scroll{' '}
+              <span translate="no" safe>
+                {shelf.id}
+              </span>{' '}
+              on
+            </span>
           </Button>
           <a
             href={marketplacePath(shelf.id)}
-            aria-label={`open ${shelf.id}`}
             class="ml-1.5 grid size-9 place-items-center rounded-full border text-soft-foreground transition-[background-color,border-color,color,translate] duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground motion-safe:hover:translate-x-0.5"
           >
             <Icon node={ArrowRight} class="size-4" />
+            <span class="sr-only">
+              open{' '}
+              <span translate="no" safe>
+                {shelf.id}
+              </span>
+            </span>
           </a>
         </span>
       </div>
       <ul
         data-rail
         data-slot="rail"
-        aria-label={`works in ${shelf.id}`}
+        aria-label="works"
         class="-mx-5 grid snap-x snap-mandatory scroll-px-5 auto-cols-[14.75rem] grid-flow-col gap-4 overflow-x-auto px-5 pt-0.5 pb-2 [scrollbar-width:none] max-sm:auto-cols-[12.5rem] max-sm:gap-3"
       >
         {stacks.map((stack, index) => (
@@ -497,7 +506,9 @@ function MarketShelf({ shelf, stacks, first }: { shelf: Shelf; stacks: Stack[]; 
             <WorkThumb
               href={palettePath(stack.lead)}
               name={stack.name}
-              native={stack.note}
+              native={stack.native}
+              led={stack.led}
+              original={stack.id === null}
               lang={stack.lang}
               count={stack.themes.length}
               art={stack.art}
@@ -611,8 +622,10 @@ function PublishCover() {
         <h2 class="font-display text-display-sm font-black">Publish your own</h2>
         <p class="text-sm text-pretty text-soft-foreground">
           A GitHub repository of palettes, a file for each work. Give it the{' '}
-          <code class="font-mono text-xs text-foreground">ttheme-marketplace</code> topic and it shows up here within
-          about an hour.
+          <code translate="no" class="font-mono text-xs text-foreground">
+            ttheme-marketplace
+          </code>{' '}
+          topic and it shows up here within about an hour.
         </p>
         <CommandRow command={PUBLISH[0] as string} class="mt-1.5" />
       </div>
@@ -628,10 +641,18 @@ function Publish({ class: className }: { class?: string }) {
       </h2>
       <p class="max-w-[620px] text-sm text-pretty text-soft-foreground">
         A marketplace is a GitHub repository of palettes, a file for each work:{' '}
-        <code class="font-mono text-xs">init</code> makes one, <code class="font-mono text-xs">check</code> reads it as
-        an install would, and once it carries the{' '}
-        <code class="font-mono text-xs text-foreground">ttheme-marketplace</code> topic it shows up here and in ttheme's
-        own search within about an hour.
+        <code translate="no" class="font-mono text-xs">
+          init
+        </code>{' '}
+        makes one,{' '}
+        <code translate="no" class="font-mono text-xs">
+          check
+        </code>{' '}
+        reads it as an install would, and once it carries the{' '}
+        <code translate="no" class="font-mono text-xs text-foreground">
+          ttheme-marketplace
+        </code>{' '}
+        topic it shows up here and in ttheme's own search within about an hour.
       </p>
       <ol class="grid max-w-[560px] gap-2">
         {PUBLISH.map((command, index) => (
@@ -644,7 +665,11 @@ function Publish({ class: className }: { class?: string }) {
           <span class="font-mono text-xs text-muted-foreground">{PUBLISH.length + 1}</span>
           <span class="px-3 text-sm text-soft-foreground">
             <BrandIcon icon={siGithub} class="mr-1 inline-block size-3.5 align-text-bottom" />
-            Push it to GitHub with the <code class="font-mono text-xs text-foreground">ttheme-marketplace</code> topic
+            Push it to GitHub with the{' '}
+            <code translate="no" class="font-mono text-xs text-foreground">
+              ttheme-marketplace
+            </code>{' '}
+            topic
           </span>
         </li>
       </ol>

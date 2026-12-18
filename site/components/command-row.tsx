@@ -52,7 +52,9 @@ function Line({ command, class: className }: { command: string; class?: string }
 
   return (
     <pre tabindex="0" translate="no" class={cn(LINE, className)}>
-      <code class="select-all">{safeCommand}</code>
+      <code translate="no" class="select-all">
+        {safeCommand}
+      </code>
     </pre>
   )
 }
@@ -63,11 +65,16 @@ function CopyButton({ command, class: className }: { command: string; class?: st
       variant="ghost"
       size="icon-sm"
       class={cn('group/copy', className)}
-      aria-label={`copy ${command}`}
       data-copy={command}
       data-copy-hold="1400"
-      data-copy-status="Copied (・ω・)"
+      data-copy-status="Copied"
     >
+      <span class="sr-only">
+        copy{' '}
+        <span translate="no" safe>
+          {command}
+        </span>
+      </span>
       <Icon node={Copy} class="group-data-copied/copy:hidden" />
       <Icon node={Check} class="hidden text-success group-data-copied/copy:block" />
     </Button>

@@ -3,12 +3,13 @@ import { alsoIn, categoriesFrom, type CategorySlug, GENRE_KEY, GENRES, genresFro
 import type { FoundWork } from '@/lib/found'
 import { type Filters, matches, ORDERS, type Ranked, type Searchable, type Sort, START } from '@/lib/gallery'
 import { makePath, type NamesAnswer } from '@/lib/names'
+import { around, type Phrase, phrase, plain } from '@/lib/phrase'
 import { html } from '@/lib/render'
 import { said } from '@/lib/search'
 import { plural } from '@/lib/utils'
 import { workPath, WORN_FACETS } from '@/lib/works'
 import { paletteNameOf } from '../../src/core/names.ts'
-import { announce, fill, readJson, reducedMotion } from './dom'
+import { announce, fill, readJson, reducedMotion, say } from './dom'
 import { NameLookup } from './names'
 import { afterPaint } from './palettes'
 import { tileScrub } from './tile-scrub'
@@ -34,6 +35,8 @@ function rankOf(card: HTMLElement): Ranked {
 
 abstract class Browse extends HTMLElement {
   protected filters: Filters = { ...START }
+
+  protected emptyTitle: Phrase | null = null
   protected names = new NameLookup((asked) => this.#answered(asked))
   #request = ''
   #unscrub = () => {}
@@ -70,7 +73,7 @@ abstract class Browse extends HTMLElement {
 
   protected abstract order(sort: string): void
 
-  protected abstract summary(): string
+  protected abstract summary(): Phrase
 
   protected get query(): string {
     return this.filters.query.trim()
@@ -88,14 +91,13 @@ abstract class Browse extends HTMLElement {
     return this.names.answers
   }
 
-  protected hint(text: string | null) {
+  protected hint(text: Phrase | null) {
     const hint = this.querySelector<HTMLElement>('[data-hint]')
 
     if (!hint) return
     hint.hidden = text === null
-    const label = hint.querySelector('[data-hint-text]')
 
-    if (label && text !== null) label.textContent = text
+    if (text !== null) say(hint.querySelector('[data-hint-text]'), text)
   }
 
   protected empty(shown: boolean, within = '') {
@@ -121,16 +123,16 @@ abstract class Browse extends HTMLElement {
     const ask = this.querySelector<HTMLElement>('[data-empty-ask]')
     const every = this.querySelector<HTMLElement>('[data-empty-every]')
 
-    if (title)
-      title.textContent = naming
-        ? `Looking up “${query}”…`
-        : within
-          ? `No ${within} work matches “${query}”`
-          : query
-            ? answer?.found.length
-              ? `No palettes for “${answer.label}” yet`
-              : `No work called “${answer?.label ?? query}” yet`
-            : 'No palettes yet'
+    this.emptyTitle = naming
+      ? phrase`Looking up “${query}”…`
+      : within
+        ? around(`No ${within} work matches “`, query, '”')
+        : query
+          ? answer?.found.length
+            ? phrase`No palettes for “${answer.label}” yet`
+            : phrase`No work called “${answer?.label ?? query}” yet`
+          : plain('No palettes yet')
+    say(title, this.emptyTitle)
 
     if (every) every.hidden = naming
 
@@ -362,7 +364,7 @@ class BrowseWorks extends Browse {
 
       if (count) count.textContent = String(shown)
 
-      if (text) text.textContent = `${shown === 1 ? 'work' : 'works'} for “${query}”`
+      say(text, around(`${shown === 1 ? 'work' : 'works'} for “`, query, '”'))
       summary.querySelector('[data-pending]')?.toggleAttribute('hidden', !(this.stalled && this.naming === query))
     }
 
@@ -373,8 +375,8 @@ class BrowseWorks extends Browse {
       markets.length === 0
         ? null
         : markets.length === 1
-          ? `${markets[0]?.id ?? ''} is a marketplace`
-          : `${plural(markets.length, 'marketplace')} match “${query}”`,
+          ? phrase`${markets[0]?.id ?? ''} is a marketplace`
+          : around(`${plural(markets.length, 'marketplace')} match “`, query, '”'),
     )
 
     const found = shown === 0 ? (answer?.found ?? []).filter((work) => this.#fits(work)) : []
@@ -397,10 +399,8 @@ class BrowseWorks extends Browse {
     }
   }
 
-  protected summary(): string {
-    return this.#shown > 0
-      ? plural(this.#shown, 'work')
-      : (this.querySelector('[data-empty-title]')?.textContent ?? 'no work matches')
+  protected summary(): Phrase {
+    return this.#shown > 0 ? plain(plural(this.#shown, 'work')) : (this.emptyTitle ?? plain('no work matches'))
   }
 }
 
@@ -499,7 +499,9 @@ class BrowseMarketplaces extends Browse {
 
     this.#shown = shown
     this.hint(
-      filtering && works.size > 0 ? `${plural(works.size, 'work')} for “${this.query}” in these marketplaces` : null,
+      filtering && works.size > 0
+        ? around(`${plural(works.size, 'work')} for “`, this.query, '” in these marketplaces')
+        : null,
     )
     this.empty(shown > 0)
     this.#measure()
@@ -514,10 +516,10 @@ class BrowseMarketplaces extends Browse {
     }
   }
 
-  protected summary(): string {
+  protected summary(): Phrase {
     return this.#shown > 0
-      ? plural(this.#shown, 'marketplace')
-      : (this.querySelector('[data-empty-title]')?.textContent ?? 'no marketplace matches')
+      ? plain(plural(this.#shown, 'marketplace'))
+      : (this.emptyTitle ?? plain('no marketplace matches'))
   }
 }
 

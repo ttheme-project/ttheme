@@ -1,5 +1,6 @@
 import { GatePanel, PaletteFacts, SlotsPanel, statusOf, WorkspaceHead } from '@/components/workspace'
 import { palettePath, palettesPath } from '@/lib/gallery'
+import { phrase } from '@/lib/phrase'
 import { html } from '@/lib/render'
 import { useOf } from '@/lib/sessions'
 import { BUILTIN, type Theme } from '@/lib/themes'
@@ -230,7 +231,7 @@ class MarketplaceWorkspace extends HTMLElement {
     document.title = paletteMeta(theme).title
 
     if (push) history.pushState(null, '', palettePath(theme))
-    announce(theme.name)
+    announce(phrase`${theme.name}`)
   }
 }
 

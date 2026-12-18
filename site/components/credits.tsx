@@ -106,7 +106,9 @@ export function Credits({ facts }: { facts: Facts }) {
                 class="inline-flex items-center gap-2 justify-self-start rounded-sm font-display text-display-sm font-black transition-colors outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {source.icon === null ? null : <BrandIcon icon={source.icon} class="size-5 flex-none" />}
-                <span safe>{source.name}</span>
+                <span translate="no" safe>
+                  {source.name}
+                </span>
                 <NewTab class="size-4" />
               </a>
               <p class="text-pretty text-soft-foreground" safe>
@@ -127,7 +129,10 @@ export function Credits({ facts }: { facts: Facts }) {
             <ul class="grid gap-1">
               {STICKER_CREDITS.map((credit) => (
                 <li class="text-sm text-muted-foreground">
-                  <span safe>{`${credit.who}: `}</span>
+                  <span translate="no" safe>
+                    {credit.who}
+                  </span>
+                  {': '}
                   {credit.artist === null ? null : (
                     <>
                       <span lang={credit.japanese ? 'ja' : undefined} translate="no" safe>

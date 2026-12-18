@@ -20,8 +20,15 @@ export interface WindowTab {
   theme: Theme
 }
 
-export function newTabLabel(next: Theme): string {
-  return `new tab on ${next.name}`
+export function NewTabLabel({ next }: { next: Theme }) {
+  return (
+    <>
+      new tab on{' '}
+      <span translate="no" safe>
+        {next.name}
+      </span>
+    </>
+  )
 }
 
 export function TabSession({ theme }: { theme: Theme }) {
@@ -66,8 +73,11 @@ export function TabWindow({ tabs, active, next }: { tabs: WindowTab[]; active: n
       tabs={
         <div class="flex min-w-0 flex-1 items-center gap-1.5">
           <WindowTabs tabs={tabs} active={active} />
-          <Button variant="scene" size="icon-sm" aria-label={newTabLabel(next)} data-new-tab>
+          <Button variant="scene" size="icon-sm" data-new-tab>
             <Icon node={Plus} />
+            <span data-new-tab-label class="sr-only">
+              <NewTabLabel next={next} />
+            </span>
           </Button>
         </div>
       }

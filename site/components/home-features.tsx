@@ -52,6 +52,7 @@ export function CharacterCard({ characters }: { characters: FeatureCharacter[] }
                 value={String(at)}
                 checked={at === 0}
                 aria-label={one.name}
+                translate="no"
                 data-look={one.look}
               />
               <TabMark colors={one.mark} size="pick" />
@@ -149,9 +150,14 @@ export function MakeCard() {
       <span data-slot="stripes" data-melt aria-hidden="true" class="absolute inset-x-0 top-0 -z-10 h-2/3" />
       <div class="relative grid gap-1 px-5.5 pb-5 max-[640px]:px-3.5 max-[640px]:pb-3.5">
         <Copy title="Make your own">
-          <code class="font-mono text-code text-foreground">ttheme new</code> opens a palette editor in your terminal,
-          and <code class="font-mono text-code text-foreground">ttheme share</code> turns the result into a link anyone
-          can open.
+          <code translate="no" class="font-mono text-code text-foreground">
+            ttheme new
+          </code>{' '}
+          opens a palette editor in your terminal, and{' '}
+          <code translate="no" class="font-mono text-code text-foreground">
+            ttheme share
+          </code>{' '}
+          turns the result into a link anyone can open.
         </Copy>
       </div>
     </MeltLink>

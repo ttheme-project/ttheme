@@ -23,7 +23,9 @@ function Out({ link }: { link: PictureLink }) {
   return (
     <a href={link.url} target="_blank" rel="noopener" class={LINK}>
       {brand ? <BrandIcon icon={brand} class="mr-1 inline-block size-3 align-middle" /> : null}
-      <span safe>{link.label}</span>
+      <span translate="no" safe>
+        {link.label}
+      </span>
       <NewTab class={MARK} />
     </a>
   )
@@ -37,8 +39,11 @@ function Credit({ picture }: { picture: Picture }) {
     <span class="flex flex-wrap items-baseline gap-x-1.5">
       {names ? (
         <>
-          <span class="text-soft-foreground" safe>
-            {`By ${names}`}
+          <span class="text-soft-foreground">
+            By{' '}
+            <span translate="no" safe>
+              {names}
+            </span>
           </span>
           <Slash />
         </>
@@ -51,11 +56,13 @@ function Credit({ picture }: { picture: Picture }) {
       ) : null}
       {picture.href ? (
         <a href={picture.href} target="_blank" rel="noopener" class={LINK}>
-          <span safe>{picture.post}</span>
+          <span translate="no" safe>
+            {picture.post}
+          </span>
           <NewTab class={MARK} />
         </a>
       ) : (
-        <span class="font-mono text-code" safe>
+        <span class="font-mono text-code" translate="no" safe>
           {picture.post}
         </span>
       )}
@@ -76,7 +83,7 @@ function Profiles({ picture }: { picture: Picture }) {
         <>
           {at > 0 ? <Slash /> : null}
           {artists.length > 1 ? (
-            <span class="text-muted-foreground" safe>
+            <span class="text-muted-foreground" translate="no" safe>
               {artist.name}
             </span>
           ) : null}

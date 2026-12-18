@@ -167,8 +167,11 @@ export function SlotsPanel({ theme }: { theme: Theme }) {
       </div>
       <ByMode theme={theme} render={(shown) => <SwatchGrid theme={shown} />} />
       {theme.from && (
-        <p class="text-xs text-muted-foreground" safe>
-          {`From ${theme.from}`}
+        <p class="text-xs text-muted-foreground">
+          From{' '}
+          <span translate="no" safe>
+            {theme.from}
+          </span>
         </p>
       )}
     </>
@@ -201,7 +204,7 @@ function Tree({ palettes, current }: { palettes: Theme[]; current: Theme }) {
                 class="size-3.5 flex-none text-faint-foreground transition-transform duration-150 group-data-open/work:rotate-90 motion-reduce:transition-none"
               />
               <PaletteMark colors={markColors(lead)} />
-              <span class="min-w-0 flex-1 truncate" safe>
+              <span class="min-w-0 flex-1 truncate" translate={work ? 'no' : undefined} safe>
                 {title}
               </span>
               <span data-count class="flex-none font-mono text-xs font-normal text-muted-foreground tabular-nums">
@@ -211,7 +214,12 @@ function Tree({ palettes, current }: { palettes: Theme[]; current: Theme }) {
             <CollapsiblePanel>
               <ul class="grid pt-0.5 pb-2 pl-7.5">
                 {work?.native ? (
-                  <li class="px-2.5 pb-1 text-xs text-muted-foreground" lang={work.lang ?? undefined} safe>
+                  <li
+                    class="px-2.5 pb-1 text-xs text-muted-foreground"
+                    lang={work.lang ?? undefined}
+                    translate="no"
+                    safe
+                  >
                     {work.native}
                   </li>
                 ) : null}
@@ -268,7 +276,9 @@ function MarketplaceFacts({
       />
       <span safe>{[...facts, ...(marketplace ? [] : ['built in'])].join(', ')}</span>
       {!marketplace ? null : marketplace.license ? (
-        <span safe>{marketplace.license}</span>
+        <span translate="no" safe>
+          {marketplace.license}
+        </span>
       ) : (
         <Badge variant="warning">no license stated</Badge>
       )}

@@ -141,35 +141,54 @@ function LeadStepper({ cast }: { cast: Theme[] }) {
             <span class="flex-none text-xs leading-4.5 text-(--fg)/40">·</span>
             <span data-text="work" class="min-w-0 shrink-1000 truncate text-xs leading-4.5 text-(--fg)/70" />
           </span>
-          <div class="flex items-center gap-1">
-            <Button variant="scene" size="icon-sm" data-lead-play aria-label={PAUSE}>
-              <span data-lead-icon="pause">
-                <Icon node={Pause} class="size-3.5" />
-              </span>
-              <span data-lead-icon="play">
-                <Icon node={Play} class="size-3.5" />
-              </span>
-            </Button>
-            <RadioGroup variant="dot" label="try a character">
-              {cast.map((theme, at) => (
-                <RadioGroupItem variant="dot" name="lead-pick" value={theme.name} checked={at === 0}>
-                  <i data-lead-tick aria-hidden="true">
-                    <i />
-                  </i>
-                  <span class="sr-only" translate="no" safe>
-                    {theme.name}
-                  </span>
-                </RadioGroupItem>
-              ))}
-            </RadioGroup>
-          </div>
+          <RadioGroup variant="dot" label="try a character">
+            {cast.map((theme, at) => (
+              <RadioGroupItem variant="dot" name="lead-pick" value={theme.name} checked={at === 0}>
+                <span class="sr-only" translate="no" safe>
+                  {theme.name}
+                </span>
+              </RadioGroupItem>
+            ))}
+          </RadioGroup>
         </div>
         <Button variant="scene" size="icon-lg" data-lead-step="1" aria-label="Next character">
           <Icon node={ChevronRight} class="size-5" />
         </Button>
       </div>
       <i aria-hidden="true" class="mx-4 block h-px bg-(--fg)/14" />
-      <ArtCallStage />
+      <div class="flex h-13 items-center pr-1.5 pl-2.5">
+        <button
+          type="button"
+          data-lead-play
+          aria-label={PAUSE}
+          class="relative grid size-11 flex-none place-items-center rounded-full text-(--fg)/70 outline-none transition-colors duration-150 hover:bg-(--fg)/12 hover:text-(--fg) focus-visible:ring-2 focus-visible:ring-(--cu)"
+        >
+          <svg aria-hidden="true" viewBox="0 0 36 36" class="absolute inset-1 size-9 -rotate-90">
+            <circle cx="18" cy="18" r="16" fill="none" stroke-width="2.5" class="stroke-(--fg)/16" />
+            <circle
+              data-lead-ring
+              cx="18"
+              cy="18"
+              r="16"
+              fill="none"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              pathLength="100"
+              stroke-dasharray="100"
+              stroke-dashoffset="100"
+              class="stroke-(--fg)"
+            />
+          </svg>
+          <span data-lead-icon="pause">
+            <Icon node={Pause} class="size-3.5" />
+          </span>
+          <span data-lead-icon="play">
+            <Icon node={Play} class="size-3.5" />
+          </span>
+        </button>
+        <i aria-hidden="true" class="mr-1.5 ml-2.5 block h-5 w-px flex-none bg-(--fg)/16" />
+        <ArtCallStage />
+      </div>
     </div>
   )
 }

@@ -26,7 +26,7 @@ export function ArtCallStage() {
       render={(props) => (
         <button
           {...props}
-          class="flex h-11 w-full items-center justify-center gap-2 rounded-b-2xl text-sm font-medium text-(--fg)/70 outline-none transition-colors duration-150 hover:bg-(--fg)/12 hover:text-(--fg) focus-visible:inset-ring-2 focus-visible:inset-ring-(--cu)"
+          class="flex h-10 min-w-0 flex-1 items-center justify-center gap-2 rounded-full text-sm font-medium text-(--fg)/70 outline-none transition-colors duration-150 hover:bg-(--fg)/12 hover:text-(--fg) focus-visible:inset-ring-2 focus-visible:inset-ring-(--cu)"
         >
           <Icon node={Paintbrush} class="size-3.5" />
           {ASK}

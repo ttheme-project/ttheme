@@ -243,16 +243,8 @@ class LeadShowcase extends HTMLElement {
     return this.querySelector('[data-lead-window]')
   }
 
-  #fill(theme: Theme | null): HTMLElement | null {
-    const input = [...this.querySelectorAll<HTMLInputElement>(PICKS)].find((one) => one.value === theme?.name)
-
-    return input?.closest('[data-slot="radio-group-item"]')?.querySelector<HTMLElement>('[data-lead-tick] > i') ?? null
-  }
-
-  #runOn(theme: Theme | null) {
-    for (const input of this.querySelectorAll<HTMLInputElement>(PICKS)) {
-      input.closest('[data-slot="radio-group-item"]')?.toggleAttribute('data-run', input.value === theme?.name)
-    }
+  get #ring(): SVGElement | null {
+    return this.querySelector('[data-lead-ring]')
   }
 
   get #world(): HTMLElement | null {
@@ -375,7 +367,6 @@ class LeadShowcase extends HTMLElement {
     this.#clock()?.cancel()
     this.#cycle = { stage: 'off' }
     this.#holds.delete('paused')
-    this.#runOn(null)
     this.#mark()
   }
 
@@ -404,10 +395,9 @@ class LeadShowcase extends HTMLElement {
     const cycle = this.#cycle
 
     if (cycle.stage === 'off') return
-    const heading = this.#heading
-    const fill = this.#fill(heading)
+    const ring = this.#ring
 
-    if (this.#holds.size > 0 || !fill) {
+    if (this.#holds.size > 0 || !ring) {
       this.#freeze()
       this.#cycle = { stage: 'held', frozen: this.#clock() }
 
@@ -422,16 +412,12 @@ class LeadShowcase extends HTMLElement {
     }
 
     this.#clock()?.cancel()
-    this.#runOn(heading)
-    const coming = this.#after(heading)
+    const coming = this.#after(this.#heading)
     const sticker = this.#stickers.find((one) => one.dataset.leadSticker === coming.name)
 
     if (sticker) wake(sticker)
 
-    const run = fill.animate(
-      { translate: ['-100% 0', '0 0'] },
-      { duration: CYCLE_MS, easing: 'linear', fill: 'forwards' },
-    )
+    const run = ring.animate({ strokeDashoffset: [100, 0] }, { duration: CYCLE_MS, easing: 'linear', fill: 'forwards' })
 
     this.#cycle = { stage: 'running', run }
     run.finished.then(

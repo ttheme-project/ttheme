@@ -8,7 +8,7 @@ Run `ttheme` on its own. It opens Preview, where the tab shows every palette you
 installed as the cursor lands on it, so you choose by looking.
 
 ```screen title="ttheme"
- >ω   Preview   Browse   Config   ⇥ Browse  ◆ izumi-konata  Lucky☆Star
+ >ω   Preview  Browse  Config        ◆ izumi-konata  Lucky☆Star
  Preview (2/2)         work / A-Z
  ╭───────────────────────────────╮     ╭─ Picture ──────────────────────────────────────╮
  │ ⌕ Search… e.g. kita-ikuyo |…  │     │   Pictures                                 0/0 │
@@ -32,7 +32,7 @@ installed as the cursor lands on it, so you choose by looking.
                                        │    Preview palette                             │
                                        ╰────────────────────────────────────────────────╯
                                             Apply   saves and uses it in this tab
-  PREVIEW   ↩ edit   ⇧ + ↩ apply   ⌥ + c Config   ? keys                       ⎋ cancel
+  PREVIEW   enter edit   ⇧enter apply   ⌥C Config   tab switch   ? keys
 ```
 
 - `↑` `↓` move, and the tab shows each palette the moment the cursor lands on it.

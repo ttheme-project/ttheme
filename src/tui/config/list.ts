@@ -96,6 +96,12 @@ export class Settings implements Listing {
       return
     }
 
+    if (step === -1 && this.shown[this.focus - 1]?.section === here) {
+      this.reach(here)
+
+      return
+    }
+
     const at = sections.indexOf(here)
     const to = sections[(at + step + sections.length) % sections.length]
 

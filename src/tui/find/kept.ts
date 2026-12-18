@@ -1,6 +1,6 @@
 import { existsSync, statSync } from 'node:fs'
-import type { Credit, Post, Site } from '../../core/booru-terms.ts'
-import { credit, fileOf, LENDER, mates, postKey, uncredited } from '../../core/booru.ts'
+import type { Post, Site } from '../../core/booru-terms.ts'
+import { fileOf, LENDER, mates } from '../../core/booru.ts'
 import { shelfOf } from '../../core/commons.ts'
 import type { Manifest, PaletteEntry } from '../../core/manifest.ts'
 import { origins } from '../../pictures/backdrop.ts'
@@ -49,9 +49,7 @@ export class Kept {
   private readonly probed = new Map<string, Map<number, boolean>>()
   private readonly postOwners = new Map<string, Map<number, string>>()
   private readonly profiled = new Map<string, Map<string, Known>>()
-  private readonly creditsOf = new Map<string, Map<number, Credit>>()
   private readonly owners = new Map<string, Map<string, string[]>>()
-  private readonly crediting = new Map<number, Promise<void>>()
   private readonly inflight = new Map<string, Coming>()
   private readonly asking = new Map<string, Promise<void>>()
   readonly pace: Pace
@@ -92,11 +90,8 @@ export class Kept {
     }
 
     try {
-      const found = await this.net.locate(site, post, this.signal)
       const from = fileOf(site, post)
-
-      const alpha =
-        (found === undefined ? await this.net.headOf(from.site, from.url, this.signal) : found)?.alpha === true
+      const alpha = (await this.net.headOf(from.site, from.url, this.signal))?.alpha === true
 
       known.set(post.id, alpha)
 
@@ -108,24 +103,6 @@ export class Kept {
 
   owned(site: Site, id: number, owner: string): void {
     shelfIn(this.postOwners, site).set(id, owner)
-  }
-
-  credit(pick: Pick, signal: AbortSignal): Promise<void> {
-    const { site, post } = pick
-
-    if (!uncredited(site, post)) {
-      return Promise.resolve()
-    }
-
-    const key = postKey(site, post.id)
-    let job = this.crediting.get(key)
-
-    if (!job) {
-      job = this.credits(pick, signal).finally(() => this.crediting.delete(key))
-      this.crediting.set(key, job)
-    }
-
-    return job
   }
 
   links(names: readonly string[]): Record<string, string[]> {
@@ -141,7 +118,7 @@ export class Kept {
   }
 
   profile(pick: Pick, signal: AbortSignal): Promise<void> {
-    return this.credit(pick, signal).then(() => this.profiles(pick.post.named.artist, signal))
+    return this.profiles(pick.post.named.artist, signal)
   }
 
   async mateOwners(site: Site): Promise<Map<string, string[]>> {
@@ -292,27 +269,5 @@ export class Kept {
     }
 
     await Promise.all(names.flatMap((name) => this.asking.get(name) ?? []))
-  }
-
-  private async credits({ site, post }: Pick, signal: AbortSignal): Promise<void> {
-    const known = shelfIn(this.creditsOf, site)
-    let found = known.get(post.id)
-
-    if (!found) {
-      try {
-        found = await this.net.fetchCredits(site, post.id, signal)
-      } catch {
-        return
-      }
-
-      if (!found?.owner) {
-        return
-      }
-
-      known.set(post.id, found)
-    }
-
-    credit(post, found)
-    this.credited()
   }
 }

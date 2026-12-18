@@ -27,7 +27,7 @@ import type { Boards } from './boards.ts'
 import { LinkKeys } from './credits.ts'
 import type { Kept } from './kept.ts'
 import type { Paint } from './paint.ts'
-import { type Grid, heldPath, type Net, origPath, previewPath, reason } from './session.ts'
+import { type Grid, heldPath, origPath, previewPath, reason } from './session.ts'
 import type { Settings } from './settings.ts'
 import type { Thumbs } from './thumbs.ts'
 import { TryKeys } from './try.ts'
@@ -99,7 +99,6 @@ interface Host {
   blurring: number
   scratch: string
   signal: AbortSignal
-  net: Net
   renders: Renderer
   kept: Kept
   paint: Paint
@@ -149,7 +148,6 @@ export class Trial {
   private readonly blurring: number
   private readonly scratch: string
   private readonly signal: AbortSignal
-  private readonly net: Net
   private readonly renders: Renderer
   private readonly kept: Kept
   private readonly paint: Paint
@@ -174,7 +172,6 @@ export class Trial {
     this.blurring = host.blurring
     this.scratch = host.scratch
     this.signal = host.signal
-    this.net = host.net
     this.renders = host.renders
     this.kept = host.kept
     this.paint = host.paint
@@ -498,7 +495,7 @@ export class Trial {
     const view = this.view
     const { site } = pick
     const { signal } = job.control
-    const source = await this.sourceOf(pick, signal)
+    const source = await this.sourceOf(pick)
     const { path } = source
     const fetching: Work = { step: 'fetch', key: tile.key, got: 0, size: 0 }
 
@@ -624,9 +621,8 @@ export class Trial {
     return undefined
   }
 
-  private async sourceOf(pick: Pick, signal: AbortSignal): Promise<Source> {
+  private async sourceOf(pick: Pick): Promise<Source> {
     const { site, post } = pick
-    await this.net.locate(site, post, signal)
     const version = need(rendition(post), 'a small enough copy of the post')
     const own = fileOf(site, post, version)
 
@@ -947,7 +943,7 @@ export class Trial {
 
       const { site, post } = pick
       this.prefetching++
-      void this.sourceOf(pick, this.signal)
+      void this.sourceOf(pick)
         .then(async (source) => {
           const { path } = source
           await this.kept.cached(source.site, path, source.url, undefined, tile.key)

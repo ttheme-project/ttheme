@@ -5,7 +5,7 @@ import type { Post, Site } from '../../core/booru-terms.ts'
 import { Boards } from './boards.ts'
 import type { Stage, Tile } from './types.ts'
 
-const [ONE, TWO] = SITES.filter((site) => !site.account?.needed) as [Site, Site]
+const [ONE, TWO] = SITES.filter((site) => !site.account) as [Site, Site]
 
 function postOf(site: Site, id: number): Post {
   return {

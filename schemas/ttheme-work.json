@@ -24,7 +24,7 @@
       "description": "A site ttheme find searches",
       "anyOf": [
         {
-          "enum": ["danbooru", "konachan", "yande", "zerochan"]
+          "enum": ["danbooru", "konachan", "yande"]
         },
         {
           "type": "string"
@@ -89,7 +89,7 @@
             "uniqueItems": true
           },
           "sites": {
-            "description": "The character's tag on sites that name it otherwise, which find searches there in place of the danbooru tag: one tag, or a list find searches together (two on danbooru, any number on konachan and yande.re, one on zerochan); an empty list skips the site",
+            "description": "The character's tag on sites that name it otherwise, which find searches there in place of the danbooru tag: one tag, or a list find searches together (two on danbooru, any number on konachan and yande.re); an empty list skips the site",
             "type": "object",
             "propertyNames": {
               "$ref": "#/definitions/site"

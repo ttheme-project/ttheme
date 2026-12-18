@@ -1,4 +1,5 @@
 import pkg from '../../package.json' with { type: 'json' }
+import { isRecord } from './record.ts'
 
 export const PAGE = 100
 export const MAX_PIXELS = 25_000_000
@@ -30,71 +31,104 @@ export const KIND_TAGS: Record<Kind, Set<string>> = {
 export const FREE = /^(?:rating|score|width|height|filetype|dimension):/
 export const MOEBOORU: Record<Rating, string> = { safe: 's', questionable: 'q', explicit: 'e' }
 
-export const ZEROCHAN_FILES = 'https://static.zerochan.net'
-export const ZEROCHAN_SAMPLES = 'https://s1.zerochan.net'
 export const AGENT = `kecan0406/ttheme/${pkg.version} (+${pkg.homepage})`
 
 export function setting(key: string): string | undefined {
   return typeof process === 'undefined' ? undefined : process.env[key]
 }
 
+export const OFF = 'off'
+
+export type Wanted = { id: string } | { name: string }
+
+export interface Who {
+  id: string
+  name: string
+  joined: string
+}
+
 export interface Account {
   setting: string
   label: string
   about: string
-  needed: boolean
   wants: string
   field: string
   ask: string
   unread: string
+  notId: string
   profile(origin: string): string
   read(raw: string | undefined): string
+  want(typed: string): Wanted | undefined
+  whoUrl(origin: string, wanted: Wanted): string
+  who(text: string): Who | undefined
   sign(agent: string, value: string): string
+}
+
+function userId(typed: string): string | undefined {
+  const id = /^\d+$/.test(typed) ? typed : /\/users\/(\d+)(?:[/?#.]|$)/.exec(typed)?.[1]
+
+  return id && Number(id) > 0 ? String(Number(id)) : undefined
+}
+
+function whoOf(raw: unknown): Who | undefined {
+  const user: unknown = Array.isArray(raw) ? raw[0] : raw
+
+  if (!isRecord(user) || typeof user.id !== 'number' || typeof user.name !== 'string') {
+    return undefined
+  }
+
+  return {
+    id: String(user.id),
+    name: user.name,
+    joined: typeof user.created_at === 'string' ? user.created_at.slice(0, 4) : '',
+  }
 }
 
 export const DANBOORU_ACCOUNT: Account = {
   setting: 'TTHEME_FIND_DANBOORU_USER',
   label: 'Danbooru ID',
-  about: 'Your danbooru user number or profile link (danbooru needs it)',
-  needed: true,
+  about: 'Your danbooru user number, which danbooru needs, or off to leave danbooru out',
   wants: 'your user id',
-  field: 'User id',
-  unread: 'Not a user number or a profile link',
-  ask: 'Paste your user number or your profile’s address.',
+  field: 'Account',
+  unread: 'Not a username, a number or a profile link',
+  notId: 'Not a user number, a profile link or off',
+  ask: 'danbooru asks each request to carry your user id. Type your username, number or profile.',
   profile: (origin) => `${origin}/profile`,
   read: (raw) => {
     const typed = (raw ?? '').trim()
-    const id = /^\d+$/.test(typed) ? typed : /\/users\/(\d+)(?:[/?#.]|$)/.exec(typed)?.[1]
 
-    return id && Number(id) > 0 ? String(Number(id)) : ''
+    return typed === OFF ? OFF : (userId(typed) ?? '')
   },
+  want: (raw) => {
+    const typed = raw.trim()
+    const id = userId(typed)
+    const name = typed.replace(/\s+/g, '_')
+
+    return id ? { id } : /^[^/?#&]{2,100}$/u.test(name) ? { name } : undefined
+  },
+  whoUrl: (origin, wanted) => {
+    const only = 'id,name,created_at'
+
+    return 'id' in wanted
+      ? `${origin}/users/${wanted.id}.json?${new URLSearchParams({ only })}`
+      : `${origin}/users.json?${new URLSearchParams({ 'search[name]': wanted.name, only, limit: '1' })}`
+  },
+  who: (text) => whoOf(JSON.parse(text)),
   sign: (agent, value) => `${agent}; user #${value}`,
 }
 
-export const ZEROCHAN_ACCOUNT: Account = {
-  setting: 'TTHEME_FIND_ZEROCHAN_USER',
-  label: 'Zerochan username',
-  about: 'Your zerochan username, which zerochan asks for',
-  needed: false,
-  wants: 'your username',
-  field: 'Username',
-  unread: 'Not a username zerochan takes',
-  ask: 'zerochan asks every request to carry your username. Log in and type the name you log in with.',
-  profile: (origin) => `${origin}/login`,
-  read: (raw) => {
-    const typed = (raw ?? '').trim()
-
-    return /^[\x21-\x7e](?:[\x20-\x7e]{0,62}[\x21-\x7e])?$/.test(typed) ? typed : ''
-  },
-  sign: (agent, value) => `${agent} - ${value}`,
-}
-
 export function accountOf(site: Site): string {
-  return site.account ? site.account.read(setting(site.account.setting)) : ''
+  const value = site.account ? site.account.read(setting(site.account.setting)) : ''
+
+  return value === OFF ? '' : value
 }
 
 export function unsigned(site: Site): boolean {
-  return site.account?.needed === true && !accountOf(site)
+  return site.account !== undefined && !accountOf(site)
+}
+
+export function undecided(site: Site): boolean {
+  return site.account !== undefined && !site.account.read(setting(site.account.setting))
 }
 
 export function wantedAccount(error: unknown): string | undefined {
@@ -167,7 +201,6 @@ export interface Site {
   scored: boolean
   ansi: number
   account?: Account
-  missing?: number
   ratings: Record<Rating, Set<string>>
   rate(levels: readonly Rating[]): string
   narrow(filters: Narrow): string[]
@@ -177,8 +210,5 @@ export interface Site {
   pageUrl(id: number): string
   parse(text: string): Post[]
   count(text: string): number
-  guesses?(post: Post): string[]
-  counts?(tags: string): boolean
   uploadedBy?(owner: string): string
-  credits?(page: string): Credit
 }

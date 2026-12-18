@@ -70,8 +70,7 @@ test('a work refuses a lead outside it, a character listed twice and a bad id', 
 
   assert.throws(() => readWork('w.toml', 'name = "E"\n[[character]]\nid = "Wren"', 'starfall'), /lowercase/)
   assert.throws(
-    () =>
-      readWork('w.toml', 'name = "E"\n[[character]]\nid = "wren"\nsites = { zerochan = "Wren.Starfall" }', 'starfall'),
+    () => readWork('w.toml', 'name = "E"\n[[character]]\nid = "wren"\nsites = { yande = "wren_starfall" }', 'starfall'),
     /character\[0\]\.sites renames character\[0\]\.danbooru per site, so it needs character\[0\]\.danbooru/,
   )
   assert.throws(() => readWork('w.toml', 'native = "E"', 'starfall'), /name must be a non-empty string/)
@@ -106,7 +105,6 @@ test("sites renames a character's tag per site, as one tag or a list, and an emp
   assert.throws(() => readSites('x.toml', 'sites', { danbooru: ['a', 'b', 'c'] }), /takes 2 tags at most/)
   assert.throws(() => readSites('x.toml', 'sites', { gelbooru: 'x' }), /not a find site/)
   assert.throws(() => readSites('x.toml', 'sites', { yande: 'two words' }), /one tag or a list/)
-  assert.throws(() => readSites('x.toml', 'sites', { zerochan: ['a', 'b'] }), /takes one tag/)
   assert.deepEqual(readSites('x.toml', 'sites', { gelbooru: 'x', yande: 'y' }, true), { yande: ['y'] })
 })
 

@@ -78,7 +78,7 @@ function tileOf(id: number): Tile {
   }
 }
 
-function bench(ids: number[], locate: () => Promise<undefined> = async () => undefined) {
+function bench(ids: number[], cached: () => Promise<number> = async () => 1024) {
   const tune = { size: 'fill' as const, at: 3, opacity: 0.18 }
   const picks = ids.map((id): Pick => ({ site: LOCAL, post: postOf(id) }))
   const asked = inbox<Asked>()
@@ -136,14 +136,13 @@ function bench(ids: number[], locate: () => Promise<undefined> = async () => und
     blurring: 0,
     scratch: mkdtempSync(join(tmpdir(), 'ttheme-trial-')),
     signal: new AbortController().signal,
-    net: { locate } as never,
     renders: {
       run: (job: Asked['job']) => new Promise((done) => asked.put({ job, done })),
     } as never,
     kept: {
       letGo: () => {},
       profile: async () => {},
-      cached: async () => 1024,
+      cached,
       transparent: async () => true,
     } as never,
     paint: { draw: () => drawn.put(true), flush: () => {} } as never,

@@ -116,7 +116,7 @@ export const EVERY_SETTING: readonly Setting[] = [
             choices: [],
             entry: 'text' as const,
             read: site.account.read,
-            unread: site.account.unread,
+            unread: site.account.notId,
             advanced: true,
           },
         ]
@@ -237,10 +237,8 @@ export class Settings {
     }
   }
 
-  open(advanced: boolean, name?: string): void {
-    const named = SETTINGS.findIndex((setting) => setting.name === name)
-    const at = named >= 0 && Boolean(SETTINGS[named]?.advanced) === advanced ? named : undefined
-    this.view.panel = { at: at ?? pageOf(this.view.settings, advanced)[0] ?? 0, advanced }
+  open(advanced: boolean): void {
+    this.view.panel = { at: pageOf(this.view.settings, advanced)[0] ?? 0, advanced }
     this.recount()
   }
 
@@ -528,10 +526,6 @@ export class Settings {
 
         if (!plan) {
           return { site: site.name, count: 0 }
-        }
-
-        if (site.counts && !site.counts(plan.tags)) {
-          return { site: site.name }
         }
 
         try {

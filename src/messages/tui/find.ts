@@ -16,8 +16,32 @@ export function wantsAccount(site: string, wants: string): string {
   return `${site} wants ${wants}, a sets it`
 }
 
-export function accountTitle(site: string, wants: string): string {
-  return `${site} wants ${wants}`
+export function accountTitle(site: string): string {
+  return `Connect ${site}`
+}
+
+export function lookingUp(site: string): string {
+  return `Looking on ${site}…`
+}
+
+export function foundWho(id: string, joined: string): string {
+  return `#${id}${joined ? `  joined ${joined}` : ''}`
+}
+
+export function noneNamed(site: string, name: string): string {
+  return `No ${site} account is named ${name}`
+}
+
+export function noneNumbered(site: string, id: string): string {
+  return `No ${site} account has number ${id}`
+}
+
+export function lookupWalled(site: string): string {
+  return `${site} stops the lookup, paste your number or profile link`
+}
+
+export function forgotName(): string {
+  return 'Forgot your name?'
 }
 
 export function noPost(site: string, id: number): string {
@@ -58,14 +82,6 @@ export function tagCount(site: string, count: number, left: string): string {
 
 export function orsNames(site: string): string {
   return `${site} ORs the names, so cutouts are told by the file`
-}
-
-export function keepsNoScore(site: string): string {
-  return `${site} keeps no score`
-}
-
-export function fileTypeOnlyWhereHeld(site: string): string {
-  return `${site} names a file type only where danbooru holds the file`
 }
 
 export function noCredit(): string {

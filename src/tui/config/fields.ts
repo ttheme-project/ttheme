@@ -45,7 +45,6 @@ const SECTION_OF: Record<Name, Section> = {
   TTHEME_NAME_LOOKUP: 'network',
   TTHEME_FIND_SITES: 'sites',
   TTHEME_FIND_DANBOORU_USER: 'sites',
-  TTHEME_FIND_ZEROCHAN_USER: 'sites',
   TTHEME_FIND_RATING: 'filters',
   TTHEME_FIND_BLOCK: 'filters',
   TTHEME_FIND_HIDE: 'filters',

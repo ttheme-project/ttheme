@@ -96,7 +96,7 @@ A palette may name posts by number, with how to frame them:
 
 ```toml
 [[palette.picture]]
-site = "yande"          # danbooru, konachan, yande or zerochan
+site = "yande"          # danbooru, konachan or yande
 id = 825034             # the post's number on that site — never a URL
 size = 60               # optional: "fill" (the default) or a percentage, 20-999
 position = "center"     # optional: top-left … bottom-right, top-right by default

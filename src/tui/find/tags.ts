@@ -372,8 +372,6 @@ export class Tags {
         ...(dropped.length > 0 ? [say.tagBudget(site.name, site.tagBudget, dropped.join(' '))] : []),
         ...(left.length > 0 ? [say.tagCount(site.name, names.length, left.join(' '))] : []),
         ...(clash ? [say.orsNames(site.name)] : []),
-        ...(view.narrow.score > 0 && !site.scored ? [say.keepsNoScore(site.name)] : []),
-        ...(view.narrow.png && site.guesses ? [say.fileTypeOnlyWhereHeld(site.name)] : []),
       ],
     }
   }

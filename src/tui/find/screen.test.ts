@@ -38,7 +38,7 @@ test('transmit sends the picture itself, in chunks, to a terminal that reads no 
 function viewOf(over: Partial<FindView> = {}): FindView {
   const row = (label: string, choices: string[], extra: Partial<Row> = {}): Row => ({
     label,
-    about: 'Posts scored at least this — danbooru, konachan and yande.re; zerochan keeps no score',
+    about: 'Posts scored at least this, every site filters by it',
     choices,
     value: choices.join(' '),
     default: choices.join(' '),
@@ -84,7 +84,7 @@ function viewOf(over: Partial<FindView> = {}): FindView {
         entry: 'number',
         advanced: true,
       }),
-      row('Sites', ['danbooru', 'konachan', 'yande.re', 'zerochan'], { multi: {}, advanced: true }),
+      row('Sites', ['danbooru', 'konachan', 'yande.re'], { multi: {}, advanced: true }),
       row('Hide', ['comic', 'monochrome', 'sketch', 'chibi'], { multi: { none: 'none' }, advanced: true }),
     ],
     panel: { at: 0, advanced: false },

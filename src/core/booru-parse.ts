@@ -1,5 +1,4 @@
-import { type Credit, EXPOSED, type Named, type Post, type Rendition, ZEROCHAN_SAMPLES } from './booru-terms.ts'
-import { need } from './need.ts'
+import type { Named, Post, Rendition } from './booru-terms.ts'
 import { isRecord } from './record.ts'
 
 export function absolute(url: string): string {
@@ -161,105 +160,6 @@ export function parseDanbooru(text: string): Post[] {
         .sort((a, b) => b.width * b.height - a.width * a.height),
     })
   })
-}
-
-function zerochanTag(name: string): string {
-  return name.toLowerCase().replace(/\s+/g, '_')
-}
-
-function zerochanTags(raw: unknown): string[] {
-  return (Array.isArray(raw) ? raw : []).map((tag) => zerochanTag(textOf(tag)))
-}
-
-function sampleName(tag: unknown): string {
-  return (
-    textOf(tag)
-      .replace(/[^0-9a-z]+/gi, '.')
-      .replace(/^\.+|\.+$/g, '') || 'zerochan'
-  )
-}
-
-export function parseZerochan(text: string): Post[] {
-  const body = text.trim()
-  const parsed: unknown = body ? JSON.parse(body) : {}
-  const raw: Record<string, unknown> = isRecord(parsed) ? parsed : {}
-  const items = Array.isArray(raw.items) ? raw.items.filter(isRecord) : raw.id ? [raw] : []
-
-  return items.flatMap((item): Post[] => {
-    const id = Number(item.id)
-
-    if (!id) {
-      return []
-    }
-
-    const tags = zerochanTags(item.tags)
-    const file = absolute(textOf(item.full))
-
-    return [
-      {
-        id,
-        width: Number(item.width) || 0,
-        height: Number(item.height) || 0,
-        file,
-        ext: extension(file),
-        preview: `${ZEROCHAN_SAMPLES}/${sampleName(item.tag ?? item.primary)}.600.${id}.jpg`,
-        owner: '',
-        score: 0,
-        rating: tags.some((tag) => EXPOSED.nudity.has(tag)) ? 'q' : 'g',
-        md5: textOf(item.md5 ?? item.hash),
-        source: textOf(item.source),
-        tags,
-        named: { artist: [], character: [], copyright: [] },
-        solo: tags.includes('solo'),
-        family: 0,
-        smaller: [],
-      },
-    ]
-  })
-}
-
-const ZEROCHAN_ROLES = new Map<string, keyof Named>([
-  ['mangaka', 'artist'],
-  ['studio', 'artist'],
-  ['character', 'character'],
-  ['series', 'copyright'],
-  ['game', 'copyright'],
-])
-
-function unescaped(text: string): string {
-  return text.replace(/&(?:#(\d+)|amp|quot|apos|lt|gt);/g, (entity, code: string | undefined) =>
-    code
-      ? Number(code) <= 0x10ffff
-        ? String.fromCodePoint(Number(code))
-        : entity
-      : ({ '&amp;': '&', '&quot;': '"', '&apos;': "'", '&lt;': '<', '&gt;': '>' }[entity] ?? entity),
-  )
-}
-
-export function parseZerochanPage(html: string): Credit {
-  const named: Named = { artist: [], character: [], copyright: [] }
-
-  for (const [, kind, tag] of html.matchAll(/<li class="([a-z]+)[^">]{0,64}"[^>]{0,256}\bdata-tag="([^"]*)"/g)) {
-    const role = ZEROCHAN_ROLES.get(need(kind, 'the kind of a tag'))
-    const name = zerochanTag(unescaped(need(tag, 'the name of a tag')))
-
-    if (role && !named[role].includes(name)) {
-      named[role].push(name)
-    }
-  }
-
-  const posted = day(/"datePublished":\s*"([^"]+)"/.exec(html)?.[1])
-
-  return {
-    named,
-    source: '',
-    owner: unescaped(/\buploader = \{\s*name: '([^']*)'/.exec(html)?.[1] ?? ''),
-    ...(posted ? { posted } : {}),
-  }
-}
-
-export function parseZerochanCount(text: string): number {
-  return Number(/Zerochan has ([\d,]+) /.exec(text)?.[1]?.replace(/,/g, '') ?? 0)
 }
 
 export interface Suggestion {

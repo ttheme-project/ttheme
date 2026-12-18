@@ -1,5 +1,5 @@
 import { escapeHtml, type PropsWithChildren } from '@kitajs/html'
-import { ArrowUp, ChevronDown, ChevronLeft, ChevronRight, Menu, TableOfContents } from 'lucide'
+import { ArrowUp, ChevronDown, ChevronLeft, ChevronRight, Info, Menu, TableOfContents } from 'lucide'
 import { siGithub } from 'simple-icons'
 import { Button, LinkButton } from '@/components/ui/button'
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@/components/ui/collapsible'
@@ -9,7 +9,7 @@ import { RowLink } from '@/components/ui/row'
 import { SearchField } from '@/components/ui/search-field'
 import { type DocLink, DOCS, DOCS_HOME, DOCS_PATH, REPOSITORY } from '@/lib/docs'
 import type { Facts } from '@/lib/facts'
-import { BrandIcon, Icon } from '@/lib/icons'
+import { BrandIcon, Icon, NewTab } from '@/lib/icons'
 import type { Heading } from '@/lib/markdown'
 import { DocGroupIcon } from './doc-group-icon'
 import { GLASS } from './glass'
@@ -145,6 +145,46 @@ export function TocDetails({ toc }: { toc: Heading[] }) {
   )
 }
 
+function DocsNotice({ path }: { path: string }) {
+  return (
+    <aside
+      aria-labelledby="docs-notice"
+      class="flex items-start gap-3 rounded-xl border border-primary/35 bg-accent px-5 py-4"
+    >
+      <Icon node={Info} class="mt-0.75 size-5 flex-none text-primary" />
+      <div class="grid max-w-[72ch] gap-1">
+        <p id="docs-notice" class="font-display text-display-sm font-black text-balance">
+          Thanks for your interest in ttheme!
+        </p>
+        <div class="text-base text-pretty text-foreground">
+          <p>
+            These docs <strong class="font-semibold">haven't been properly reviewed yet</strong>, so some of them may be
+            hard to follow.
+          </p>
+          <p>
+            I know much of the writing is still <strong class="font-semibold">AI slop</strong>, and I'm doing my best to
+            make it a good read.
+          </p>
+          <p>
+            If you'd like to help with the docs, <strong class="font-semibold">you're always welcome!</strong>
+          </p>
+        </div>
+        <p class="mt-1 text-base">
+          <a
+            href={`${REPOSITORY}/issues/new?template=docs.yml&page=${encodeURIComponent(path)}`}
+            target="_blank"
+            rel="noopener"
+            class="rounded-sm font-semibold whitespace-nowrap text-foreground underline underline-offset-4 outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Help with the Docs
+            <NewTab class="ml-1 inline-block size-3.5 align-middle" />
+          </a>
+        </p>
+      </div>
+    </aside>
+  )
+}
+
 function Step({ link, rel }: { link: DocLink; rel: 'prev' | 'next' }) {
   return (
     <a
@@ -205,6 +245,7 @@ export function DocsFrame({
             id="content"
             class="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6 rounded-3xl border border-border bg-card p-4 text-card-foreground shadow-md docs-side:p-6 docs-wide:p-8"
           >
+            <DocsNotice path={path} />
             {children}
             <footer class="grid gap-3 pt-3">
               {prev || next ? (

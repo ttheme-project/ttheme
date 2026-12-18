@@ -21,6 +21,8 @@ Every issue starts from a form:
   happened (`npx ttheme@latest info` when ttheme is not set up or
   `init` failed), and any error text, or what `TTHEME_DEBUG=1 ttheme …` prints.
 - **Feature request** — the situation you are in, before any solution.
+- **Docs** — the page, and the part that was hard to follow, wrong or
+  missing something.
 - **Something else** — a question or a note.
 
 A work or a character the lists lack, or a picture of one, is asked for in

@@ -88,7 +88,6 @@ export interface PickerView {
   origin: Origin | null
   link: Link | null
   format: SlotFormat
-  where: boolean
 }
 
 const MOST_RATIO = 21
@@ -177,7 +176,6 @@ export function pickerOf(
   uses: number[],
   link: Link | null,
   format: SlotFormat,
-  where: boolean,
 ): PickerView {
   const from = origin[slot] as Hex
   const at = from === list[slot] ? null : lchIn(origin, from)
@@ -196,7 +194,6 @@ export function pickerOf(
       : null,
     link,
     format,
-    where,
   }
 }
 

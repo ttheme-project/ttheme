@@ -85,7 +85,6 @@ export const topicWords = {
     does: 'Switch the sample tab',
     more: 'The color under the cursor is underlined where the sample uses it',
   },
-  dim: { does: 'Dim what does not use this color' },
   inspect: {
     does: 'Inspect the sample',
     more: 'A click on the sample does the same and a second click or one elsewhere closes it, arrows move, enter goes to the color, esc goes back',

@@ -4,7 +4,6 @@ import {
   ChevronDown,
   Copy,
   Download,
-  Eye,
   FileCode,
   Image,
   Link,
@@ -756,18 +755,6 @@ export function Picker({ p, track, panes }: { p: PickerView; track: string; pane
       <div data-use class="grid gap-1">
         <Use s={s} panes={panes} />
       </div>
-      <Toggle
-        pressed={p.where}
-        data-where
-        class="group/where flex h-10 items-center gap-2.5 rounded-lg border border-border px-3 text-left text-sm font-medium outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <Icon node={Eye} class="size-4 text-muted-foreground" />
-        Show where it's used
-        <span
-          aria-hidden="true"
-          class="relative ml-auto h-4.5 w-7.5 flex-none rounded-full bg-input transition-colors after:absolute after:top-0.5 after:left-0.5 after:size-3.5 after:rounded-full after:bg-card after:shadow-sm after:transition-transform group-data-pressed/where:bg-primary group-data-pressed/where:after:translate-x-3"
-        />
-      </Toggle>
       <div data-picker-actions class="flex flex-wrap gap-1.5 empty:hidden">
         <PickerActions p={p} />
       </div>

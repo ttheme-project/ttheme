@@ -2,7 +2,6 @@ import {
   joints,
   type Layout,
   layoutOf,
-  lights,
   paneLines,
   tabNames,
   type Tile,
@@ -50,7 +49,7 @@ export function contentRows(
         const sgr = p.color
           ? here
             ? `${base}${p.bg(c.foreground)}${p.fg(c.background)}`
-            : `${base}${roleSgr(p, c, part.role, usesSlot(part.role, slot))}${e.where && !lights(part.role, slot) ? open('dim') : ''}`
+            : `${base}${roleSgr(p, c, part.role, usesSlot(part.role, slot))}`
           : ''
 
         return {

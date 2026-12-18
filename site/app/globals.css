@@ -3157,7 +3157,6 @@ label:has(> input:checked) [data-slot='tab-mark'],
 .mock .r {
   display: inline-block;
   vertical-align: top;
-  transition: opacity 0.2s;
 }
 
 .mock .r:not([data-blank]) {
@@ -3188,29 +3187,6 @@ label:has(> input:checked) [data-slot='tab-mark'],
   bottom: -5px;
   border-width: 0 1px 1px 0;
   background: var(--popover);
-}
-
-.mock[data-lit='0'] .r:not([data-t='0'], [data-g='0']),
-.mock[data-lit='1'] .r:not([data-t='1'], [data-g='1']),
-.mock[data-lit='2'] .r:not([data-t='2'], [data-g='2']),
-.mock[data-lit='3'] .r:not([data-t='3'], [data-g='3']),
-.mock[data-lit='4'] .r:not([data-t='4'], [data-g='4']),
-.mock[data-lit='5'] .r:not([data-t='5'], [data-g='5']),
-.mock[data-lit='6'] .r:not([data-t='6'], [data-g='6']),
-.mock[data-lit='7'] .r:not([data-t='7'], [data-g='7']),
-.mock[data-lit='8'] .r:not([data-t='8'], [data-g='8']),
-.mock[data-lit='9'] .r:not([data-t='9'], [data-g='9']),
-.mock[data-lit='10'] .r:not([data-t='10'], [data-g='10']),
-.mock[data-lit='11'] .r:not([data-t='11'], [data-g='11']),
-.mock[data-lit='12'] .r:not([data-t='12'], [data-g='12']),
-.mock[data-lit='13'] .r:not([data-t='13'], [data-g='13']),
-.mock[data-lit='14'] .r:not([data-t='14'], [data-g='14']),
-.mock[data-lit='15'] .r:not([data-t='15'], [data-g='15']),
-.mock[data-lit='16'] .r:not([data-t='16'], [data-g='16']),
-.mock[data-lit='17'] .r:not([data-t='17'], [data-g='17']),
-.mock[data-lit='18'] .r:not([data-t='18'], [data-g='18']),
-.mock[data-lit='19'] .r:not([data-t='19'], [data-g='19']) {
-  opacity: 0.16;
 }
 
 .workspace {

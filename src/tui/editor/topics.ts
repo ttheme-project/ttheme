@@ -96,7 +96,6 @@ export function editorTopics(e: Editing): Topic[] {
     { group: g.link, keys: '=', ...w.snap },
     { group: g.view, keys: 'g', ...w.relations, ...when(true, 'g') },
     { group: g.view, keys: 'shift+←→', ...w.sampleTab },
-    { group: g.view, keys: 'w', ...w.dim, ...when(roomy, 'w') },
     { group: g.view, keys: 'i', ...w.inspect, ...when(roomy && plain, 'i') },
     { group: g.view, keys: 'm', ...w.changedOnly, ...when(roomy, 'm') },
     { group: g.view, keys: 'space', ...w.compare, ...when(true, ' ') },

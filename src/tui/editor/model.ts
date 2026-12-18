@@ -99,7 +99,6 @@ export class PaletteEditor {
   format: Format = 'hex'
   pic = true
   changedOnly = false
-  where = false
   size: { cols: number; rows: number } | undefined
   copied: Copying | undefined
   readonly startPictures: number
@@ -491,12 +490,11 @@ export class PaletteEditor {
       { name: 'page', keys: ['pgdn', 'pgup'], run: (key) => this.pageRow(key) },
       { name: 'normal', keys: ['left'], run: () => this.column(0) },
       { name: 'bright', keys: ['right'], run: () => this.column(1) },
-      { name: 'unbuilt', keys: ['i', 'm', 'w', 'x', 'I'], enabled: () => !this.roomy, run: () => this.unbuilt() },
+      { name: 'unbuilt', keys: ['i', 'm', 'x', 'I'], enabled: () => !this.roomy, run: () => this.unbuilt() },
       { name: 'inspect', keys: ['i'], run: () => this.inspector.start() },
       { name: 'link', keys: ['l'], run: () => this.linkKey() },
       { name: 'changed', keys: ['m'], run: () => this.toggleChanged() },
       { name: 'picture', keys: ['b'], run: () => this.togglePicture() },
-      { name: 'where', keys: ['w'], run: () => this.toggleWhere() },
       {
         name: 'export',
         keys: ['x'],
@@ -628,10 +626,6 @@ export class PaletteEditor {
 
   private togglePicture(): void {
     this.pic = !this.pic
-  }
-
-  private toggleWhere(): void {
-    this.where = !this.where
   }
 
   private openMenu(menu: Menu): boolean {

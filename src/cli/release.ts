@@ -26,7 +26,7 @@ import {
 } from '../messages/update.ts'
 import { writeAtomic } from '../store/edits.ts'
 import { readInstalled } from '../store/installed.ts'
-import { configHome, dataHome, homesOf, stateRoot, ttData } from '../store/paths.ts'
+import { dataHome, homesOf, stateRoot, ttData } from '../store/paths.ts'
 import { currentVersion } from '../store/versions.ts'
 import { settingValue } from '../store/wiring.ts'
 import { colorless } from '../terminals/osc.ts'
@@ -87,7 +87,7 @@ export function isNewer(latest: string, running: string): boolean {
 
 export function autoWanted(
   env: NodeJS.ProcessEnv = process.env,
-  setting: () => string = () => settingValue(configHome(), 'TTHEME_AUTO_UPDATE'),
+  setting: () => string = () => settingValue(homesOf(), 'TTHEME_AUTO_UPDATE'),
 ): boolean {
   const auto = env.TTHEME_AUTO_UPDATE ?? setting()
 

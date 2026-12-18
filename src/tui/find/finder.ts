@@ -109,8 +109,8 @@ export class Finder {
     this.visit = io.visit
     this.net = io.net
     const tone = backdropTone(entry)
-    const blurring = blurOf(homes.configHome)
-    const sticker = stickerOf(homes.configHome)
+    const blurring = blurOf(homes)
+    const sticker = stickerOf(homes)
     const values = settingValues(process.env)
     const read = (name: string) => need(values.get(name), 'the value of a find setting')
     const untuned: Tuning = { size: 'fill', at: TOP_RIGHT, opacity: tone.opacity }
@@ -172,7 +172,7 @@ export class Finder {
       details: false,
       tune: { ...untuned },
       untuned,
-      coloring: coloringFor(homes.configHome),
+      coloring: coloringFor(homes),
       sticker,
       stickerDefault: sticker,
       query: tag === '' ? { text: '' } : undefined,

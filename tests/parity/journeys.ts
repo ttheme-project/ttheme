@@ -41,7 +41,7 @@ export interface Probe {
   focus(tab: Tab): Promise<void>
   look(label: string, options: LookOptions): Promise<void>
   config(line: string): void
-  pin(dir: string, palette: string): void
+  pin(dir: string, palette: string, preset?: string): void
   pinHost(host: string, palette: string): void
   wire(terminal: 'ghostty'): Promise<Elsewhere>
   appear(mode: Mode): Promise<void>
@@ -903,6 +903,45 @@ export const JOURNEYS: Journey[] = [
       await p.back(b)
       await p.focus(a)
       await p.look('tuned', { want: 'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo' })
+    },
+  },
+  {
+    id: 'preset',
+    about:
+      'ttheme preset reaches every tab: one that never painted follows the preset’s default palette, a painted tab keeps its palette, new tabs open with it, and ttheme preset default puts the old one back',
+    async run(p) {
+      await p.cli('preset', 'outside')
+      await p.cli('default', 'hatsune-miku')
+      await p.cli('preset', 'default')
+      const a = await p.open()
+      const b = await p.open()
+      await p.type(b, 'ttheme use kita-ikuyo')
+      await p.type(b, 'ttheme preset outside')
+      await p.look('painted', { want: 'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo' })
+      await p.focus(a)
+      await p.look('unpainted', { want: 'ttheme-project@ttheme/vocaloid/hatsune-miku', unpainted: true })
+      await p.open()
+      await p.look('new', { want: 'ttheme-project@ttheme/vocaloid/hatsune-miku', unpainted: true })
+      await p.focus(a)
+      await p.type(a, 'ttheme preset default')
+      await p.look('back', { want: 'ttheme-project@ttheme/lucky-star/izumi-konata', unpainted: true })
+    },
+  },
+  {
+    id: 'preset-pin',
+    about:
+      'a tab in a folder only the preset pins wears that pin once ttheme preset switches to the preset, and the default palette once it switches back',
+    async run(p) {
+      await p.cli('preset', 'outside')
+      await p.cli('preset', 'default')
+      p.pin('work', 'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo', 'outside')
+      const a = await p.open()
+      await p.type(a, 'cd ~/work')
+      await p.look('default', { want: 'ttheme-project@ttheme/lucky-star/izumi-konata', unpainted: true })
+      await p.type(a, 'ttheme preset outside')
+      await p.look('pinned', { want: 'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo' })
+      await p.type(a, 'ttheme preset default')
+      await p.look('back', { want: 'ttheme-project@ttheme/lucky-star/izumi-konata', unpainted: true })
     },
   },
   {

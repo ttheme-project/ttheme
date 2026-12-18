@@ -25,6 +25,7 @@ import { OFFICIAL, publisherOf, slugOf } from '../core/theme.ts'
 import { unquotable } from '../messages/build.ts'
 import { edgeBlocked } from '../messages/images.ts'
 import { LOOK_SEP, lookParts } from '../store/looks.ts'
+import { DEFAULT_PRESET } from '../store/presets.ts'
 import { configTemplate, SETTING_NAMES, SHARED_SETTINGS } from '../store/wiring.ts'
 import { detectZsh } from '../terminals/emit/detect.ts'
 import { WARP_AFTER, WARP_PICTURED, warpPictureLines } from '../terminals/emit/warp.ts'
@@ -44,6 +45,7 @@ interface ZshContext {
   asked?: readonly string[]
   untuned?: readonly PaletteEntry[]
   startup?: string
+  preset?: string
   terminals?: readonly string[]
   layer?: Readonly<Record<string, string>>
   tuned?: readonly string[]
@@ -117,6 +119,7 @@ export function shellTables(palettes: PaletteEntry[], works: readonly Work[], co
     asked = [],
     untuned = [],
     startup,
+    preset = DEFAULT_PRESET,
     terminals = [],
     layer = {},
     tuned = [],
@@ -213,6 +216,8 @@ export function shellTables(palettes: PaletteEntry[], works: readonly Work[], co
     '',
     ...version,
     `typeset -g TTHEME_STARTUP=${startup ?? ''}`,
+    '# the preset on, whose config.zsh and pins every tab reads: default is the ones in ~/.config/ttheme itself',
+    `typeset -g TTHEME_PRESET=${preset}`,
     `typeset -g TTHEME_OFFICIAL=${OFFICIAL}`,
     `typeset -g TTHEME_STARTUP_OTHER="${first?.other ? specOf(first.other) : ''}"`,
     `typeset -g TTHEME_STARTUP_LABEL="${first ? label(first) : ''}" TTHEME_STARTUP_SHELF="${first ? shelf(first) : ''}"`,

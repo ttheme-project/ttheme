@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import type { Coloring } from '../core/backdrop-tone.ts'
 import { type Mode, type Setting, SETTINGS } from '../core/mode.ts'
 import { readAppearance } from './appearance.ts'
+import { configPath, type PresetHomes } from './presets.ts'
 
 export const BLOCK_BEGIN = '# ttheme begin'
 export const BLOCK_END = '# ttheme end'
@@ -238,11 +238,11 @@ export const SHARED_SETTINGS: readonly (keyof typeof CONFIG_SETTINGS)[] = [
 
 const BLUR_MOST = 8
 
-export function settingValue(configHome: string, name: keyof typeof CONFIG_SETTINGS): string {
+export function settingValue(homes: PresetHomes, name: keyof typeof CONFIG_SETTINGS, preset?: string): string {
   let text = ''
 
   try {
-    text = readFileSync(join(configHome, 'ttheme', 'config.zsh'), 'utf8')
+    text = readFileSync(configPath(homes, preset), 'utf8')
   } catch {}
 
   const raw = new RegExp(String.raw`^: \$\{${name}:=([^}\n]*)\}`, 'm').exec(text)?.[1] ?? CONFIG_SETTINGS[name].default
@@ -250,30 +250,30 @@ export function settingValue(configHome: string, name: keyof typeof CONFIG_SETTI
   return raw.replace(/^(["'])(.*)\1$/, '$2')
 }
 
-export function blurOf(configHome: string): number {
-  const value = Number(settingValue(configHome, 'TTHEME_BG_BLUR'))
+export function blurOf(homes: PresetHomes): number {
+  const value = Number(settingValue(homes, 'TTHEME_BG_BLUR'))
 
   return Number.isFinite(value) ? Math.min(BLUR_MOST, Math.max(0, value)) : 0
 }
 
-export function stickerOf(configHome: string): boolean {
-  return settingValue(configHome, 'TTHEME_BG_STICKER') !== 'off'
+export function stickerOf(homes: PresetHomes): boolean {
+  return settingValue(homes, 'TTHEME_BG_STICKER') !== 'off'
 }
 
-export function modeSetting(configHome: string): Setting {
-  const value = settingValue(configHome, 'TTHEME_MODE')
+export function modeSetting(homes: PresetHomes, preset?: string): Setting {
+  const value = settingValue(homes, 'TTHEME_MODE', preset)
 
   return SETTINGS.find((setting) => setting === value) ?? (value === 'auto' ? 'system' : 'dark')
 }
 
-export function modeFor(configHome: string): Mode {
-  const setting = modeSetting(configHome)
+export function modeFor(homes: PresetHomes): Mode {
+  const setting = modeSetting(homes)
 
   return setting === 'system' ? (readAppearance() ?? 'dark') : setting
 }
 
-export function coloringFor(configHome: string): Coloring {
-  return settingValue(configHome, 'TTHEME_BG_COLORS') === 'original' ? 'original' : 'tone'
+export function coloringFor(homes: PresetHomes): Coloring {
+  return settingValue(homes, 'TTHEME_BG_COLORS') === 'original' ? 'original' : 'tone'
 }
 
 export function configTemplate(): string {

@@ -499,7 +499,7 @@ export async function runEdit(name: string): Promise<number> {
 
   const shelf = shelfFor(homes, full)
   const listed = new Set((theme.pictures ?? []).map((picture) => imageKey(picture)))
-  const mode = modeFor(homes.configHome)
+  const mode = modeFor(homes)
   const table = mode === modeOf(theme) ? 'colors' : `colors.${mode}`
   const shade = table === 'colors' ? theme : (theme.other ?? mirror(theme))
 

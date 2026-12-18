@@ -305,10 +305,10 @@ test('the blur comes from config.zsh itself, commented out meaning the default a
     mkdirSync(join(home, 'ttheme'), { recursive: true })
     writeFileSync(join(home, 'ttheme', 'config.zsh'), text)
 
-    return blurOf(home)
+    return blurOf(homesOf({ XDG_CONFIG_HOME: home, XDG_STATE_HOME: join(home, 'state') }))
   }
 
-  assert.equal(blurOf(join(home, 'nowhere')), 0)
+  assert.equal(blurOf(homesOf({ XDG_CONFIG_HOME: join(home, 'nowhere'), XDG_STATE_HOME: join(home, 'state') })), 0)
   assert.equal(at(configFile('')), 0)
   assert.equal(at(withSetting(configFile(''), 'TTHEME_BG_BLUR', '2.5')), 2.5)
   assert.equal(at(': ${TTHEME_BG_BLUR:="3"}\n'), 3)
@@ -323,10 +323,13 @@ test('new pictures keep their own colors unless config.zsh names another colorin
     mkdirSync(join(home, 'ttheme'), { recursive: true })
     writeFileSync(join(home, 'ttheme', 'config.zsh'), text)
 
-    return coloringFor(home)
+    return coloringFor(homesOf({ XDG_CONFIG_HOME: home, XDG_STATE_HOME: join(home, 'state') }))
   }
 
-  assert.equal(coloringFor(join(home, 'nowhere')), 'original')
+  assert.equal(
+    coloringFor(homesOf({ XDG_CONFIG_HOME: join(home, 'nowhere'), XDG_STATE_HOME: join(home, 'state') })),
+    'original',
+  )
   assert.equal(at(configFile('')), 'original')
   assert.equal(at(withSetting(configFile(''), 'TTHEME_BG_COLORS', 'tone')), 'tone')
   assert.equal(at(': ${TTHEME_BG_COLORS:="original"}\n'), 'original')

@@ -22,7 +22,7 @@ import type { Cell, Padding } from '../pictures/stage.ts'
 import { portalAppearance, portalStates } from '../store/appearance.ts'
 import { writeAtomic } from '../store/edits.ts'
 import type { Host } from '../store/host.ts'
-import { configHome, dataHome } from '../store/paths.ts'
+import { configHome, dataHome, homesOf } from '../store/paths.ts'
 import { settingValue } from '../store/wiring.ts'
 import { type SchemeColors, schemeLines } from './emit/konsole.ts'
 import { ghosttyPadding } from './ghostty.ts'
@@ -172,7 +172,7 @@ function textsOf(env: Env, traits: Traits): Texts {
 
   const tabbed =
     tabs !== undefined &&
-    settingValue(configHome(env), 'TTHEME_TAB_COLOR') !== 'off' &&
+    settingValue(homesOf(env), 'TTHEME_TAB_COLOR') !== 'off' &&
     !(tabs === 'frame' && wtTabOwned(env))
 
   return {

@@ -143,7 +143,7 @@ export function runDefault(asked: string): void {
 export async function runSync(): Promise<void> {
   const homes = homesOf()
   const host = systemHost()
-  settle(homes.configHome, readInstalled(homes), host)
+  settle(homes, readInstalled(homes), host)
   const wait = pending(msg.drawing())
 
   try {
@@ -180,7 +180,7 @@ export function runOn(host: Host = systemHost()): void {
   }
 }
 
-function restarts(state: Installed, pointed: ReadonlyMap<Wired, Pointed>): string[] {
+export function restarts(state: Installed, pointed: ReadonlyMap<Wired, Pointed>): string[] {
   return wirings(state.terminals).flatMap((wiring) =>
     pointed.get(wiring.id)?.restart ? [msg.ownProfile(terminalName(wiring.id))] : [],
   )
@@ -202,7 +202,7 @@ export function runOff(host: Host = systemHost()): void {
   console.log([msg.off(standing.is === 'empty' ? undefined : standing.startup), ...restarts(state, pointed)].join('\n'))
 }
 
-function defaultNote(name: string, terminals: Wired[], pointed: ReadonlyMap<Wired, Pointed>): string[] {
+export function defaultNote(name: string, terminals: Wired[], pointed: ReadonlyMap<Wired, Pointed>): string[] {
   const wearing = wirings(terminals).filter((wiring) => !wiring.defaults)
 
   const lines =

@@ -135,7 +135,7 @@ export const windowsTerminal: Wiring = {
           ctx.themes,
           wtProfile ?? wtDefaultProfile(settings),
           ctx.startup,
-          settingValue(ctx.configHome, 'TTHEME_TAB_COLOR') !== 'off',
+          settingValue(ctx, 'TTHEME_TAB_COLOR') !== 'off',
         ),
       )
     ) {

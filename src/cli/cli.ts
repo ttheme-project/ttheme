@@ -34,6 +34,7 @@ import { runInit } from './init/init.ts'
 import { runAdd, runDefault, runOff, runOn, runSync, runUpdate } from './installs.ts'
 import { runMarketplace } from './marketplaces.ts'
 import { type PaletteFlags, runPalette } from './palette.ts'
+import { runPreset } from './preset.ts'
 import { runRedraw } from './redraw.ts'
 import { autoRefresh } from './refresh.ts'
 import { checkLatest, initCommand, startReleaseCheck, tellRelease } from './release.ts'
@@ -62,6 +63,7 @@ const RUNS = new Map<string, Verb['run']>([
   ['default', ([name]) => runDefault(need(name, 'the palette'))],
   ['on', () => runOn()],
   ['off', () => runOff()],
+  ['preset', ([name]) => runPreset(name)],
   ['browse', () => runBrowse()],
   ['add', (names, { in: into }) => runAdd(names, into)],
   ['update', () => runUpdate()],

@@ -207,7 +207,7 @@ export async function moveColors(homes: Homes, say: (line: string) => void, user
     return
   }
 
-  if (coloringFor(homes.configHome) !== 'tone') {
+  if (coloringFor(homes) !== 'tone') {
     await redrawPictures(homes, say, user, { ownColors: true })
 
     const left = Object.values(readStore(backgroundsDir(homes.dataHome)).palettes).some((rack) =>
@@ -374,10 +374,10 @@ export async function runInit(flags: { yes?: boolean; prompt?: boolean } = {}): 
     !asks('mode'),
     startingMode(
       settingsFor(terminals, host),
-      modeSetting(homes.configHome),
+      modeSetting(homes),
       existing !== undefined,
       startsSystem(terminals, host),
-    ) ?? modeFor(homes.configHome),
+    ) ?? modeFor(homes),
     (initial) => askMode(terminals, initial, host),
   )
 

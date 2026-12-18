@@ -376,6 +376,34 @@ tone-reach.tuned.colors	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=
 tone-reach.tuned.picture	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	none	none	none
 tone-reach.tuned.wears	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 tone-reach.tuned.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+preset.painted.colors	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme-project@ttheme/lucky-star/izumi-konata fg:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo cursor:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo ansi:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=
+preset.painted.picture	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	none	none	none
+preset.painted.wears	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+preset.painted.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+preset.unpainted.colors	ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=	=	=	=	=	=	=	bg:ttheme-project@ttheme/lucky-star/izumi-konata fg:ttheme-project@ttheme/vocaloid/hatsune-miku cursor:ttheme-project@ttheme/vocaloid/hatsune-miku ansi:ttheme-project@ttheme/vocaloid/hatsune-miku	own	=	=
+preset.unpainted.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+preset.unpainted.wears	ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=	=	=	=	=	=	=	=	none	=	=
+preset.unpainted.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+preset.new.colors	ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=	=	=	=	=	=	=	bg:ttheme-project@ttheme/lucky-star/izumi-konata fg:ttheme-project@ttheme/vocaloid/hatsune-miku cursor:ttheme-project@ttheme/vocaloid/hatsune-miku ansi:ttheme-project@ttheme/vocaloid/hatsune-miku	own	=	=
+preset.new.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+preset.new.wears	ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=	=	=	=	=	=	=	=	none	=	=
+preset.new.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+preset.back.colors	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	own	=	=
+preset.back.picture	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none
+preset.back.wears	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	none	=	=
+preset.back.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+preset-pin.default.colors	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	own	=	=
+preset-pin.default.picture	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none
+preset-pin.default.wears	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	none	=	=
+preset-pin.default.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+preset-pin.pinned.colors	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme-project@ttheme/lucky-star/izumi-konata fg:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo cursor:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo ansi:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=
+preset-pin.pinned.picture	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	none	none	none
+preset-pin.pinned.wears	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+preset-pin.pinned.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+preset-pin.back.colors	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	own	=	=
+preset-pin.back.picture	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none
+preset-pin.back.wears	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	none	=	=
+preset-pin.back.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 mode.here.colors	ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=	=	=	=	bg:ttheme-project@ttheme/vocaloid/hatsune-miku fg:ttheme-project@ttheme/vocaloid/hatsune-miku cursor:ttheme-project@ttheme/vocaloid/hatsune-miku ansi:other	=	=	bg:other fg:ttheme-project@ttheme/vocaloid/hatsune-miku cursor:ttheme-project@ttheme/vocaloid/hatsune-miku ansi:ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=
 mode.here.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 mode.here.wears	ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=	=	=	=	=	=	=	=	=	=	=

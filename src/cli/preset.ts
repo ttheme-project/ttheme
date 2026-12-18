@@ -1,0 +1,125 @@
+import { Cancelled } from '../core/cancelled.ts'
+import type { Wired } from '../core/terminals.ts'
+import { slugOf } from '../core/theme.ts'
+import { drawing, drawingStep } from '../messages/installs.ts'
+import * as msg from '../messages/preset.ts'
+import { readMarketplaces, viewOf } from '../store/available.ts'
+import { type Host, systemHost } from '../store/host.ts'
+import { type Installed, presetStartup, readInstalled, worn } from '../store/installed.ts'
+import { pinCount } from '../store/looks.ts'
+import { type Homes, homesOf } from '../store/paths.ts'
+import { activePreset, hasPreset, isPresetName, makePreset, presetNames, usePreset } from '../store/presets.ts'
+import { modeSetting } from '../store/wiring.ts'
+import type { Pointed } from '../terminals/types.ts'
+import { pending } from '../tui/pending.ts'
+import { interactive } from '../tui/terminal.ts'
+import { EXIT, InputError } from './answer.ts'
+import * as p from './ask.ts'
+import { defaultNote, restarts } from './installs.ts'
+import { redrawPictures } from './redraw.ts'
+import { commit, settle } from './sync.ts'
+
+export function presetSummary(homes: Homes, preset: string, palettes: readonly string[]): string {
+  const { startup, off } = presetStartup(homes.configHome, preset)
+  const first = startup && palettes.includes(startup) ? startup : palettes[0]
+
+  return msg.summaryOf({
+    mode: modeSetting(homes, preset),
+    pictures: true,
+    startup: off || first === undefined ? undefined : slugOf(first),
+    pins: pinCount(homes.configHome, preset),
+  })
+}
+
+export function presetList(homes: Homes, state: Installed): string[] {
+  const active = activePreset(homes)
+  const names = presetNames(homes.configHome)
+  const width = Math.max(...names.map((name) => name.length))
+
+  return names.map((name) => msg.listed(name, name === active, presetSummary(homes, name, state.palettes), width))
+}
+
+export function makeFrom(homes: Homes, preset: string, state: Installed): void {
+  makePreset(homes, preset, {
+    ...(state.startup ? { startup: state.startup } : {}),
+    ...(state.off ? { off: true } : {}),
+  })
+}
+
+export interface Switched {
+  before: Installed
+  after: Installed
+  pointed: ReadonlyMap<Wired, Pointed>
+}
+
+export async function switchPreset(homes: Homes, preset: string, host: Host = systemHost()): Promise<Switched> {
+  const was = activePreset(homes)
+  const before = readInstalled(homes)
+  const manifest = readMarketplaces(homes)
+  usePreset(homes, preset)
+
+  try {
+    const after = readInstalled(homes)
+    settle(homes, after, host)
+    const wait = pending(drawing())
+
+    try {
+      await redrawPictures(homes, wait.say, undefined, {
+        emit: false,
+        view: viewOf(homes, manifest),
+        step: (done, of) => wait.set(drawingStep(done, of), done / of),
+      })
+    } finally {
+      wait.done()
+    }
+
+    return { before, after, pointed: commit(homes, manifest, before, after, false, host) }
+  } catch (error) {
+    usePreset(homes, was)
+    throw error
+  }
+}
+
+export async function runPreset(asked: string | undefined): Promise<number> {
+  const homes = homesOf()
+  const state = readInstalled(homes)
+
+  if (asked === undefined) {
+    console.log(presetList(homes, state).join('\n'))
+
+    return EXIT.done
+  }
+
+  if (!isPresetName(asked)) {
+    throw new InputError(msg.badName(asked))
+  }
+
+  const active = activePreset(homes)
+
+  if (asked === active) {
+    console.log(msg.alreadyOn(asked))
+
+    return EXIT.unchanged
+  }
+
+  if (!hasPreset(homes.configHome, asked)) {
+    if (interactive()) {
+      const yes = await p.confirm({ message: msg.makeAsk(asked, active) })
+
+      if (p.isCancel(yes) || !yes) {
+        throw new Cancelled()
+      }
+    }
+
+    makeFrom(homes, asked, state)
+    console.log(msg.made(asked, active))
+  }
+
+  const { before, after, pointed } = await switchPreset(homes, asked)
+  const was = worn(before)
+  const now = worn(after)
+  const notes = now === was ? [] : now ? defaultNote(now, after.terminals, pointed) : restarts(after, pointed)
+  console.log([msg.presetOn(asked, presetSummary(homes, asked, state.palettes)), ...notes].join('\n'))
+
+  return EXIT.done
+}

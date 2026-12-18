@@ -29,8 +29,8 @@ function profiles(ctx: Ctx): string {
     ctx.themes.find((theme) => theme.name === ctx.startup),
     ctx.state.itermBase,
     keeps(ctx.state),
-    modeSetting(ctx.configHome) === 'system',
-    settingValue(ctx.configHome, 'TTHEME_TAB_COLOR') !== 'off',
+    modeSetting(ctx) === 'system',
+    settingValue(ctx, 'TTHEME_TAB_COLOR') !== 'off',
   )
 }
 

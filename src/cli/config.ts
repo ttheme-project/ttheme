@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname } from 'node:path'
 import { isHex } from '../core/color.ts'
 import { SETTINGS } from '../core/mode.ts'
 import { drawingStep } from '../messages/installs.ts'
@@ -9,6 +9,7 @@ import { writeAtomic } from '../store/edits.ts'
 import { systemHost } from '../store/host.ts'
 import { readInstalled } from '../store/installed.ts'
 import { type Homes, homesOf } from '../store/paths.ts'
+import { configPath } from '../store/presets.ts'
 import { fromHome, modeSetting, settingValue, withSettings } from '../store/wiring.ts'
 import { colorless } from '../terminals/osc.ts'
 import { settingsFor } from '../terminals/terminal.ts'
@@ -76,9 +77,9 @@ export async function runConfig(): Promise<number> {
   }
 
   const homes = homesOf()
-  const path = join(homes.configHome, 'ttheme', 'config.zsh')
+  const path = configPath(homes)
   const offered = settingsFor(readInstalled(homes).terminals, systemHost())
-  const mode = modeSetting(homes.configHome)
+  const mode = modeSetting(homes)
   const modes = mode === 'system' && !offered.includes('system') ? SETTINGS : offered
   const mark = (process.env.TTHEME_HUB_MARK ?? '').split(' ').filter(isHex)
   const from = hubFrom(process.env)
@@ -88,7 +89,7 @@ export async function runConfig(): Promise<number> {
 
   const panel = new ConfigPanel({
     modes,
-    saved: (name) => (name === 'TTHEME_MODE' ? mode : settingValue(homes.configHome, name)),
+    saved: (name) => (name === 'TTHEME_MODE' ? mode : settingValue(homes, name)),
     held: (process.env.TTHEME_HUB_HELD ?? '').split(' ').filter(Boolean),
     env: process.env,
     path: shown,

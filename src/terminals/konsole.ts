@@ -304,7 +304,7 @@ export const konsole: Wiring = {
     schemes(ctx, out)
     const dir = konsoleData(ctx.home)
     const parent = ctx.state.konsoleBase ?? 'FALLBACK/'
-    const tabbed = settingValue(ctx.configHome, 'TTHEME_TAB_COLOR') !== 'off'
+    const tabbed = settingValue(ctx, 'TTHEME_TAB_COLOR') !== 'off'
     const keep = new Set<string>()
 
     for (const theme of pictured(ctx)) {

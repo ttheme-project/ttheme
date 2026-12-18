@@ -88,7 +88,7 @@ export function warpLive(env: Env, tty: boolean, homes: Homes, home = homedir())
   const dir = warpThemes(home, channel)
   const views: string[] = []
   const own = env.TTHEME_WARP_WEARS ?? worn(readInstalled(homes))
-  const mode = modeFor(homes.configHome)
+  const mode = modeFor(homes)
   const picture = pictureOf(dir, own && warpInstalled(dir, own, mode))
   let settle: NodeJS.Timeout | undefined
   let known: NodeJS.Timeout | undefined

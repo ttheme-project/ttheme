@@ -100,7 +100,7 @@ export const wezterm: Wiring = {
         ...(ctx.startup ? { startup: ctx.startup } : {}),
         mode: ctx.mode,
         palettes: ctx.themes,
-        ...(modeSetting(ctx.configHome) === 'system'
+        ...(modeSetting(ctx) === 'system'
           ? { appearance: appearancePath(), shells: join(dirname(appearancePath()), 'shells') }
           : {}),
       }),

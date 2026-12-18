@@ -390,7 +390,7 @@ export function viewOf(
   change?: (text: string) => string,
 ): View {
   const plain = untuned(homes, manifest, warn, change)
-  const mode = modeFor(homes.configHome)
+  const mode = modeFor(homes)
   const wanted = names && new Set(names)
 
   const worn = (wanted ? plain.palettes.filter((entry) => wanted.has(entry.name)) : plain.palettes).map((entry) =>
@@ -407,7 +407,7 @@ export function viewOf(
 
 export function shown(homes: Homes, manifest: Manifest, warn = true): Manifest {
   const view = untuned(homes, manifest, warn)
-  const mode = modeFor(homes.configHome)
+  const mode = modeFor(homes)
 
   return { ...view, palettes: view.palettes.map((entry) => inMode(entry, mode)) }
 }

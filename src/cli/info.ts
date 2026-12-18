@@ -26,6 +26,7 @@ import {
 } from '../messages/info.ts'
 import { readInstalled } from '../store/installed.ts'
 import { type Homes, homesOf } from '../store/paths.ts'
+import { activePreset, DEFAULT_PRESET } from '../store/presets.ts'
 import { SETTING_NAMES, settingDefault, settingPrivate } from '../store/wiring.ts'
 import { offerCopy } from '../tui/clip.ts'
 import { interactive } from '../tui/terminal.ts'
@@ -141,6 +142,12 @@ function wiredLine(homes: Homes): string {
   }
 }
 
+function presetLine(homes: Homes): string | undefined {
+  const preset = activePreset(homes)
+
+  return preset === DEFAULT_PRESET ? undefined : preset
+}
+
 function neededLine(): string | undefined {
   const missing = SITES.flatMap((site) =>
     undecided(site) && site.account ? [missingSetting(site.account.setting, site.name)] : [],
@@ -174,6 +181,7 @@ export async function runInfo(): Promise<void> {
     ['Shell', shellLine(env)],
     ['Terminal', describeTerminal(env)],
     ['Wired', wiredLine(homesOf())],
+    ['Preset', presetLine(homesOf())],
     ['Settings', settingsLine(env)],
     ['Missing', neededLine()],
   ]

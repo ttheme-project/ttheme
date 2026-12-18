@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `ttheme preset outside` switches every tab to a preset, its own settings, pins, default palette and on or off, so home and outside each keep theirs. The first time a name comes up ttheme asks, then makes it as a copy of the preset on; `ttheme preset default` goes back to what you had, and `ttheme preset` lists them. While a preset is on, a pin, `ttheme default`, `off`, `light` and every setting you change go into it.
 - The builder on ttheme.dev opens on blank seeds instead of a palette; Start still picks any palette or opens a share link.
 - The landing's character picker is one card on every screen: previous and next buttons around the character's name and work, dots to jump straight to one, and the call for illustrators beneath. Phones now lay the landing out like tablets, and the character always stands clear of the card, the install command and Browse Palettes. The artist credit is the same tab at the right edge on every screen. From the moment it opens, the landing moves on to the next character every 5 seconds, on phones and tablets too: a ring around the play button fills up until the next one, and the button pauses and plays it.
 - The site reads well through your browser's Translate page: commands, palette, character and work names, color values and kaomoji stay as written, while the text around them, the screen reader labels and the search messages translate. A page translated into Japanese or Chinese draws its headings in one typeface.

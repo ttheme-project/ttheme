@@ -7,6 +7,7 @@ import { WIRED, type Wired } from '../core/terminals.ts'
 import { SKILL_TARGETS, type SkillTarget } from './agent-skills.ts'
 import { writeAtomic } from './edits.ts'
 import { type Homes, type StateHome, ttState } from './paths.ts'
+import { activePreset, DEFAULT_PRESET, readStartup, type Startup, writeStartup } from './presets.ts'
 import { fromTilde, installedPath, toTilde } from './sources.ts'
 
 export const QUESTIONS = ['terminals', 'mode', 'palettes', 'skills'] as const
@@ -117,6 +118,16 @@ export function hostOf(stateHome: StateHome): Record<string, unknown> {
   }
 }
 
+function withStartup<T extends object>(state: T, start: Startup): T & Startup {
+  return { ...state, startup: start.startup, off: start.off }
+}
+
+function startupIn(doc: Record<string, unknown>): Startup {
+  const startup = text(doc.startup)
+
+  return { ...(startup ? { startup } : {}), ...(doc.off ? { off: true as const } : {}) }
+}
+
 export function readInstalled(homes: Homes, home = homedir()): Installed {
   const path = installedPath(homes.configHome)
 
@@ -130,7 +141,9 @@ export function readInstalled(homes: Homes, home = homedir()): Installed {
     throw new Error(`${path} has no palettes or terminals`)
   }
 
-  const both = { ...doc, ...hostOf(homes.stateHome) }
+  const preset = activePreset(homes)
+  const own = preset === DEFAULT_PRESET ? doc : withStartup(doc, readStartup(homes.configHome, preset))
+  const both = { ...own, ...hostOf(homes.stateHome) }
 
   const state: Installed = {
     terminals: doc.terminals.filter((t: unknown): t is Wired => WIRED.some((wired) => wired === t)),
@@ -149,13 +162,34 @@ export function readInstalled(homes: Homes, home = homedir()): Installed {
     : state
 }
 
+function defaultStartup(configHome: string): Startup {
+  try {
+    const doc: unknown = JSON.parse(readFileSync(installedPath(configHome), 'utf8'))
+
+    return isRecord(doc) ? startupIn(doc) : {}
+  } catch {
+    return {}
+  }
+}
+
+export function presetStartup(configHome: string, preset: string): Startup {
+  return preset === DEFAULT_PRESET ? defaultStartup(configHome) : readStartup(configHome, preset)
+}
+
 export function writeInstalled(homes: Homes, state: Installed, home = homedir()): void {
   const kept = state.marketplaces
     ? { ...state, marketplaces: state.marketplaces.map((source) => toTilde(source, home)) }
     : state
 
-  const own = Object.fromEntries(Object.entries(kept).filter(([key]) => !(HOST as readonly string[]).includes(key)))
-  const host = Object.fromEntries(Object.entries(kept).filter(([key]) => (HOST as readonly string[]).includes(key)))
+  const preset = activePreset(homes)
+
+  if (preset !== DEFAULT_PRESET) {
+    writeStartup(homes.configHome, preset, { startup: state.startup, ...(state.off ? { off: true } : {}) })
+  }
+
+  const based = preset === DEFAULT_PRESET ? kept : withStartup(kept, defaultStartup(homes.configHome))
+  const own = Object.fromEntries(Object.entries(based).filter(([key]) => !(HOST as readonly string[]).includes(key)))
+  const host = Object.fromEntries(Object.entries(based).filter(([key]) => (HOST as readonly string[]).includes(key)))
 
   writeAtomic(installedPath(homes.configHome), `${JSON.stringify(own, null, 2)}\n`)
 

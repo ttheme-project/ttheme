@@ -67,8 +67,9 @@ middle shows the one you are in; the panel on the right explains each choice of
 the setting under the cursor, when it takes effect and its default. Where the
 window has room, the Help box sits at the bottom, above the keys.
 
-- `↑` `↓` move from one section into the next, `pgup` `pgdn` jump a section,
-  and a click on a section in the list on the left goes there.
+- `↑` `↓` move from one section into the next. `pgdn` goes to the top of the
+  next section, `pgup` to the top of this one and then of the one before, and a
+  click on a section in the list on the left goes there.
 - `←` `→` change a setting, `space` ticks one choice of a setting that takes
   several, and `enter` on a text or a number types it. Typing filters the list.
 - A change is marked `•` until `enter` saves every change at once; a setting at

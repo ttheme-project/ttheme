@@ -2,6 +2,7 @@ import type { Writable } from 'node:stream'
 import type { Hex } from '../../core/color.ts'
 import { characters, inert } from '../../core/text.ts'
 import * as say from '../../messages/tui/config.ts'
+import { isPresetSetting } from '../../store/wiring.ts'
 import type { Tone } from '../bar.ts'
 import { choosing, clearing, editing, into, navigation } from '../behaviors.ts'
 import { Field as Input } from '../field.ts'
@@ -174,6 +175,8 @@ export class Config {
         ? { text: this.entry.text.value, ...(this.entry.error ? { error: this.entry.error } : {}) }
         : undefined
 
+    const scope = this.scopeOf(field)
+
     return {
       p: this.p,
       field,
@@ -181,8 +184,19 @@ export class Config {
       saved: this.values.saved(field),
       locked: this.values.locked(field),
       cursor: this.cursor(field),
+      ...(scope ? { scope } : {}),
       ...(typing ? { typing } : {}),
     }
+  }
+
+  private scopeOf(field: Field): 'preset' | 'common' | undefined {
+    const presets = this.byName.get(PRESET)?.choices.filter((choice) => choice.value !== NEW_PRESET) ?? []
+
+    if (field.name === PRESET || presets.length < 2) {
+      return undefined
+    }
+
+    return isPresetSetting(field.name) ? 'preset' : 'common'
   }
 
   hinting(): boolean {

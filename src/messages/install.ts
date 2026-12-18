@@ -98,6 +98,10 @@ export function aboutCommand(): string {
   return 'the ttheme command, run through zsh'
 }
 
+export function aboutPresetMode(preset: string): string {
+  return `the mode of preset ${preset}, the one on`
+}
+
 export function planTitle(terminals: readonly string[]): string {
   return terminals.length > 0 ? `Wiring ${terminals.join(', ')}` : 'Wiring no terminal'
 }

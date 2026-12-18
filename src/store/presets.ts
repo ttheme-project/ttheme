@@ -6,8 +6,6 @@ import { type Homes, ttState } from './paths.ts'
 
 export const DEFAULT_PRESET = 'default'
 
-export const PRESET_FILES = ['config.zsh', 'pins'] as const
-
 const NAME = /^[a-z0-9][a-z0-9_-]{0,31}$/
 
 export type PresetHomes = Pick<Homes, 'configHome' | 'stateHome'>
@@ -116,13 +114,19 @@ export function writeStartup(configHome: string, preset: string, start: Startup)
   }
 }
 
-export function makePreset(homes: PresetHomes, preset: string, start: Startup, from = activePreset(homes)): void {
-  for (const file of PRESET_FILES) {
-    const source = join(presetDir(homes.configHome, from), file)
+export function makePreset(
+  homes: PresetHomes,
+  preset: string,
+  start: Startup,
+  config: string,
+  from = activePreset(homes),
+): void {
+  const pins = pinsPath(homes, from)
 
-    if (existsSync(source)) {
-      writeAtomic(join(presetDir(homes.configHome, preset), file), readFileSync(source))
-    }
+  writeAtomic(configPath(homes, preset), config)
+
+  if (existsSync(pins)) {
+    writeAtomic(pinsPath(homes, preset), readFileSync(pins))
   }
 
   writeStartup(homes.configHome, preset, start)

@@ -18,6 +18,7 @@ import {
   usePreset,
 } from './presets.ts'
 import { moveNames } from './rename.ts'
+import { presetConfig, presetTemplate, settingValue, writeSettings } from './wiring.ts'
 
 const DUSK = 'alice@pastel/dusk'
 const DAWN = 'alice@pastel/dawn'
@@ -52,7 +53,7 @@ test('a preset named by the state is on only while its folder is there, and defa
   writeFileSync(activePath(at.stateHome), 'outside\n')
   assert.equal(activePreset(at), DEFAULT_PRESET)
 
-  makePreset(at, 'outside', {})
+  makePreset(at, 'outside', {}, presetTemplate())
   assert.equal(activePreset(at), 'outside')
   assert.equal(configPath(at), join(at.configHome, 'ttheme', 'presets', 'outside', 'config.zsh'))
 
@@ -61,16 +62,27 @@ test('a preset named by the state is on only while its folder is there, and defa
   assert.equal(configPath(at), join(at.configHome, 'ttheme', 'config.zsh'))
 })
 
-test('a new preset copies the settings and pins of the one on, and leaves no folder for default', () => {
+test("a new preset copies the one on's own settings and pins, and a shared setting stays in default's config.zsh", () => {
   const at = homes()
-  writeFileSync(join(at.configHome, 'ttheme', 'config.zsh'), ': ${TTHEME_MODE:=light}\n')
+  const base = join(at.configHome, 'ttheme', 'config.zsh')
+  writeFileSync(base, ': ${TTHEME_MODE:=light}\n: ${TTHEME_FIND_RATING:=questionable}\n')
   writeFileSync(join(at.configHome, 'ttheme', 'pins'), `/work  ${DAWN}\n`)
 
-  makePreset(at, 'outside', { startup: DAWN })
+  makePreset(at, 'outside', { startup: DAWN }, presetConfig(at, DEFAULT_PRESET))
   usePreset(at, 'outside')
 
-  assert.equal(readFileSync(configPath(at), 'utf8'), ': ${TTHEME_MODE:=light}\n')
+  assert.equal(settingValue(at, 'TTHEME_MODE'), 'light')
+  assert.equal(settingValue(at, 'TTHEME_FIND_RATING'), 'questionable')
+  assert.doesNotMatch(readFileSync(configPath(at), 'utf8'), /TTHEME_FIND_RATING/)
   assert.equal(readFileSync(pinsPath(at), 'utf8'), `/work  ${DAWN}\n`)
+
+  writeSettings(at, [
+    ['TTHEME_MODE', 'dark'],
+    ['TTHEME_FIND_RATING', 'safe'],
+  ])
+  assert.equal(settingValue(at, 'TTHEME_MODE'), 'dark')
+  assert.equal(settingValue(at, 'TTHEME_MODE', DEFAULT_PRESET), 'light')
+  assert.equal(settingValue(at, 'TTHEME_FIND_RATING', DEFAULT_PRESET), 'safe')
   assert.deepEqual(presetNames(at.configHome), [DEFAULT_PRESET, 'outside'])
 
   usePreset(at, DEFAULT_PRESET)
@@ -82,7 +94,7 @@ test('a new preset copies the settings and pins of the one on, and leaves no fol
 
 test("the default palette and off belong to the preset on, and installed.json keeps default's", () => {
   const at = homes()
-  makePreset(at, 'outside', { startup: DUSK })
+  makePreset(at, 'outside', { startup: DUSK }, presetTemplate())
   usePreset(at, 'outside')
 
   writeInstalled(at, { ...readInstalled(at), startup: DAWN, off: true })
@@ -101,7 +113,7 @@ test("the default palette and off belong to the preset on, and installed.json ke
 test("every preset's pins name looks, and a rename reaches every preset", () => {
   const at = homes()
   writeFileSync(join(at.configHome, 'ttheme', 'pins'), `/work  ${DUSK}:shore_1\n`)
-  makePreset(at, 'outside', { startup: DUSK })
+  makePreset(at, 'outside', { startup: DUSK }, presetTemplate())
   writeFileSync(pinsPath(at, 'outside'), `/work  ${DAWN}:tide_2\n`)
 
   assert.deepEqual(pinnedLooks(at.configHome), [`${DAWN}:tide_2`, `${DUSK}:shore_1`])

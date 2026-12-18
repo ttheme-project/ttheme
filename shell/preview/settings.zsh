@@ -113,12 +113,12 @@ __tt_pv_gpick() {
   typeset -g "$var=$v"
   __tt_pv_regroup
   if __tt_config_write $var $v; then
-    __tt_tilde "$TTHEME_CONFIG"
+    __tt_tilde "$TTHEME_CONFIG_BASE"
     msg="Saved  $REPLY" msgt=200
   else
     typeset -g "$var=$was"
     __tt_pv_regroup
-    __tt_tilde "$TTHEME_CONFIG"
+    __tt_tilde "$TTHEME_CONFIG_BASE"
     msg="Could not write $REPLY" msgt=200
   fi
 }

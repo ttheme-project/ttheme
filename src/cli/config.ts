@@ -1,18 +1,15 @@
-import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { dirname } from 'node:path'
 import { messageOf } from '../core/caught.ts'
 import { isHex } from '../core/color.ts'
 import { SETTINGS } from '../core/mode.ts'
 import { drawingStep } from '../messages/installs.ts'
 import { badName, made as presetMade } from '../messages/preset.ts'
 import { notWritten, writing } from '../messages/tui/config.ts'
-import { writeAtomic } from '../store/edits.ts'
 import { systemHost } from '../store/host.ts'
 import { readInstalled } from '../store/installed.ts'
 import { type Homes, homesOf } from '../store/paths.ts'
 import { activePreset, configPath, dropPreset, hasPreset, isPresetName, presetNames } from '../store/presets.ts'
-import { fromHome, modeSetting, settingValue, withSettings } from '../store/wiring.ts'
+import { fromHome, modeSetting, settingValue, writeSettings } from '../store/wiring.ts'
 import { colorless } from '../terminals/osc.ts'
 import { settingsFor } from '../terminals/terminal.ts'
 import { ConfigPanel } from '../tui/config/config.ts'
@@ -26,11 +23,9 @@ import { makeFrom, presetSummary, switchedLines, switchPreset } from './preset.t
 import { redrawPictures } from './redraw.ts'
 import { releaseLine } from './release.ts'
 
-function write(path: string, pairs: readonly [Name, string][]): boolean {
+function write(homes: Homes, pairs: readonly [Name, string][]): boolean {
   try {
-    const before = existsSync(path) ? readFileSync(path, 'utf8') : ''
-    mkdirSync(dirname(path), { recursive: true })
-    writeAtomic(path, withSettings(before, pairs))
+    writeSettings(homes, pairs)
 
     return true
   } catch {
@@ -40,13 +35,12 @@ function write(path: string, pairs: readonly [Name, string][]): boolean {
 
 async function save(
   homes: Homes,
-  path: string,
   pairs: readonly [Name, string][],
   effects: ReadonlySet<Effect>,
   report: Report,
   shown: string,
 ): Promise<Saved> {
-  if (!write(path, pairs)) {
+  if (!write(homes, pairs)) {
     return { written: false, note: notWritten(shown) }
   }
 
@@ -141,7 +135,7 @@ export async function runConfig(): Promise<number> {
     held: (process.env.TTHEME_HUB_HELD ?? '').split(' ').filter(Boolean),
     env: process.env,
     path: shown,
-    io: { save: (pairs, effects, report) => save(homes, path, pairs, effects, report, shown) },
+    io: { save: (pairs, effects, report) => save(homes, pairs, effects, report, shown) },
     presets,
     hub: 'config',
     ...(from ? { from } : {}),

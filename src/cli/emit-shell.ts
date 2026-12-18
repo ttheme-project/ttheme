@@ -26,7 +26,7 @@ import { unquotable } from '../messages/build.ts'
 import { edgeBlocked } from '../messages/images.ts'
 import { LOOK_SEP, lookParts } from '../store/looks.ts'
 import { DEFAULT_PRESET } from '../store/presets.ts'
-import { configTemplate, SETTING_NAMES, SHARED_SETTINGS } from '../store/wiring.ts'
+import { configTemplate, PRESET_SETTINGS, presetTemplate, SETTING_NAMES, SHARED_SETTINGS } from '../store/wiring.ts'
 import { detectZsh } from '../terminals/emit/detect.ts'
 import { WARP_AFTER, WARP_PICTURED, warpPictureLines } from '../terminals/emit/warp.ts'
 import { WIRINGS } from '../terminals/index.ts'
@@ -227,6 +227,8 @@ export function shellTables(palettes: PaletteEntry[], works: readonly Work[], co
     `typeset -ga TTHEME_SETTINGS=(${SETTING_NAMES.join(' ')})`,
     '# the ones the CLI reads from config.zsh alone, so a tab takes them from the file whatever the shell set',
     `typeset -ga TTHEME_SETTINGS_SHARED=(${SHARED_SETTINGS.join(' ')})`,
+    '# the ones each preset keeps in its own config.zsh: every other setting comes from ~/.config/ttheme/config.zsh whatever preset is on',
+    `typeset -ga TTHEME_SETTINGS_PRESET=(${PRESET_SETTINGS.join(' ')})`,
     ...traitTables(),
     ...pictureTables(),
     `typeset -g TTHEME_WARP_PICTURED=${quote(WARP_PICTURED)} TTHEME_WARP_AFTER=${WARP_AFTER}`,
@@ -303,8 +305,9 @@ export function shellTables(palettes: PaletteEntry[], works: readonly Work[], co
     "# the rows of preview's picture panel, which find draws too (src/core/picture-panel.ts)",
     ...panelTables(),
     '',
-    '# seed for `ttheme config` when no config.zsh exists yet',
+    '# seed for `ttheme config` when no config.zsh exists yet, and for a preset of its own',
     `typeset -g TTHEME_CONFIG_TEMPLATE='${configTemplate().trimEnd().replaceAll("'", "'\\''")}'`,
+    `typeset -g TTHEME_PRESET_TEMPLATE='${presetTemplate().trimEnd().replaceAll("'", "'\\''")}'`,
     '',
     ...table,
     '',

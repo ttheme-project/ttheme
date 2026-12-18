@@ -1,4 +1,4 @@
-import { siCreativecommons, siDeviantart, type SimpleIcon, siX } from 'simple-icons'
+import { siCreativecommons, siDeviantart, type SimpleIcon, siPixiv, siX } from 'simple-icons'
 import type { Theme } from '@/lib/themes'
 
 export interface CastMember {
@@ -13,6 +13,8 @@ export const CAST: readonly CastMember[] = [
   { name: 'femme-soule', face: 770 / 756, scale: 1, ink: [455, 1385] },
   { name: 'souryuu-asuka-langley', face: 930 / 756, scale: 1, ink: [521, 1311] },
   { name: 'izumi-konata', face: 935 / 756, scale: 1, ink: [277, 1367] },
+  { name: 'hakurei-reimu', face: 915 / 756, scale: 1, ink: [434, 1381] },
+  { name: 'kochiya-sanae', face: 987 / 756, scale: 1, ink: [499, 1382] },
 ]
 
 export interface StickerCredit {
@@ -99,6 +101,42 @@ export const STICKER_CREDITS: readonly StickerCredit[] = [
     },
     after: { work: "Comp H's Vol.3" },
     fanWork: null,
+  },
+  {
+    name: 'hakurei-reimu',
+    who: 'Hakurei Reimu',
+    verb: 'Art by',
+    artist: null,
+    handle: '夹子hasami',
+    profile: 'https://www.pixiv.net/users/9835494',
+    japanese: false,
+    namedOnLanding: true,
+    siteIcon: siPixiv,
+    post: 'https://www.pixiv.net/artworks/109125499',
+    license: null,
+    after: null,
+    fanWork: {
+      work: 'Touhou Project',
+      notice: '本作品は『東方Project』の二次創作です。',
+    },
+  },
+  {
+    name: 'kochiya-sanae',
+    who: 'Kochiya Sanae',
+    verb: 'Art by',
+    artist: null,
+    handle: '@SSm82048039',
+    profile: 'https://x.com/SSm82048039',
+    japanese: false,
+    namedOnLanding: true,
+    siteIcon: siPixiv,
+    post: 'https://www.pixiv.net/artworks/108737159',
+    license: null,
+    after: null,
+    fanWork: {
+      work: 'Touhou Project',
+      notice: '本作品は『東方Project』の二次創作です。',
+    },
   },
 ]
 

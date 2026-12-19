@@ -71,7 +71,7 @@ export const BEHAVIOR: Record<Term, Behavior> = {
     draws: EVERY,
     answers: EVERY,
     resets: true,
-    baseline: true,
+    baseline: false,
     focus: 'change',
     cells: ['iterm', 'points'],
     graphics: true,

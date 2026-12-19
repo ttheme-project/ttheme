@@ -1,12 +1,12 @@
 expect	terminal	version	measured	commit
 expect	alacritty	0.17.0	2026-10-17	a17e5423
-expect	ghostty	cf0ab14ae	2026-11-02	2d8d8127da+
-expect	iterm2	3.7.6	2026-11-02	2d8d8127da+
+expect	ghostty	039bf5cdc	2026-12-19	03f2aed58e
+expect	iterm2	3.7.10	2026-12-19	03f2aed58e+
 expect	kitty	0.49.2	2026-11-02	2d8d8127da+
 expect	konsole	konsole 26.08.3	2026-12-08	b4ec86e992+
 expect	rex	1.0.1	2026-12-05	76292bd898+
 expect	terminal-app	2.15	2026-11-02	2d8d8127da+
-expect	warp	0.2026.10.21.08.25.02	2026-11-02	2d8d8127da+
+expect	warp	0.2026.12.16.08.18.00	2026-12-19	03f2aed58e+
 expect	wezterm	20261010-083911-e2a98e1b	2026-10-17	a17e5423
 expect-konsole-old	konsole	konsole 22.12.3	2026-12-19	bbb7db4a63+
 expect-linux	alacritty	alacritty 0.17.0	2026-12-08	4f35971720+

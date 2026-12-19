@@ -25,7 +25,7 @@ wear-painted	pass	pass	pass	pass	pass	skip	pass	pass	?	?	pass	?
 wear-ansi	pass	pass	pass	pass	pass	skip	pass	pass	?	?	pass	?
 reset-worn	pass	pass	pass	pass	pass	skip	pass	pass	?	?	pass	?
 ris-worn	pass	pass	?	pass	?	skip	pass	fail	?	?	pass	?
-reset-baseline	fail	pass	fail	fail	fail	fail	fail	fail	?	?	fail	?
+reset-baseline	fail	fail	fail	fail	fail	fail	fail	fail	?	?	fail	?
 restore	pass	pass	pass	pass	pass	pass	pass	pass	?	?	pass	?
 layer-query	pass	pass	pass	pass	pass	pass	pass	pass	?	?	pass	?
 layer-cells	pass	pass	pass	pass	skip	pass	pass	pass	?	?	skip	?

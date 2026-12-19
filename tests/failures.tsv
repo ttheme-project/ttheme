@@ -118,3 +118,4 @@ date	file	test	kind	fix	why
 2026-12-20	shell/check.zsh	a dyed iTerm2 tab was not reset and moved back onto its palette's profile in one update at its next prompt	change detector	PR	pinned the exact reset, which now ends in OSC 119 and 21 for every terminal
 2026-12-20	shell/check.zsh	a tab preview dyed in its background and foreground alone was not reset in those before its switch	change detector	PR	pinned the exact reset, which now ends in OSC 119 and 21 for every terminal
 2026-12-20	shell/check.zsh	an iTerm2 that may not let the shell switch profiles was not painted and reset in OSC colors	change detector	PR	pinned the exact reset, which now ends in OSC 119 and 21 for every terminal
+2026-12-20	tests/parity/parity.test.ts	the model's terminals behave the way mise run compat measured them	change detector	PR	iTerm2 3.7.10 no longer keeps a reset's color across a profile switch, measured again here, so the model follows it

@@ -1672,10 +1672,10 @@ done
   forks_of __tt_shown ttheme-project@ttheme/vocaloid/kaito force
   (( REPLY == 0 )) || { print -u2 "an iTerm2 picture check forks again ($REPLY processes) — every prompt and focus pays it"; exit 1 }
   TTHEME_ITERM_DYED=1
-  [[ "$(__tt_shown ttheme-project@ttheme/vocaloid/kaito)" == $'\e[?2026h\e]104;0;1;2;3;4;5;6;7;8;9;10;11;12;13;14;15\e\\\e]110\e\\\e]111\e\\\e]112\e\\\e]117\e\\\e]1337;SetProfile=ttheme: ttheme-project@ttheme/vocaloid/kaito\a\e[?2026l' ]] ||
+  [[ "$(__tt_shown ttheme-project@ttheme/vocaloid/kaito)" == $'\e[?2026h\e]104;0;1;2;3;4;5;6;7;8;9;10;11;12;13;14;15\e\\\e]110\e\\\e]111\e\\\e]112\e\\\e]117\e\\\e]119\e\\\e]21;cursor_text\e\\\e]1337;SetProfile=ttheme: ttheme-project@ttheme/vocaloid/kaito\a\e[?2026l' ]] ||
     { print -u2 "a dyed iTerm2 tab was not reset and moved back onto its palette's profile in one update at its next prompt — iTerm2 keeps what a reset goes back to across a switch: ${(V)$(__tt_shown ttheme-project@ttheme/vocaloid/kaito)}"; exit 1 }
   TTHEME_ITERM_DYED=2
-  [[ "$(__tt_shown ttheme-project@ttheme/vocaloid/kaito)" == $'\e[?2026h\e]110\e\\\e]111\e\\\e]1337;SetProfile=ttheme: ttheme-project@ttheme/vocaloid/kaito\a\e[?2026l' ]] ||
+  [[ "$(__tt_shown ttheme-project@ttheme/vocaloid/kaito)" == $'\e[?2026h\e]110\e\\\e]111\e\\\e]119\e\\\e]21;cursor_text\e\\\e]1337;SetProfile=ttheme: ttheme-project@ttheme/vocaloid/kaito\a\e[?2026l' ]] ||
     { print -u2 "a tab preview dyed in its background and foreground alone was not reset in those before its switch: ${(V)$(__tt_shown ttheme-project@ttheme/vocaloid/kaito)}"; exit 1 }
   TTHEME_ITERM_DYED=1 TTHEME_ITERM_SWITCH=
   [[ "$(__tt_unshown force)" == $'\e]1337;SetProfile=\a' ]] ||
@@ -1692,7 +1692,7 @@ done
   TTHEME_ITERM_SHOWN=default
   [[ -z "$(__tt_osc_reset)" ]] || { print -u2 "an iTerm2 reset switched a tab already on the default profile again"; exit 1 }
   TTHEME_ITERM_SWITCH=
-  [[ "$(__tt_apply "$TTHEME_PALETTE[ttheme-project@ttheme/vocaloid/kaito]")" == $'\e]11;'*$'\e]4;15;'* && "$(__tt_osc_reset)" == $'\e]104\e\\\e]110\e\\\e]111\e\\\e]112\e\\\e]117\e\\' ]] ||
+  [[ "$(__tt_apply "$TTHEME_PALETTE[ttheme-project@ttheme/vocaloid/kaito]")" == $'\e]11;'*$'\e]4;15;'* && "$(__tt_osc_reset)" == $'\e]104\e\\\e]110\e\\\e]111\e\\\e]112\e\\\e]117\e\\\e]119\e\\\e]21;cursor_text\e\\' ]] ||
     { print -u2 "an iTerm2 that may not let the shell switch profiles was not painted and reset in OSC colors"; exit 1 }
 ) || exit 1
 (

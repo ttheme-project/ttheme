@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Terminal.app and foot color selected text with the palette's text color too, as kitty, WezTerm, iTerm2 and Contour already did
 - kitty 0.39 and later shows ttheme's progress bar while a command works
 - `ttheme info` names kitty's and foot's version, and iTerm2's inside tmux too
 

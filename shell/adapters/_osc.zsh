@@ -24,23 +24,18 @@ __tt_osc_colors() {
 }
 
 __tt_more_colors() {
-  local more=""
-  (( ${TTHEME_SELECTS[(Ie)$TTHEME_ADAPTER]:-0} )) && more+=$'\e]19;'$2$'\e\\'
-  if (( ${TTHEME_CURSOR_TEXTS[(Ie)$TTHEME_ADAPTER]:-0} )); then
-    if [[ $1 == - ]]; then
-      more+=$'\e]21;cursor_text\e\\'
-    else
-      more+=$'\e]21;cursor_text='$1$'\e\\'
-    fi
+  local more=$'\e]19;'$2$'\e\\'
+  if [[ $1 == - ]]; then
+    more+=$'\e]21;cursor_text\e\\'
+  else
+    more+=$'\e]21;cursor_text='$1$'\e\\'
   fi
   __tt_tab_color "$3"
   REPLY=$more$REPLY
 }
 
 __tt_more_resets() {
-  local more=""
-  (( ${TTHEME_SELECTS[(Ie)$TTHEME_ADAPTER]:-0} )) && more+=$'\e]119\e\\'
-  (( ${TTHEME_CURSOR_TEXTS[(Ie)$TTHEME_ADAPTER]:-0} )) && more+=$'\e]21;cursor_text\e\\'
+  local more=$'\e]119\e\\\e]21;cursor_text\e\\'
   __tt_tab_reset
   REPLY=$more$REPLY
 }

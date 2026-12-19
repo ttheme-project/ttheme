@@ -170,18 +170,14 @@ function itermProfileOf(env: Env): string | undefined {
 }
 
 function textsOf(env: Env, traits: Traits): Texts {
-  const { selects, cursorText, tabs } = traits
+  const { tabs } = traits
 
   const tabbed =
     tabs !== undefined &&
     settingValue(homesOf(env), 'TTHEME_TAB_COLOR') !== 'off' &&
     !(tabs === 'frame' && wtTabOwned(env))
 
-  return {
-    ...(selects ? { selects } : {}),
-    ...(cursorText ? { cursorText } : {}),
-    ...(tabs && tabbed ? { tabs } : {}),
-  }
+  return { selects: true, cursorText: true, ...(tabs && tabbed ? { tabs } : {}) }
 }
 
 function itermLive(env: Env, write: (text: string) => void): Live {

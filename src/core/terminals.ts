@@ -22,8 +22,6 @@ interface Abilities {
   resetless?: true
   fits?: Fits
   pads?: true
-  selects?: true
-  cursorText?: true
   tabs?: 'setcolors' | 'frame'
   progress?: Progress
   bus?: true
@@ -33,7 +31,7 @@ interface Progress {
   percent?: true
 }
 
-type Tabled = 'links' | 'focus' | 'profiles' | 'switchResets' | 'holds' | 'selects' | 'cursorText' | 'fits'
+type Tabled = 'links' | 'focus' | 'profiles' | 'switchResets' | 'holds' | 'fits'
 
 type Optional = { [K in keyof Abilities]-?: undefined extends Abilities[K] ? K : never }[keyof Abilities]
 
@@ -111,7 +109,6 @@ const ROWS = {
       appears: 'reports',
       repaint: [0, 1],
       fits: 'center',
-      selects: true,
       tabs: 'setcolors',
       progress: {},
     },
@@ -137,8 +134,6 @@ const ROWS = {
       holds: true,
       appears: 'hooks',
       fits: 'logo',
-      selects: true,
-      cursorText: true,
       progress: {},
     },
     since: [['progress', '0.39.0']],
@@ -164,7 +159,6 @@ const ROWS = {
       appears: 'hooks',
       wipes: true,
       views: true,
-      selects: true,
       progress: {},
     },
     since: [['progress', '20250210']],
@@ -334,7 +328,6 @@ const ROWS = {
       listens: true,
       switchResets: true,
       appears: 'reports',
-      selects: true,
       progress: {},
     },
     palette: {

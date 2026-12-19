@@ -164,7 +164,7 @@ test('Konsole is restored in #rrggbb, the only spelling its OSC 10 and 11 read',
         ['10', 'rgb:fcfc/fcfc/fcfc'],
       ]),
     ),
-    '\x1b]11;#232627\x1b\\\x1b]10;#fcfcfc\x1b\\',
+    '\x1b]11;#232627\x1b\\\x1b]10;#fcfcfc\x1b\\\x1b]19;#fcfcfc\x1b\\\x1b]21;cursor_text=#232627\x1b\\',
   )
 })
 
@@ -190,10 +190,13 @@ test('iTerm2 is repainted in its background and foreground at once and in the re
   const written: string[] = []
   const live = livePaint({ ITERM_SESSION_ID: 'w0' }, true, (text) => written.push(text))
   assert.ok(live)
-  const texts = { selects: true, tabs: 'setcolors' } as const
+  const texts = { selects: true, cursorText: true, tabs: 'setcolors' } as const
   const select = '\x1b]19;#e0f4f2\x1b\\'
-  assert.equal(live.paint({ ...orla, background: '#000000' }), `\x1b]11;#000000\x1b\\\x1b]10;#e0f4f2\x1b\\${select}`)
-  assert.equal(live.paint(orla), `\x1b]11;#0e2124\x1b\\\x1b]10;#e0f4f2\x1b\\${select}`)
+  assert.equal(
+    live.paint({ ...orla, background: '#000000' }),
+    `\x1b]11;#000000\x1b\\\x1b]10;#e0f4f2\x1b\\${select}\x1b]21;cursor_text=#000000\x1b\\`,
+  )
+  assert.equal(live.paint(orla), `\x1b]11;#0e2124\x1b\\\x1b]10;#e0f4f2\x1b\\${select}\x1b]21;cursor_text=#0e2124\x1b\\`)
   await new Promise((resolve) => setTimeout(resolve, SETTLE_MS + 300))
   assert.deepEqual(
     written.map((text) => text.split('\x1b\\').length - 1),
@@ -214,7 +217,11 @@ test('iTerm2 is repainted in its background and foreground at once and in the re
     live.restore(saved).startsWith('\x1b]11;rgb:1111/1111/1111\x1b\\\x1b]10;rgb:eeee/eeee/eeee\x1b\\\x1b]112\x1b\\'),
   )
   assert.ok(live.restore(saved).includes('\x1b]104;15\x1b\\'))
-  assert.ok(live.restore(saved).endsWith('\x1b]19;rgb:eeee/eeee/eeee\x1b\\\x1b]1337;SetColors=tab=default\x07'))
+  assert.ok(
+    live
+      .restore(saved)
+      .endsWith('\x1b]19;rgb:eeee/eeee/eeee\x1b\\\x1b]21;cursor_text=#111111\x1b\\\x1b]1337;SetColors=tab=default\x07'),
+  )
 })
 
 test('an iTerm2 repaint that never settled restores the background and foreground alone, and nothing it meant to send arrives after', async () => {
@@ -224,7 +231,7 @@ test('an iTerm2 repaint that never settled restores the background and foregroun
   live.paint(orla)
   assert.equal(
     live.restore(new Map([['11', 'rgb:1111/1111/1111']])),
-    '\x1b]11;rgb:1111/1111/1111\x1b\\\x1b]110\x1b\\\x1b]119\x1b\\',
+    '\x1b]11;rgb:1111/1111/1111\x1b\\\x1b]110\x1b\\\x1b]119\x1b\\\x1b]21;cursor_text=#111111\x1b\\',
   )
   await new Promise((resolve) => setTimeout(resolve, SETTLE_MS + 300))
   assert.deepEqual(written, [])
@@ -232,7 +239,7 @@ test('an iTerm2 repaint that never settled restores the background and foregroun
 
 test('iTerm2 is put back on the profile the tab wore when the shell switches profiles and the tab is not dyed, its colors reset first, since iTerm2 keeps what a reset goes back to across a switch', () => {
   const tab = { ITERM_SESSION_ID: 'w0', TTHEME_ITERM_SWITCH: '1', TTHEME_ITERM_DYED: '0' }
-  const reset = '\x1b]111\x1b\\\x1b]110\x1b\\\x1b]119\x1b\\'
+  const reset = '\x1b]111\x1b\\\x1b]110\x1b\\\x1b]119\x1b\\\x1b]21;cursor_text\x1b\\'
   assert.equal(
     livePaint({ ...tab, TTHEME_ITERM_SHOWN: 'wren' }, true)?.restore(new Map()),
     `\x1b[?2026h${reset}\x1b]1337;SetProfile=ttheme: wren\x07\x1b[?2026l`,
@@ -271,7 +278,7 @@ test('a restore puts back every color a repaint sent, resetting the ones the ter
   assert.equal(live.slots.length, 20)
   const restore = live.restore(new Map([['11', 'rgb:1111/1111/1111']]))
   assert.ok(restore.startsWith('\x1b]11;rgb:1111/1111/1111\x1b\\\x1b]110\x1b\\\x1b]112\x1b\\\x1b]117\x1b\\'))
-  assert.ok(restore.endsWith('\x1b]104;15\x1b\\'))
+  assert.ok(restore.endsWith('\x1b]104;15\x1b\\\x1b]119\x1b\\\x1b]21;cursor_text=#111111\x1b\\'))
 })
 
 test('every screen clear goes through CLEAR, which iTerm2 does not push into its scrollback', () => {

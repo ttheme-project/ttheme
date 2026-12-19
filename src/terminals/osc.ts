@@ -13,7 +13,7 @@ function slotOsc(slot: number, color: string): string {
   return `\x1b]${SLOT_CODES[slot]};${color}\x1b\\`
 }
 
-export type Texts = Pick<Traits, 'selects' | 'cursorText' | 'tabs'>
+export type Texts = { selects?: true; cursorText?: true } & Pick<Traits, 'tabs'>
 
 interface Text {
   texts: Texts

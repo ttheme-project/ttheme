@@ -1,6 +1,6 @@
 import type { SIGNALS } from '../core/cancelled.ts'
 import { colorless } from '../terminals/osc.ts'
-import { progressBar } from '../terminals/progress.ts'
+import { askedBar, asksForBar, progressBar } from '../terminals/progress.ts'
 import { fit } from './ansi.ts'
 import { BEAT } from './screen.ts'
 import { close, open, SPINNER } from './style.ts'
@@ -68,12 +68,13 @@ export function pending(text = ''): Pending {
   }
 
   const [dim, undim] = colorless() ? ['', ''] : [open('dim'), close('dim')]
-  const bar = progressBar()
+  let bar = progressBar()
   let beat = 0
   let shown = false
   let ticker: NodeJS.Timeout | undefined
   let share: number | undefined
   let barred = ''
+  let finished = false
 
   const unbar = (): void => {
     if (barred && bar) {
@@ -122,6 +123,21 @@ export function pending(text = ''): Pending {
     )
   }
 
+  if (asksForBar()) {
+    void askedBar().then((found) => {
+      if (!found || finished) {
+        return
+      }
+
+      bar = found
+
+      if (shown) {
+        hook()
+        showBar()
+      }
+    })
+  }
+
   const start = setTimeout(() => {
     shown = true
 
@@ -162,6 +178,7 @@ export function pending(text = ''): Pending {
       }
     },
     done() {
+      finished = true
       clearTimeout(start)
       clearInterval(ticker)
       unhook()

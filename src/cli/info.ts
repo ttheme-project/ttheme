@@ -4,7 +4,7 @@ import { arch, platform, release } from 'node:os'
 import pkg from '../../package.json' with { type: 'json' }
 import { SITES } from '../core/booru-sites.ts'
 import { undecided } from '../core/booru-terms.ts'
-import { detectTerminal, editorOf, isTerminal, type Terminal, versionOf } from '../core/terminals.ts'
+import { asksVersion, detectTerminal, editorOf, isTerminal, type Terminal, versionOf } from '../core/terminals.ts'
 import { selectIt } from '../messages/clip.ts'
 import {
   editorTerminal,
@@ -28,6 +28,7 @@ import { readInstalled } from '../store/installed.ts'
 import { type Homes, homesOf } from '../store/paths.ts'
 import { activePreset, DEFAULT_PRESET } from '../store/presets.ts'
 import { SETTING_NAMES, settingDefault, settingPrivate } from '../store/wiring.ts'
+import { askTerminalName } from '../terminals/osc.ts'
 import { offerCopy } from '../tui/clip.ts'
 import { interactive } from '../tui/terminal.ts'
 
@@ -45,16 +46,21 @@ function hostOf(terminal: Terminal, env: Env): string | undefined {
   return undefined
 }
 
-function named(terminal: Terminal, env: Env): string {
-  const version = versionOf(terminal, env)
+function named(terminal: Terminal, env: Env, reply?: string): string {
+  const version = versionOf(terminal, env, reply)
   const host = hostOf(terminal, env)
 
   return host ? terminalInHost(terminal, version, host) : terminalVersioned(terminal, version)
 }
 
-export function describeTerminal(env: Env): string {
+function infoTerminal(env: Env): Terminal {
   const told = env.TTHEME_ADAPTER
-  const terminal = told && isTerminal(told) ? told : detectTerminal(env)
+
+  return told && isTerminal(told) ? told : detectTerminal(env)
+}
+
+export function describeTerminal(env: Env, reply?: string): string {
+  const terminal = infoTerminal(env)
   const program = env.TERM_PROGRAM && env.TERM_PROGRAM !== 'tmux' ? env.TERM_PROGRAM : undefined
 
   const name =
@@ -62,7 +68,7 @@ export function describeTerminal(env: Env): string {
       ? unknownTerminal(program)
       : terminal === 'editor'
         ? editorTerminal(editorOf(env))
-        : named(terminal, env)
+        : named(terminal, env, reply)
 
   const tmuxVersion = env.TERM_PROGRAM === 'tmux' ? env.TERM_PROGRAM_VERSION : undefined
 
@@ -151,11 +157,14 @@ function settingsLine(env: Env): string | undefined {
 export async function runInfo(): Promise<void> {
   const env = process.env
 
+  const reply =
+    asksVersion(infoTerminal(env)) && !env.TMUX && !env.STY && interactive() ? await askTerminalName() : undefined
+
   const rows: [string, string | undefined][] = [
     ['ttheme', pkg.version],
     ['OS', osLine()],
     ['Shell', shellLine(env)],
-    ['Terminal', describeTerminal(env)],
+    ['Terminal', describeTerminal(env, reply)],
     ['Wired', wiredLine(homesOf())],
     ['Preset', presetLine(homesOf())],
     ['Settings', settingsLine(env)],

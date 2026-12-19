@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- `ttheme info` names iTerm2's version inside tmux too
+- kitty 0.39 and later shows ttheme's progress bar while a command works
+- `ttheme info` names kitty's and foot's version, and iTerm2's inside tmux too
 
 ## 1.2.136
 

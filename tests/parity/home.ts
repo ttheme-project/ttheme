@@ -5,6 +5,7 @@ import {
   lstatSync,
   lutimesSync,
   mkdirSync,
+  mkdtempSync,
   readdirSync,
   readFileSync,
   realpathSync,
@@ -512,11 +513,12 @@ export async function restore(fixture: Fixture): Promise<void> {
   await removal
 }
 
-export function workDir(): string {
-  const base = realpathSync(process.env.TMPDIR ?? '/tmp')
-  const dir = join(base, `ttheme-parity-${process.pid}`)
-  rmSync(dir, { recursive: true, force: true })
-  mkdirSync(dir, { recursive: true })
+const SOCKET_PATH_MAX = 103
 
-  return dir
+export function workDir(): string {
+  const longestSocket = `/ttheme-parity-XXXXXX/tmux-${process.getuid?.() ?? 0}/pt4194304`
+  const own = realpathSync(process.env.TMPDIR ?? '/tmp')
+  const base = own.length + longestSocket.length <= SOCKET_PATH_MAX ? own : realpathSync('/tmp')
+
+  return mkdtempSync(join(base, 'ttheme-parity-'))
 }

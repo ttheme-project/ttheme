@@ -114,7 +114,7 @@ __tt_arity() {
 __tt_cli() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
   local k
-  local -a pass=()
+  local -a pass=(TTHEME_ADAPTER=$TTHEME_ADAPTER)
   [[ -n $HTTPS_PROXY$HTTP_PROXY$https_proxy$http_proxy ]] && pass+=(NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1)
   for k in $TTHEME_SETTINGS; do
     (( $+parameters[$k] )) && pass+=("$k=${(P)k}")

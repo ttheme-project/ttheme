@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+### Presets keep a whole ttheme for home and one for outside! Plus a Pictures switch, one sliding track for every choice and keys marked in place (ﾉ>ω<)ﾉ ✧
+
+A preset carries its own settings, pins, default palette and on or off, and switching to one changes every tab at once, so home and outside each keep theirs. In this release:
+
+- Presets switch every tab to their own settings, pins and default palette
+- Pictures in Config takes every picture off at once
+- One sliding track answers every question, and `?` marks each key where it works
+
+Plus keys read the same on every screen, leaving Browse asks Apply, Review, Discard or Stay, sliders glide to their new place, and a tab with Tab color off gives its color up.
+
+#### New in this release
+
+- **Presets:** `ttheme preset outside` switches every tab to a preset with its own settings, pins, default palette and on or off; the first time a name comes up ttheme asks, then makes it from the preset on. **Preset** is Config's first row, where `enter` switches, **New preset** makes one and `bksp` deletes one.
+- **Config:** **Pictures** takes every picture off at once, so tabs and the try-on show palettes' colors alone; turn it off in a preset to keep characters off screen outside.
+- **Help:** `?` first marks each key on the thing it works on in the hub, the palette editor and find, and `?` again lists every key, written the same way on every screen.
+- **Browse:** Leaving with something picked lists the changes and answers Apply, Review, Discard or Stay; Apply installs right there and goes on to where you were going.
+
+#### Bug fixes
+
+- **Tab color:** With Tab color off, an iTerm2 or Windows Terminal tab that wore its palette's color gives it up the next time ttheme paints the tab, where before it kept the color.
+
+#### All changes
+
 - `ttheme preset outside` switches every tab to a preset, its own settings, pins, default palette and on or off, so home and outside each keep theirs. The first time a name comes up ttheme asks, then makes it as a copy of the preset on; `ttheme preset default` goes back to what you had. While a preset is on, a pin, `ttheme default`, `off`, `light` and ten settings that shape how tabs look and what ttheme downloads go into it; your danbooru account, keys, lists and find's filters stay the same in every preset.
 - **Pictures** in Config (`TTHEME_BG=off`) takes every picture off at once, so every tab and the try-on in `ttheme` show palettes' colors alone, while the panel's Pictures row and find still show pictures you open. Turn it off in a preset to keep characters off screen outside.
 - **Preset** is the first row of Config, and `ttheme preset` alone opens it: `←` `→` choose a preset, each shown with its mode, default palette and pins, `enter` switches to it, **New preset** makes one and `bksp` deletes one.

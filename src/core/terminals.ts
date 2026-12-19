@@ -37,7 +37,11 @@ type Optional = { [K in keyof Abilities]-?: undefined extends Abilities[K] ? K :
 
 export type Gated = Exclude<Optional, Tabled>
 
-type Version = { name: string; when?: readonly [name: string, value: string]; packed?: true } | { reply: string }
+interface Version {
+  name: string
+  when?: readonly [name: string, value: string]
+  packed?: true
+}
 
 type Appearance = { appears: 'reports'; listens: true } | { appears?: 'hooks'; listens?: true }
 
@@ -57,6 +61,7 @@ interface Row {
   wired: boolean
   clues: readonly (readonly Clue[])[]
   version?: Version
+  engine?: string
   traits: Traits
   since?: readonly (readonly [trait: Gated, version: string])[]
   palette: Support
@@ -70,6 +75,7 @@ const ROWS = {
     wired: true,
     clues: [[{ set: 'GHOSTTY_RESOURCES_DIR' }], [{ equals: ['TERM_PROGRAM', 'ghostty'] }]],
     version: { name: 'TERM_PROGRAM_VERSION', when: ['TERM_PROGRAM', 'ghostty'] },
+    engine: 'ghostty',
     traits: {
       links: true,
       previews: true,
@@ -94,6 +100,7 @@ const ROWS = {
     wired: true,
     clues: [[{ set: 'ITERM_SESSION_ID' }], [{ equals: ['TERM_PROGRAM', 'iTerm.app'] }]],
     version: { name: 'LC_TERMINAL_VERSION', when: ['LC_TERMINAL', 'iTerm2'] },
+    engine: 'iTerm2',
     traits: {
       links: true,
       previews: true,
@@ -121,7 +128,7 @@ const ROWS = {
     url: 'https://sw.kovidgoyal.net/kitty/',
     wired: true,
     clues: [[{ set: 'KITTY_WINDOW_ID' }]],
-    version: { reply: 'kitty' },
+    engine: 'kitty',
     traits: {
       links: true,
       previews: true,
@@ -146,6 +153,7 @@ const ROWS = {
     wired: true,
     clues: [[{ set: 'WEZTERM_PANE' }]],
     version: { name: 'TERM_PROGRAM_VERSION', when: ['TERM_PROGRAM', 'WezTerm'] },
+    engine: 'WezTerm',
     traits: {
       links: true,
       previews: true,
@@ -190,6 +198,7 @@ const ROWS = {
     wired: true,
     clues: [[{ equals: ['TERM_PROGRAM', 'WarpTerminal'] }]],
     version: { name: 'TERM_PROGRAM_VERSION', when: ['TERM_PROGRAM', 'WarpTerminal'] },
+    engine: 'Warp',
     traits: {
       links: true,
       previews: true,
@@ -260,6 +269,7 @@ const ROWS = {
     wired: true,
     clues: [[{ set: 'KONSOLE_VERSION' }]],
     version: { name: 'KONSOLE_VERSION', packed: true },
+    engine: 'Konsole',
     traits: {
       links: false,
       previews: true,
@@ -294,6 +304,7 @@ const ROWS = {
     wired: true,
     clues: [[{ equals: ['TERM_PROGRAM', 'rio'] }]],
     version: { name: 'TERM_PROGRAM_VERSION', when: ['TERM_PROGRAM', 'rio'] },
+    engine: 'Rio',
     traits: {
       links: true,
       previews: false,
@@ -315,6 +326,7 @@ const ROWS = {
     wired: true,
     clues: [[{ equals: ['TERM_PROGRAM', 'contour'] }]],
     version: { name: 'TERM_PROGRAM_VERSION', when: ['TERM_PROGRAM', 'contour'] },
+    engine: 'contour',
     traits: {
       links: true,
       previews: false,
@@ -342,6 +354,7 @@ const ROWS = {
     wired: false,
     clues: [[{ equals: ['TERM_PROGRAM', 'rex'] }]],
     version: { name: 'TERM_PROGRAM_VERSION', when: ['TERM_PROGRAM', 'rex'] },
+    engine: 'rex',
     traits: {
       links: true,
       previews: false,
@@ -364,6 +377,7 @@ const ROWS = {
     wired: true,
     clues: [[{ equals: ['TERM_PROGRAM', 'Orca'] }]],
     version: { name: 'TERM_PROGRAM_VERSION', when: ['TERM_PROGRAM', 'Orca'] },
+    engine: 'xterm.js',
     traits: {
       links: true,
       previews: false,
@@ -385,7 +399,7 @@ const ROWS = {
     url: 'https://codeberg.org/dnkl/foot',
     wired: true,
     clues: [[{ starts: ['TERM', 'foot'] }]],
-    version: { reply: 'foot' },
+    engine: 'foot',
     traits: {
       links: true,
       previews: false,
@@ -515,36 +529,43 @@ export function packedVersion(version: string): string {
 }
 
 export function asksVersion(terminal: Terminal): boolean {
-  const source = terminal === 'editor' || terminal === 'unknown' ? undefined : versionSource(terminal)
-
-  return source !== undefined && 'reply' in source
+  return isKnown(terminal) && ROW[terminal].engine !== undefined && ROW[terminal].version === undefined
 }
 
 export function asksFor(terminal: Terminal, trait: Gated): boolean {
-  return (
-    terminal !== 'editor' &&
-    terminal !== 'unknown' &&
-    asksVersion(terminal) &&
-    sinceOf(terminal).some(([gated]) => gated === trait)
-  )
+  return isKnown(terminal) && asksVersion(terminal) && sinceOf(terminal).some(([gated]) => gated === trait)
 }
 
-export function versionOf(terminal: Terminal, env: Env, reply?: string): string | undefined {
-  const source = terminal === 'editor' || terminal === 'unknown' ? undefined : versionSource(terminal)
+export function engineOf(terminal: Known): string | undefined {
+  return ROW[terminal].engine
+}
 
-  if (!source) {
+export function engineIn(reply: string): Known | undefined {
+  return KNOWN.find((id) => {
+    const engine = ROW[id].engine
+
+    return (
+      engine !== undefined && (reply === engine || reply.startsWith(`${engine}(`) || reply.startsWith(`${engine} `))
+    )
+  })
+}
+
+function answered(terminal: Known, reply: string | undefined): string | undefined {
+  const engine = ROW[terminal].engine
+  const from = reply === undefined ? undefined : engineIn(reply)
+
+  if (reply === undefined || engine === undefined || from === undefined || ROW[from].engine !== engine) {
     return undefined
   }
 
-  if ('reply' in source) {
-    const rest = reply?.startsWith(source.reply) ? reply.slice(source.reply.length) : undefined
+  return /^[( ]v?(\d[^)\s]*)/.exec(reply.slice(engine.length))?.[1]
+}
 
-    return rest === undefined ? undefined : /^[( ]v?(\d[^)\s]*)/.exec(rest)?.[1]
-  }
+function told(terminal: Known, env: Env): string | undefined {
+  const source = ROW[terminal].version
+  const value = source && (!source.when || env[source.when[0]] === source.when[1]) ? env[source.name] : undefined
 
-  const value = !source.when || env[source.when[0]] === source.when[1] ? env[source.name] : undefined
-
-  if (!value || !source.packed) {
+  if (!value || !source?.packed) {
     return value || undefined
   }
 
@@ -553,13 +574,21 @@ export function versionOf(terminal: Terminal, env: Env, reply?: string): string 
   return parts ? `${parts[1]}.${parts[2]}.${Number(parts[3])}` : value
 }
 
+export function versionOf(terminal: Terminal, env: Env, reply?: string): string | undefined {
+  return isKnown(terminal) ? (told(terminal, env) ?? answered(terminal, reply)) : undefined
+}
+
 export function traitsIn(terminal: Terminal, env: Env, reply?: string): Traits {
   const traits = traitsOf(terminal)
-  const since = terminal === 'editor' || terminal === 'unknown' ? [] : sinceOf(terminal)
+
+  if (!isKnown(terminal)) {
+    return traits
+  }
+
   const version = versionOf(terminal, env, reply) ?? ''
   const kept: Traits = { ...traits }
 
-  for (const [trait, needs] of since) {
+  for (const [trait, needs] of sinceOf(terminal)) {
     if (!atLeast(version, needs)) {
       delete kept[trait]
     }
@@ -633,10 +662,24 @@ export function holds(env: Env, clue: Clue): boolean {
   return read(env, clue.starts[0]).startsWith(clue.starts[1])
 }
 
+function cluesHold(env: Env, terminal: Known | 'editor'): boolean {
+  return cluesOf(terminal).some((all) => all.every((clue) => holds(env, clue)))
+}
+
 export function detectTerminal(env: Env): Terminal {
-  return (
-    DETECTION.find((terminal) => cluesOf(terminal).some((all) => all.every((clue) => holds(env, clue)))) ?? 'unknown'
-  )
+  const told = env.TTHEME_ADAPTER
+
+  return told && isTerminal(told) ? told : (DETECTION.find((terminal) => cluesHold(env, terminal)) ?? 'unknown')
+}
+
+export function ambiguous(env: Env): boolean {
+  return !env.TMUX && !cluesHold(env, 'editor') && KNOWN.filter((terminal) => cluesHold(env, terminal)).length > 1
+}
+
+export function answering(env: Env, reply: string): Known | undefined {
+  const engine = engineIn(reply)
+
+  return engine !== undefined && cluesHold(env, engine) ? engine : undefined
 }
 
 export function editorOf(env: Env): string | undefined {

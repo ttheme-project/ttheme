@@ -2,6 +2,7 @@ import {
   type Clue,
   cluesOf,
   DETECTION,
+  engineOf,
   KNOWN,
   type Known,
   outerOf,
@@ -51,8 +52,7 @@ export function detectZsh(): string[] {
 }
 
 function sinceCases(terminal: Known): string[] {
-  const source = versionSource(terminal)
-  const read = source && 'name' in source ? source : undefined
+  const read = versionSource(terminal)
   const when = read?.when ? `[[ \${${read.when[0]}-} == ${quote(read.when[1])} ]] && ` : ''
 
   return sinceOf(terminal).map(([trait, needs]) => {
@@ -70,4 +70,37 @@ function sinceCases(terminal: Known): string[] {
 
 export function sinceZsh(): string[] {
   return ['__tt_since() {', '  case $1:$2 in', ...KNOWN.flatMap(sinceCases), '  esac', '}']
+}
+
+export function cluesZsh(): string[] {
+  const rows = KNOWN.filter((terminal) => DETECTION.includes(terminal))
+
+  const condition = (terminal: Known | 'editor') =>
+    cluesOf(terminal)
+      .map((all) => all.map(test).join(' && '))
+      .join(' || ')
+
+  return [
+    `typeset -ga TTHEME_ROWS=(${rows.join(' ')})`,
+    `typeset -gA TTHEME_ENGINES=(${rows
+      .flatMap((terminal) => {
+        const engine = engineOf(terminal)
+
+        return engine === undefined ? [] : [`${quote(engine)} ${terminal}`]
+      })
+      .join(' ')})`,
+    '__tt_clues() {',
+    '  case $1 in',
+    ...[...rows, 'editor' as const].map((terminal) => `    (${terminal}) [[ ${condition(terminal)} ]] ;;`),
+    '    (*) return 1 ;;',
+    '  esac',
+    '}',
+    '__tt_ambiguous() {',
+    '  local row',
+    '  integer n=0',
+    '  __tt_clues editor && return 1',
+    '  for row in $TTHEME_ROWS; do __tt_clues $row && (( n++ )); done',
+    '  (( n > 1 ))',
+    '}',
+  ]
 }

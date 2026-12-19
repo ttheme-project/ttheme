@@ -17,8 +17,10 @@ export function asksForBar(env: Env = process.env): boolean {
   return !muxed(env) && asksFor(detectTerminal(env), 'progress')
 }
 
-export async function askedBar(env: Env = process.env): Promise<Bar | undefined> {
-  return progressBar(env, await askTerminalName())
+export async function askedBar(env: Env = process.env): Promise<{ answered: boolean; bar: Bar | undefined }> {
+  const reply = await askTerminalName()
+
+  return { answered: reply !== undefined, bar: progressBar(env, reply) }
 }
 
 export function progressBar(env: Env = process.env, reply?: string): Bar | undefined {

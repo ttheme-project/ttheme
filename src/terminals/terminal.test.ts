@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { shellFiles, shellText } from '../../tests/shell.ts'
 import type { PaletteEntry } from '../core/manifest.ts'
-import { detectTerminal, type Terminal, TERMINAL_KINDS, traitsOf } from '../core/terminals.ts'
+import { ambiguous, answering, detectTerminal, type Terminal, TERMINAL_KINDS, traitsOf } from '../core/terminals.ts'
 import { ROOT } from '../root.ts'
 import { detectZsh } from './emit/detect.ts'
 import { paletteOsc } from './osc.ts'
@@ -59,6 +59,19 @@ const ENVS: Record<string, string>[] = [
   { TERM_PROGRAM: 'vscode', GHOSTTY_RESOURCES_DIR: '/x' },
   { WT_SESSION: 'a-b', TERM_PROGRAM: 'Hyper' },
 ]
+
+test("a kitty started from a Ghostty tab keeps Ghostty's variables, so only its XTVERSION answer, asked because two terminals' clues hold, tells it apart", () => {
+  const inherited = { TERM: 'xterm-kitty', TERM_PROGRAM: 'ghostty', GHOSTTY_RESOURCES_DIR: '/x', KITTY_WINDOW_ID: '1' }
+  assert.equal(detectTerminal(inherited), 'ghostty')
+  assert.equal(ambiguous(inherited), true)
+  assert.equal(answering(inherited, 'kitty(0.49.2)'), 'kitty')
+  assert.equal(answering(inherited, 'ghostty 1.4.1-main+039bf5cdc'), 'ghostty')
+  assert.equal(answering(inherited, 'xterm.js(6.0.0)'), undefined)
+  assert.equal(detectTerminal({ ...inherited, TTHEME_ADAPTER: 'kitty' }), 'kitty')
+  assert.equal(ambiguous({ GHOSTTY_RESOURCES_DIR: '/x', TERM_PROGRAM: 'ghostty' }), false)
+  assert.equal(ambiguous({ ...inherited, NVIM: '/tmp/nvim' }), false)
+  assert.equal(ambiguous({ ...inherited, TMUX: '/tmp/tmux' }), false)
+})
 
 test('detectTerminal answers what the shell layer detects, for every terminal and their overlaps', () => {
   const block = `${detectZsh().join('\n')}\n__tt_detect`

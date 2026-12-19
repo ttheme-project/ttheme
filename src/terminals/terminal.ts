@@ -6,6 +6,8 @@ import type { PaletteEntry } from '../core/manifest.ts'
 import { MODES, type Setting, SETTINGS } from '../core/mode.ts'
 import { need } from '../core/need.ts'
 import {
+  ambiguous,
+  answering,
   detectTerminal,
   type Fits,
   isKnown,
@@ -29,6 +31,7 @@ import { settingValue } from '../store/wiring.ts'
 import { type SchemeColors, schemeLines } from './emit/konsole.ts'
 import { ghosttyPadding } from './ghostty.ts'
 import {
+  askTerminalName,
   colorless,
   paletteOsc,
   queryTerminalColors,
@@ -452,4 +455,17 @@ export function settingsFor(terminals: readonly Wired[], host?: Host): readonly 
 
 export function startsSystem(terminals: readonly Wired[], host: Host): boolean {
   return terminals.some((terminal) => traitsOf(terminal).appears !== undefined) || portalStates(host)
+}
+
+export async function settleTerminal(env: Env = process.env): Promise<void> {
+  if (env.TTHEME_ADAPTER || !ambiguous(env) || !process.stdin.isTTY || !process.stdout.isTTY) {
+    return
+  }
+
+  const reply = await askTerminalName()
+  const engine = reply === undefined ? undefined : answering(env, reply)
+
+  if (engine !== undefined) {
+    env.TTHEME_ADAPTER = engine
+  }
 }

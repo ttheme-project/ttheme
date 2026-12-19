@@ -124,14 +124,22 @@ export function pending(text = ''): Pending {
   }
 
   if (asksForBar()) {
-    void askedBar().then((found) => {
-      if (!found || finished) {
+    void askedBar().then(({ answered, bar: found }) => {
+      if (!answered || finished || found === bar) {
         return
       }
 
+      const was = bar
       bar = found
 
-      if (shown) {
+      if (!shown) {
+        return
+      }
+
+      if (!found && was && barred) {
+        barred = ''
+        out.write(was.done)
+      } else if (found && !was) {
         hook()
         showBar()
       }

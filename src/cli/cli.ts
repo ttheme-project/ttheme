@@ -19,6 +19,7 @@ import {
   usageOfVerb,
 } from '../messages/cli.ts'
 import { colorless } from '../terminals/osc.ts'
+import { settleTerminal } from '../terminals/terminal.ts'
 import { hubOf, type HubTab } from '../tui/hub.ts'
 import { interactive } from '../tui/terminal.ts'
 import { cutOff, emit, EXIT, failureOf, InputError } from './answer.ts'
@@ -268,6 +269,7 @@ export async function runCli(argv: readonly string[]): Promise<number> {
   let running: Verb | undefined
 
   try {
+    await settleTerminal()
     const screen = screenOf(argv)
 
     if (screen) {

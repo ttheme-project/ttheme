@@ -164,6 +164,20 @@ typeset -gi TTHEME_RECHECK=0 TTHEME_FOCUS=0 TTHEME_RAN=0 TTHEME_APPEARANCE=0 TTH
 source "$TTHEME_CODE/layer/paint.zsh" || return 1
 
 source "$TTHEME_CODE/adapters/_osc.zsh"
+
+__tt_engine() {
+  emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
+  local REPLY row e=$'\e'
+  (( $+functions[__tt_ambiguous] )) && [[ -z $TMUX && -o interactive && -t 0 && -t 1 ]] || return 0
+  __tt_ambiguous && __tt_ask $'\e[>0q' || return 0
+  [[ $REPLY == *${e}P\>\|* ]] || return 0
+  REPLY=${${REPLY#*${e}P\>\|}%%[\( ${e}]*}
+  row=${TTHEME_ENGINES[$REPLY]-}
+  [[ -n $row ]] && __tt_clues $row && typeset -g TTHEME_ADAPTER=$row
+  return 0
+}
+
+__tt_engine
 source "$TTHEME_CODE/adapters/_wired.zsh"
 [[ -r $TTHEME_CODE/adapters/$TTHEME_ADAPTER.zsh ]] &&
   source "$TTHEME_CODE/adapters/$TTHEME_ADAPTER.zsh"
@@ -360,7 +374,7 @@ __tt_verb() {
       TTHEME_WORN=$worn TTHEME_CELL=$cell __tt_installs "$@"
       return ;;
     on|off) __tt_switch "$@"; return ;;
-    info) TTHEME_ZSH=$ZSH_VERSION TTHEME_ADAPTER=$TTHEME_ADAPTER __tt_cli "$@"; return ;;
+    info) TTHEME_ZSH=$ZSH_VERSION __tt_cli "$@"; return ;;
   esac
   __tt_arity "$@" || return
   [[ $1 == config ]] && { __tt_config; return }

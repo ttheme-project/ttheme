@@ -384,7 +384,7 @@ const ROWS = {
       listens: true,
       switchResets: true,
     },
-    palette: { mark: '✓' },
+    palette: { mark: '✓', note: 'Needs Orca 1.4.295 or later, which keeps the colors of a tab while it is hidden.' },
     picture: { mark: '✗' },
   },
   foot: {

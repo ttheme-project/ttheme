@@ -6,12 +6,13 @@ typeset -g ROOT=${${(%):-%x}:A:h:h}
 typeset -g SANDBOX=${${TMPDIR:-/tmp}%/}/ttheme-sandbox
 typeset -g OUT=${TTHEME_COMPAT_OUT:-${${TMPDIR:-/tmp}%/}/ttheme-compat}
 typeset -g EXPECT=$ROOT/tests/compat/expect.tsv
+[[ ${TTHEME_COMPAT_IMAGE-} == konsole-old ]] && EXPECT=$ROOT/tests/compat/expect-konsole-old.tsv
 typeset -g XVFB=${TTHEME_XVFB_DISPLAY:-:77}
 typeset -g SWAY_RUN=${TTHEME_SWAY_RUN:-${${TMPDIR:-/tmp}%/}/ttheme-sway}
 typeset -g TIP=${TTHEME_GHOSTTY_TIP:-/opt/ghostty-tip/bin}
 typeset -g REX_APP=${TTHEME_REX_APP:-/Applications/Rex.app}
 typeset -g REX_CLI="${commands[rex]:-$REX_APP/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex}"
-typeset -ga TERMINALS=(ghostty iterm2 wezterm kitty alacritty warp terminal-app konsole rio contour rex)
+typeset -ga TERMINALS=(ghostty iterm2 wezterm kitty alacritty warp terminal-app konsole konsole-old rio contour rex)
 typeset -ga LINUX_TERMINALS=(ghostty ghostty-tip kitty alacritty wezterm warp rio contour foot)
 typeset -gA FLAG=(ghostty '' ghostty-tip '' iterm2 '--iterm --trust' wezterm --wezterm kitty --kitty alacritty --alacritty warp --warp terminal-app '--terminal-app --pictured' konsole --konsole rio --rio contour --contour rex --rex foot --foot)
 typeset -gA ADAPTER=(ghostty ghostty ghostty-tip ghostty iterm2 iterm2 wezterm wezterm kitty kitty alacritty alacritty warp warp terminal-app terminal-app konsole konsole rio rio contour contour rex rex foot foot)
@@ -299,6 +300,7 @@ report() {
   local -a terms=($@) cases=(${${(f)"$(<$EXPECT)"}[2,-1]%%$'\t'*})
   local term id line mark want got detail
   local -i broken=0
+  local -a better=()
   local -A result note
   for term in $terms; do
     [[ -r $OUT/$term.tsv ]] || continue
@@ -319,7 +321,7 @@ report() {
       elif [[ $want == '?' ]]; then mark="? $got"
       elif [[ $got == $want ]]; then [[ $got == pass ]] && mark="✓ pass" || mark="– $got"
       elif [[ $want == pass ]]; then mark="✗ $got"; broken+=1
-      else mark="+ $got"
+      else mark="+ $got"; better+=("$term $id: $want → $got — ${note[$term.$id]}")
       fi
       printf ' %-13s' $mark
     done
@@ -335,6 +337,7 @@ report() {
     [[ -s $OUT/$term.err ]] && print -r -- "$term stderr: $(<$OUT/$term.err)"
   done
   print -r -- "✓ as expected – known gap ✗ regression + better than expected ? not measured before, skip: not measurable this run — screenshots in $OUT"
+  (( ! $#better )) || print -rl -- $better >> $OUT/better.log
   (( ! broken ))
 }
 
@@ -418,9 +421,23 @@ in_container() {
   docker run --rm -v "$ROOT":/work -v "$OUT":"$OUT" -e TTHEME_COMPAT_OUT="$OUT" -e TTHEME_COMPAT_COMMIT="$REPLY" $tag zsh tests/compat.zsh $@
 }
 
+stale() {
+  local term REPLY row file=$ROOT/tests/compat/measured.tsv
+  [[ -r $file ]] || return 0
+  for term in $TERMINALS; do
+    installed $term || continue
+    version_of $term
+    [[ -n $REPLY ]] || continue
+    row=${(M)${(f)"$(<$file)"}:#${EXPECT:t:r}$'\t'$term$'\t'*}
+    [[ ${${(s:	:)row}[3]} == $REPLY ]] && continue
+    print -r -- "compat: $term ${REPLY} is installed, but tests/compat/expect.tsv was measured on ${${(s:	:)row}[3]:-no version}${row:+ (${${(s:	:)row}[4]})}, so run mise run compat $term"
+  done
+}
+
 main() {
-  local -a upd linux
-  zparseopts -D -E -F -- -update=upd -linux=linux || { print -u2 "usage: compat [--update] [--linux] [terminal…]"; return 1 }
+  local -a upd linux old
+  zparseopts -D -E -F -- -update=upd -linux=linux -stale=old || { print -u2 "usage: compat [--update] [--linux | --stale] [terminal…]"; return 1 }
+  (( ! $#old )) || { stale; return 0 }
   if (( $#linux )); then
     EXPECT=$ROOT/tests/compat/expect-linux.tsv
     TERMINALS=($LINUX_TERMINALS)
@@ -449,6 +466,11 @@ main() {
   if (( ! $#linux && $# && ${terms[(Ie)konsole]} )) && ! installed konsole && (( $+commands[docker] )); then
     terms=(${terms:#konsole})
     in_container konsole $upd konsole || contained=1
+    (( ${#terms} )) || return $contained
+  fi
+  if (( ! $#linux && $# && ${terms[(Ie)konsole-old]} )) && (( $+commands[docker] )); then
+    terms=(${terms:#konsole-old})
+    in_container konsole-old $upd konsole || contained=1
     (( ${#terms} )) || return $contained
   fi
   (( $#linux )) && versions $terms

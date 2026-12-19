@@ -52,10 +52,74 @@ jobs:
         with:
           name: explain-${{ steps.tell.outputs.issue }}
           path: ${{ runner.temp }}/explain/${{ steps.tell.outputs.issue }}.log
+      - name: tell what got better
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BETTER: ${{ runner.temp }}/ttheme-compat/better.log
+        run: |
+          code=0
+          [[ -s "$BETTER" ]] && code=1
+          zsh tests/nightly.zsh "Real terminals (${{ matrix.lane }} builds) did better than expected: a row or tests/compat/expect may be behind" "$code" "$BETTER"
       - if: steps.compat.outputs.code != '0'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: screenshots-${{ matrix.lane }}
+          path: ${{ runner.temp }}/ttheme-compat
+      - if: steps.compat.outputs.code != '0'
+        run: exit 1
+
+  konsole:
+    name: Konsole (${{ matrix.lane }})
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      issues: write
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [pinned, latest, old]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: yesterday's Arch snapshot
+        if: matrix.lane == 'latest'
+        run: echo "TTHEME_COMPAT_BUILD_ARGS=ARCH_DAY=$(date -u -d yesterday +%Y/%m/%d)" >> "$GITHUB_ENV"
+      - id: compat
+        env:
+          TTHEME_COMPAT_OUT: ${{ runner.temp }}/ttheme-compat
+          TERMINAL: ${{ matrix.lane == 'old' && 'konsole-old' || 'konsole' }}
+        run: |
+          set +e
+          mise run compat "$TERMINAL" 2>&1 | tee "$RUNNER_TEMP/compat.log"
+          echo "code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+      - name: tell
+        id: tell
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: zsh tests/nightly.zsh "Konsole (${{ matrix.lane }}) left its expected results" "${{ steps.compat.outputs.code }}" "$RUNNER_TEMP/compat.log"
+      - if: steps.tell.outputs.issue
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: explain-${{ steps.tell.outputs.issue }}
+          path: ${{ runner.temp }}/explain/${{ steps.tell.outputs.issue }}.log
+      - name: tell what got better
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BETTER: ${{ runner.temp }}/ttheme-compat/better.log
+        run: |
+          code=0
+          [[ -s "$BETTER" ]] && code=1
+          zsh tests/nightly.zsh "Konsole (${{ matrix.lane }}) did better than expected: a row or tests/compat/expect may be behind" "$code" "$BETTER"
+      - if: steps.compat.outputs.code != '0'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots-konsole-${{ matrix.lane }}
           path: ${{ runner.temp }}/ttheme-compat
       - if: steps.compat.outputs.code != '0'
         run: exit 1
@@ -150,7 +214,7 @@ jobs:
 
   explain:
     name: explain the failures
-    needs: [terminals, walk, flakes]
+    needs: [terminals, konsole, walk, flakes]
     if: failure() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-26.04
     timeout-minutes: 15

@@ -13,6 +13,8 @@ import {
   type Terminal,
   terminalName,
   type Traits,
+  traitsAt,
+  traitsIn,
   traitsOf,
   type Wired,
 } from '../core/terminals.ts'
@@ -92,54 +94,54 @@ function konsoleLinks(env: Env): boolean {
 export function linkable(env: Env): boolean {
   const terminal = detectTerminal(env)
 
-  return terminal === 'konsole' ? konsoleLinks(env) : traitsOf(terminal).links
+  return terminal === 'konsole' ? konsoleLinks(env) : traitsIn(terminal, env).links
 }
 
 export function previewsPictures(env: Env, wired: readonly string[]): boolean {
   const terminal = detectTerminal(env)
-  const traits = traitsOf(terminal)
+  const traits = traitsIn(terminal, env)
 
   return traits.previews && !env.TMUX && (!traits.views || wired.includes(terminal))
 }
 
 export function cropsInBands(env: Env): boolean {
-  return traitsOf(detectTerminal(env)).bands
+  return traitsAt(env).bands
 }
 
 export function readsFiles(env: Env): boolean {
-  return traitsOf(detectTerminal(env)).files
+  return traitsAt(env).files
 }
 
 export function layersUnderCells(env: Env): boolean {
-  return traitsOf(detectTerminal(env)).layers
+  return traitsAt(env).layers
 }
 
 export function movesPlacements(env: Env): boolean {
-  return traitsOf(detectTerminal(env)).moves
+  return traitsAt(env).moves
 }
 
 export function wipesPlacements(env: Env): boolean {
-  return traitsOf(detectTerminal(env)).wipes === true
+  return traitsAt(env).wipes === true
 }
 
 export function viewsInWindow(env: Env): boolean {
-  return traitsOf(detectTerminal(env)).views === true
+  return traitsAt(env).views === true
 }
 
 export function fitsIn(env: Env): Fits | undefined {
-  return traitsOf(detectTerminal(env)).fits
+  return traitsAt(env).fits
 }
 
 const PROBE_ID = 2 ** 31 - 40
 
 export function reachProbe(env: Env): string {
-  return traitsOf(detectTerminal(env)).pads && !env.TMUX
+  return traitsAt(env).pads && !env.TMUX
     ? `\x1b_Ga=t,f=24,s=1,v=1,i=${PROBE_ID},q=2;AAAA\x1b\\\x1b_Ga=p,i=${PROBE_ID},p=9,P=999998,Q=1,C=1,q=1\x1b\\\x1b_Ga=d,d=I,i=${PROBE_ID},q=2\x1b\\`
     : ''
 }
 
 export function paddingIn(env: Env, at: At, cell: Cell): Padding | undefined {
-  return traitsOf(detectTerminal(env)).pads ? ghosttyPadding(at, cell) : undefined
+  return traitsAt(env).pads ? ghosttyPadding(at, cell) : undefined
 }
 
 export function viewVar(view: string): string {
@@ -183,7 +185,7 @@ function textsOf(env: Env, traits: Traits): Texts {
 }
 
 function itermLive(env: Env, write: (text: string) => void): Live {
-  const traits = traitsOf('iterm2')
+  const traits = traitsIn('iterm2', env)
   const texts = textsOf(env, traits)
   const slots = traits.repaint ?? []
   const rest = [...SLOT_CODES.keys()].filter((slot) => !slots.includes(slot))
@@ -240,10 +242,6 @@ function itermLive(env: Env, write: (text: string) => void): Live {
 }
 
 const KONSOLE_VIEWS = 3
-
-export function konsoleBus(env: Env): boolean {
-  return /^\d+$/.test(env.KONSOLE_VERSION ?? '') && Number(env.KONSOLE_VERSION) >= 260803
-}
 
 function konsoleColors(background: string, foreground: string, cursor: string): string {
   return `${background === '-' ? '' : `\x1b]11;${background}\x1b\\`}\x1b]10;${foreground}\x1b\\\x1b]50;CustomCursorColor=${cursor}\x07`
@@ -412,7 +410,7 @@ export function sendColors(text: string): void {
 
 export function livePaint(env: Env, tty: boolean, write: (text: string) => void = sendColors): Live | undefined {
   const terminal = detectTerminal(env)
-  const traits = traitsOf(terminal)
+  const traits = traitsIn(terminal, env)
 
   if (!tty || colorless(env) || env.TMUX || !traits.paints) {
     return undefined
@@ -423,7 +421,7 @@ export function livePaint(env: Env, tty: boolean, write: (text: string) => void 
   }
 
   if (terminal === 'konsole' && env.TTHEME_KONSOLE_LOOK) {
-    return konsoleBus(env) ? konsoleBusLive(env, env.TTHEME_KONSOLE_LOOK) : konsoleLive(env, env.TTHEME_KONSOLE_LOOK)
+    return traits.bus ? konsoleBusLive(env, env.TTHEME_KONSOLE_LOOK) : konsoleLive(env, env.TTHEME_KONSOLE_LOOK)
   }
 
   const slots = traits.repaint ?? [...SLOT_CODES.keys()]

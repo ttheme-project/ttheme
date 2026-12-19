@@ -109,3 +109,4 @@ date	file	test	kind	fix	why
 2026-12-19	tests/screens/config-open.txt	config-open	change detector	#151	the Preset panel names `ttheme preset` in backticks now, as every command
 2026-12-19	tests/screens/config-keys.txt	config-keys	change detector	#151	the Preset panel names `ttheme preset` in backticks now, as every command
 2026-12-19	tests/parity/journeys.ts	tmux, tmux-behind	test bug	#156	recorded under bun test, whose preload moves TMPDIR into a file- folder, so the walk's tmux socket under it ran to 105 bytes on macOS, past the limit for a socket's path, and tmux never started in any terminal
+2026-12-19	src/terminals/progress.test.ts	a progress bar goes only to a terminal that draws one, never to one that would post it as a notification	change detector	PR	a version is read now only beside the name its terminal sets with it (LC_TERMINAL, TERM_PROGRAM), which the test env left out

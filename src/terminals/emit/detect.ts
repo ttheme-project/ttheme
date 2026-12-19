@@ -1,4 +1,14 @@
-import { type Clue, cluesOf, DETECTION, outerOf } from '../../core/terminals.ts'
+import {
+  type Clue,
+  cluesOf,
+  DETECTION,
+  KNOWN,
+  type Known,
+  outerOf,
+  packedVersion,
+  sinceOf,
+  versionSource,
+} from '../../core/terminals.ts'
 
 const quote = (text: string) => `'${text.replaceAll("'", "'\\''")}'`
 
@@ -38,4 +48,26 @@ export function detectZsh(): string[] {
     '  fi',
     '}',
   ]
+}
+
+function sinceCases(terminal: Known): string[] {
+  const source = versionSource(terminal)
+  const read = source && 'name' in source ? source : undefined
+  const when = read?.when ? `[[ \${${read.when[0]}-} == ${quote(read.when[1])} ]] && ` : ''
+
+  return sinceOf(terminal).map(([trait, needs]) => {
+    const want = read?.packed ? packedVersion(needs) : needs
+
+    if (!/^\d+(\.\d+)*$/.test(want)) {
+      throw new Error(`${terminal} ${trait}: a version is digits and dots, not ${want}`)
+    }
+
+    return read
+      ? `    (${terminal}:${trait}) ${when}__tt_at_least "\${${read.name}-}" ${want} ;;`
+      : `    (${terminal}:${trait}) return 1 ;;`
+  })
+}
+
+export function sinceZsh(): string[] {
+  return ['__tt_since() {', '  case $1:$2 in', ...KNOWN.flatMap(sinceCases), '  esac', '}']
 }

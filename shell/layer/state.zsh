@@ -19,6 +19,23 @@ __tt_behind() {
   [[ -n $REPLY && $REPLY != $TTHEME_LAYER ]]
 }
 
+__tt_at_least() {
+  emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
+  local part
+  local -a have want=(${(s:.:)2})
+  local -i at
+  for part in "${(@s:.:)${1//-/.}}"; do
+    [[ $part == <-> ]] || break
+    have+=($part)
+  done
+  (( $#have )) || return 1
+  for (( at = 1; at <= $#want; at++ )); do
+    (( ${have[at]:-0} == want[at] )) && continue
+    (( ${have[at]:-0} > want[at] ))
+    return
+  done
+}
+
 __tt_kept() {
   emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
   local flag="" n

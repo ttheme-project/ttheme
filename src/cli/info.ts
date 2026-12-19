@@ -4,7 +4,7 @@ import { arch, platform, release } from 'node:os'
 import pkg from '../../package.json' with { type: 'json' }
 import { SITES } from '../core/booru-sites.ts'
 import { undecided } from '../core/booru-terms.ts'
-import { detectTerminal, editorOf, isTerminal, type Terminal } from '../core/terminals.ts'
+import { detectTerminal, editorOf, isTerminal, type Terminal, versionOf } from '../core/terminals.ts'
 import { selectIt } from '../messages/clip.ts'
 import {
   editorTerminal,
@@ -33,30 +33,6 @@ import { interactive } from '../tui/terminal.ts'
 
 type Env = Record<string, string | undefined>
 
-const PROGRAM: Partial<Record<Terminal, string>> = {
-  ghostty: 'ghostty',
-  iterm2: 'iTerm.app',
-  wezterm: 'WezTerm',
-  'terminal-app': 'Apple_Terminal',
-  warp: 'WarpTerminal',
-  rio: 'rio',
-  contour: 'contour',
-  rex: 'rex',
-  orca: 'Orca',
-}
-
-function terminalVersion(terminal: Terminal, env: Env): string | undefined {
-  if (terminal === 'konsole') {
-    const parts = /^(\d{2})(\d{2})(\d{2})$/.exec(env.KONSOLE_VERSION ?? '')
-
-    return parts ? `${parts[1]}.${parts[2]}.${Number(parts[3])}` : env.KONSOLE_VERSION
-  }
-
-  const program = PROGRAM[terminal]
-
-  return program !== undefined && env.TERM_PROGRAM === program ? env.TERM_PROGRAM_VERSION : undefined
-}
-
 function hostOf(terminal: Terminal, env: Env): string | undefined {
   if (terminal === 'ghostty' && env.CMUX_SURFACE_ID) {
     return 'cmux'
@@ -70,7 +46,7 @@ function hostOf(terminal: Terminal, env: Env): string | undefined {
 }
 
 function named(terminal: Terminal, env: Env): string {
-  const version = terminalVersion(terminal, env)
+  const version = versionOf(terminal, env)
   const host = hostOf(terminal, env)
 
   return host ? terminalInHost(terminal, version, host) : terminalVersioned(terminal, version)

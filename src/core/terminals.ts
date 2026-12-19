@@ -26,11 +26,23 @@ interface Abilities {
   cursorText?: true
   tabs?: 'setcolors' | 'frame'
   progress?: Progress
+  bus?: true
 }
 
 interface Progress {
-  since?: readonly [name: string, version: string]
   percent?: true
+}
+
+type Tabled = 'links' | 'focus' | 'profiles' | 'switchResets' | 'holds' | 'selects' | 'cursorText' | 'fits'
+
+type Optional = { [K in keyof Abilities]-?: undefined extends Abilities[K] ? K : never }[keyof Abilities]
+
+export type Gated = Exclude<Optional, Tabled>
+
+interface Version {
+  name: string
+  when?: readonly [name: string, value: string]
+  packed?: true
 }
 
 type Appearance = { appears: 'reports'; listens: true } | { appears?: 'hooks'; listens?: true }
@@ -50,7 +62,9 @@ interface Row {
   url: string
   wired: boolean
   clues: readonly (readonly Clue[])[]
+  version?: Version
   traits: Traits
+  since?: readonly (readonly [trait: Gated, version: string])[]
   palette: Support
   picture: Support
 }
@@ -61,6 +75,7 @@ const ROWS = {
     url: 'https://ghostty.org',
     wired: true,
     clues: [[{ set: 'GHOSTTY_RESOURCES_DIR' }], [{ equals: ['TERM_PROGRAM', 'ghostty'] }]],
+    version: { name: 'TERM_PROGRAM_VERSION', when: ['TERM_PROGRAM', 'ghostty'] },
     traits: {
       links: true,
       previews: true,
@@ -84,6 +99,7 @@ const ROWS = {
     url: 'https://iterm2.com',
     wired: true,
     clues: [[{ set: 'ITERM_SESSION_ID' }], [{ equals: ['TERM_PROGRAM', 'iTerm.app'] }]],
+    version: { name: 'LC_TERMINAL_VERSION', when: ['LC_TERMINAL', 'iTerm2'] },
     traits: {
       links: true,
       previews: true,
@@ -101,8 +117,9 @@ const ROWS = {
       fits: 'center',
       selects: true,
       tabs: 'setcolors',
-      progress: { since: ['LC_TERMINAL_VERSION', '3.6.6'] },
+      progress: {},
     },
+    since: [['progress', '3.6.6']],
     palette: { mark: '✓' },
     picture: { mark: '✓', note: 'Needs iTerm2 3.7 or later.' },
   },
@@ -134,6 +151,7 @@ const ROWS = {
     url: 'https://wezterm.org',
     wired: true,
     clues: [[{ set: 'WEZTERM_PANE' }]],
+    version: { name: 'TERM_PROGRAM_VERSION', when: ['TERM_PROGRAM', 'WezTerm'] },
     traits: {
       links: true,
       previews: true,
@@ -148,8 +166,9 @@ const ROWS = {
       wipes: true,
       views: true,
       selects: true,
-      progress: { since: ['TERM_PROGRAM_VERSION', '20250210'] },
+      progress: {},
     },
+    since: [['progress', '20250210']],
     palette: { mark: '✓' },
     picture: { mark: '✓' },
   },
@@ -177,6 +196,7 @@ const ROWS = {
     url: 'https://www.warp.dev',
     wired: true,
     clues: [[{ equals: ['TERM_PROGRAM', 'WarpTerminal'] }]],
+    version: { name: 'TERM_PROGRAM_VERSION', when: ['TERM_PROGRAM', 'WarpTerminal'] },
     traits: {
       links: true,
       previews: true,
@@ -200,6 +220,7 @@ const ROWS = {
     url: 'https://support.apple.com/guide/terminal/welcome/mac',
     wired: true,
     clues: [[{ equals: ['TERM_PROGRAM', 'Apple_Terminal'] }]],
+    version: { name: 'TERM_PROGRAM_VERSION', when: ['TERM_PROGRAM', 'Apple_Terminal'] },
     traits: {
       links: false,
       previews: false,
@@ -245,6 +266,7 @@ const ROWS = {
     url: 'https://apps.kde.org/konsole/',
     wired: true,
     clues: [[{ set: 'KONSOLE_VERSION' }]],
+    version: { name: 'KONSOLE_VERSION', packed: true },
     traits: {
       links: false,
       previews: true,
@@ -261,7 +283,9 @@ const ROWS = {
       schemes: true,
       resetless: true,
       progress: { percent: true },
+      bus: true,
     },
+    since: [['bus', '26.8.3']],
     palette: {
       mark: '✓',
       note: 'From Konsole 26.08.3 a tab changes palette by switching profile over D-Bus: a hover in preview shows only the background, text and cursor, and a palette added or a mode switched while Konsole runs gets its ANSI colors once it restarts.',
@@ -276,6 +300,7 @@ const ROWS = {
     url: 'https://rioterm.com',
     wired: true,
     clues: [[{ equals: ['TERM_PROGRAM', 'rio'] }]],
+    version: { name: 'TERM_PROGRAM_VERSION', when: ['TERM_PROGRAM', 'rio'] },
     traits: {
       links: true,
       previews: false,
@@ -296,6 +321,7 @@ const ROWS = {
     url: 'https://contour-terminal.org',
     wired: true,
     clues: [[{ equals: ['TERM_PROGRAM', 'contour'] }]],
+    version: { name: 'TERM_PROGRAM_VERSION', when: ['TERM_PROGRAM', 'contour'] },
     traits: {
       links: true,
       previews: false,
@@ -323,6 +349,7 @@ const ROWS = {
     url: 'https://www.superlogical.com/rex',
     wired: false,
     clues: [[{ equals: ['TERM_PROGRAM', 'rex'] }]],
+    version: { name: 'TERM_PROGRAM_VERSION', when: ['TERM_PROGRAM', 'rex'] },
     traits: {
       links: true,
       previews: false,
@@ -344,6 +371,7 @@ const ROWS = {
     url: 'https://orca.dev',
     wired: true,
     clues: [[{ equals: ['TERM_PROGRAM', 'Orca'] }]],
+    version: { name: 'TERM_PROGRAM_VERSION', when: ['TERM_PROGRAM', 'Orca'] },
     traits: {
       links: true,
       previews: false,
@@ -442,6 +470,87 @@ const UNKNOWN: Traits = {
 
 export function traitsOf(terminal: Terminal): Traits {
   return terminal === 'editor' ? EDITOR : terminal === 'unknown' ? UNKNOWN : ROWS[terminal].traits
+}
+
+function numbers(version: string): number[] {
+  const parts: number[] = []
+
+  for (const part of version.split(/[.-]/)) {
+    if (!/^\d+$/.test(part)) {
+      break
+    }
+
+    parts.push(Number(part))
+  }
+
+  return parts
+}
+
+export function atLeast(version: string, since: string): boolean {
+  const have = numbers(version)
+  const want = numbers(since)
+
+  if (have.length === 0) {
+    return false
+  }
+
+  for (const [at, need] of want.entries()) {
+    const got = have[at] ?? 0
+
+    if (got !== need) {
+      return got > need
+    }
+  }
+
+  return true
+}
+
+const ROW: Readonly<Record<Known, Row>> = ROWS
+
+export function versionSource(terminal: Known): Version | undefined {
+  return ROW[terminal].version
+}
+
+export function sinceOf(terminal: Known): readonly (readonly [trait: Gated, version: string])[] {
+  return ROW[terminal].since ?? []
+}
+
+export function packedVersion(version: string): string {
+  const [year = 0, month = 0, patch = 0] = numbers(version)
+
+  return String(year * 10000 + month * 100 + patch)
+}
+
+export function versionOf(terminal: Terminal, env: Env): string | undefined {
+  const source = terminal === 'editor' || terminal === 'unknown' ? undefined : versionSource(terminal)
+  const value = source && (!source.when || env[source.when[0]] === source.when[1]) ? env[source.name] : undefined
+
+  if (!value || !source?.packed) {
+    return value || undefined
+  }
+
+  const parts = /^(\d{2})(\d{2})(\d{2})$/.exec(value)
+
+  return parts ? `${parts[1]}.${parts[2]}.${Number(parts[3])}` : value
+}
+
+export function traitsIn(terminal: Terminal, env: Env): Traits {
+  const traits = traitsOf(terminal)
+  const since = terminal === 'editor' || terminal === 'unknown' ? [] : sinceOf(terminal)
+  const version = versionOf(terminal, env) ?? ''
+  const kept: Traits = { ...traits }
+
+  for (const [trait, needs] of since) {
+    if (!atLeast(version, needs)) {
+      delete kept[trait]
+    }
+  }
+
+  return kept
+}
+
+export function traitsAt(env: Env): Traits {
+  return traitsIn(detectTerminal(env), env)
 }
 
 export const EDITORS: readonly { name: string; clue: Clue }[] = [

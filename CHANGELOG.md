@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-### Presets keep a whole ttheme for home and one for outside! Plus a Pictures switch, one sliding track for every choice and keys marked in place (ﾉ>ω<)ﾉ ✧
+## 1.2.136
+
+### Presets keep a whole ttheme for home and one for outside! Plus a Pictures switch, one sliding track for every choice and keys marked in place (ﾉ\>ω\<)ﾉ ✧
 
 A preset carries its own settings, pins, default palette and on or off, and switching to one changes every tab at once, so home and outside each keep theirs. In this release:
 

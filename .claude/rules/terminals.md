@@ -27,7 +27,7 @@ paths:
 
 ## Wirings and adapters
 
-- `src/cli/sync.ts` names no terminal: a new terminal is a row in `src/core/terminals.ts`, a module implementing `Wiring`, an emitter and an adapter. The row is the one place for its name, link, traits, detection and support page line; the shell's `__tt_detect`, the site and the support page are made from it.
+- `src/cli/sync.ts` names no terminal: a new terminal is a row in `src/core/terminals.ts`, a module implementing `Wiring`, an emitter and an adapter. The row is the one place for its name, link, traits, detection and support page line; the shell's `__tt_detect`, the site and the support page are made from it. A trait it gains or loses at some version is a `since` pair there, read through the row's `version`: TS asks `traitsIn` or `traitsAt`, never `traitsOf`, wherever it has an env, and the shell asks `__tt_since`; no module or adapter compares a version itself.
 - A new terminal also needs a `TERMS` entry, a `BEHAVIOR` row, an `identity`, a `Kind`, a compat column, and its facts and gaps.
 - Every external command a wiring runs goes through `Host.run`.
 - A config ttheme cannot edit safely is left alone, and init says so.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `ttheme info` names iTerm2's version inside tmux too
+
 ## 1.2.136
 
 ### Presets keep a whole ttheme for home and one for outside! Plus a Pictures switch, one sliding track for every choice and keys marked in place (ﾉ\>ω\<)ﾉ ✧

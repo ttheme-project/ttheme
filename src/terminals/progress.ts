@@ -1,4 +1,4 @@
-import { detectTerminal, traitsOf } from '../core/terminals.ts'
+import { traitsAt } from '../core/terminals.ts'
 
 type Env = Record<string, string | undefined>
 
@@ -8,47 +8,10 @@ export interface Bar {
   done: string
 }
 
-function numbers(version: string): number[] {
-  const parts: number[] = []
-
-  for (const part of version.split(/[.-]/)) {
-    if (!/^\d+$/.test(part)) {
-      break
-    }
-
-    parts.push(Number(part))
-  }
-
-  return parts
-}
-
-export function atLeast(version: string, since: string): boolean {
-  const have = numbers(version)
-  const want = numbers(since)
-
-  if (have.length === 0) {
-    return false
-  }
-
-  for (const [at, need] of want.entries()) {
-    const got = have[at] ?? 0
-
-    if (got !== need) {
-      return got > need
-    }
-  }
-
-  return true
-}
-
 export function progressBar(env: Env = process.env): Bar | undefined {
-  const progress = traitsOf(detectTerminal(env)).progress
+  const progress = traitsAt(env).progress
 
   if (!progress || env.TMUX || env.STY) {
-    return undefined
-  }
-
-  if (progress.since && !atLeast(env[progress.since[0]] ?? '', progress.since[1])) {
     return undefined
   }
 

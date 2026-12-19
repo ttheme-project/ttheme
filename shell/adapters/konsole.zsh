@@ -292,7 +292,7 @@ __tt_bg_crop() {
 () {
   emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
   local REPLY
-  [[ ${KONSOLE_VERSION-} == <260803-> ]] && TTHEME_KONSOLE_BUS=1
+  (( $+functions[__tt_since] )) && __tt_since konsole bus && TTHEME_KONSOLE_BUS=1
   [[ -o interactive ]] || return 0
   autoload -Uz add-zsh-hook
   add-zsh-hook zshexit __tt_konsole_bye

@@ -161,7 +161,7 @@ export function answered(replies: string): boolean {
   return replies.includes('\x1b[0n')
 }
 
-export async function queryTerminalColors(codes: readonly string[] = SLOT_CODES): Promise<Map<string, string>> {
+export async function askTerminal(query: string, wait = 120): Promise<string> {
   let fd: number
   let stream: ReadStream
 
@@ -170,14 +170,20 @@ export async function queryTerminalColors(codes: readonly string[] = SLOT_CODES)
     stream = new ReadStream(fd)
     stream.setRawMode(true)
   } catch {
-    return new Map()
+    return ''
   }
 
+  const cooked = (): void => {
+    stream.setRawMode(false)
+  }
+
+  process.once('exit', cooked)
+
   try {
-    writeSync(fd, colorQuery(codes))
+    writeSync(fd, `${query}\x1b[5n`)
     let buffer = ''
     await new Promise<void>((resolve) => {
-      const deadline = setTimeout(resolve, 120)
+      const deadline = setTimeout(resolve, wait)
       stream.on('data', (chunk: Buffer) => {
         buffer += chunk.toString()
 
@@ -188,9 +194,22 @@ export async function queryTerminalColors(codes: readonly string[] = SLOT_CODES)
       })
     })
 
-    return parseOscColors(buffer)
+    return buffer
   } finally {
-    stream.setRawMode(false)
+    process.off('exit', cooked)
+    cooked()
     stream.destroy()
   }
+}
+
+export async function queryTerminalColors(codes: readonly string[] = SLOT_CODES): Promise<Map<string, string>> {
+  return parseOscColors(await askTerminal(colorQuery(codes, '')))
+}
+
+export async function askTerminalName(): Promise<string | undefined> {
+  const reply = await askTerminal('\x1b[>0q')
+  const start = reply.indexOf('\x1bP>|')
+  const end = start < 0 ? -1 : reply.indexOf('\x1b\\', start)
+
+  return end < 0 ? undefined : reply.slice(start + 4, end)
 }

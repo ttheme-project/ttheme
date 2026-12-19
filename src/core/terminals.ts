@@ -39,11 +39,7 @@ type Optional = { [K in keyof Abilities]-?: undefined extends Abilities[K] ? K :
 
 export type Gated = Exclude<Optional, Tabled>
 
-interface Version {
-  name: string
-  when?: readonly [name: string, value: string]
-  packed?: true
-}
+type Version = { name: string; when?: readonly [name: string, value: string]; packed?: true } | { reply: string }
 
 type Appearance = { appears: 'reports'; listens: true } | { appears?: 'hooks'; listens?: true }
 
@@ -128,6 +124,7 @@ const ROWS = {
     url: 'https://sw.kovidgoyal.net/kitty/',
     wired: true,
     clues: [[{ set: 'KITTY_WINDOW_ID' }]],
+    version: { reply: 'kitty' },
     traits: {
       links: true,
       previews: true,
@@ -142,7 +139,9 @@ const ROWS = {
       fits: 'logo',
       selects: true,
       cursorText: true,
+      progress: {},
     },
+    since: [['progress', '0.39.0']],
     palette: { mark: '✓' },
     picture: { mark: '✓' },
   },
@@ -393,6 +392,7 @@ const ROWS = {
     url: 'https://codeberg.org/dnkl/foot',
     wired: true,
     clues: [[{ starts: ['TERM', 'foot'] }]],
+    version: { reply: 'foot' },
     traits: {
       links: true,
       previews: false,
@@ -521,11 +521,37 @@ export function packedVersion(version: string): string {
   return String(year * 10000 + month * 100 + patch)
 }
 
-export function versionOf(terminal: Terminal, env: Env): string | undefined {
+export function asksVersion(terminal: Terminal): boolean {
   const source = terminal === 'editor' || terminal === 'unknown' ? undefined : versionSource(terminal)
-  const value = source && (!source.when || env[source.when[0]] === source.when[1]) ? env[source.name] : undefined
 
-  if (!value || !source?.packed) {
+  return source !== undefined && 'reply' in source
+}
+
+export function asksFor(terminal: Terminal, trait: Gated): boolean {
+  return (
+    terminal !== 'editor' &&
+    terminal !== 'unknown' &&
+    asksVersion(terminal) &&
+    sinceOf(terminal).some(([gated]) => gated === trait)
+  )
+}
+
+export function versionOf(terminal: Terminal, env: Env, reply?: string): string | undefined {
+  const source = terminal === 'editor' || terminal === 'unknown' ? undefined : versionSource(terminal)
+
+  if (!source) {
+    return undefined
+  }
+
+  if ('reply' in source) {
+    const rest = reply?.startsWith(source.reply) ? reply.slice(source.reply.length) : undefined
+
+    return rest === undefined ? undefined : /^[( ]v?(\d[^)\s]*)/.exec(rest)?.[1]
+  }
+
+  const value = !source.when || env[source.when[0]] === source.when[1] ? env[source.name] : undefined
+
+  if (!value || !source.packed) {
     return value || undefined
   }
 
@@ -534,10 +560,10 @@ export function versionOf(terminal: Terminal, env: Env): string | undefined {
   return parts ? `${parts[1]}.${parts[2]}.${Number(parts[3])}` : value
 }
 
-export function traitsIn(terminal: Terminal, env: Env): Traits {
+export function traitsIn(terminal: Terminal, env: Env, reply?: string): Traits {
   const traits = traitsOf(terminal)
   const since = terminal === 'editor' || terminal === 'unknown' ? [] : sinceOf(terminal)
-  const version = versionOf(terminal, env) ?? ''
+  const version = versionOf(terminal, env, reply) ?? ''
   const kept: Traits = { ...traits }
 
   for (const [trait, needs] of since) {

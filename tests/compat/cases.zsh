@@ -1,5 +1,5 @@
 typeset -g CC_DIR=${ZDOTDIR:-$HOME}/compat
-typeset -gi CC_DRAWN=1
+typeset -gi CC_DRAWN=1 CC_COVERED=0 CC_HIDDEN=0
 
 __cc_ask() {
   local c fd saved
@@ -152,10 +152,14 @@ __cc_shot() {
   local i
   : > $CC_DIR/$1.req
   for i in {1..100}; do
-    [[ -e $CC_DIR/$1.done ]] && { REPLY=$(<$CC_DIR/$1.done); return 0 }
+    if [[ -e $CC_DIR/$1.done ]]; then
+      REPLY=$(<$CC_DIR/$1.done)
+      [[ $REPLY == covered* ]] && CC_COVERED=1 || CC_COVERED=0
+      return 0
+    fi
     sleep 0.1
   done
-  REPLY=""
+  REPLY="" CC_COVERED=0
   return 1
 }
 
@@ -178,6 +182,10 @@ __cc_seen() {
     return
   fi
   local shot=$REPLY
+  if (( CC_COVERED && ! CC_HIDDEN )) && [[ $1 != drawn ]]; then
+    __cc_report $1 skip "the window was covered at this screenshot, and it never showed it redraws while covered"
+    return
+  fi
   for got in ${(M)${=shot}:#\#*}; do
     __cc_near $want $got $within || continue
     __cc_dist $want $got; near=$REPLY
@@ -197,6 +205,7 @@ __cc_drew() {
   printf '\e[H\e[2J'
   sleep 0.3
   __cc_shot $1 || return 2
+  (( CC_COVERED && ! CC_HIDDEN )) && return 2
   local shot=$REPLY
   for got in ${(M)${=shot}:#\#*}; do
     __cc_near $want $got 24 || continue
@@ -307,6 +316,8 @@ __cc_logo() {
     __cc_report logo-over skip "the window does not redraw while it is covered"
   elif ! __cc_shot logo-alone; then
     __cc_report logo-over skip "no screenshot"
+  elif (( CC_COVERED && ! CC_HIDDEN )); then
+    __cc_report logo-over skip "the window was covered at this screenshot, and it never showed it redraws while covered"
   else
     for got in ${(M)${=REPLY}:#\#*}; do __cc_near '#40a040' $got 64 && seen=1; done
     if (( seen )); then
@@ -598,6 +609,7 @@ __cc_cases() {
   printf '\e[0m'
   __cc_seen drawn '#6a5a8f' "$start" 24 skip
   [[ $(tail -1 $CC_DIR/results) == drawn$'\t'skip$'\t'the\ window* ]] && CC_DRAWN=0
+  (( CC_COVERED )) && [[ $(tail -1 $CC_DIR/results) == drawn$'\t'pass* ]] && CC_HIDDEN=1
   printf '\e[H\e[2J'
 
   printf '\e]11;#3a6f5c\e\\'

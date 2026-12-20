@@ -22,6 +22,7 @@ typeset -gA PATTERN=(ghostty "--config-file=$SANDBOX/" ghostty-tip "--config-fil
   rex $REX_APP/Contents/MacOS/Rex orca "user-data-dir=${TTHEME_ORCA_DATA:-$HOME/.cache/ttheme-compat-orca}" foot "foot --app-id=ttheme-sandbox")
 typeset -gi LINUX=0
 typeset -ga MEASURING=()
+typeset -g COVERED=""
 if [[ $OSTYPE == linux* ]]; then
   LINUX=1
   PATTERN[warp]='^warp-terminal'
@@ -96,6 +97,16 @@ windows_of() {
       .filter(d => pids.includes(d.kCGWindowOwnerPID.js)).map(d => d.kCGWindowNumber.js).join(' ')"
 }
 
+covered_of() {
+  osascript -l JavaScript -e "ObjC.import('CoreGraphics');
+    const all = ObjC.castRefToObject(\$.CGWindowListCopyWindowInfo(\$.kCGWindowListOptionOnScreenOnly, 0)).js.map(d => d.js);
+    const at = all.findIndex(d => d.kCGWindowNumber.js === $1);
+    const box = (d) => { const b = d.kCGWindowBounds.js; return [b.X.js, b.Y.js, b.X.js + b.Width.js, b.Y.js + b.Height.js] };
+    const me = at < 0 ? null : box(all[at]);
+    const over = (o) => o[0] < me[2] && o[2] > me[0] && o[1] < me[3] && o[3] > me[1];
+    !me || all.slice(0, at).some(d => d.kCGWindowLayer.js === 0 && (d.kCGWindowAlpha ? d.kCGWindowAlpha.js : 1) > 0 && over(box(d))) ? 'covered' : ''"
+}
+
 x_window() {
   local pid only
   for only in --onlyvisible ""; do
@@ -151,7 +162,9 @@ shoot() {
     return
   fi
   wid=$(window_of "$(pids_of $term)" $title $old)
-  [[ -n $wid ]] && screencapture -x -o -l $wid $shot
+  [[ -n $wid ]] || return 1
+  COVERED=$(covered_of $wid)
+  screencapture -x -o -l $wid $shot
 }
 
 nudge() {
@@ -200,13 +213,14 @@ serve() {
   for req in $SANDBOX/compat/*.req(N); do
     sleep 0.4
     shot=$OUT/$term-${req:t:r}.png
+    COVERED=""
     shoot $term $title "$old" $shot || continue
     for i in 1 2 3; do
       color=$(sample $shot 2>/dev/null)
       [[ $color == *'#'* ]] && break
       sleep 0.3
     done
-    print -r -- $color > $SANDBOX/compat/${req:t:r}.done
+    print -r -- ${COVERED:+$COVERED }$color > $SANDBOX/compat/${req:t:r}.done
     rm -f -- $req
   done
 }
@@ -244,7 +258,12 @@ measure() {
   local term=$1 hook i title=ttheme-compat-$1-$$ was=0 old="" raised=0
   local -a env=()
   (( LINUX )) || [[ $term == (konsole|rex) ]] || old=$(windows_of "$(pids_of $term)")
-  [[ $term == terminal-app ]] && pgrep -x Terminal > /dev/null && was=1
+  if [[ $term == terminal-app ]]; then
+    pgrep -x Terminal > /dev/null && was=1
+    zsh $ROOT/tests/terminal-prefs.zsh save
+    defaults write com.apple.Terminal 'Default Window Settings' Basic
+    defaults write com.apple.Terminal 'Startup Window Settings' Basic
+  fi
   [[ $term == ghostty-tip ]] && env=(PATH=$TIP:$PATH)
   hook=$(mktemp "${TMPDIR:-/tmp}/ttheme-compat.XXXXXX")
   print -rl -- "typeset -g CC_ADAPTER=$ADAPTER[$term] CC_TITLE=$title" "source ${(q)ROOT}/tests/compat/cases.zsh" > $hook

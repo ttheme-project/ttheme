@@ -6,7 +6,8 @@ expect	kitty	0.51.1	2026-12-20	745efd55bc+
 expect	konsole	konsole 26.12.0	2026-12-20	745efd55bc+
 expect	orca	1.4.315	2026-12-20	610a0602cc+
 expect	rex	1.0.1	2026-12-05	76292bd898+
-expect	terminal-app	2.15	2026-12-20	745efd55bc+
+expect	rio	0.5.32	2026-12-20	dcb398eeef+
+expect	terminal-app	2.15	2026-12-20	dcb398eeef+
 expect	warp	0.2026.12.16.08.18.00	2026-12-20	745efd55bc+
 expect	wezterm	20261121-002403-ee6f3044	2026-12-20	745efd55bc+
 expect-konsole-old	konsole	konsole 22.12.3	2026-12-20	745efd55bc+

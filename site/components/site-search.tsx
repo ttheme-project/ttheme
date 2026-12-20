@@ -58,27 +58,20 @@ export interface SearchView {
   request: string
 }
 
-export function WornLabel({ large = false }: { large?: boolean }) {
+function WornLabel() {
   return (
     <>
-      {large ? (
+      <span class="contents header-tight:hidden">
         <PaletteMark />
-      ) : (
-        <span class="contents header-tight:hidden">
-          <PaletteMark />
-        </span>
-      )}
+      </span>
       <span class="sr-only">palette in use</span>
       <span class="flex min-w-0 flex-1 items-baseline gap-2.5">
         <span
           data-wear-label
           translate="no"
-          class={cn(
-            'relative min-w-0 truncate font-display font-extrabold after:content-(--wear-name)',
-            large ? 'text-base' : 'text-sm',
-          )}
+          class="relative min-w-0 truncate font-display text-sm font-extrabold after:content-(--wear-name)"
         />
-        <span class="min-w-0 flex-1 truncate text-sm text-faint-foreground header-search:sr-only @max-sm:sr-only">
+        <span class="min-w-0 flex-1 truncate text-sm text-faint-foreground header-search:sr-only">
           Search your favorite work!
         </span>
       </span>

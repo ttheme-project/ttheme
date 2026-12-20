@@ -117,6 +117,8 @@ __tt_await_reset() {
 
 __tt_poked() { __tt_fresh woke }
 
+__tt_os_put_back() { : }
+
 __tt_worn() { : }
 
 __tt_blurred() { : }

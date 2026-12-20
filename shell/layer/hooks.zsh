@@ -96,11 +96,7 @@ __tt_os_switched() {
   [[ $1 == (dark|light) && $1 != "$was" ]] || return 0
   TTHEME_APPEARANCE_SEEN=$1
   [[ -n $was ]] && __tt_appearance_resets && __tt_active || return 0
-  if [[ -n $TTHEME_PAINTED ]]; then
-    __tt_apply "$TTHEME_SPEC"
-  elif [[ -z $TTHEME_STARTUP ]]; then
-    __tt_osc_reset
-  fi
+  __tt_os_put_back
   return 0
 }
 

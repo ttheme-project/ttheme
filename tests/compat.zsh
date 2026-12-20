@@ -103,8 +103,10 @@ covered_of() {
     const at = all.findIndex(d => d.kCGWindowNumber.js === $1);
     const box = (d) => { const b = d.kCGWindowBounds.js; return [b.X.js, b.Y.js, b.X.js + b.Width.js, b.Y.js + b.Height.js] };
     const me = at < 0 ? null : box(all[at]);
-    const over = (o) => o[0] < me[2] && o[2] > me[0] && o[1] < me[3] && o[3] > me[1];
-    !me || all.slice(0, at).some(d => d.kCGWindowLayer.js === 0 && (d.kCGWindowAlpha ? d.kCGWindowAlpha.js : 1) > 0 && over(box(d))) ? 'covered' : ''"
+    const above = me ? all.slice(0, at).filter(d => d.kCGWindowLayer.js === 0 && (d.kCGWindowAlpha ? d.kCGWindowAlpha.js : 1) > 0).map(box) : [];
+    const steps = [...Array(9).keys()].map(i => (i + 0.5) / 9);
+    const hid = (x, y) => above.some(o => x >= o[0] && x < o[2] && y >= o[1] && y < o[3]);
+    !me || steps.every(u => steps.every(v => hid(me[0] + u * (me[2] - me[0]), me[1] + v * (me[3] - me[1])))) ? 'covered' : ''"
 }
 
 x_window() {
@@ -215,6 +217,11 @@ serve() {
     shot=$OUT/$term-${req:t:r}.png
     COVERED=""
     shoot $term $title "$old" $shot || continue
+    if (( FRONT && ! LINUX )) && [[ -n $COVERED ]] && raise $term; then
+      sleep 0.6
+      COVERED=""
+      shoot $term $title "$old" $shot || continue
+    fi
     for i in 1 2 3; do
       color=$(sample $shot 2>/dev/null)
       [[ $color == *'#'* ]] && break

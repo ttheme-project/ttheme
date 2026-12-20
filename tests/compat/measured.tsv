@@ -1,5 +1,6 @@
 expect	terminal	version	measured	commit
 expect	alacritty	0.17.0	2026-12-20	745efd55bc+
+expect	contour	0.8.0.9335	2026-12-20	35ad610541+
 expect	ghostty	039bf5cdc	2026-12-20	745efd55bc+
 expect	iterm2	3.7.10	2026-12-20	745efd55bc+
 expect	kitty	0.51.1	2026-12-20	745efd55bc+

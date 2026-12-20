@@ -28,6 +28,22 @@ const DAMPING = 2 * Math.sqrt(STIFFNESS)
 
 const REST = 0.0005
 
+const TILT_SPAN = 50
+
+const TILT_SETTLE_S = 1.5
+
+type OrientationSensor = typeof DeviceOrientationEvent & { requestPermission?: () => Promise<PermissionState> }
+
+function turned(angle: number, beta: number, gamma: number): [number, number] {
+  if (angle === 90) return [beta, -gamma]
+
+  if (angle === 180) return [-gamma, -beta]
+
+  if (angle === 270) return [-beta, gamma]
+
+  return [gamma, beta]
+}
+
 function wake(sticker: HTMLImageElement) {
   const { src, srcset } = sticker.dataset
 
@@ -56,6 +72,9 @@ class LeadShowcase extends HTMLElement {
   #speed: [number, number] = [0, 0]
   #tick = 0
   #touch: [number, number] | null = null
+  #level: [number, number] | null = null
+  #levelAngle = 0
+  #tilted = 0
   #frame = 0
   #off = () => {}
   #offMode = () => {}
@@ -184,7 +203,44 @@ class LeadShowcase extends HTMLElement {
     this.#follow()
   }
 
-  #unpoint = () => {
+  #tilt = (event: DeviceOrientationEvent) => {
+    if (event.beta === null || event.gamma === null || this.#holds.has('away')) return
+    const angle = screen.orientation.angle
+    const now = turned(angle, event.beta, event.gamma)
+    const level = angle === this.#levelAngle ? (this.#level ?? now) : now
+    const keep = Math.exp(-Math.max(event.timeStamp - this.#tilted, 0) / 1000 / TILT_SETTLE_S)
+    const lean = (axis: 0 | 1) => Math.min(Math.max((now[axis] - level[axis]) / TILT_SPAN, -0.5), 0.5)
+
+    this.#tilted = event.timeStamp
+    this.#levelAngle = angle
+    this.#level = [level[0] * keep + now[0] * (1 - keep), level[1] * keep + now[1] * (1 - keep)]
+    this.#pointer = [lean(0), lean(1)]
+    this.#follow()
+  }
+
+  #ask = (event: PointerEvent) => {
+    if (event.pointerType === 'mouse') return
+    this.#hero?.removeEventListener('pointerup', this.#ask)
+    this.#sense(true)
+  }
+
+  #sense(prompt: boolean) {
+    if (!('DeviceOrientationEvent' in window)) return
+    const sensor: OrientationSensor = DeviceOrientationEvent
+
+    if (!sensor.requestPermission) return window.addEventListener('deviceorientation', this.#tilt)
+    sensor
+      .requestPermission()
+      .then((state) => {
+        if (state === 'granted' && this.isConnected) window.addEventListener('deviceorientation', this.#tilt)
+      })
+      .catch(() => {
+        if (!prompt && this.isConnected) this.#hero?.addEventListener('pointerup', this.#ask)
+      })
+  }
+
+  #unpoint = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse') return
     this.#pointer = [0, 0]
     this.#follow()
   }
@@ -299,6 +355,8 @@ class LeadShowcase extends HTMLElement {
     if (!reducedMotion()) {
       this.addEventListener('pointermove', this.#point)
       this.addEventListener('pointerleave', this.#unpoint)
+
+      if (matchMedia('(pointer: coarse)').matches) this.#sense(false)
     }
 
     document.addEventListener('visibilitychange', this.#hidden)
@@ -323,6 +381,8 @@ class LeadShowcase extends HTMLElement {
     document.removeEventListener(SHOW_EVENT, this.#shown)
     this.removeEventListener('pointermove', this.#point)
     this.removeEventListener('pointerleave', this.#unpoint)
+    window.removeEventListener('deviceorientation', this.#tilt)
+    this.#hero?.removeEventListener('pointerup', this.#ask)
     this.#solid?.removeEventListener('animationend', this.#wiped)
     this.#solid?.removeEventListener('animationcancel', this.#wiped)
     this.#off()

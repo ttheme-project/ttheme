@@ -5,6 +5,7 @@
 @custom-variant header-short (@container site-header (792px <= width < 864px));
 @custom-variant header-search (@container site-header (width < 1008px));
 @custom-variant header-menu (@container site-header (width < 792px));
+@custom-variant header-tight (@container site-header (width < 480px));
 @custom-variant lead-stacked (@media (width < 1180px));
 @custom-variant lead-band (@media (640px <= width < 1180px));
 @custom-variant bar-squeezed (@media (900px <= width < 1104px) and (height >= 600px));
@@ -719,7 +720,7 @@ facet-ground .t2 {
     animation-duration: 0.15s;
   }
 
-  [data-site-header]:has([data-search-box][data-expanded]) :is([data-wordmark], [data-install], [commandfor='nav-drawer']) {
+  [data-site-header]:has([data-search-box][data-expanded]) :is([data-wordmark], [data-site-toolbar]) {
     visibility: hidden;
   }
 }

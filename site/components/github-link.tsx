@@ -13,14 +13,14 @@ export function GitHubLink({ stars, large = false }: { stars: number | null; lar
       rel="noopener"
       class={cn(
         'h-10 justify-start gap-2 pr-3 pl-0.75 text-base',
-        large ? 'h-11 pr-4' : 'header-short:w-10 header-short:pr-0',
+        large ? 'h-11 pr-4' : 'header-short:w-10 header-short:pr-0 header-tight:w-10 header-tight:pr-0',
       )}
     >
       <GitHubMark id={large ? 'github-mark-drawer' : 'github-mark-header'} class={large ? 'size-9' : 'size-8'} />
-      <span class={stars === null ? 'header-short:sr-only' : 'sr-only'}>GitHub</span>
+      <span class={stars === null ? 'header-short:sr-only header-tight:sr-only' : 'sr-only'}>GitHub</span>
       {stars === null ? null : (
         <>
-          <span aria-hidden="true" class="inline-flex items-center gap-1.5 header-short:hidden">
+          <span aria-hidden="true" class="inline-flex items-center gap-1.5 header-short:hidden header-tight:hidden">
             <span class="font-bold tabular-nums" safe>
               {starCount(stars)}
             </span>
@@ -31,7 +31,7 @@ export function GitHubLink({ stars, large = false }: { stars: number | null; lar
           </span>
         </>
       )}
-      <NewTab class="size-3.5 text-muted-foreground header-short:hidden" />
+      <NewTab class="size-3.5 text-muted-foreground header-short:hidden header-menu:hidden" />
     </LinkButton>
   )
 }

@@ -36,7 +36,7 @@ kitty-graphics	pass	pass	pass	pass	fail	pass	fail	pass	?	?	pass	?
 kitty-shown	pass	pass	pass	pass	skip	pass	skip	pass	?	?	pass	?
 kitty-under-bg	pass	pass	fail	pass	skip	fail	skip	pass	?	?	pass	?
 kitty-el	pass	pass	fail	pass	skip	pass	skip	pass	?	?	pass	?
-kitty-crop	pass	fail	pass	pass	skip	fail	skip	pass	?	?	pass	?
+kitty-crop	pass	pass	pass	pass	skip	fail	skip	pass	?	?	pass	?
 logo-over	fail	fail	fail	fail	fail	fail	fail	fail	?	?	fail	?
 scheme-picture	fail	fail	fail	fail	fail	fail	fail	pass	?	?	fail	?
 scheme-held	fail	fail	fail	fail	fail	fail	fail	pass	?	?	fail	?

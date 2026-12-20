@@ -1,4 +1,5 @@
 import {
+  answersFromOf,
   type Clue,
   cluesOf,
   DETECTION,
@@ -8,6 +9,7 @@ import {
   outerOf,
   packedVersion,
   sinceOf,
+  traitsOf,
   versionSource,
 } from '../../core/terminals.ts'
 
@@ -51,25 +53,36 @@ export function detectZsh(): string[] {
   ]
 }
 
-function sinceCases(terminal: Known): string[] {
+function atLeastZsh(terminal: Known, needs: string, what: string): string | undefined {
   const read = versionSource(terminal)
+  const want = read?.packed ? packedVersion(needs) : needs
+
+  if (!/^\d+(\.\d+)*$/.test(want)) {
+    throw new Error(`${terminal} ${what}: a version is digits and dots, not ${want}`)
+  }
+
   const when = read?.when ? `[[ \${${read.when[0]}-} == ${quote(read.when[1])} ]] && ` : ''
 
-  return sinceOf(terminal).map(([trait, needs]) => {
-    const want = read?.packed ? packedVersion(needs) : needs
+  return read ? `${when}__tt_at_least "\${${read.name}-}" ${want}` : undefined
+}
 
-    if (!/^\d+(\.\d+)*$/.test(want)) {
-      throw new Error(`${terminal} ${trait}: a version is digits and dots, not ${want}`)
-    }
+function sinceCases(terminal: Known): string[] {
+  const gated = sinceOf(terminal)
 
-    return read
-      ? `    (${terminal}:${trait}) ${when}__tt_at_least "\${${read.name}-}" ${want} ;;`
-      : `    (${terminal}:${trait}) return 1 ;;`
-  })
+  const always = Object.entries(traitsOf(terminal))
+    .filter(([trait, value]) => value !== undefined && value !== false && !gated.some(([one]) => one === trait))
+    .map(([trait]) => trait)
+
+  return [
+    ...(always.length > 0 ? [`    (${terminal}:(${always.join('|')})) return 0 ;;`] : []),
+    ...gated.map(
+      ([trait, needs]) => `    (${terminal}:${trait}) ${atLeastZsh(terminal, needs, trait) ?? 'return 1'} ;;`,
+    ),
+  ]
 }
 
 export function sinceZsh(): string[] {
-  return ['__tt_since() {', '  case $1:$2 in', ...KNOWN.flatMap(sinceCases), '  esac', '}']
+  return ['__tt_since() {', '  case $1:$2 in', ...KNOWN.flatMap(sinceCases), '    (*) return 1 ;;', '  esac', '}']
 }
 
 export function cluesZsh(): string[] {
@@ -99,6 +112,13 @@ export function cluesZsh(): string[] {
     '__tt_mute() {',
     '  local row',
     '  REPLY=',
+    ...rows.flatMap((terminal) => {
+      const from = answersFromOf(terminal)
+
+      return from === undefined
+        ? []
+        : [`  __tt_clues ${terminal} && ! { ${atLeastZsh(terminal, from, 'answersFrom') ?? 'false'} } && return 1`]
+    }),
     '  for row in $TTHEME_MUTE; do',
     '    __tt_clues $row || continue',
     '    [[ -z $REPLY ]] || return 1',

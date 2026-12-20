@@ -1,5 +1,5 @@
 import { BookOpen, ChevronDown, Compass, Equal, Paintbrush } from 'lucide'
-import { Button, LinkButton } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 import { DialogTrigger } from '@/components/ui/dialog'
 import type { Facts } from '@/lib/facts'
 import { BROWSE_PATH } from '@/lib/gallery'
@@ -46,7 +46,7 @@ export function SiteHeader({
     >
       <div
         class={cn(
-          'relative mx-auto flex min-h-15 flex-wrap items-stretch justify-between gap-x-4',
+          'relative mx-auto flex min-h-15 flex-wrap items-stretch justify-between gap-x-4 header-menu:gap-x-2.5',
           fixed ? 'w-full px-5' : wide ? 'w-[min(1600px,calc(100%-40px))]' : 'w-[min(1280px,calc(100%-40px))]',
         )}
       >
@@ -63,7 +63,7 @@ export function SiteHeader({
           >
             <Mark mouth={home} />
             {home ? <MouthSpot /> : null}
-            <Wordmark />
+            <Wordmark class="header-tight:sr-only" />
           </a>
           <site-menus class="contents">
             <nav id={NAV_ANCHOR} aria-label="site" data-glide class="flex flex-wrap items-stretch header-menu:hidden">
@@ -95,17 +95,12 @@ export function SiteHeader({
             </nav>
           </site-menus>
         </div>
-        <div class="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1.5 header-menu:gap-2.5">
+        <div class="ml-auto flex min-w-0 flex-1 items-center justify-end">
           <SiteSearch />
-          <LinkButton
-            href={facts.menu.quick.path}
-            variant="main"
-            size="md"
-            data-install
-            class="hidden self-center header-menu:inline-flex"
-          >
-            Install
-          </LinkButton>
+        </div>
+        <div data-site-toolbar class="my-2.5 flex flex-none items-center justify-end gap-2.5 self-center">
+          <ModeSwitch class="header-menu:hidden" />
+          <GitHubLink stars={stars} />
           <DialogTrigger
             dialog={NAV_DRAWER}
             render={(props) => (
@@ -120,13 +115,6 @@ export function SiteHeader({
               </Button>
             )}
           />
-        </div>
-        <div
-          data-site-toolbar
-          class="my-2.5 hidden flex-wrap items-center justify-end gap-2.5 self-center header-wide:flex"
-        >
-          <ModeSwitch />
-          <GitHubLink stars={stars} />
         </div>
       </div>
       <BrowseMenu menu={facts.menu} />

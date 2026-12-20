@@ -61,7 +61,13 @@ export interface SearchView {
 export function WornLabel({ large = false }: { large?: boolean }) {
   return (
     <>
-      <PaletteMark />
+      {large ? (
+        <PaletteMark />
+      ) : (
+        <span class="contents header-tight:hidden">
+          <PaletteMark />
+        </span>
+      )}
       <span class="sr-only">palette in use</span>
       <span class="flex min-w-0 flex-1 items-baseline gap-2.5">
         <span
@@ -368,7 +374,7 @@ export function SiteSearch() {
         <search
           id={SEARCH_BOX}
           data-search-box
-          class="relative flex h-10 w-130 min-w-0 shrink items-center self-center header-menu:not-data-expanded:hidden"
+          class="relative flex h-10 w-130 min-w-0 shrink items-center self-center"
         >
           <button
             type="button"

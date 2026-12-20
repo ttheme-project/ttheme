@@ -1,62 +1,62 @@
-case	ghostty	iterm2	wezterm	kitty	alacritty	warp	terminal-app	konsole	rio	contour	rex	orca
-detect	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass
-layer	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass
-osc-query	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass
-osc-bg	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass
-osc-fg	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass
-osc-cursor	pass	pass	pass	pass	pass	pass	pass	fail	pass	pass	pass	pass
-osc-selection	fail	pass	pass	pass	fail	fail	pass	fail	fail	pass	fail	fail
-osc-ansi	pass	pass	pass	pass	pass	fail	pass	pass	pass	pass	pass	pass
-osc-reset	pass	pass	pass	pass	pass	pass	fail	pass	pass	pass	pass	pass
-drawn	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	skip
-painted	pass	pass	pass	pass	pass	fail	pass	pass	pass	fail	pass	skip
-fg-painted	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	skip
-ansi-painted	pass	pass	pass	pass	pass	pass	pass	fail	pass	pass	pass	skip
-focus-answer	pass	fail	pass	fail	fail	fail	fail	fail	fail	fail	fail	pass
-appearance-report	pass	fail	fail	fail	fail	fail	fail	fail	fail	pass	pass	pass
-follow-default	pass	pass	pass	pass	pass	skip	pass	pass	pass	fail	fail	skip
-follow-belief	pass	pass	pass	pass	pass	skip	pass	pass	pass	pass	pass	skip
-keep-painted	pass	pass	pass	pass	pass	skip	pass	pass	pass	fail	pass	pass
-on-follow	pass	pass	pass	pass	pass	skip	pass	pass	pass	skip	fail	pass
-on-belief	pass	pass	pass	pass	pass	skip	pass	pass	pass	skip	pass	pass
-system-theme	skip	skip	skip	skip	skip	skip	skip	skip	skip	skip	skip	skip
-wear	pass	pass	pass	pass	pass	skip	pass	pass	pass	pass	pass	pass
-wear-painted	pass	pass	pass	pass	pass	skip	pass	pass	pass	fail	pass	skip
-wear-ansi	pass	pass	pass	pass	pass	skip	pass	pass	pass	pass	pass	skip
-reset-worn	pass	pass	pass	pass	pass	skip	pass	pass	pass	fail	pass	pass
-ris-worn	pass	pass	pass	pass	pass	skip	pass	fail	pass	pass	pass	pass
-reset-baseline	skip	fail	skip	skip	skip	skip	skip	skip	skip	skip	skip	skip
-restore	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass
-layer-query	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass
-layer-cells	pass	pass	pass	pass	skip	pass	pass	pass	skip	skip	skip	skip
-layer-base	skip	skip	skip	skip	skip	skip	pass	skip	skip	skip	skip	skip
-cell-size	pass	pass	pass	pass	fail	fail	fail	pass	pass	pass	pass	pass
-cell-points	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	fail
-kitty-graphics	pass	pass	pass	pass	fail	pass	fail	pass	pass	pass	pass	pass
-kitty-shown	pass	pass	pass	pass	skip	pass	skip	pass	pass	fail	pass	skip
-kitty-under-bg	pass	pass	fail	pass	skip	fail	skip	pass	pass	skip	pass	skip
-kitty-el	pass	pass	fail	pass	skip	pass	skip	pass	pass	skip	pass	skip
-kitty-crop	pass	pass	pass	pass	skip	fail	skip	pass	pass	skip	pass	skip
-logo-over	skip	skip	skip	fail	skip	skip	skip	skip	skip	skip	skip	skip
-bg-image	fail	fail	fail	fail	fail	fail	fail	fail	fail	fail	?	skip
-answers-kitty-rc	fail	fail	fail	pass	fail	fail	fail	fail	fail	fail	?	fail
-answers-iterm2-osc	fail	pass	fail	fail	fail	fail	fail	fail	fail	pass	?	fail
-answers-konsole-bus	fail	fail	fail	fail	fail	fail	fail	pass	fail	fail	?	fail
-answers-terminal-app	fail	fail	fail	fail	fail	fail	fail	fail	fail	fail	?	fail
-scheme-picture	skip	skip	skip	skip	skip	skip	skip	pass	skip	skip	skip	skip
-scheme-held	skip	skip	skip	skip	skip	skip	skip	pass	skip	skip	skip	skip
-scheme-released	skip	skip	skip	skip	skip	skip	skip	pass	skip	skip	skip	skip
-scheme-fresh	skip	skip	skip	skip	skip	skip	skip	pass	skip	skip	skip	skip
-profile-picture	skip	skip	skip	skip	skip	skip	pass	skip	skip	skip	skip	skip
-picture-held	skip	skip	skip	skip	skip	skip	pass	skip	skip	skip	skip	skip
-picture-renamed	skip	skip	skip	skip	skip	skip	pass	skip	skip	skip	skip	skip
-picture-gone	skip	skip	skip	skip	skip	skip	pass	skip	skip	skip	skip	skip
-sync-output	pass	pass	pass	pass	pass	pass	skip	skip	pass	pass	pass	pass
-sync-query	pass	pass	fail	pass	pass	pass	pass	pass	pass	pass	pass	pass
-keyboard-query	pass	pass	fail	pass	pass	pass	fail	pass	pass	pass	pass	pass
-keyboard-stack	pass	pass	skip	pass	pass	pass	skip	pass	pass	pass	pass	pass
-focus-report	pass	pass	pass	pass	pass	fail	skip	skip	pass	pass	pass	pass
-focus-event	skip	skip	skip	skip	skip	skip	pass	pass	skip	skip	skip	skip
-front-tty	pass	fail	fail	fail	fail	fail	fail	fail	fail	fail	fail	fail
-prompt-trap	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass
-linked-settings	skip	skip	skip	skip	skip	skip	skip	skip	skip	skip	skip	skip
+case	ghostty	iterm2	wezterm	kitty	alacritty	warp	terminal-app	konsole	rio	contour	rex	orca	tecolot
+detect	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass
+layer	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass
+osc-query	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass
+osc-bg	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass
+osc-fg	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass
+osc-cursor	pass	pass	pass	pass	pass	pass	pass	fail	pass	pass	pass	pass	pass
+osc-selection	fail	pass	pass	pass	fail	fail	pass	fail	fail	pass	fail	fail	fail
+osc-ansi	pass	pass	pass	pass	pass	fail	pass	pass	pass	pass	pass	pass	pass
+osc-reset	pass	pass	pass	pass	pass	pass	fail	pass	pass	pass	pass	pass	pass
+drawn	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	skip	pass
+painted	pass	pass	pass	pass	pass	fail	pass	pass	pass	fail	pass	skip	pass
+fg-painted	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	skip	pass
+ansi-painted	pass	pass	pass	pass	pass	pass	pass	fail	pass	pass	pass	skip	pass
+focus-answer	pass	fail	pass	fail	fail	fail	fail	fail	fail	fail	fail	pass	pass
+appearance-report	pass	fail	fail	fail	fail	fail	fail	fail	fail	pass	pass	pass	pass
+follow-default	pass	pass	pass	pass	pass	skip	pass	pass	pass	fail	fail	skip	fail
+follow-belief	pass	pass	pass	pass	pass	skip	pass	pass	pass	pass	pass	skip	pass
+keep-painted	pass	pass	pass	pass	pass	skip	pass	pass	pass	fail	pass	pass	pass
+on-follow	pass	pass	pass	pass	pass	skip	pass	pass	pass	skip	fail	pass	skip
+on-belief	pass	pass	pass	pass	pass	skip	pass	pass	pass	skip	pass	pass	skip
+system-theme	skip	skip	skip	skip	skip	skip	skip	skip	skip	skip	skip	skip	skip
+wear	pass	pass	pass	pass	pass	skip	pass	pass	pass	pass	pass	pass	pass
+wear-painted	pass	pass	pass	pass	pass	skip	pass	pass	pass	fail	pass	skip	pass
+wear-ansi	pass	pass	pass	pass	pass	skip	pass	pass	pass	pass	pass	skip	pass
+reset-worn	pass	pass	pass	pass	pass	skip	pass	pass	pass	fail	pass	pass	pass
+ris-worn	pass	pass	pass	pass	pass	skip	pass	fail	pass	pass	pass	pass	pass
+reset-baseline	skip	fail	skip	skip	skip	skip	skip	skip	skip	skip	skip	skip	skip
+restore	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass
+layer-query	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass
+layer-cells	pass	pass	pass	pass	skip	pass	pass	pass	skip	skip	skip	skip	skip
+layer-base	skip	skip	skip	skip	skip	skip	pass	skip	skip	skip	skip	skip	skip
+cell-size	pass	pass	pass	pass	fail	fail	fail	pass	pass	pass	pass	pass	pass
+cell-points	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	fail	pass
+kitty-graphics	pass	pass	pass	pass	fail	pass	fail	pass	pass	pass	pass	pass	pass
+kitty-shown	pass	pass	pass	pass	skip	pass	skip	pass	pass	fail	pass	skip	pass
+kitty-under-bg	pass	pass	fail	pass	skip	fail	skip	pass	pass	skip	pass	skip	pass
+kitty-el	pass	pass	fail	pass	skip	pass	skip	pass	pass	skip	pass	skip	pass
+kitty-crop	pass	pass	pass	pass	skip	fail	skip	pass	pass	skip	pass	skip	pass
+logo-over	skip	skip	skip	fail	skip	skip	skip	skip	skip	skip	skip	skip	skip
+bg-image	fail	fail	fail	fail	fail	fail	fail	fail	fail	fail	?	skip	fail
+answers-kitty-rc	fail	fail	fail	pass	fail	fail	fail	fail	fail	fail	?	fail	fail
+answers-iterm2-osc	fail	pass	fail	fail	fail	fail	fail	fail	fail	pass	?	fail	pass
+answers-konsole-bus	fail	fail	fail	fail	fail	fail	fail	pass	fail	fail	?	fail	fail
+answers-terminal-app	fail	fail	fail	fail	fail	fail	fail	fail	fail	fail	?	fail	fail
+scheme-picture	skip	skip	skip	skip	skip	skip	skip	pass	skip	skip	skip	skip	skip
+scheme-held	skip	skip	skip	skip	skip	skip	skip	pass	skip	skip	skip	skip	skip
+scheme-released	skip	skip	skip	skip	skip	skip	skip	pass	skip	skip	skip	skip	skip
+scheme-fresh	skip	skip	skip	skip	skip	skip	skip	pass	skip	skip	skip	skip	skip
+profile-picture	skip	skip	skip	skip	skip	skip	pass	skip	skip	skip	skip	skip	skip
+picture-held	skip	skip	skip	skip	skip	skip	pass	skip	skip	skip	skip	skip	skip
+picture-renamed	skip	skip	skip	skip	skip	skip	pass	skip	skip	skip	skip	skip	skip
+picture-gone	skip	skip	skip	skip	skip	skip	pass	skip	skip	skip	skip	skip	skip
+sync-output	pass	pass	pass	pass	pass	pass	skip	skip	pass	pass	pass	pass	pass
+sync-query	pass	pass	fail	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass
+keyboard-query	pass	pass	fail	pass	pass	pass	fail	pass	pass	pass	pass	pass	pass
+keyboard-stack	pass	pass	skip	pass	pass	pass	skip	pass	pass	pass	pass	pass	pass
+focus-report	pass	pass	pass	pass	pass	fail	skip	skip	pass	pass	pass	pass	pass
+focus-event	skip	skip	skip	skip	skip	skip	pass	pass	skip	skip	skip	skip	skip
+front-tty	pass	fail	fail	fail	fail	fail	fail	fail	fail	fail	fail	fail	fail
+prompt-trap	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass	pass
+linked-settings	skip	skip	skip	skip	skip	skip	skip	skip	skip	skip	skip	skip	skip

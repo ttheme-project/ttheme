@@ -624,6 +624,45 @@ export function orcaColors(data: DataHome): Colors | undefined {
   )
 }
 
+export function tecolotFile(home: string): string {
+  return join(home, 'Library', 'Application Support', 'com.tirania.Tecolot', 'Themes', 'ttheme.json')
+}
+
+export function tecolotColors(home: string): Colors | undefined {
+  let theme: Record<string, unknown> | undefined
+
+  try {
+    theme = (JSON.parse(read(tecolotFile(home))) as { theme?: Record<string, unknown> }).theme
+  } catch {
+    return undefined
+  }
+
+  if (!theme) {
+    return undefined
+  }
+
+  const text = (value: unknown) => (typeof value === 'string' ? value : undefined)
+  const ansi = Array.isArray(theme.ansi) ? theme.ansi : []
+
+  const picked: [string, string | undefined][] = [
+    ['11', text(theme.background)],
+    ['10', text(theme.foreground)],
+    ['12', text(theme.cursor)],
+    ['17', text(theme.selectionBackground)],
+    ...ansi.map((color, i): [string, string | undefined] => [`4;${i}`, text(color)]),
+  ]
+
+  return filled(
+    new Map(
+      picked.flatMap(([code, value]) => {
+        const color = hex(value)
+
+        return color ? [[code, color] as const] : []
+      }),
+    ),
+  )
+}
+
 export function contourColors(configHome: string, appearance: Mode, profile = contourProfile(configHome)): Colors {
   const dir = join(configHome, 'contour')
   const body = yamlOf(join(dir, 'profiles', `${profile}.yml`))

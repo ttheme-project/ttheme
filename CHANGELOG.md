@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- ttheme works in Tecolot: `init` writes a Tecolot theme `ttheme` that is your default palette, and one theme for each palette in each mode, so once Tecolot restarts and a profile picks `ttheme` for Light and Dark Mode a new tab opens on the default. `ttheme use`, pins and the bare `ttheme` change a tab as in any other terminal, and the tab follows focus. Tecolot reads its themes only when it starts, so `ttheme default` and a switch between light and dark reach its new tabs once it restarts, and while ttheme is off it keeps the last default until a profile picks another theme. A switch of the system's appearance puts Tecolot's theme back on every tab, so a tab using another palette gets it back at its next command.
 - `npx ttheme@canary init` installs the newest build of main, and it keeps updating from canary until `npx ttheme@latest init` brings it back to the weekly release
 
 ## 1.2.137

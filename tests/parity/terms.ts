@@ -15,6 +15,7 @@ export const TERMS = [
   'contour',
   'rex',
   'orca',
+  'tecolot',
   'foot',
 ] as const
 
@@ -161,6 +162,23 @@ export const BEHAVIOR: Record<Term, Behavior> = {
     cells: ['pixels'],
     graphics: true,
     relative: false,
+    syncQuery: true,
+    pictures: 'none',
+    front: 'none',
+    promptTrap: true,
+    cache: 'none',
+    bookmarks: false,
+    appearance: 'system',
+  },
+  tecolot: {
+    draws: NO_SELECTION,
+    answers: NO_SELECTION,
+    resets: true,
+    baseline: false,
+    focus: 'answer',
+    cells: ['pixels', 'points'],
+    graphics: true,
+    relative: true,
     syncQuery: true,
     pictures: 'none',
     front: 'none',
@@ -338,6 +356,7 @@ export const WIRING: Record<Term, Wired | undefined> = {
   contour: 'contour',
   rex: undefined,
   orca: 'orca',
+  tecolot: 'tecolot',
   foot: 'foot',
 }
 
@@ -381,6 +400,8 @@ export function identity(term: Term, n: number, session: string) {
       return { TERM_PROGRAM: 'rex' }
     case 'orca':
       return { TERM_PROGRAM: 'Orca' }
+    case 'tecolot':
+      return { TERM_PROGRAM: 'tecolot', TERM_PROGRAM_VERSION: '0.99.22', TECOLOT_RESOURCES_DIR: '/nonexistent/tecolot' }
     case 'foot':
       return { TERM: 'foot' }
   }

@@ -36,6 +36,8 @@ const ENVS: Record<string, string>[] = [
   { ITERM_SESSION_ID: 'w0' },
   { TERM_PROGRAM: 'iTerm.app' },
   { TERM: 'foot-extra' },
+  { TERM_PROGRAM: 'tecolot', TECOLOT_RESOURCES_DIR: '/x' },
+  { TERM: 'xterm-ghostty', TERM_PROGRAM: 'ghostty', TECOLOT_RESOURCES_DIR: '/x' },
   { TERM_PROGRAM: 'WarpTerminal', GHOSTTY_RESOURCES_DIR: '/x' },
   { WT_SESSION: 'a-b' },
   { WT_SESSION: 'a-b', TERM_PROGRAM: 'vscode' },
@@ -71,6 +73,16 @@ test("a kitty started from a Ghostty tab keeps Ghostty's variables, so only its 
   assert.equal(ambiguous({ GHOSTTY_RESOURCES_DIR: '/x', TERM_PROGRAM: 'ghostty' }), false)
   assert.equal(ambiguous({ ...inherited, NVIM: '/tmp/nvim' }), false)
   assert.equal(ambiguous({ ...inherited, TMUX: '/tmp/tmux' }), false)
+})
+
+test("a Tecolot tab declared as xterm-ghostty says it is Ghostty but keeps TECOLOT_RESOURCES_DIR, and SwiftTerm's XTVERSION answer, its build joined with + and ending in a colon, tells it apart", () => {
+  const declared = { TERM: 'xterm-ghostty', TERM_PROGRAM: 'ghostty', TECOLOT_RESOURCES_DIR: '/x' }
+  assert.equal(ambiguous(declared), true)
+  assert.equal(answering(declared, 'SwiftTerm+73aeaec57350:'), 'tecolot')
+  assert.equal(answering(declared, 'SwiftTerm 1.2.3:'), 'tecolot')
+  assert.equal(answering(declared, 'ghostty 1.3.1'), 'ghostty')
+  assert.equal(answering(declared, 'SwiftTermX+1:'), undefined)
+  assert.equal(ambiguous({ TERM_PROGRAM: 'tecolot', TECOLOT_RESOURCES_DIR: '/x' }), false)
 })
 
 test('an Alacritty or Terminal.app started from a Ghostty tab, which never says its name, is told by answering only the question sent after its name, unless a terminal that says it only from some version is older', () => {

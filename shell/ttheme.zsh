@@ -171,7 +171,7 @@ __tt_engine() {
   (( $+functions[__tt_ambiguous] )) && [[ -z $TMUX$STY && -o interactive && -t 0 && -t 1 ]] || return 0
   __tt_ambiguous && __tt_ask $'\e[>0q\e[c' || return 0
   if [[ $REPLY == *${e}P\>\|* ]]; then
-    REPLY=${${REPLY#*${e}P\>\|}%%[\( ${e}]*}
+    REPLY=${${REPLY#*${e}P\>\|}%%[-\( +:${e}]*}
     row=${TTHEME_ENGINES[$REPLY]-}
     [[ -n $row ]] && __tt_clues $row || return 0
   elif [[ $REPLY == *${e}\[\?*c* ]] && __tt_mute; then

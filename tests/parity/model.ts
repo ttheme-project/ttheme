@@ -38,6 +38,7 @@ import {
   specName,
   stamp,
   strengthOf,
+  tecolotColors,
   type TerminalPicture,
   terminalPicture,
   warpLook,
@@ -684,6 +685,29 @@ const orca = (): Kind => {
   }
 }
 
+const tecolot = (): Kind => {
+  let theme: Colors | undefined
+
+  return {
+    launch(app) {
+      theme = tecolotColors(app.place.home)
+    },
+    opening: (app) => ({ argv: login(app), env: {}, colors: theme ?? OWN }),
+    appeared(app) {
+      for (const tab of app.tabs) {
+        for (const [code, slot] of tab.slots) {
+          if (code !== '12') {
+            slot.over = undefined
+          }
+        }
+
+        app.rebase(tab, theme ?? OWN)
+      }
+    },
+    picture: () => 'none',
+  }
+}
+
 const wezterm = (): Kind => {
   let config = OWN
   let wired = false
@@ -1112,6 +1136,7 @@ const KINDS: Record<Term, () => Kind> = {
   contour,
   rex,
   orca,
+  tecolot,
   foot,
 }
 

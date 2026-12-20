@@ -33,8 +33,8 @@ changes until you confirm.
    start, so quit and reopen them once, and a `foot --server` reads its config
    once, so restart it. In Orca, pick `ttheme` as the terminal theme in
    Settings › Terminal. Tecolot reads its themes only when it starts, so quit
-   and reopen it once, then pick `ttheme` for Light and Dark Mode in
-   Settings › Profiles › Appearance.
+   and reopen it once, then pick `ttheme light` for Light Mode and
+   `ttheme dark` for Dark Mode in Settings › Profiles › Appearance.
 
 3. **Pick a palette.**
 

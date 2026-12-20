@@ -181,9 +181,13 @@ export function runOn(host: Host = systemHost()): void {
 }
 
 export function restarts(state: Installed, pointed: ReadonlyMap<Wired, Pointed>): string[] {
-  return wirings(state.terminals).flatMap((wiring) =>
-    pointed.get(wiring.id)?.restart ? [msg.ownProfile(terminalName(wiring.id))] : [],
-  )
+  return wirings(state.terminals).flatMap((wiring) => {
+    if (pointed.get(wiring.id)?.restart) {
+      return [msg.ownProfile(terminalName(wiring.id))]
+    }
+
+    return wiring.restarts ? [msg.keepsDefault(terminalName(wiring.id))] : []
+  })
 }
 
 export function runOff(host: Host = systemHost()): void {
@@ -203,7 +207,7 @@ export function runOff(host: Host = systemHost()): void {
 }
 
 export function defaultNote(name: string, terminals: Wired[], pointed: ReadonlyMap<Wired, Pointed>): string[] {
-  const wearing = wirings(terminals).filter((wiring) => !wiring.defaults)
+  const wearing = wirings(terminals).filter((wiring) => !wiring.defaults && !wiring.restarts)
 
   const lines =
     wearing.length > 0
@@ -220,6 +224,8 @@ export function defaultNote(name: string, terminals: Wired[], pointed: ReadonlyM
 
     if (profile) {
       lines.push(msg.defaultProfile(terminalName(wiring.id), profile, pointed.get(wiring.id)?.restart === true))
+    } else if (wiring.restarts) {
+      lines.push(msg.defaultRestarts(terminalName(wiring.id)))
     }
   }
 

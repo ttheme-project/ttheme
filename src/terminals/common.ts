@@ -1,11 +1,18 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { type Mode, modeOf } from '../core/mode.ts'
 import type { Theme } from '../core/theme.ts'
-import { owned } from '../core/theme.ts'
+import { inOther, owned } from '../core/theme.ts'
 import type { Ctx, Out, Unwired, Wiring } from './types.ts'
 
 export function pictured(ctx: Ctx): Theme[] {
   return [...ctx.themes, ...ctx.looks]
+}
+
+export function startupShade(ctx: Ctx, mode: Mode): Theme | undefined {
+  const theme = ctx.startup ? ctx.themes.find((t) => t.name === ctx.startup) : undefined
+
+  return theme ? ([theme, ...inOther(theme)].find((shade) => modeOf(shade) === mode) ?? theme) : undefined
 }
 
 export function readText(path: string): string {

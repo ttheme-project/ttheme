@@ -76,6 +76,7 @@ export interface Wiring {
   shelf?: Shelf
   bakes?: true
   covers?: true
+  restarts?: true
   offered(setup: Setup, host: Host): boolean
   present(setup: Setup): boolean
   installs?(setup: Setup): Partial<Installed>

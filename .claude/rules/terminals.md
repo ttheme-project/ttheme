@@ -44,8 +44,8 @@ paths:
 - Every paint exports `TTHEME_PAINTED` and a reset unsets it; only a tab's own colors are kept.
 - Preview's key loop never waits on a process for a picture: ask `_bg.zsh`'s runner (`__tt_bg_ask`).
 - A zle widget's own processes never reach the fork ratchet's trace.
-- `system` is offered only beside a terminal that passes the appearance on (the `appears` trait), or on Linux where the desktop portal answers (`portalAppearance`, asked once per run); a first init starts on it only where the portal names light or dark (`startsSystem`).
-- One portal follower per login, kept single by a `zsystem flock` on `portal.lock`, runs only under `system` with a session bus; it writes `appearance` and wakes the shells, which remode as for any other report.
+- `system` is offered only beside a terminal that passes the appearance on or follows the Mac's itself (the `appears` trait), or on Linux where the desktop portal answers (`portalAppearance`, asked once per run); a first init starts on it only where the portal names light or dark (`startsSystem`).
+- One portal follower per login, kept single by a `zsystem flock` on `portal.lock`, runs only under `system` with a session bus, and one Mac appearance follower, kept single on `appearance.lock`, runs only under `system` in a terminal that follows the Mac's appearance itself (`appears: 'os'`); each writes `appearance` and wakes the shells, which remode as for any other report.
 - A report an adapter refuses as the appearance still puts back a tab whose terminal resets its colors on its own switch (the `switchResets` trait).
 - `__tt_appearance_heard` always returns 0.
 
@@ -188,6 +188,11 @@ paths:
 - Orca drops every OSC color of every tab whenever its terminal theme changes, about half a second after the plugin's file does: `__tt_reloaded` waits for that drop before it paints a painted tab again.
 - While off the plugin keeps the palette it holds: ttheme never knew the theme the user picked before it.
 - Orca keeps the OSC colors written to a hidden tab from 1.4.295, whatever the output meanwhile, resets included. Before, it dropped them when the tab showed again from a snapshot, keeping the colors from before the hide: from 1.4.291 only after more than 64 KB of output while hidden, before 1.4.291 always. Showing a tab sends the shell no focus report and no SIGWINCH, so on those versions only the next prompt's `__tt_mend` paints it again.
+
+## Tecolot
+
+- The wiring owns the themes ttheme.light.json and ttheme.dark.json in Tecolot's Themes folder, which a profile's Light Mode and Dark Mode pick; outside `system` both hold the mode set. Tecolot's own settings and profiles are never written.
+- Tecolot reads its themes once, when it starts, and puts a profile's theme back on every tab, keeping only an OSC 12 cursor, whenever the Mac's appearance switches: the layer never paints a newer default over a tab that opened on an older one, which would flash.
 
 ## foot
 

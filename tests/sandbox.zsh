@@ -383,7 +383,7 @@ open_tecolot() {
   (( ! LINUX )) && [[ -x $TECOLOT_APP/Contents/MacOS/Tecolot ]] || return 1
   mkdir -p $support/Profiles
   print -r -- '{"version":1,"defaultProfileID":"'$id'"}' > $support/store.json
-  print -r -- '{"version":1,"profile":{"id":"'$id'","name":"Default","themeName":"ttheme","darkThemeName":"ttheme"}}' > $support/Profiles/$id.json
+  print -r -- '{"version":1,"profile":{"id":"'$id'","name":"Default","themeName":"ttheme light","darkThemeName":"ttheme dark"}}' > $support/Profiles/$id.json
   zsh $ROOT/tests/terminal-prefs.zsh save com.tirania.Tecolot
   env -i HOME=$SANDBOX CFFIXED_USER_HOME=$SANDBOX PATH=/usr/bin:/bin:/usr/sbin:/sbin USER=$USER LOGNAME=$USER SHELL=/bin/zsh \
     TMPDIR=$TMPDIR LANG=${LANG:-en_US.UTF-8} ZDOTDIR=$SANDBOX XDG_CONFIG_HOME=$SANDBOX/.config XDG_DATA_HOME=$SANDBOX/.local/share \
@@ -565,7 +565,7 @@ main() {
     ( unset $FOREIGN; TERM_PROGRAM=tecolot HOME=$SANDBOX wire $label $palettes )
     open_tecolot "${behind:+1}" || { absent tecolot "no Tecolot at $TECOLOT_APP — TTHEME_TECOLOT_APP names another Tecolot.app"; return 1 }
     (( $#behind )) && hand_back "$front" $TECOLOT_GUI
-    print -r -- "opened a separate Tecolot whose profiles and themes live in the sandbox, its default profile on \"ttheme\" — quitting it ends it; its preferences are put back by compat; files stay until the next run"
+    print -r -- "opened a separate Tecolot whose profiles and themes live in the sandbox, its default profile on \"ttheme light\" and \"ttheme dark\" — quitting it ends it; its preferences are put back by compat; files stay until the next run"
     return
   fi
   if (( $#rex )); then

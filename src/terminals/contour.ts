@@ -1,10 +1,9 @@
 import { existsSync, utimesSync } from 'node:fs'
 import { join } from 'node:path'
-import { type Mode, modeOf } from '../core/mode.ts'
-import { inOther } from '../core/theme.ts'
+import type { Mode } from '../core/mode.ts'
 import { editBlock, leftAlone, writeFile } from '../messages/terminals.ts'
 import { BLOCK, BLOCK_BEGIN, BLOCK_END, GENERATED, MANAGED, modeSetting } from '../store/wiring.ts'
-import { pruneThemes, readText, stripped, tilde } from './common.ts'
+import { pruneThemes, readText, startupShade, stripped, tilde } from './common.ts'
 import { contour as emitter, contourScheme } from './emit/contour.ts'
 import type { At, Ctx, Now, Wiring } from './types.ts'
 
@@ -74,12 +73,6 @@ export function removeContourDefault(content: string): string {
   return out.trim() === '' ? '' : out.replace(/\n*$/, '\n')
 }
 
-function shadeIn(ctx: Ctx, mode: Mode) {
-  const theme = ctx.startup ? ctx.themes.find((t) => t.name === ctx.startup) : undefined
-
-  return theme ? ([theme, ...inOther(theme)].find((shade) => modeOf(shade) === mode) ?? theme) : undefined
-}
-
 function profileText(ctx: Ctx): string {
   if (!ctx.startup) {
     return `# ${GENERATED}\n{}\n`
@@ -104,7 +97,7 @@ export const contour: Wiring = {
     let moved = false
 
     for (const mode of MODES) {
-      const shade = shadeIn(ctx, mode)
+      const shade = startupShade(ctx, mode)
 
       if (shade) {
         moved = out.write(scheme(ctx, mode), `# ${GENERATED}\n${contourScheme(shade)}`) || moved

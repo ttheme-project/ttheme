@@ -686,13 +686,14 @@ const orca = (): Kind => {
 }
 
 const tecolot = (): Kind => {
-  let theme: Colors | undefined
+  let modes: Record<Mode, Colors | undefined> = { dark: undefined, light: undefined }
+  let owed: { appearance: Mode; since: number } | undefined
 
   return {
     launch(app) {
-      theme = tecolotColors(app.place.home)
+      modes = { dark: tecolotColors(app.place.home, 'dark'), light: tecolotColors(app.place.home, 'light') }
     },
-    opening: (app) => ({ argv: login(app), env: {}, colors: theme ?? OWN }),
+    opening: (app) => ({ argv: login(app), env: {}, colors: modes[app.appearance] ?? OWN }),
     appeared(app) {
       for (const tab of app.tabs) {
         for (const [code, slot] of tab.slots) {
@@ -701,8 +702,25 @@ const tecolot = (): Kind => {
           }
         }
 
-        app.rebase(tab, theme ?? OWN)
+        app.rebase(tab, modes[app.appearance] ?? OWN)
       }
+    },
+    owes(app) {
+      const parity = join(app.place.home, '.parity')
+
+      if (!alive(join(parity, 'appearance-watcher'))) {
+        owed = undefined
+
+        return false
+      }
+
+      if (owed?.appearance !== app.appearance) {
+        owed = { appearance: app.appearance, since: performance.now() }
+      }
+
+      return (
+        read(join(parity, 'appearance-told')).trim() !== app.appearance && performance.now() - owed.since <= FOLLOW_MS
+      )
     },
     picture: () => 'none',
   }

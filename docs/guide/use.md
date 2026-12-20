@@ -127,8 +127,8 @@ ttheme system  # the system's appearance, followed as it changes
 A switch changes every open tab in every terminal you wired, and moves each
 palette's pictures to the new mode. Config in `ttheme` has the same setting as
 its **Mode** row. `system` is offered where something tells ttheme about the
-system's appearance: a wired Ghostty, iTerm2, kitty, WezTerm or Contour, or on
-Linux the desktop's portal, which GNOME, KDE and darkman provide, whatever the
+system's appearance: a wired Ghostty, iTerm2, kitty, WezTerm, Contour or
+Tecolot, or on Linux the desktop's portal, which GNOME, KDE and darkman provide, whatever the
 terminal. Once one of them hears a change, every terminal you wired switches
 with it. A first `init` where one of them is there starts on `system`.
 

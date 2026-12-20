@@ -510,52 +510,61 @@ test('sync gives Orca one plugin whose terminal theme is the startup palette, lo
   assert.ok(!existsSync(plugin))
 })
 
-test("sync gives Tecolot a theme ttheme that is the startup palette and one theme per palette and mode among its user themes, in the Preview's folder where only that one is there, keeps ttheme while off and takes it out when unwired", () => {
+test("sync gives Tecolot a theme for Light Mode and one for Dark Mode, both the startup palette in the mode set or each in its own mode under system, and one theme per palette and mode among its user themes, in the Preview's folder where only that one is there, keeps them while off and takes them out when unwired", () => {
   const configHome = fixture()
   const home = fixture()
   const homes = homesAt(configHome, home)
+  const host: Host = { platform: 'darwin', env: {}, run: () => 'Dark' }
   const support = (id: string) => join(home, 'Library', 'Application Support', id, 'Themes')
+
   const state: Installed = {
     terminals: ['tecolot'],
     palettes: ['ttheme-project@ttheme/orla'],
     startup: 'ttheme-project@ttheme/orla',
   }
 
+  const light = inMode(entry('ttheme-project@ttheme/orla'), 'light').background
+
   const read = (dir: string, file: string) =>
     JSON.parse(readFileSync(join(dir, file), 'utf8')) as { version: number; theme: Record<string, string | string[]> }
 
   mkdirSync(support('com.tirania.Tecolot.preview'), { recursive: true })
-  sync(homes, manifest, state, home)
+  sync(homes, manifest, state, home, host)
   const preview = support('com.tirania.Tecolot.preview')
-  assert.equal(read(preview, 'ttheme.json').version, 1)
-  assert.equal(read(preview, 'ttheme.json').theme.name, 'ttheme')
-  assert.equal(read(preview, 'ttheme.json').theme.background, '#11191c')
-  assert.equal(read(preview, 'ttheme.json').theme.cursorText, '#11191c')
-  assert.equal(read(preview, 'ttheme.json').theme.ansi?.length, 16)
+  assert.equal(read(preview, 'ttheme.dark.json').version, 1)
+  assert.equal(read(preview, 'ttheme.light.json').theme.name, 'ttheme light')
+  assert.equal(read(preview, 'ttheme.dark.json').theme.name, 'ttheme dark')
+  assert.equal(read(preview, 'ttheme.light.json').theme.background, '#11191c')
+  assert.equal(read(preview, 'ttheme.dark.json').theme.background, '#11191c')
+  assert.equal(read(preview, 'ttheme.dark.json').theme.cursorText, '#11191c')
+  assert.equal(read(preview, 'ttheme.dark.json').theme.ansi?.length, 16)
   assert.equal(
     read(preview, `${owned('ttheme-project@ttheme/orla')}.dark.json`).theme.name,
     'ttheme: ttheme-project@ttheme/orla (dark)',
   )
   assert.ok(!existsSync(support('com.tirania.Tecolot')))
 
-  mkdirSync(support('com.tirania.Tecolot'), { recursive: true })
-  sync(homes, manifest, { ...state, off: true }, home)
-  const stable = support('com.tirania.Tecolot')
-  assert.ok(!existsSync(join(stable, 'ttheme.json')))
-  sync(homes, manifest, state, home)
-  sync(homes, manifest, { ...state, off: true }, home)
-  assert.equal(read(stable, 'ttheme.json').theme.background, '#11191c')
+  mkdirSync(join(configHome, 'ttheme'), { recursive: true })
+  writeFileSync(join(configHome, 'ttheme', 'config.zsh'), ': ${TTHEME_MODE:=system}\n')
+  sync(homes, manifest, state, home, host)
+  assert.equal(read(preview, 'ttheme.light.json').theme.background, light)
+  assert.equal(read(preview, 'ttheme.dark.json').theme.background, '#11191c')
 
-  commit(
-    homes,
-    manifest,
-    state,
-    { ...state, terminals: [] },
-    false,
-    { platform: 'darwin', env: {}, run: () => undefined },
-    home,
-  )
-  assert.ok(!existsSync(join(stable, 'ttheme.json')))
+  writeFileSync(join(configHome, 'ttheme', 'config.zsh'), ': ${TTHEME_MODE:=light}\n')
+  sync(homes, manifest, state, home, host)
+  assert.equal(read(preview, 'ttheme.dark.json').theme.background, light)
+
+  mkdirSync(support('com.tirania.Tecolot'), { recursive: true })
+  sync(homes, manifest, { ...state, off: true }, home, host)
+  const stable = support('com.tirania.Tecolot')
+  assert.ok(!existsSync(join(stable, 'ttheme.light.json')))
+  sync(homes, manifest, state, home, host)
+  sync(homes, manifest, { ...state, off: true }, home, host)
+  assert.equal(read(stable, 'ttheme.light.json').theme.background, light)
+
+  commit(homes, manifest, state, { ...state, terminals: [] }, false, host, home)
+  assert.ok(!existsSync(join(stable, 'ttheme.light.json')))
+  assert.ok(!existsSync(join(stable, 'ttheme.dark.json')))
 })
 
 test('sync wires foot from the end of foot.ini, keeps the one foot read from XDG_CONFIG_DIRS, hands the shell the colors foot would show without ttheme, skips a foot before 1.26, and unwiring takes it all out', () => {

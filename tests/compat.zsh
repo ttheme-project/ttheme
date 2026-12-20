@@ -337,7 +337,7 @@ report() {
     [[ -s $OUT/$term.err ]] && print -r -- "$term stderr: $(<$OUT/$term.err)"
   done
   print -r -- "✓ as expected – known gap ✗ regression + better than expected ? not measured before, skip: not measurable this run — screenshots in $OUT"
-  (( ! $#better )) || print -rl -- $better >> $OUT/better.log
+  print -rn -- ${(F)better}${better:+$'\n'} >> $OUT/better.log
   (( ! broken ))
 }
 

@@ -58,6 +58,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BETTER: ${{ runner.temp }}/ttheme-compat/better.log
         run: |
+          [[ -e "$BETTER" ]] || exit 0
           code=0
           [[ -s "$BETTER" ]] && code=1
           zsh tests/nightly.zsh "Real terminals (${{ matrix.lane }} builds) did better than expected: a row or tests/compat/expect may be behind" "$code" "$BETTER"
@@ -113,6 +114,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BETTER: ${{ runner.temp }}/ttheme-compat/better.log
         run: |
+          [[ -e "$BETTER" ]] || exit 0
           code=0
           [[ -s "$BETTER" ]] && code=1
           zsh tests/nightly.zsh "Konsole (${{ matrix.lane }}) did better than expected: a row or tests/compat/expect may be behind" "$code" "$BETTER"

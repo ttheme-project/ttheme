@@ -676,7 +676,17 @@ export function ambiguous(env: Env): boolean {
   return !env.TMUX && !cluesHold(env, 'editor') && KNOWN.filter((terminal) => cluesHold(env, terminal)).length > 1
 }
 
+function mute(env: Env): Known | undefined {
+  const rows = KNOWN.filter((terminal) => ROW[terminal].engine === undefined && cluesHold(env, terminal))
+
+  return rows.length === 1 ? rows[0] : undefined
+}
+
 export function answering(env: Env, reply: string): Known | undefined {
+  if (reply === '') {
+    return mute(env)
+  }
+
   const engine = engineIn(reply)
 
   return engine !== undefined && cluesHold(env, engine) ? engine : undefined

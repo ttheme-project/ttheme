@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- A terminal started from another's tab, such as kitty from Ghostty, is no longer taken for the one it came from
+- A terminal started from another's tab, such as kitty or Alacritty from Ghostty, is no longer taken for the one it came from
 - Terminal.app and foot color selected text with the palette's text color too, as kitty, WezTerm, iTerm2 and Contour already did
 - kitty 0.39 and later shows ttheme's progress bar while a command works
 - `ttheme info` names kitty's and foot's version, and iTerm2's inside tmux too

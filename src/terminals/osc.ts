@@ -209,9 +209,13 @@ export async function queryTerminalColors(codes: readonly string[] = SLOT_CODES)
 let named: Promise<string | undefined> | undefined
 
 export function askTerminalName(): Promise<string | undefined> {
-  named ??= askTerminal('\x1b[>0q').then((reply) => {
+  named ??= askTerminal('\x1b[>0q', 300).then((reply) => {
     const start = reply.indexOf('\x1bP>|')
     const end = start < 0 ? -1 : reply.indexOf('\x1b\\', start)
+
+    if (start < 0) {
+      return answered(reply) ? '' : undefined
+    }
 
     return end < 0 ? undefined : reply.slice(start + 4, end)
   })

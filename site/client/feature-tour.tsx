@@ -1,7 +1,9 @@
-import { type TourArt, TourScreen } from '@/components/feature-tour'
+import { spotStyle, type TourArt, TourArtLayer, TourCoach, TourHits, TourThumb } from '@/components/feature-tour'
+import { TerminalScreen } from '@/components/terminal'
 import { html } from '@/lib/render'
 import type { Theme } from '@/lib/themes'
 import {
+  type Guide,
   guideOf,
   hitsOf,
   type Key,
@@ -12,6 +14,7 @@ import {
   type Stop,
   STOPS,
   tabbed,
+  TOUR_COACH,
   TOUR_PATH,
   type TourData,
   type TourState,
@@ -44,6 +47,11 @@ class FeatureTour extends HTMLElement {
   #data: TourData | null = null
   #state: TourState | null = null
   #closing = false
+  #said = ''
+  #settled = false
+  #seen = false
+  #turn = 0
+  #view: IntersectionObserver | null = null
 
   #openChange = (event: CustomEvent<{ open: boolean }>) => {
     const root = event.target
@@ -113,6 +121,16 @@ class FeatureTour extends HTMLElement {
     this.addEventListener('change', this.#change)
     this.addEventListener('click', this.#click)
     this.addEventListener('keydown', this.#keydown)
+    this.#view = new IntersectionObserver(
+      ([entry]) => {
+        this.#seen = (entry?.intersectionRatio ?? 0) >= 0.5
+        this.#coach()
+      },
+      { threshold: [0, 0.5, 1] },
+    )
+    const frame = this.querySelector('[data-tour-window]')
+
+    if (frame) this.#view.observe(frame)
     void this.#load()
   }
 
@@ -121,6 +139,7 @@ class FeatureTour extends HTMLElement {
     this.removeEventListener('change', this.#change)
     this.removeEventListener('click', this.#click)
     this.removeEventListener('keydown', this.#keydown)
+    this.#view?.disconnect()
   }
 
   async #load() {
@@ -166,30 +185,22 @@ class FeatureTour extends HTMLElement {
     const data = this.#data
     const worn = wornOf(state, data, this.#names)
     const theme = this.#cast.find((one) => one.name === worn)
-
-    if (theme) this.querySelector('[data-tour-window]')?.setAttribute('style', wearStyle(theme))
-
-    for (const credit of this.querySelectorAll<HTMLElement>('[data-tour-credit]'))
-      credit.hidden = credit.dataset.tourCredit !== worn
-
-    const body = this.querySelector('[data-tour-body]')
     const art = this.#arts[worn] ?? this.#arts[this.#names[0] ?? '']
 
     if (!art) return
-    morph(
-      body,
-      html(
-        <TourScreen
-          lines={linesOf(data.frames[state.frame])}
-          guide={guideOf(state)}
-          hits={hitsOf(state, data)}
-          art={art}
-        />,
-      ),
-    )
+
+    if (theme) this.querySelector('[data-tour-window]')?.setAttribute('style', wearStyle(theme))
+    const frame = data.frames[state.frame]
+    const guide = guideOf(state, data)
+    const screen = this.querySelector('[data-tour-screen]')
+    morph(this.querySelector('[data-tour-art]'), html(<TourArtLayer art={art} />))
+    this.querySelector('[data-tour-grid]')?.setAttribute('style', spotStyle(guide.spot))
+    morph(screen, html(<TerminalScreen lines={linesOf(frame)} decorative />))
+    morph(this.querySelector('[data-tour-pic]'), html(<TourThumb thumb={frame?.thumb} art={art} />))
+    morph(this.querySelector('[data-tour-hits]'), html(<TourHits hits={hitsOf(state, data)} />))
 
     if (moved && !reducedMotion())
-      body?.querySelector('[data-slot="terminal-screen"]')?.animate(
+      screen?.firstElementChild?.animate(
         [
           { opacity: 0, translate: '0 6px' },
           { opacity: 1, translate: '0 0' },
@@ -199,6 +210,42 @@ class FeatureTour extends HTMLElement {
           easing: 'cubic-bezier(.3,.7,.2,1)',
         },
       )
+
+    this.#tell(guide)
+  }
+
+  #tell(guide: Guide) {
+    const said = JSON.stringify(guide)
+
+    if (said === this.#said) return
+    this.#said = said
+    this.#settled = false
+    const coach = this.querySelector<HTMLElement>(`#${TOUR_COACH}`)
+
+    if (coach?.matches(':popover-open')) coach.hidePopover()
+    morph(coach, html(<TourCoach guide={guide} />))
+    const turn = ++this.#turn
+
+    const moving = (this.querySelector('[data-tour-grid]')?.getAnimations({ subtree: true }) ?? []).flatMap(
+      (animation) =>
+        animation.effect?.getComputedTiming().iterations === Number.POSITIVE_INFINITY ? [] : [animation.finished],
+    )
+
+    void Promise.allSettled(moving).then(() => {
+      if (turn !== this.#turn) return
+      this.#settled = true
+      this.#coach()
+    })
+  }
+
+  #coach() {
+    const coach = this.querySelector<HTMLElement>(`#${TOUR_COACH}`)
+
+    if (!coach) return
+    const open = coach.matches(':popover-open')
+
+    if (this.#seen && this.#settled && !open) coach.showPopover()
+    else if (!this.#seen && open) coach.hidePopover()
   }
 }
 

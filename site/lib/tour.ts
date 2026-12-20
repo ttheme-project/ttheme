@@ -76,11 +76,18 @@ export const TOUR_COLS = 100
 
 export const TOUR_TABS = 3
 
+export const TOUR_SPOT = 'tour-spot'
+
+export const TOUR_COACH = 'tour-coach'
+
 export type Packed = [string, number, number, number, string?, string?]
+
+export type Rect = [number, number, number, number]
 
 export interface TourFrame {
   pal: string | null
   lines: Packed[][]
+  thumb?: Rect
 }
 
 export interface TourData {
@@ -106,8 +113,6 @@ export interface Spot {
 
 export interface Guide {
   spot: Spot
-  top: number
-  left: number
   key: string
   text: string
 }
@@ -121,9 +126,15 @@ export interface Hit {
   label: string
 }
 
+interface Box extends Spot {
+  head: string
+}
+
 const BOLD = 1
 
 const FAINT = 2
+
+const PICTURED = ['hatsune-miku', 'souryuu-asuka-langley', 'femme-soule']
 
 const LIST = [
   'pv-pukey-goddess-shot-trick',
@@ -139,8 +150,6 @@ const LIST = [
   'pv-hatsune-miku',
 ]
 
-const FIRST_LIST_ROW = 6
-
 const BROWSE = ['browse-card', 'browse-add', 'browse-search']
 
 const CONFIG = ['config-default', 'config-stream', 'config-work']
@@ -155,7 +164,7 @@ const START: Record<Stop, string> = {
   tab: 'use',
   tui: 'pv-souryuu-asuka-langley',
   check: 'check',
-  picture: 'pv',
+  picture: 'pic',
   pin: 'pin-below',
   preset: 'config-default',
   share: 'share-link',
@@ -163,7 +172,7 @@ const START: Record<Stop, string> = {
   terms: 'init-ghostty',
 }
 
-const BY_TAB: Partial<Record<Stop, string>> = { tab: 'use', check: 'check', picture: 'pv' }
+const BY_TAB: Partial<Record<Stop, string>> = { tab: 'use', check: 'check', picture: 'pic' }
 
 type Link = readonly [string, Key, string]
 
@@ -181,23 +190,19 @@ function edges(): Link[] {
     })
   }
 
-  const line = (frames: readonly string[]) => {
-    frames.forEach((frame, at) => {
-      if (at > 0) link(frame, 'up', frames[at - 1] as string)
+  LIST.forEach((frame, at) => {
+    if (at > 0) link(frame, 'up', LIST[at - 1] as string)
 
-      if (at < frames.length - 1) link(frame, 'down', frames[at + 1] as string)
-    })
-  }
-
-  line(LIST)
-  LIST.forEach((frame) => {
+    if (at < LIST.length - 1) link(frame, 'down', LIST[at + 1] as string)
     link(frame, 'tab', 'browse-card')
     link(frame, 'altc', 'config-default')
   })
-  link('pv-hatsune-miku', 'enter', 'edit-1')
-  line(['edit-1', 'edit-2', 'edit-3'])
 
-  for (const frame of ['edit-1', 'edit-2', 'edit-3']) link(frame, 'esc', 'pv-hatsune-miku')
+  for (const name of PICTURED) {
+    link(`pv-${name}`, 'enter', `pic-${name}`)
+    link(`pic-${name}`, 'esc', `pv-${name}`)
+  }
+
   ring(BROWSE, 'up', 'down')
 
   for (const frame of BROWSE) link(frame, 'tab', 'config-default')
@@ -232,27 +237,6 @@ function edge(frame: string, key: Key): string | undefined {
   return EDGES.find(([from, by]) => from === frame && by === key)?.[2]
 }
 
-const LIST_ROWS = new Map(LIST.map((to, at) => [FIRST_LIST_ROW + at, to]))
-
-const BROWSE_ROWS = new Map([
-  [6, 'browse-add'],
-  [7, 'browse-search'],
-  [9, 'browse-card'],
-  [10, 'browse-card'],
-])
-
-const SHARE_ROWS = new Map([
-  [2, 'share-link'],
-  [3, 'share-marketplace'],
-])
-
-const ROW_CLICKS = new Map([
-  ...LIST.map((frame) => [frame, LIST_ROWS] as const),
-  ...BROWSE.map((frame) => [frame, BROWSE_ROWS] as const),
-  ['share-link', SHARE_ROWS] as const,
-  ['share-marketplace', SHARE_ROWS] as const,
-])
-
 const TOKENS = new Map<string, Key>([
   ['enter', 'enter'],
   ['shift+enter', 'enter'],
@@ -271,8 +255,184 @@ const HEADER = new Map([
   ['Config', 'config-default'],
 ])
 
+const PROMPT = /^\S*\s❯/
+
+const SAID: Record<Stop, readonly [string, string]> = {
+  tab: ['1 2 3', 'Each tab keeps its own palette. Try the tabs above.'],
+  tui: ['↑↓', 'Move down the list, and the whole tab tries each palette on.'],
+  check: ['1 2 3', '13 readability checks for every palette. Switch tabs to compare.'],
+  picture: ['1 2 3', 'Each tab wears its own art. Switch tabs to see it change.'],
+  pin: ['←→', 'Choose how far the pin reaches, then press enter.'],
+  preset: ['←→', 'Pick a preset, and enter switches every tab at once.'],
+  share: ['↑↓', 'Share as a link, or as a marketplace on GitHub.'],
+  market: ['↑↓', 'Add any marketplace by owner/repo, or search GitHub for one.'],
+  terms: ['space', 'Tick the terminals you use. One init sets them all up.'],
+}
+
 function hub(frame: string): boolean {
-  return /^(pv|edit|browse|config)-/.test(frame)
+  return /^(pv|pic|browse|config)-/.test(frame)
+}
+
+function rowsOf(frame: TourFrame | undefined): string[] {
+  return (frame?.lines ?? []).map((runs) => runs.map((run) => run[0]).join(''))
+}
+
+function prefix(row: string, width: number): string {
+  let taken = ''
+
+  for (const char of row) {
+    if (cells(taken + char) > width) break
+    taken += char
+  }
+
+  return taken
+}
+
+function charAt(row: string, col: number): string | undefined {
+  const before = prefix(row, col)
+
+  return cells(before) === col ? row.slice(before.length)[0] : undefined
+}
+
+function boxesOf(rows: readonly string[]): Box[] {
+  const found: Box[] = []
+
+  rows.forEach((row, top) => {
+    for (let from = row.indexOf('╭'); from >= 0; from = row.indexOf('╭', from + 1)) {
+      const to = row.indexOf('╮', from)
+
+      if (to < 0) break
+      const left = cells(row.slice(0, from))
+      const bottom = rows.findIndex((one, at) => at > top && charAt(one, left) === '╰')
+
+      if (bottom > top)
+        found.push({
+          top,
+          left,
+          width: cells(row.slice(from, to)) + 1,
+          height: bottom - top + 1,
+          head: row.slice(from, to + 1),
+        })
+    }
+  })
+
+  return found
+}
+
+function block(rows: readonly string[], first: number, last: number): Spot | undefined {
+  if (first < 0 || last < first) return undefined
+  const width = Math.max(...rows.slice(first, last + 1).map((row) => cells(row.trimEnd())))
+
+  return { top: first, left: 0, width: width + 1, height: last - first + 1 }
+}
+
+function filled(rows: readonly string[]): number[] {
+  return rows.flatMap((row, at) => (row.trim() === '' ? [] : [at]))
+}
+
+function output(rows: readonly string[]): Spot | undefined {
+  const prompts = rows.flatMap((row, at) => (PROMPT.test(row) ? [at] : []))
+  const first = (prompts[0] ?? -1) + 1
+  const close = prompts.find((at) => at > first)
+  const last = close === undefined ? Math.max(...filled(rows)) : close - 1
+
+  return block(rows, first, last)
+}
+
+function session(rows: readonly string[]): Spot | undefined {
+  return block(rows, 0, Math.max(...filled(rows)))
+}
+
+function asked(rows: readonly string[]): Spot | undefined {
+  const first = rows.findIndex((row) => row.startsWith('◆'))
+
+  return block(
+    rows,
+    first,
+    rows.findIndex((row, at) => at > first && row.includes('to navigate')),
+  )
+}
+
+function boxed(rows: readonly string[], named: string): Spot | undefined {
+  return boxesOf(rows).find((box) => box.head.includes(named))
+}
+
+interface Listed {
+  rows: number[]
+  pane: number
+}
+
+function listed(rows: readonly string[]): Listed {
+  const boxes = boxesOf(rows)
+  const search = boxes.find((box) => rows[box.top + 1]?.includes('Search…'))
+  const after = (search?.left ?? 0) + 1
+  const pane = Math.min(TOUR_COLS, ...boxes.filter((box) => box.left > after).map((box) => box.left))
+  const start = search ? search.top + search.height : 0
+
+  return {
+    rows: filled(rows.map((row, at) => (at >= start && at < rows.length - 1 ? prefix(row, pane) : ''))),
+    pane,
+  }
+}
+
+function list(rows: readonly string[]): Spot | undefined {
+  const { rows: at, pane } = listed(rows)
+  const found = block(rows, at[0] ?? -1, at.at(-1) ?? -1)
+
+  return found && { ...found, width: Math.max(...at.map((row) => cells(prefix(rows[row] ?? '', pane).trimEnd()))) + 1 }
+}
+
+function header(rows: readonly string[]): Spot | undefined {
+  const top = rows[0] ?? ''
+  const from = top.indexOf(' Preview ')
+  const to = top.indexOf(' Config ')
+
+  return from < 0 || to < 0
+    ? undefined
+    : { top: 0, left: cells(top.slice(0, from)), width: cells(top.slice(from, to)) + 8, height: 1 }
+}
+
+function spotOf(state: TourState, rows: readonly string[]): Spot | undefined {
+  const { frame, stop } = state
+
+  if (frame.startsWith('pic-')) return boxed(rows, ' Picture ')
+
+  if (stop === 'tui' && /^(browse|config)-/.test(frame)) return header(rows)
+
+  if (frame === 'pins' || frame === 'share-out') return output(rows)
+
+  switch (stop) {
+    case 'tab':
+      return session(rows)
+    case 'check':
+      return output(rows)
+    case 'pin':
+      return boxesOf(rows).find((box) => box.head.includes('→'))
+    case 'preset':
+      return boxed(rows, ' Preset ')
+    case 'share':
+    case 'terms':
+      return asked(rows)
+    default:
+      return list(rows)
+  }
+}
+
+function saidOf(state: TourState): readonly [string, string] {
+  const { frame, stop } = state
+
+  if (frame.startsWith('pic-') && stop !== 'picture')
+    return ['esc', 'Each palette brings its own art. esc takes you back.']
+
+  if (stop === 'tui' && /^(browse|config)-/.test(frame)) return ['tab', 'Preview, Browse and Config are one key apart.']
+
+  if (frame === 'pins') return ['esc', 'Every pin as a tree, each in its own palette.']
+
+  if (frame === 'share-out') return ['esc', 'The link carries the palette itself, ready for anyone to add.']
+
+  if (stop === 'preset' && state.applied) return ['←→', `Every tab now wears ${state.applied}.`]
+
+  return SAID[stop]
 }
 
 export function framed(stop: Stop, tab: number, cast: readonly string[]): string {
@@ -311,50 +471,46 @@ export function wornOf(state: TourState, data: TourData, cast: readonly string[]
   return data.frames[state.frame]?.pal ?? state.worn
 }
 
-function guide(spot: [number, number, number, number], top: number, left: number, key: string, text: string): Guide {
-  return { spot: { top: spot[0], left: spot[1], width: spot[2], height: spot[3] }, top, left, key, text }
+export function guideOf(state: TourState, data: TourData): Guide {
+  const rows = rowsOf(data.frames[state.frame])
+  const [key, text] = saidOf(state)
+  const spot = spotOf(state, rows) ?? { top: 0, left: 0, width: TOUR_COLS, height: rows.length }
+
+  return { spot, key, text }
 }
 
-const GUIDES: Record<Stop, Guide> = {
-  tab: guide([0, 0, 32, 8], 10, 2, '1 2 3', 'Each tab keeps its own palette. Try the tabs above.'),
-  tui: guide([6, 0, 37, 11], 19, 2, '↑↓', 'Move down the list, and the whole tab tries each palette on.'),
-  check: guide([2, 0, 52, 16], 19, 2, '1 2 3', 'Every palette passes 13 readability checks. Switch tabs to compare.'),
-  picture: guide(
-    [0, 47, 53, 25],
-    8,
-    4,
-    '1 2 3',
-    'Your art fills the window, faint enough to keep every line readable.',
-  ),
-  pin: guide([0, 47, 53, 12], 13, 49, '←→', 'Choose how far the pin reaches, then press enter.'),
-  preset: guide([7, 15, 38, 1], 9, 2, '←→', 'Pick a preset, and enter switches every tab at once.'),
-  share: guide([1, 0, 90, 4], 7, 2, '↑↓', 'Share as a link, or as a marketplace on GitHub.'),
-  market: guide([5, 0, 49, 7], 13, 2, '↑↓', 'Add any marketplace by owner/repo, or search GitHub for one.'),
-  terms: guide([8, 0, 50, 12], 21, 2, 'space', 'Tick the terminals you use. One init sets them all up.'),
+const SHARES = new Map([
+  [/[●○] A link/, 'share-link'],
+  [/[●○] A marketplace/, 'share-marketplace'],
+])
+
+function browsed(text: string): string {
+  if (text.includes('Add marketplace')) return 'browse-add'
+
+  return text.includes('Search marketplace') ? 'browse-search' : 'browse-card'
 }
 
-export function guideOf(state: TourState): Guide {
-  const { frame, stop } = state
+function clicks(frame: string, rows: readonly string[]): Map<number, string> {
+  const { rows: at } = listed(rows)
 
-  if (frame.startsWith('edit-'))
-    return guide([18, 47, 53, 5], 12, 4, 'esc', 'Edit the colors, or preview the palette full screen.')
+  if (frame.startsWith('pv-') && at.length === LIST.length)
+    return new Map(at.map((row, index) => [row, LIST[index] as string]))
 
-  if (stop === 'tui' && /^(browse|config)-/.test(frame))
-    return guide([0, 0, 32, 1], 3, 36, 'tab', 'Preview, Browse and Config are one key apart.')
+  if (frame.startsWith('browse-')) return new Map(at.map((row) => [row, browsed(rows[row] ?? '')]))
 
-  if (frame === 'pins') return guide([0, 0, 70, 9], 11, 2, 'esc', 'Every pin as a tree, each in its own palette.')
+  if (frame.startsWith('share-'))
+    return new Map(
+      rows.flatMap((row, index) =>
+        [...SHARES].flatMap(([choice, to]): [number, string][] => (choice.test(row) ? [[index, to]] : [])),
+      ),
+    )
 
-  if (frame === 'share-out')
-    return guide([0, 0, 100, 4], 6, 2, 'esc', 'The link carries the palette itself, ready for anyone to add.')
-
-  if (stop === 'preset' && state.applied)
-    return guide([7, 15, 38, 1], 9, 2, 'tab', `Every tab now wears ${state.applied}.`)
-
-  return GUIDES[stop]
+  return new Map()
 }
 
 export function hitsOf(state: TourState, data: TourData): Hit[] {
   const lines = data.frames[state.frame]?.lines ?? []
+  const rows = rowsOf(data.frames[state.frame])
   const hits: Hit[] = []
   const last = lines.length - 1
 
@@ -375,7 +531,7 @@ export function hitsOf(state: TourState, data: TourData): Hit[] {
     }
   })
 
-  const top = (lines[0] ?? []).map((run) => run[0]).join('')
+  const top = rows[0] ?? ''
 
   if (hub(state.frame))
     for (const [word, to] of HEADER) {
@@ -385,9 +541,15 @@ export function hitsOf(state: TourState, data: TourData): Hit[] {
         hits.push({ row: 0, col: cells(top.slice(0, at)), width: cells(word) + 2, to, label: `Open ${word}` })
     }
 
-  for (const [row, to] of ROW_CLICKS.get(state.frame) ?? [])
+  for (const [row, to] of clicks(state.frame, rows))
     if (to !== state.frame)
-      hits.push({ row, col: 0, width: TOUR_COLS, to, label: `Move to ${to.replace(/^[a-z]+-/, '')}` })
+      hits.push({
+        row,
+        col: 0,
+        width: cells((rows[row] ?? '').trimEnd()),
+        to,
+        label: `Move to ${to.replace(/^[a-z]+-/, '')}`,
+      })
 
   return hits
 }

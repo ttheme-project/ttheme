@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
+import { cells } from '../../src/core/text.ts'
 
 type Packed = [string, number, number, number, string?, string?]
 
@@ -24,11 +25,16 @@ interface Pen {
   reverse?: boolean
 }
 
+type Rect = [number, number, number, number]
+
 const BOLD = 1
 const FAINT = 2
-const UNPICTURED = 'This terminal shows no pictures'
+const HINT = 'hatsune-miku | Vocaloid'
 const ESC = String.fromCharCode(27)
+const BEL = String.fromCharCode(7)
 const SGR = new RegExp(`${ESC}\\[([0-9;:]*)m|([^${ESC}]+)`, 'g')
+const OSC = new RegExp(`${ESC}\\][^${BEL}${ESC}]*(?:${BEL}|${ESC}\\\\)`, 'g')
+const EXAMPLE = /(Search… e\.g\. )(.+?)(\s*│?\s*)$/
 
 const [dir = '', out = ''] = process.argv.slice(2)
 const ROOT = join(import.meta.dir, '..', '..')
@@ -59,11 +65,11 @@ function slotsOf(slug: string): Map<string, number> {
 }
 
 function palOf(frame: string): string | null {
-  const slug = frame.replace(/^(use|check|pv)-/, '')
+  const slug = frame.replace(/^(use|check|pv|pic)-/, '')
 
   if (frame === 'pins') return 'izumi-konata'
 
-  if (/^(use|check|pv)-/.test(frame)) return palettes.some((one) => slugOf(one.name) === slug) ? slug : null
+  if (/^(use|check|pv|pic)-/.test(frame)) return palettes.some((one) => slugOf(one.name) === slug) ? slug : null
 
   return 'hatsune-miku'
 }
@@ -134,10 +140,19 @@ function packed(text: string, pen: Pen, slots: Map<string, number>): Packed {
   return run
 }
 
+function fitted(text: string, width: number): string {
+  if (cells(text) <= width) return text + ' '.repeat(width - cells(text))
+  let cut = text
+
+  while (cells(`${cut}…`) > width) cut = cut.slice(0, -1)
+
+  return `${cut}…`
+}
+
 function scrub(text: string): string {
   return text
-    .replace(UNPICTURED, ' '.repeat(UNPICTURED.length))
     .replace(/\bv?\d+\.\d+\.\d+\S*/g, (found) => ' '.repeat(found.length))
+    .replace(EXAMPLE, (_, lead: string, example: string, tail: string) => lead + fitted(HINT, cells(example)) + tail)
 }
 
 function plainRun(run: Packed): boolean {
@@ -146,7 +161,7 @@ function plainRun(run: Packed): boolean {
 
 function linesOf(text: string, slots: Map<string, number>): Packed[][] {
   let pen: Pen = {}
-  const rows = text.replace(/\n$/, '').split('\n')
+  const rows = text.replace(OSC, '').replace(/\n$/, '').split('\n')
 
   return rows.map((row, at) => {
     const keyLine = at === rows.length - 1
@@ -173,15 +188,30 @@ function linesOf(text: string, slots: Map<string, number>): Packed[][] {
   })
 }
 
-const frames: Record<string, { pal: string | null; lines: Packed[][] }> = {}
+function thumbOf(lines: Packed[][]): Rect | undefined {
+  const rows = lines.map((runs) => runs.map((run) => run[0]).join(''))
+  const top = rows.findIndex((row) => row.includes('┏'))
+
+  if (top < 0) return undefined
+  const row = rows[top] as string
+  const left = cells(row.slice(0, row.indexOf('┏')))
+  const right = cells(row.slice(0, row.indexOf('┓')))
+  const bottom = rows.findIndex((one, at) => at > top && one.includes('┗'))
+
+  return bottom > top + 1 && right > left + 1 ? [top + 1, left + 1, bottom - top - 1, right - left - 1] : undefined
+}
+
+const frames: Record<string, { pal: string | null; lines: Packed[][]; thumb?: Rect }> = {}
 
 for (const file of readdirSync(dir)
   .filter((one) => one.endsWith('.ansi'))
   .toSorted()) {
   const frame = basename(file, '.ansi')
   const pal = palOf(frame)
+  const lines = linesOf(readFileSync(join(dir, file), 'utf8'), slotsOf(pal ?? 'hatsune-miku'))
+  const thumb = thumbOf(lines)
 
-  frames[frame] = { pal, lines: linesOf(readFileSync(join(dir, file), 'utf8'), slotsOf(pal ?? 'hatsune-miku')) }
+  frames[frame] = { pal, lines, ...(thumb ? { thumb } : {}) }
 }
 
 writeFileSync(out, `${JSON.stringify({ frames })}\n`)

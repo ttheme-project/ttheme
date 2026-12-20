@@ -5,7 +5,7 @@ export type Fits = 'logo' | 'center'
 interface Abilities {
   links: boolean
   previews: boolean
-  bands: boolean
+  crops?: true
   files: boolean
   moves: boolean
   layers: boolean
@@ -80,7 +80,7 @@ const ROWS = {
     traits: {
       links: true,
       previews: true,
-      bands: false,
+      crops: true,
       files: true,
       moves: true,
       layers: true,
@@ -105,7 +105,7 @@ const ROWS = {
     traits: {
       links: true,
       previews: true,
-      bands: true,
+      crops: true,
       files: true,
       moves: true,
       layers: true,
@@ -120,7 +120,10 @@ const ROWS = {
       tabs: 'setcolors',
       progress: {},
     },
-    since: [['progress', '3.6.6']],
+    since: [
+      ['progress', '3.6.6'],
+      ['crops', '3.7.7'],
+    ],
     palette: { mark: '✓' },
     picture: { mark: '✓', note: 'Needs iTerm2 3.7 or later.' },
   },
@@ -133,7 +136,7 @@ const ROWS = {
     traits: {
       links: true,
       previews: true,
-      bands: false,
+      crops: true,
       files: true,
       moves: true,
       layers: true,
@@ -158,7 +161,7 @@ const ROWS = {
     traits: {
       links: true,
       previews: true,
-      bands: false,
+      crops: true,
       files: true,
       moves: true,
       layers: false,
@@ -181,7 +184,7 @@ const ROWS = {
     traits: {
       links: true,
       previews: false,
-      bands: false,
+      crops: true,
       files: true,
       moves: true,
       layers: true,
@@ -202,7 +205,6 @@ const ROWS = {
     traits: {
       links: true,
       previews: true,
-      bands: true,
       files: false,
       moves: false,
       layers: false,
@@ -226,7 +228,7 @@ const ROWS = {
     traits: {
       links: false,
       previews: false,
-      bands: false,
+      crops: true,
       files: true,
       moves: true,
       layers: true,
@@ -250,7 +252,7 @@ const ROWS = {
     traits: {
       links: true,
       previews: false,
-      bands: false,
+      crops: true,
       files: true,
       moves: true,
       layers: true,
@@ -274,7 +276,7 @@ const ROWS = {
     traits: {
       links: false,
       previews: true,
-      bands: false,
+      crops: true,
       files: true,
       moves: true,
       layers: true,
@@ -309,7 +311,7 @@ const ROWS = {
     traits: {
       links: true,
       previews: false,
-      bands: false,
+      crops: true,
       files: true,
       moves: true,
       layers: true,
@@ -331,7 +333,7 @@ const ROWS = {
     traits: {
       links: true,
       previews: false,
-      bands: false,
+      crops: true,
       files: true,
       moves: true,
       layers: true,
@@ -359,7 +361,7 @@ const ROWS = {
     traits: {
       links: true,
       previews: false,
-      bands: false,
+      crops: true,
       files: true,
       moves: true,
       layers: true,
@@ -382,7 +384,7 @@ const ROWS = {
     traits: {
       links: true,
       previews: false,
-      bands: false,
+      crops: true,
       files: true,
       moves: true,
       layers: true,
@@ -404,7 +406,7 @@ const ROWS = {
     traits: {
       links: true,
       previews: false,
-      bands: false,
+      crops: true,
       files: true,
       moves: true,
       layers: true,
@@ -455,7 +457,7 @@ export function terminalName(id: Known): string {
 const EDITOR: Traits = {
   links: false,
   previews: false,
-  bands: false,
+  crops: true,
   files: true,
   moves: true,
   layers: true,
@@ -467,7 +469,7 @@ const EDITOR: Traits = {
 const UNKNOWN: Traits = {
   links: false,
   previews: false,
-  bands: false,
+  crops: true,
   files: true,
   moves: true,
   layers: true,

@@ -93,7 +93,7 @@ paths:
 - `a=d,d=i` frees the image's data too: take a picture down with `d=i,i=N,p=N`.
 - iTerm2 answers no `CSI 16t`: the cell size comes from `OSC 1337;ReportCellSize`.
 - iTerm2 keeps its default profile in memory and undoes an outside write while that default is dynamic.
-- The Metal renderer flips a kitty source rectangle's `y` and draws no placement that leaves the grid: a crop is a band cut first.
+- The Metal renderer draws no placement that leaves the grid, and before 3.7.7 flips a kitty source rectangle's `y`: there a crop is a band cut first (`crops`).
 - Preview and find clear with `\e[K\e[2H\e[J` and delete images with `a=d,d=A`, never ED 2.
 - iTerm2 keeps its sessions across a quit and saves dynamic profiles into its prefs, so a test run can come back on an old session or profile.
 

@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-### ttheme works in Tecolot! Plus a canary channel and palettes by full name from any marketplace (ﾉ>ω<)ﾉ
+## 1.2.138
+
+### ttheme works in Tecolot! Plus a canary channel and palettes by full name from any marketplace (ﾉ\>ω\<)ﾉ
 
 Tecolot gets ttheme's own themes for Light Mode and Dark Mode, so its new tabs open on your default palette and every tab changes as in any other terminal. In this release:
 

@@ -407,7 +407,7 @@ async function askRepo(marketplace: LocalMarketplace): Promise<Repo> {
     )
 
     const repo = { owner: marketplace.owner, name }
-    const looking = pending(msg.lookingFor(repoText(repo)))
+    const looking = await pending(msg.lookingFor(repoText(repo)))
     const exists = await repoExists(repo)
     looking.done()
 
@@ -595,7 +595,7 @@ async function shareMarketplace(tone?: Tone): Promise<void> {
   }
 
   if (changes || !remote || behind) {
-    const step = pending(msg.pushing(repoText(repo)))
+    const step = await pending(msg.pushing(repoText(repo)))
 
     try {
       const slugs = (kind: Copy['kind']) => copies.filter((c) => c.kind === kind).map((c) => c.slug)

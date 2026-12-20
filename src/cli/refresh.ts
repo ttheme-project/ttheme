@@ -260,7 +260,7 @@ export async function autoRefresh(homes = homesOf()): Promise<void> {
     }
 
     const named = [...due.map(shownSource), ...(works ? [worksList()] : [])]
-    const line = pending(checking(named))
+    const line = await pending(checking(named))
 
     await Promise.all([
       ...due.map((source) => attempt(homes, source, AUTO_TIMEOUT)),

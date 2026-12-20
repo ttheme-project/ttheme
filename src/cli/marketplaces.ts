@@ -166,7 +166,7 @@ async function askAuto(id: string): Promise<boolean> {
 }
 
 async function fetching(source: string): Promise<Fetched> {
-  const line = pending(msg.fetching(shownSource(source)))
+  const line = await pending(msg.fetching(shownSource(source)))
 
   try {
     return await fetchMarketplace(source)
@@ -688,7 +688,7 @@ export async function updateMarketplaces(asked: readonly string[]): Promise<numb
 
   const remote = marketplaces.filter((source) => !isLocal(source))
   const waiting = new Set(remote)
-  const line = pending()
+  const line = await pending()
 
   const show = (): void =>
     line.set(

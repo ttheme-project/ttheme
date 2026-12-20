@@ -272,7 +272,7 @@ export async function bringPictures(homes: Homes, entries: PaletteEntry[], termi
   const links = process.stdout.isTTY && linkable(process.env)
   const got = new Set<PaletteEntry>()
   const failed = new Map<string, string[]>()
-  const line = pending()
+  const line = await pending()
   const renders = new Renderer()
 
   for (const [at, { entry, shared }] of due.entries()) {

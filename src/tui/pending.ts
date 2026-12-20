@@ -1,6 +1,6 @@
 import type { SIGNALS } from '../core/cancelled.ts'
 import { colorless } from '../terminals/osc.ts'
-import { askedBar, asksForBar, progressBar } from '../terminals/progress.ts'
+import { barFor } from '../terminals/progress.ts'
 import { fit } from './ansi.ts'
 import { BEAT } from './screen.ts'
 import { close, open, SPINNER } from './style.ts'
@@ -53,7 +53,7 @@ export function say(line: string): void {
   }
 }
 
-export function pending(text = ''): Pending {
+export async function pending(text = ''): Promise<Pending> {
   if (sink) {
     const to = sink
     to.set(text)
@@ -68,13 +68,12 @@ export function pending(text = ''): Pending {
   }
 
   const [dim, undim] = colorless() ? ['', ''] : [open('dim'), close('dim')]
-  let bar = progressBar()
+  const bar = await barFor()
   let beat = 0
   let shown = false
   let ticker: NodeJS.Timeout | undefined
   let share: number | undefined
   let barred = ''
-  let finished = false
 
   const unbar = (): void => {
     if (barred && bar) {
@@ -123,29 +122,6 @@ export function pending(text = ''): Pending {
     )
   }
 
-  if (asksForBar()) {
-    void askedBar().then(({ answered, bar: found }) => {
-      if (!answered || finished || found === bar) {
-        return
-      }
-
-      const was = bar
-      bar = found
-
-      if (!shown) {
-        return
-      }
-
-      if (!found && was && barred) {
-        barred = ''
-        out.write(was.done)
-      } else if (found && !was) {
-        hook()
-        showBar()
-      }
-    })
-  }
-
   const start = setTimeout(() => {
     shown = true
 
@@ -186,7 +162,6 @@ export function pending(text = ''): Pending {
       }
     },
     done() {
-      finished = true
       clearTimeout(start)
       clearInterval(ticker)
       unhook()

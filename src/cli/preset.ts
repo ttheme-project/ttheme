@@ -82,7 +82,7 @@ export async function switchPreset(homes: Homes, preset: string, host: Host = sy
   try {
     after = readInstalled(homes)
     settle(homes, after, host)
-    const wait = pending(drawing())
+    const wait = await pending(drawing())
 
     try {
       await redrawPictures(homes, wait.say, undefined, {

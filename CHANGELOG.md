@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+### ttheme knows the terminal it runs in, even one opened from another's tab! Plus kitty's progress bar and pictures cropped in place in iTerm2 ヽ(・∀・)ﾉ
+
+A terminal started from another's tab keeps that tab's variables, and ttheme used to take it for the one it came from. Now, only where the clues disagree, it asks the terminal once. In this release:
+
+- A kitty or Alacritty opened from a Ghostty tab is no longer taken for Ghostty
+- kitty 0.39 and later shows ttheme's progress bar while a command works
+- iTerm2 3.7.7 and later crops a picture in place
+
+Plus Terminal.app and foot color selected text with the palette, and `ttheme info` names kitty's and foot's version.
+
+#### New in this release
+
+- **Progress bar:** kitty 0.39 and later shows ttheme's progress bar in the tab while a command works.
+- **Pictures:** In iTerm2 3.7.7 and later, find and the editor crop a picture where it scrolls off in place, without cutting a band first.
+- **Selection:** Terminal.app and foot color selected text with the palette's text color too, as kitty, WezTerm, iTerm2 and Contour already did.
+- **Info:** `ttheme info` names kitty's and foot's version, and iTerm2's inside tmux too.
+
+#### Bug fixes
+
+- **Detection:** A terminal started from another's tab, such as kitty or Alacritty from Ghostty, is no longer taken for the one it came from, where before ttheme treated it as that terminal and reloaded that one instead.
+
+#### All changes
+
 - A terminal started from another's tab, such as kitty or Alacritty from Ghostty, is no longer taken for the one it came from
 - Terminal.app and foot color selected text with the palette's text color too, as kitty, WezTerm, iTerm2 and Contour already did
 - kitty 0.39 and later shows ttheme's progress bar while a command works

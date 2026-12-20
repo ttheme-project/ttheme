@@ -6,7 +6,7 @@ import { partsWidth } from '../line.ts'
 import { SEP } from '../parts.ts'
 import { MARKS, open } from '../style.ts'
 import { spanOf } from '../track.ts'
-import { B, badge, D, type FindLine, lit, type Part, type Seen, trackParts, WARN, width } from './draw.ts'
+import { B, badge, D, type FindLine, lit, type Part, type Seen, trackParts, width } from './draw.ts'
 import type { Query } from './types.ts'
 
 export function tabs(line: FindLine, cols: number, view: Seen): void {

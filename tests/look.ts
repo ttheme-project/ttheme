@@ -289,7 +289,7 @@ function wordsOf(row: Cell[], skip: Set<number>): Word[] {
     const blank = !char.trim()
     const style = `${c.ink} ${c.ground} ${c.attrs}`
 
-    if (last && last.x1 === x - 1 && last.blank === blank && last.style === style) {
+    if (last?.x1 === x - 1 && last.blank === blank && last.style === style) {
       last.x1 = x
       last.text += char
     } else {

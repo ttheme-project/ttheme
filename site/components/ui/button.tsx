@@ -54,6 +54,7 @@ type ButtonProps = PropsWithChildren<
 function Button({ class: className, variant = 'default', size = 'default', type = 'button', ...props }: ButtonProps) {
   return (
     <button
+      // eslint-disable-next-line react/button-has-type -- callers pass submit or reset through type, and it falls back to button
       type={type}
       data-slot="button"
       data-variant={variant}
@@ -70,6 +71,7 @@ type LinkButtonProps = PropsWithChildren<
 
 function LinkButton({ class: className, variant = 'default', size = 'default', ...props }: LinkButtonProps) {
   return (
+    // eslint-disable-next-line jsx-a11y/anchor-has-content -- its content comes in through the children in props
     <a
       data-slot="button"
       data-variant={variant}

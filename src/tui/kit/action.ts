@@ -4,7 +4,6 @@ export interface Action {
   name: string
   keys: readonly string[]
   enabled?(): boolean
-  // biome-ignore lint/suspicious/noConfusingVoidType: false hands the key on to the next action, and a handler that returns nothing keeps it
   run(key: string): boolean | void
 }
 

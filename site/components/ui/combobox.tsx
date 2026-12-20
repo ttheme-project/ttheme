@@ -84,6 +84,7 @@ function ComboboxLink({
   ...props
 }: PropsWithChildren<Omit<JSX.HtmlAnchorTag, 'value'> & { id: string; href: string; value: string; text: string }>) {
   return (
+    // eslint-disable-next-line jsx-a11y/anchor-has-content -- its content comes in through the children in props
     <a
       role="option"
       tabindex="-1"

@@ -38,6 +38,7 @@ type MeltLinkProps = PropsWithChildren<
 >
 
 function MeltLink({ class: className, size = 'panel', lift = true, ...props }: MeltLinkProps) {
+  // eslint-disable-next-line jsx-a11y/anchor-has-content -- its content comes in through the children in props
   return <a data-slot="melt-card" data-size={size} class={cn(meltCardVariants({ size, lift }), className)} {...props} />
 }
 

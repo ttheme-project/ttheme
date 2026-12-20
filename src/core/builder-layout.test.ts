@@ -48,7 +48,7 @@ test('firstSpot finds a use of the slot in a pane, and moveSpot walks the runs',
   const layout = layoutOf(140, 40, 0)
   assert.ok(layout)
   const red = firstSpot(layout, 5)
-  assert.ok(red && red.pane === 'shell')
+  assert.ok(red?.pane === 'shell')
   const here = slotsAt(layout, red)
   assert.equal(here?.text, 5)
   const next = moveSpot(layout, red, 'right')

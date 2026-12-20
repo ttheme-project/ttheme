@@ -1,6 +1,5 @@
 import type { Colors } from '../../core/seeds.ts'
 import { BASE, PAIRS } from '../../core/slots.ts'
-import { cells } from '../../core/text.ts'
 import {
   actionsTitle,
   applyButton,
@@ -25,7 +24,7 @@ import { editorBoxTopics } from './topics.ts'
 
 const GATE_LEAST = 5
 
-function actionsRow(e: Editing, p: Paint, width: number): string {
+function actionsRow(e: Editing, p: Paint): string {
   const pictures = e.options.find || e.pictures > 0
 
   const button = (key: string, label: string, on: boolean) => keyZone(key, on ? pillOf(p, label) : p.dim(label))
@@ -86,7 +85,7 @@ export function sidebar(e: Editing, p: Paint, c: Colors, side: number, height: n
 
   rows.push(p.dim(boxEdge(width, rows.length > 0 ? 'mid' : 'top', [[2, actionsTitle()]])))
   const actions = rows.length
-  rows.push(boxed(p, actionsRow(e, p, width - 2), width), p.dim(boxEdge(width, 'bottom')))
+  rows.push(boxed(p, actionsRow(e, p), width), p.dim(boxEdge(width, 'bottom')))
 
   const keys = keysBox(p, editorBoxTopics(e), width, true)
   const help = body - rows.length - keys.length >= GATE_LEAST ? keys : []

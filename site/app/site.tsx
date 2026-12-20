@@ -416,7 +416,7 @@ export const site = new Elysia({ name: 'site' })
     },
   })
   .get('/', () => {
-    const cast = castOf(themes)
+    const cast = castOf(everyTheme)
     const lead = cast[0] as Theme
     const stickers: Record<string, string> = assets.stickers
 
@@ -438,6 +438,7 @@ export const site = new Elysia({ name: 'site' })
       },
       <Home
         themes={themes}
+        cast={cast}
         features={features}
         facts={facts}
         terminals={assets.terminals}

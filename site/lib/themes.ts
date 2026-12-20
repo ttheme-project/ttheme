@@ -1,5 +1,5 @@
 import type { Mode } from '@/lib/mode'
-import { OFFICIAL, slugOf } from '../../src/core/theme.ts'
+import { fullName, OFFICIAL, slugOf } from '../../src/core/theme.ts'
 
 export const BUILTIN = OFFICIAL
 
@@ -59,6 +59,10 @@ export interface Marketplace {
 
 export function isBuiltin(theme: Pick<Theme, 'marketplace'>): boolean {
   return theme.marketplace === BUILTIN
+}
+
+export function fullNameOf(theme: Pick<Theme, 'marketplace' | 'name' | 'subject'>): string {
+  return fullName(theme.marketplace, theme.name, theme.subject ?? undefined)
 }
 
 export function shortName(name: string): string {

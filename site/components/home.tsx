@@ -1,10 +1,9 @@
 import type { PropsWithChildren } from '@kitajs/html'
 import type { Facts } from '@/lib/facts'
 import type { HomeFeatures } from '@/lib/home-features'
-import { castOf } from '@/lib/lead-cast'
 import { json } from '@/lib/render'
 import type { Credited } from '@/lib/thanks'
-import type { Theme } from '@/lib/themes'
+import { fullNameOf, isBuiltin, type Theme } from '@/lib/themes'
 import { leadsOf } from '@/lib/works'
 import { ArtCallDialog } from './art-call'
 import { CommandRow, InitRow } from './command-row'
@@ -47,7 +46,9 @@ function Step({ number, title, text, children }: PropsWithChildren<{ number: num
 }
 
 export function LeadUse({ theme }: { theme: Theme }) {
-  return <CommandRow command={`ttheme use ${theme.name}`} />
+  const use = `ttheme use ${theme.name}`
+
+  return <CommandRow command={isBuiltin(theme) ? use : `ttheme add ${fullNameOf(theme)} && ${use}`} />
 }
 
 function PerTab({ leads }: { leads: Theme[] }) {
@@ -65,10 +66,12 @@ export function Home({
   features,
   facts,
   terminals,
+  cast,
   stickers,
   contributors,
 }: {
   themes: Theme[]
+  cast: Theme[]
   features: HomeFeatures
   facts: Facts
   terminals: Record<string, string>
@@ -76,7 +79,6 @@ export function Home({
   contributors: readonly Credited[]
 }) {
   const leads = leadsOf(themes)
-  const cast = castOf(themes)
   const theme = cast[0] as Theme
 
   return (

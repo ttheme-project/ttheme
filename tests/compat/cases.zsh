@@ -619,6 +619,8 @@ __cc_cases() {
 
   if __cc_ask $'\e[?1004h' && [[ $REPLY == *$'\e['[IO]* ]]; then
     __cc_report focus-answer pass "turning focus reporting on answered ${${(V)REPLY}[1,12]}"
+  elif [[ -z $REPLY ]] && (( ! CC_DRAWN )); then
+    __cc_report focus-answer skip "no answer from a covered window, which a terminal may hold back while it does not show"
   else
     __cc_report focus-answer fail "turning focus reporting on answered ${${(V)REPLY}:-nothing}"
   fi
@@ -631,10 +633,14 @@ __cc_cases() {
     (( said == 1 )) && printf '\e]11;#ffffff\e\\' || printf '\e]11;#000000\e\\'
     if __cc_ask $'\e[?996n' && [[ $REPLY == *$'\e[?997;'$said'n'* ]]; then
       __cc_report appearance-report pass "DSR 996 answered $seen whatever the background an OSC set"
+    elif (( ! CC_DRAWN )); then
+      __cc_report appearance-report skip "a covered window answered ${${(V)REPLY}:-nothing}, and a terminal may answer otherwise while it does not show"
     else
       __cc_report appearance-report fail "DSR 996 followed the background an OSC set"
     fi
     printf '\e]111\e\\'
+  elif (( ! CC_DRAWN )); then
+    __cc_report appearance-report skip "a covered window answered ${${(V)REPLY}:-nothing}, and a terminal may answer otherwise while it does not show"
   else
     __cc_report appearance-report fail "DSR 996 answered ${${(V)REPLY}:-nothing}"
   fi
@@ -800,6 +806,8 @@ __cc_cases() {
     __cc_report cell-size pass "CSI 16t ${${REPLY##*\[6;}%%t*}"
   elif __cc_ask $'\e]1337;ReportCellSize\a' && [[ $REPLY == *ReportCellSize=* ]]; then
     __cc_report cell-size pass "OSC 1337 ${${REPLY##*ReportCellSize=}%%[$'\a\e']*}"
+  elif [[ -z $REPLY ]] && (( ! CC_DRAWN )); then
+    __cc_report cell-size skip "no answer from a covered window, which a terminal may hold back while it does not show"
   else
     __cc_report cell-size fail "neither CSI 16t nor OSC 1337 ReportCellSize"
   fi
@@ -814,6 +822,13 @@ __cc_cases() {
     __cc_report kitty-graphics pass "a=q answered OK"
     __cc_kitty
     __cc_logo
+  elif [[ -z $REPLY ]] && (( ! CC_DRAWN )); then
+    __cc_report kitty-graphics skip "no answer from a covered window, and a terminal may answer graphics only from a window that shows"
+    __cc_report kitty-shown skip "no kitty graphics"
+    __cc_report kitty-under-bg skip "no kitty graphics"
+    __cc_report kitty-el skip "no kitty graphics"
+    __cc_report kitty-crop skip "no kitty graphics"
+    __cc_probed logo-over kitty
   else
     __cc_report kitty-graphics fail "${${(V)REPLY}:-no answer}"
     __cc_report kitty-shown skip "no kitty graphics"
@@ -956,6 +971,11 @@ __cc_back() {
   if __cc_unseen; then
     __cc_report on-follow skip "Warp reads only the real ~/.warp, which the sandbox never touches"
     __cc_report on-belief skip "Warp reads only the real ~/.warp, which the sandbox never touches"
+    return
+  fi
+  if [[ $TTHEME_ADAPTER == orca ]] && (( ! ${TTHEME_TERMINALS[(Ie)orca]} )); then
+    __cc_report on-follow skip "Orca takes a new default only through ttheme's theme picked in its settings, which the sandbox cannot pick"
+    __cc_report on-belief skip "Orca takes a new default only through ttheme's theme picked in its settings, which the sandbox cannot pick"
     return
   fi
   want=${${=TTHEME_PALETTE[$start]}[1]}

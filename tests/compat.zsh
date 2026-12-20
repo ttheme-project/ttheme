@@ -168,7 +168,8 @@ nudge() {
     sleep 0.3
     sway_of '[app_id="ttheme-sandbox"] focus' > /dev/null 2>&1
     sleep 0.3
-    kill $pid 2>/dev/null
+    sway_of '[app_id="ttheme-nudge"] kill' > /dev/null 2>&1
+    kill -KILL $pid 2>/dev/null
     return 0
   fi
   (( LINUX && $+commands[xmessage] )) || return 1

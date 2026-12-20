@@ -361,7 +361,7 @@ orca_up() {
   git -C $SANDBOX/orca-project init -q 2>/dev/null
   env -i HOME=$REAL_HOME PATH=/usr/bin:/bin:/usr/sbin:/sbin USER=$USER LOGNAME=$USER SHELL=/bin/zsh TMPDIR=$TMPDIR \
     LANG=${LANG:-en_US.UTF-8} ZDOTDIR=$SANDBOX/orca-shell ORCA_USER_DATA_PATH=$ORCA_DATA \
-    $ORCA_APP/Contents/MacOS/Orca --user-data-dir=$ORCA_DATA > $SANDBOX/orca.log 2>&1 &!
+    $ORCA_APP/Contents/MacOS/Orca --user-data-dir=$ORCA_DATA --use-mock-keychain > $SANDBOX/orca.log 2>&1 &!
   for i in {1..150}; do
     orca_cli status --json 2>/dev/null | grep -q '"reachable": true' && break
     sleep 0.2
@@ -371,7 +371,7 @@ orca_up() {
 
 open_orca() {
   sandbox_shell
-  orca_cli terminal create --worktree path:${SANDBOX:A}/orca-project --command "exec $SANDBOX/sandbox.command" --focus --json > /dev/null 2>&1
+  orca_cli terminal create --worktree path:${SANDBOX:A}/orca-project --command "exec $SANDBOX/sandbox.command" --json > /dev/null 2>&1
 }
 
 open_rex() {
@@ -532,9 +532,14 @@ main() {
     return
   fi
   if (( $#orca )); then
+    ( unset $FOREIGN; TERM_PROGRAM=Orca HOME=$SANDBOX wire $label $palettes
+      node -e 'const fs = require("fs"), f = process.argv[1], j = JSON.parse(fs.readFileSync(f, "utf8")); j.terminals = []; fs.writeFileSync(f, JSON.stringify(j, null, 2))' \
+        $SANDBOX/.config/ttheme/installed.json && HOME=$SANDBOX node $ROOT/bin/ttheme.js sync > /dev/null )
     orca_up || { absent orca "no Orca at $ORCA_APP — TTHEME_ORCA_APP names another Orca.app"; return 1 }
-    ( unset $FOREIGN ORCA_CLI_COMMAND; TERM_PROGRAM=Orca ORCA_USER_DATA_PATH=$ORCA_DATA wire $label $palettes )
+    [[ $front == <-> ]] && { activate $front 2> /dev/null || : }
     open_orca || { print -u2 "Orca never opened a terminal"; return 1 }
+    sleep 1
+    [[ $front == <-> ]] && { activate $front 2> /dev/null || : }
     print -r -- "opened a terminal in a second Orca with its own profile ($ORCA_DATA); quitting it ends it; files stay until the next run"
     return
   fi

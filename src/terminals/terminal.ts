@@ -108,7 +108,7 @@ export function previewsPictures(env: Env, wired: readonly string[]): boolean {
 }
 
 export function cropsInBands(env: Env): boolean {
-  return traitsAt(env).bands
+  return !traitsAt(env).crops
 }
 
 export function readsFiles(env: Env): boolean {

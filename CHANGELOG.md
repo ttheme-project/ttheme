@@ -6,6 +6,7 @@
 - Terminal.app and foot color selected text with the palette's text color too, as kitty, WezTerm, iTerm2 and Contour already did
 - kitty 0.39 and later shows ttheme's progress bar while a command works
 - `ttheme info` names kitty's and foot's version, and iTerm2's inside tmux too
+- In iTerm2 3.7.7 and later, find and the editor crop a picture where it scrolls off in place, without cutting a band first
 
 ## 1.2.136
 

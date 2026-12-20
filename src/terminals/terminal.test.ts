@@ -371,7 +371,7 @@ test('a terminal shows pictures only where mise run compat never saw kitty graph
   const measured = (terminal: Terminal, id: string) => rows.find((row) => row[0] === id)?.[head.indexOf(terminal)]
 
   for (const terminal of TERMINAL_KINDS) {
-    const { previews, bands, layers, wipes } = traitsOf(terminal)
+    const { previews, crops, layers, wipes } = traitsOf(terminal)
     const el = measured(terminal, 'kitty-el')
 
     if (el === 'pass' || el === 'fail') {
@@ -396,7 +396,7 @@ test('a terminal shows pictures only where mise run compat never saw kitty graph
     const crop = measured(terminal, 'kitty-crop')
 
     if (crop === 'pass' || crop === 'fail') {
-      assert.equal(bands, crop === 'fail', `${terminal}: compat measured kitty-crop ${crop}`)
+      assert.equal(!crops, crop === 'fail', `${terminal}: compat measured kitty-crop ${crop}`)
     }
   }
 })

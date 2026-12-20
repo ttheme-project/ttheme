@@ -2789,7 +2789,7 @@ label:has(> input:checked) [data-slot='tab-mark'],
   pointer-events: none;
 }
 
-[data-tour-art] > * {
+:is([data-tour-art], [data-tour-thumb]) > * {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -2799,26 +2799,41 @@ label:has(> input:checked) [data-slot='tab-mark'],
 [data-tour-tint] {
   background: var(--cu);
   mask-size: cover;
-  mask-position: center;
+  mask-position: right top;
   mask-repeat: no-repeat;
 }
 
-[data-tour-art] img {
+:is([data-tour-art], [data-tour-thumb]) img {
   object-fit: cover;
-  object-position: center;
+  object-position: right top;
   mix-blend-mode: luminosity;
 }
 
 [data-tour-grid] {
   --term-leading: 1.3;
   position: relative;
+  width: 100ch;
   font-family: var(--font-mono);
-  font-size: clamp(8px, calc(100cqi / 60), 15px);
+  font-size: clamp(10px, calc(100cqi / 60), 15px);
   line-height: var(--term-leading);
+  translate: calc(-1 * clamp(0px, (var(--left) + var(--width) / 2) * 1ch - 50cqi, 100ch - 100cqi)) 0;
+  transition: translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 [data-tour-grid] [data-slot='terminal-screen'] {
   overflow: hidden;
+}
+
+[data-tour-thumb] {
+  position: absolute;
+  top: calc(var(--row) * 1lh);
+  left: calc(var(--col) * 1ch);
+  width: calc(var(--cols) * 1ch);
+  height: calc(var(--rows) * 1lh);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--bg);
+  pointer-events: none;
 }
 
 [data-tour-spot] {
@@ -2839,40 +2854,8 @@ label:has(> input:checked) [data-slot='tab-mark'],
     height 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-[data-tour-coach] {
-  position: absolute;
-  top: calc(var(--top) * 1lh);
-  left: min(calc(var(--left) * 1ch), calc(100% - 46ch));
-  z-index: 2;
-  max-width: 46ch;
-  transition:
-    top 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
-    left 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-[data-tour-bubble] {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--spacing) * 2.5);
-  margin: 0;
-  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 3.5);
-  border-radius: calc(var(--radius) * 1.4);
-  background: var(--fg);
-  color: var(--bg);
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  line-height: 1.45;
-  white-space: normal;
-  box-shadow: var(--shadow-md);
-}
-
-[data-tour-bubble] kbd {
-  flex: none;
-  padding: calc(var(--spacing) * 0.75) calc(var(--spacing) * 1.75);
-  border-radius: calc(var(--radius) * 0.6);
-  background: var(--bg);
-  color: var(--fg);
-  font: 700 var(--text-xs) / 1 var(--font-mono);
+[data-tour-hits] {
+  display: contents;
 }
 
 [data-tour-hit] {
@@ -2898,8 +2881,8 @@ label:has(> input:checked) [data-slot='tab-mark'],
 @media (prefers-reduced-motion: reduce) {
   [data-tour-bar],
   [data-tour-title],
-  [data-tour-spot],
-  [data-tour-coach] {
+  [data-tour-grid],
+  [data-tour-spot] {
     transition: none;
   }
 }

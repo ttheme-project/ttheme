@@ -1,6 +1,7 @@
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { NewTab } from '@/lib/icons'
-import { STICKER_CREDITS, stickerSet } from '@/lib/lead-cast'
+import { Kbd } from '@/components/ui/kbd'
+import { Popover } from '@/components/ui/popover'
+import { stickerSet } from '@/lib/lead-cast'
 import { json } from '@/lib/render'
 import type { Line } from '@/lib/terminal'
 import type { Theme } from '@/lib/themes'
@@ -11,7 +12,11 @@ import {
   type Hit,
   hitsOf,
   linesOf,
+  type Rect,
+  type Spot,
   TOUR,
+  TOUR_COACH,
+  TOUR_SPOT,
   TOUR_TABS,
   type TourData,
   type TourState,
@@ -29,6 +34,8 @@ export interface TourArt {
 }
 
 const ART_SIZES = '(min-width: 960px) 880px, 100vw'
+
+const THUMB_SIZES = '180px'
 
 function Stops() {
   return (
@@ -80,63 +87,84 @@ function HitButton({ hit }: { hit: Hit }) {
   )
 }
 
-export function TourScreen({ lines, guide, hits, art }: { lines: Line[]; guide: Guide; hits: Hit[]; art: TourArt }) {
-  const { spot } = guide
-
+function Art({ art, sizes }: { art: TourArt; sizes: string }) {
   return (
     <>
-      <span data-tour-art aria-hidden="true">
-        <span data-tour-tint style={`mask-image:url(${art.src})`} />
-        <img src={art.src} srcset={art.srcset} sizes={ART_SIZES} alt="" decoding="async" />
-      </span>
-      <div data-tour-grid>
-        <TerminalScreen lines={lines} decorative />
-        <span
-          data-tour-spot
-          aria-hidden="true"
-          style={`--top:${spot.top};--left:${spot.left};--width:${spot.width};--height:${spot.height}`}
-        />
-        <div data-tour-coach style={`--top:${guide.top};--left:${guide.left}`}>
-          <p data-tour-bubble>
-            <kbd translate="no" safe>
-              {guide.key}
-            </kbd>
-            <span safe>{guide.text}</span>
-          </p>
-        </div>
-        {hits.map((hit) => (
-          <HitButton hit={hit} />
-        ))}
-      </div>
+      <span data-tour-tint style={`mask-image:url(${art.src})`} />
+      <img src={art.src} srcset={art.srcset} sizes={sizes} alt="" decoding="async" />
     </>
   )
 }
 
-function Credits({ cast, worn }: { cast: Theme[]; worn: string }) {
-  const credited = cast.flatMap((theme) => STICKER_CREDITS.filter((credit) => credit.name === theme.name))
+export function TourArtLayer({ art }: { art: TourArt }) {
+  return <Art art={art} sizes={ART_SIZES} />
+}
 
+export function TourThumb({ thumb, art }: { thumb: Rect | undefined; art: TourArt }) {
+  return thumb ? (
+    <span data-tour-thumb style={`--row:${thumb[0]};--col:${thumb[1]};--rows:${thumb[2]};--cols:${thumb[3]}`}>
+      <Art art={art} sizes={THUMB_SIZES} />
+    </span>
+  ) : (
+    ''
+  )
+}
+
+export function TourHits({ hits }: { hits: Hit[] }) {
   return (
     <>
-      {credited.map((credit) => (
-        <p
-          data-tour-credit={credit.name}
-          hidden={credit.name !== worn}
-          class="text-xs whitespace-nowrap text-muted-foreground"
-        >
-          <span safe>{`${credit.verb} `}</span>
-          <a
-            href={credit.post ?? credit.profile}
-            target="_blank"
-            rel="noopener"
-            class="inline-flex items-center gap-0.5 font-semibold text-foreground underline underline-offset-4 hover:text-primary"
-          >
-            <span translate="no" safe>
-              {credit.artist ?? credit.handle}
-            </span>
-            <NewTab class="size-3 flex-none" />
-          </a>
-        </p>
+      {hits.map((hit) => (
+        <HitButton hit={hit} />
       ))}
+    </>
+  )
+}
+
+export function spotStyle(spot: Spot): string {
+  return `--top:${spot.top};--left:${spot.left};--width:${spot.width};--height:${spot.height}`
+}
+
+export function TourCoach({ guide }: { guide: Guide }) {
+  return (
+    <span class="flex items-start gap-2">
+      <Kbd class="mt-px flex-none">
+        <span safe>{guide.key}</span>
+      </Kbd>
+      <span safe>{guide.text}</span>
+    </span>
+  )
+}
+
+function TourScreen({
+  lines,
+  guide,
+  hits,
+  art,
+  thumb,
+}: {
+  lines: Line[]
+  guide: Guide
+  hits: Hit[]
+  art: TourArt
+  thumb: Rect | undefined
+}) {
+  return (
+    <>
+      <span data-tour-art aria-hidden="true">
+        <TourArtLayer art={art} />
+      </span>
+      <div data-tour-grid style={spotStyle(guide.spot)}>
+        <div data-tour-screen>
+          <TerminalScreen lines={lines} decorative />
+        </div>
+        <span data-tour-pic aria-hidden="true">
+          <TourThumb thumb={thumb} art={art} />
+        </span>
+        <span id={TOUR_SPOT} data-tour-spot aria-hidden="true" />
+        <div data-tour-hits>
+          <TourHits hits={hits} />
+        </div>
+      </div>
     </>
   )
 }
@@ -156,6 +184,7 @@ export function FeatureTour({
   const state: TourState = { stop: 'tab', tab: 0, frame: framed('tab', 0, names), worn: first, applied: null }
   const worn = wornOf(state, data, names)
   const theme = cast.find((one) => one.name === worn) ?? (cast[0] as Theme)
+  const guide = guideOf(state, data)
 
   const arts: Record<string, TourArt> = Object.fromEntries(
     names.map((name) => [name, { src: stickers[name] ?? '', srcset: stickerSet(stickers, name) }]),
@@ -173,21 +202,28 @@ export function FeatureTour({
           roomy
           tabs={<WindowTabs tabs={tabs.map((one, id) => ({ id, theme: one }))} active={0} />}
         >
-          <div data-tour-body role="toolbar" aria-roledescription="terminal" tabindex="0" aria-describedby="tour-keys">
+          <div
+            data-tour-body
+            role="toolbar"
+            aria-roledescription="terminal"
+            tabindex="0"
+            aria-describedby={`tour-keys ${TOUR_COACH}`}
+          >
             <TourScreen
               lines={linesOf(data.frames[state.frame])}
-              guide={guideOf(state)}
+              guide={guide}
               hits={hitsOf(state, data)}
               art={arts[worn] as TourArt}
+              thumb={data.frames[state.frame]?.thumb}
             />
           </div>
         </TerminalFrame>
-        <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
-          <p id="tour-keys" class="text-xs text-muted-foreground">
-            This is ttheme itself. Click it and press the keys it shows.
-          </p>
-          <Credits cast={cast} worn={worn} />
-        </div>
+        <p id="tour-keys" class="text-xs text-muted-foreground">
+          This is ttheme itself. Click it and press the keys it shows.
+        </p>
+        <Popover id={TOUR_COACH} variant="note" manual anchor={TOUR_SPOT} align="start" offset={10}>
+          <TourCoach guide={guide} />
+        </Popover>
       </div>
       <script type="application/json" data-tour-arts>
         {json(arts)}

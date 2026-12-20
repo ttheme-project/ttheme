@@ -45,6 +45,11 @@ await() {
 }
 
 scene() {
+  local -a as=()
+  if [[ $1 == -p ]]; then
+    as=(-u TMUX KITTY_WINDOW_ID=1)
+    shift
+  fi
   local name=$1 cmd=$2 key
   shift 2
   local -a envs=(XDG_CONFIG_HOME=$HOME_DIR XDG_DATA_HOME=$HOME_DIR/.local/share XDG_STATE_HOME=$HOME_DIR/.local/state
@@ -53,7 +58,7 @@ scene() {
   {
     tmux -L $SOCKET kill-server 2>/dev/null || true
     env -u TERM_PROGRAM -u TERM_PROGRAM_VERSION -u TMUX tmux -L $SOCKET new-session -d -x 100 -y 26 \
-      "env -u GHOSTTY_RESOURCES_DIR -u KITTY_WINDOW_ID -u WEZTERM_PANE -u ALACRITTY_WINDOW_ID -u ITERM_SESSION_ID -u NO_COLOR $envs COLORTERM=truecolor zsh -f -c 'source $HOME_DIR/.local/share/ttheme/ttheme.zsh; cd ~; ${cmd}; sleep 120'"
+      "env -u GHOSTTY_RESOURCES_DIR -u KITTY_WINDOW_ID -u WEZTERM_PANE -u ALACRITTY_WINDOW_ID -u ITERM_SESSION_ID -u NO_COLOR $as $envs COLORTERM=truecolor zsh -f -c 'source $HOME_DIR/.local/share/ttheme/ttheme.zsh; cd ~; ${cmd}; sleep 120'"
     settle
     for key in "$@"; do
       if [[ $key == '='* ]]; then
@@ -81,6 +86,7 @@ make_home() {
   mkdir -p $HOME_DIR/.cache/ttheme $HOME_DIR/work/api/.git $HOME_DIR/blog
   cp $ROOT/site/commons.json $HOME_DIR/.cache/ttheme/commons.json
   ttheme_quiet add $CAST
+  bun $HERE/pictures.ts $HOME_DIR/.local/share $CAST
   ttheme_quiet sync
   print -l '~/work/api/**  ttheme-project@ttheme/lucky-star/izumi-konata' \
     '~/blog/**  ttheme-project@ttheme/touhou-project/hakurei-reimu' \
@@ -92,16 +98,17 @@ make_home() {
 
 capture() {
   local p
+  local -a up7=(Up Up Up Up Up Up Up) up2=(Up Up)
   for p in hatsune-miku femme-soule souryuu-asuka-langley; do
     scene use-$p "source $HERE/use.zsh $p" =use-$p
     scene check-$p "source $HERE/check.zsh $p" =check-$p
   done
-  scene preview ttheme $OPEN =pv-hatsune-miku Up =pv-vocaloid Up =pv-kochiya-sanae Up =pv-hakurei-reimu Up =pv-touhou-project \
+  scene -p preview ttheme $OPEN =pv-hatsune-miku Up =pv-vocaloid Up =pv-kochiya-sanae Up =pv-hakurei-reimu Up =pv-touhou-project \
     Up =pv-izumi-konata Up =pv-lucky-star Up =pv-souryuu-asuka-langley Up =pv-evangelion Up =pv-femme-soule Up =pv-pukey-goddess-shot-trick
-  scene edit ttheme $OPEN Enter =edit-1 Down =edit-2 Down =edit-3
-  scene config ttheme M-c =config-default Right =config-stream Right =config-work
-  scene browse ttheme Tab =browse-card Down =browse-add Down =browse-search
-  scene pin 'cd ~/work; ttheme pin' Down Down Down Down Enter Down S-Enter =pin-below Left =pin-here
+  scene -p picture ttheme $OPEN Enter =pic-hatsune-miku Escape $up7 Enter =pic-souryuu-asuka-langley Escape $up2 Enter =pic-femme-soule
+  scene -p config ttheme M-c =config-default Right =config-stream Right =config-work
+  scene -p browse ttheme Tab =browse-card Down =browse-add Down =browse-search
+  scene -p pin 'cd ~/work; ttheme pin' Down Down Down Down Enter Down S-Enter =pin-below Left =pin-here
   scene pins 'cd ~/work/api; print -P "%F{2}~/work/api%f %F{5}❯%f ttheme pins"; ttheme pins' =pins
   scene share 'ttheme share' =share-link Down =share-marketplace
   scene link 'print -P "%F{2}~%f %F{5}❯%f ttheme share hatsune-miku"; ttheme share hatsune-miku | cat' =share-out

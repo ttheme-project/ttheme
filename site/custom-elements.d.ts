@@ -15,7 +15,7 @@ declare namespace JSX {
     'cast-search': HtmlTag
     'docs-page': HtmlTag
     'facet-ground': HtmlTag
-    'feature-cards': HtmlTag
+    'feature-tour': HtmlTag
     'in-view': HtmlTag
     'kaomoji-rain': HtmlTag
     'lead-showcase': HtmlTag
@@ -29,7 +29,6 @@ declare namespace JSX {
     'site-menus': HtmlTag
     'site-search': HtmlTag
     'sparkle-burst': HtmlTag
-    'tab-showcase': HtmlTag
     'work-page': HtmlTag
   }
 }

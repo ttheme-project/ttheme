@@ -2499,14 +2499,6 @@ label:has(> input:checked) [data-slot='tab-mark'],
   transition-duration: 0.57s, 0.2s, 0.2s, 0.2s;
 }
 
-@starting-style {
-  label[data-fresh]:has(> input:checked) [data-slot='tab-mark'] {
-    mask-position:
-      0 0,
-      0 0;
-  }
-}
-
 [data-slot='tab-mouth'] {
   display: block;
   flex: 0 1 calc(var(--spacing) * 3.25);
@@ -2705,10 +2697,6 @@ label:has(> input:checked) [data-slot='tab-mark'],
   display: none;
 }
 
-[data-melt-lines] {
-  mask-image: linear-gradient(to bottom, #000 45%, transparent 82%);
-}
-
 [data-slot='stripes'] {
   overflow: hidden;
   forced-color-adjust: none;
@@ -2733,7 +2721,7 @@ label:has(> input:checked) [data-slot='tab-mark'],
   }
 }
 
-[data-slot='melt-card'] :is([data-slot='work-art'] > :is(img, svg), [data-slot='tint'] img) {
+[data-slot='melt-card'] [data-slot='work-art'] > :is(img, svg) {
   transition: scale 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -2742,7 +2730,7 @@ label:has(> input:checked) [data-slot='tab-mark'],
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  [data-slot='melt-card']:hover :is([data-slot='work-art'] > :is(img, svg), [data-slot='tint'] img) {
+  [data-slot='melt-card']:hover [data-slot='work-art'] > :is(img, svg) {
     scale: 1.04;
   }
 
@@ -2755,42 +2743,69 @@ label:has(> input:checked) [data-slot='tab-mark'],
   }
 }
 
-[data-slot='tint-fade'] {
-  background:
-    linear-gradient(to right, var(--bg) 18%, color-mix(in oklab, var(--bg) 40%, transparent) 62%, transparent),
-    linear-gradient(to bottom, transparent 42%, var(--bg) 78%);
-}
-
-[data-who-card],
-[data-who-card] :is(h3, p) {
-  transition:
-    background-color 0.4s cubic-bezier(0.3, 0.7, 0.2, 1),
-    color 0.4s cubic-bezier(0.3, 0.7, 0.2, 1);
-}
-
 /* A card that wears its own palette never trails the page's, so its colors keep moving while the page settles. */
-:root[data-settling] [data-who-card],
-:root[data-settling] [data-who-card] :is(h3, p),
 :root[data-settling] [data-search-list] [data-slot='melt-card'] {
   transition-property: background-color, color !important;
 }
 
-[data-who-art] {
-  z-index: -9;
+[data-tour-bar] {
+  scale: 1 0;
+  transform-origin: top;
+  transition: scale 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-tour-title] {
+  color: var(--muted-foreground);
+  transition: color 0.2s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+[data-tour-stop][data-open] [data-tour-bar] {
+  scale: 1;
+}
+
+[data-tour-stop]:is([data-open], :hover) [data-tour-title] {
+  color: var(--foreground);
+}
+
+[data-tour-who] {
   transition: opacity 0.4s cubic-bezier(0.3, 0.7, 0.2, 1);
 }
 
-[data-who-art][data-off] {
-  z-index: -10;
+[data-tour-who][data-off] {
   opacity: 0;
-  transition: opacity 0s linear 0.4s;
+}
+
+[data-tour-backdrop] {
+  opacity: 0;
+  background: color-mix(in oklab, var(--cu) 30%, var(--fg));
+  transition: opacity 0.2s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+[data-tour-art][data-edge='original'] [data-tour-backdrop] {
+  opacity: 1;
+}
+
+[data-tour-art] [data-tour-tint] {
+  opacity: var(--strength);
+  transition: opacity 0.2s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+[data-tour-art][data-edge='sticker'] [data-tour-who] {
+  filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff);
+}
+
+[data-tour-mask] {
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: right bottom;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-who-card],
-  [data-who-card] :is(h3, p),
-  [data-who-art],
-  [data-who-art][data-off] {
+  [data-tour-bar],
+  [data-tour-title],
+  [data-tour-who],
+  [data-tour-backdrop],
+  [data-tour-art] [data-tour-tint] {
     transition: none;
   }
 }

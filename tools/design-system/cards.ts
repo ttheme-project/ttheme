@@ -25,7 +25,6 @@ const { wearStyle } = await imp('lib/wear.ts')
 const { gateMarks, gatePassed } = await imp('lib/gate.ts')
 const { searchPalette } = await imp('lib/search-data.ts')
 const { sceneLines, useOf } = await imp('lib/sessions.ts')
-const { homeFeatures } = await imp('lib/home-features.ts')
 const { builderData } = await imp('lib/builder-page.ts')
 const { Icon } = await imp('lib/icons.tsx')
 const { renderDoc } = await imp('lib/markdown.tsx')
@@ -59,7 +58,6 @@ const parts = {
   ...(await imp('components/tab-window.tsx')),
   ...(await imp('lib/marks.ts')),
   ...(await imp('components/github-link.tsx')),
-  ...(await imp('components/home-features.tsx')),
   ...(await imp('components/mode-switch.tsx')),
   ...(await imp('components/nav-drawer.tsx')),
   ...(await imp('components/page-head.tsx')),
@@ -833,8 +831,6 @@ const cards: Card[] = [
         'data-slot="melt-card"',
       )
 
-      const features = homeFeatures(themes, listings, artFor)
-
       return page(
         col(`
         <div style="display:grid;grid-template-columns:300px 300px;gap:20px;align-items:stretch">
@@ -845,11 +841,7 @@ const cards: Card[] = [
           ${cell('tile: WorkThumb', await tile(vocaloid))}
           ${cell('tile: WorkThumb', await tile(evangelion))}
           ${cell('shelf: a work in the header’s search', shelf)}
-        </div>
-        ${cell(
-          'panel: the landing’s feature cards (CommunityCard, MakeCard, FreeCard)',
-          `<feature-cards class="grid auto-rows-[16.75rem] grid-cols-3 gap-4 max-[960px]:grid-cols-2 max-[640px]:grid-rows-[23.25rem_16.75rem_16.75rem_8.5rem] max-[640px]:gap-3">${await parts.CommunityCard({ community: features.community })}${await parts.MakeCard({})}${await parts.FreeCard({})}</feature-cards>`,
-        )}`),
+        </div>`),
       )
     },
   },

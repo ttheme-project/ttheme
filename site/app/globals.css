@@ -1587,7 +1587,7 @@ lead-showcase > [data-site-header] {
 [data-lead-sheet]::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 0 0 -2px;
   z-index: -1;
   background: var(--background);
   clip-path: polygon(0 0, 21% 0, 66% var(--dip), 100% 0, 100% 100%, 0 100%);

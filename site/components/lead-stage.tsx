@@ -51,6 +51,7 @@ export function LeadWorld({ stickers }: { stickers: Record<string, string> }) {
         {CAST.map((member, at) => (
           <img
             data-lead-sticker={member.name}
+            data-bleed={member.ink[1] >= 1410 ? '' : undefined}
             data-on={String(at === 0)}
             src={at === 0 ? stickers[member.name] : undefined}
             srcset={at === 0 ? stickerSet(stickers, member.name) : undefined}

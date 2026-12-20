@@ -169,7 +169,6 @@ const ROWS = {
       views: true,
       progress: {},
     },
-    since: [['progress', '20250210']],
     palette: { mark: '✓' },
     picture: { mark: '✓' },
   },

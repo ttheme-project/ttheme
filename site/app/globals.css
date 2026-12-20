@@ -1838,7 +1838,6 @@ pill-train {
     left: calc(50% - var(--cast-height) * var(--scale) * var(--face));
     height: calc(var(--cast-height) * var(--scale));
     translate: 28px 0;
-    transform: none;
   }
 
   [data-lead-sticker][data-on='true'] {

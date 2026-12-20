@@ -13,7 +13,7 @@ import { CREDITS_PATH } from '@/lib/art'
 import { RESTORE_SCRIPT } from '@/lib/builder'
 import { builderData, starts } from '@/lib/builder-page'
 import { fallback, gate, themes } from '@/lib/builtin'
-import { type Card, cardAlt, cardPng } from '@/lib/card'
+import { cardAlt, cardPng } from '@/lib/card'
 import { CATEGORIES, categoriesFrom, categoryPath } from '@/lib/categories'
 import { creditsOf } from '@/lib/credits'
 import { DOC_PAGES, docAt, DOCS_PATH, menuDocs } from '@/lib/docs'
@@ -81,9 +81,7 @@ const LOOKUP_MS = 8000
 
 const STORE = 'One ttheme marketplace: its repository, its palettes and how they do on the contrast checks'
 
-const SITE_CARD: Card = { kind: 'site', theme: fallback }
-
-const CARD = { image: '/card.png', imageAlt: cardAlt(SITE_CARD) }
+const CARD = { image: '/card.png', imageAlt: cardAlt(fallback) }
 
 const DOCS_TRAIL = [
   { name: 'ttheme', path: '/' },
@@ -91,11 +89,11 @@ const DOCS_TRAIL = [
 ]
 
 function cardOf(theme: Theme) {
-  return { image: `${palettePath(theme)}/card.png`, imageAlt: cardAlt({ kind: 'palette', theme }) }
+  return { image: `${palettePath(theme)}/card.png`, imageAlt: cardAlt(theme) }
 }
 
-function marketplaceCard(marketplace: Marketplace | null, palettes: Theme[]): Card {
-  return { kind: 'marketplace', marketplace, palettes }
+function marketplaceTheme(palettes: Theme[]): Theme {
+  return leadsOf(palettes)[0] ?? fallback
 }
 
 function image(bytes: Buffer, type: string): Response {
@@ -280,7 +278,7 @@ function workspace(marketplace: Marketplace | null, palettes: Theme[], theme: Th
         ...marketplaceMeta(marketplace),
         path: marketplacePath(id),
         image: `${marketplacePath(id)}/card.png`,
-        imageAlt: cardAlt(marketplaceCard(marketplace, palettes)),
+        imageAlt: cardAlt(marketplaceTheme(palettes)),
         ld: [crumbs(trail)],
       }
 
@@ -382,10 +380,8 @@ function shared(code: string, at?: string): Shared | Error {
   }
 }
 
-function sharedCard(found: Shared): Card {
-  return found.palettes.length > 1
-    ? { kind: 'bundle', palettes: found.palettes }
-    : { kind: 'share', theme: found.theme }
+function sharedTheme(found: Shared): Theme {
+  return found.palettes[0] ?? found.theme
 }
 
 function builder(found: Shared | null, head: Page): Response {
@@ -622,7 +618,7 @@ export const site = new Elysia({ name: 'site' })
       ...sharedMeta(found.palettes),
       path,
       image: `${path}/card.png`,
-      imageAlt: cardAlt(sharedCard(found)),
+      imageAlt: cardAlt(sharedTheme(found)),
       robots: 'noindex',
       cache: FIXED,
     })
@@ -634,7 +630,7 @@ export const site = new Elysia({ name: 'site' })
 
         return found instanceof Error ? status(404, gone(found.message)) : { found }
       })
-      .get('/card.png', { fixed: true }, async ({ found }) => png(await cardPng(sharedCard(found))))
+      .get('/card.png', { fixed: true }, async ({ found }) => png(await cardPng(sharedTheme(found))))
       .get('/credits.json', async ({ found }) => {
         const { pictures, complete } = await creditsOf(found)
 
@@ -690,17 +686,15 @@ export const site = new Elysia({ name: 'site' })
   .group(`${MARKETPLACES_PATH}/:id`, (scope) =>
     scope
       .derive(({ params, status }) => stockOf(params.id) ?? status(404, gone('no such marketplace')))
-      .get('/card.png', { fixed: true }, async ({ marketplace, palettes }) =>
-        png(await cardPng(marketplaceCard(marketplace, palettes))),
-      )
+      .get('/card.png', { fixed: true }, async ({ palettes }) => png(await cardPng(marketplaceTheme(palettes))))
       .get('/palettes.json', { fixed: true }, ({ palettes }) => text(JSON.stringify(palettes), 'application/json'))
       .get('/:name/card.png', { fixed: true }, async ({ palettes, params }) => {
         const theme = palettes.find((entry) => entry.name === params.name)
 
-        return theme ? png(await cardPng({ kind: 'palette', theme })) : gone('no such palette')
+        return theme ? png(await cardPng(theme)) : gone('no such palette')
       }),
   )
-  .get('/card.png', { fixed: true }, async () => png(await cardPng(SITE_CARD)))
+  .get('/card.png', { fixed: true }, async () => png(await cardPng(fallback)))
   .get('/apple-touch-icon.png', { fixed: true }, () => png(touchIconPng(fallback)))
   .get('/favicon.ico', { fixed: true }, () => image(faviconIco(fallback), 'image/x-icon'))
   .get('/robots.txt', { fixed: true }, () => text(ROBOTS, 'text/plain'))

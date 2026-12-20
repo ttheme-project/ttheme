@@ -9,6 +9,8 @@ const xml = (text: string) =>
 
 const TAGLINE = 'Character terminal palettes'
 
+const SLOPE = 0.7
+
 const BACK = STROKES.find((stroke) => stroke.tone !== 0)
 
 const WORD_TOP = -714
@@ -87,36 +89,79 @@ export function onCursor(theme: Theme): string {
   return avatarOf(theme.cursor, [ink, mixOk(ink, theme.cursor, 0.4), ink])
 }
 
-function lockupAt(theme: Theme, size: number, middle: number, baseline: number) {
-  const height = size * MARK_EM
-  const scale = height / GLYPH.height
-  const gap = size * GAP_EM
-  const width = (INK.width * size) / 1000
-  const left = middle - (GLYPH.width * scale + gap + width) / 2
-  const top = baseline - size * GAP_EM - height / 2
-  const glyph = glyphSvg(inksOf(theme), `translate(${left} ${top}) scale(${scale}) translate(${-GLYPH.x} ${-GLYPH.y})`)
-
-  return `${glyph}${wordmarkSvg(left + GLYPH.width * scale + gap, baseline, size, theme.foreground)}`
+interface Notch {
+  width: number
+  height: number
+  ground: number
+  mark: number
+  word: number
+  lines: readonly string[]
+  line: number
+  gap: number
+  inset?: number
+  radius?: number
 }
 
-function ground(theme: Theme, width: number, height: number, radius: number) {
-  return `<rect width="${width}" height="${height}" rx="${radius}" fill="${theme.background}"/>`
-}
+export function notchSvg(kit: Raster, theme: Theme, notch: Notch): string {
+  const { width, height, ground, mark, word, lines, gap, inset, radius } = notch
+  const depth = (SLOPE * height) / 2
+  const apex = ground + depth
+  const span = (INK.width * word) / 1000
+  const left = inset === undefined ? (apex + width - span) / 2 : apex + inset
 
-export function bannerSvg(theme: Theme): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320">${ground(theme, 1280, 320, 22)}${lockupAt(theme, 104, 640, 160 + 104 * GAP_EM)}</svg>`
-}
+  const size = Math.min(
+    notch.line,
+    ...lines.map((line) => kit.fit(line, kit.family.ui, 500, width - 72 - left, notch.line)),
+  )
 
-export function socialSvg(kit: Raster, theme: Theme, leads: Theme[]): string {
-  const row = leads.length * 64 + (leads.length - 1) * 16
+  const cap = (-WORD_TOP * word) / 1000
+  const step = size * 1.4
+  const baseline = height / 2 - (cap + gap + (lines.length - 1) * step + size / 4) / 2 + cap
+  const scale = mark / GLYPH.height
+  const markLeft = (ground + depth / 2) / 2 - (GLYPH.width * scale) / 2
+  const quiet = mixOk(theme.cursor, theme.background, 0.75)
 
-  const tiles = leads.map((lead, index) => {
-    const hair = mixOk(lead.background, lead.foreground, 0.22)
+  const texts = lines.map((line, index) => {
+    const x = left + word * 0.035 - kit.ink(line, kit.family.ui, size, 500, 0).x
 
-    return `<g transform="translate(${640 - row / 2 + index * 80} 436)">${tileBody(lead.background, hair, inksOf(lead), 1)}</g>`
+    return `<text x="${x}" y="${baseline + gap + index * step}" font-family="${kit.family.ui}" font-size="${size}" font-weight="500" fill="${quiet}">${xml(line)}</text>`
   })
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">${ground(theme, 1280, 640, 0)}${lockupAt(theme, 128, 640, 250 + 128 * GAP_EM)}<text x="640" y="362" text-anchor="middle" font-family="${kit.family.ui}" font-size="26" font-weight="500" fill="${mixOk(theme.background, theme.foreground, 0.82)}">${xml(TAGLINE)}</text>${tiles.join('')}</svg>`
+  const body = `<rect width="${width}" height="${height}" fill="${theme.cursor}"/><path d="M0 0H${ground}L${apex} ${height / 2}L${ground} ${height}H0Z" fill="${theme.background}"/>${glyphSvg(inksOf(theme), `translate(${markLeft} ${(height - mark) / 2}) scale(${scale}) translate(${-GLYPH.x} ${-GLYPH.y})`)}${wordmarkSvg(left, baseline, word, theme.background)}${texts.join('')}`
+
+  const art = radius
+    ? `<defs><clipPath id="edge"><rect width="${width}" height="${height}" rx="${radius}"/></clipPath></defs><g clip-path="url(#edge)">${body}</g>`
+    : body
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${art}</svg>`
+}
+
+export function bannerSvg(kit: Raster, theme: Theme): string {
+  return notchSvg(kit, theme, {
+    width: 1280,
+    height: 320,
+    ground: 380,
+    mark: 132,
+    word: 128,
+    lines: [TAGLINE],
+    line: 24,
+    gap: 50,
+    radius: 22,
+  })
+}
+
+export function socialSvg(kit: Raster, theme: Theme): string {
+  return notchSvg(kit, theme, {
+    width: 1280,
+    height: 640,
+    ground: 360,
+    mark: 196,
+    word: 140,
+    lines: [TAGLINE],
+    line: 30,
+    gap: 70,
+    inset: 134,
+  })
 }
 
 export function xBannerSvg(kit: Raster, theme: Theme): string {

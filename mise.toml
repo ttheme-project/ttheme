@@ -325,10 +325,8 @@ if [ -n "${usage_canary:-}" ]; then
   fi
   landed=$(git rev-parse origin/main)
   next=$(git show "$landed:package.json" | jq -r .version | awk -F. '{ print $1 "." $2 "." $3 + 1 }')
-  last=$(bun info "$name" time --json --no-cache | jq -r --arg p "$next-canary." '[keys[] | select(startswith($p)) | ltrimstr($p) | select(test("^[0-9]+$")) | tonumber] | max // 0')
-  case "$last" in
-    ""|*[!0-9]*) echo "release: npm did not say which canaries of $next it has"; exit 1 ;;
-  esac
+  times=$(bun info "$name" time --json --no-cache)
+  last=$({ printf '%s' "$times" | jq -r 'keys[]'; git tag -l "v$next-canary.*" | sed 's/^v//'; } | awk -v p="$next-canary." 'index($0, p) == 1 { n = substr($0, length(p) + 1); if (n ~ /^[0-9]+$/ && n + 0 > m) m = n + 0 } END { print m + 0 }')
   version="$next-canary.$((last + 1))"
   kind=" canary"
 else

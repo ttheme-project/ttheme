@@ -30,6 +30,7 @@ import { isRecord } from '../core/record.ts'
 import { containsText } from '../core/text.ts'
 import { type Identity, MARKETPLACE_FILE, marketplaceId, OFFICIAL, OFFICIAL_SOURCE, slugOf } from '../core/theme.ts'
 import { mark } from '../core/trace.ts'
+import { CHANNEL } from '../core/version.ts'
 import { writeAtomic } from './edits.ts'
 import { readLocal, warning } from './local.ts'
 import { type CacheHome, type DataHome, type Homes, ttCache, ttData } from './paths.ts'
@@ -123,7 +124,7 @@ export function readBundled(homes: Homes): Bundled {
   const path = builtinPath(homes.dataHome)
 
   if (!existsSync(path)) {
-    throw new Error(`no built-in palettes at ${path}, run \`npx ttheme@latest init\` first`)
+    throw new Error(`no built-in palettes at ${path}, run \`npx ttheme@${CHANNEL} init\` first`)
   }
 
   return {

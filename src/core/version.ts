@@ -1,3 +1,5 @@
+import pkg from '../../package.json' with { type: 'json' }
+
 export type Channel = 'latest' | 'canary'
 
 export const VERSION = /^(\d+)\.(\d+)\.(\d+)(?:-canary\.(\d+))?$/
@@ -5,6 +7,8 @@ export const VERSION = /^(\d+)\.(\d+)\.(\d+)(?:-canary\.(\d+))?$/
 export function channelOf(version: string): Channel {
   return VERSION.exec(version)?.[4] === undefined ? 'latest' : 'canary'
 }
+
+export const CHANNEL = channelOf(pkg.version)
 
 export function isNewer(latest: string, running: string): boolean {
   const a = VERSION.exec(latest)

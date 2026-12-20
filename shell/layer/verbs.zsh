@@ -87,7 +87,7 @@ __tt_verb_help() {
 
 __tt_unknown() {
   if [[ $1 == (init|uninstall) ]]; then
-    print -u2 -r -- "ttheme: $1 runs through npx: \`npx ttheme@latest $1\`"
+    print -u2 -r -- "ttheme: $1 runs through npx: \`npx ttheme@${TTHEME_CHANNEL:-latest} $1\`"
   else
     print -u2 -r -- "ttheme: unknown ${${1:#-*}:+command}${${(M)1:#-*}:+option} '$1', see \`ttheme help\`"
   fi

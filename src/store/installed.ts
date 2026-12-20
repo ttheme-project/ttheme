@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { isRecord } from '../core/record.ts'
 import { type Runner, RUNNERS } from '../core/runner.ts'
 import { WIRED, type Wired } from '../core/terminals.ts'
+import { CHANNEL } from '../core/version.ts'
 import { SKILL_TARGETS, type SkillTarget } from './agent-skills.ts'
 import { writeAtomic } from './edits.ts'
 import { type Homes, type StateHome, ttState } from './paths.ts'
@@ -132,7 +133,7 @@ export function readInstalled(homes: Homes, home = homedir()): Installed {
   const path = installedPath(homes.configHome)
 
   if (!existsSync(path)) {
-    throw new Error(`nothing installed yet at ${path}, run \`npx ttheme@latest init\` first`)
+    throw new Error(`nothing installed yet at ${path}, run \`npx ttheme@${CHANNEL} init\` first`)
   }
 
   const doc = parsed(path)

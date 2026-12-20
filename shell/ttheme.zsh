@@ -1,7 +1,7 @@
 (( ${+TTHEME_PRIOR} )) || typeset -ga TTHEME_PRIOR=(${(k)parameters[(I)TTHEME_*]})
 typeset -ga TTHEME_KEPT=()
 typeset -g TTHEME_CODE=${${(%):-%x}:A:h}
-typeset -g TTHEME_HOME=${TTHEME_CODE:h:h} TTHEME_LAYER=${(M)${TTHEME_CODE:t}:#<->.<->.<->} TTHEME_PALETTES_AT="" TTHEME_APPEARANCE_AT=""
+typeset -g TTHEME_HOME=${TTHEME_CODE:h:h} TTHEME_LAYER=${(M)${TTHEME_CODE:t}:#<->.<->.<->(|-canary.<->)} TTHEME_PALETTES_AT="" TTHEME_APPEARANCE_AT=""
 typeset -gi TTHEME_PALETTES_IN=0
 
 __tt_mark() {
@@ -67,7 +67,7 @@ if [[ -r $TTHEME_HOME/shell/start.zsh ]]; then
     __tt_palettes_load any
   }
 else
-  print -u2 "ttheme: start.zsh not found, run \`npx ttheme@latest init\`"
+  print -u2 "ttheme: start.zsh not found, run \`npx ttheme@${TTHEME_CHANNEL:-latest} init\`"
   return 1
 fi
 
@@ -351,7 +351,7 @@ __tt_verb() {
     return
   fi
   __tt_fresh
-  (( $+functions[ttheme] )) || { print -u2 "ttheme: uninstalled, \`npx ttheme@latest init\` sets it up again"; return 1 }
+  (( $+functions[ttheme] )) || { print -u2 "ttheme: uninstalled, \`npx ttheme@${TTHEME_CHANNEL:-latest} init\` sets it up again"; return 1 }
   if ! __tt_paints && (( ! $# || ${TTHEME_TAB_VERBS[(Ie)$1]} )); then
     __tt_unpainted && __tt_paints || return 1
   fi

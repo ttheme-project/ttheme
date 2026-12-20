@@ -22,6 +22,7 @@ import type { Colors } from '../core/seeds.ts'
 import { BASE, PAIRS } from '../core/slots.ts'
 import { TERMINAL_KINDS, type Traits, traitsOf, WIRED, type Wired } from '../core/terminals.ts'
 import { OFFICIAL, publisherOf, slugOf } from '../core/theme.ts'
+import { CHANNEL } from '../core/version.ts'
 import { unquotable } from '../messages/build.ts'
 import { edgeBlocked } from '../messages/images.ts'
 import { LOOK_SEP, lookParts } from '../store/looks.ts'
@@ -171,6 +172,7 @@ export function shellTables(palettes: PaletteEntry[], works: readonly Work[], co
 
   const version = [
     `typeset -g TTHEME_VERSION=${pkg.version}`,
+    `typeset -g TTHEME_CHANNEL=${CHANNEL}`,
     `typeset -g TTHEME_OUTDATED=${quote(outdatedLines(painter(false), '%s', '%s', 'ttheme update').join('\n'))}`,
     `typeset -g TTHEME_OUTDATED_COLOR=${quote(outdatedLines(painter(true), '%s', '%s', 'ttheme update').join('\n'))}`,
     `typeset -g TTHEME_UPDATED=${quote(updatedLine(painter(false), '%s', '%s'))}`,

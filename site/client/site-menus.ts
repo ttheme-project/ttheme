@@ -229,13 +229,6 @@ class SiteMenus extends HTMLElement {
 
     if (!drawer.open) return
 
-    if (target.closest('[data-drawer-search]')) {
-      drawer.close()
-      document.querySelector<HTMLElement>('[data-search-open]')?.click()
-
-      return
-    }
-
     const link = target.closest('a[href]')
 
     if (link instanceof HTMLAnchorElement && leaving(link, event)) void hideDialog(drawer, 'item-press')

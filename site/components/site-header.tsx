@@ -120,7 +120,7 @@ export function SiteHeader({
       <BrowseMenu menu={facts.menu} />
       <BuilderMenu menu={facts.menu} />
       <DocsMenu menu={facts.menu} />
-      <NavDrawer menu={facts.menu} current={current} stars={stars} fixed={fixed} />
+      <NavDrawer menu={facts.menu} current={current} fixed={fixed} />
     </header>
   )
 }

@@ -8,11 +8,9 @@ import { Icon } from '@/lib/icons'
 import type { MenuFacts } from '@/lib/menu'
 import { makePath } from '@/lib/names'
 import { capitalize, cn } from '@/lib/utils'
-import { GitHubLink } from './github-link'
 import { Mark } from './mark'
 import { ModeSwitch } from './mode-switch'
 import { BUILDER_DRAFTS, BUILDER_OPEN, BUILDER_START, MenuGo } from './site-menus'
-import { WornLabel } from './site-search'
 import { Wordmark } from './wordmark'
 
 export const NAV_DRAWER = 'nav-drawer'
@@ -72,17 +70,7 @@ function SubLink({ href, children }: { href: string; children: Children }) {
   )
 }
 
-export function NavDrawer({
-  menu,
-  current,
-  stars,
-  fixed,
-}: {
-  menu: MenuFacts
-  current: string
-  stars: number | null
-  fixed: boolean
-}) {
+export function NavDrawer({ menu, current, fixed }: { menu: MenuFacts; current: string; fixed: boolean }) {
   return (
     <Dialog id={NAV_DRAWER} size="screen" aria-label="site menu">
       <div data-drawer-bar class="flex h-13 flex-none items-center justify-between gap-2.5 px-5">
@@ -113,14 +101,7 @@ export function NavDrawer({
         </div>
       </div>
       <div class="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto overscroll-contain scrollbar-gutter-stable px-5 pt-2 pb-5">
-        <div class="grid grid-cols-[minmax(0,1fr)] gap-4">
-          <button
-            type="button"
-            data-drawer-search
-            class="@container flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-full border border-border bg-card pr-4 pl-3.5 text-left shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <WornLabel large />
-          </button>
+        <div class="grid grid-cols-[minmax(0,1fr)]">
           <nav aria-label="site" class="grid">
             <Section label="Browse" href={BROWSE_PATH} current={current} go="Browse Works">
               {menu.places.map((place) => (
@@ -149,7 +130,6 @@ export function NavDrawer({
         </div>
         <div class="mt-auto flex items-center gap-1.5 border-t border-border pt-4">
           <ModeSwitch large />
-          <GitHubLink stars={stars} large />
         </div>
       </div>
     </Dialog>

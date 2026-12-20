@@ -4,6 +4,8 @@ __tt_tecolot_wired() { (( ${TTHEME_TERMINALS[(Ie)tecolot]} )) }
 
 __tt_keepable() { __tt_tecolot_wired }
 
+__tt_os_followable() { [[ -n $TECOLOT_RESOURCES_DIR ]] }
+
 __tt_takes_default() {
   local REPLY ask=""
   local -a p=(${(L)=TTHEME_PALETTE[$TTHEME_STARTUP]})

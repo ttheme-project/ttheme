@@ -46,7 +46,7 @@ function moves(homes: Homes): Move[] {
   const into = (base: Base, names: readonly string[], dir: string) =>
     names.map((name): Move => ({ base, from: join(old, name), to: join(dir, name) }))
 
-  let warp: string[] = []
+  let warp: string[]
 
   try {
     warp = readdirSync(old).filter((name) => WARP.test(name))

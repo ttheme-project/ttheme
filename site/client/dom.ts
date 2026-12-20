@@ -51,8 +51,7 @@ function follow(one: Node, other: Node) {
   if (one instanceof Element && other instanceof Element) {
     for (const name of one.getAttributeNames()) if (!other.hasAttribute(name)) one.removeAttribute(name)
 
-    for (const { name, value } of [...other.attributes])
-      if (one.getAttribute(name) !== value) one.setAttribute(name, value)
+    for (const { name, value } of other.attributes) if (one.getAttribute(name) !== value) one.setAttribute(name, value)
   }
 
   for (const [at, child] of [...one.childNodes].entries()) follow(child, other.childNodes[at] as Node)

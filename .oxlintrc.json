@@ -807,7 +807,11 @@
     "ttheme/no-void-type-return": "error",
     "ttheme/no-assign-in-expressions": "error",
     "ttheme/no-shadow-restricted-names": "error",
-    "ttheme/use-focusable-interactive": "error"
+    "ttheme/use-focusable-interactive": "error",
+    "no-useless-assignment": "error",
+    "unicorn/no-useless-spread": "error",
+    "unicorn/no-useless-fallback-in-spread": "error",
+    "typescript/no-redundant-type-constituents": "error"
   },
   "overrides": [
     {

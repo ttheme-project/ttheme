@@ -153,7 +153,7 @@ export function decodeJpeg(bytes: Uint8Array, limit: number): Rgba {
     throw new Error('this JPEG has more scans than a picture needs')
   }
 
-  let image: ReturnType<MozJPEGModule['decode']> = null
+  let image: ReturnType<MozJPEGModule['decode']>
 
   try {
     image = opened()(bytes, true)

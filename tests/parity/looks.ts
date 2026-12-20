@@ -455,7 +455,7 @@ function alacrittyPick(doc: Record<string, unknown>): Record<string, unknown> | 
 }
 
 function alacrittyTree(file: string, home: string, depth: number): string[] {
-  let imports: string[] = []
+  let imports: string[]
 
   try {
     imports = (parseToml(read(file)) as { general?: { import?: string[] } }).general?.import ?? []
@@ -523,7 +523,7 @@ export function rioFiles(configHome: string): string[] {
 
 export function rioColors(configHome: string): Colors {
   const [config = ''] = rioFiles(configHome)
-  let theme = ''
+  let theme: string
 
   try {
     theme = textOf((parseToml(read(config)) as { theme?: unknown }).theme)
@@ -746,7 +746,7 @@ export interface ItermProfile {
 export function itermProfiles(home: string, appearance: Mode = 'dark'): Map<string, ItermProfile> {
   const profiles = new Map<string, ItermProfile>()
   const file = join(home, 'Library', 'Application Support', 'iTerm2', 'DynamicProfiles', 'ttheme.json')
-  let list: Record<string, unknown>[] = []
+  let list: Record<string, unknown>[]
 
   try {
     list = (JSON.parse(read(file) || '{}') as { Profiles?: Record<string, unknown>[] }).Profiles ?? []
@@ -804,7 +804,7 @@ interface WtFragment {
 
 export function wtColors(wtHome: string, profile: string): Colors {
   const file = join(wtHome, 'Microsoft', 'Windows Terminal', 'Fragments', 'ttheme', 'ttheme.json')
-  let fragment: WtFragment = {}
+  let fragment: WtFragment
 
   try {
     fragment = JSON.parse(read(file) || '{}')

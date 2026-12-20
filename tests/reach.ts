@@ -60,7 +60,7 @@ const root = output('git', ['rev-parse', '--show-toplevel']).trim()
 const changed = output('git', ['diff', '--no-renames', '--name-only', base, 'HEAD']).split('\n').filter(Boolean)
 const everything = changed.find((file) => EVERYTHING.some((pattern) => pattern.test(file)))
 
-for (const task of [...new Set(tasks.flatMap((name) => leaves(name)))]) {
+for (const task of new Set(tasks.flatMap((name) => leaves(name)))) {
   const info = infoOf(task)
   const touched = changed.find((file) => reaches(info, root, file))
 

@@ -238,7 +238,7 @@ quit() {
 }
 
 measure() {
-  local term=$1 hook i title=ttheme-compat-$1-$$ was=0 old=""
+  local term=$1 hook i title=ttheme-compat-$1-$$ was=0 old="" raised=0
   local -a env=()
   (( LINUX )) || [[ $term == (konsole|rex) ]] || old=$(windows_of "$(pids_of $term)")
   [[ $term == terminal-app ]] && pgrep -x Terminal > /dev/null && was=1
@@ -256,7 +256,7 @@ measure() {
   for i in {1..900}; do
     [[ -e $SANDBOX/compat/done ]] && break
     [[ -d $SANDBOX/compat ]] && serve $term $title "$old"
-    (( FRONT && ! LINUX && i % 10 == 1 )) && raise $term
+    (( FRONT && ! LINUX && ! raised && i % 10 == 1 )) && raise $term && raised=1
     sleep 0.1
   done
   { quit $term $was } always { MEASURING=() }

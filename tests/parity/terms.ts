@@ -191,7 +191,7 @@ export const BEHAVIOR: Record<Term, Behavior> = {
     answers: EVERY,
     resets: true,
     baseline: false,
-    focus: 'change',
+    focus: 'answer',
     cells: ['pixels', 'points'],
     graphics: true,
     relative: false,

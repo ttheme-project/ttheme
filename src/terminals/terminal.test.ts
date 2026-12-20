@@ -8,7 +8,7 @@ import { shellFiles, shellText } from '../../tests/shell.ts'
 import type { PaletteEntry } from '../core/manifest.ts'
 import { ambiguous, answering, detectTerminal, type Terminal, TERMINAL_KINDS, traitsOf } from '../core/terminals.ts'
 import { ROOT } from '../root.ts'
-import { detectZsh } from './emit/detect.ts'
+import { cluesZsh, detectZsh } from './emit/detect.ts'
 import { paletteOsc } from './osc.ts'
 import { CLEAR, linkable, livePaint, SETTLE_MS } from './terminal.ts'
 
@@ -71,6 +71,30 @@ test("a kitty started from a Ghostty tab keeps Ghostty's variables, so only its 
   assert.equal(ambiguous({ GHOSTTY_RESOURCES_DIR: '/x', TERM_PROGRAM: 'ghostty' }), false)
   assert.equal(ambiguous({ ...inherited, NVIM: '/tmp/nvim' }), false)
   assert.equal(ambiguous({ ...inherited, TMUX: '/tmp/tmux' }), false)
+})
+
+test('an Alacritty or Terminal.app started from a Ghostty tab, which never says its name, is told by answering only the question sent after its name', () => {
+  const alacritty = {
+    TERM: 'alacritty',
+    TERM_PROGRAM: 'ghostty',
+    GHOSTTY_RESOURCES_DIR: '/x',
+    ALACRITTY_WINDOW_ID: '1',
+  }
+
+  const apple = { TERM_PROGRAM: 'Apple_Terminal', GHOSTTY_RESOURCES_DIR: '/x' }
+  const block = `${cluesZsh().join('\n')}\n__tt_mute && print -rn -- $REPLY`
+
+  for (const [env, row] of [
+    [alacritty, 'alacritty'],
+    [apple, 'terminal-app'],
+    [{ ...alacritty, TERM_PROGRAM: 'Apple_Terminal' }, undefined],
+    [{ TERM: 'xterm-kitty', TERM_PROGRAM: 'ghostty', GHOSTTY_RESOURCES_DIR: '/x', KITTY_WINDOW_ID: '1' }, undefined],
+  ] as const) {
+    assert.equal(detectTerminal(env), 'ghostty')
+    assert.equal(ambiguous(env), true)
+    assert.equal(answering(env, ''), row)
+    assert.equal(spawnSync('zsh', ['-f', '-c', block], { env, encoding: 'utf8' }).stdout, row ?? '')
+  }
 })
 
 test('detectTerminal answers what the shell layer detects, for every terminal and their overlaps', () => {

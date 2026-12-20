@@ -73,7 +73,7 @@ test("a kitty started from a Ghostty tab keeps Ghostty's variables, so only its 
   assert.equal(ambiguous({ ...inherited, TMUX: '/tmp/tmux' }), false)
 })
 
-test('an Alacritty or Terminal.app started from a Ghostty tab, which never says its name, is told by answering only the question sent after its name', () => {
+test('an Alacritty or Terminal.app started from a Ghostty tab, which never says its name, is told by answering only the question sent after its name, unless a terminal that says it only from some version is older', () => {
   const alacritty = {
     TERM: 'alacritty',
     TERM_PROGRAM: 'ghostty',
@@ -82,19 +82,23 @@ test('an Alacritty or Terminal.app started from a Ghostty tab, which never says 
   }
 
   const apple = { TERM_PROGRAM: 'Apple_Terminal', GHOSTTY_RESOURCES_DIR: '/x' }
-  const block = `${cluesZsh().join('\n')}\n__tt_mute && print -rn -- $REPLY`
+  const konsole = (version: string) => ({ KONSOLE_VERSION: version, WT_SESSION: 'a-b' })
+  const block = `source ${join(ROOT, 'shell/layer/state.zsh')}\n${cluesZsh().join('\n')}\n__tt_mute && print -rn -- $REPLY`
 
   for (const [env, row] of [
     [alacritty, 'alacritty'],
     [apple, 'terminal-app'],
     [{ ...alacritty, TERM_PROGRAM: 'Apple_Terminal' }, undefined],
     [{ TERM: 'xterm-kitty', TERM_PROGRAM: 'ghostty', GHOSTTY_RESOURCES_DIR: '/x', KITTY_WINDOW_ID: '1' }, undefined],
+    [konsole('221203'), 'windows-terminal'],
+    [konsole('211203'), undefined],
   ] as const) {
-    assert.equal(detectTerminal(env), 'ghostty')
     assert.equal(ambiguous(env), true)
     assert.equal(answering(env, ''), row)
     assert.equal(spawnSync('zsh', ['-f', '-c', block], { env, encoding: 'utf8' }).stdout, row ?? '')
   }
+
+  assert.equal(ambiguous({ ...alacritty, STY: '1.pts-0.host' }), false)
 })
 
 test('detectTerminal answers what the shell layer detects, for every terminal and their overlaps', () => {

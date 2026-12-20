@@ -168,15 +168,18 @@ source "$TTHEME_CODE/adapters/_osc.zsh"
 __tt_engine() {
   emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
   local REPLY row e=$'\e'
-  (( $+functions[__tt_ambiguous] )) && [[ -z $TMUX && -o interactive && -t 0 && -t 1 ]] || return 0
+  (( $+functions[__tt_ambiguous] )) && [[ -z $TMUX$STY && -o interactive && -t 0 && -t 1 ]] || return 0
   __tt_ambiguous && __tt_ask $'\e[>0q\e[c' || return 0
   if [[ $REPLY == *${e}P\>\|* ]]; then
     REPLY=${${REPLY#*${e}P\>\|}%%[\( ${e}]*}
     row=${TTHEME_ENGINES[$REPLY]-}
-    [[ -n $row ]] && __tt_clues $row && typeset -g TTHEME_ADAPTER=$row
+    [[ -n $row ]] && __tt_clues $row || return 0
   elif [[ $REPLY == *${e}\[\?*c* ]] && __tt_mute; then
-    typeset -g TTHEME_ADAPTER=$REPLY
+    row=$REPLY
+  else
+    return 0
   fi
+  typeset -g TTHEME_ADAPTER=$row TTHEME_ASKED=$row
   return 0
 }
 

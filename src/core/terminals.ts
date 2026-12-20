@@ -62,6 +62,7 @@ interface Row {
   clues: readonly (readonly Clue[])[]
   version?: Version
   engine?: string
+  answersFrom?: string
   traits: Traits
   since?: readonly (readonly [trait: Gated, version: string])[]
   palette: Support
@@ -269,6 +270,7 @@ const ROWS = {
     clues: [[{ set: 'KONSOLE_VERSION' }]],
     version: { name: 'KONSOLE_VERSION', packed: true },
     engine: 'Konsole',
+    answersFrom: '22.12.0',
     traits: {
       links: false,
       previews: true,
@@ -672,10 +674,29 @@ export function detectTerminal(env: Env): Terminal {
 }
 
 export function ambiguous(env: Env): boolean {
-  return !env.TMUX && !cluesHold(env, 'editor') && KNOWN.filter((terminal) => cluesHold(env, terminal)).length > 1
+  return (
+    !env.TMUX &&
+    !env.STY &&
+    !cluesHold(env, 'editor') &&
+    KNOWN.filter((terminal) => cluesHold(env, terminal)).length > 1
+  )
+}
+
+export function answersFromOf(terminal: Known): string | undefined {
+  return ROW[terminal].answersFrom
+}
+
+function silentHere(env: Env, terminal: Known): boolean {
+  const from = ROW[terminal].answersFrom
+
+  return from !== undefined && cluesHold(env, terminal) && !atLeast(told(terminal, env) ?? '', from)
 }
 
 function mute(env: Env): Known | undefined {
+  if (KNOWN.some((terminal) => silentHere(env, terminal))) {
+    return undefined
+  }
+
   const rows = KNOWN.filter((terminal) => ROW[terminal].engine === undefined && cluesHold(env, terminal))
 
   return rows.length === 1 ? rows[0] : undefined

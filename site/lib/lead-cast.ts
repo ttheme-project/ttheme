@@ -1,14 +1,16 @@
 import { siCreativecommons, siDeviantart, type SimpleIcon, siPixiv, siX } from 'simple-icons'
-import type { Theme } from '@/lib/themes'
+import { BUILTIN, type Theme } from '@/lib/themes'
 
 export interface CastMember {
   name: string
+  marketplace?: string
   face: number
   scale: number
   ink: readonly [number, number]
 }
 
 export const CAST: readonly CastMember[] = [
+  { name: 'usanuko', marketplace: 'kecan0406@bemani', face: 877 / 756, scale: 1, ink: [508, 1402] },
   { name: 'hatsune-miku', face: 1061 / 756, scale: 1, ink: [426, 1388] },
   { name: 'femme-soule', face: 770 / 756, scale: 1, ink: [455, 1385] },
   { name: 'souryuu-asuka-langley', face: 930 / 756, scale: 1, ink: [521, 1311] },
@@ -34,6 +36,24 @@ export interface StickerCredit {
 }
 
 export const STICKER_CREDITS: readonly StickerCredit[] = [
+  {
+    name: 'usanuko',
+    who: 'Usanuko',
+    verb: 'Art by',
+    artist: 'jaguarsee',
+    handle: 'jaguarsee',
+    profile: 'https://www.pixiv.net/users/66547911',
+    japanese: false,
+    namedOnLanding: true,
+    siteIcon: siPixiv,
+    post: 'https://www.pixiv.net/artworks/108479415',
+    license: null,
+    after: null,
+    fanWork: {
+      work: "pop'n music",
+      notice: "本作品は『pop'n music』の二次創作です。",
+    },
+  },
   {
     name: 'hatsune-miku',
     who: 'Hatsune Miku',
@@ -152,7 +172,10 @@ export function stickerSet(stickers: Record<string, string>, name: string): stri
 }
 
 export function castOf(themes: readonly Theme[]): Theme[] {
-  return CAST.flatMap((member) => themes.find((theme) => theme.name === member.name) ?? [])
+  return CAST.flatMap(
+    (member) =>
+      themes.find((theme) => theme.name === member.name && theme.marketplace === (member.marketplace ?? BUILTIN)) ?? [],
+  )
 }
 
 export function isCast(name: string): boolean {

@@ -785,7 +785,19 @@
         "disallowTypeAnnotations": false
       }
     ],
-    "typescript/prefer-optional-chain": "error"
+    "typescript/prefer-optional-chain": "error",
+    "ttheme/no-implicit-any-let": "error",
+    "ttheme/no-this-in-static": "error",
+    "ttheme/no-useless-continue": "error",
+    "ttheme/no-useless-string-raw": "error",
+    "ttheme/no-string-case-mismatch": "error",
+    "ttheme/no-dynamic-namespace-import-access": "error",
+    "ttheme/use-simple-number-keys": "error",
+    "ttheme/no-flat-map-identity": "error",
+    "ttheme/no-svg-without-title": "error",
+    "ttheme/no-suspicious-semicolon-in-jsx": "error",
+    "ttheme/no-misplaced-list-elements": "error",
+    "ttheme/no-obsolete-attributes": "error"
   },
   "overrides": [
     {

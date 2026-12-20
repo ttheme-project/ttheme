@@ -1,8 +1,8 @@
 import { existsSync, mkdirSync, readdirSync, realpathSync, renameSync, rmSync, statSync, symlinkSync } from 'node:fs'
 import { basename, join } from 'node:path'
+import { VERSION } from '../core/version.ts'
 import { type DataHome, ttData } from './paths.ts'
 
-const RELEASE = /^\d+\.\d+\.\d+$/
 const HOUR = 60 * 60 * 1000
 
 export function versionsDir(dataHome: DataHome): string {
@@ -17,7 +17,7 @@ export function currentVersion(dataHome: DataHome): string | undefined {
   try {
     const version = basename(realpathSync(currentDir(dataHome)))
 
-    return RELEASE.test(version) ? version : undefined
+    return VERSION.test(version) ? version : undefined
   } catch {
     return undefined
   }

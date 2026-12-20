@@ -308,67 +308,84 @@ depends = ["build"]
 run = "bun brand.ts"
 
 [tasks.release]
-description = "bump the version and turn CHANGELOG.md's `## Unreleased`, topped with the release's summary (`bun tests/notes.ts check` says its shape) and its plain-text headline escaped into Markdown, into it in a commit that reaches main through a pull request and the merge queue — `mise run ci` runs first unless it already passed on this very tree — then tag the commit that landed, watch the release workflow publish it on npm and cut the GitHub release, and wait until npm serves it; a release that landed untagged is tagged by the next run. Releases go out once a week: it refuses within six days of the last one that was not a hotfix, unless --hotfix — `mise run release patch`"
+description = "bump the version and turn CHANGELOG.md's `## Unreleased`, topped with the release's summary (`bun tests/notes.ts check` says its shape) and its plain-text headline escaped into Markdown, into it in a commit that reaches main through a pull request and the merge queue — `mise run ci` runs first unless it already passed on this very tree — then tag the commit that landed, watch the release workflow publish it on npm and cut the GitHub release, and wait until npm serves it; a release that landed untagged is tagged by the next run. Releases go out once a week: it refuses within six days of the last one that was not a hotfix, unless --hotfix — `mise run release patch`. --canary instead tags main as it is as the next patch's next `-canary.N`, which the workflow publishes on npm's `canary` tag with no commit, changelog or GitHub release, at any time — `mise run release --canary`"
 usage = '''
-arg "<version>" help="x.y.z, or patch | minor | major"
+arg "[version]" help="x.y.z, or patch | minor | major; none with --canary"
 flag "--hotfix" help="release now, between weekly releases, for a regression, a broken install or update, or lost user data"
+flag "--canary" help="publish main as it is on npm's canary tag, for trying it before the weekly release"
 '''
 run = '''
 set -e
-zsh tests/checked.zsh clean
-zsh tests/compat.zsh --stale
 git fetch -q --tags origin
 name=$(jq -r .name package.json)
-landed=$(git log -1 --format=%H --grep='^release: ' origin/main)
-version=${landed:+$(git log -1 --format=%s "$landed" | sed 's/^release: //')}
-if [ -z "$landed" ] || git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
-  case "${usage_version}" in
-    major|minor|patch) version=$(jq -r .version package.json | awk -F. -v part="${usage_version}" '{ if (part == "major") print $1 + 1 ".0.0"; else if (part == "minor") print $1 "." $2 + 1 ".0"; else print $1 "." $2 "." $3 + 1 }') ;;
-    *) version="${usage_version}" ;;
+if [ -n "${usage_canary:-}" ]; then
+  if [ -n "${usage_version:-}" ] || [ -n "${usage_hotfix:-}" ]; then
+    echo "release: --canary takes no version and no --hotfix, it names the next patch's next canary itself"
+    exit 1
+  fi
+  landed=$(git rev-parse origin/main)
+  next=$(git show "$landed:package.json" | jq -r .version | awk -F. '{ print $1 "." $2 "." $3 + 1 }')
+  last=$(bun info "$name" time --json --no-cache | jq -r --arg p "$next-canary." '[keys[] | select(startswith($p)) | ltrimstr($p) | select(test("^[0-9]+$")) | tonumber] | max // 0')
+  case "$last" in
+    ""|*[!0-9]*) echo "release: npm did not say which canaries of $next it has"; exit 1 ;;
   esac
-  if ! printf '%s' "$version" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'; then
-    echo "release: $version is no version — give x.y.z, or patch, minor or major"
-    exit 1
-  fi
-  if [ -z "${usage_hotfix:-}" ] && ! days=$(sh tests/train.sh); then
-    echo "release: the last weekly release was $days days ago, and releases go out once a week, on Tuesday — keep the lines under ## Unreleased for the next one, or pass --hotfix for a regression, a broken install or update, or lost user data"
-    exit 1
-  fi
-  times=$(bun info "$name" time --json --no-cache)
-  if printf '%s' "$times" | jq -e --arg v "$version" 'has($v)' > /dev/null; then
-    echo "release: npm had $version once, and never takes a version twice, even one unpublished — pick the next"
-    exit 1
-  fi
-  bun tests/notes.ts check
-  if zsh tests/checked.zsh fresh; then
-    echo "release: mise run ci already passed on this tree"
-  else
-    mise run ci
-  fi
-  jq --arg v "$version" '.version = $v' package.json > package.json.new
-  mv package.json.new package.json
-  bun tests/notes.ts cut "$version"
-  git commit -q -m "release: $version" -- package.json CHANGELOG.md
-  branch="release/$version"
-  git push -q origin "HEAD:refs/heads/$branch"
-  gh pr create --head "$branch" --base main --title "release: $version" --body "mise run release tags this once the merge queue lands it."
-  gh pr merge "$branch" --auto
-  landed=
-  for _ in $(seq 360); do
-    landed=$(gh pr view "$branch" --json state,mergeCommit --jq 'if .state == "MERGED" then .mergeCommit.oid elif .state == "CLOSED" then "closed" else "" end')
-    [ -n "$landed" ] && break
-    sleep 5
-  done
-  case "$landed" in
-    "") echo "release: $branch has not landed in 30 minutes; once the merge queue lands it, mise run release $version tags it"; exit 1 ;;
-    closed) echo "release: $branch was closed without landing, so nothing was tagged"; exit 1 ;;
-  esac
+  version="$next-canary.$((last + 1))"
+  kind=" canary"
 else
-  echo "release: $version landed on main untagged, so this tags it"
+  zsh tests/checked.zsh clean
+  zsh tests/compat.zsh --stale
+  kind=${usage_hotfix:+ hotfix}
+  landed=$(git log -1 --format=%H --grep='^release: ' origin/main)
+  version=${landed:+$(git log -1 --format=%s "$landed" | sed 's/^release: //')}
+  if [ -z "$landed" ] || git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
+    case "${usage_version}" in
+      major|minor|patch) version=$(jq -r .version package.json | awk -F. -v part="${usage_version}" '{ if (part == "major") print $1 + 1 ".0.0"; else if (part == "minor") print $1 "." $2 + 1 ".0"; else print $1 "." $2 "." $3 + 1 }') ;;
+      *) version="${usage_version}" ;;
+    esac
+    if ! printf '%s' "$version" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'; then
+      echo "release: $version is no version — give x.y.z, or patch, minor or major"
+      exit 1
+    fi
+    if [ -z "${usage_hotfix:-}" ] && ! days=$(sh tests/train.sh); then
+      echo "release: the last weekly release was $days days ago, and releases go out once a week, on Tuesday — keep the lines under ## Unreleased for the next one, or pass --hotfix for a regression, a broken install or update, or lost user data"
+      exit 1
+    fi
+    times=$(bun info "$name" time --json --no-cache)
+    if printf '%s' "$times" | jq -e --arg v "$version" 'has($v)' > /dev/null; then
+      echo "release: npm had $version once, and never takes a version twice, even one unpublished — pick the next"
+      exit 1
+    fi
+    bun tests/notes.ts check
+    if zsh tests/checked.zsh fresh; then
+      echo "release: mise run ci already passed on this tree"
+    else
+      mise run ci
+    fi
+    jq --arg v "$version" '.version = $v' package.json > package.json.new
+    mv package.json.new package.json
+    bun tests/notes.ts cut "$version"
+    git commit -q -m "release: $version" -- package.json CHANGELOG.md
+    branch="release/$version"
+    git push -q origin "HEAD:refs/heads/$branch"
+    gh pr create --head "$branch" --base main --title "release: $version" --body "mise run release tags this once the merge queue lands it."
+    gh pr merge "$branch" --auto
+    landed=
+    for _ in $(seq 360); do
+      landed=$(gh pr view "$branch" --json state,mergeCommit --jq 'if .state == "MERGED" then .mergeCommit.oid elif .state == "CLOSED" then "closed" else "" end')
+      [ -n "$landed" ] && break
+      sleep 5
+    done
+    case "$landed" in
+      "") echo "release: $branch has not landed in 30 minutes; once the merge queue lands it, mise run release $version tags it"; exit 1 ;;
+      closed) echo "release: $branch was closed without landing, so nothing was tagged"; exit 1 ;;
+    esac
+  else
+    echo "release: $version landed on main untagged, so this tags it"
+  fi
 fi
 tag="v$version"
 git fetch -q origin main
-git tag -a "$tag" -m "release: $version${usage_hotfix:+ hotfix}" "$landed"
+git tag -a "$tag" -m "release: $version$kind" "$landed"
 git push -q origin "$tag"
 run=
 for _ in $(seq 30); do

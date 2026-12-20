@@ -8,6 +8,7 @@ import { freshnessOf } from '../core/freshness.ts'
 import { need } from '../core/need.ts'
 import { isRecord } from '../core/record.ts'
 import { type Runner, runnerOf } from '../core/runner.ts'
+import { channelOf, isNewer, VERSION } from '../core/version.ts'
 import {
   cannotRunRunner,
   cannotRunTool,
@@ -50,8 +51,10 @@ const TOOLS: Record<Runner, Tool> = {
 
 const PROVEN = /^https:\/\/slsa\.dev\/provenance\//
 
+const CHANNEL = channelOf(pkg.version)
+
 export function launch(runner: Runner, verb: string): string {
-  return `${runner} ${pkg.name}@latest ${verb}`
+  return `${runner} ${pkg.name}@${CHANNEL} ${verb}`
 }
 
 const DAY = 24 * 60 * 60 * 1000
@@ -68,21 +71,6 @@ interface Seen {
   failed?: number
   from?: string
   noted?: string
-}
-
-const RELEASE = /^(\d+)\.(\d+)\.(\d+)$/
-
-export function isNewer(latest: string, running: string): boolean {
-  const a = RELEASE.exec(latest)
-  const b = RELEASE.exec(running)
-
-  if (!a || !b) {
-    return false
-  }
-
-  const gap = [1, 2, 3].map((part) => Number(a[part]) - Number(b[part])).find((step) => step !== 0)
-
-  return (gap ?? 0) > 0
 }
 
 export function autoWanted(
@@ -108,13 +96,13 @@ function readSeen(): Seen {
 
     return {
       checked: typeof doc.checked === 'number' ? doc.checked : 0,
-      ...(typeof doc.latest === 'string' ? { latest: doc.latest } : {}),
+      ...(typeof doc.latest === 'string' && channelOf(doc.latest) === CHANNEL ? { latest: doc.latest } : {}),
       ...(typeof doc.since === 'number' ? { since: doc.since } : {}),
       ...(typeof doc.told === 'number' ? { told: doc.told } : {}),
       ...(typeof doc.trying === 'number' ? { trying: doc.trying } : {}),
       ...(typeof doc.failed === 'number' ? { failed: doc.failed } : {}),
-      ...(typeof doc.from === 'string' && RELEASE.test(doc.from) ? { from: doc.from } : {}),
-      ...(typeof doc.noted === 'string' && RELEASE.test(doc.noted) ? { noted: doc.noted } : {}),
+      ...(typeof doc.from === 'string' && VERSION.test(doc.from) ? { from: doc.from } : {}),
+      ...(typeof doc.noted === 'string' && VERSION.test(doc.noted) ? { noted: doc.noted } : {}),
     }
   } catch {
     return { checked: 0 }
@@ -176,9 +164,9 @@ function asked(spec: string, fields: readonly string[], timeout = TIMEOUT): Prom
 }
 
 async function fetchLatest(timeout = TIMEOUT): Promise<string> {
-  const version = await asked(`${pkg.name}@latest`, ['version'], timeout)
+  const version = await asked(`${pkg.name}@${CHANNEL}`, ['version'], timeout)
 
-  if (!RELEASE.test(version)) {
+  if (!VERSION.test(version) || channelOf(version) !== CHANNEL) {
     throw new Error(noVersion())
   }
 

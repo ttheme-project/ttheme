@@ -1,10 +1,8 @@
-import { passes } from '@/lib/gate'
-import { type Line, linesOf } from '@/lib/terminal'
-import type { Theme } from '@/lib/themes'
-import { GATE_RULES } from '../../src/core/contrast.ts'
+import type { Line, Run } from '@/lib/terminal'
 import { TERMINALS } from '../../src/core/terminals.ts'
+import { cells } from '../../src/core/text.ts'
 
-export const STOPS = ['tab', 'tui', 'check', 'picture', 'pin', 'preset', 'share', 'market', 'terminals'] as const
+export const STOPS = ['tab', 'tui', 'check', 'picture', 'pin', 'preset', 'share', 'market', 'terms'] as const
 
 export type Stop = (typeof STOPS)[number]
 
@@ -13,7 +11,6 @@ export interface TourStop {
   title: string
   text: string
   command: string
-  window: string
 }
 
 export const TOUR: readonly TourStop[] = [
@@ -22,274 +19,393 @@ export const TOUR: readonly TourStop[] = [
     title: 'Give every tab its own palette',
     text: 'Open a new tab and a different character greets you.',
     command: 'ttheme use',
-    window: 'ttheme / per tab',
   },
   {
     id: 'tui',
     title: 'Pick a palette just by looking',
     text: 'Run ttheme and every palette shows on your tab as you move. No manual needed.',
     command: 'ttheme',
-    window: 'ttheme / Browse',
   },
   {
     id: 'check',
     title: 'Keep your text easy to read',
     text: 'Every palette is checked, so it stays cute and still easy on your eyes.',
     command: 'ttheme check --fix',
-    window: 'ttheme / check',
   },
   {
     id: 'picture',
     title: 'Put your favorite art behind your text',
     text: 'Find art of your character, cut it out and set how strongly it shows.',
     command: 'ttheme',
-    window: 'ttheme / Preview',
   },
   {
     id: 'pin',
     title: 'Set a palette for each project',
     text: 'Pin a palette to a folder, a repository or an ssh host, and always know where you are.',
     command: 'ttheme pin',
-    window: 'ttheme / pins',
   },
   {
     id: 'preset',
     title: 'Switch setups with presets!',
     text: 'Keep one setup for work and one for home, and switch every tab at once.',
     command: 'ttheme preset work',
-    window: 'ttheme / Config',
   },
   {
     id: 'share',
     title: 'Share your palette',
     text: 'Send your palette to a friend as a link, pictures included.',
     command: 'ttheme share',
-    window: 'ttheme / share',
   },
   {
     id: 'market',
     title: 'Open your own marketplace',
     text: 'Publish your palettes on GitHub, and any fan can add them with one command.',
     command: 'ttheme marketplace add alice/ttheme-pastel',
-    window: 'ttheme / marketplace',
   },
   {
-    id: 'terminals',
+    id: 'terms',
     title: 'Use the terminal you already love',
     text: `Keep the terminal you already use. ttheme works in ${TERMINALS.length} of them.`,
     command: 'npx ttheme init',
-    window: 'ttheme / init',
   },
 ]
 
-export const EDGES = ['original', 'cut', 'sticker'] as const
+export const TOUR_PATH = '/tour.json'
 
-export type Edge = (typeof EDGES)[number]
+export const TOUR_COLS = 100
 
-export const PLACES = ['~/work/api', '~/blog', 'ssh:nas'] as const
+export const TOUR_TABS = 3
 
-export type Place = (typeof PLACES)[number]
+export type Packed = [string, number, number, number, string?, string?]
 
-export const PRESETS = ['default', 'work', 'stream'] as const
+export interface TourFrame {
+  pal: string | null
+  lines: Packed[][]
+}
 
-export type Preset = (typeof PRESETS)[number]
+export interface TourData {
+  frames: Record<string, TourFrame>
+}
 
-export const FIRST_STRENGTH = 55
+export type Key = 'up' | 'down' | 'left' | 'right' | 'enter' | 'esc' | 'tab' | 'altc' | 'space'
 
 export interface TourState {
   stop: Stop
-  edge: Edge
-  strength: number
-  place: Place
-  preset: Preset
+  tab: number
+  frame: string
+  worn: string
+  applied: string | null
 }
 
-export const FIRST_STATE: TourState = {
-  stop: 'tab',
-  edge: 'cut',
-  strength: FIRST_STRENGTH,
-  place: PLACES[0],
-  preset: PRESETS[0],
+export interface Spot {
+  top: number
+  left: number
+  width: number
+  height: number
 }
 
-export const TABS = 3
-
-export function tabsOf(cast: readonly Theme[]): Theme[] {
-  return cast.slice(0, TABS)
+export interface Guide {
+  spot: Spot
+  top: number
+  left: number
+  key: string
+  text: string
 }
 
-export function pinnedOf(cast: readonly Theme[], place: Place): Theme {
-  return (cast[TABS + PLACES.indexOf(place)] ?? cast[0]) as Theme
+export interface Hit {
+  row: number
+  col: number
+  width: number
+  key?: Key
+  to?: string
+  label: string
 }
 
-export function presetOf(cast: readonly Theme[], preset: Preset): Theme {
-  return (cast[PRESETS.indexOf(preset)] ?? cast[0]) as Theme
+const BOLD = 1
+
+const FAINT = 2
+
+const LIST = [
+  'pv-pukey-goddess-shot-trick',
+  'pv-femme-soule',
+  'pv-evangelion',
+  'pv-souryuu-asuka-langley',
+  'pv-lucky-star',
+  'pv-izumi-konata',
+  'pv-touhou-project',
+  'pv-hakurei-reimu',
+  'pv-kochiya-sanae',
+  'pv-vocaloid',
+  'pv-hatsune-miku',
+]
+
+const FIRST_LIST_ROW = 6
+
+const BROWSE = ['browse-card', 'browse-add', 'browse-search']
+
+const CONFIG = ['config-default', 'config-stream', 'config-work']
+
+const PRESET_OF = new Map([
+  ['config-default', 'hatsune-miku'],
+  ['config-stream', 'femme-soule'],
+  ['config-work', 'souryuu-asuka-langley'],
+])
+
+const START: Record<Stop, string> = {
+  tab: 'use',
+  tui: 'pv-souryuu-asuka-langley',
+  check: 'check',
+  picture: 'pv',
+  pin: 'pin-below',
+  preset: 'config-default',
+  share: 'share-link',
+  market: 'browse-add',
+  terms: 'init-ghostty',
 }
 
-const PROMPT = '«2»~ «B5»❯ «»'
+const BY_TAB: Partial<Record<Stop, string>> = { tab: 'use', check: 'check', picture: 'pv' }
 
-const RULE = `«8»${'─'.repeat(46)}`
+type Link = readonly [string, Key, string]
 
-const LINK = 'https://ttheme.dev/builder/tt8:…'
+function edges(): Link[] {
+  const graph: Link[] = []
 
-function padded(text: string, width: number): string {
-  return text.padEnd(width)
+  const link = (from: string, key: Key, to: string) => {
+    graph.push([from, key, to])
+  }
+
+  const ring = (frames: readonly string[], back: Key, on: Key) => {
+    frames.forEach((frame, at) => {
+      link(frame, on, frames[(at + 1) % frames.length] as string)
+      link(frame, back, frames[(at + frames.length - 1) % frames.length] as string)
+    })
+  }
+
+  const line = (frames: readonly string[]) => {
+    frames.forEach((frame, at) => {
+      if (at > 0) link(frame, 'up', frames[at - 1] as string)
+
+      if (at < frames.length - 1) link(frame, 'down', frames[at + 1] as string)
+    })
+  }
+
+  line(LIST)
+  LIST.forEach((frame) => {
+    link(frame, 'tab', 'browse-card')
+    link(frame, 'altc', 'config-default')
+  })
+  link('pv-hatsune-miku', 'enter', 'edit-1')
+  line(['edit-1', 'edit-2', 'edit-3'])
+
+  for (const frame of ['edit-1', 'edit-2', 'edit-3']) link(frame, 'esc', 'pv-hatsune-miku')
+  ring(BROWSE, 'up', 'down')
+
+  for (const frame of BROWSE) link(frame, 'tab', 'config-default')
+  ring(CONFIG, 'left', 'right')
+
+  for (const frame of CONFIG) {
+    link(frame, 'tab', 'pv-hatsune-miku')
+    link(frame, 'enter', frame)
+  }
+
+  link('pin-below', 'left', 'pin-here')
+  link('pin-here', 'right', 'pin-below')
+  link('pin-below', 'enter', 'pins')
+  link('pin-here', 'enter', 'pins')
+  link('pins', 'esc', 'pin-below')
+  link('share-link', 'down', 'share-marketplace')
+  link('share-marketplace', 'up', 'share-link')
+  link('share-link', 'enter', 'share-out')
+  link('share-out', 'esc', 'share-link')
+  link('init-ghostty', 'down', 'init-down')
+  link('init-down', 'up', 'init-ghostty')
+  link('init-down', 'space', 'init-iterm')
+  link('init-iterm', 'down', 'init-more')
+  link('init-more', 'up', 'init-iterm')
+
+  return graph
 }
 
-function tabLines(theme: Theme): Line[] {
-  return linesOf([
-    `${PROMPT}ttheme use ${theme.name}`,
-    '«8»this tab only',
-    `${PROMPT}git status -sb`,
-    '## «2»main«»...«1»origin/main',
-    '«1» M«» src/app.ts',
-    '«1»??«» notes.md',
-    `${PROMPT}ls -F`,
-    '«B4»docs/«»  «B4»src/«»  «B2»setup.sh*«»  README.md',
-    `${PROMPT}«c» `,
-  ])
+const EDGES = edges()
+
+function edge(frame: string, key: Key): string | undefined {
+  return EDGES.find(([from, by]) => from === frame && by === key)?.[2]
 }
 
-function tuiLines(theme: Theme, cast: readonly Theme[]): Line[] {
-  const rows = cast.slice(0, 4).flatMap((one) => {
-    const name = padded(one.name, 24)
-    const work = `«b» ${one.work?.name ?? 'Original'}`
+const LIST_ROWS = new Map(LIST.map((to, at) => [FIRST_LIST_ROW + at, to]))
 
-    if (one.name === theme.name) return [work, `   ${name}«2»● in use`]
+const BROWSE_ROWS = new Map([
+  [6, 'browse-add'],
+  [7, 'browse-search'],
+  [9, 'browse-card'],
+  [10, 'browse-card'],
+])
 
-    if (one.name === cast[1]?.name) return [work, `«s»   ${name}«8»enter to use «»`]
+const SHARE_ROWS = new Map([
+  [2, 'share-link'],
+  [3, 'share-marketplace'],
+])
 
-    return [work, `   ${one.name}`]
+const ROW_CLICKS = new Map([
+  ...LIST.map((frame) => [frame, LIST_ROWS] as const),
+  ...BROWSE.map((frame) => [frame, BROWSE_ROWS] as const),
+  ['share-link', SHARE_ROWS] as const,
+  ['share-marketplace', SHARE_ROWS] as const,
+])
+
+const TOKENS = new Map<string, Key>([
+  ['enter', 'enter'],
+  ['shift+enter', 'enter'],
+  ['tab', 'tab'],
+  ['alt+c', 'altc'],
+  ['esc', 'esc'],
+  ['↑↓', 'down'],
+  ['←→', 'right'],
+  ['→', 'right'],
+  ['space', 'space'],
+])
+
+const HEADER = new Map([
+  ['Preview', 'pv-hatsune-miku'],
+  ['Browse', 'browse-card'],
+  ['Config', 'config-default'],
+])
+
+function hub(frame: string): boolean {
+  return /^(pv|edit|browse|config)-/.test(frame)
+}
+
+export function framed(stop: Stop, tab: number, cast: readonly string[]): string {
+  const prefix = BY_TAB[stop]
+
+  return prefix ? `${prefix}-${cast[tab] ?? cast[0]}` : START[stop]
+}
+
+export function opened(state: TourState, stop: Stop, cast: readonly string[]): TourState {
+  return { ...state, stop, frame: framed(stop, state.tab, cast), applied: null }
+}
+
+export function tabbed(state: TourState, tab: number, cast: readonly string[]): TourState {
+  return BY_TAB[state.stop] ? { ...state, tab, frame: framed(state.stop, tab, cast) } : { ...state, tab }
+}
+
+export function moved(state: TourState, to: string, data: TourData): TourState {
+  return { ...state, frame: to, worn: data.frames[to]?.pal ?? state.worn, applied: null }
+}
+
+export function stepped(state: TourState, key: Key, data: TourData): TourState | null {
+  const to = edge(state.frame, key)
+
+  if (!to) return null
+
+  if (state.stop === 'preset' && key === 'enter') return { ...state, applied: PRESET_OF.get(state.frame) ?? null }
+
+  return moved(state, to, data)
+}
+
+export function wornOf(state: TourState, data: TourData, cast: readonly string[]): string {
+  if (state.applied) return state.applied
+
+  if (BY_TAB[state.stop]) return cast[state.tab] ?? state.worn
+
+  return data.frames[state.frame]?.pal ?? state.worn
+}
+
+function guide(spot: [number, number, number, number], top: number, left: number, key: string, text: string): Guide {
+  return { spot: { top: spot[0], left: spot[1], width: spot[2], height: spot[3] }, top, left, key, text }
+}
+
+const GUIDES: Record<Stop, Guide> = {
+  tab: guide([0, 0, 32, 8], 10, 2, '1 2 3', 'Each tab keeps its own palette. Try the tabs above.'),
+  tui: guide([6, 0, 37, 11], 19, 2, '↑↓', 'Move down the list, and the whole tab tries each palette on.'),
+  check: guide([2, 0, 52, 16], 19, 2, '1 2 3', 'Every palette passes 13 readability checks. Switch tabs to compare.'),
+  picture: guide(
+    [0, 47, 53, 25],
+    8,
+    4,
+    '1 2 3',
+    'Your art fills the window, faint enough to keep every line readable.',
+  ),
+  pin: guide([0, 47, 53, 12], 13, 49, '←→', 'Choose how far the pin reaches, then press enter.'),
+  preset: guide([7, 15, 38, 1], 9, 2, '←→', 'Pick a preset, and enter switches every tab at once.'),
+  share: guide([1, 0, 90, 4], 7, 2, '↑↓', 'Share as a link, or as a marketplace on GitHub.'),
+  market: guide([5, 0, 49, 7], 13, 2, '↑↓', 'Add any marketplace by owner/repo, or search GitHub for one.'),
+  terms: guide([8, 0, 50, 12], 21, 2, 'space', 'Tick the terminals you use. One init sets them all up.'),
+}
+
+export function guideOf(state: TourState): Guide {
+  const { frame, stop } = state
+
+  if (frame.startsWith('edit-'))
+    return guide([18, 47, 53, 5], 12, 4, 'esc', 'Edit the colors, or preview the palette full screen.')
+
+  if (stop === 'tui' && /^(browse|config)-/.test(frame))
+    return guide([0, 0, 32, 1], 3, 36, 'tab', 'Preview, Browse and Config are one key apart.')
+
+  if (frame === 'pins') return guide([0, 0, 70, 9], 11, 2, 'esc', 'Every pin as a tree, each in its own palette.')
+
+  if (frame === 'share-out')
+    return guide([0, 0, 100, 4], 6, 2, 'esc', 'The link carries the palette itself, ready for anyone to add.')
+
+  if (stop === 'preset' && state.applied)
+    return guide([7, 15, 38, 1], 9, 2, 'tab', `Every tab now wears ${state.applied}.`)
+
+  return GUIDES[stop]
+}
+
+export function hitsOf(state: TourState, data: TourData): Hit[] {
+  const lines = data.frames[state.frame]?.lines ?? []
+  const hits: Hit[] = []
+  const last = lines.length - 1
+
+  lines.forEach((runs, row) => {
+    let col = 0
+
+    for (const run of runs) {
+      const text = run[0]
+      const word = text.trim()
+      const key = TOKENS.get(word)
+
+      if (row === last && key && edge(state.frame, key) && (run[3] & BOLD) !== 0) {
+        const start = col + cells(text.slice(0, text.length - text.trimStart().length))
+        hits.push({ row, col: start, width: cells(word), key, label: `Press ${word}` })
+      }
+
+      col += cells(text)
+    }
   })
 
-  return linesOf([' Preview   «s» Browse «»   Config', RULE, ...rows, RULE, '«8» ↑↓ move   enter use   tab next tab'])
+  const top = (lines[0] ?? []).map((run) => run[0]).join('')
+
+  if (hub(state.frame))
+    for (const [word, to] of HEADER) {
+      const at = top.indexOf(` ${word} `)
+
+      if (at >= 0 && to !== state.frame)
+        hits.push({ row: 0, col: cells(top.slice(0, at)), width: cells(word) + 2, to, label: `Open ${word}` })
+    }
+
+  for (const [row, to] of ROW_CLICKS.get(state.frame) ?? [])
+    if (to !== state.frame)
+      hits.push({ row, col: 0, width: TOUR_COLS, to, label: `Move to ${to.replace(/^[a-z]+-/, '')}` })
+
+  return hits
 }
 
-function checkLines(theme: Theme): Line[] {
-  const rows = GATE_RULES.flatMap((rule, index) => {
-    const value = theme.gate[index]
+export function linesOf(frame: TourFrame | undefined): Line[] {
+  return (frame?.lines ?? []).map((runs) =>
+    runs.map((run): Run => {
+      const [text, t, g, flags, ink, ground] = run
 
-    if (rule.unit !== 'ratio' || value === undefined || !Number.isFinite(value) || rule.min === undefined) return []
-    const ok = passes({ value, min: rule.min })
-
-    return [`${ok ? '«2»✓' : '«3»△'}«» ${padded(rule.label, 30)}«b»${value.toFixed(2)}:1«»  «8»needs ${rule.min}:1`]
-  })
-
-  return linesOf([`${PROMPT}ttheme check ${theme.name}`, ...rows])
-}
-
-function pictureLines(edge: Edge, strength: number): Line[] {
-  return linesOf([
-    `${PROMPT}ttheme`,
-    ' Preview › «b»Search picture',
-    '',
-    ` «8»edge      «b»${edge}`,
-    ' «8»tint      «»cursor',
-    ` «8»strength  «b»${strength}`,
-  ])
-}
-
-function pinLines(cast: readonly Theme[], place: Place): Line[] {
-  const theme = pinnedOf(cast, place)
-  const enter = place.startsWith('ssh:') ? `ssh ${place.slice(4)}` : `cd ${place}`
-  const here = place.startsWith('ssh:') ? place.slice(4) : place
-
-  const tree = PLACES.map((one, index) => {
-    const branch = index === PLACES.length - 1 ? '└─' : '├─'
-    const row = `${branch} «4»${padded(one, 12)}«» ${pinnedOf(cast, one).name}`
-
-    return one === place ? `${row}  «8»you are here` : row
-  })
-
-  return linesOf([
-    `${PROMPT}${enter}`,
-    `«8»${theme.name}, pinned here`,
-    `«2»${here} «B5»❯ «»ttheme pins`,
-    '~/',
-    ...tree,
-  ])
-}
-
-function presetLines(cast: readonly Theme[], preset: Preset): Line[] {
-  const choices = PRESETS.map((one) => (one === preset ? `«K7» ${one} «»` : ` ${one} `)).join(' ')
-
-  return linesOf([
-    ' Preview   Browse   «s» Config «»',
-    RULE,
-    ` «b»Preset«»     ${choices}`,
-    ' «8»Look',
-    ' Mode       system',
-    ' Pictures   on',
-    ' «8»Startup',
-    ` Default    ${presetOf(cast, preset).name}`,
-    RULE,
-    '«8» ←→ change   tab next tab',
-  ])
-}
-
-function shareLines(theme: Theme): Line[] {
-  return linesOf([
-    `${PROMPT}ttheme share ${theme.name}`,
-    `«4»${LINK}   «8»c copy`,
-    '',
-    '«8»on another machine',
-    `${PROMPT}ttheme add ${LINK}`,
-    `«2»✓«» ${theme.name}, pictures included`,
-  ])
-}
-
-function marketLines(): Line[] {
-  return linesOf([
-    `${PROMPT}ttheme marketplace init pastel`,
-    '«2»✓«» alice@pastel',
-    `${PROMPT}ttheme share`,
-    ' Share as   a link   «s» a GitHub marketplace «»',
-    '«2»✓«» github.com/alice/ttheme-pastel',
-    '',
-    '«8»anyone, anywhere',
-    `${PROMPT}ttheme marketplace add alice/ttheme-pastel`,
-    '«2»✓«» alice@pastel  «8»updates on its own',
-  ])
-}
-
-const PER_ROW = 3
-
-const PICKED = 3
-
-function terminalLines(): Line[] {
-  const names = TERMINALS.map((terminal, index) => `${index < PICKED ? '«6»◉«»' : '○'} ${padded(terminal.name, 17)}`)
-
-  const rows = Array.from({ length: Math.ceil(names.length / PER_ROW) }, (_, row) =>
-    `  ${names.slice(row * PER_ROW, row * PER_ROW + PER_ROW).join('')}`.trimEnd(),
+      return {
+        text,
+        t,
+        g,
+        ...((flags & BOLD) !== 0 ? { bold: true } : {}),
+        ...((flags & FAINT) !== 0 ? { faint: true } : {}),
+        ...(ink ? { ink } : {}),
+        ...(ground ? { ground } : {}),
+      }
+    }),
   )
-
-  return linesOf([`${PROMPT}npx ttheme init`, 'Which terminals should ttheme wire?', ...rows])
-}
-
-export function tourLines(stop: Stop, theme: Theme, cast: readonly Theme[], state: TourState): Line[] {
-  if (stop === 'tui') return tuiLines(theme, cast)
-
-  if (stop === 'check') return checkLines(theme)
-
-  if (stop === 'picture') return pictureLines(state.edge, state.strength)
-
-  if (stop === 'pin') return pinLines(cast, state.place)
-
-  if (stop === 'preset') return presetLines(cast, state.preset)
-
-  if (stop === 'share') return shareLines(theme)
-
-  if (stop === 'market') return marketLines()
-
-  if (stop === 'terminals') return terminalLines()
-
-  return tabLines(theme)
-}
-
-export function shownTheme(cast: readonly Theme[], tab: Theme, state: TourState): Theme {
-  if (state.stop === 'pin') return pinnedOf(cast, state.place)
-
-  if (state.stop === 'preset') return presetOf(cast, state.preset)
-
-  return tab
 }

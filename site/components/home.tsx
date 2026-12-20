@@ -3,6 +3,7 @@ import type { Facts } from '@/lib/facts'
 import { json } from '@/lib/render'
 import type { Credited } from '@/lib/thanks'
 import { fullNameOf, isBuiltin, type Theme } from '@/lib/themes'
+import { TOUR_DATA } from '@/lib/tour-frames'
 import { ArtCallDialog } from './art-call'
 import { CommandRow, InitRow } from './command-row'
 import { FeatureTour } from './feature-tour'
@@ -79,7 +80,7 @@ export function Home({
               <h2 id="features" class="font-display text-display-lg font-black">
                 Everything you can do with ttheme
               </h2>
-              <FeatureTour cast={cast} stickers={stickers} />
+              <FeatureTour cast={cast} stickers={stickers} data={TOUR_DATA} />
             </section>
           </div>
         </div>

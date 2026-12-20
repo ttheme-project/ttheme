@@ -44,7 +44,7 @@ function shellFunction(name: string): string {
 }
 
 function cellsOf(drawn: string): string[] {
-  const grid = Array.from({ length: ROWS }, () => Array<string>(COLS).fill(' '))
+  const grid = Array.from({ length: ROWS }, () => new Array<string>(COLS).fill(' '))
   let row = 0
   let col = 0
 

@@ -612,3 +612,297 @@ export const noObsoleteAttributes = defineRule({
     }
   },
 })
+
+const ABSTRACT_ROLES = new Set([
+  'command',
+  'composite',
+  'input',
+  'landmark',
+  'range',
+  'roletype',
+  'section',
+  'sectionhead',
+  'select',
+  'structure',
+  'widget',
+  'window',
+])
+
+const FOCUSED_ROLES = new Set([
+  'button',
+  'checkbox',
+  'columnheader',
+  'combobox',
+  'gridcell',
+  'link',
+  'menuitem',
+  'menuitemcheckbox',
+  'menuitemradio',
+  'option',
+  'radio',
+  'row',
+  'rowheader',
+  'scrollbar',
+  'searchbox',
+  'slider',
+  'switch',
+  'tab',
+  'textbox',
+  'treeitem',
+])
+
+const INTERACTIVE_IMPLICIT = new Set([
+  'button',
+  'checkbox',
+  'columnheader',
+  'combobox',
+  'link',
+  'listbox',
+  'menuitem',
+  'menuitemcheckbox',
+  'menuitemradio',
+  'option',
+  'radio',
+  'row',
+  'rowheader',
+  'searchbox',
+  'separator',
+  'slider',
+  'spinbutton',
+  'textbox',
+])
+
+const CONCEPTLESS = new Set([
+  'body',
+  'br',
+  'details',
+  'dir',
+  'frame',
+  'iframe',
+  'label',
+  'mark',
+  'marquee',
+  'menu',
+  'meter',
+  'optgroup',
+  'pre',
+  'progress',
+  'ruby',
+])
+
+const FIXED_ROLES = new Map([
+  ['article', 'article'],
+  ['aside', 'complementary'],
+  ['blockquote', 'blockquote'],
+  ['button', 'button'],
+  ['caption', 'caption'],
+  ['figcaption', 'caption'],
+  ['legend', 'caption'],
+  ['code', 'code'],
+  ['datalist', 'listbox'],
+  ['del', 'deletion'],
+  ['s', 'deletion'],
+  ['dd', 'definition'],
+  ['dt', 'term'],
+  ['dfn', 'term'],
+  ['mark', 'mark'],
+  ['dialog', 'dialog'],
+  ['em', 'emphasis'],
+  ['figure', 'figure'],
+  ['form', 'form'],
+  ['hr', 'separator'],
+  ['html', 'document'],
+  ['ins', 'insertion'],
+  ['main', 'main'],
+  ['marquee', 'marquee'],
+  ['math', 'math'],
+  ['menu', 'list'],
+  ['meter', 'meter'],
+  ['nav', 'navigation'],
+  ['ul', 'list'],
+  ['ol', 'list'],
+  ['li', 'listitem'],
+  ['option', 'option'],
+  ['hgroup', 'group'],
+  ['optgroup', 'group'],
+  ['output', 'status'],
+  ['p', 'paragraph'],
+  ['progress', 'progressbar'],
+  ['search', 'search'],
+  ['strong', 'strong'],
+  ['sub', 'subscript'],
+  ['sup', 'superscript'],
+  ['svg', 'graphics-document'],
+  ['table', 'table'],
+  ['textarea', 'textbox'],
+  ['tr', 'row'],
+  ['td', 'cell'],
+  ['time', 'time'],
+  ['address', 'group'],
+  ['details', 'group'],
+  ['fieldset', 'group'],
+  ['h1', 'heading'],
+  ['h2', 'heading'],
+  ['h3', 'heading'],
+  ['h4', 'heading'],
+  ['h5', 'heading'],
+  ['h6', 'heading'],
+  ['tbody', 'rowgroup'],
+  ['tfoot', 'rowgroup'],
+  ['thead', 'rowgroup'],
+  ['b', 'generic'],
+  ['bdi', 'generic'],
+  ['bdo', 'generic'],
+  ['body', 'generic'],
+  ['data', 'generic'],
+  ['div', 'generic'],
+  ['i', 'generic'],
+  ['q', 'generic'],
+  ['samp', 'generic'],
+  ['small', 'generic'],
+  ['span', 'generic'],
+  ['u', 'generic'],
+  ['pre', 'generic'],
+  ['header', 'generic'],
+  ['footer', 'generic'],
+])
+
+const ROLELESS_INPUTS = new Set([
+  'color',
+  'date',
+  'datetime-local',
+  'file',
+  'hidden',
+  'month',
+  'password',
+  'time',
+  'week',
+])
+
+const INPUT_ROLES = new Map([
+  ['checkbox', 'checkbox'],
+  ['number', 'spinbutton'],
+  ['radio', 'radio'],
+  ['range', 'slider'],
+  ['button', 'button'],
+  ['image', 'button'],
+  ['reset', 'button'],
+  ['submit', 'button'],
+])
+
+const has = (element: ESTree.JSXOpeningElement, name: string) => attributeOf(element, name) !== undefined
+
+const named = (element: ESTree.JSXOpeningElement) =>
+  has(element, 'aria-labelledby') || has(element, 'aria-label') || has(element, 'title')
+
+function inputRole(element: ESTree.JSXOpeningElement): string | undefined {
+  const type = staticValue(attributeOf(element, 'type'))
+
+  if (type !== undefined && ROLELESS_INPUTS.has(type)) {
+    return undefined
+  }
+
+  const fixed = type === undefined ? undefined : INPUT_ROLES.get(type)
+
+  if (fixed) {
+    return fixed
+  }
+
+  if (type === 'search') {
+    return has(element, 'list') ? 'combobox' : 'searchbox'
+  }
+
+  return has(element, 'list') ? 'combobox' : 'textbox'
+}
+
+function imageRole(element: ESTree.JSXOpeningElement): string {
+  const alt = attributeOf(element, 'alt')
+
+  if (!alt) {
+    return 'img'
+  }
+
+  return (staticValue(alt) ?? '').trim() !== '' || named(element) ? 'img' : 'presentation'
+}
+
+function implicitRole(name: string, element: ESTree.JSXOpeningElement): string | undefined {
+  switch (name) {
+    case 'input':
+      return inputRole(element)
+    case 'a':
+    case 'area':
+    case 'link':
+      return has(element, 'href') ? 'link' : 'generic'
+    case 'img':
+      return imageRole(element)
+    case 'section':
+      return named(element) ? 'region' : 'generic'
+    case 'th':
+      return staticValue(attributeOf(element, 'scope')) === 'col' ? 'columnheader' : 'rowheader'
+    case 'select': {
+      const size = Number.parseInt(staticValue(attributeOf(element, 'size')) ?? '0', 10)
+
+      return !has(element, 'multiple') && size <= 1 ? 'combobox' : 'listbox'
+    }
+
+    case 'menuitem': {
+      const type = staticValue(attributeOf(element, 'type'))
+
+      return type === 'checkbox' ? 'menuitemcheckbox' : type === 'radio' ? 'menuitemradio' : 'menuitem'
+    }
+
+    default:
+      return FIXED_ROLES.get(name)
+  }
+}
+
+function noninteractive(name: string, element: ESTree.JSXOpeningElement): boolean {
+  if (name === 'header' || name === 'a' || name === 'area') {
+    return false
+  }
+
+  if (name === 'svg' || CONCEPTLESS.has(name)) {
+    return true
+  }
+
+  if (name === 'input') {
+    return staticValue(attributeOf(element, 'type')) === 'hidden'
+  }
+
+  const role = implicitRole(name, element)
+
+  return role !== undefined && !INTERACTIVE_IMPLICIT.has(role) && role !== 'toolbar'
+}
+
+const explicitRole = (element: ESTree.JSXOpeningElement) =>
+  (staticValue(attributeOf(element, 'role')) ?? '')
+    .split(/\s+/)
+    .find((role) => ARIA_ROLES.has(role) && !ABSTRACT_ROLES.has(role))
+
+export const useFocusableInteractive = defineRule({
+  meta: {
+    type: 'problem',
+    docs: { description: 'An element given an interactive role can take focus.' },
+    messages: {
+      focus:
+        'This element has an interactive role but cannot take focus, so a keyboard never reaches it: give it a tabindex, or use the HTML element that role stands for.',
+    },
+  },
+  createOnce(context) {
+    return {
+      JSXOpeningElement(node) {
+        const name = htmlName(node.name)
+
+        if (name === undefined || !noninteractive(name, node)) {
+          return
+        }
+
+        const role = explicitRole(node)
+
+        if (role !== undefined && FOCUSED_ROLES.has(role) && !has(node, 'tabindex') && !has(node, 'tabIndex')) {
+          context.report({ node, messageId: 'focus' })
+        }
+      },
+    }
+  },
+})

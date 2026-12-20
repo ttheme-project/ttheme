@@ -494,3 +494,266 @@ export const noFlatMapIdentity = defineRule({
     }
   },
 })
+
+const FUNCTIONS = new Set(['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression'])
+
+const FLOW_ROOTS = new Set([...FUNCTIONS, 'StaticBlock', 'Program', 'TSModuleBlock'])
+
+const VALUELESS_METHODS = new Set(['constructor', 'set'])
+
+function enclosingFunction(node: ESTree.Node): ESTree.Node | undefined {
+  let ancestor: ESTree.Node | null = node.parent
+
+  while (ancestor && !FLOW_ROOTS.has(ancestor.type)) {
+    ancestor = ancestor.parent
+  }
+
+  return ancestor && FUNCTIONS.has(ancestor.type) ? ancestor : undefined
+}
+
+const valueless = (fn: ESTree.Node) => {
+  const owner = fn.parent
+
+  if (owner?.type !== 'MethodDefinition' && owner?.type !== 'Property') {
+    return false
+  }
+
+  return owner.value === fn && VALUELESS_METHODS.has(owner.kind)
+}
+
+const returnsVoid = (fn: ESTree.Node) =>
+  (fn.type === 'FunctionDeclaration' || fn.type === 'FunctionExpression' || fn.type === 'ArrowFunctionExpression') &&
+  fn.returnType?.typeAnnotation.type === 'TSVoidKeyword'
+
+export const noVoidTypeReturn = defineRule({
+  meta: {
+    type: 'problem',
+    docs: { description: 'A function whose return type is void returns no value.' },
+    messages: {
+      value: 'This function returns void, so its caller ignores this value: return nothing, or change its return type.',
+    },
+  },
+  createOnce(context) {
+    return {
+      ReturnStatement(node) {
+        const value = node.argument
+
+        if (!value || (value.type === 'UnaryExpression' && value.operator === 'void')) {
+          return
+        }
+
+        const fn = enclosingFunction(node)
+
+        if (fn && !valueless(fn) && returnsVoid(fn)) {
+          context.report({ node, messageId: 'value' })
+        }
+      },
+    }
+  },
+})
+
+const CHAINED = new Set(['AssignmentExpression', 'ParenthesizedExpression'])
+
+function assignmentHome(node: ESTree.AssignmentExpression): ESTree.Node | undefined {
+  let top: ESTree.Node = node
+  let home: ESTree.Node | null = node.parent
+
+  while (home && CHAINED.has(home.type)) {
+    top = home
+    home = home.parent
+  }
+
+  while (home?.type === 'SequenceExpression') {
+    top = home
+    home = home.parent
+  }
+
+  if (!home || home.type === 'ExpressionStatement') {
+    return undefined
+  }
+
+  if (home.type === 'ForStatement') {
+    return home.test === top ? top : undefined
+  }
+
+  if (home.type === 'ArrowFunctionExpression' && home.body === top) {
+    return undefined
+  }
+
+  return top
+}
+
+export const noAssignInExpressions = defineRule({
+  meta: {
+    type: 'problem',
+    docs: { description: 'An assignment stands as a statement, not inside an expression.' },
+    messages: {
+      assign:
+        'This assignment sits inside an expression, where it reads as a comparison or hides a side effect: make it a statement of its own.',
+    },
+  },
+  createOnce(context) {
+    return {
+      AssignmentExpression(node) {
+        if (assignmentHome(node)) {
+          context.report({ node, messageId: 'assign' })
+        }
+      },
+    }
+  },
+})
+
+const RESTRICTED = new Set([
+  'AggregateError',
+  'Array',
+  'ArrayBuffer',
+  'Atomics',
+  'BigInt',
+  'BigInt64Array',
+  'BigUint64Array',
+  'Boolean',
+  'DataView',
+  'Date',
+  'Error',
+  'EvalError',
+  'FinalizationRegistry',
+  'Float32Array',
+  'Float64Array',
+  'Function',
+  'Infinity',
+  'Int16Array',
+  'Int32Array',
+  'Int8Array',
+  'Intl',
+  'JSON',
+  'Map',
+  'Math',
+  'NaN',
+  'Number',
+  'Object',
+  'Promise',
+  'Proxy',
+  'RangeError',
+  'ReferenceError',
+  'Reflect',
+  'RegExp',
+  'Set',
+  'SharedArrayBuffer',
+  'String',
+  'Symbol',
+  'SyntaxError',
+  'TypeError',
+  'URIError',
+  'Uint16Array',
+  'Uint32Array',
+  'Uint8Array',
+  'Uint8ClampedArray',
+  'WeakMap',
+  'WeakRef',
+  'WeakSet',
+  'constructor',
+  'decodeURI',
+  'decodeURIComponent',
+  'encodeURI',
+  'encodeURIComponent',
+  'escape',
+  'eval',
+  'globalThis',
+  'hasOwnProperty',
+  'isFinite',
+  'isNaN',
+  'isPrototypeOf',
+  'parseFloat',
+  'parseInt',
+  'propertyIsEnumerable',
+  'toLocaleString',
+  'toString',
+  'undefined',
+  'unescape',
+  'valueOf',
+])
+
+function bindings(pattern: ESTree.Node | null | undefined): ESTree.BindingIdentifier[] {
+  if (!pattern) {
+    return []
+  }
+
+  switch (pattern.type) {
+    case 'Identifier':
+      return [pattern]
+    case 'ObjectPattern':
+      return pattern.properties.flatMap((property) =>
+        bindings(property.type === 'RestElement' ? property.argument : property.value),
+      )
+    case 'ArrayPattern':
+      return pattern.elements.flatMap((element) => bindings(element))
+    case 'RestElement':
+      return bindings(pattern.argument)
+    case 'AssignmentPattern':
+      return bindings(pattern.left)
+    case 'TSParameterProperty':
+      return bindings(pattern.parameter)
+    default:
+      return []
+  }
+}
+
+const restricted = (
+  context: { report(report: { node: ESTree.Node; messageId: string }): void },
+  names: ESTree.BindingIdentifier[],
+) => {
+  for (const name of names) {
+    if (RESTRICTED.has(name.name)) {
+      context.report({ node: name, messageId: 'shadow' })
+    }
+  }
+}
+
+const functionNames = (node: ESTree.Function | ESTree.ArrowFunctionExpression) => [
+  ...(node.type !== 'ArrowFunctionExpression' && node.id ? [node.id] : []),
+  ...node.params.flatMap((param) => bindings(param)),
+]
+
+export const noShadowRestrictedNames = defineRule({
+  meta: {
+    type: 'problem',
+    docs: { description: 'No binding takes the name of a JavaScript language global.' },
+    messages: {
+      shadow: 'This name belongs to a JavaScript global, which it hides here: give it a name of its own.',
+    },
+  },
+  createOnce(context) {
+    return {
+      VariableDeclarator(node) {
+        restricted(context, bindings(node.id))
+      },
+      FunctionDeclaration(node) {
+        restricted(context, functionNames(node))
+      },
+      FunctionExpression(node) {
+        restricted(context, functionNames(node))
+      },
+      ArrowFunctionExpression(node) {
+        restricted(context, functionNames(node))
+      },
+      ClassDeclaration(node) {
+        restricted(context, node.id ? [node.id] : [])
+      },
+      ClassExpression(node) {
+        restricted(context, node.id ? [node.id] : [])
+      },
+      CatchClause(node) {
+        restricted(context, bindings(node.param))
+      },
+      ImportSpecifier(node) {
+        restricted(context, [node.local])
+      },
+      ImportDefaultSpecifier(node) {
+        restricted(context, [node.local])
+      },
+      ImportNamespaceSpecifier(node) {
+        restricted(context, [node.local])
+      },
+    }
+  },
+})

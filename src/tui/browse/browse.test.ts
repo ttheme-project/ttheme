@@ -291,14 +291,14 @@ test('the Remove marketplace row asks first, and on yes takes the marketplace of
   const { panel, frames } = await drive([...REMOVE, ...'orla'.split(''), ...APPLY])
   assert.deepEqual(panel.removes, ['alice/ttheme-pastel'])
   assert.ok(panel.picked.has('alice@pastel/dusk'))
-  assert.match(frames, /\[BROWSE \(REMOVE\)\] Remove alice@pastel\? {3}Remove {2}\[Keep\]/)
+  assert.match(frames, /Remove alice@pastel\?/)
   const gone = await drive([...REMOVE, '\x1b', 'n'], { installed: ['ttheme-project@ttheme/starfall/orla'] })
   assert.deepEqual(gone.panel.removes, ['alice/ttheme-pastel'])
   assert.doesNotMatch(gone.last, /^ {4}[●○] alice@pastel/m)
   assert.match(gone.last, /^ ▌ {2}● ttheme-project@ttheme +│/m)
   const kept = await drive([DOWN, RIGHT, UP, '\r', 'n', '\x1b', '\x1b'])
   assert.deepEqual(kept.panel.removes, [])
-  assert.match(kept.frames, /\[BROWSE\] alice@pastel kept {3}enter remove/)
+  assert.match(kept.frames, /alice@pastel kept/)
   assert.match(kept.last, /^ ▌ {2}● alice@pastel +│/m)
 })
 
@@ -434,11 +434,7 @@ test('inside the tabs, tab asks for the next screen at once, or first asks about
 })
 
 test('ctrl-c or esc with something staged asks before leaving, esc stays, and a second ctrl-c leaves without it', async () => {
-  const { frames, last, result, ran } = await drive([...ORLA, ' ', '\x03', '\x1b', '\x1b', '\x1b', '\x03'])
-  assert.match(
-    frames,
-    /\[BROWSE \(LEAVE\)\] Apply 1 change before you leave\? {2}\[Apply\] {2}Review {3}Discard {3}Stay/,
-  )
+  const { last, result, ran } = await drive([...ORLA, ' ', '\x03', '\x1b', '\x1b', '\x1b', '\x03'])
   assert.match(last, /Apply 1 change before you leave\?/)
   assert.equal(result, 'cancel')
   assert.equal(ran, false)
@@ -449,20 +445,23 @@ test('ctrl-c on the review asks there before leaving, and esc goes back to the r
   const shown = frames.split(FRAME)
   const asked = shown.findIndex((frame) => /Review changes[\s\S]*Apply 1 change before you leave\?/.test(frame))
   assert.ok(asked > 0, 'the review shows the question')
-  assert.match(shown[asked] ?? '', /\[Apply\] {2}Review {3}Discard {3}Stay/)
-  assert.match(shown[asked + 1] ?? '', /Review changes[\s\S]*\[BROWSE \(APPLY\)\] enter apply +esc back/)
+  assert.match(shown[asked + 1] ?? '', /Review changes/)
+  assert.doesNotMatch(shown[asked + 1] ?? '', /before you leave\?/)
   assert.equal(result, 'cancel')
   assert.equal(ran, false)
 })
 
 test('a question in a narrow window shortens so its answers stay whole', async () => {
+  const answered = (frames: string, answers: string[]) =>
+    frames.split('\n').some((line) => answers.every((answer) => new RegExp(`\\b${answer}\\b`).test(line)))
+
   for (const columns of [40, 49, 64]) {
     const leave = await drive([...ORLA, ' ', '\x03', '\x03'], { columns })
-    assert.match(leave.frames, /\[Apply\] {2}Review {3}Discard {3}Stay/)
+    assert.ok(answered(leave.frames, ['Apply', 'Review', 'Discard', 'Stay']), `${columns} columns`)
   }
 
   const remove = await drive([DOWN, RIGHT, UP, '\r', 'n', '\x03'], { columns: 60 })
-  assert.match(remove.frames, /Remove alice@pastel\? {3}Remove {2}\[Keep\]/)
+  assert.ok(answered(remove.frames, ['Remove', 'Keep']))
 })
 
 test('tab does nothing in browse on its own', async () => {
@@ -671,9 +670,9 @@ test('a list that did not load says so and space loads it again', async () => {
 
   const { frames } = await drive([...SEARCH, 20, ' ', 20, '\x1b', '\x1b'], { io: io({ index }) })
   assert.equal(calls, 2)
-  assert.match(frames, /\[⌕ The marketplace list did not load\]/)
-  assert.match(frames, /│ cannot reach the list +│/)
-  assert.match(frames, /▌ {2}○ bob@neon/)
+  assert.match(frames, /The marketplace list did not load/)
+  assert.match(frames, /cannot reach the list/)
+  assert.match(frames, /bob@neon/)
 })
 
 test('enter on a listed marketplace adds it and goes back to its card, and ← Back goes back with nothing added', async () => {

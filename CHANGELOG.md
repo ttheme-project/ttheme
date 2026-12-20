@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### ttheme works in Tecolot! Plus a canary channel and palettes by full name from any marketplace (ﾉ>ω<)ﾉ
+
+Tecolot gets ttheme's own themes for Light Mode and Dark Mode, so its new tabs open on your default palette and every tab changes as in any other terminal. In this release:
+
+- Tecolot opens new tabs on your default palette and follows the Mac's appearance under `system`
+- `npx ttheme@canary init` follows the newest build of main
+- `ttheme add` takes a palette by its full name from any marketplace, added or not
+
+Plus `ttheme off` gives Tecolot's tabs back the themes your profile picked.
+
+#### New in this release
+
+- **Tecolot:** `init` writes the themes `ttheme light` and `ttheme dark`; once a profile picks them, new tabs open on your default palette, `ttheme use`, pins and the bare `ttheme` change a tab, and `system` follows the Mac's appearance.
+- **Canary:** `npx ttheme@canary init` installs the newest build of main and keeps updating from canary until `npx ttheme@latest init` brings it back to the weekly release.
+- **Add:** `ttheme add alice@pastel/dusk` installs a palette by its full name from any marketplace the index lists, even one you never added, without adding that marketplace.
+
+#### All changes
+
 - ttheme works in Tecolot: `init` writes the Tecolot themes `ttheme light` and `ttheme dark`, your default palette for Light Mode and for Dark Mode, and one theme for each palette in each mode, so once Tecolot restarts and a profile picks `ttheme light` for Light Mode and `ttheme dark` for Dark Mode a new tab opens on the default. `ttheme use`, pins and the bare `ttheme` change a tab as in any other terminal, and the tab follows focus. `system` follows the Mac's appearance there: Tecolot switches new tabs, and tabs you never painted, between the two themes itself, and ttheme repaints the rest right away. Tecolot reads its themes only when it starts, so `ttheme default` and a switch between light, dark and system reach its new tabs once it restarts, and `ttheme default` says so. `ttheme off` gives every open tab the themes your profile picked before ttheme's, and new tabs open on them once Tecolot restarts. A tab using another palette gets it back right after a switch of the Mac's appearance, which puts Tecolot's theme back on every tab.
 - `npx ttheme@canary init` installs the newest build of main, and it keeps updating from canary until `npx ttheme@latest init` brings it back to the weekly release
 - `ttheme add alice@pastel/dusk` takes a palette by its full name from any marketplace the index lists, even one you never added, and installs just that palette without adding the marketplace

@@ -4,6 +4,7 @@ bin/
 .DS_Store
 mise.local.toml
 site/public/
+site/.dev/
 site/assets.json
 site/marketplaces.json
 site/repo.json

@@ -38,6 +38,7 @@ try {
           '@/commons.json': [join(stand, 'commons.json')],
           '@/commands.json': [join(stand, 'commands.json')],
           '@/*': [join(SITE, '*')],
+          '@dist/*': [join(SITE, '..', 'dist', '*')],
         },
       },
     }),

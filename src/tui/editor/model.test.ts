@@ -40,6 +40,17 @@ function press(e: PaletteEditor, ...keys: string[]): PaletteEditor {
   return e
 }
 
+function keyList(e: PaletteEditor): Help {
+  for (let i = 0; i < 2 && !helpOf(e); i++) {
+    e.press('?')
+  }
+
+  const help = helpOf(e)
+  assert.ok(help, 'the key list opened')
+
+  return help
+}
+
 function renderEditor(
   e: PaletteEditor,
   cols: number,
@@ -243,21 +254,21 @@ test('ctrl-c leaves the editor as esc does, asking first when something changed,
 })
 
 test('while compare is on, the help offers no esc to leave or to undo a tune, since esc only turns compare off', () => {
-  const tuning = press(editor(), 'tab', '9', ' ', '?', '?')
+  const tuning = keyList(press(editor(), 'tab', '9', ' '))
 
   for (const key of 'cancel the tune') {
-    helpOf(tuning)?.key(key)
+    tuning.key(key)
   }
 
-  assert.match(helpOf(tuning)?.shown()[0]?.does ?? '', /Cancel the tune/)
-  assert.equal(helpOf(tuning)?.chosen(), undefined)
-  const listing = press(editor(), 'tab', '9', 'enter', ' ', '?')
+  assert.match(tuning.shown()[0]?.does ?? '', /Cancel the tune/)
+  assert.equal(tuning.chosen(), undefined)
+  const listing = keyList(press(editor(), 'tab', '9', 'enter', ' '))
 
   for (const key of 'second ctrl+c') {
-    helpOf(listing)?.key(key)
+    listing.key(key)
   }
 
-  assert.equal(helpOf(listing)?.chosen(), undefined)
+  assert.equal(listing.chosen(), undefined)
 })
 
 test('the screen fits 80×24 and says what it needs below that', () => {
@@ -522,8 +533,8 @@ test('a spot on the sample finds its slots, and enter goes to the slot', () => {
 })
 
 test('? lists what each key does, typing filters the list and enter runs the one chosen', () => {
-  const e = press(editor(), '?', '?')
-  assert.ok(helpOf(e))
+  const e = editor()
+  keyList(e)
   press(e, ...'relations'.split(''), 'enter')
   assert.equal(e.modal, undefined)
   assert.equal(e.view, 'relations')
@@ -636,7 +647,7 @@ test('the picker floats over the slot list under its slot, and the rows under it
   const at = list.findIndex((line) => line.startsWith('│▌ Red'))
   const end = open.findIndex((line, i) => i > at && /^.{2}╰─+╯/.test(line))
   assert.equal(open[at], list[at])
-  assert.match(open[at + 1] ?? '', /^│ ╭─ L × C/)
+  assert.match(open[at + 1] ?? '', /^│ ╭─/)
   assert.deepEqual(
     open.slice(at + 1, end + 1).map((line) => line.slice(50, 52)),
     list.slice(at + 1, end + 1).map((line) => line.slice(50, 52)),

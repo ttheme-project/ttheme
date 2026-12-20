@@ -1,7 +1,7 @@
 # Marketplaces
 
-Palettes come from marketplaces: the built-in one, and any GitHub repository
-someone publishes.
+Add palettes other fans made, from the built-in marketplace or anyone's, and
+keep them up to date.
 
 ## What a Marketplace Is
 

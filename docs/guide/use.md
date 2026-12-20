@@ -112,7 +112,8 @@ ttheme unpin            # this folder's pin, or choose which
 ttheme unpin ssh:teal
 ```
 
-A pin can carry its own picture too.
+To give a pin its own picture, move along the panel's **Pictures** row with `,`
+and `.` before `enter`.
 
 ## Presets for Home and Away
 
@@ -134,7 +135,7 @@ pictures.
 
 In a palette's panel, **Search picture** (or `f`) opens find.
 
-- find searches danbooru, konachan and yande.re for the character.
+- find looks up art of the character for you.
 - `enter` on a thumbnail tries the picture on, and `enter` again installs it.
 - You can also drop or paste a picture file, a link or a screenshot.
 

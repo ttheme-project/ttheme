@@ -62,8 +62,9 @@ ttheme check --fix hatsune-miku   # colors that pass, saved as its tuning (or in
 
 ## With a Coding Agent
 
-The `ttheme-palette` skill lets a coding agent such as Claude Code research a
-character, measure its colors on official art and install the palette.
+Ask a coding agent such as Claude Code for a character's palette, and the
+`ttheme-palette` skill researches the character, measures its colors and
+installs the palette.
 
 ```sh
 npx skills add ttheme-project/ttheme   # the same skill, for Claude Code, Codex, Cline and others
@@ -76,8 +77,8 @@ browser. Export a palette as a `.toml`, a share link or a marketplace.
 
 ## Share a Link
 
-`ttheme share` turns palettes into a link and a QR code. The link carries the
-palettes themselves, pictures included, and `ttheme add` installs them anywhere.
+Send your palettes to anyone as a link. The link carries the palettes
+themselves, pictures included, and `ttheme add` installs them anywhere.
 
 ```sh
 ttheme share ayanami-rei                      # one palette

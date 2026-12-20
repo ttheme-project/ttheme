@@ -16,11 +16,11 @@ import { TerminalList } from './terminal-list'
 const STEPS = [
   {
     title: 'Install',
-    text: 'All it needs is Node 22+ and zsh. It shows you every file first and asks before it touches anything.',
+    text: 'You need Node 22+ and zsh. It shows you every file first and asks before it changes anything.',
   },
   {
     title: 'Browse',
-    text: 'Wander through Browse and bring home more characters.',
+    text: 'Find more characters in Browse and add them.',
     command: 'ttheme',
   },
 ]
@@ -77,7 +77,7 @@ export function Home({
               class="mx-auto grid w-[min(1280px,calc(100%-40px))] grid-cols-[minmax(0,1fr)] gap-12 py-12 lead-stacked:gap-4 lead-stacked:pt-18"
             >
               <h2 id="features" class="font-display text-display-lg font-black">
-                Little things that make it yours
+                Everything you can do with ttheme
               </h2>
               <FeatureTour cast={cast} stickers={stickers} />
             </section>
@@ -89,7 +89,7 @@ export function Home({
 
           <section aria-labelledby="install" class="grid gap-6 py-12">
             <h2 id="install" class="font-display text-display-lg font-black">
-              Three little steps
+              Get started in three steps
             </h2>
             <ol class="grid grid-cols-3 rounded-3xl border bg-card shadow-sm max-[1080px]:grid-cols-1">
               {STEPS.map((step, index) => (
@@ -97,7 +97,7 @@ export function Home({
                   {step.command ? <CommandRow command={step.command} /> : <InitRow />}
                 </Step>
               ))}
-              <Step number={3} title="Use" text="Just this tab. The others keep their own friends.">
+              <Step number={3} title="Use" text="Change this tab's palette. Your other tabs keep theirs.">
                 <div data-lead-use class="contents">
                   <LeadUse theme={theme} />
                 </div>

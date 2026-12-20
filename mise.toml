@@ -30,8 +30,8 @@ description = "typecheck with bun check, which reports what tsc from TypeScript 
 run = "bun check"
 
 [tasks.lint]
-description = "bun lint with every rule .oxlintrc.json turns on, the vendored anti-slop rules and, over src/ and tests/, the rules that read types among them, then biome lint for the few rules bun lint has no equal of and for Markdown and JSON"
-run = "bun lint && biome lint"
+description = "bun lint with every rule .oxlintrc.json turns on, the vendored anti-slop rules and, over src/ and tests/, the rules that read types among them, then bun lint over the JSON and the Markdown of docs/, README.md and CONTRIBUTING.md with eslint.docs.config.ts, the ESLint config those languages need"
+run = "bun lint && bun lint --config eslint.docs.config.ts"
 
 [tasks.fmt]
 description = "bun fmt --check: the layout and import order bunfig.toml's [fmt] sets"
@@ -220,7 +220,7 @@ echo "bin:check ok"
 [tasks.tui]
 description = "compare every TUI screen against tests/screens/, or only the scenarios named; --update rewrites them from what the TUIs draw now — `mise run tui [--update] theme-edit 'browse-*'`"
 depends = ["build", "bin:build"]
-sources = ["**/*", "!tests/failures.tsv", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!tests/parity/**", "!tests/compat/**", "!AGENTS.md", "!CHANGELOG.md", "!CONTRIBUTING.md", "!README.md", "!SECURITY.md", "!.agents/**", "!.githooks/**", "!shell/check.zsh", "!tools/**", "!.oxlintrc.json", "!biome.json"]
+sources = ["**/*", "!tests/failures.tsv", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!tests/parity/**", "!tests/compat/**", "!AGENTS.md", "!CHANGELOG.md", "!CONTRIBUTING.md", "!README.md", "!SECURITY.md", "!.agents/**", "!.githooks/**", "!shell/check.zsh", "!tools/**", "!.oxlintrc.json", "!eslint.docs.config.ts"]
 run = "zsh tests/tui.zsh"
 
 [tasks.look]
@@ -248,7 +248,7 @@ run = "zsh tests/trace.zsh"
 description = "walk every journey in a model of each terminal, hold every terminal, Ghostty included, to the spec journeys.ts states, and the misses to tests/parity/facts.tsv and gaps.tsv; given none of its flags and off CI, it walks only the walks the reach map parity:record writes says a change can reach, takes the rest of their journeys' facts from facts.tsv, and walks everything where the map cannot tell; --shard k/N walks the kth of N shares of every walk, split on the walk times --balance names into shares of about the same time, each terminal's lanes of the --slots N lanes as many as its share of the time takes, and fails unless it walked exactly its share and the N shares hold every walk once, and --times writes the time each walk took — `mise run parity [--all] [--update] [--only <terminal,…>] [--journey <id,…>] [--show <journey.label>] [-v] [--slots N] [--shard k/N] [--balance <tsv>] [--times <tsv>]`"
 depends = ["build", "bin:build"]
 wait_for = ["lint", "check", "test", "shell:check", "bin:check", "tui"]
-sources = ["**/*", "!tests/failures.tsv", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!tests/screens/**", "!AGENTS.md", "!CHANGELOG.md", "!CONTRIBUTING.md", "!README.md", "!SECURITY.md", "!.agents/**", "!.githooks/**", "!shell/check.zsh", "!tools/**", "!.oxlintrc.json", "!biome.json"]
+sources = ["**/*", "!tests/failures.tsv", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!tests/screens/**", "!AGENTS.md", "!CHANGELOG.md", "!CONTRIBUTING.md", "!README.md", "!SECURITY.md", "!.agents/**", "!.githooks/**", "!shell/check.zsh", "!tools/**", "!.oxlintrc.json", "!eslint.docs.config.ts"]
 run = "zsh tests/parity/one.zsh bun tests/parity/run.ts"
 
 [tasks."parity:record"]
@@ -259,7 +259,7 @@ run = "zsh tests/parity/one.zsh zsh tests/parity/record.zsh"
 [tasks.costs]
 description = "the cost ratchet: what each action costs in the parity model of each terminal — the CLI runs it starts, the reload signals and profile switches it sends, the files it writes and the entries it makes in the folders the terminal watches — against tests/costs.tsv: more fails as a regression, fewer fails until --update locks it in — `mise run costs [--update] [--only <terminal,…>] [--show]`"
 depends = ["build", "bin:build"]
-sources = ["**/*", "!tests/failures.tsv", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!tests/screens/**", "!AGENTS.md", "!CHANGELOG.md", "!CONTRIBUTING.md", "!README.md", "!SECURITY.md", "!.agents/**", "!.githooks/**", "!shell/check.zsh", "!tools/**", "!.oxlintrc.json", "!biome.json"]
+sources = ["**/*", "!tests/failures.tsv", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!tests/screens/**", "!AGENTS.md", "!CHANGELOG.md", "!CONTRIBUTING.md", "!README.md", "!SECURITY.md", "!.agents/**", "!.githooks/**", "!shell/check.zsh", "!tools/**", "!.oxlintrc.json", "!eslint.docs.config.ts"]
 run = "bun tests/costs.ts"
 
 [tasks.walk]

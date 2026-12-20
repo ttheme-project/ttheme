@@ -870,7 +870,7 @@ const cards: Card[] = [
     body: async () =>
       page(
         col(`
-        ${cell('DocsNotice over a page’s head, inside the docs’ page card', `<div class="grid gap-6 rounded-3xl border border-border bg-card p-8 shadow-md">${await parts.DocsNotice({ path: '/docs/guide/use' })}${await parts.PageHead({ trail: [{ label: 'Guide', safeIcon: icon('Signpost', 'size-3.5') }], title: 'How to Use ttheme', safeLede: 'Try palettes on, pin them to folders, switch light and dark and add pictures.' })}</div>`)}`),
+        ${cell('DocsNotice over a page’s head, inside the docs’ page card', `<div class="grid gap-6 rounded-3xl border border-border bg-card p-8 shadow-md">${await parts.DocsNotice({ path: '/docs/guide/use' })}${await parts.PageHead({ trail: [{ label: 'Guide', safeIcon: icon('Signpost', 'size-3.5') }], title: 'How to Use ttheme', safeLede: 'Everything you do with ttheme day to day happens on one screen: try palettes on, give each tab, folder, repository or ssh host its own, keep presets for different setups, switch light and dark, and set a picture behind your text.' })}</div>`)}`),
       ),
   },
   {
@@ -879,7 +879,7 @@ const cards: Card[] = [
     body: async () =>
       page(
         col(`
-        ${cell('PageHead with a trail (docs: the group, with its icon)', await parts.PageHead({ trail: [{ label: 'Reference', safeIcon: icon('Library', 'size-3.5') }], title: 'Terminal Support', safeLede: 'What each terminal shows, and what it cannot.' }))}
+        ${cell('PageHead with a trail (docs: the group, with its icon)', await parts.PageHead({ trail: [{ label: 'Reference', safeIcon: icon('Library', 'size-3.5') }], title: 'Terminal Support', safeLede: 'ttheme works where you already type: one <code>init</code> wires every terminal you pick, and each tab repaints only itself.' }))}
         ${cell('PageHead alone (Credits, the 404s)', await parts.PageHead({ title: 'Credits', safeLede: 'Where the pictures on this site come from.' }))}
         ${cell('Crumbs with links (a work’s page)', await parts.Crumbs({ trail: [{ label: 'Browse', href: '#' }, { label: 'Works' }] }))}`),
       ),

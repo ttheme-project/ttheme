@@ -20,63 +20,63 @@ export const TOUR: readonly TourStop[] = [
   {
     id: 'tab',
     title: 'A different one per tab',
-    text: 'Every tab wears its own palette. `ttheme use` changes this tab and leaves the others as they are.',
+    text: 'Every tab wears its own palette.',
     command: 'ttheme use',
     window: 'ttheme / per tab',
   },
   {
     id: 'tui',
     title: 'One screen for all of it',
-    text: 'Run `ttheme` and Preview, Browse and Config open as tabs: pick, try on and tune with the arrow keys, no flags to learn.',
+    text: 'Preview, Browse and Config on one screen.',
     command: 'ttheme',
     window: 'ttheme / Browse',
   },
   {
     id: 'check',
     title: 'Pretty, and easy to read',
-    text: 'Every palette is checked against WCAG contrast: 7:1 for text, 4.5:1 for each accent and the cursor. Where a color falls short, `ttheme check` suggests one that passes.',
+    text: 'WCAG contrast: 7:1 for text, 4.5:1 for accents and the cursor.',
     command: 'ttheme check --fix',
     window: 'ttheme / check',
   },
   {
     id: 'picture',
     title: 'A picture that fits',
-    text: 'Search danbooru, konachan and yande.re for your character from inside ttheme, then cut it out, tint it into the palette and set how strongly it shows.',
+    text: 'Find your character on danbooru, konachan and yande.re, then cut and tint it.',
     command: 'ttheme',
     window: 'ttheme / Preview',
   },
   {
     id: 'pin',
     title: 'Each project in its own colors',
-    text: '`ttheme pin` ties a palette, and a picture, to a repository, a folder or an ssh host. cd in and it shows; leave and the tab goes back.',
+    text: 'A palette per folder, repository or ssh host.',
     command: 'ttheme pin',
     window: 'ttheme / pins',
   },
   {
     id: 'preset',
     title: 'A preset for every setup',
-    text: 'A preset keeps its own settings, pins and default palette, and `ttheme preset` switches every tab to one at once.',
+    text: 'Switch every tab to a whole setup at once.',
     command: 'ttheme preset work',
     window: 'ttheme / Config',
   },
   {
     id: 'share',
     title: 'Send it as a link',
-    text: '`ttheme share` turns your palettes into a link and a QR code, and `ttheme add` installs them on any machine, pictures included.',
+    text: 'A link and a QR code, pictures included.',
     command: 'ttheme share',
     window: 'ttheme / share',
   },
   {
     id: 'market',
     title: 'Publish a marketplace',
-    text: 'Put your palettes in a GitHub repository and anyone can add the whole set with one command. Browse finds marketplaces on GitHub too.',
+    text: 'A GitHub repository anyone adds with one command.',
     command: 'ttheme marketplace add alice/ttheme-pastel',
     window: 'ttheme / marketplace',
   },
   {
     id: 'terminals',
     title: 'Works where you already type',
-    text: 'One `ttheme init` wires every terminal you pick, from Ghostty to foot, and the palette keeps finding new places to live.',
+    text: 'Fourteen terminals today, and more places to come.',
     command: 'npx ttheme init',
     window: 'ttheme / init',
   },
@@ -207,13 +207,7 @@ function checkLines(theme: Theme): Line[] {
     return [`${ok ? '«2»✓' : '«3»△'}«» ${padded(rule.label, 30)}«b»${value.toFixed(2)}:1«»  «8»needs ${rule.min}:1`]
   })
 
-  return linesOf([
-    `${PROMPT}ttheme check ${theme.name}`,
-    ...rows,
-    '',
-    '«8»A color under its floor gets one that passes:',
-    `${PROMPT}ttheme check --fix`,
-  ])
+  return linesOf([`${PROMPT}ttheme check ${theme.name}`, ...rows])
 }
 
 function pictureLines(edge: Edge, strength: number): Line[] {
@@ -225,9 +219,6 @@ function pictureLines(edge: Edge, strength: number): Line[] {
     ` «8»edge      «b»${edge}`,
     ' «8»tint      «»cursor',
     ` «8»strength  «b»${strength}`,
-    '',
-    ' «8»the artist and the post',
-    ' «8»travel with the picture',
   ])
 }
 
@@ -249,8 +240,6 @@ function pinLines(cast: readonly Theme[], place: Place): Line[] {
     `«2»${here} «B5»❯ «»ttheme pins`,
     '~/',
     ...tree,
-    '',
-    '«8»Leave and the tab goes back.',
   ])
 }
 
@@ -311,13 +300,7 @@ function terminalLines(): Line[] {
     `  ${names.slice(row * PER_ROW, row * PER_ROW + PER_ROW).join('')}`.trimEnd(),
   )
 
-  return linesOf([
-    `${PROMPT}npx ttheme init`,
-    'Which terminals should ttheme wire?',
-    ...rows,
-    '«8»It shows every file it will change',
-    '«8»and writes nothing until you confirm.',
-  ])
+  return linesOf([`${PROMPT}npx ttheme init`, 'Which terminals should ttheme wire?', ...rows])
 }
 
 export function tourLines(stop: Stop, theme: Theme, cast: readonly Theme[], state: TourState): Line[] {

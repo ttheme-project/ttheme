@@ -52,5 +52,4 @@ step "profile hook" profile_hook
 step "mise trust" mise trust --quiet mise.toml
 step "mise install" mise install --yes
 step "bun install" bun install --frozen-lockfile
-step "site bun install" bun install --frozen-lockfile --cwd site
 step "git hooks" git config core.hooksPath .githooks

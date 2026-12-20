@@ -19,16 +19,6 @@ updates:
     groups:
       dependencies:
         update-types: ["minor", "patch"]
-
-  - package-ecosystem: bun
-    directory: /site
-    schedule:
-      interval: weekly
-    cooldown:
-      default-days: 7
-    groups:
-      site:
-        update-types: ["minor", "patch"]
     ignore:
       - dependency-name: elysia
         versions: [">=2.0.0-exp.0 <2.0.0"]

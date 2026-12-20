@@ -3,6 +3,6 @@
   "framework": null,
   "git": { "deploymentEnabled": { "**": false, "main": true } },
   "bunVersion": "1.4.x",
-  "installCommand": "bun install --frozen-lockfile",
-  "buildCommand": "cd .. && bun install --frozen-lockfile && TTHEME_BUILD_OFFICIAL=fetch bun src/bin.ts build && cd site && (timeout 150 bun build.ts || timeout 150 bun build.ts)"
+  "installCommand": "cd .. && bun install --frozen-lockfile",
+  "buildCommand": "cd .. && TTHEME_BUILD_OFFICIAL=fetch bun src/bin.ts build && cd site && (timeout 150 bun build.ts || timeout 150 bun build.ts)"
 }

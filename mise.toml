@@ -20,8 +20,8 @@ description = "emit themes for every terminal ttheme wires into dist/"
 run = "bun src/bin.ts build"
 
 [tasks.test]
-description = "unit tests, including the site's, whose packages site:install puts in first and whose built-in palettes and works build writes into dist/ first: TTHEME_WORKERS workers, one per core unless the caller shares them out, each file with modules of its own and a temp dir tests/reset.ts makes and removes, in an order bunfig.toml shuffles and prints the seed of (`mise run test -- --seed=N` replays it); each test has 60 s, a bound for a hang and never a speed check, which a busy CI runner would fail at random"
-depends = ["site:install", "build"]
+description = "unit tests, including the site's, whose packages install puts in first and whose built-in palettes and works build writes into dist/ first: TTHEME_WORKERS workers, one per core unless the caller shares them out, each file with modules of its own and a temp dir tests/reset.ts makes and removes, in an order bunfig.toml shuffles and prints the seed of (`mise run test -- --seed=N` replays it); each test has 60 s, a bound for a hang and never a speed check, which a busy CI runner would fail at random"
+depends = ["install", "build"]
 sources = ["**/*", "!tests/failures.tsv", "!**/node_modules/**", "!.git/**", "!.claude/worktrees/**", "!**/.DS_Store", "!tests/screens/**"]
 run = "zsh tests/temp.zsh bun test --timeout 60000 --parallel=${TTHEME_WORKERS:-$(getconf _NPROCESSORS_ONLN)} --isolate=modules"
 
@@ -274,13 +274,15 @@ run = "zsh tests/compat.zsh"
 
 [tasks."site:dev"]
 description = "the showcase site on http://localhost:3000 (PORT moves it), rebuilt and reloaded on every change, over the official marketplace's palettes as Vercel builds it, so it needs the network to start"
+depends = ["install"]
 dir = "{{config_root}}/site"
-run = "TTHEME_BUILD_OFFICIAL=fetch bun ../src/bin.ts build && bun install && bun --watch dev.ts"
+run = "TTHEME_BUILD_OFFICIAL=fetch bun ../src/bin.ts build && bun --watch dev.ts"
 
 [tasks."site:build"]
 description = "build the showcase site's assets into site/public as Vercel does, over the official marketplace's palettes, then typecheck its server and browser code and scan it for XSS"
+depends = ["install"]
 dir = "{{config_root}}/site"
-run = "TTHEME_BUILD_OFFICIAL=fetch bun ../src/bin.ts build && bun install --frozen-lockfile && bun build.ts && ./node_modules/.bin/tsc --noEmit -p . && ./node_modules/.bin/tsc --noEmit -p client && ./node_modules/.bin/xss-scan && ./node_modules/.bin/xss-scan --cwd client -p tsconfig.json"
+run = "TTHEME_BUILD_OFFICIAL=fetch bun ../src/bin.ts build && bun build.ts && ./node_modules/.bin/tsc --noEmit -p . && ./node_modules/.bin/tsc --noEmit -p client && ./node_modules/.bin/xss-scan && ./node_modules/.bin/xss-scan --cwd client -p tsconfig.json"
 
 [tasks."site:design-system"]
 description = "rebuild the Design System artifact's derived files from the site's own build into tools/design-system/out/project: the stylesheet, the fonts, tokens.json resolved in Chrome and every card's preview rendered by the site's components; `-- --shots` screenshots each card, card names limit the previews"
@@ -288,16 +290,15 @@ dir = "{{config_root}}/site"
 depends = ["site:build"]
 run = "bun ../tools/design-system/build.ts"
 
-[tasks."site:install"]
-description = "install the showcase site's packages, once for every task that needs them: bun test runs the site's tests too, so a test task beside site:check no longer races its install"
+[tasks.install]
+description = "install every package of the workspace, the cli's and the site's, from the one bun.lock, once for every task that needs them: bun test runs the site's tests too, so a test task beside site:check never races an install"
 hide = true
-dir = "{{config_root}}/site"
 run = "bun install --frozen-lockfile"
 
 [tasks."site:check"]
 description = "typecheck the showcase site's server and browser code and run xss-scan over both as site:build does, without building it: the files its build writes, assets.json, marketplaces.json, commands.json, repo.json, contributors.json and art.json, are typed from stand-ins in a temp dir, so it needs no network and writes nothing into site/; it reads dist/builtin.json and dist/commons.json, so build writes them first"
 dir = "{{config_root}}/site"
-depends = ["site:install", "build"]
+depends = ["install", "build"]
 sources = ["**/*", "!node_modules/**", "!**/.DS_Store", "../src/**", "!../src/**/*.test.ts", "../docs/**", "../dist/**", "../package.json", "../bun.lock", "../tsconfig.json"]
 run = "bun check.ts && ./node_modules/.bin/xss-scan && ./node_modules/.bin/xss-scan --cwd client -p tsconfig.json"
 
@@ -415,7 +416,7 @@ run = "zsh tests/commits.zsh"
 
 [tasks."ci:build"]
 hide = true
-depends = ["build", "bin:build", "site:install"]
+depends = ["build", "bin:build", "install"]
 
 [tasks."ci:all"]
 hide = true

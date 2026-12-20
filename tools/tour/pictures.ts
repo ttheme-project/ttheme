@@ -1,19 +1,18 @@
-import { join } from 'node:path'
 import { STICKER_CREDITS } from '../../site/lib/lead-cast.ts'
 import { toneFor } from '../../src/core/backdrop-tone.ts'
 import type { Rgba } from '../../src/core/png.ts'
 import { installBackdrop } from '../../src/pictures/backdrop.ts'
 import { colorsOf, type Original } from '../../src/pictures/store.ts'
-import { find, readPackaged } from '../../src/store/available.ts'
-import { dataHome } from '../../src/store/paths.ts'
+import { find, readAvailable } from '../../src/store/available.ts'
+import { homesOf } from '../../src/store/paths.ts'
 
 const WINDOW = { width: 1600, height: 900 }
 
 const STICKER = { width: 141, height: 76 }
 
-const [share = '', ...names] = process.argv.slice(2)
-const palettes = readPackaged(join(import.meta.dir, '..', '..')).builtin.palettes
-const home = dataHome({ XDG_DATA_HOME: share })
+const names = process.argv.slice(2)
+const homes = homesOf()
+const { palettes } = readAvailable(homes)
 
 function figure(): Rgba {
   const { width, height } = STICKER
@@ -44,5 +43,5 @@ function sourceOf(name: string, id: number): Original {
 for (const [at, name] of names.entries()) {
   const colors = colorsOf(find(palettes, name))
   const tone = toneFor(colors, find(palettes, name).backdrop?.slot ?? 'cursor')
-  installBackdrop(home, colors, tone, figure(), sourceOf(name, at + 1), WINDOW, 0, 'tone', true)
+  installBackdrop(homes.dataHome, colors, tone, figure(), sourceOf(name, at + 1), WINDOW, 0, 'tone', true)
 }

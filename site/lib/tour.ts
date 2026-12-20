@@ -134,7 +134,7 @@ const BOLD = 1
 
 const FAINT = 2
 
-const PICTURED = ['hatsune-miku', 'souryuu-asuka-langley', 'femme-soule']
+const PICTURED = ['hatsune-miku', 'femme-soule', 'usanuko']
 
 const LIST = [
   'pv-pukey-goddess-shot-trick',
@@ -143,6 +143,8 @@ const LIST = [
   'pv-souryuu-asuka-langley',
   'pv-lucky-star',
   'pv-izumi-konata',
+  'pv-pop-n-music',
+  'pv-usanuko',
   'pv-touhou-project',
   'pv-hakurei-reimu',
   'pv-kochiya-sanae',

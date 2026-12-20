@@ -30,7 +30,8 @@ export function builderMeta(): Meta {
 export function docsMeta(): Meta {
   return {
     title: 'Docs — install, use and make terminal palettes | ttheme',
-    description: 'How to install ttheme, use and pin palettes, and make palettes of your own.',
+    description:
+      'How to install ttheme and use a palette per tab, pin it to a project, keep presets, check contrast, add pictures, and share palettes as links and marketplaces.',
   }
 }
 

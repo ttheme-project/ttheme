@@ -12,14 +12,15 @@ typeset -g SWAY_RUN=${TTHEME_SWAY_RUN:-${${TMPDIR:-/tmp}%/}/ttheme-sway}
 typeset -g TIP=${TTHEME_GHOSTTY_TIP:-/opt/ghostty-tip/bin}
 typeset -g REX_APP=${TTHEME_REX_APP:-/Applications/Rex.app}
 typeset -g REX_CLI="${commands[rex]:-$REX_APP/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex}"
-typeset -ga TERMINALS=(ghostty iterm2 wezterm kitty alacritty warp terminal-app konsole konsole-old rio contour rex orca)
+typeset -ga TERMINALS=(ghostty iterm2 wezterm kitty alacritty warp terminal-app konsole konsole-old rio contour rex orca tecolot)
 typeset -ga LINUX_TERMINALS=(ghostty ghostty-tip kitty alacritty wezterm warp rio contour foot)
-typeset -gA FLAG=(ghostty '' ghostty-tip '' iterm2 '--iterm --trust' wezterm --wezterm kitty --kitty alacritty --alacritty warp --warp terminal-app '--terminal-app --pictured' konsole --konsole rio --rio contour --contour rex --rex orca --orca foot --foot)
-typeset -gA ADAPTER=(ghostty ghostty ghostty-tip ghostty iterm2 iterm2 wezterm wezterm kitty kitty alacritty alacritty warp warp terminal-app terminal-app konsole konsole rio rio contour contour rex rex orca orca foot foot)
+typeset -gA FLAG=(ghostty '' ghostty-tip '' iterm2 '--iterm --trust' wezterm --wezterm kitty --kitty alacritty --alacritty warp --warp terminal-app '--terminal-app --pictured' konsole --konsole rio --rio contour --contour rex --rex orca --orca tecolot --tecolot foot --foot)
+typeset -gA ADAPTER=(ghostty ghostty ghostty-tip ghostty iterm2 iterm2 wezterm wezterm kitty kitty alacritty alacritty warp warp terminal-app terminal-app konsole konsole rio rio contour contour rex rex orca orca tecolot tecolot foot foot)
 typeset -gA PATTERN=(ghostty "--config-file=$SANDBOX/" ghostty-tip "--config-file=$SANDBOX/" iterm2 "iTerm2 -suite ttheme-sandbox"
   wezterm "wezterm-gui --config-file $SANDBOX/" kitty "kitty --config $SANDBOX/" alacritty "alacritty --config-file $SANDBOX/"
   warp /Applications/Warp.app/Contents/MacOS/ konsole "konsole --separate --workdir $SANDBOX" rio "rio --working-dir $SANDBOX" contour "contour working-directory $SANDBOX"
-  rex $REX_APP/Contents/MacOS/Rex orca "user-data-dir=${TTHEME_ORCA_DATA:-$HOME/.cache/ttheme-compat-orca}" foot "foot --app-id=ttheme-sandbox")
+  rex $REX_APP/Contents/MacOS/Rex orca "user-data-dir=${TTHEME_ORCA_DATA:-$HOME/.cache/ttheme-compat-orca}" foot "foot --app-id=ttheme-sandbox"
+  tecolot "Contents/MacOS/Tecolot -tthemeSandbox $SANDBOX")
 typeset -gi LINUX=0
 typeset -ga MEASURING=()
 typeset -g COVERED=""
@@ -65,6 +66,7 @@ installed() {
     contour) [[ -x ${TTHEME_CONTOUR_APP:-/Applications/contour.app}/Contents/MacOS/contour ]] ;;
     rex) [[ -d $REX_APP && -x $REX_CLI ]] ;;
     orca) [[ -x ${TTHEME_ORCA_APP:-/Applications/Orca.app}/Contents/Resources/bin/orca ]] ;;
+    tecolot) [[ -x ${TTHEME_TECOLOT_APP:-/Applications/Tecolot.app}/Contents/MacOS/Tecolot ]] ;;
     *) return 1 ;;
   esac
 }
@@ -254,6 +256,14 @@ quit() {
       ;;
     rex) "$REX_CLI" --autostart=false kill ttheme-sandbox > /dev/null 2>&1 || : ;;
     orca) pkill -f -- ${TTHEME_ORCA_DATA:-$HOME/.cache/ttheme-compat-orca} 2>/dev/null || : ;;
+    tecolot)
+      pkill -f -- $PATTERN[tecolot] 2>/dev/null || :
+      for i in {1..50}; do
+        pgrep -f -- $PATTERN[tecolot] > /dev/null || break
+        sleep 0.1
+      done
+      zsh $ROOT/tests/terminal-prefs.zsh restore com.tirania.Tecolot
+      ;;
     *) pkill -f -- $PATTERN[$1] 2>/dev/null || : ;;
   esac
   (( LINUX )) && { pkill -f -- "Xvfb $XVFB " 2>/dev/null || : }
@@ -401,6 +411,7 @@ version_of() {
       contour) app=${TTHEME_CONTOUR_APP:-/Applications/contour.app} ;;
       rex) app=$REX_APP ;;
       orca) app=${TTHEME_ORCA_APP:-/Applications/Orca.app} ;;
+      tecolot) app=${TTHEME_TECOLOT_APP:-/Applications/Tecolot.app} ;;
     esac
     [[ -n $app ]] && REPLY=$(defaults read $app/Contents/Info.plist CFBundleShortVersionString 2>/dev/null)
     [[ $1 == wezterm && -x $app/Contents/MacOS/wezterm ]] && REPLY=$($app/Contents/MacOS/wezterm --version 2>/dev/null) && REPLY=${REPLY#wezterm }
@@ -478,6 +489,7 @@ newest_of() {
     kitty) REPLY=$(gh api repos/kovidgoyal/kitty/releases/latest --jq .tag_name 2>/dev/null) ;;
     alacritty) REPLY=$(gh api repos/alacritty/alacritty/releases/latest --jq .tag_name 2>/dev/null) ;;
     rio) REPLY=$(gh api repos/raphamorim/rio/releases/latest --jq .tag_name 2>/dev/null) ;;
+    tecolot) REPLY=$(gh api repos/migueldeicaza/tecolot/releases/latest --jq .tag_name 2>/dev/null) ;;
     ghostty) REPLY=$(gh api 'repos/ghostty-org/ghostty/tags?per_page=100' --jq '.[].name' 2>/dev/null | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1) ;;
     wezterm) REPLY=$(gh api repos/wezterm/wezterm/releases/tags/nightly --jq '.assets[] | select(.name == "WezTerm-macos-nightly.zip") | .updated_at[:10]' 2>/dev/null) && REPLY=${REPLY//-/} ;;
     iterm2) feed=$(curl -fsSL --max-time 10 https://iterm2.com/appcasts/final_modern.xml 2>/dev/null) && REPLY=${${(M)${(f)feed}:#*<title>Version *}[1]} && REPLY=${${REPLY#*<title>Version }%%<*} ;;

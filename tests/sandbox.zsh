@@ -26,6 +26,8 @@ typeset -g REX_APP=${TTHEME_REX_APP:-/Applications/Rex.app}
 typeset -g REX_CLI="${commands[rex]:-$REX_APP/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex}"
 typeset -g ORCA_APP=${TTHEME_ORCA_APP:-/Applications/Orca.app}
 typeset -g ORCA_DATA=${TTHEME_ORCA_DATA:-$REAL_HOME/.cache/ttheme-compat-orca}
+typeset -g TECOLOT_APP=${TTHEME_TECOLOT_APP:-/Applications/Tecolot.app}
+typeset -g TECOLOT_GUI="Contents/MacOS/Tecolot -tthemeSandbox $SANDBOX"
 typeset -g WARP_LAUNCH=$HOME/.warp/launch_configurations/ttheme-sandbox.yaml
 typeset -g KONSOLE_GUI="konsole --separate --workdir $SANDBOX"
 typeset -g FOOT_GUI="foot --app-id=ttheme-sandbox"
@@ -37,7 +39,8 @@ typeset -ga GHOSTTY_SIZE=()
 export ORCA_CLI_COMMAND=false
 typeset -ga FOREIGN=(GHOSTTY_RESOURCES_DIR GHOSTTY_BIN_DIR GHOSTTY_SHELL_FEATURES TERM_PROGRAM TERM_PROGRAM_VERSION
   COLORTERM TERMINFO KITTY_WINDOW_ID ITERM_SESSION_ID ITERM_PROFILE WEZTERM_PANE WEZTERM_EXECUTABLE WEZTERM_UNIX_SOCKET
-  WT_SESSION WT_PROFILE_ID ALACRITTY_WINDOW_ID KONSOLE_VERSION KONSOLE_DBUS_SERVICE KONSOLE_DBUS_SESSION KONSOLE_DBUS_WINDOW)
+  WT_SESSION WT_PROFILE_ID ALACRITTY_WINDOW_ID KONSOLE_VERSION KONSOLE_DBUS_SERVICE KONSOLE_DBUS_SESSION KONSOLE_DBUS_WINDOW
+  TECOLOT_RESOURCES_DIR TECOLOT_SHELL_FEATURES)
 
 quit_iterm() {
   local i
@@ -73,6 +76,7 @@ fresh() {
   pkill -f -- $ALACRITTY_GUI 2>/dev/null || :
   pkill -f -- $KONSOLE_GUI 2>/dev/null || :
   pkill -f -- $FOOT_GUI 2>/dev/null || :
+  pkill -f -- $TECOLOT_GUI 2>/dev/null || :
   pkill -f -- "Xvfb $XVFB " 2>/dev/null || :
   pkill -f -- "sway -c $SWAY_RUN/config" 2>/dev/null || :
   quit_iterm
@@ -374,6 +378,20 @@ open_orca() {
   orca_cli terminal create --worktree path:${SANDBOX:A}/orca-project --command "exec $SANDBOX/sandbox.command" --json > /dev/null 2>&1
 }
 
+open_tecolot() {
+  local support="$SANDBOX/Library/Application Support/com.tirania.Tecolot" id=00000000-0000-0000-0000-000000000001
+  (( ! LINUX )) && [[ -x $TECOLOT_APP/Contents/MacOS/Tecolot ]] || return 1
+  mkdir -p $support/Profiles
+  print -r -- '{"version":1,"defaultProfileID":"'$id'"}' > $support/store.json
+  print -r -- '{"version":1,"profile":{"id":"'$id'","name":"Default","themeName":"ttheme","darkThemeName":"ttheme"}}' > $support/Profiles/$id.json
+  zsh $ROOT/tests/terminal-prefs.zsh save com.tirania.Tecolot
+  env -i HOME=$SANDBOX CFFIXED_USER_HOME=$SANDBOX PATH=/usr/bin:/bin:/usr/sbin:/sbin USER=$USER LOGNAME=$USER SHELL=/bin/zsh \
+    TMPDIR=$TMPDIR LANG=${LANG:-en_US.UTF-8} ZDOTDIR=$SANDBOX XDG_CONFIG_HOME=$SANDBOX/.config XDG_DATA_HOME=$SANDBOX/.local/share \
+    XDG_STATE_HOME=$SANDBOX/.local/state XDG_CACHE_HOME=$SANDBOX/.cache TTHEME_AUTO_UPDATE=${TTHEME_AUTO_UPDATE:-off} \
+    $TECOLOT_APP/Contents/MacOS/Tecolot -tthemeSandbox $SANDBOX -ApplePersistenceIgnoreState YES -NSQuitAlwaysKeepsWindows NO \
+    -SUEnableAutomaticChecks NO > $SANDBOX/tecolot.log 2>&1 &!
+}
+
 open_rex() {
   (( ! LINUX )) && [[ -x $REX_CLI ]] || return 1
   rex_cli --autostart=false new $SUITE --shell=none --cwd $SANDBOX --env HOME=$SANDBOX --env ZDOTDIR=$SANDBOX \
@@ -452,13 +470,13 @@ told() {
   fi
 }
 
-usage() { print -u2 "usage: sandbox [--here | --behind] [--iterm [--legacy] [--trust] | --wezterm | --kitty | --alacritty | --warp | --terminal-app | --konsole | --rio | --contour | --rex | --orca | --foot] [--pictured] [--size COLSxROWS] [--zshenv FILE] [--empty | --mine | palette…]" }
+usage() { print -u2 "usage: sandbox [--here | --behind] [--iterm [--legacy] [--trust] | --wezterm | --kitty | --alacritty | --warp | --terminal-app | --konsole | --rio | --contour | --rex | --orca | --tecolot | --foot] [--pictured] [--size COLSxROWS] [--zshenv FILE] [--empty | --mine | palette…]" }
 
 main() {
-  local -a here behind iterm wezterm kitty alacritty warp tapp konsole rio contour rex orca foot legacy trust empty mine pictured zshenv size
+  local -a here behind iterm wezterm kitty alacritty warp tapp konsole rio contour rex orca tecolot foot legacy trust empty mine pictured zshenv size
   zparseopts -D -E -F -- -here=here -behind=behind -iterm=iterm -wezterm=wezterm -kitty=kitty -alacritty=alacritty -warp=warp -terminal-app=tapp \
-    -konsole=konsole -rio=rio -contour=contour -rex=rex -orca=orca -foot=foot -legacy=legacy -trust=trust -empty=empty -mine=mine -pictured=pictured -zshenv:=zshenv -size:=size || { usage; return 1 }
-  local -i other=$(( $#iterm + $#wezterm + $#kitty + $#alacritty + $#warp + $#tapp + $#konsole + $#rio + $#contour + $#rex + $#orca + $#foot ))
+    -konsole=konsole -rio=rio -contour=contour -rex=rex -orca=orca -tecolot=tecolot -foot=foot -legacy=legacy -trust=trust -empty=empty -mine=mine -pictured=pictured -zshenv:=zshenv -size:=size || { usage; return 1 }
+  local -i other=$(( $#iterm + $#wezterm + $#kitty + $#alacritty + $#warp + $#tapp + $#konsole + $#rio + $#contour + $#rex + $#orca + $#tecolot + $#foot ))
   (( other > 1 || $#here && ($#behind || other) || ($#legacy || $#trust) && ! $#iterm || ($#empty || $#mine) && $# || $#empty && $#mine )) && { usage; return 1 }
   if (( $#mine )); then
     (( $#warp || $#tapp )) && { print -u2 -r -- "--mine stays out of --warp and --terminal-app, which wire the user's own app settings"; return 1 }
@@ -541,6 +559,13 @@ main() {
     sleep 1
     [[ $front == <-> ]] && { activate $front 2> /dev/null || : }
     print -r -- "opened a terminal in a second Orca with its own profile ($ORCA_DATA); quitting it ends it; files stay until the next run"
+    return
+  fi
+  if (( $#tecolot )); then
+    ( unset $FOREIGN; TERM_PROGRAM=tecolot HOME=$SANDBOX wire $label $palettes )
+    open_tecolot "${behind:+1}" || { absent tecolot "no Tecolot at $TECOLOT_APP — TTHEME_TECOLOT_APP names another Tecolot.app"; return 1 }
+    (( $#behind )) && hand_back "$front" $TECOLOT_GUI
+    print -r -- "opened a separate Tecolot whose profiles and themes live in the sandbox, its default profile on \"ttheme\" — quitting it ends it; its preferences are put back by compat; files stay until the next run"
     return
   fi
   if (( $#rex )); then

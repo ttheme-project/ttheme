@@ -397,6 +397,31 @@ const ROWS = {
     palette: { mark: '✓', note: 'Needs Orca 1.4.295 or later, which keeps the colors of a tab while it is hidden.' },
     picture: { mark: '✗' },
   },
+  tecolot: {
+    name: 'Tecolot',
+    url: 'https://tecolot.com',
+    wired: true,
+    clues: [[{ equals: ['TERM_PROGRAM', 'tecolot'] }], [{ set: 'TECOLOT_RESOURCES_DIR' }]],
+    version: { name: 'TERM_PROGRAM_VERSION', when: ['TERM_PROGRAM', 'tecolot'] },
+    engine: 'SwiftTerm',
+    traits: {
+      links: true,
+      previews: false,
+      crops: true,
+      files: true,
+      moves: true,
+      layers: true,
+      paints: true,
+      focus: true,
+      holds: true,
+      progress: {},
+    },
+    palette: {
+      mark: '△',
+      note: 'New tabs open on it once a profile picks the theme "ttheme", and a new default or mode reaches them when Tecolot restarts, since it reads its themes once, when it starts.',
+    },
+    picture: { mark: '✗' },
+  },
   foot: {
     name: 'foot',
     url: 'https://codeberg.org/dnkl/foot',
@@ -547,9 +572,7 @@ export function engineIn(reply: string): Known | undefined {
   return KNOWN.find((id) => {
     const engine = ROW[id].engine
 
-    return (
-      engine !== undefined && (reply === engine || reply.startsWith(`${engine}(`) || reply.startsWith(`${engine} `))
-    )
+    return engine !== undefined && reply.startsWith(engine) && /^(?:$|[( +:-])/.test(reply.slice(engine.length))
   })
 }
 
@@ -618,6 +641,7 @@ const DETECTION_ORDER = [
   'contour',
   'rex',
   'orca',
+  'tecolot',
   'ghostty',
   'kitty',
   'wezterm',

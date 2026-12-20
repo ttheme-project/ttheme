@@ -8,6 +8,7 @@ import { kitty } from './kitty.ts'
 import { konsole } from './konsole.ts'
 import { orca } from './orca.ts'
 import { rio } from './rio.ts'
+import { tecolot } from './tecolot.ts'
 import { terminalApp } from './terminal-app.ts'
 import type { Wiring } from './types.ts'
 import { warp } from './warp.ts'
@@ -27,6 +28,7 @@ export const WIRINGS: Record<Wired, Wiring> = {
   rio,
   contour,
   orca,
+  tecolot,
   foot,
 }
 

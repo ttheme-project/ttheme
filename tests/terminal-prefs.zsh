@@ -2,25 +2,26 @@
 emulate -L zsh
 setopt err_return
 
-local backup=${TMPDIR%/}/ttheme-terminal-prefs.plist key
+local domain=${2:-com.apple.Terminal} key
+local backup=${TMPDIR%/}/ttheme-terminal-prefs${2:+.$2}.plist
 local -a keep now
 
 case $1 in
   save)
-    [[ -e $backup ]] || defaults export com.apple.Terminal $backup
+    [[ -e $backup ]] || defaults export $domain $backup
     ;;
   restore)
     [[ -e $backup ]] || return 0
-    defaults import com.apple.Terminal $backup
+    defaults import $domain $backup
     keep=(${${(M)${(f)"$(plutil -p $backup)"}:#  \"*}%%\" =>*})
-    now=(${${(M)${(f)"$(defaults export com.apple.Terminal - | plutil -p -)"}:#  \"*}%%\" =>*})
+    now=(${${(M)${(f)"$(defaults export $domain - | plutil -p -)"}:#  \"*}%%\" =>*})
     for key in ${now:|keep}; do
-      defaults delete com.apple.Terminal "${key#  \"}" 2>/dev/null || :
+      defaults delete $domain "${key#  \"}" 2>/dev/null || :
     done
     rm -f -- $backup
     ;;
   *)
-    print -u2 "usage: terminal-prefs.zsh save|restore"
+    print -u2 "usage: terminal-prefs.zsh save|restore [domain]"
     return 1
     ;;
 esac

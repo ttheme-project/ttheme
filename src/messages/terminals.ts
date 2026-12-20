@@ -2,7 +2,7 @@ import { row } from './row.ts'
 
 export interface Reload {
   how: 'self' | 'restart'
-  what: 'config' | 'settings' | 'profile' | 'colors'
+  what: 'config' | 'settings' | 'profile' | 'colors' | 'themes'
 }
 
 export function reloads(name: string, { how, what }: Reload): string {

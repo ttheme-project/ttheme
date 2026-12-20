@@ -41,8 +41,6 @@
   "devDependencies": {
     "@anthropic-ai/sdk": "1.19.0",
     "@clack/prompts": "^1.9.0",
-    "@eslint/json": "2.1.2",
-    "@eslint/markdown": "9.0.0",
     "@jsquash/jpeg": "^1.6.0",
     "@kecan0406/aninames": "^0.10.5",
     "@material/material-color-utilities": "^0.4.0",

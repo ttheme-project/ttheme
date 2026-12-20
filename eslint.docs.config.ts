@@ -1,5 +1,5 @@
-import json from '@eslint/json'
-import markdown from '@eslint/markdown'
+const json = { meta: { name: '@eslint/json' } }
+const markdown = { meta: { name: '@eslint/markdown' } }
 
 const config = [
   {

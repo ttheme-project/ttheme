@@ -6,8 +6,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
   && rm -rf /var/lib/apt/lists/*
 
 FROM zig AS ghostty
-ARG GHOSTTY=1.4.0
-ARG ZIG=0.17.0
+ARG GHOSTTY
+ARG ZIG
 RUN curl -fsSL --retry 5 --retry-all-errors -o /tmp/zig.tar.xz https://ziglang.org/download/$ZIG/zig-$(uname -m)-linux-$ZIG.tar.xz \
   && tar -xJf /tmp/zig.tar.xz -C /opt && rm /tmp/zig.tar.xz
 WORKDIR /src
@@ -16,8 +16,8 @@ RUN curl -fsSL --retry 5 --retry-all-errors -o /tmp/ghostty.tar.gz https://relea
   && /opt/zig-$(uname -m)-linux-$ZIG/zig build -Doptimize=ReleaseFast -Dcpu=baseline --prefix /opt/ghostty
 
 FROM ghostty AS ghostty-tip
-ARG GHOSTTY_TIP=c459db3f53ab2d94309434c4a67bfd0287844f14
-ARG ZIG_TIP=0.17.0
+ARG GHOSTTY_TIP
+ARG ZIG_TIP
 ARG BLUEPRINT=v0.20.4
 RUN git clone -q --depth 1 --branch $BLUEPRINT https://gitlab.gnome.org/GNOME/blueprint-compiler.git /tmp/blueprint \
   && meson setup /tmp/blueprint/build /tmp/blueprint --prefix=/usr/local && meson install -C /tmp/blueprint/build
@@ -33,7 +33,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates cargo rustc cmake g++ pkg-config libfontconfig1-dev libxcb-xfixes0-dev libxkbcommon-dev python3 \
   && rm -rf /var/lib/apt/lists/*
-ARG ALACRITTY=0.17.0
+ARG ALACRITTY
 RUN cargo install --locked --root /opt/alacritty alacritty --version $ALACRITTY
 
 FROM ubuntu:26.04
@@ -43,7 +43,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libgl1-mesa-dri libegl1 libegl-mesa0 libglx-mesa0 mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0 libasound2t64 \
     libgtk-4-1 libadwaita-1-0 libgtk4-layer-shell0 libfontconfig1 libxcursor1 libxi6 libxrandr2 ncurses-term \
   && rm -rf /var/lib/apt/lists/*
-ARG KITTY=0.51.1
+ARG KITTY
 RUN mkdir -p /opt/kitty \
   && curl -fsSL --retry 5 --retry-all-errors -o /tmp/kitty.txz https://github.com/kovidgoyal/kitty/releases/download/v$KITTY/kitty-$KITTY-$(uname -m | sed 's/aarch64/arm64/').txz \
   && tar -xJf /tmp/kitty.txz -C /opt/kitty && rm /tmp/kitty.txz \
@@ -52,12 +52,12 @@ RUN arch=$(dpkg --print-architecture) \
   && curl -fsSL --retry 5 --retry-all-errors -o /tmp/wezterm.deb https://github.com/wezterm/wezterm/releases/download/nightly/wezterm-nightly.Ubuntu24.04$([ "$arch" = amd64 ] || echo ".$arch").deb \
   && apt-get update && apt-get install -y --no-install-recommends /tmp/wezterm.deb \
   && rm -rf /var/lib/apt/lists/* /tmp/wezterm.deb
-ARG WARP=0.2026.12.02.08.21.stable.02
+ARG WARP
 RUN arch=$(dpkg --print-architecture) \
   && curl -fsSL --retry 5 --retry-all-errors -o /tmp/warp.deb https://releases.warp.dev/stable/v${WARP%.*}_${WARP##*.}/warp-terminal_${WARP}_$arch.deb \
   && apt-get update && apt-get install -y --no-install-recommends /tmp/warp.deb \
   && rm -rf /var/lib/apt/lists/* /tmp/warp.deb /etc/apt/sources.list.d/warpdotdev.sources /etc/apt/trusted.gpg.d/warpdotdev.gpg
-ARG RIO=0.5.32
+ARG RIO
 RUN arch=$(dpkg --print-architecture) \
   && curl -fsSL --retry 5 --retry-all-errors -o /tmp/rio.deb https://github.com/raphamorim/rio/releases/download/v$RIO/rioterm_${RIO}_${arch}_x11.deb \
   && apt-get update && apt-get install -y --no-install-recommends /tmp/rio.deb \

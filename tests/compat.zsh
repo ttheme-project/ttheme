@@ -298,7 +298,7 @@ update() {
 
 report() {
   local -a terms=($@) cases=(${${(f)"$(<$EXPECT)"}[2,-1]%%$'\t'*})
-  local term id line mark want got detail
+  local term id line mark want got detail REPLY
   local -i broken=0
   local -a better=()
   local -A result note
@@ -335,6 +335,7 @@ report() {
       [[ -n $got && $got != $REPLY ]] && print -r -- "$term $id: $got — ${note[$term.$id]}"
     done
     [[ -s $OUT/$term.err ]] && print -r -- "$term stderr: $(<$OUT/$term.err)"
+    drift $term && print -r -- "$REPLY: a difference may be the new release"
   done
   print -r -- "✓ as expected – known gap ✗ regression + better than expected ? not measured before, skip: not measurable this run — screenshots in $OUT"
   print -rn -- ${(F)better}${better:+$'\n'} >> $OUT/better.log
@@ -404,13 +405,22 @@ record() {
   print -rl -- $head ${(o)rows} > $file
 }
 
+newest() {
+  [[ -n ${TTHEME_COMPAT_BUILD_ARGS-} ]] && return
+  typeset -g TTHEME_COMPAT_BUILD_ARGS
+  TTHEME_COMPAT_BUILD_ARGS=$(zsh $ROOT/tests/compat/latest.zsh) && [[ -n $TTHEME_COMPAT_BUILD_ARGS ]] ||
+    { print -u2 "compat: the newest releases could not be read, which needs gh signed in or GH_TOKEN"; return 1 }
+}
+
 in_container() {
   local image=$1 tag=ttheme-$1 log=$OUT/$1.build.log arg REPLY
   local -a build=()
   shift
   (( $+commands[docker] )) || { print -u2 "$image: these cases run in a container, which needs Docker"; return 1 }
-  for arg in ${=TTHEME_COMPAT_BUILD_ARGS}; do build+=(--build-arg $arg); done
-  (( $#build )) && tag+=-custom
+  if [[ $image == (linux|contour|konsole) ]]; then
+    newest || return 1
+    for arg in ${=TTHEME_COMPAT_BUILD_ARGS}; do build+=(--build-arg $arg); done
+  fi
   print -r -- "$image: building tests/compat/$image.Dockerfile…${build:+ ${(j: :)${=TTHEME_COMPAT_BUILD_ARGS}}}"
   if ! docker build --progress=plain -t $tag $build -f "$ROOT/tests/compat/$image.Dockerfile" "$ROOT/tests/compat" > $log 2>&1; then
     print -u2 -r -- "$image: the image never built — the end of $log:"
@@ -421,17 +431,22 @@ in_container() {
   docker run --rm -v "$ROOT":/work -v "$OUT":"$OUT" -e TTHEME_COMPAT_OUT="$OUT" -e TTHEME_COMPAT_COMMIT="$REPLY" $tag zsh tests/compat.zsh $@
 }
 
+drift() {
+  local term=$1 row file=$ROOT/tests/compat/measured.tsv
+  version_of $term
+  [[ -r $file && $REPLY != '?' ]] || return 1
+  row=${(M)${(f)"$(<$file)"}:#${EXPECT:t:r}$'\t'$term$'\t'*}
+  [[ ${${(s:	:)row}[3]} != $REPLY ]] || return 1
+  REPLY="$term $REPLY is what ran, but tests/compat/${EXPECT:t} was measured on ${${(s:	:)row}[3]:-no version}${row:+ (${${(s:	:)row}[4]})}"
+}
+
 stale() {
-  local term REPLY row file=$ROOT/tests/compat/measured.tsv
-  [[ -r $file ]] || return 0
+  local term REPLY
   for term in $TERMINALS; do
     installed $term || continue
-    version_of $term
-    [[ -n $REPLY ]] || continue
-    row=${(M)${(f)"$(<$file)"}:#${EXPECT:t:r}$'\t'$term$'\t'*}
-    [[ ${${(s:	:)row}[3]} == $REPLY ]] && continue
-    print -r -- "compat: $term ${REPLY} is installed, but tests/compat/expect.tsv was measured on ${${(s:	:)row}[3]:-no version}${row:+ (${${(s:	:)row}[4]})}, so run mise run compat $term"
+    drift $term && print -r -- "compat: $REPLY, so run mise run compat $term"
   done
+  return 0
 }
 
 main() {

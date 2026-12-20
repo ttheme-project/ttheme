@@ -1,5 +1,5 @@
 FROM --platform=linux/amd64 archlinux:base
-ARG ARCH_DAY=2026/12/07
+ARG ARCH_DAY
 RUN echo "Server = https://archive.archlinux.org/repos/$ARCH_DAY/\$repo/os/\$arch" > /etc/pacman.d/mirrorlist \
   && pacman -Syy --noconfirm --disable-sandbox archlinux-keyring \
   && pacman -Syuu --noconfirm --needed --disable-sandbox \

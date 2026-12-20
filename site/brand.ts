@@ -17,10 +17,9 @@ import {
   wordmarkBody,
   xBannerSvg,
 } from '@/lib/brand-art'
-import { fallback, themes } from '@/lib/builtin'
+import { fallback } from '@/lib/builtin'
 import { raster } from '@/lib/raster'
 import { inMode } from '@/lib/themes'
-import { leadsOf } from '@/lib/works'
 
 const root = process.argv[2]
 
@@ -65,14 +64,10 @@ const SQUARES = [
 
 for (const { path, body } of SQUARES) both(path, body, TILE_BOX, 512)
 
-const leads = leadsOf(themes)
-  .slice(0, 9)
-  .map((theme) => inMode(theme, 'dark'))
-
 const PICTURES = [
-  { path: 'social/ttheme-banner-dark.png', svg: bannerSvg(dark) },
-  { path: 'social/ttheme-banner-light.png', svg: bannerSvg(light) },
-  { path: 'social/ttheme-social.png', svg: socialSvg(kit, dark, leads) },
+  { path: 'social/ttheme-banner-dark.png', svg: bannerSvg(kit, dark) },
+  { path: 'social/ttheme-banner-light.png', svg: bannerSvg(kit, light) },
+  { path: 'social/ttheme-social.png', svg: socialSvg(kit, dark) },
   { path: 'social/ttheme-x-banner.png', svg: xBannerSvg(kit, dark) },
 ]
 

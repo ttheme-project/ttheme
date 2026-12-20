@@ -17,8 +17,8 @@ appearance-report	pass	fail	fail	fail	fail	fail	fail	fail	fail	pass	pass	pass	pa
 follow-default	pass	pass	pass	pass	pass	skip	pass	pass	pass	fail	fail	skip	fail
 follow-belief	pass	pass	pass	pass	pass	skip	pass	pass	pass	pass	pass	skip	pass
 keep-painted	pass	pass	pass	pass	pass	skip	pass	pass	pass	fail	pass	pass	pass
-on-follow	pass	pass	pass	pass	pass	skip	pass	pass	pass	skip	fail	pass	skip
-on-belief	pass	pass	pass	pass	pass	skip	pass	pass	pass	skip	pass	pass	skip
+on-follow	pass	pass	pass	pass	pass	skip	pass	pass	pass	skip	fail	pass	pass
+on-belief	pass	pass	pass	pass	pass	skip	pass	pass	pass	skip	pass	pass	pass
 system-theme	skip	skip	skip	skip	skip	skip	skip	skip	skip	skip	skip	skip	skip
 wear	pass	pass	pass	pass	pass	skip	pass	pass	pass	pass	pass	pass	pass
 wear-painted	pass	pass	pass	pass	pass	skip	pass	pass	pass	fail	pass	skip	pass

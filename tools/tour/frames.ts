@@ -1,21 +1,10 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { cells } from '../../src/core/text.ts'
+import { readAvailable } from '../../src/store/available.ts'
+import { homesOf } from '../../src/store/paths.ts'
 
 type Packed = [string, number, number, number, string?, string?]
-
-interface Shade {
-  background: string
-  foreground: string
-  cursor: string
-  selection: string
-  ansi: string[]
-}
-
-interface Palette extends Shade {
-  name: string
-  other: Shade
-}
 
 interface Pen {
   fg?: ['i', number] | ['h', string]
@@ -30,6 +19,7 @@ type Rect = [number, number, number, number]
 const BOLD = 1
 const FAINT = 2
 const HINT = 'hatsune-miku | Vocaloid'
+const PINNED = 'hatsune-miku'
 const ESC = String.fromCharCode(27)
 const BEL = String.fromCharCode(7)
 const SGR = new RegExp(`${ESC}\\[([0-9;:]*)m|([^${ESC}]+)`, 'g')
@@ -37,8 +27,7 @@ const OSC = new RegExp(`${ESC}\\][^${BEL}${ESC}]*(?:${BEL}|${ESC}\\\\)`, 'g')
 const EXAMPLE = /(Search… e\.g\. )(.+?)(\s*│?\s*)$/
 
 const [dir = '', out = ''] = process.argv.slice(2)
-const ROOT = join(import.meta.dir, '..', '..')
-const { palettes } = JSON.parse(readFileSync(join(ROOT, 'dist', 'builtin.json'), 'utf8')) as { palettes: Palette[] }
+const { palettes } = readAvailable(homesOf())
 
 function slugOf(name: string): string {
   return name.slice(name.lastIndexOf('/') + 1)
@@ -47,10 +36,10 @@ function slugOf(name: string): string {
 function slotsOf(slug: string): Map<string, number> {
   const palette = palettes.find((one) => slugOf(one.name) === slug)
 
-  if (!palette) throw new Error(`no built-in palette ${slug}`)
+  if (!palette) throw new Error(`no installed palette ${slug}`)
   const slots = new Map<string, number>()
 
-  for (const shade of [palette, palette.other]) {
+  for (const shade of palette.other ? [palette, palette.other] : [palette]) {
     for (const [at, color] of [
       shade.background,
       shade.foreground,
@@ -201,7 +190,16 @@ function thumbOf(lines: Packed[][]): Rect | undefined {
   return bottom > top + 1 && right > left + 1 ? [top + 1, left + 1, bottom - top - 1, right - left - 1] : undefined
 }
 
+function expected(frame: string, pal: string | null): string | undefined {
+  if (frame.startsWith('pin-')) return `─ ${PINNED} ─`
+
+  if (!pal || !/^(pv|pic|use|check)-/.test(frame)) return undefined
+
+  return /^(pv|pic)-/.test(frame) ? `◆ ${pal} ` : ` ${pal}`
+}
+
 const frames: Record<string, { pal: string | null; lines: Packed[][]; thumb?: Rect }> = {}
+const missed: string[] = []
 
 for (const file of readdirSync(dir)
   .filter((one) => one.endsWith('.ansi'))
@@ -210,9 +208,14 @@ for (const file of readdirSync(dir)
   const pal = palOf(frame)
   const lines = linesOf(readFileSync(join(dir, file), 'utf8'), slotsOf(pal ?? 'hatsune-miku'))
   const thumb = thumbOf(lines)
+  const top = (lines[0] ?? []).map((run) => run[0]).join('')
+  const want = expected(frame, pal)
 
+  if (want && !top.includes(want)) missed.push(`${frame} shows "${top.trim()}"`)
   frames[frame] = { pal, lines, ...(thumb ? { thumb } : {}) }
 }
+
+if (missed.length > 0) throw new Error(`the keys landed somewhere else:\n${missed.join('\n')}`)
 
 writeFileSync(out, `${JSON.stringify({ frames })}\n`)
 

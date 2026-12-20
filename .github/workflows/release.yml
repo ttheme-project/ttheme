@@ -22,6 +22,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           cache: false
@@ -30,7 +31,16 @@ jobs:
 
       - name: the tag names the package version
         if: github.ref_type == 'tag'
-        run: test "v$(jq -r .version package.json)" = "$GITHUB_REF_NAME"
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          case "$version" in
+            *-canary.*)
+              git merge-base --is-ancestor HEAD origin/main
+              jq --arg v "$version" '.version = $v' package.json > package.json.new
+              mv package.json.new package.json
+              ;;
+            *) test "$(jq -r .version package.json)" = "$version" ;;
+          esac
 
       - run: mise run bin:check
         env:
@@ -47,7 +57,7 @@ jobs:
           tar -czf release/ttheme-all.tar.gz dist shell README.md
 
       - name: notes
-        if: github.ref_type == 'tag'
+        if: github.ref_type == 'tag' && !contains(github.ref_name, '-canary.')
         run: bun tests/notes.ts "${GITHUB_REF_NAME#v}" > notes.md
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -81,19 +91,24 @@ jobs:
       - name: npm publish
         run: |
           version=${GITHUB_REF_NAME#v}
+          case "$version" in
+            *-canary.*) channel=canary ;;
+            *) channel=latest ;;
+          esac
           for tgz in ./npm/*.tgz; do
             name=$(tar -xOzf "$tgz" package/package.json | jq -r .name)
             published() { [ "$(npm view "$name@$version" version --prefer-online 2>/dev/null)" = "$version" ]; }
             ok=
             for pause in 20 40 60; do
               published && { ok=1; break; }
-              npm publish "$tgz" && { ok=1; break; }
+              npm publish "$tgz" --tag "$channel" && { ok=1; break; }
               sleep "$pause"
             done
             [ -n "$ok" ] || published
           done
 
       - name: github release
+        if: ${{ !contains(github.ref_name, '-canary.') }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -109,6 +124,7 @@ jobs:
           gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --notes-file notes.md --verify-tag
 
       - name: close the weekly release issue
+        if: ${{ !contains(github.ref_name, '-canary.') }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

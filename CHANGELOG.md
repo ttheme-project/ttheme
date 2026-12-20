@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `npx ttheme@canary init` installs the newest build of main, and it keeps updating from canary until `npx ttheme@latest init` brings it back to the weekly release
+
 ## 1.2.137
 
 ### ttheme knows the terminal it runs in, even one opened from another's tab! Plus kitty's progress bar and pictures cropped in place in iTerm2 ヽ(・∀・)ﾉ

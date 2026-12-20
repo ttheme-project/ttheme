@@ -21,6 +21,10 @@ changes until you confirm.
    it has not asked before, and `init --prompt` asks them all again from your
    choices.
 
+   To try what comes before the weekly release, run `npx ttheme@canary init`.
+   It updates from canary from then on, until `npx ttheme@latest init` brings
+   it back.
+
    See [Terminal Support](../reference/terminals.md) for the terminals it wires.
 
 2. **Open a new terminal to start using ttheme!**

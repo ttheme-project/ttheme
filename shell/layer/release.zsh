@@ -16,9 +16,10 @@ __tt_release_seen() {
   [[ $y == <-> ]] || y=0
   [[ $f == <-> ]] || f=0
   [[ $s == <-> ]] || s=0
-  [[ $l == <->.<->.<-> ]] || l=""
-  [[ $fr == <->.<->.<-> ]] || fr=""
-  [[ $n == <->.<->.<-> ]] || n=""
+  [[ $l == <->.<->.<->(|-canary.<->) ]] || l=""
+  [[ $l == *-canary.* && $TTHEME_VERSION != *-canary.* || $l != *-canary.* && $TTHEME_VERSION == *-canary.* ]] && l=""
+  [[ $fr == <->.<->.<->(|-canary.<->) ]] || fr=""
+  [[ $n == <->.<->.<->(|-canary.<->) ]] || n=""
   reply=($c "$l" $t $y $f $s "$fr" "$n")
 }
 
@@ -36,8 +37,11 @@ __tt_release_put() {
 }
 
 __tt_newer() {
-  local -a a=(${(s:.:)1}) b=(${(s:.:)2})
-  (( a[1] > b[1] || ( a[1] == b[1] && ( a[2] > b[2] || ( a[2] == b[2] && a[3] > b[3] ) ) ) ))
+  local -a a=(${(s:.:)${1%%-*}}) b=(${(s:.:)${2%%-*}})
+  integer p=2147483647 q=2147483647
+  [[ $1 == *-canary.<-> ]] && p=${1##*.}
+  [[ $2 == *-canary.<-> ]] && q=${2##*.}
+  (( a[1] > b[1] || ( a[1] == b[1] && ( a[2] > b[2] || ( a[2] == b[2] && ( a[3] > b[3] || ( a[3] == b[3] && p > q ) ) ) ) ) ))
 }
 
 __tt_release_tty() { [[ -t 2 ]] }
@@ -103,8 +107,8 @@ __tt_release_notes() {
   local url=$TTHEME_RELEASES fmt=$TTHEME_UPDATED fd
   __tt_release_seen $TTHEME_STATE_DIR/release.json
   [[ -n $reply[7] && $reply[8] != $TTHEME_VERSION ]] && __tt_newer $TTHEME_VERSION $reply[7] || return 0
-  a=(${(s:.:)reply[7]}) b=(${(s:.:)TTHEME_VERSION})
-  (( a[1] == b[1] && a[2] == b[2] && b[3] - a[3] == 1 )) && url+=/tag/v$TTHEME_VERSION
+  a=(${(s:.:)${reply[7]%%-*}}) b=(${(s:.:)TTHEME_VERSION})
+  [[ $TTHEME_VERSION == <->.<->.<-> ]] && (( a[1] == b[1] && a[2] == b[2] && b[3] - a[3] == 1 )) && url+=/tag/v$TTHEME_VERSION
   [[ -t 1 && -z $NO_COLOR && $TERM != dumb && -n $TTHEME_UPDATED_COLOR ]] && fmt=$TTHEME_UPDATED_COLOR
   [[ -n $fmt ]] && printf "$fmt\n" $TTHEME_VERSION $url
   zmodload -F zsh/system b:zsystem 2>/dev/null

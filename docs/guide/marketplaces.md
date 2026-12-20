@@ -37,12 +37,16 @@ the palettes of the one under the cursor, by work.
 
 ```sh
 ttheme add gojo-satoru geto-suguru          # install palettes by name
-ttheme add alice@pastel/dusk                # a palette from another marketplace
+ttheme add alice@pastel/dusk                # by full name, from any listed marketplace
 ttheme add tt8:…                            # a share link or its code
 ttheme marketplace add alice/ttheme-pastel  # a GitHub repository; #v1 pins a tag, branch or commit
 ttheme marketplace add ./my-marketplace     # a folder, always up to date
 ttheme marketplace remove alice@pastel      # installed palettes keep working
 ```
+
+A full name from a marketplace you have not added installs too: ttheme finds
+that marketplace in the index at index.ttheme.dev and takes the one palette,
+without adding the marketplace.
 
 ## Find a Marketplace
 

@@ -25,6 +25,10 @@ export function addedPalette(name: string): string {
   return `  + ${name}`
 }
 
+export function notListed(name: string): string {
+  return `No marketplace you added or the index of marketplaces has ${name}`
+}
+
 export function notInstalled(name: string): string {
   return `${name} is not installed, \`ttheme add ${name}\` first`
 }

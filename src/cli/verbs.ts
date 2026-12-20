@@ -128,7 +128,7 @@ export const VERB_SPECS: VerbSpec[] = [
   {
     name: 'add',
     args: ['<palette...>'],
-    about: `Install palettes: from your marketplaces, from a share link (ttheme add ${SHARE_URL}${CODE}…) or from a set (ttheme add ~/Downloads/evangelion.toml); a link's palettes of no marketplace (a tuned copy, a builder draft) join your local marketplace, and so does every palette of a set, under its slug`,
+    about: `Install palettes: from your marketplaces, by full name from any marketplace the index lists without adding it (ttheme add alice@pastel/dusk), from a share link (ttheme add ${SHARE_URL}${CODE}…) or from a set (ttheme add ~/Downloads/evangelion.toml); a link's palettes of no marketplace (a tuned copy, a builder draft) join your local marketplace, and so does every palette of a set, under its slug`,
     section: 'palettes',
     flags: {
       in: {

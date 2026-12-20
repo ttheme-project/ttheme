@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import * as p from '@clack/prompts'
 import { writeBundled } from '../../tests/bundled.ts'
+import { tarballOf } from '../../tests/tarball.ts'
 import { homesIn, pointXdg } from '../../tests/xdg.ts'
 import type { Commons } from '../core/commons.ts'
 import { codeOf, draftOf, paletteToml, SHARE_URL, shareLink } from '../core/draft.ts'
@@ -14,6 +15,7 @@ import { fromCode, shareCode } from '../core/own.ts'
 import { setText } from '../core/sets.ts'
 import { writeKept } from '../store/available.ts'
 import { readInstalled, writeInstalled } from '../store/installed.ts'
+import { INDEX_URL } from '../store/marketplace-index.ts'
 import { ttShell, ttTerminals } from '../store/paths.ts'
 import { writeTone } from '../store/tone.ts'
 import * as terminal from '../tui/terminal.ts'
@@ -148,6 +150,47 @@ test('a share link with several palettes installs each one it can and skips one 
   const wren = { ...draftOf(manifest.palettes[2] as PaletteEntry), background: '#000000' }
   await inHome(home, () => runAdd([shareLink(shareCode([juno, wren]))]))
   assert.deepEqual(readInstalled(homesIn(home)).palettes, ['ttheme-project@ttheme/orla', 'ttheme-project@ttheme/juno'])
+})
+
+test('a full name from a marketplace you never added comes from the index alone, without adding it, and a name it lacks is refused', async () => {
+  const home = installedHome(['ttheme-project@ttheme/orla'])
+  const ansi = Array.from({ length: 16 }, (_, i) => `#${i.toString(16).repeat(6)}`)
+  const colors = { background: '#101010', foreground: '#f0f0f0', cursor: '#ff8800', selection: '#303030', ansi }
+  const dusk = paletteToml({ name: 'ann@pastel/dusk', subject: 'neon/dusk', ...colors })
+
+  const archive = tarballOf({
+    'ttheme-marketplace.toml': 'name = "pastel"\n\n[owner]\nname = "ann"\n',
+    'sets/neon.toml': setText([{ slug: 'dusk', text: dusk }]),
+    'works/neon.toml': 'name = "Neon"\n\n[[character]]\nid = "dusk"\n',
+  })
+
+  const index = JSON.stringify({
+    marketplaces: [
+      { id: 'ann@pastel', source: 'ann/ttheme-pastel', palettes: [{ name: 'dusk', subject: 'neon/dusk', ...colors }] },
+    ],
+  })
+
+  const fetched = spyOn(globalThis, 'fetch').mockImplementation(
+    Object.assign(
+      async (url: string | URL | Request) =>
+        (url instanceof Request ? url.url : url.toString()) === INDEX_URL ? new Response(index) : new Response(archive),
+      { preconnect: fetch.preconnect },
+    ),
+  )
+
+  try {
+    await inHome(home, () => runAdd(['ann@pastel/neon/dusk']))
+    const state = readInstalled(homesIn(home))
+    assert.ok(state.palettes.includes('ann@pastel/neon/dusk'))
+    assert.equal(state.marketplaces, undefined)
+
+    await assert.rejects(
+      inHome(home, () => runAdd(['ann@pastel/neon/dawn'])),
+      /No marketplace you added or the index of marketplaces has ann@pastel\/neon\/dawn/,
+    )
+  } finally {
+    fetched.mockRestore()
+  }
 })
 
 test('a set file joins your local marketplace under its slug and installs, and a changed copy is not taken over it', async () => {

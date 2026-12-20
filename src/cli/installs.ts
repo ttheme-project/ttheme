@@ -4,7 +4,7 @@ import { type Sort, worldOrder } from '../core/commons.ts'
 import { CODE, codeOf, SHARE_URL } from '../core/draft.ts'
 import type { Manifest, PaletteEntry } from '../core/manifest.ts'
 import { terminalName, type Wired } from '../core/terminals.ts'
-import { nameProblem } from '../core/theme.ts'
+import { nameProblem, publisherOf } from '../core/theme.ts'
 import * as msg from '../messages/installs.ts'
 import {
   available,
@@ -18,6 +18,7 @@ import {
 } from '../store/available.ts'
 import { type Host, systemHost } from '../store/host.ts'
 import { type Installed, readInstalled, standingOf } from '../store/installed.ts'
+import { readIndex } from '../store/marketplace-index.ts'
 import { type Homes, homesOf } from '../store/paths.ts'
 import { wirings } from '../terminals/index.ts'
 import { liveOf } from '../terminals/live.ts'
@@ -32,9 +33,21 @@ import { adopt, isPaletteFile, type Refused, takeFile } from './craft.ts'
 import { tellQuestions } from './init/ask.ts'
 import { bringPictures, followPictures, owedPictures } from './pictures.ts'
 import { redrawPictures } from './redraw.ts'
+import { fetchMarketplace } from './refresh.ts'
 import { initCommand, newerRelease, upgradeTo } from './release.ts'
 import { commit, pointDefaults, settle, sync } from './sync.ts'
 import { behindOf, conflictLine, takes, takeUpstream } from './upstreams.ts'
+
+async function listedEntry(name: string): Promise<PaletteEntry> {
+  const listed = (await readIndex()).marketplaces.find((m) => m.id === publisherOf(name))
+  const found = listed ? (await fetchMarketplace(listed.source)).entries.find((e) => e.name === name) : undefined
+
+  if (!found) {
+    throw new InputError(msg.notListed(name))
+  }
+
+  return found
+}
 
 export function reload(count: number): void {
   say(msg.installedNote(count))
@@ -67,10 +80,14 @@ export async function runAdd(asked: string[], into?: string): Promise<void> {
         shared.set(entry.name, entry)
         listed.push(entry.name)
       }
+    } else if (nameProblem(n)) {
+      listed.push(find(untuned(homes, manifest, false).palettes, n, readInstalled(homes).palettes).name)
     } else {
-      listed.push(
-        nameProblem(n) ? find(untuned(homes, manifest, false).palettes, n, readInstalled(homes).palettes).name : n,
-      )
+      if (!untuned(homes, manifest, false).palettes.some((p) => p.name === n)) {
+        writeKept(homes.dataHome, [...readKept(homes.dataHome), await listedEntry(n)])
+      }
+
+      listed.push(n)
     }
   }
 

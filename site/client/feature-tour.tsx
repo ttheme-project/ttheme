@@ -1,32 +1,48 @@
-import { TourScreen } from '@/components/feature-tour'
+import { type TourArt, TourScreen } from '@/components/feature-tour'
 import { html } from '@/lib/render'
 import type { Theme } from '@/lib/themes'
 import {
-  type Edge,
-  EDGES,
-  FIRST_STATE,
-  type Place,
-  PLACES,
-  type Preset,
-  PRESETS,
-  shownTheme,
+  guideOf,
+  hitsOf,
+  type Key,
+  linesOf,
+  moved,
+  opened,
+  stepped,
   type Stop,
   STOPS,
-  tabsOf,
-  TOUR,
+  tabbed,
+  TOUR_PATH,
+  type TourData,
   type TourState,
+  wornOf,
 } from '@/lib/tour'
 import { wearStyle } from '@/lib/wear'
 import { morph, readJson, reducedMotion } from './dom'
+import { bare, letter } from './keys'
 
-function oneOf<T extends string>(values: readonly T[], value: string | undefined): T | undefined {
-  return values.find((one) => one === value)
+const KEYS = new Map<string, Key>([
+  ['ArrowUp', 'up'],
+  ['ArrowDown', 'down'],
+  ['ArrowLeft', 'left'],
+  ['ArrowRight', 'right'],
+  ['Enter', 'enter'],
+  ['Escape', 'esc'],
+  [' ', 'space'],
+])
+
+const TABS = ['1', '2', '3']
+
+function stopOf(value: string | undefined): Stop | undefined {
+  return STOPS.find((stop) => stop === value)
 }
 
 class FeatureTour extends HTMLElement {
   #cast: Theme[] = []
-  #state: TourState = { ...FIRST_STATE }
-  #tab = 0
+  #names: string[] = []
+  #arts: Record<string, TourArt> = {}
+  #data: TourData | null = null
+  #state: TourState | null = null
   #closing = false
 
   #openChange = (event: CustomEvent<{ open: boolean }>) => {
@@ -40,127 +56,149 @@ class FeatureTour extends HTMLElement {
       return
     }
 
-    const stop = oneOf(STOPS, root.dataset.tourStop)
+    const stop = stopOf(root.dataset.tourStop)
 
-    if (!stop) return
+    if (!stop || !this.#state) return
     this.#closeOthers(root)
-    this.#state = { ...this.#state, stop }
-    this.#paint(true)
-  }
-
-  #valueChange = (event: CustomEvent<{ value: string }>) => {
-    const group = (event.target as Element).closest<HTMLElement>('[data-tour-choice]')
-    const { value } = event.detail
-
-    if (group?.dataset.tourChoice === 'picture') {
-      const edge = oneOf<Edge>(EDGES, value)
-
-      if (edge) this.#state = { ...this.#state, edge }
-    } else if (group?.dataset.tourChoice === 'pin') {
-      const place = oneOf<Place>(PLACES, value)
-
-      if (place) this.#state = { ...this.#state, place }
-    } else if (group?.dataset.tourChoice === 'preset') {
-      const preset = oneOf<Preset>(PRESETS, value)
-
-      if (preset) this.#state = { ...this.#state, preset }
-    } else {
-      return
-    }
-
-    this.#paint(false)
+    this.#paint(opened(this.#state, stop, this.#names), true)
   }
 
   #change = (event: Event) => {
     const input = event.target
 
-    if (!(input instanceof HTMLInputElement)) return
-
-    if (input.name === 'terminal-tab') {
-      this.#tab = Number(input.value)
-      this.#paint(false)
-    }
+    if (!(input instanceof HTMLInputElement) || input.name !== 'terminal-tab' || !this.#state) return
+    this.#paint(tabbed(this.#state, Number(input.value), this.#names), false)
   }
 
-  #input = (event: Event) => {
-    const input = event.target
+  #click = (event: MouseEvent) => {
+    const hit = (event.target as Element).closest<HTMLElement>('[data-tour-hit]')
 
-    if (!(input instanceof HTMLInputElement) || !input.matches('[data-tour-strength]')) return
-    this.#state = { ...this.#state, strength: Number(input.value) }
-    this.#paint(false)
+    if (!hit || !this.#state || !this.#data) return
+
+    if (hit.dataset.key) this.#press(hit.dataset.key as Key)
+    else if (hit.dataset.to) this.#paint(moved(this.#state, hit.dataset.to, this.#data), false)
+  }
+
+  #keydown = (event: KeyboardEvent) => {
+    if (!(event.target as Element).closest('[data-tour-body]') || !this.#state) return
+
+    if (event.altKey && !event.metaKey && !event.ctrlKey && letter(event, 'c')) {
+      if (this.#press('altc')) event.preventDefault()
+
+      return
+    }
+
+    if (!bare(event)) return
+    const tab = TABS.indexOf(event.key)
+
+    if (tab >= 0) {
+      event.preventDefault()
+      this.#pickTab(tab)
+
+      return
+    }
+
+    const key = KEYS.get(event.key)
+
+    if (key && this.#press(key)) event.preventDefault()
   }
 
   connectedCallback() {
     this.#cast = readJson<Theme[]>(document.body, 'script[data-cast]')
+    this.#names = this.#cast.map((theme) => theme.name)
+    this.#arts = readJson<Record<string, TourArt>>(this, 'script[data-tour-arts]')
+    const first = this.#names[0] ?? ''
+    this.#state = { stop: 'tab', tab: 0, frame: `use-${first}`, worn: first, applied: null }
     this.addEventListener('openchange', this.#openChange)
-    this.addEventListener('valuechange', this.#valueChange)
     this.addEventListener('change', this.#change)
-    this.addEventListener('input', this.#input)
+    this.addEventListener('click', this.#click)
+    this.addEventListener('keydown', this.#keydown)
+    void this.#load()
   }
 
   disconnectedCallback() {
     this.removeEventListener('openchange', this.#openChange)
-    this.removeEventListener('valuechange', this.#valueChange)
     this.removeEventListener('change', this.#change)
-    this.removeEventListener('input', this.#input)
+    this.removeEventListener('click', this.#click)
+    this.removeEventListener('keydown', this.#keydown)
+  }
+
+  async #load() {
+    const response = await fetch(TOUR_PATH)
+
+    if (!response.ok) return
+    this.#data = (await response.json()) as TourData
+
+    if (this.#state) this.#paint(this.#state, false)
   }
 
   #closeOthers(opened: HTMLDetailsElement) {
     this.#closing = true
 
-    for (const other of this.querySelectorAll<HTMLDetailsElement>('details[data-tour-stop][data-open]')) {
+    for (const other of this.querySelectorAll<HTMLDetailsElement>('details[data-tour-stop][data-open]'))
       if (other !== opened) other.querySelector<HTMLElement>(':scope > summary')?.click()
-    }
 
     this.#closing = false
   }
 
-  get #tabTheme(): Theme {
-    return (tabsOf(this.#cast)[this.#tab] ?? this.#cast[0]) as Theme
+  #pickTab(tab: number) {
+    const input = this.querySelector<HTMLInputElement>(`input[name="terminal-tab"][value="${tab}"]`)
+
+    if (!input || !this.#state) return
+    input.checked = true
+    this.#paint(tabbed(this.#state, tab, this.#names), false)
   }
 
-  #paint(moved: boolean) {
-    const tab = this.#tabTheme
-    const { stop } = this.#state
-    this.querySelector('[data-tour-window]')?.setAttribute('style', wearStyle(shownTheme(this.#cast, tab, this.#state)))
-    const label = this.querySelector('[data-tour-label]')
+  #press(key: Key): boolean {
+    if (!this.#state || !this.#data) return false
+    const next = stepped(this.#state, key, this.#data)
 
-    if (label) label.textContent = TOUR.find((one) => one.id === stop)?.window ?? ''
+    if (!next) return false
+    this.#paint(next, false)
 
-    for (const group of this.querySelectorAll<HTMLElement>('[data-tour-controls]'))
-      group.hidden = group.dataset.tourControls !== stop
-
-    this.#paintArt(tab, stop)
-    const screen = this.querySelector('[data-tour-screen]')
-    morph(screen, html(<TourScreen cast={this.#cast} tab={tab} state={this.#state} />))
-
-    if (moved && !reducedMotion())
-      for (const pre of screen?.querySelectorAll('pre') ?? [])
-        pre.animate(
-          [
-            { opacity: 0, translate: '0 6px' },
-            { opacity: 1, translate: '0 0' },
-          ],
-          {
-            duration: 280,
-            easing: 'cubic-bezier(.3,.7,.2,1)',
-          },
-        )
+    return true
   }
 
-  #paintArt(tab: Theme, stop: Stop) {
-    const art = this.querySelector<HTMLElement>('[data-tour-art]')
+  #paint(state: TourState, moved: boolean) {
+    this.#state = state
 
-    if (!art) return
-    art.hidden = stop !== 'picture'
-    art.dataset.edge = this.#state.edge
-    art.style.setProperty('--strength', String(this.#state.strength / 100))
+    if (!this.#data) return
+    const data = this.#data
+    const worn = wornOf(state, data, this.#names)
+    const theme = this.#cast.find((one) => one.name === worn)
 
-    for (const who of art.querySelectorAll<HTMLElement>('[data-tour-who]'))
-      who.toggleAttribute('data-off', who.dataset.tourWho !== tab.name)
+    if (theme) this.querySelector('[data-tour-window]')?.setAttribute('style', wearStyle(theme))
 
     for (const credit of this.querySelectorAll<HTMLElement>('[data-tour-credit]'))
-      credit.hidden = credit.dataset.tourCredit !== tab.name
+      credit.hidden = credit.dataset.tourCredit !== worn
+
+    const body = this.querySelector('[data-tour-body]')
+    const art = this.#arts[worn] ?? this.#arts[this.#names[0] ?? '']
+
+    if (!art) return
+    morph(
+      body,
+      html(
+        <TourScreen
+          lines={linesOf(data.frames[state.frame])}
+          guide={guideOf(state)}
+          hits={hitsOf(state, data)}
+          art={art}
+        />,
+      ),
+    )
+
+    if (moved && !reducedMotion())
+      body?.querySelector('[data-slot="terminal-screen"]')?.animate(
+        [
+          { opacity: 0, translate: '0 6px' },
+          { opacity: 1, translate: '0 0' },
+        ],
+        {
+          duration: 280,
+          easing: 'cubic-bezier(.3,.7,.2,1)',
+        },
+      )
   }
 }
 

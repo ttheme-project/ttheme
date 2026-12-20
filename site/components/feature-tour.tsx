@@ -1,59 +1,34 @@
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { Toggle } from '@/components/ui/toggle'
-import { ToggleGroup } from '@/components/ui/toggle-group'
 import { NewTab } from '@/lib/icons'
-import { STICKER_CREDITS } from '@/lib/lead-cast'
+import { STICKER_CREDITS, stickerSet } from '@/lib/lead-cast'
+import { json } from '@/lib/render'
+import type { Line } from '@/lib/terminal'
 import type { Theme } from '@/lib/themes'
 import {
-  EDGES,
-  FIRST_STATE,
-  FIRST_STRENGTH,
-  PLACES,
-  PRESETS,
-  shownTheme,
-  type Stop,
-  tabsOf,
+  framed,
+  type Guide,
+  guideOf,
+  type Hit,
+  hitsOf,
+  linesOf,
   TOUR,
-  tourLines,
+  TOUR_TABS,
+  type TourData,
   type TourState,
+  wornOf,
 } from '@/lib/tour'
 import { wearStyle } from '@/lib/wear'
-import { ByMode } from './by-mode'
 import { CommandRow } from './command-row'
 import { WindowTabs } from './tab-window'
 import { TerminalScreen } from './terminal'
 import { TerminalFrame } from './terminal-frame'
 
-function Prose({ text }: { text: string }) {
-  return (
-    <>
-      {text.split('`').map((part, at) =>
-        at % 2 === 1 ? (
-          <code translate="no" class="font-mono text-code text-foreground" safe>
-            {part}
-          </code>
-        ) : (
-          <span safe>{part}</span>
-        ),
-      )}
-    </>
-  )
+export interface TourArt {
+  src: string
+  srcset: string
 }
 
-export function TourScreen({ cast, tab, state }: { cast: readonly Theme[]; tab: Theme; state: TourState }) {
-  return (
-    <ByMode
-      theme={shownTheme(cast, tab, state)}
-      render={(shown) => (
-        <TerminalScreen
-          lines={tourLines(state.stop, shown, cast, state)}
-          decorative
-          class="relative overflow-hidden px-5.5 pt-4 pb-5 text-code"
-        />
-      )}
-    />
-  )
-}
+const ART_SIZES = '(min-width: 960px) 880px, 100vw'
 
 function Stops() {
   return (
@@ -76,8 +51,8 @@ function Stops() {
             </CollapsibleTrigger>
             <CollapsiblePanel>
               <div class="grid gap-3 pb-4.5 pl-12">
-                <p class="max-w-[44ch] text-base text-pretty text-soft-foreground">
-                  <Prose text={stop.text} />
+                <p class="max-w-[44ch] text-base text-pretty text-soft-foreground" safe>
+                  {stop.text}
                 </p>
                 <CommandRow command={stop.command} class="max-w-full justify-self-start" />
               </div>
@@ -89,61 +64,76 @@ function Stops() {
   )
 }
 
-function Art({ tabs, stickers }: { tabs: Theme[]; stickers: Record<string, string> }) {
+function HitButton({ hit }: { hit: Hit }) {
   return (
-    <div
-      data-tour-art
-      data-edge={FIRST_STATE.edge}
-      aria-hidden="true"
-      hidden
-      class="pointer-events-none absolute top-6 right-6 bottom-0 w-5/12"
-      style={`--strength:${FIRST_STRENGTH / 100}`}
+    <button
+      type="button"
+      data-tour-hit
+      data-key={hit.key}
+      data-to={hit.to}
+      style={`--row:${hit.row};--col:${hit.col};--span:${hit.width}`}
     >
-      {tabs.map((theme, at) => {
-        const src = stickers[theme.name] ?? ''
-
-        return (
-          <div data-tour-who={theme.name} data-off={at === 0 ? undefined : ''} class="absolute inset-0">
-            <span data-tour-backdrop class="absolute inset-x-4 top-10 bottom-0 rounded-xl" />
-            <span data-tour-tint class="absolute inset-0 isolate">
-              <span class="absolute inset-0 bg-(--cu)" style={`mask-image:url(${src})`} data-tour-mask />
-              <img
-                src={src}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                class="absolute inset-0 size-full object-contain object-right-bottom mix-blend-luminosity"
-              />
-            </span>
-          </div>
-        )
-      })}
-    </div>
+      <span class="sr-only" safe>
+        {hit.label}
+      </span>
+    </button>
   )
 }
 
-function Credits({ tabs }: { tabs: Theme[] }) {
-  const credited = tabs.flatMap((theme, at) => {
-    const credit = STICKER_CREDITS.find((one) => one.name === theme.name)
-
-    return credit ? [{ credit, shown: at === 0 }] : []
-  })
+export function TourScreen({ lines, guide, hits, art }: { lines: Line[]; guide: Guide; hits: Hit[]; art: TourArt }) {
+  const { spot } = guide
 
   return (
     <>
-      {credited.map(({ credit, shown }) => (
-        <p data-tour-credit={credit.name} hidden={!shown} class="text-xs text-muted-foreground">
+      <span data-tour-art aria-hidden="true">
+        <span data-tour-tint style={`mask-image:url(${art.src})`} />
+        <img src={art.src} srcset={art.srcset} sizes={ART_SIZES} alt="" decoding="async" />
+      </span>
+      <div data-tour-grid>
+        <TerminalScreen lines={lines} decorative />
+        <span
+          data-tour-spot
+          aria-hidden="true"
+          style={`--top:${spot.top};--left:${spot.left};--width:${spot.width};--height:${spot.height}`}
+        />
+        <div data-tour-coach style={`--top:${guide.top};--left:${guide.left}`}>
+          <p data-tour-bubble>
+            <kbd translate="no" safe>
+              {guide.key}
+            </kbd>
+            <span safe>{guide.text}</span>
+          </p>
+        </div>
+        {hits.map((hit) => (
+          <HitButton hit={hit} />
+        ))}
+      </div>
+    </>
+  )
+}
+
+function Credits({ cast, worn }: { cast: Theme[]; worn: string }) {
+  const credited = cast.flatMap((theme) => STICKER_CREDITS.filter((credit) => credit.name === theme.name))
+
+  return (
+    <>
+      {credited.map((credit) => (
+        <p
+          data-tour-credit={credit.name}
+          hidden={credit.name !== worn}
+          class="text-xs whitespace-nowrap text-muted-foreground"
+        >
           <span safe>{`${credit.verb} `}</span>
           <a
             href={credit.post ?? credit.profile}
             target="_blank"
             rel="noopener"
-            class="font-semibold text-foreground underline underline-offset-4 hover:text-primary"
+            class="inline-flex items-center gap-0.5 font-semibold text-foreground underline underline-offset-4 hover:text-primary"
           >
             <span translate="no" safe>
               {credit.artist ?? credit.handle}
             </span>
-            <NewTab />
+            <NewTab class="size-3 flex-none" />
           </a>
         </p>
       ))}
@@ -151,97 +141,57 @@ function Credits({ tabs }: { tabs: Theme[] }) {
   )
 }
 
-function Choices({
-  stop,
-  label,
-  values,
-  first,
+export function FeatureTour({
+  cast,
+  stickers,
+  data,
 }: {
-  stop: Stop
-  label: string
-  values: readonly string[]
-  first: string
+  cast: Theme[]
+  stickers: Record<string, string>
+  data: TourData
 }) {
-  return (
-    <ToggleGroup label={label} data-tour-choice={stop} class="flex flex-wrap gap-1.5">
-      {values.map((value) => (
-        <Toggle variant="chip" value={value} pressed={value === first}>
-          <span translate="no" safe>
-            {value}
-          </span>
-        </Toggle>
-      ))}
-    </ToggleGroup>
-  )
-}
+  const names = cast.map((theme) => theme.name)
+  const tabs = cast.slice(0, TOUR_TABS)
+  const first = names[0] ?? ''
+  const state: TourState = { stop: 'tab', tab: 0, frame: framed('tab', 0, names), worn: first, applied: null }
+  const worn = wornOf(state, data, names)
+  const theme = cast.find((one) => one.name === worn) ?? (cast[0] as Theme)
 
-function Controls({ tabs }: { tabs: Theme[] }) {
-  return (
-    <div class="flex min-h-8 flex-wrap items-center gap-x-5 gap-y-3">
-      <div data-tour-controls="picture" hidden class="contents">
-        <Choices stop="picture" label="Edge" values={EDGES} first={FIRST_STATE.edge} />
-        <label class="inline-flex items-center gap-2.5 text-sm font-medium text-soft-foreground">
-          Strength
-          <input
-            type="range"
-            min="15"
-            max="100"
-            value={String(FIRST_STRENGTH)}
-            autocomplete="off"
-            data-tour-strength
-            class="w-32 accent-primary"
-          />
-        </label>
-        <Credits tabs={tabs} />
-      </div>
-      <div data-tour-controls="pin" hidden class="contents">
-        <Choices stop="pin" label="Where you are" values={PLACES} first={FIRST_STATE.place} />
-      </div>
-      <div data-tour-controls="preset" hidden class="contents">
-        <Choices stop="preset" label="Preset" values={PRESETS} first={FIRST_STATE.preset} />
-      </div>
-    </div>
+  const arts: Record<string, TourArt> = Object.fromEntries(
+    names.map((name) => [name, { src: stickers[name] ?? '', srcset: stickerSet(stickers, name) }]),
   )
-}
-
-export function FeatureTour({ cast, stickers }: { cast: Theme[]; stickers: Record<string, string> }) {
-  const tabs = tabsOf(cast)
-  const tab = tabs[0] as Theme
 
   return (
     <feature-tour class="flex flex-wrap items-start gap-10">
       <Stops />
-      <div class="flex min-w-0 flex-[999_1_35rem] flex-col gap-4 max-[960px]:order-first">
+      <div class="sticky top-24 flex min-w-0 flex-[999_1_35rem] flex-col gap-3 max-[960px]:static max-[960px]:order-first">
         <TerminalFrame
           data-tour-window
-          style={wearStyle(tab)}
+          style={wearStyle(theme)}
           recolor
           raised
           roomy
-          tabs={
-            <div class="flex min-w-0 flex-1 items-center gap-3">
-              <WindowTabs tabs={tabs.map((theme, id) => ({ id, theme }))} active={0} />
-              <span
-                data-tour-label
-                aria-hidden="true"
-                translate="no"
-                class="ml-auto truncate font-mono text-xs text-(--fg)/70 max-[640px]:hidden"
-                safe
-              >
-                {TOUR[0]?.window ?? ''}
-              </span>
-            </div>
-          }
+          tabs={<WindowTabs tabs={tabs.map((one, id) => ({ id, theme: one }))} active={0} />}
         >
-          <div class="relative min-h-104 overflow-hidden">
-            <Art tabs={tabs} stickers={stickers} />
-            <div data-tour-screen class="contents">
-              <TourScreen cast={cast} tab={tab} state={FIRST_STATE} />
-            </div>
+          <div data-tour-body role="toolbar" aria-roledescription="terminal" tabindex="0" aria-describedby="tour-keys">
+            <TourScreen
+              lines={linesOf(data.frames[state.frame])}
+              guide={guideOf(state)}
+              hits={hitsOf(state, data)}
+              art={arts[worn] as TourArt}
+            />
           </div>
         </TerminalFrame>
-        <Controls tabs={tabs} />
+        <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+          <p id="tour-keys" class="text-xs text-muted-foreground">
+            This is ttheme itself. Click it and press the keys it shows.
+          </p>
+          <Credits cast={cast} worn={worn} />
+        </div>
       </div>
+      <script type="application/json" data-tour-arts>
+        {json(arts)}
+      </script>
     </feature-tour>
   )
 }

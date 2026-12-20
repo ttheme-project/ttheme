@@ -57,6 +57,8 @@ import {
   siteMeta,
   workMeta,
 } from '@/lib/titles'
+import { TOUR_PATH } from '@/lib/tour'
+import { TOUR_DATA } from '@/lib/tour-frames'
 import { LEAD_ENTRY_SCRIPT, leadScript } from '@/lib/wear'
 import { workPages } from '@/lib/work-page'
 import { ansiStyle, byWork, leadOf, leadsOf, WORK_PATH, workEntries, workPath } from '@/lib/works'
@@ -250,6 +252,7 @@ export const DATA: string[] = [
   palettesPath(BUILTIN),
   '/builder/palettes.json',
   SEARCH_PATH,
+  TOUR_PATH,
   ...marketplaces.map((marketplace) => palettesPath(marketplace.id)),
 ]
 
@@ -440,6 +443,11 @@ export const site = new Elysia({ name: 'site' })
     SEARCH_PATH,
     { fixed: true },
     () => new Response(JSON.stringify(searchIndex), { headers: { 'content-type': 'application/json; charset=utf-8' } }),
+  )
+  .get(
+    TOUR_PATH,
+    { fixed: true },
+    () => new Response(JSON.stringify(TOUR_DATA), { headers: { 'content-type': 'application/json; charset=utf-8' } }),
   )
   .get(BROWSE_PATH, () =>
     page(

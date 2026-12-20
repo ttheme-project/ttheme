@@ -26,7 +26,7 @@ contour_newest() {
 
 main() {
   zmodload zsh/datetime
-  local ghostty tip kitty alacritty rio contour warp
+  local ghostty tip kitty alacritty rio contour warp wezterm
   ghostty=$(gh api 'repos/ghostty-org/ghostty/tags?per_page=100' --jq '.[].name' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
   tip=$(gh api repos/ghostty-org/ghostty/commits/main --jq .sha)
   kitty=$(release kovidgoyal/kitty)
@@ -34,12 +34,14 @@ main() {
   rio=$(release raphamorim/rio)
   contour=$(contour_newest)
   warp=$(warp_newest)
+  wezterm=$(gh api repos/wezterm/wezterm/releases/tags/nightly --jq '.assets[] | select(.name == "wezterm-nightly.Ubuntu26.04.deb") | .updated_at')
+  [[ -n $wezterm ]] || { print -u2 "latest: WezTerm's nightly has no Ubuntu 26.04 package"; return 1 }
   [[ -n $warp ]] || { print -u2 "latest: Warp's apt index names no warp-terminal version"; return 1 }
   [[ -n $contour ]] || { print -u2 "latest: no Contour release has an Ubuntu 26.04 package"; return 1 }
   local -a args=(
     GHOSTTY=${ghostty#v} ZIG=$(zig_of $ghostty)
     GHOSTTY_TIP=$tip ZIG_TIP=$(zig_of $tip)
-    KITTY=${kitty#v} ALACRITTY=${alacritty#v} RIO=${rio#v} WARP=$warp CONTOUR=${contour#v}
+    KITTY=${kitty#v} ALACRITTY=${alacritty#v} RIO=${rio#v} WARP=$warp CONTOUR=${contour#v} WEZTERM=$wezterm
     ARCH_DAY=$(yesterday)
   )
   print -r -- ${(j: :)args}

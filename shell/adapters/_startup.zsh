@@ -2,8 +2,6 @@ __tt_takes_default() { __tt_keepable && __tt_osc_reset }
 
 __tt_reset_codes() { REPLY="" }
 
-__tt_reset_landed() { : }
-
 __tt_osc_reset() {
   local REPLY spec=${TTHEME_STARTUP:+${TTHEME_PALETTE[$TTHEME_STARTUP]}}
   if __tt_keepable && [[ -n $spec ]]; then

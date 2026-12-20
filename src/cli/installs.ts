@@ -1,3 +1,4 @@
+import { homedir } from 'node:os'
 import { messageOf } from '../core/caught.ts'
 import { type Sort, worldOrder } from '../core/commons.ts'
 import { CODE, codeOf, SHARE_URL } from '../core/draft.ts'
@@ -180,13 +181,21 @@ export function runOn(host: Host = systemHost()): void {
   }
 }
 
-export function restarts(state: Installed, pointed: ReadonlyMap<Wired, Pointed>): string[] {
+export function restarts(state: Installed, pointed: ReadonlyMap<Wired, Pointed>, homes: Homes): string[] {
+  const at = { ...homes, home: homedir() }
+
   return wirings(state.terminals).flatMap((wiring) => {
+    const name = terminalName(wiring.id)
+
     if (pointed.get(wiring.id)?.restart) {
-      return [msg.ownProfile(terminalName(wiring.id))]
+      return [msg.ownProfile(name)]
     }
 
-    return wiring.restarts ? [msg.keepsDefault(terminalName(wiring.id))] : []
+    if (!wiring.restarts) {
+      return []
+    }
+
+    return [wiring.givesBack?.(at) ? msg.ownThemes(name) : msg.keepsDefault(name)]
   })
 }
 
@@ -196,14 +205,16 @@ export function runOff(host: Host = systemHost()): void {
   const standing = standingOf(state)
 
   if (state.off) {
-    console.log([msg.alreadyOff(), ...restarts(state, pointDefaults(homes, state, false, host))].join('\n'))
+    console.log([msg.alreadyOff(), ...restarts(state, pointDefaults(homes, state, false, host), homes)].join('\n'))
 
     return
   }
 
   const pointed = commit(homes, readMarketplaces(homes), state, { ...state, off: true }, false, host)
 
-  console.log([msg.off(standing.is === 'empty' ? undefined : standing.startup), ...restarts(state, pointed)].join('\n'))
+  console.log(
+    [msg.off(standing.is === 'empty' ? undefined : standing.startup), ...restarts(state, pointed, homes)].join('\n'),
+  )
 }
 
 export function defaultNote(name: string, terminals: Wired[], pointed: ReadonlyMap<Wired, Pointed>): string[] {

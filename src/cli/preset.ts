@@ -109,7 +109,7 @@ export async function switchPreset(homes: Homes, preset: string, host: Host = sy
 export function switchedLines(homes: Homes, preset: string, { before, after, pointed }: Switched): string[] {
   const was = worn(before)
   const now = worn(after)
-  const notes = now === was ? [] : now ? defaultNote(now, after.terminals, pointed) : restarts(after, pointed)
+  const notes = now === was ? [] : now ? defaultNote(now, after.terminals, pointed) : restarts(after, pointed, homes)
 
   return [msg.presetOn(preset, presetSummary(homes, preset, after.palettes)), ...notes]
 }

@@ -707,8 +707,10 @@ const tecolot = (): Kind => {
     },
     owes(app) {
       const parity = join(app.place.home, '.parity')
+      const lock = join(app.place.stateHome, 'ttheme', 'appearance.lock')
+      const starting = existsSync(lock) && Date.now() - statSync(lock).mtimeMs < FOLLOW_MS
 
-      if (!alive(join(parity, 'appearance-watcher'))) {
+      if (!alive(join(parity, 'appearance-watcher')) && !starting) {
         owed = undefined
 
         return false

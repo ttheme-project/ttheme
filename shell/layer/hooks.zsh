@@ -81,6 +81,29 @@ __tt_appeared() {
   return 0
 }
 
+__tt_os_appeared() {
+  local f=$TTHEME_STATE_DIR/os-appearance
+  local -a at=("")
+  zstat -F %s.%N -A at +mtime -- $f 2>/dev/null
+  [[ $at[1] == "$TTHEME_OS_AT" ]] && return 0
+  TTHEME_OS_AT=$at[1]
+  [[ -n $at[1] ]] && __tt_os_switched "$(<$f)"
+  return 0
+}
+
+__tt_os_switched() {
+  local was=$TTHEME_APPEARANCE_SEEN
+  [[ $1 == (dark|light) && $1 != "$was" ]] || return 0
+  TTHEME_APPEARANCE_SEEN=$1
+  [[ -n $was ]] && __tt_appearance_resets && __tt_active || return 0
+  if [[ -n $TTHEME_PAINTED ]]; then
+    __tt_apply "$TTHEME_SPEC"
+  elif [[ -z $TTHEME_STARTUP ]]; then
+    __tt_osc_reset
+  fi
+  return 0
+}
+
 __tt_portal_follow() {
   local fd lock=$TTHEME_STATE_DIR/portal.lock
   (( TTHEME_MODE_SYSTEM && $+commands[gdbus] )) && [[ $OSTYPE != darwin* && ( -n $DBUS_SESSION_BUS_ADDRESS || -S ${XDG_RUNTIME_DIR:-/nonexistent}/bus ) && -o interactive && -n $TTY && -d $TTHEME_STATE_DIR ]] || return 0
@@ -90,17 +113,12 @@ __tt_portal_follow() {
   zsh -fc 'source $1; __tt_portal_follower' zsh $TTHEME_HOME/ttheme.zsh </dev/null >/dev/null 2>&1 &!
 }
 
-__tt_os_heard() {
-  local f=$TTHEME_STATE_DIR/appearance
-  [[ -r $f && "$(<$f)" == $1 ]] && return 0
-  __tt_put $f $1 2>/dev/null
-  __tt_wake
-}
-
 __tt_portal_heard() {
-  local mode=light
+  local f=$TTHEME_STATE_DIR/appearance mode=light
   [[ $1 == 1 ]] && mode=dark
-  __tt_os_heard $mode
+  [[ -r $f && "$(<$f)" == $mode ]] && return 0
+  __tt_put $f $mode 2>/dev/null
+  __tt_wake
 }
 
 __tt_portal_read() {
@@ -136,11 +154,20 @@ __tt_portal_follower() {
 
 __tt_os_follow() {
   local fd lock=$TTHEME_STATE_DIR/appearance.lock
-  (( TTHEME_MODE_SYSTEM && ! TTHEME_TMUX && ${TTHEME_OS_APPEARS[(Ie)$TTHEME_ADAPTER]:-0} && $+commands[osascript] )) && [[ -o interactive && -n $TTY && -d $TTHEME_STATE_DIR ]] || return 0
+  (( ! TTHEME_OS_FOLLOWED && ! TTHEME_TMUX && ${TTHEME_OS_APPEARS[(Ie)$TTHEME_ADAPTER]:-0} && $+commands[osascript] )) && [[ -o interactive && -n $TTY && -d $TTHEME_STATE_DIR ]] || return 0
+  TTHEME_OS_FOLLOWED=1
   [[ -e $lock ]] || : >>| $lock 2>/dev/null || return 0
   zsystem flock -t 0 -f fd $lock 2>/dev/null || return 0
   zsystem flock -u $fd
-  zsh -fc 'source $1; __tt_os_follower' zsh $TTHEME_HOME/ttheme.zsh </dev/null >/dev/null 2>&1 &!
+  zsh -fc 'source $1; shift; __tt_os_follower $@' zsh $TTHEME_HOME/ttheme.zsh $TTHEME_OS_APPEARS </dev/null >/dev/null 2>&1 &!
+}
+
+__tt_os_shells() {
+  local f
+  for f in $TTHEME_STATE_DIR/shells/<->(N); do
+    (( ${@[(Ie)$(<$f)]} )) && kill -0 ${f:t} 2>/dev/null && return 0
+  done
+  return 1
 }
 
 __tt_os_follower() {
@@ -155,12 +182,22 @@ __tt_os_follower() {
   coproc osascript -l JavaScript -e $js 2>/dev/null
   watcher=$!
   exec {in}<&p
-  while [[ -r $start && "$(<$start)" == *'TTHEME_MODE_SYSTEM=1'* ]]; do
+  while [[ -r $start ]] && __tt_os_shells $@; do
     zselect -t 6000 -r $in || continue
     read -r -u $in line || break
-    [[ $line == (dark|light) ]] && __tt_os_heard $line
+    [[ $line == (dark|light) ]] && __tt_os_told $line
   done
   kill $watcher 2>/dev/null
+  return 0
+}
+
+__tt_os_told() {
+  local f
+  integer moved=0
+  for f in $TTHEME_STATE_DIR/os-appearance $TTHEME_STATE_DIR/appearance; do
+    [[ -r $f && "$(<$f)" == $1 ]] || { __tt_put $f $1 2>/dev/null; moved=1 }
+  done
+  (( moved )) && __tt_wake
   return 0
 }
 

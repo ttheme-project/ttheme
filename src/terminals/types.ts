@@ -77,6 +77,7 @@ export interface Wiring {
   bakes?: true
   covers?: true
   restarts?: true
+  givesBack?(at: At): boolean
   offered(setup: Setup, host: Host): boolean
   present(setup: Setup): boolean
   installs?(setup: Setup): Partial<Installed>

@@ -367,6 +367,32 @@ function prepare(place: Place, term: Term, recorder: string | undefined): void {
     write(join(place.configHome, 'konsolerc'), '[Desktop Entry]\nDefaultProfile=Own.profile\n')
   }
 
+  if (term === 'tecolot') {
+    const tecolot = join(place.home, 'Library', 'Application Support', 'com.tirania.Tecolot')
+    const id = '00000000-0000-0000-0000-000000000001'
+    write(join(tecolot, 'store.json'), `${JSON.stringify({ version: 1, defaultProfileID: id })}\n`)
+    write(
+      join(tecolot, 'Profiles', `${id}.json`),
+      `${JSON.stringify({ version: 1, profile: { id, name: 'Default', themeName: 'Own Light', darkThemeName: 'Own Dark' } })}\n`,
+    )
+
+    for (const name of ['Own Light', 'Own Dark']) {
+      const theme = {
+        name,
+        ansi: Array.from({ length: 16 }, (_, i) => OWN.get(`4;${i}`)),
+        foreground: OWN.get('10'),
+        background: OWN.get('11'),
+        cursor: OWN.get('12'),
+        selectionBackground: OWN.get('17'),
+      }
+
+      write(
+        join(tecolot, 'Themes', `${name.toLowerCase().replace(' ', '-')}.json`),
+        `${JSON.stringify({ version: 1, theme })}\n`,
+      )
+    }
+  }
+
   if (term === 'foot') {
     write(join(place.configHome, 'foot', 'foot.ini'), OWN_FOOT)
     const source = execFileSync('infocmp', ['-x', 'xterm-256color'], { encoding: 'utf8' })

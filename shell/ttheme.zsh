@@ -1,7 +1,7 @@
 (( ${+TTHEME_PRIOR} )) || typeset -ga TTHEME_PRIOR=(${(k)parameters[(I)TTHEME_*]})
 typeset -ga TTHEME_KEPT=()
 typeset -g TTHEME_CODE=${${(%):-%x}:A:h}
-typeset -g TTHEME_HOME=${TTHEME_CODE:h:h} TTHEME_LAYER=${(M)${TTHEME_CODE:t}:#<->.<->.<->(|-canary.<->)} TTHEME_PALETTES_AT="" TTHEME_APPEARANCE_AT=""
+typeset -g TTHEME_HOME=${TTHEME_CODE:h:h} TTHEME_LAYER=${(M)${TTHEME_CODE:t}:#<->.<->.<->(|-canary.<->)} TTHEME_PALETTES_AT="" TTHEME_APPEARANCE_AT="" TTHEME_OS_AT=""
 typeset -gi TTHEME_PALETTES_IN=0
 
 __tt_mark() {
@@ -159,7 +159,7 @@ __tt_active() {
 __tt_kept TTHEME_HEARD TTHEME_APPEARANCE_SEEN
 __tt_kept -i TTHEME_FRONT=-1
 typeset -ga TTHEME_HOOKS=()
-typeset -gi TTHEME_RECHECK=0 TTHEME_FOCUS=0 TTHEME_RAN=0 TTHEME_APPEARANCE=0 TTHEME_APPEARANCE_RESETS=0 TTHEME_APPEARANCE_ON=0 TTHEME_WAKE_OWED=0
+typeset -gi TTHEME_RECHECK=0 TTHEME_FOCUS=0 TTHEME_RAN=0 TTHEME_APPEARANCE=0 TTHEME_APPEARANCE_RESETS=0 TTHEME_APPEARANCE_ON=0 TTHEME_WAKE_OWED=0 TTHEME_OS_FOLLOWED=0
 
 source "$TTHEME_CODE/layer/paint.zsh" || return 1
 
@@ -213,7 +213,7 @@ __tt_enlist() {
   local dir=$TTHEME_STATE_DIR/shells
   zmodload -F zsh/files b:zf_mkdir b:zf_rm 2>/dev/null
   [[ -d $dir ]] || zf_mkdir -p $dir 2>/dev/null || return 0
-  : >| $dir/$$ 2>/dev/null
+  print -r -- $TTHEME_ADAPTER >| $dir/$$ 2>/dev/null
   __tt_arm zshexit __tt_bye
 }
 

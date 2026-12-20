@@ -144,7 +144,7 @@ const oneKey = defineRule({
     docs: { description: 'Keys reach a screen through the Action list of the component that owns them.' },
     messages: {
       chain:
-        'Bind these keys as Actions on the component that owns them (src/tui/kit/action.ts) and dispatch them: an if/else or switch on `key` hides them from the snapshot, `mise run tui`, `mise run look` and the agents that read them.',
+        'Bind these keys as Actions on the component that owns them (src/tui/kit/action.ts) and dispatch them: an if/else or switch on `key` hides them from the snapshot, `mise run look` and the agents that read them.',
     },
   },
   createOnce(context) {

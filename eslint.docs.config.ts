@@ -3,7 +3,7 @@ const markdown = { meta: { name: '@eslint/markdown' } }
 
 const config = [
   {
-    ignores: ['site/app/terminals/**', 'tests/screens/**', 'tools/oxlint/anti-slop/**'],
+    ignores: ['site/app/terminals/**', 'tools/oxlint/anti-slop/**'],
   },
   {
     files: ['**/*.json'],

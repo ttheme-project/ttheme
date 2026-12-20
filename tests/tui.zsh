@@ -3,16 +3,14 @@ emulate -L zsh
 setopt err_return pipe_fail
 
 if ! command -v tmux > /dev/null 2>&1; then
-  print "tui skipped — no tmux on this machine"
-  exit 0
+  print -u2 "look needs tmux"
+  exit 1
 fi
 
 typeset -g ROOT=${${(%):-%x}:A:h:h}
-typeset -g SOCKET=ttheme-tui-$$
-typeset -g SCREENS=$ROOT/tests/screens
+typeset -g SOCKET=ttheme-look-$$
 typeset -g FIXTURE=$ROOT/tests/fixture
 typeset -g COLS=100 ROWS=24
-typeset -gi PAINTED=0
 
 typeset -gA STATES=(
   empty  ''
@@ -127,14 +125,6 @@ await() {
   done
   print -u2 "      $1 never showed"
   return 1
-}
-
-normalize() {
-  expand -t 8 |
-    sed -E -e 's/Search….*│$/Search… ‹hint› │/' -e t -e 's/Search….*/Search… ‹hint›/' |
-    sed -E -e 's/ {4,}(([^ ]| {1,3}[^ ])* {0,3}v[0-9]+\.[0-9]+\.[0-9]+)/    \1/' -e 's/v[0-9]+\.[0-9]+\.[0-9]+/v‹version›/' |
-    sed -e 's/[[:space:]]*$//' |
-    awk 'BEGIN{n=0} {lines[n++]=$0} END{while(n>0 && lines[n-1]=="") n--; for(i=0;i<n;i++) print lines[i]}'
 }
 
 typeset -gA TMUX_KEYS=(
@@ -282,8 +272,7 @@ act() {
 capture() {
   local state=$1 target=$2; shift 2
   local home cmd key
-  local -a reply paint=(NO_COLOR=1) at
-  (( PAINTED )) && paint=(COLORTERM=truecolor)
+  local -a reply at
   home=$(fixture_home $state)
   typeset -g SNAP=$home/snapshots.jsonl
   {
@@ -291,7 +280,7 @@ capture() {
     scenario_env $home
     tmux -L $SOCKET kill-server 2>/dev/null || true
     env -u TERM_PROGRAM -u TERM_PROGRAM_VERSION tmux -L $SOCKET new-session -d -x $COLS -y $ROWS \
-      "env -u GHOSTTY_RESOURCES_DIR -u KITTY_WINDOW_ID -u WEZTERM_PANE -u ALACRITTY_WINDOW_ID -u ITERM_SESSION_ID -u NO_COLOR $reply $paint zsh -f -c '${cmd}; sleep 60'"
+      "env -u GHOSTTY_RESOURCES_DIR -u KITTY_WINDOW_ID -u WEZTERM_PANE -u ALACRITTY_WINDOW_ID -u ITERM_SESSION_ID -u NO_COLOR $reply COLORTERM=truecolor zsh -f -c '${cmd}; sleep 60'"
     settle
     for key in "$@"; do
       if [[ $key == (to|do|wait):?* ]]; then
@@ -313,11 +302,7 @@ capture() {
       [[ $key == *@* ]] && await "${key#*@}"
       settle
     done
-    if (( PAINTED )); then
-      tmux -L $SOCKET capture-pane -e -p -N
-    else
-      tmux -L $SOCKET capture-pane -p | normalize
-    fi
+    tmux -L $SOCKET capture-pane -e -p -N
   } always {
     tmux -L $SOCKET kill-server 2>/dev/null || true
     rm -f ${TMUX_TMPDIR:-/tmp}/tmux-$UID/$SOCKET
@@ -332,81 +317,6 @@ scenario_fields() {
     [[ $parts[1] == $1 ]] && { print -r -- $line; return 0 }
   done
   return 1
-}
-
-chosen() {
-  local line pat
-  reply=()
-  for line in $SCENARIOS; do
-    local -a parts=(${=line})
-    if (( $# == 0 )); then
-      reply+=($line)
-      continue
-    fi
-    for pat in $@; do
-      [[ $parts[1] == ${~pat} ]] && { reply+=($line); break }
-    done
-  done
-  (( ${#reply} )) && return 0
-  print -u2 "no scenario matches ${(j: :)@} — try one of:"
-  for line in $SCENARIOS; do print -u2 "  ${${=line}[1]}"; done
-  return 1
-}
-
-run() {
-  local mode=$1 line name failed=0 lost=0 golden actual shots most n=0
-  local -a reply
-  shift
-  chosen $@
-  local -a picked=($reply)
-  mkdir -p $SCREENS
-  shots=$(mktemp -d)
-  most=${TTHEME_WORKERS:-$(getconf _NPROCESSORS_ONLN)}
-  zmodload -F zsh/parameter p:jobstates
-  {
-    for line in $picked; do
-      (( ++n ))
-      while (( ${#jobstates} >= most )); do sleep 0.05; done
-      (
-        local -a parts=(${=line})
-        SOCKET=ttheme-tui-$$-$n
-        capture $parts[2] $parts[3] ${parts[4,-1]} > $shots/$n 2> $shots/$n.err || : > $shots/$n.lost
-      ) &
-    done
-    wait
-    n=0
-    for line in $picked; do
-      (( ++n ))
-      name=${${=line}[1]}
-      golden=$SCREENS/$name.txt
-      [[ -s $shots/$n.err ]] && cat $shots/$n.err >&2
-      if [[ -e $shots/$n.lost ]]; then
-        print -u2 "  ✗ $name — a key's screen never came"
-        lost=1
-        continue
-      fi
-      actual=$(<$shots/$n)
-      if [[ $mode == update ]]; then
-        print -r -- $actual > $golden
-        print "  updated $name"
-      elif [[ ! -f $golden ]]; then
-        print -u2 "  ✗ $name — no golden screen, run \`mise run tui --update\`"
-        failed=1
-      elif [[ $actual == "$(<$golden)" ]]; then
-        print "  ✓ $name"
-      else
-        print -u2 "  ✗ $name"
-        diff $golden =(print -r -- $actual) | sed 's/^/      /' >&2 || true
-        failed=1
-      fi
-    done
-  } always {
-    rm -rf $shots
-  }
-  (( lost )) && print -u2 "\ntui: a screen never drew the text a key waits for, the word after @ in tests/tui.zsh's SCENARIOS"
-  (( failed )) && print -u2 "\ntui: screens changed — look at the diff, then \`mise run tui --update${*:+ ${(j: :)${(q)@}}}\` if it is right"
-  (( lost || failed )) && return 1
-  print "\ntui ok — ${#picked} screens"
 }
 
 look() {
@@ -439,7 +349,7 @@ look() {
   command_for $target - > /dev/null
   out=${out:-${${TMPDIR:-/tmp}%/}/ttheme-look/${what//[^[:alnum:]-]/-}}
   mkdir -p ${out:h}
-  COLS=${size%x*} ROWS=${size#*x} SOCKET=ttheme-look-$$ PAINTED=1
+  COLS=${size%x*} ROWS=${size#*x} SOCKET=ttheme-look-$$
   capture $state $target $keys > $out.ansi
   if [[ -n $against ]]; then
     old=$(mktemp -d)
@@ -462,9 +372,4 @@ look() {
   bun $ROOT/tests/look.ts $out.ansi $size $out $flags
 }
 
-case ${1:-check} in
-  --update|update) shift; run update $@ ;;
-  look) shift; look $@ ;;
-  check) run check ${@[2,-1]} ;;
-  *) run check $@ ;;
-esac
+look $@

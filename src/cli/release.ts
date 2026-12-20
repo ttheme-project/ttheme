@@ -8,7 +8,7 @@ import { freshnessOf } from '../core/freshness.ts'
 import { need } from '../core/need.ts'
 import { isRecord } from '../core/record.ts'
 import { type Runner, runnerOf } from '../core/runner.ts'
-import { channelOf, isNewer, VERSION } from '../core/version.ts'
+import { CHANNEL, channelOf, isNewer, VERSION } from '../core/version.ts'
 import {
   cannotRunRunner,
   cannotRunTool,
@@ -50,8 +50,6 @@ const TOOLS: Record<Runner, Tool> = {
 }
 
 const PROVEN = /^https:\/\/slsa\.dev\/provenance\//
-
-const CHANNEL = channelOf(pkg.version)
 
 export function launch(runner: Runner, verb: string): string {
   return `${runner} ${pkg.name}@${CHANNEL} ${verb}`
@@ -338,7 +336,11 @@ export function releaseLine(now = Date.now(), env: NodeJS.ProcessEnv = process.e
   const seen = readSeen()
   const standing = autoWanted(env) ? standingOf(seen, now) : 'unknown'
 
-  return { standing, line: standingLine(standing, pkg.version, seen.latest), notes: `${RELEASES}/tag/v${pkg.version}` }
+  return {
+    standing,
+    line: standingLine(standing, pkg.version, seen.latest),
+    notes: CHANNEL === 'canary' ? RELEASES : `${RELEASES}/tag/v${pkg.version}`,
+  }
 }
 
 function installedCli(home = dataHome()): string {

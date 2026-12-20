@@ -7,6 +7,7 @@ import type { Setting } from '../../core/mode.ts'
 import type { Runner } from '../../core/runner.ts'
 import type { Shell } from '../../core/shell.ts'
 import { terminalName, WIRED, type Wired } from '../../core/terminals.ts'
+import { VERSION } from '../../core/version.ts'
 import * as msg from '../../messages/install.ts'
 import type { AgentHomes, SkillTarget } from '../../store/agent-skills.ts'
 import { available, type Bundled, readMarketplaces, readPackaged } from '../../store/available.ts'
@@ -358,7 +359,7 @@ export function installedVersion(homes: Homes): string | undefined {
       env: { ...process.env, TTHEME_AUTO_UPDATE: 'off' },
     })
 
-    return /^\d+\.\d+\.\d+$/.test(out.trim()) ? out.trim() : undefined
+    return VERSION.test(out.trim()) ? out.trim() : undefined
   } catch {
     return undefined
   }

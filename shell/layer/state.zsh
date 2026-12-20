@@ -10,7 +10,7 @@ __tt_ours() {
 }
 
 __tt_current() {
-  REPLY=${(M)${${:-$TTHEME_HOME/current}:A:t}:#<->.<->.<->}
+  REPLY=${(M)${${:-$TTHEME_HOME/current}:A:t}:#<->.<->.<->(|-canary.<->)}
 }
 
 __tt_behind() {

@@ -13,7 +13,9 @@ export function shellText(file: string): string {
 
 export function shellFiles(): string[] {
   return [
-    ...['ttheme.zsh', 'preview.zsh', 'launch-tab.zsh'],
+    'ttheme.zsh',
+    'preview.zsh',
+    'launch-tab.zsh',
     ...['layer', 'preview', 'adapters'].flatMap((dir) => readdirSync(join(SHELL, dir)).map((file) => join(dir, file))),
   ].map((file) => join('shell', file))
 }

@@ -452,7 +452,7 @@ class SiteMenus extends HTMLElement {
   }
 
   #drafts() {
-    let drafts: DraftLine[] = []
+    let drafts: DraftLine[]
 
     try {
       drafts = draftLines(localStorage.getItem(STORE))

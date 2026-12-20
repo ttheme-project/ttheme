@@ -51,7 +51,7 @@ export function renderFind(told: FindView, cols: number, rows: number): Frame {
   }
 
   const layer = layerOf(view)
-  let waiting = false
+  let waiting: boolean
 
   if (view.mode.on === 'grid') {
     waiting = grid(lines, images, tiles, cols, rows, view, accent)

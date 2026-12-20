@@ -53,7 +53,7 @@ export async function runWire(name: string): Promise<number> {
     throw new Error(wireNeedsTerminal())
   }
 
-  const alone = { ...state, ...(wiring.installs?.(setup) ?? {}), terminals: [id] }
+  const alone = { ...state, ...wiring.installs?.(setup), terminals: [id] }
   p.note(
     [
       ...wiringPlan(homes, alone, home),

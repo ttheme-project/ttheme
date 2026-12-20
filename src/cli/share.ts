@@ -303,7 +303,7 @@ async function settle(
   slug: string,
   replaceable: boolean,
   taken: (slug: string) => boolean,
-): Promise<string | 'replace' | undefined> {
+): Promise<string | undefined> {
   const answer = asked(
     await p.select({
       message: msg.alreadyHas(marketplace.id, slug),

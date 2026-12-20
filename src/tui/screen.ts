@@ -273,7 +273,7 @@ export class Inline {
       first = Math.max(0, lines.length - 1)
     }
 
-    let out = ''
+    let out: string
 
     if (this.shown.length === 0) {
       out = lines.join('\n')

@@ -62,6 +62,14 @@ export function defaultProfile(terminal: string, profile: string, restart: boole
     : `${terminal} new tabs open with it, "${profile}" is its default profile`
 }
 
+export function keepsDefault(terminal: string): string {
+  return `${terminal} new tabs keep the last default until a profile picks other themes in its Settings › Profiles › Appearance`
+}
+
+export function defaultRestarts(terminal: string): string {
+  return `${terminal} new tabs open with it once ${terminal} restarts`
+}
+
 export function defaultNowhere(name: string, init: string): string {
   return row('Default', `${name}  no terminal is wired to open with it, \`${init}\` wires one`)
 }

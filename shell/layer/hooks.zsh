@@ -90,12 +90,17 @@ __tt_portal_follow() {
   zsh -fc 'source $1; __tt_portal_follower' zsh $TTHEME_HOME/ttheme.zsh </dev/null >/dev/null 2>&1 &!
 }
 
-__tt_portal_heard() {
-  local f=$TTHEME_STATE_DIR/appearance mode=light
-  [[ $1 == 1 ]] && mode=dark
-  [[ -r $f && "$(<$f)" == $mode ]] && return 0
-  __tt_put $f $mode 2>/dev/null
+__tt_os_heard() {
+  local f=$TTHEME_STATE_DIR/appearance
+  [[ -r $f && "$(<$f)" == $1 ]] && return 0
+  __tt_put $f $1 2>/dev/null
   __tt_wake
+}
+
+__tt_portal_heard() {
+  local mode=light
+  [[ $1 == 1 ]] && mode=dark
+  __tt_os_heard $mode
 }
 
 __tt_portal_read() {
@@ -124,6 +129,36 @@ __tt_portal_follower() {
     zselect -t 6000 -r $in || continue
     read -r -u $in line || break
     [[ $line == *"'org.freedesktop.appearance', 'color-scheme', <uint32 "[0-9]'>'* ]] && __tt_portal_heard ${${line##*<uint32 }[1]}
+  done
+  kill $watcher 2>/dev/null
+  return 0
+}
+
+__tt_os_follow() {
+  local fd lock=$TTHEME_STATE_DIR/appearance.lock
+  (( TTHEME_MODE_SYSTEM && ! TTHEME_TMUX && ${TTHEME_OS_APPEARS[(Ie)$TTHEME_ADAPTER]:-0} && $+commands[osascript] )) && [[ -o interactive && -n $TTY && -d $TTHEME_STATE_DIR ]] || return 0
+  [[ -e $lock ]] || : >>| $lock 2>/dev/null || return 0
+  zsystem flock -t 0 -f fd $lock 2>/dev/null || return 0
+  zsystem flock -u $fd
+  zsh -fc 'source $1; __tt_os_follower' zsh $TTHEME_HOME/ttheme.zsh </dev/null >/dev/null 2>&1 &!
+}
+
+__tt_os_follower() {
+  emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
+  local fd line start=$TTHEME_HOME/shell/start.zsh
+  local js='ObjC.import("Foundation");ObjC.import("unistd");ObjC.import("stdlib");function run(){var u=$.getppid(),o=$.NSFileHandle.fileHandleWithStandardOutput,T=$.NSTimer,last="";function say(){$.CFPreferencesAppSynchronize($.kCFPreferencesAnyApplication);var r=$.CFPreferencesCopyAppValue($("AppleInterfaceStyle"),$.kCFPreferencesAnyApplication),s=r?ObjC.castRefToObject(r):null,m=s&&!s.isNil()&&s.js==="Dark"?"dark":"light";if(m!==last){last=m;o.writeData($(m+"\n").dataUsingEncoding(4))}}$.NSDistributedNotificationCenter.defaultCenter.addObserverForNameObjectQueueUsingBlock("AppleInterfaceThemeChangedNotification",undefined,undefined,function(){say();T.scheduledTimerWithTimeIntervalRepeatsBlock(0.5,false,function(){say()})});T.scheduledTimerWithTimeIntervalRepeatsBlock(1,true,function(){if($.getppid()!==u)$.exit(0)});say();$.NSRunLoop.currentRunLoop.run}'
+  integer in watcher
+  cd /
+  zmodload -F zsh/zselect b:zselect 2>/dev/null
+  zsystem flock -t 1 -f fd $TTHEME_STATE_DIR/appearance.lock 2>/dev/null || return 0
+  trap '' HUP
+  coproc osascript -l JavaScript -e $js 2>/dev/null
+  watcher=$!
+  exec {in}<&p
+  while [[ -r $start && "$(<$start)" == *'TTHEME_MODE_SYSTEM=1'* ]]; do
+    zselect -t 6000 -r $in || continue
+    read -r -u $in line || break
+    [[ $line == (dark|light) ]] && __tt_os_heard $line
   done
   kill $watcher 2>/dev/null
   return 0

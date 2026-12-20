@@ -92,6 +92,7 @@ export function traitTables(): string[] {
     `typeset -ga TTHEME_FOCUSES=(${having((traits) => traits.focus)})`,
     `typeset -ga TTHEME_LISTENS=(${having((traits) => traits.listens === true)})`,
     `typeset -ga TTHEME_APPEARS=(${having((traits) => traits.appears === 'reports')})`,
+    `typeset -ga TTHEME_OS_APPEARS=(${having((traits) => traits.appears === 'os')})`,
     `typeset -ga TTHEME_PROFILES=(${having((traits) => traits.profiles === true)})`,
     `typeset -ga TTHEME_SWITCH_RESETS=(${having((traits) => traits.switchResets === true)})`,
     `typeset -ga TTHEME_UNHELD=(${having((traits) => !traits.holds)})`,

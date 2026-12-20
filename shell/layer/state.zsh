@@ -311,6 +311,7 @@ __tt_prompt() {
     return 0
   fi
   __tt_portal_follow
+  __tt_os_follow
   __tt_release
 }
 

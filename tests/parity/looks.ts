@@ -624,15 +624,15 @@ export function orcaColors(data: DataHome): Colors | undefined {
   )
 }
 
-export function tecolotFile(home: string): string {
-  return join(home, 'Library', 'Application Support', 'com.tirania.Tecolot', 'Themes', 'ttheme.json')
+export function tecolotFile(home: string, slot: Mode): string {
+  return join(home, 'Library', 'Application Support', 'com.tirania.Tecolot', 'Themes', `ttheme.${slot}.json`)
 }
 
-export function tecolotColors(home: string): Colors | undefined {
+export function tecolotColors(home: string, slot: Mode): Colors | undefined {
   let theme: Record<string, unknown> | undefined
 
   try {
-    theme = (JSON.parse(read(tecolotFile(home))) as { theme?: Record<string, unknown> }).theme
+    theme = (JSON.parse(read(tecolotFile(home, slot))) as { theme?: Record<string, unknown> }).theme
   } catch {
     return undefined
   }

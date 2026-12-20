@@ -43,7 +43,7 @@ interface Version {
   packed?: true
 }
 
-type Appearance = { appears: 'reports'; listens: true } | { appears?: 'hooks'; listens?: true }
+type Appearance = { appears: 'reports'; listens: true } | { appears?: 'hooks' | 'os'; listens?: true }
 
 export type Traits = Abilities & Appearance
 
@@ -414,11 +414,12 @@ const ROWS = {
       paints: true,
       focus: true,
       holds: true,
+      appears: 'os',
       progress: {},
     },
     palette: {
       mark: '△',
-      note: 'New tabs open on it once a profile picks the theme "ttheme", and a new default or mode reaches them when Tecolot restarts, since it reads its themes once, when it starts.',
+      note: 'New tabs open on it once a profile picks the themes "ttheme light" and "ttheme dark", and a new default or mode reaches them when Tecolot restarts, since it reads its themes once, when it starts.',
     },
     picture: { mark: '✗' },
   },

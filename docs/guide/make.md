@@ -1,7 +1,7 @@
 # Make a Palette
 
-Tune twenty colors in the palette editor while WCAG contrast checks keep them
-easy to read, then send the result as a link or publish it as a marketplace.
+Tune twenty colors against the contrast checks, then send them as a link or
+publish a marketplace.
 
 ## Start a Palette
 
@@ -11,51 +11,19 @@ ttheme new ayanami-rei --from ttheme-project@ttheme/evangelion/ayanami-rei   # s
 ttheme edit dusk                                   # change it later
 ```
 
-`ttheme new` opens the palette editor in your terminal. You tune twenty colors
-while a mock terminal shows them in a shell, an editor and a process monitor.
-The editor needs an 80×24 window; from 96×28 it becomes the builder, with the
-colors on the left, the mock terminal in the middle and the versions you
-applied on the right.
-
-A blank palette starts on its seeds: the lightness of the background and the
-foreground, a hue and tint for the neutrals and the cursor, one lightness and
-chroma the accents share, and how far the brights sit from them. Whatever you
-pick, the twenty colors the seeds grow pass every contrast check. `enter` moves
-on to the colors, and `--from` and `edit` skip the seeds.
+`ttheme new` opens the palette editor, with a mock terminal that shows your
+colors as you tune them. A blank palette starts from a few seeds whose colors
+already pass every contrast check.
 
 ## Tune the Colors
 
-The twenty colors are the background, foreground, cursor and selection, then
-the eight ANSI colors and their bright pairs, each shown as lightness, chroma
-and hue (OKLCH).
+- `↑` `↓` pick a color, and `enter` opens its picker.
+- `#` takes a color as `#rrggbb`, `rgb(…)` or `oklch(…)`.
+- `✗` marks a color that fails a check, and `f` fixes it.
+- `s` saves the colors and puts the palette on this tab.
 
-- `↑` `↓` pick a color, and `enter` or a click opens its picker. In the picker,
-  `↑` `↓` move lightness, `←` `→` chroma, and `⇧←` `⇧→` hue.
-- `#` takes a color as `#rrggbb`, `rgb(…)` or `oklch(…)`, and so does a paste.
-  `enter` keeps the color, `esc` puts it back, and `u` takes back one step.
-- A bright starts linked to its normal when their hues are close; `l` links
-  and unlinks a pair.
-- `●` marks a changed color and `✗` one that fails a contrast check, side by
-  side when both hold. `n` and `N` walk the failing colors, and `f` moves them
-  until they pass. `i` or a click names the colors a spot of the mock terminal
-  is drawn with; `i`, `esc`, a second click on the spot or a click elsewhere
-  closes it.
-- `p` opens find on the colors being edited, so you can try a picture on at
-  once.
-- `s`, or **Apply** in the Colors panel, saves the colors, keeps them as a
-  version and puts the palette on this tab; `esc` leaves, asking first when
-  something changed. `?` lists every key of the mode you are in.
-- **Versions** on the right lists the colors you applied before, newest first,
-  and the original. `[` and `]` or a click load one, and `u` takes it back.
-
-Your palettes live in a marketplace of your own on your machine. The first
-`new` asks for its name and creates `~/.config/ttheme/marketplace/<name>`, and
-each palette there is named `<you>@<marketplace>/<palette>`. A palette made
-`--from` another keeps the work or character that one is of and follows it:
-when the upstream palette changes, `ttheme marketplace update` names yours and
-Browse marks it `⇡`, where `ctrl+r` takes the change into every color you left
-as it was. A color you both changed stays yours, and `ttheme edit` then opens
-on it, where `r` takes the upstream's color.
+Your palettes live in a marketplace of your own, named
+`<you>@<marketplace>/<palette>`.
 
 ## Tune a Palette That Is Not Yours
 
@@ -63,34 +31,18 @@ on it, where `r` takes the upstream's color.
 ttheme edit hatsune-miku   # a built-in palette: your changes are kept as its tuning
 ```
 
-The same editor opens from a palette's panel in `ttheme`: `enter` on the
-palette, `↓` to **Edit palette**, then `enter`. Tuning is just the colors you
-moved, laid over the colors the palette's marketplace gives.
-
-- Every terminal you wired, the shell and the pictures' tint follow it at once.
-- `ttheme marketplace update` leaves your tuning in place, and a new version of
-  the palette shows through every color you did not tune.
-- Tuning belongs to one mode, so light and dark can be tuned apart. Preview and
-  Browse mark a tuned palette with a yellow `●`.
-- In the editor, `R` puts every color back and `s` after it drops your tuning.
-  **Reset palette** in the panel does the same.
+Your changes sit on top of the marketplace's colors, and survive its updates.
 
 ## Contrast Checks
 
-Pretty should still be easy to read. Every palette is measured against WCAG
-contrast: 7:1 for text on the background, 4.5:1 for every accent and for the
-cursor, and a set of rules that keep each ANSI color doing its job. Where a
-color falls short, `ttheme check` names it and suggests one that passes.
+Every palette is measured against WCAG contrast: 7:1 for text, 4.5:1 for every
+accent and the cursor. Where a color falls short, `ttheme check` suggests one
+that passes. The checks advise; they never refuse a palette.
 
 ```sh
 ttheme check hatsune-miku         # every check's numbers for a palette
 ttheme check --fix hatsune-miku   # colors that pass, saved as its tuning (or into your own palette's set)
 ```
-
-The checks advise; they never refuse a palette, a built-in one included. The
-editor measures every color as you tune, Browse shows a palette's score in its
-panel, and the [builder](https://ttheme.dev/builder) shows the checks under its
-mock terminal.
 
 | Rule | Asks | Rests on |
 |---|---|---|
@@ -110,37 +62,22 @@ mock terminal.
 
 ## With a Coding Agent
 
-`init` offers the `ttheme-palette` skill to coding agents such as Claude Code.
-Ask one for a character's palette, and it researches the character, measures
-the colors on official art, and lets ttheme harmonize, check and install the
-result.
+The `ttheme-palette` skill lets a coding agent such as Claude Code research a
+character, measure its colors on official art and install the palette.
 
 ```sh
 npx skills add ttheme-project/ttheme   # the same skill, for Claude Code, Codex, Cline and others
 ```
 
-In Claude Code, `/plugin install ttheme-palette --marketplace ttheme-project/ttheme`
-adds it as a plugin.
-
 ## On the Web
 
 [ttheme.dev/builder](https://ttheme.dev/builder) is the same builder in your
-browser. It opens on blank seeds, and **Start** switches to any palette or a
-share link. Tune both modes against the contrast checks. A palette you changed
-stays in that browser as a draft, up to thirty, which its **drafts** tab lists
-and reopens. Export takes the open palette and every draft of the same work as
-one set: a `.toml` that `ttheme add <file>.toml` installs into your own
-marketplace, a share link, or a marketplace ready to push.
-
-When a search on [ttheme.dev/browse](https://ttheme.dev/browse) finds no
-palette of a work, **make one** opens the builder on blank seeds under its
-name, and **request a character** asks for it on GitHub.
+browser. Export a palette as a `.toml`, a share link or a marketplace.
 
 ## Share a Link
 
-`ttheme share` sends your palettes to anyone as a link. The link carries the
-palettes themselves, so nothing is uploaded or stored: it opens them in the
-builder, and `ttheme add` installs them on any machine, pictures included.
+`ttheme share` turns palettes into a link and a QR code. The link carries the
+palettes themselves, pictures included, and `ttheme add` installs them anywhere.
 
 ```sh
 ttheme share ayanami-rei                      # one palette
@@ -149,38 +86,18 @@ ttheme share | pbcopy                         # the palette this tab shows, stra
 ttheme add https://ttheme.dev/builder/tt8:…   # install a link; the bare code works too
 ```
 
-In a terminal, `share` shows a QR code with the link under it; `c` copies the
-link and `enter` closes. Piped, it prints the link alone. One link carries
-several palettes, each with its twenty colors, its other mode, the work or
-character it is of and the posts of its pictures, and a mistyped link is
-refused. A tuned palette goes out as `hatsune-miku-tuned`, so whoever adds the
-link keeps it in their own marketplace. A link to a palette you already have
-installs yours when the colors match and leaves it out when they differ. In the
-editor, pasting a link takes its colors into the palette you are editing.
-
 ## Publish a Marketplace
 
-A marketplace is a GitHub repository of palettes. Anyone adds it with one
-command, and what you push reaches them as an update they take. There is
-nothing to build: ttheme reads the files as you pushed them.
+A marketplace is a GitHub repository of palettes that anyone adds with one
+command.
 
 ```sh
 ttheme share   # choose "A marketplace on GitHub"
 ```
 
-`share` picks one of your local marketplaces, or makes one, and opens the
-palette list on what it holds: pick the palettes to publish, and one you unpick
-is deleted. It needs [GitHub CLI](https://cli.github.com) (`gh`) logged in; it
-creates the repository, adds the `ttheme-marketplace` topic to a public one,
-shows what it will push and asks once more. Under its link, `c` copies the
-`ttheme marketplace add` command for it, and running `share` again pushes your
-changes. A public repository with the topic shows up in Browse's
-`⌕ Search marketplace` within the hour and on
-[ttheme.dev/browse/marketplaces](https://ttheme.dev/browse/marketplaces) within
-a day, as long as it holds at most 300 palettes and works and its entry in that
-list, its works' characters included, stays under 1 MB; a larger one can still
-be added by name with `ttheme marketplace add`. Its palette and work files can
-take up to 4 MB.
+`share` needs [GitHub CLI](https://cli.github.com) (`gh`) logged in. It creates
+the repository and pushes your palettes, and running it again pushes your
+changes.
 
 ```text
 ttheme-marketplace.toml
@@ -200,9 +117,7 @@ description = "Soft palettes for long nights"
 name = "alice"   # your GitHub handle
 ```
 
-Every file straight under `sets/` is a set: one or more palettes, usually of
-one work. A palette's name is its `slug`, whichever set holds it, and no two
-palettes of a marketplace share a slug.
+Every file under `sets/` holds one or more palettes:
 
 ```toml title="sets/evangelion.toml"
 "$schema" = "https://www.schemastore.org/ttheme-set.json"
@@ -220,17 +135,7 @@ selection_background = "#553444"
 ansi = [ ... 16 colors ... ]
 ```
 
-`subject` says what the palette is of, so lists shelve it under that work
-beside every other marketplace's palettes of it; without one it is an
-original. `[palette.colors.light]` (or `.dark`) may hold the other mode, and
-without it ttheme mirrors one. `[[palette.picture]]` tables list background
-posts by number. The schema names every field, and
-`ttheme add evangelion.toml` installs every palette of a set into your own
-marketplace.
-
-When a palette is of a work that the list of works (ttheme's list of works and
-characters) lacks, describe the work in `works/<work>.toml` and name a
-character of it as `subject = "starfall-academy/mira"`:
+A work the list of works lacks goes in `works/<work>.toml`:
 
 ```toml title="works/starfall-academy.toml"
 "$schema" = "https://www.schemastore.org/ttheme-work.json"
@@ -244,13 +149,8 @@ native = ["星野ミラ"]
 danbooru = "mira_(starfall_academy)"   # the character's danbooru tag, which find searches
 ```
 
-For everything the list of works already holds, the list wins.
+Check the folder before you push:
 
 ```sh
 ttheme marketplace check ./ttheme-pastel
 ```
-
-`marketplace check` reads the folder as an install would and lists every
-problem before you push: a set that does not parse, a slug two palettes share,
-a subject neither the list of works nor your `works/` holds, a key ttheme does
-not know, and each palette's contrast checks. It writes nothing.

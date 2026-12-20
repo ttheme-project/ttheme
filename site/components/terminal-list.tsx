@@ -51,21 +51,21 @@ export function TerminalList({ icons }: { icons: Record<string, string> }) {
       <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div class="grid gap-2">
           <h2 id="terminals" class="font-display text-display-lg font-black">
-            Works where you already type
+            Cozy in the terminal you love
           </h2>
           <p class="text-soft-foreground">
             One{' '}
             <code translate="no" class="font-mono">
               init
             </code>{' '}
-            wires every terminal you pick, and each tab repaints only itself.
+            sets up every terminal you pick, and each tab keeps its own colors.
           </p>
         </div>
         <a
           href="/docs/reference/terminals"
           class="inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 hover:underline"
         >
-          What each one can do
+          See what each one can do
           <Icon node={ArrowRight} class="size-3.5" />
         </a>
       </div>
@@ -99,7 +99,7 @@ export function TerminalList({ icons }: { icons: Record<string, string> }) {
       <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-3xl border border-dashed border-input px-6 py-5">
         <div class="grid gap-1">
           <p class="font-display text-base font-extrabold">Missing your terminal?</p>
-          <p class="text-sm text-soft-foreground">Tell us which one you'd like ttheme to support.</p>
+          <p class="text-sm text-soft-foreground">Tell us which one you'd love to see next!</p>
         </div>
         <LinkButton variant="outline" href={REQUEST_URL} target="_blank" rel="noopener">
           <BrandIcon icon={siGithub} class="size-4" />

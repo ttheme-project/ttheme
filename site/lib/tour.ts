@@ -19,64 +19,64 @@ export interface TourStop {
 export const TOUR: readonly TourStop[] = [
   {
     id: 'tab',
-    title: 'A different one per tab',
-    text: 'Bring the whole cast along, one character in every tab.',
+    title: 'A friend in every tab',
+    text: 'Bring the whole cast along, one character per tab.',
     command: 'ttheme use',
     window: 'ttheme / per tab',
   },
   {
     id: 'tui',
-    title: 'One screen for all of it',
-    text: 'No manual to read. Just look, and pick the one you love.',
+    title: 'Easy as flipping pages',
+    text: 'No manual to read. Just look around and pick the one you love.',
     command: 'ttheme',
     window: 'ttheme / Browse',
   },
   {
     id: 'check',
-    title: 'Pretty, and easy to read',
-    text: 'As cute as your favorite, and still easy on your eyes all day.',
+    title: 'Cute and comfy to read',
+    text: 'As adorable as your favorite, and gentle on your eyes all day.',
     command: 'ttheme check --fix',
     window: 'ttheme / check',
   },
   {
     id: 'picture',
-    title: 'A picture that fits',
-    text: 'Keep the art you love right behind your work.',
+    title: 'Your favorite art, right there',
+    text: 'Keep the drawings you love peeking out behind your work.',
     command: 'ttheme',
     window: 'ttheme / Preview',
   },
   {
     id: 'pin',
-    title: 'Each project in its own colors',
-    text: 'Know where you are at a glance. Every project gets its own face.',
+    title: 'Every project, its own face',
+    text: 'Hop between projects and always know where you are.',
     command: 'ttheme pin',
     window: 'ttheme / pins',
   },
   {
     id: 'preset',
-    title: 'A preset for every setup',
-    text: 'One look for work, another for after hours.',
+    title: 'Work mode, play mode',
+    text: 'One look for busy days, another for slow evenings.',
     command: 'ttheme preset work',
     window: 'ttheme / Config',
   },
   {
     id: 'share',
-    title: 'Send it as a link',
-    text: 'Found the perfect one? Hand it to a friend.',
+    title: 'Share the love',
+    text: 'Found the perfect one? Send it to a friend in a link.',
     command: 'ttheme share',
     window: 'ttheme / share',
   },
   {
     id: 'market',
-    title: 'Publish a marketplace',
-    text: 'Make one for your favorite, and let every fan find it.',
+    title: 'Your own little shop',
+    text: 'Make palettes for your favorites and let every fan find them.',
     command: 'ttheme marketplace add alice/ttheme-pastel',
     window: 'ttheme / marketplace',
   },
   {
     id: 'terminals',
-    title: 'Works where you already type',
-    text: 'Already have a terminal you love? Keep it.',
+    title: 'Right where you already are',
+    text: 'Already have a terminal you love? Keep it, ttheme comes to you.',
     command: 'npx ttheme init',
     window: 'ttheme / init',
   },
@@ -131,38 +131,6 @@ const PROMPT = '«2»~ «B5»❯ «»'
 const RULE = `«8»${'─'.repeat(46)}`
 
 const LINK = 'https://ttheme.dev/builder/tt8:…'
-
-const QR_SIZE = 17
-
-function finder(x: number, y: number, left: number, top: number): boolean {
-  const [dx, dy] = [x - left, y - top]
-
-  if (dx < 0 || dy < 0 || dx > 4 || dy > 4) return false
-
-  return dx === 0 || dy === 0 || dx === 4 || dy === 4 || (dx === 2 && dy === 2)
-}
-
-function dark(x: number, y: number): boolean {
-  if (finder(x, y, 0, 0) || finder(x, y, 12, 0) || finder(x, y, 0, 12)) return true
-
-  if ((x < 6 && y < 6) || (x > 10 && y < 6) || (x < 6 && y > 10)) return false
-
-  return (x * 7 + y * 13 + x * y * 3) % 5 < 2
-}
-
-function qrLines(): string[] {
-  return Array.from({ length: Math.ceil(QR_SIZE / 2) }, (_, row) =>
-    Array.from({ length: QR_SIZE }, (_, x) => {
-      const [top, bottom] = [dark(x, row * 2), row * 2 + 1 < QR_SIZE && dark(x, row * 2 + 1)]
-
-      if (top && bottom) return '█'
-
-      if (top) return '▀'
-
-      return bottom ? '▄' : ' '
-    }).join(''),
-  )
-}
 
 function padded(text: string, width: number): string {
   return text.padEnd(width)
@@ -260,13 +228,9 @@ function presetLines(cast: readonly Theme[], preset: Preset): Line[] {
 }
 
 function shareLines(theme: Theme): Line[] {
-  const qr = qrLines()
-
   return linesOf([
     `${PROMPT}ttheme share ${theme.name}`,
-    ...qr.map((row, index) =>
-      index === 3 ? `  ${row}   «4»${LINK}` : index === 4 ? `  ${row}   «8»c copy` : `  ${row}`,
-    ),
+    `«4»${LINK}   «8»c copy`,
     '',
     '«8»on another machine',
     `${PROMPT}ttheme add ${LINK}`,

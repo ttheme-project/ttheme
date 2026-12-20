@@ -56,7 +56,7 @@ export function Thanks({ contributors }: { contributors: readonly Credited[] }) 
           Special thanks
         </h2>
         <p class="max-w-[34ch] text-base text-pretty text-soft-foreground">
-          ttheme will always be open source, and these people help keep it going.
+          ttheme will always be open source, thanks to these lovely people.
         </p>
       </div>
 

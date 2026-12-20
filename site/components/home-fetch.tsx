@@ -43,8 +43,8 @@ function factsOf(version: string): Fact[] {
   const terminals = TERMINALS.slice(0, 3).map((terminal) => terminal.name)
 
   return [
-    { key: 'Palettes', value: 'one per character, one per tab' },
-    { key: 'Pictures', value: 'behind the text, artist credited' },
+    { key: 'Palettes', value: 'one for each character and tab' },
+    { key: 'Pictures', value: 'behind your text, artist always credited' },
     { key: 'Terminals', value: terminals.join(', '), name: true, tail: ' and more' },
     { key: 'Version', value: version, name: true },
     { key: 'License', value: 'MIT', name: true },

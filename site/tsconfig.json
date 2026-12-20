@@ -15,7 +15,8 @@
     "jsxImportSource": "@kitajs/html",
     "types": ["bun"],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@dist/*": ["../dist/*"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx"],

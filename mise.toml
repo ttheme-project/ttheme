@@ -267,10 +267,10 @@ depends = ["build", "bin:build"]
 run = "zsh tests/compat.zsh"
 
 [tasks."site:dev"]
-description = "the showcase site on http://localhost:3000 (PORT moves it), rebuilt and reloaded on every change, over the official marketplace's palettes as Vercel builds it, so it needs the network to start"
+description = "the showcase site on http://localhost:3000 (PORT moves it), rebuilt and reloaded on every change, over the official marketplace's palettes as Vercel builds it, so it needs the network to start; it serves its own copy of them in site/.dev, so a build of dist/ by another task never swaps them under it"
 depends = ["install"]
 dir = "{{config_root}}/site"
-run = "TTHEME_BUILD_OFFICIAL=fetch bun ../src/bin.ts build && bun --watch dev.ts"
+run = "TTHEME_BUILD_OFFICIAL=fetch bun ../src/bin.ts build && mkdir -p .dev && cp ../dist/builtin.json .dev/ && bun --tsconfig-override=tsconfig.dev.json --watch dev.ts"
 
 [tasks."site:build"]
 description = "build the showcase site's assets into site/public as Vercel does, over the official marketplace's palettes, then typecheck its server and browser code and check it for XSS with kita-html"

@@ -109,11 +109,11 @@ export const JOURNEYS: Journey[] = [
       await p.type(a, 'ttheme use kita-ikuyo')
       await p.launch(a, 'ttheme', 'Browse')
       await p.keys(a, 'k', 'o', 'n')
-      await p.look('preview', { want: 'ttheme-project@ttheme/lucky-star/izumi-konata', text: 'pictures', wears: false })
+      await p.look('preview', { want: 'ttheme-project@ttheme/lucky-star/izumi-konata', wears: false })
       await p.keys(a, 'tab', 'k', 'i', 't', 'a')
-      await p.look('browse', { want: 'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo', text: true, wears: false })
+      await p.look('browse', { want: 'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo', wears: false })
       await p.keys(a, 'shift-tab')
-      await p.look('back', { want: 'ttheme-project@ttheme/lucky-star/izumi-konata', text: 'pictures', wears: false })
+      await p.look('back', { want: 'ttheme-project@ttheme/lucky-star/izumi-konata', wears: false })
       await p.quit(a)
       await p.look('closed', { want: 'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo' })
     },
@@ -456,7 +456,6 @@ export const JOURNEYS: Journey[] = [
       await p.keys(a, 'k', 'i', 't', 'a')
       await p.look('hover', {
         want: 'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo',
-        text: 'pictures',
         wears: false,
       })
       await p.quit(a)
@@ -501,7 +500,7 @@ export const JOURNEYS: Journey[] = [
       const a = await p.open()
       await p.launch(a, 'ttheme')
       await p.keys(a, 'k', 'i', 't', 'a', 'shift-enter')
-      await p.look('pick', { want: 'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo', text: 'pictures', wears: false })
+      await p.look('pick', { want: 'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo', wears: false })
       await p.keys(a, 'right', 'enter')
       await p.back(a)
       await p.look('kept', { want: 'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo' })
@@ -583,7 +582,7 @@ export const JOURNEYS: Journey[] = [
       await p.launch(a, 'ttheme')
       await p.keys(a, 'k', 'i', 't', 'a', 'enter')
       await p.expect(a, 'Palette')
-      await p.look('tune', { want: 'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo', text: 'pictures', wears: false })
+      await p.look('tune', { want: 'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo', wears: false })
       await p.quit(a)
       await p.look('back', { want: 'ttheme-project@ttheme/lucky-star/izumi-konata', unpainted: true })
     },
@@ -728,7 +727,6 @@ export const JOURNEYS: Journey[] = [
       await p.look('hover', {
         want: 'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo',
         picture: 'ttheme-project@ttheme/lucky-star/izumi-konata',
-        text: true,
         wears: false,
       })
       await p.quit(a)

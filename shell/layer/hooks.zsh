@@ -150,7 +150,7 @@ __tt_portal_follower() {
 
 __tt_os_follow() {
   local fd lock=$TTHEME_STATE_DIR/appearance.lock
-  (( ! TTHEME_OS_FOLLOWED && ! TTHEME_TMUX && ${TTHEME_OS_APPEARS[(Ie)$TTHEME_ADAPTER]:-0} && $+commands[osascript] )) && [[ -o interactive && -n $TTY && -d $TTHEME_STATE_DIR ]] || return 0
+  (( ! TTHEME_OS_FOLLOWED && ! TTHEME_TMUX && ${TTHEME_OS_APPEARS[(Ie)$TTHEME_ADAPTER]:-0} && $+commands[osascript] )) && [[ -o interactive && -n $TTY && -d $TTHEME_STATE_DIR && -r $TTHEME_HOME/ttheme.zsh ]] && __tt_os_followable || return 0
   TTHEME_OS_FOLLOWED=1
   [[ -e $lock ]] || : >>| $lock 2>/dev/null || return 0
   zsystem flock -t 0 -f fd $lock 2>/dev/null || return 0

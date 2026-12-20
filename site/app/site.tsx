@@ -28,7 +28,6 @@ import {
   REPO_URL,
   shelvesOf,
 } from '@/lib/gallery'
-import { homeFeatures } from '@/lib/home-features'
 import { artFor, placesFoundFor } from '@/lib/key-art'
 import { castOf, stickerSet, stickerSizes } from '@/lib/lead-cast'
 import { homeMarkdown, LLMS_FULL_PATH, LLMS_PATH, llmsFullText, llmsText, markdownPath, pageMarkdown } from '@/lib/llms'
@@ -178,8 +177,6 @@ const entries = workEntries(everyTheme, artFor, placesFoundFor)
 const heldCategories = CATEGORIES.filter((category) =>
   entries.some((entry) => categoriesFrom(entry.places).includes(category.slug)),
 )
-
-const features = homeFeatures(themes, listings, artFor)
 
 const fallbackWork = entries.find((entry) => entry.id === fallback.work?.id)
 
@@ -436,15 +433,7 @@ export const site = new Elysia({ name: 'site' })
           sizes: stickerSizes(lead.name),
         },
       },
-      <Home
-        themes={themes}
-        cast={cast}
-        features={features}
-        facts={facts}
-        terminals={assets.terminals}
-        stickers={stickers}
-        contributors={CONTRIBUTORS}
-      />,
+      <Home cast={cast} facts={facts} terminals={assets.terminals} stickers={stickers} contributors={CONTRIBUTORS} />,
     )
   })
   .get(

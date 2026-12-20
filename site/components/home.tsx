@@ -1,19 +1,16 @@
 import type { PropsWithChildren } from '@kitajs/html'
 import type { Facts } from '@/lib/facts'
-import type { HomeFeatures } from '@/lib/home-features'
 import { json } from '@/lib/render'
 import type { Credited } from '@/lib/thanks'
 import { fullNameOf, isBuiltin, type Theme } from '@/lib/themes'
-import { leadsOf } from '@/lib/works'
 import { ArtCallDialog } from './art-call'
 import { CommandRow, InitRow } from './command-row'
-import { CharacterCard, CommunityCard, FreeCard, MakeCard, PictureCard } from './home-features'
+import { FeatureTour } from './feature-tour'
 import { HomeFetch } from './home-fetch'
 import { Thanks } from './home-thanks'
 import { LeadCredits, LeadHero, LeadWorld } from './lead-stage'
 import { SiteFooter } from './site-footer'
 import { SiteHeader } from './site-header'
-import { FIRST_TABS, TabWindow } from './tab-window'
 import { TerminalList } from './terminal-list'
 
 const STEPS = [
@@ -51,34 +48,19 @@ export function LeadUse({ theme }: { theme: Theme }) {
   return <CommandRow command={isBuiltin(theme) ? use : `ttheme add ${fullNameOf(theme)} && ${use}`} />
 }
 
-function PerTab({ leads }: { leads: Theme[] }) {
-  const tabs = leads.slice(0, FIRST_TABS).map((theme, id) => ({ id, theme }))
-
-  return (
-    <tab-showcase class="col-span-2 row-span-2 flex min-w-0 flex-col max-[640px]:row-span-1">
-      <TabWindow tabs={tabs} active={0} next={leads[FIRST_TABS % leads.length] as Theme} />
-    </tab-showcase>
-  )
-}
-
 export function Home({
-  themes,
-  features,
   facts,
   terminals,
   cast,
   stickers,
   contributors,
 }: {
-  themes: Theme[]
   cast: Theme[]
-  features: HomeFeatures
   facts: Facts
   terminals: Record<string, string>
   stickers: Record<string, string>
   contributors: readonly Credited[]
 }) {
-  const leads = leadsOf(themes)
   const theme = cast[0] as Theme
 
   return (
@@ -97,14 +79,7 @@ export function Home({
               <h2 id="features" class="font-display text-display-lg font-black">
                 Everything a tab needs
               </h2>
-              <feature-cards class="grid auto-rows-[16.75rem] grid-cols-3 gap-4 max-[960px]:grid-cols-2 max-[640px]:grid-rows-[23.25rem_16.75rem_16.75rem_8.5rem] max-[640px]:gap-3">
-                <PerTab leads={leads} />
-                <CharacterCard characters={features.characters} />
-                <CommunityCard community={features.community} />
-                <PictureCard picture={features.picture} />
-                <MakeCard />
-                <FreeCard />
-              </feature-cards>
+              <FeatureTour cast={cast} stickers={stickers} />
             </section>
           </div>
         </div>
@@ -142,9 +117,6 @@ export function Home({
       <kaomoji-rain>
         <div aria-hidden="true" class="pointer-events-none fixed inset-0 z-50 overflow-hidden" />
       </kaomoji-rain>
-      <script type="application/json" data-leads>
-        {json(leads)}
-      </script>
       <script type="application/json" data-cast>
         {json(cast)}
       </script>

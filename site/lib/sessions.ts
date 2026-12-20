@@ -1,6 +1,5 @@
-import { type Line, linesOf, plain, type Run } from '@/lib/terminal'
+import { type Line, linesOf, type Run } from '@/lib/terminal'
 import { shortName, type Theme } from '@/lib/themes'
-import { FACE, SLOT_NAMES } from '../../src/core/slots.ts'
 
 export const SCENES = ['shell', 'git', 'test', 'colors'] as const
 
@@ -11,8 +10,6 @@ const NAME_SLOT = 7
 const PROMPT = '«2»~/dotfiles «4»main «B5»❯ «»'
 
 const ARROW = '«B5»❯ «»'
-
-const TAB_PROMPT = '«2»➜  «6»ttheme«4» git:(«1»main«4») «»'
 
 const swatches = (from: number) => Array.from({ length: 8 }, (_, i) => `«${from + i}»███ `).join('')
 
@@ -67,41 +64,5 @@ export function sceneLines(scene: Scene, use: Run): Line[] {
     ...linesOf([`${PROMPT}ls -F`, '«B4»shell/«»  «B4»themes/«»  «B2»setup.sh*«»  «6»zshrc@«»  todo.md']),
     tailed(`${PROMPT}ttheme use `, use),
     ...linesOf(['«8»this tab only', `${PROMPT}cat notes`, '«1»cat: notes: No such file or directory', `${PROMPT}«c» `]),
-  ]
-}
-
-function prompted(text: string): Line {
-  return tailed(TAB_PROMPT, plain(text))
-}
-
-function markOf(slot: (typeof FACE)[number]): Run {
-  return slot === 'selection' ? { text: ' sel ', t: 1, g: 3 } : { text: '●', t: SLOT_NAMES.indexOf(slot), g: 0 }
-}
-
-export function tabLines(theme: Theme): Line[] {
-  const file = `sets/${theme.work?.id ?? 'original'}.toml`
-
-  return [
-    prompted(`ttheme use ${theme.name}`),
-    [{ text: ` ${theme.work?.name ?? ''} `, t: 1, g: 3 }],
-    [{ text: ` ${theme.name} `, t: 0, g: 2, bold: true }],
-    [plain(' '), ...FACE.map(markOf)],
-    ...linesOf([
-      `${TAB_PROMPT}git log --oneline -2`,
-      '«3»b699337«» «B6»(HEAD -> «B2»main«B6»)«» Harmonize every palette',
-      '«3»ff9cb92«» Pin palettes to directories',
-    ]),
-    prompted(`grep -H '^cursor' ${file}`),
-    ...[theme.cursor, theme.other.cursor].map((cursor): Line => [
-      { text: file, t: 9, g: 0 },
-      { text: ':', t: 10, g: 0 },
-      { text: 'cursor', t: 5, g: 0, bold: true },
-      plain(` = "${cursor}"`),
-    ]),
-    ...linesOf([
-      `${TAB_PROMPT}ls -F`,
-      '«B4»shell/«»  «B4»themes/«»  «B2»setup.sh*«»  «6»zshrc@«»  todo.md',
-      `${TAB_PROMPT}«c» `,
-    ]),
   ]
 }

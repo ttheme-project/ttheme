@@ -44,7 +44,7 @@ try {
   )
 
   for (const project of [join(stand, 'tsconfig.json'), join(SITE, 'client')]) {
-    const run = Bun.spawnSync([join(SITE, 'node_modules', '.bin', 'tsc'), '--noEmit', '-p', project], {
+    const run = Bun.spawnSync([process.execPath, 'check', '-p', project], {
       stdout: 'inherit',
       stderr: 'inherit',
     })

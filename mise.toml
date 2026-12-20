@@ -282,7 +282,7 @@ run = "TTHEME_BUILD_OFFICIAL=fetch bun ../src/bin.ts build && bun --watch dev.ts
 description = "build the showcase site's assets into site/public as Vercel does, over the official marketplace's palettes, then typecheck its server and browser code and scan it for XSS"
 depends = ["install"]
 dir = "{{config_root}}/site"
-run = "TTHEME_BUILD_OFFICIAL=fetch bun ../src/bin.ts build && bun build.ts && ./node_modules/.bin/tsc --noEmit -p . && ./node_modules/.bin/tsc --noEmit -p client && ./node_modules/.bin/xss-scan && ./node_modules/.bin/xss-scan --cwd client -p tsconfig.json"
+run = "TTHEME_BUILD_OFFICIAL=fetch bun ../src/bin.ts build && bun build.ts && bun check -p . && bun check -p client && ./node_modules/.bin/xss-scan && ./node_modules/.bin/xss-scan --cwd client -p tsconfig.json"
 
 [tasks."site:design-system"]
 description = "rebuild the Design System artifact's derived files from the site's own build into tools/design-system/out/project: the stylesheet, the fonts, tokens.json resolved in Chrome and every card's preview rendered by the site's components; `-- --shots` screenshots each card, card names limit the previews"

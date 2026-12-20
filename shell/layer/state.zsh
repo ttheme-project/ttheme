@@ -249,7 +249,7 @@ __tt_fresh() {
     TTHEME_APPEARANCE_AT=
   fi
   (( TTHEME_MODE_SYSTEM )) && __tt_appeared
-  (( ! TTHEME_MODE_SYSTEM && ${TTHEME_OS_APPEARS[(Ie)$TTHEME_ADAPTER]:-0} )) && __tt_os_appeared
+  (( ${TTHEME_OS_APPEARS[(Ie)$TTHEME_ADAPTER]:-0} )) && __tt_os_appeared
   (( TTHEME_LOOKS_SEEN )) || { TTHEME_LOOKS_SEEN=1; __tt_looks_sync && __tt_active && __tt_dir_sync }
   [[ ${TTHEME_PRESET:-default} == default ]] || __tt_preset_paths
   __tt_reconfig

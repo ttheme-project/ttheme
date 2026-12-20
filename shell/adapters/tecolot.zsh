@@ -42,3 +42,23 @@ __tt_reset_landed() {
   __tt_out "$REPLY"
   typeset -g TTHEME_TECOLOT_OWNED=1
 }
+
+__tt_os_put_back() {
+  local REPLY bg
+  integer i
+  zmodload -F zsh/zselect b:zselect 2>/dev/null || return 0
+  if [[ -n $TTHEME_PAINTED ]]; then
+    (( TTHEME_MODE_SYSTEM )) && return 0
+    __tt_await_reset 30
+    __tt_apply "$TTHEME_SPEC"
+  elif [[ -z $TTHEME_STARTUP && -n $TTHEME_TECOLOT_OWNED ]]; then
+    (( TTHEME_PALETTES_IN )) || __tt_palettes
+    for (( i = 0; i < 30; i++ )); do
+      __tt_query_bg || return 0
+      bg=${(L)REPLY}
+      [[ -n ${TTHEME_PALETTE[(r)${(b)bg} *]}${TTHEME_PALETTE_OTHER[(r)${(b)bg} *]} ]] && break
+      zselect -t 5
+    done
+    __tt_osc_reset
+  fi
+}

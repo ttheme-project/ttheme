@@ -1424,6 +1424,36 @@ __tt_fresh
   exec {sent}<&- {quiet}<&-
   rm -f $XDG_CONFIG_HOME/sent $XDG_CONFIG_HOME/quiet
 ) || exit 1
+(
+  integer back=0
+  __tt_os_put_back() { (( ++back )) }
+  __tt_appearance_resets() { return 0 }
+  __tt_active() { return 0 }
+  TTHEME_APPEARANCE_SEEN=
+  __tt_os_switched dark
+  __tt_os_switched dark
+  (( ! back )) || { print -u2 "a shell put a tab back the first time it heard the Mac's appearance, or when it heard the same again: $back"; exit 1 }
+  __tt_os_switched light
+  (( back == 1 )) || { print -u2 "a shell left a tab its terminal's switch reset when it heard the Mac's appearance switch: $back"; exit 1 }
+) || exit 1
+(
+  integer applied=0 reset=0
+  source $TTHEME_CODE/adapters/tecolot.zsh
+  __tt_apply() { (( ++applied )) }
+  __tt_osc_reset() { (( ++reset )) }
+  __tt_await_reset() { : }
+  __tt_query_bg() { REPLY='#123456' }
+  TTHEME_PALETTES_IN=1 TTHEME_PALETTE=(x '#123456 painted') TTHEME_PALETTE_OTHER=()
+  TTHEME_MODE_SYSTEM=1 TTHEME_STARTUP= TTHEME_PAINTED= TTHEME_TECOLOT_OWNED=1
+  __tt_os_put_back
+  (( reset == 1 && ! applied )) || { print -u2 "a switch of the Mac's appearance under system left a Tecolot tab ttheme off gave its own colors on Tecolot's theme: reset $reset, applied $applied"; exit 1 }
+  TTHEME_STARTUP=x TTHEME_PAINTED=1 TTHEME_SPEC='#123456 painted'
+  __tt_os_put_back
+  (( ! applied )) || { print -u2 "a switch of the Mac's appearance under system painted a painted Tecolot tab in the shade the remode replaces: applied $applied"; exit 1 }
+  TTHEME_MODE_SYSTEM=0
+  __tt_os_put_back
+  (( applied == 1 )) || { print -u2 "a switch of the Mac's appearance outside system left a painted Tecolot tab on Tecolot's theme: applied $applied"; exit 1 }
+) || exit 1
 adapter=$TTHEME_ADAPTER
 TTHEME_ITERM_SHOWN=default TTHEME_STARTUP=ttheme-project@ttheme/vocaloid/hatsune-miku
 source $TTHEME_CODE/adapters/iterm2.zsh

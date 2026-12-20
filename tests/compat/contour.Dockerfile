@@ -4,7 +4,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     xvfb xdotool imagemagick x11-utils dbus zsh sqlite3 procps curl ca-certificates xz-utils unzip fonts-dejavu-core \
     libgl1-mesa-dri libegl1 libegl-mesa0 libglx-mesa0 libxkbcommon-x11-0 \
   && rm -rf /var/lib/apt/lists/*
-ARG CONTOUR=0.8.0.9335
+ARG CONTOUR
 RUN curl -fsSL --retry 5 --retry-all-errors -o /tmp/contour.deb https://github.com/contour-terminal/contour/releases/download/v$CONTOUR/contour-$CONTOUR-ubuntu26.04-amd64.deb \
   && apt-get update && apt-get install -y --no-install-recommends /tmp/contour.deb \
   && rm -rf /var/lib/apt/lists/* /tmp/contour.deb

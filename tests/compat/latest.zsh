@@ -14,25 +14,35 @@ warp_newest() {
     awk '$1 == "Package:" { name = $2 } $1 == "Version:" && name == "warp-terminal" { print $2 }' | sort -V | tail -1
 }
 
+yesterday() {
+  local -i t=$(( EPOCHSECONDS - 86400 ))
+  date -u -d @$t +%Y/%m/%d 2>/dev/null || date -u -r $t +%Y/%m/%d
+}
+
+contour_newest() {
+  gh api 'repos/contour-terminal/contour/releases?per_page=20' \
+    --jq '.[] | select(.prerelease | not) | .tag_name as $t | select(any(.assets[]; .name == "contour-\($t | ltrimstr("v"))-ubuntu26.04-amd64.deb")) | $t' | head -1
+}
+
 main() {
+  zmodload zsh/datetime
   local ghostty tip kitty alacritty rio contour warp
   ghostty=$(gh api 'repos/ghostty-org/ghostty/tags?per_page=100' --jq '.[].name' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
   tip=$(gh api repos/ghostty-org/ghostty/commits/main --jq .sha)
   kitty=$(release kovidgoyal/kitty)
   alacritty=$(release alacritty/alacritty)
   rio=$(release raphamorim/rio)
-  contour=$(release contour-terminal/contour)
+  contour=$(contour_newest)
   warp=$(warp_newest)
   [[ -n $warp ]] || { print -u2 "latest: Warp's apt index names no warp-terminal version"; return 1 }
+  [[ -n $contour ]] || { print -u2 "latest: no Contour release has an Ubuntu 26.04 package"; return 1 }
   local -a args=(
     GHOSTTY=${ghostty#v} ZIG=$(zig_of $ghostty)
     GHOSTTY_TIP=$tip ZIG_TIP=$(zig_of $tip)
-    KITTY=${kitty#v} ALACRITTY=${alacritty#v} RIO=${rio#v} WARP=$warp
+    KITTY=${kitty#v} ALACRITTY=${alacritty#v} RIO=${rio#v} WARP=$warp CONTOUR=${contour#v}
+    ARCH_DAY=$(yesterday)
   )
-  if gh api repos/contour-terminal/contour/releases/latest --jq '.assets[].name' | grep -qx "contour-${contour#v}-ubuntu26.04-amd64.deb"; then
-    args+=(CONTOUR=${contour#v})
-  fi
-  print -r -- "TTHEME_COMPAT_BUILD_ARGS=${(j: :)args}"
+  print -r -- ${(j: :)args}
 }
 
 main

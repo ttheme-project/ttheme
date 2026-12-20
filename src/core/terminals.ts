@@ -414,6 +414,7 @@ const ROWS = {
       paints: true,
       focus: true,
       holds: true,
+      switchResets: true,
       appears: 'os',
       progress: {},
     },

@@ -27,8 +27,7 @@ paths:
 
 ## Wirings and adapters
 
-- `src/cli/sync.ts` names no terminal: a new terminal is a row in `src/core/terminals.ts`, a module implementing `Wiring`, an emitter and an adapter. The row is the one place for its name, link, traits, detection and support page line; the shell's `__tt_detect`, the site and the support page are made from it. A trait it gains or loses at some version is a `since` pair there, read through the row's `version`: TS asks `traitsIn` or `traitsAt`, never `traitsOf`, wherever it has an env, and the shell asks `__tt_since`; no module or adapter compares a version itself. Its `engine` is the start of its XTVERSION answer, which fills a version the env leaves out; only where two rows' clues hold (an inherited variable) does the shell ask it once at start (`__tt_engine`) and take the row it names, or on silence the one engineless row whose clues hold (`__tt_mute`) unless a row answering only from `answersFrom` is older, which every `__tt_cli` call passes on as `TTHEME_ADAPTER` (`TTHEME_ASKED`, nothing it did not ask) and `detectTerminal` takes first, and a CLI run outside the shell asks the same way (`settleTerminal`).
-- A new terminal also needs a `TERMS` entry, a `BEHAVIOR` row, an `identity`, a `Kind`, a compat column, and its facts and gaps.
+- `src/cli/sync.ts` names no terminal: a new terminal is a row in `src/core/terminals.ts`, a module implementing `Wiring`, an emitter and an adapter. The row is the one place for its name, link, traits, detection and support page line; the shell's `__tt_detect`, the site and the support page are made from it. A trait it gains or loses at some version is a `since` pair there, read through the row's `version`: TS asks `traitsIn` or `traitsAt`, never `traitsOf`, wherever it has an env, and the shell asks `__tt_since`; no module or adapter compares a version itself. Its `engine` is the start of its XTVERSION answer, which fills a version the env leaves out; only where two rows' clues hold (an inherited variable) does the shell ask it once at start (`__tt_engine`) and take the row it names, or on silence the one engineless row whose clues hold (`__tt_mute`) unless a row answering only from `answersFrom` is older, which every `__tt_cli` call passes on as `TTHEME_ADAPTER` (`TTHEME_ASKED`, nothing it did not ask) and `detectTerminal` takes first, and a CLI run outside the shell asks the same way (`settleTerminal`). A new terminal also needs a `TERMS` entry, a `BEHAVIOR` row, an `identity`, a `Kind`, a compat column, and its facts and gaps.
 - Every external command a wiring runs goes through `Host.run`.
 - A config ttheme cannot edit safely is left alone, and init says so.
 - Everything a terminal does differently is an adapter hook over `_osc.zsh`'s default, save an `_osc.zsh` hook that every adapter overriding it answers with a fixed yes or no: that is a trait in its row (`focus`, `holds`, `listens`, `appears`, `profiles`, `switchResets`), which the default hook reads from `start.zsh` and takes as its old default where `start.zsh` lacks it. A hook any terminal answers with logic stays a hook for all, and a switch that turns an adapter out of `_bg.zsh`'s picture work stays that mechanism's hook. A terminal that opens windows on the palette its config held at start (Contour, foot) sources `_startup.zsh`.
@@ -45,7 +44,7 @@ paths:
 - Preview's key loop never waits on a process for a picture: ask `_bg.zsh`'s runner (`__tt_bg_ask`).
 - A zle widget's own processes never reach the fork ratchet's trace.
 - `system` is offered only beside a terminal that passes the appearance on or follows the Mac's itself (the `appears` trait), or on Linux where the desktop portal answers (`portalAppearance`, asked once per run); a first init starts on it only where the portal names light or dark (`startsSystem`).
-- One portal follower per login, kept single by a `zsystem flock` on `portal.lock`, runs only under `system` with a session bus, and one Mac appearance follower, kept single on `appearance.lock`, runs only under `system` in a terminal that follows the Mac's appearance itself (`appears: 'os'`); each writes `appearance` and wakes the shells, which remode as for any other report.
+- One portal follower per login, kept single by a `zsystem flock` on `portal.lock`, runs only under `system` with a session bus; it writes `appearance` and wakes the shells, which remode as for any other report. One Mac appearance follower, kept single on `appearance.lock`, runs in every mode while a shell lives whose file in `shells` names a terminal that follows the Mac's appearance itself (`appears: 'os'`); it also writes `os-appearance`, which no sync deletes, and outside `system` such a shell paints a painted tab its terminal's switch reset again.
 - A report an adapter refuses as the appearance still puts back a tab whose terminal resets its colors on its own switch (the `switchResets` trait).
 - `__tt_appearance_heard` always returns 0.
 
@@ -182,17 +181,13 @@ paths:
 - Rex has no wiring: its theme lives in the app's own settings and `init.lua` takes no colors, so a new tab opens in Rex's theme and the layer never paints the startup palette over it, which would flash.
 - Rex keeps every OSC color across a change of its own theme or appearance, so nothing repaints after one.
 
-## Orca
+## Orca and Tecolot
 
 - The wiring owns `terminals/orca` whole, a data plugin whose one terminal theme `ttheme` is the startup palette in the mode worn; Orca's own settings are never written, only Orca's CLI adds or removes the folder, and the user picks the theme.
 - Orca drops every OSC color of every tab whenever its terminal theme changes, about half a second after the plugin's file does: `__tt_reloaded` waits for that drop before it paints a painted tab again.
 - While off the plugin keeps the palette it holds: ttheme never knew the theme the user picked before it.
 - Orca keeps the OSC colors written to a hidden tab from 1.4.295, whatever the output meanwhile, resets included. Before, it dropped them when the tab showed again from a snapshot, keeping the colors from before the hide: from 1.4.291 only after more than 64 KB of output while hidden, before 1.4.291 always. Showing a tab sends the shell no focus report and no SIGWINCH, so on those versions only the next prompt's `__tt_mend` paints it again.
-
-## Tecolot
-
-- The wiring owns the themes ttheme.light.json and ttheme.dark.json in Tecolot's Themes folder, which a profile's Light Mode and Dark Mode pick; outside `system` both hold the mode set. Tecolot's own settings and profiles are never written.
-- Tecolot reads its themes once, when it starts, and puts a profile's theme back on every tab, keeping only an OSC 12 cursor, whenever the Mac's appearance switches: the layer never paints a newer default over a tab that opened on an older one, which would flash.
+- Tecolot's wiring owns ttheme.light.json and ttheme.dark.json in its Themes folder, which a profile's Light Mode and Dark Mode pick, both the mode set outside `system`, and never writes its settings or profiles. Tecolot reads them once, when it starts, so the layer never paints a newer default over a tab that opened on an older one, which would flash, and every switch of the Mac's appearance puts a profile's theme back on every tab but an OSC 12 cursor. `sync` keeps the themes the default profile picked other than ttheme's in tecolot.light.json and tecolot.dark.json among ttheme's terminals files, a built-in one found in the app's Resources through `TECOLOT_RESOURCES_DIR` or Spotlight, and while off writes them into ttheme light and ttheme dark and paints them over a tab whose reset came back to a ttheme palette (`__tt_reset_landed`, `TTHEME_TECOLOT_OWNED`), a paint `ttheme on` takes off.
 
 ## foot
 

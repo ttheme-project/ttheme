@@ -567,6 +567,66 @@ test("sync gives Tecolot a theme for Light Mode and one for Dark Mode, both the 
   assert.ok(!existsSync(join(stable, 'ttheme.dark.json')))
 })
 
+test("sync keeps the themes a Tecolot profile picked before ttheme's, puts them in ttheme light and ttheme dark while off, hands the shell their colors, and names them when unwired", () => {
+  const configHome = fixture()
+  const home = fixture()
+  const homes = homesAt(configHome, home)
+  const host: Host = { platform: 'darwin', env: {}, run: () => 'Dark' }
+  const dir = join(home, 'Library', 'Application Support', 'com.tirania.Tecolot')
+  const id = '00000000-0000-0000-0000-000000000001'
+  const start = join(ttShell(homes.dataHome), 'start.zsh')
+
+  const state: Installed = {
+    terminals: ['tecolot'],
+    palettes: ['ttheme-project@ttheme/orla'],
+    startup: 'ttheme-project@ttheme/orla',
+  }
+
+  const pick = (light: string, dark: string) =>
+    writeFileSync(
+      join(dir, 'Profiles', `${id}.json`),
+      JSON.stringify({ version: 1, profile: { id, themeName: light, darkThemeName: dark } }),
+    )
+
+  const theme = (name: string, background: string) =>
+    JSON.stringify({
+      version: 1,
+      theme: { name, ansi: Array.from({ length: 16 }, () => '#808080'), foreground: '#e3e2e7', background },
+    })
+
+  const read = (file: string) =>
+    JSON.parse(readFileSync(join(dir, 'Themes', file), 'utf8')) as { theme: Record<string, string> }
+
+  mkdirSync(join(dir, 'Profiles'), { recursive: true })
+  mkdirSync(join(dir, 'Themes'), { recursive: true })
+  writeFileSync(join(dir, 'store.json'), JSON.stringify({ version: 1, defaultProfileID: id }))
+  writeFileSync(join(dir, 'Themes', 'paper.json'), theme('Paper', '#fafafa'))
+  writeFileSync(join(dir, 'Themes', 'ink.json'), theme('Ink', '#101010'))
+  pick('Paper', 'Ink')
+  sync(homes, manifest, state, home, host)
+  assert.equal(read('ttheme.light.json').theme.background, '#11191c')
+  assert.match(
+    readFileSync(start, 'utf8'),
+    /^typeset -g TTHEME_TECOLOT_OWN_LIGHT='#fafafa #e3e2e7 #e3e2e7 #e3e2e7 #808080 /m,
+  )
+  assert.match(readFileSync(start, 'utf8'), /^typeset -g TTHEME_TECOLOT_OWN_DARK='#101010 /m)
+
+  pick('ttheme light', 'ttheme dark')
+  sync(homes, manifest, { ...state, off: true }, home, host)
+  assert.equal(read('ttheme.light.json').theme.name, 'ttheme light')
+  assert.equal(read('ttheme.light.json').theme.background, '#fafafa')
+  assert.equal(read('ttheme.dark.json').theme.background, '#101010')
+
+  assert.match(
+    release(homes, state, ['tecolot'], host, home).join('\n'),
+    /pick "Paper" for Light Mode and "Ink" for Dark Mode again/,
+  )
+
+  commit(homes, manifest, state, { ...state, terminals: [] }, false, host, home)
+  assert.ok(!existsSync(join(dir, 'Themes', 'ttheme.dark.json')))
+  assert.ok(!existsSync(join(ttTerminals(homes.dataHome), 'tecolot.dark.json')))
+})
+
 test('sync wires foot from the end of foot.ini, keeps the one foot read from XDG_CONFIG_DIRS, hands the shell the colors foot would show without ttheme, skips a foot before 1.26, and unwiring takes it all out', () => {
   const configHome = fixture()
   const home = fixture()

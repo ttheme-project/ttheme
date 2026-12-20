@@ -50,7 +50,7 @@ try {
     })
 
     if (run.exitCode !== 0) {
-      failed = run.exitCode
+      failed = run.exitCode ?? 1
       break
     }
   }

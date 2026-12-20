@@ -1,13 +1,11 @@
 # ttheme Docs
 
 ttheme puts your favorite character's palette on your terminal, a different one
-in every tab. You drive it from one screen, every palette is checked so your
-text stays easy to read, and what you make travels as a link or a marketplace.
+in every tab.
 
 ## Get Started
 
-One command installs ttheme and wires the terminals you pick. Nothing changes
-until you confirm.
+One command installs ttheme and wires your terminals.
 
 ```sh tab="npx"
 npx ttheme@latest init
@@ -17,7 +15,7 @@ npx ttheme@latest init
 bunx ttheme@latest init
 ```
 
-[Get Started](guide/quickstart.md) walks you from `init` to your first palette.
+[Get Started](guide/quickstart.md) takes it from there.
 
 ## What ttheme Does
 

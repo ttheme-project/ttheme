@@ -12,7 +12,7 @@ drawn	pass	pass	pass	pass	pass	pass	pass	pass	pass
 painted	pass	pass	pass	pass	pass	fail	pass	fail	pass
 fg-painted	pass	pass	pass	pass	pass	pass	pass	pass	pass
 ansi-painted	pass	pass	pass	pass	pass	pass	pass	pass	pass
-focus-answer	pass	pass	fail	fail	fail	fail	fail	fail	pass
+focus-answer	pass	pass	fail	fail	pass	fail	fail	fail	pass
 appearance-report	pass	pass	fail	fail	fail	fail	fail	pass	pass
 follow-default	pass	pass	pass	pass	pass	pass	pass	fail	pass
 follow-belief	pass	pass	pass	pass	pass	pass	pass	pass	pass

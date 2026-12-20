@@ -48,10 +48,6 @@ RUN mkdir -p /opt/kitty \
   && curl -fsSL --retry 5 --retry-all-errors -o /tmp/kitty.txz https://github.com/kovidgoyal/kitty/releases/download/v$KITTY/kitty-$KITTY-$(uname -m | sed 's/aarch64/arm64/').txz \
   && tar -xJf /tmp/kitty.txz -C /opt/kitty && rm /tmp/kitty.txz \
   && ln -s /opt/kitty/bin/kitty /opt/kitty/bin/kitten /usr/local/bin/
-RUN arch=$(dpkg --print-architecture) \
-  && curl -fsSL --retry 5 --retry-all-errors -o /tmp/wezterm.deb https://github.com/wezterm/wezterm/releases/download/nightly/wezterm-nightly.Ubuntu24.04$([ "$arch" = amd64 ] || echo ".$arch").deb \
-  && apt-get update && apt-get install -y --no-install-recommends /tmp/wezterm.deb \
-  && rm -rf /var/lib/apt/lists/* /tmp/wezterm.deb
 ARG WARP
 RUN arch=$(dpkg --print-architecture) \
   && curl -fsSL --retry 5 --retry-all-errors -o /tmp/warp.deb https://releases.warp.dev/stable/v${WARP%.*}_${WARP##*.}/warp-terminal_${WARP}_$arch.deb \

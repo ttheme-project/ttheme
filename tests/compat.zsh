@@ -256,6 +256,7 @@ measure() {
   for i in {1..900}; do
     [[ -e $SANDBOX/compat/done ]] && break
     [[ -d $SANDBOX/compat ]] && serve $term $title "$old"
+    (( FRONT && ! LINUX && i % 10 == 1 )) && raise $term
     sleep 0.1
   done
   { quit $term $was } always { MEASURING=() }
@@ -372,6 +373,7 @@ version_of() {
       rex) app=$REX_APP ;;
     esac
     [[ -n $app ]] && REPLY=$(defaults read $app/Contents/Info.plist CFBundleShortVersionString 2>/dev/null)
+    [[ $1 == wezterm && -x $app/Contents/MacOS/wezterm ]] && REPLY=$($app/Contents/MacOS/wezterm --version 2>/dev/null) && REPLY=${REPLY#wezterm }
   fi
   REPLY=${${REPLY//[[:space:]]/ }:-?}
 }
@@ -417,7 +419,7 @@ in_container() {
   local -a build=()
   shift
   (( $+commands[docker] )) || { print -u2 "$image: these cases run in a container, which needs Docker"; return 1 }
-  if [[ $image == (linux|contour|konsole) ]]; then
+  if [[ $image == (linux|contour|wezterm|konsole|foot) ]]; then
     newest || return 1
     for arg in ${=TTHEME_COMPAT_BUILD_ARGS}; do build+=(--build-arg $arg); done
   fi
@@ -431,27 +433,72 @@ in_container() {
   docker run --rm -v "$ROOT":/work -v "$OUT":"$OUT" -e TTHEME_COMPAT_OUT="$OUT" -e TTHEME_COMPAT_COMMIT="$REPLY" $tag zsh tests/compat.zsh $@
 }
 
+raise() {
+  local pid
+  for pid in ${=$(pids_of $1)}; do
+    osascript -e "tell application \"System Events\" to set frontmost of (first process whose unix id is $pid) to true" > /dev/null 2>&1 && return 0
+  done
+  return 1
+}
+
+newest_of() {
+  local feed
+  REPLY=""
+  case $1 in
+    kitty) REPLY=$(gh api repos/kovidgoyal/kitty/releases/latest --jq .tag_name 2>/dev/null) ;;
+    alacritty) REPLY=$(gh api repos/alacritty/alacritty/releases/latest --jq .tag_name 2>/dev/null) ;;
+    rio) REPLY=$(gh api repos/raphamorim/rio/releases/latest --jq .tag_name 2>/dev/null) ;;
+    ghostty) REPLY=$(gh api 'repos/ghostty-org/ghostty/tags?per_page=100' --jq '.[].name' 2>/dev/null | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1) ;;
+    wezterm) REPLY=$(gh api repos/wezterm/wezterm/releases/tags/nightly --jq '.assets[] | select(.name == "WezTerm-macos-nightly.zip") | .updated_at[:10]' 2>/dev/null) && REPLY=${REPLY//-/} ;;
+    iterm2) feed=$(curl -fsSL --max-time 10 https://iterm2.com/appcasts/final_modern.xml 2>/dev/null) && REPLY=${${(M)${(f)feed}:#*<title>Version *}[1]} && REPLY=${${REPLY#*<title>Version }%%<*} ;;
+    warp) REPLY=$(curl -fsSL --max-time 10 https://releases.warp.dev/linux/deb/dists/stable/main/binary-amd64/Packages 2>/dev/null |
+      awk '$1 == "Package:" { name = $2 } $1 == "Version:" && name == "warp-terminal" { print $2 }' | sort -V | tail -1) && REPLY=${REPLY/.stable/} ;;
+  esac
+  REPLY=${REPLY#v}
+  [[ -n $REPLY ]]
+}
+
+behind() {
+  local term=$1 have newest
+  version_of $term
+  have=$REPLY
+  newest_of $term || return 1
+  newest=$REPLY
+  if [[ $term == wezterm ]]; then
+    local -i built uploaded
+    zmodload zsh/datetime
+    strftime -r -s built %Y%m%d ${have%%-*} 2>/dev/null && strftime -r -s uploaded %Y%m%d $newest 2>/dev/null || return 1
+    (( uploaded - built > 2 * 86400 )) || return 1
+    have=${have%%-*}
+  fi
+  [[ $term == ghostty && $have != [0-9]##.[0-9]##.[0-9]## ]] && return 1
+  [[ $have != '?' && $have != $newest && $(print -l -- $have $newest | sort -V | tail -1) == $newest ]] || return 1
+  REPLY="$term $have is installed, but ${${term:#wezterm}:+$newest}${${(M)term:#wezterm}:+the nightly of $newest} is out"
+}
+
 drift() {
-  local term=$1 row file=$ROOT/tests/compat/measured.tsv
+  local term=$1 how=${2:-is what ran} row file=$ROOT/tests/compat/measured.tsv
   version_of $term
   [[ -r $file && $REPLY != '?' ]] || return 1
   row=${(M)${(f)"$(<$file)"}:#${EXPECT:t:r}$'\t'$term$'\t'*}
   [[ ${${(s:	:)row}[3]} != $REPLY ]] || return 1
-  REPLY="$term $REPLY is what ran, but tests/compat/${EXPECT:t} was measured on ${${(s:	:)row}[3]:-no version}${row:+ (${${(s:	:)row}[4]})}"
+  REPLY="$term $REPLY $how, but tests/compat/${EXPECT:t} was measured on ${${(s:	:)row}[3]:-no version}${row:+ (${${(s:	:)row}[4]})}"
 }
 
 stale() {
   local term REPLY
   for term in $TERMINALS; do
     installed $term || continue
-    drift $term && print -r -- "compat: $REPLY, so run mise run compat $term"
+    (( LINUX )) || ! behind $term || print -r -- "compat: $REPLY, so update it and run mise run compat --front --update $term"
+    drift $term 'is installed' && print -r -- "compat: $REPLY, so run mise run compat --front --update $term"
   done
   return 0
 }
 
 main() {
   local -a upd linux old
-  zparseopts -D -E -F -- -update=upd -linux=linux -stale=old || { print -u2 "usage: compat [--update] [--linux | --stale] [terminal…]"; return 1 }
+  zparseopts -D -E -F -- -update=upd -linux=linux -stale=old -front=front || { print -u2 "usage: compat [--update] [--front] [--linux | --stale] [terminal…]"; return 1 }
+  typeset -gi FRONT=$#front
   (( ! $#old )) || { stale; return 0 }
   if (( $#linux )); then
     EXPECT=$ROOT/tests/compat/expect-linux.tsv
@@ -464,10 +511,15 @@ main() {
   done
   mkdir -p $OUT
   [[ -n $TTHEME_COMPAT_IMAGE ]] || rm -rf -- $OUT/*(N)
-  if (( $#linux )) && [[ $TTHEME_COMPAT_IMAGE != (linux|contour|foot) ]]; then
+  if (( $#linux )) && [[ $TTHEME_COMPAT_IMAGE != (linux|contour|wezterm|foot) ]]; then
     if (( ${terms[(Ie)contour]} )); then
       terms=(${terms:#contour})
       in_container contour $upd --linux contour || contained=1
+      (( ${#terms} )) || return $contained
+    fi
+    if (( ${terms[(Ie)wezterm]} )); then
+      terms=(${terms:#wezterm})
+      in_container wezterm $upd --linux wezterm || contained=1
       (( ${#terms} )) || return $contained
     fi
     if (( ${terms[(Ie)foot]} )); then

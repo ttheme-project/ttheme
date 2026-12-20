@@ -22,5 +22,3 @@ updates:
     ignore:
       - dependency-name: elysia
         versions: [">=2.0.0-exp.0 <2.0.0"]
-      - dependency-name: typescript
-        update-types: ["version-update:semver-major"]

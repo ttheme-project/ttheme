@@ -89,5 +89,5 @@ paths:
 
 - Lightning CSS writes an `animation` shorthand that names no keyframes as `animation: none`: a rule that leaves the name to another rule takes longhands, and CSS is checked on a built site.
 - An `aria-*` that must read `false` is written `String(value)`.
-- `xss-scan` takes `.map()` over an array from a JSON import for unescaped content: give the array a typed constant first.
+- `kita-html check` takes `.map()` over an array from a JSON import for unescaped content: give the array a typed constant first.
 - `Bun.build` lowers no built-in.

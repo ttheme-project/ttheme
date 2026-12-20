@@ -1,20 +1,20 @@
 expect	terminal	version	measured	commit
-expect	alacritty	0.17.0	2026-10-17	a17e5423
-expect	ghostty	039bf5cdc	2026-12-19	03f2aed58e
-expect	iterm2	3.7.10	2026-12-20	cd80121e90+
-expect	kitty	0.49.2	2026-11-02	2d8d8127da+
-expect	konsole	konsole 26.12.0	2026-12-20	12b92a249d+
+expect	alacritty	0.17.0	2026-12-20	745efd55bc+
+expect	ghostty	039bf5cdc	2026-12-20	745efd55bc+
+expect	iterm2	3.7.10	2026-12-20	745efd55bc+
+expect	kitty	0.51.1	2026-12-20	745efd55bc+
+expect	konsole	konsole 26.12.0	2026-12-20	745efd55bc+
 expect	rex	1.0.1	2026-12-05	76292bd898+
-expect	terminal-app	2.15	2026-11-02	2d8d8127da+
-expect	warp	0.2026.12.16.08.18.00	2026-12-19	03f2aed58e+
-expect	wezterm	20261010-083911-e2a98e1b	2026-10-17	a17e5423
-expect-konsole-old	konsole	konsole 22.12.3	2026-12-19	bbb7db4a63+
-expect-linux	alacritty	alacritty 0.17.0	2026-12-20	12b92a249d+
-expect-linux	contour	Contour Terminal Emulator 0.8.0.9335	2026-12-20	6828c93151+
-expect-linux	foot	foot 1.28.0	2026-12-20	12b92a249d+
-expect-linux	ghostty	Ghostty 1.4.0-dev+0000000	2026-12-20	12b92a249d+
-expect-linux	ghostty-tip	Ghostty 1.4.1-HEAD+ac79985	2026-12-20	12b92a249d+
-expect-linux	kitty	kitty 0.51.1 created by Kovid Goyal	2026-12-20	12b92a249d+
-expect-linux	rio	rioterm 0.5.32	2026-12-20	12b92a249d+
-expect-linux	warp	0.2026.12.16.08.18.stable.00	2026-12-20	12b92a249d+
-expect-linux	wezterm	wezterm 20261218-131945-e832d45d	2026-12-20	6828c93151+
+expect	terminal-app	2.15	2026-12-20	745efd55bc+
+expect	warp	0.2026.12.16.08.18.00	2026-12-20	745efd55bc+
+expect	wezterm	20261121-002403-ee6f3044	2026-12-20	745efd55bc+
+expect-konsole-old	konsole	konsole 22.12.3	2026-12-20	745efd55bc+
+expect-linux	alacritty	alacritty 0.17.0	2026-12-20	745efd55bc+
+expect-linux	contour	Contour Terminal Emulator 0.8.0.9335	2026-12-20	745efd55bc+
+expect-linux	foot	foot 1.28.0	2026-12-20	745efd55bc+
+expect-linux	ghostty	Ghostty 1.4.0-dev+0000000	2026-12-20	745efd55bc+
+expect-linux	ghostty-tip	Ghostty 1.4.1-HEAD+ac79985	2026-12-20	745efd55bc+
+expect-linux	kitty	kitty 0.51.1 created by Kovid Goyal	2026-12-20	745efd55bc+
+expect-linux	rio	rioterm 0.5.32	2026-12-20	745efd55bc+
+expect-linux	warp	0.2026.12.16.08.18.stable.00	2026-12-20	745efd55bc+
+expect-linux	wezterm	wezterm 20261218-131945-e832d45d	2026-12-20	745efd55bc+

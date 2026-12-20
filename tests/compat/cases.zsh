@@ -253,11 +253,48 @@ __cc_kitty() {
   printf '\e_Ga=d,d=A,q=2\e\\\e[H\e[2J'
 }
 
+__cc_answers() {
+  case $1 in
+    kitty-rc) __cc_ask $'\eP@kitty-cmd{"cmd":"ttheme-compat","version":[0,51,1]}\e\\' && [[ $REPLY == *@kitty-cmd* ]] ;;
+    iterm2-osc) __cc_ask $'\e]1337;Capabilities\a' && [[ $REPLY == *1337\;Capabilities* ]] ;;
+    konsole-bus) [[ -n ${KONSOLE_DBUS_SERVICE-} && -n ${KONSOLE_DBUS_SESSION-} ]] && (( $+commands[dbus-send] )) &&
+      dbus-send --session --print-reply --dest=$KONSOLE_DBUS_SERVICE $KONSOLE_DBUS_SESSION org.kde.konsole.Session.profile > /dev/null 2>&1 ;;
+    terminal-app) (( $+commands[osascript] )) && pgrep -x Terminal > /dev/null &&
+      [[ $(osascript -e 'tell application "Terminal" to get tty of every tab of every window' 2>/dev/null) == *$TTY* ]] ;;
+    (*) return 1 ;;
+  esac
+}
+
+__cc_probed() {
+  __cc_report $1 skip "ttheme wires this only in $2"
+}
+
+__cc_probes() {
+  local way
+  for way in kitty-rc iterm2-osc konsole-bus terminal-app; do
+    if __cc_answers $way; then
+      __cc_report answers-$way pass "answered"
+    else
+      __cc_report answers-$way fail "no answer"
+    fi
+  done
+}
+
+__cc_bgimage() {
+  local file=$CC_DIR/bg-image.png
+  print -rn -- iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAeElEQVR4nO3PQQkAMAzAwEqr1EmdiD2OQSACLrNnv264oAEtaEALGtCCBrSgAS1oQAsa0IIGtKABLWhACxrQgga0oAEtaEALGtCCBrSgAS1oQAsa0IIGtKABLWhACxrQgga0oAEtaEALGtCCBrSgAS1oQAsa0ILHLqN3AQ8Wt6FTAAAAAElFTkSuQmCC | base64 -d > $file
+  printf '\e[H\e[2J\e]1337;SetBackgroundImageFile=%s\a' "$(print -rn -- $file | base64 | tr -d '\n')"
+  sleep 0.5
+  __cc_seen bg-image '#40a040' "$start" 64
+  printf '\e]1337;SetBackgroundImageFile=\a\e[H\e[2J'
+  rm -f -- $file
+}
+
 __cc_logo() {
   local dir=$TTHEME_DATA/backgrounds got
   local -i seen=0
   if [[ $TTHEME_ADAPTER != kitty ]]; then
-    __cc_report logo-over fail "only kitty shows a tab's picture as a window logo"
+    __cc_probed logo-over kitty
     return
   fi
   mkdir -p $dir
@@ -330,10 +367,8 @@ __cc_profiled() {
 __cc_schemes() {
   local dir=${XDG_DATA_HOME:-$HOME/.local/share}/konsole green blue
   if [[ $TTHEME_ADAPTER != konsole ]]; then
-    __cc_report scheme-picture fail "only Konsole switches a tab's color scheme from the shell, so no scheme carries a picture here"
-    __cc_report scheme-held fail "only Konsole switches a tab's color scheme from the shell, so there is no scheme to hold"
-    __cc_report scheme-released fail "only Konsole switches a tab's color scheme from the shell, so there is no scheme to read again"
-    __cc_report scheme-fresh fail "only Konsole switches a tab's color scheme from the shell, so there is no scheme to read"
+    local id
+    for id in scheme-picture scheme-held scheme-released scheme-fresh; do __cc_probed $id Konsole; done
     return
   fi
   mkdir -p $dir
@@ -370,9 +405,7 @@ __cc_profiles() {
   local blue=iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4AWNwcFgAAAHkASGcSLolAAAAAElFTkSuQmCC REPLY
   local -a held
   if [[ $TTHEME_ADAPTER != terminal-app ]]; then
-    for id in profile-picture picture-held picture-renamed picture-gone; do
-      __cc_report $id fail "only Terminal.app keeps a tab's picture in its profile, read from a file the profile bookmarks"
-    done
+    for id in profile-picture picture-held picture-renamed picture-gone; do __cc_probed $id Terminal.app; done
     return
   fi
   dir=$TTHEME_DATA/terminals/terminal-app
@@ -699,7 +732,7 @@ __cc_cases() {
 
   local -a pair=(${TTHEME_ORDER:#$other})
   if [[ $TTHEME_ADAPTER != iterm2 ]]; then
-    __cc_report reset-baseline fail "only iTerm2 switches a tab's profile from the shell, so a reset has no color of another profile to go back to"
+    __cc_probed reset-baseline iTerm2
   elif (( ${#pair} < 1 )) || [[ -z $other ]]; then
     __cc_report reset-baseline skip "fewer than two palettes"
   else
@@ -787,8 +820,10 @@ __cc_cases() {
     __cc_report kitty-under-bg skip "no kitty graphics"
     __cc_report kitty-el skip "no kitty graphics"
     __cc_report kitty-crop skip "no kitty graphics"
-    __cc_report logo-over fail "only kitty shows a tab's picture as a window logo"
+    __cc_probed logo-over kitty
   fi
+  __cc_bgimage
+  __cc_probes
 
   __cc_decrqm sync-output 2026
 

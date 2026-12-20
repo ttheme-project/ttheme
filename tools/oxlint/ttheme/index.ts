@@ -1,15 +1,24 @@
 import { defineRule, eslintCompatPlugin } from '@oxlint/plugins'
 import {
+  noAssignInExpressions,
   noDynamicNamespaceImportAccess,
   noFlatMapIdentity,
   noImplicitAnyLet,
+  noShadowRestrictedNames,
   noStringCaseMismatch,
   noThisInStatic,
   noUselessContinue,
   noUselessStringRaw,
+  noVoidTypeReturn,
   useSimpleNumberKeys,
 } from './code.ts'
-import { noMisplacedListElements, noObsoleteAttributes, noSuspiciousSemicolonInJsx, noSvgWithoutTitle } from './jsx.ts'
+import {
+  noMisplacedListElements,
+  noObsoleteAttributes,
+  noSuspiciousSemicolonInJsx,
+  noSvgWithoutTitle,
+  useFocusableInteractive,
+} from './jsx.ts'
 
 const DIRECTIVE = /^[*\s]*(?:oxlint-disable|oxlint-enable|eslint-disable|eslint-enable|@ts-expect-error|<reference\b)/
 
@@ -183,5 +192,9 @@ export default eslintCompatPlugin({
     'no-suspicious-semicolon-in-jsx': noSuspiciousSemicolonInJsx,
     'no-misplaced-list-elements': noMisplacedListElements,
     'no-obsolete-attributes': noObsoleteAttributes,
+    'no-void-type-return': noVoidTypeReturn,
+    'no-assign-in-expressions': noAssignInExpressions,
+    'no-shadow-restricted-names': noShadowRestrictedNames,
+    'use-focusable-interactive': useFocusableInteractive,
   },
 })

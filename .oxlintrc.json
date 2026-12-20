@@ -674,7 +674,12 @@
     "unicorn/switch-case-break-position": "error",
     "unicorn/throw-new-error": "error",
     "use-isnan": "error",
-    "valid-typeof": "error",
+    "valid-typeof": [
+      "error",
+      {
+        "requireStringLiterals": true
+      }
+    ],
     "vars-on-top": "error",
     "vitest/consistent-each-for": "error",
     "vitest/consistent-test-filename": "error",
@@ -797,7 +802,12 @@
     "ttheme/no-svg-without-title": "error",
     "ttheme/no-suspicious-semicolon-in-jsx": "error",
     "ttheme/no-misplaced-list-elements": "error",
-    "ttheme/no-obsolete-attributes": "error"
+    "ttheme/no-obsolete-attributes": "error",
+    "unicorn/new-for-builtins": "error",
+    "ttheme/no-void-type-return": "error",
+    "ttheme/no-assign-in-expressions": "error",
+    "ttheme/no-shadow-restricted-names": "error",
+    "ttheme/use-focusable-interactive": "error"
   },
   "overrides": [
     {

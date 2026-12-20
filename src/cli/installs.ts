@@ -144,7 +144,7 @@ export async function runSync(): Promise<void> {
   const homes = homesOf()
   const host = systemHost()
   settle(homes, readInstalled(homes), host)
-  const wait = pending(msg.drawing())
+  const wait = await pending(msg.drawing())
 
   try {
     await redrawPictures(homes, wait.say, undefined, {

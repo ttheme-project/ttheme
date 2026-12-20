@@ -13,14 +13,12 @@ function muxed(env: Env): boolean {
   return Boolean(env.TMUX || env.STY)
 }
 
-export function asksForBar(env: Env = process.env): boolean {
+function asksForBar(env: Env = process.env): boolean {
   return !muxed(env) && asksFor(detectTerminal(env), 'progress')
 }
 
-export async function askedBar(env: Env = process.env): Promise<{ answered: boolean; bar: Bar | undefined }> {
-  const reply = await askTerminalName()
-
-  return { answered: reply !== undefined, bar: progressBar(env, reply) }
+export async function barFor(env: Env = process.env): Promise<Bar | undefined> {
+  return progressBar(env, asksForBar(env) ? await askTerminalName() : undefined)
 }
 
 export function progressBar(env: Env = process.env, reply?: string): Bar | undefined {

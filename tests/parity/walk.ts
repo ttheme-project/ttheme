@@ -193,7 +193,7 @@ function journeyOf(term: Term, seed: number, steps: readonly Step[], failure: Fa
 }
 
 const gaps = readGaps()
-const line = pending()
+const line = await pending()
 const journey: Journey = { id: 'walk', about: 'a random walk', run: async () => {} }
 
 function judged(term: Term, facts: Facts, at: number, off: boolean): Failure | undefined {

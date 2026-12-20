@@ -236,7 +236,7 @@ const wanted: Facts = {}
 const needs = new Map<string, readonly Capability[]>()
 
 const live = Boolean(process.stdout.isTTY) && process.env.TERM !== 'dumb'
-const line = pending()
+const line = await pending()
 const clock = performance.now()
 const progress = { phase: '', done: 0, total: 0, latest: '' }
 const running = new Set<string>()

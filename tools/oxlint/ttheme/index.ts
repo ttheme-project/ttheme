@@ -1,7 +1,17 @@
 import { defineRule, eslintCompatPlugin } from '@oxlint/plugins'
+import {
+  noDynamicNamespaceImportAccess,
+  noFlatMapIdentity,
+  noImplicitAnyLet,
+  noStringCaseMismatch,
+  noThisInStatic,
+  noUselessContinue,
+  noUselessStringRaw,
+  useSimpleNumberKeys,
+} from './code.ts'
+import { noMisplacedListElements, noObsoleteAttributes, noSuspiciousSemicolonInJsx, noSvgWithoutTitle } from './jsx.ts'
 
-const DIRECTIVE =
-  /^[*\s]*(?:oxlint-disable|oxlint-enable|eslint-disable|eslint-enable|biome-ignore|@ts-expect-error|<reference\b)/
+const DIRECTIVE = /^[*\s]*(?:oxlint-disable|oxlint-enable|eslint-disable|eslint-enable|@ts-expect-error|<reference\b)/
 
 const WIDTH_PACKAGES = new Set(['fast-string-width', 'string-width'])
 
@@ -161,5 +171,17 @@ export default eslintCompatPlugin({
     'package-root': packageRoot,
     'one-width': oneWidth,
     'one-key': oneKey,
+    'no-implicit-any-let': noImplicitAnyLet,
+    'no-this-in-static': noThisInStatic,
+    'no-useless-continue': noUselessContinue,
+    'no-useless-string-raw': noUselessStringRaw,
+    'no-string-case-mismatch': noStringCaseMismatch,
+    'no-dynamic-namespace-import-access': noDynamicNamespaceImportAccess,
+    'use-simple-number-keys': useSimpleNumberKeys,
+    'no-flat-map-identity': noFlatMapIdentity,
+    'no-svg-without-title': noSvgWithoutTitle,
+    'no-suspicious-semicolon-in-jsx': noSuspiciousSemicolonInJsx,
+    'no-misplaced-list-elements': noMisplacedListElements,
+    'no-obsolete-attributes': noObsoleteAttributes,
   },
 })

@@ -72,6 +72,7 @@ export function AddPopover({ shared }: { shared: Shared }) {
           dialog="builder-export"
           render={(props) => (
             <button
+              type="button"
               {...props}
               class="font-medium text-foreground underline underline-offset-4 outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
             >

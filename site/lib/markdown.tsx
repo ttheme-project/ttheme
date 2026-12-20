@@ -129,6 +129,7 @@ function supportCell(mark: Mark, id: string, safeNote: string | undefined): stri
       delay={100}
       render={(props) => (
         <button
+          type="button"
           {...props}
           class={cn(buttonVariants({ variant: 'ghost', size: 'chip' }), 'h-5 gap-1 -ml-1.5 px-1.5 align-top')}
         >

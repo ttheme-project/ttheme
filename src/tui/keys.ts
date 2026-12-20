@@ -711,7 +711,7 @@ export class Keys {
         const way = event.wheel * (event.sideways ? 2 : 1)
         const last = this.wheeled
 
-        if (last !== undefined && last.way === way && now - last.at < WHEEL_GAP) {
+        if (last?.way === way && now - last.at < WHEEL_GAP) {
           return false
         }
 

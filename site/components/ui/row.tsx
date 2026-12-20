@@ -23,6 +23,7 @@ type RowLinkProps = PropsWithChildren<
 >
 
 function RowLink({ class: className, size, ...props }: RowLinkProps) {
+  // eslint-disable-next-line jsx-a11y/anchor-has-content -- its content comes in through the children in props
   return <a data-slot="row" data-size={size ?? 'md'} class={cn(rowVariants({ size }), className)} {...props} />
 }
 

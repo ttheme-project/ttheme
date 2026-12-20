@@ -47,6 +47,7 @@ function Toggle({
     'data-value': value,
   }
 
+  // eslint-disable-next-line react/button-has-type -- toggle sets type to button before the props it spreads
   return render ? render(toggle) : <button {...toggle} />
 }
 

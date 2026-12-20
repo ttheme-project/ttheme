@@ -733,7 +733,59 @@
     "vitest/valid-expect-in-promise": "error",
     "vitest/valid-title": "error",
     "vitest/warn-todo": "error",
-    "yoda": "error"
+    "yoda": "error",
+    "react/jsx-no-target-blank": [
+      "error",
+      {
+        "allowReferrer": true
+      }
+    ],
+    "typescript/no-use-before-define": [
+      "error",
+      {
+        "functions": false,
+        "classes": false,
+        "variables": false,
+        "allowNamedExports": true,
+        "typedefs": false,
+        "ignoreTypeReferences": true,
+        "enums": false
+      }
+    ],
+    "jsx-a11y/label-has-associated-control": [
+      "error",
+      {
+        "controlComponents": ["ComboboxInput", "Input"],
+        "assert": "either",
+        "depth": 5
+      }
+    ],
+    "jsx-a11y/no-noninteractive-tabindex": [
+      "error",
+      {
+        "tags": ["pre", "code"]
+      }
+    ],
+    "jsx-a11y/anchor-has-content": "error",
+    "jsx-a11y/heading-has-content": "error",
+    "react/button-has-type": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_",
+        "caughtErrorsIgnorePattern": "^_",
+        "ignoreRestSiblings": true
+      }
+    ],
+    "typescript/consistent-type-imports": [
+      "error",
+      {
+        "disallowTypeAnnotations": false
+      }
+    ],
+    "typescript/prefer-optional-chain": "error"
   },
   "overrides": [
     {
@@ -1221,6 +1273,12 @@
             ]
           }
         ]
+      }
+    },
+    {
+      "files": ["tests/compat/sample.js"],
+      "rules": {
+        "typescript/no-unused-vars": "off"
       }
     }
   ],

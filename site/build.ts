@@ -178,7 +178,7 @@ function rangesOf(text: string): string {
   for (const point of [...new Set(Array.from(text, (char) => char.codePointAt(0) as number))].sort((a, b) => a - b)) {
     const last = runs.at(-1)
 
-    if (last && last[1] === point - 1) last[1] = point
+    if (last?.[1] === point - 1) last[1] = point
     else runs.push([point, point])
   }
 

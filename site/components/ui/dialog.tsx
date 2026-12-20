@@ -91,6 +91,7 @@ function DialogHeader({ class: className, ...props }: DivProps) {
 
 function DialogTitle({ class: className, ...props }: DivProps) {
   return (
+    // eslint-disable-next-line jsx-a11y/heading-has-content -- its content comes in through the children in props
     <h2
       data-slot="dialog-title"
       class={cn('font-display text-display-lg font-black [overflow-wrap:anywhere]', className)}

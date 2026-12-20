@@ -17,7 +17,7 @@ import {
   quitUnsaved,
 } from '../../messages/tui/palette-editor.ts'
 import { fit, spread } from '../ansi.ts'
-import { boxed, boxEdge, boxTitle, buttonOf, checkOf, hintOf, moreOf, SEP, tipOf } from '../parts.ts'
+import { boxed, boxEdge, boxTitle, buttonOf, checkOf, moreOf, SEP, tipOf } from '../parts.ts'
 import { FG_RESET, INK_RESET, type Look, LOOKS, MARKS, open, type Paint } from '../style.ts'
 import { type Span, spanOf, trackOf } from '../track.ts'
 import { type KeySpot, keyZone, spotGuard, type Target, type Tip, zone } from '../zones.ts'

@@ -7,7 +7,7 @@ const OUT = process.env.DS_OUT as string
 const ONLY = (process.env.DS_CARDS ?? '').split(',').filter(Boolean)
 const COMPONENTS = join(OUT, 'project/components')
 
-// biome-ignore lint/suspicious/noExplicitAny: modules come in by path, typed as documentation only
+// eslint-disable-next-line typescript/no-explicit-any -- modules come in by path, typed as documentation only
 type Any = any
 const imp = (path: string): Promise<Any> => import(`${SITE}/${path}`)
 const lucide: Any = await import(Bun.resolveSync('lucide', SITE))

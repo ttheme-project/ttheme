@@ -12,7 +12,7 @@ Three steps take you from nothing to a character's palette in your tab.
    bunx ttheme@latest init
    ```
 
-   ttheme needs Node.js `>=22` and zsh. `init` asks which terminals to wire,
+   ttheme needs Node.js `>=22` and zsh. `init` asks which terminals to set up,
    shows every file it will change, and writes nothing until you say yes.
 
 2. **Open a new terminal to start using ttheme!**

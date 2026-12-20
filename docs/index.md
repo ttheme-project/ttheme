@@ -5,7 +5,7 @@ in every tab.
 
 ## Get Started
 
-One command installs ttheme and wires your terminals.
+One command installs ttheme and sets up your terminals.
 
 ```sh tab="npx"
 npx ttheme@latest init

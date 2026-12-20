@@ -30,7 +30,7 @@ import {
 } from '@/lib/gallery'
 import { homeFeatures } from '@/lib/home-features'
 import { artFor, placesFoundFor } from '@/lib/key-art'
-import { castOf, STICKER_SIZES, stickerSet } from '@/lib/lead-cast'
+import { castOf, stickerSet, stickerSizes } from '@/lib/lead-cast'
 import { homeMarkdown, LLMS_FULL_PATH, LLMS_PATH, llmsFullText, llmsText, markdownPath, pageMarkdown } from '@/lib/llms'
 import { castNamed, foundPage, lookUp, prime } from '@/lib/lookup'
 import { marketplaces } from '@/lib/marketplaces'
@@ -434,7 +434,11 @@ export const site = new Elysia({ name: 'site' })
         wear: lead,
         flat: true,
         head: `${leadScript(cast)};${LEAD_ENTRY_SCRIPT}`,
-        preload: { src: stickers[lead.name] as string, srcset: stickerSet(stickers, lead.name), sizes: STICKER_SIZES },
+        preload: {
+          src: stickers[lead.name] as string,
+          srcset: stickerSet(stickers, lead.name),
+          sizes: stickerSizes(lead.name),
+        },
       },
       <Home
         themes={themes}

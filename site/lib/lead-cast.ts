@@ -140,7 +140,12 @@ export const STICKER_CREDITS: readonly StickerCredit[] = [
   },
 ]
 
-export const STICKER_SIZES = '(min-width: 1180px) min(148.4vh, 104.4vw, 1679px), 199vw'
+export function stickerSizes(name: string): string {
+  const left = CAST.find((member) => member.name === name)?.ink[0] ?? 0
+  const reach = (1410 / (1410 - left)).toFixed(4)
+
+  return `(min-width: 1180px) min(148.4vh, 104.4vw, calc((50vw + min(640px, 50vw - 20px) - 16.25rem) * ${reach})), 199vw`
+}
 
 export function stickerSet(stickers: Record<string, string>, name: string): string {
   return `${stickers[name]} 1410w, ${stickers[`${name}-1.5x`]} 2115w, ${stickers[`${name}-2x`]} 2820w`

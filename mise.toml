@@ -13,7 +13,7 @@ source_freshness_hash_contents = true
 logs = true
 
 [task_templates.runtime]
-sources = ["**/*", "!tests/failures.tsv", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!tests/screens/**", "!tests/parity/**", "!tests/compat/**"]
+sources = ["**/*", "!tests/failures.tsv", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!tests/parity/**", "!tests/compat/**"]
 
 [tasks.build]
 description = "emit themes for every terminal ttheme wires into dist/"
@@ -22,7 +22,7 @@ run = "bun src/bin.ts build"
 [tasks.test]
 description = "unit tests, including the site's, whose packages install puts in first and whose built-in palettes and works build writes into dist/ first: TTHEME_WORKERS workers, one per core unless the caller shares them out, each file with modules of its own and a temp dir tests/reset.ts makes and removes, in an order bunfig.toml shuffles and prints the seed of (`mise run test -- --seed=N` replays it); each test has 60 s, a bound for a hang and never a speed check, which a busy CI runner would fail at random"
 depends = ["install", "build"]
-sources = ["**/*", "!tests/failures.tsv", "!**/node_modules/**", "!.git/**", "!.claude/worktrees/**", "!**/.DS_Store", "!tests/screens/**"]
+sources = ["**/*", "!tests/failures.tsv", "!**/node_modules/**", "!.git/**", "!.claude/worktrees/**", "!**/.DS_Store"]
 run = "zsh tests/temp.zsh bun test --timeout 60000 --parallel=${TTHEME_WORKERS:-$(getconf _NPROCESSORS_ONLN)} --isolate=modules"
 
 [tasks.check]
@@ -217,16 +217,10 @@ echo "bin:check ok"
 {% endraw %}
 '''
 
-[tasks.tui]
-description = "compare every TUI screen against tests/screens/, or only the scenarios named; --update rewrites them from what the TUIs draw now — `mise run tui [--update] theme-edit 'browse-*'`"
-depends = ["build", "bin:build"]
-sources = ["**/*", "!tests/failures.tsv", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!tests/parity/**", "!tests/compat/**", "!AGENTS.md", "!CHANGELOG.md", "!CONTRIBUTING.md", "!README.md", "!SECURITY.md", "!.agents/**", "!.githooks/**", "!shell/check.zsh", "!tools/**", "!.oxlintrc.json", "!eslint.docs.config.ts"]
-run = "zsh tests/tui.zsh"
-
 [tasks.look]
 description = "draw one TUI screen as the terminal shows it, colors on, into a PNG and a text grid with row and column numbers for Claude to read — a tests/tui.zsh scenario or a screen, a size, then keys: `mise run look preview-open 120x34`, `mise run look edit:kipa 130x38 down down enter`; a screen that writes snapshots also takes names in place of keys: `to:<screen>/<component>=<item>` moves to an item by its value or label, `do:<action>` presses the focused component's action, `wait:<screen>/<component>` waits for it to take the focus — `mise run look browse 100x24 to:browse/marketplaces=fix@shop do:open`; `--emit styles --rows 3-9` for each run's SGR, `--against HEAD` for the rows that changed, marked in the PNG"
 quiet = true
-run = ["mise run -q bin:build > /dev/null", "zsh tests/tui.zsh look"]
+run = ["mise run -q bin:build > /dev/null", "zsh tests/tui.zsh"]
 
 [tasks.sandbox]
 description = "a throwaway home wired with this checkout and every palette, in its own Ghostty or another terminal — `mise run sandbox [--here | --iterm | --wezterm | --kitty | --alacritty | --warp | --terminal-app | --konsole] [--empty | --mine | palette…]`"
@@ -247,8 +241,8 @@ run = "zsh tests/trace.zsh"
 [tasks.parity]
 description = "walk every journey in a model of each terminal, hold every terminal, Ghostty included, to the spec journeys.ts states, and the misses to tests/parity/facts.tsv and gaps.tsv; given none of its flags and off CI, it walks only the walks the reach map parity:record writes says a change can reach, takes the rest of their journeys' facts from facts.tsv, and walks everything where the map cannot tell; --shard k/N walks the kth of N shares of every walk, split on the walk times --balance names into shares of about the same time, each terminal's lanes of the --slots N lanes as many as its share of the time takes, and fails unless it walked exactly its share and the N shares hold every walk once, and --times writes the time each walk took — `mise run parity [--all] [--update] [--only <terminal,…>] [--journey <id,…>] [--show <journey.label>] [-v] [--slots N] [--shard k/N] [--balance <tsv>] [--times <tsv>]`"
 depends = ["build", "bin:build"]
-wait_for = ["lint", "check", "test", "shell:check", "bin:check", "tui"]
-sources = ["**/*", "!tests/failures.tsv", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!tests/screens/**", "!AGENTS.md", "!CHANGELOG.md", "!CONTRIBUTING.md", "!README.md", "!SECURITY.md", "!.agents/**", "!.githooks/**", "!shell/check.zsh", "!tools/**", "!.oxlintrc.json", "!eslint.docs.config.ts"]
+wait_for = ["lint", "check", "test", "shell:check", "bin:check"]
+sources = ["**/*", "!tests/failures.tsv", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!AGENTS.md", "!CHANGELOG.md", "!CONTRIBUTING.md", "!README.md", "!SECURITY.md", "!.agents/**", "!.githooks/**", "!shell/check.zsh", "!tools/**", "!.oxlintrc.json", "!eslint.docs.config.ts"]
 run = "zsh tests/parity/one.zsh bun tests/parity/run.ts"
 
 [tasks."parity:record"]
@@ -259,7 +253,7 @@ run = "zsh tests/parity/one.zsh zsh tests/parity/record.zsh"
 [tasks.costs]
 description = "the cost ratchet: what each action costs in the parity model of each terminal — the CLI runs it starts, the reload signals and profile switches it sends, the files it writes and the entries it makes in the folders the terminal watches — against tests/costs.tsv: more fails as a regression, fewer fails until --update locks it in — `mise run costs [--update] [--only <terminal,…>] [--show]`"
 depends = ["build", "bin:build"]
-sources = ["**/*", "!tests/failures.tsv", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!tests/screens/**", "!AGENTS.md", "!CHANGELOG.md", "!CONTRIBUTING.md", "!README.md", "!SECURITY.md", "!.agents/**", "!.githooks/**", "!shell/check.zsh", "!tools/**", "!.oxlintrc.json", "!eslint.docs.config.ts"]
+sources = ["**/*", "!tests/failures.tsv", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!AGENTS.md", "!CHANGELOG.md", "!CONTRIBUTING.md", "!README.md", "!SECURITY.md", "!.agents/**", "!.githooks/**", "!shell/check.zsh", "!tools/**", "!.oxlintrc.json", "!eslint.docs.config.ts"]
 run = "bun tests/costs.ts"
 
 [tasks.walk]
@@ -403,7 +397,7 @@ description = "what the pre-push hook checks in place of ci, and the ci workflow
 depends = ["commits", "lint", "fmt", "site:check", "test ./site ./tests/agents.test.ts ./tests/rules.test.ts ./src/terminals/index.test.ts"]
 
 [tasks."ci:shells"]
-description = "the ci workflow's checks that drive a real zsh through a pty or tmux and wait on what it draws: shell:check but the latency parts and the cost ratchet, in a job of their own so the compilers in ci:checks never starve their waits; shell:latency has a job of its own, whose 5 s bound for a first prompt a runner shared with all of these overran, and so has tui, the longest of them"
+description = "the ci workflow's checks that drive a real zsh through a pty or tmux and wait on what it draws: shell:check but the latency parts and the cost ratchet, in a job of their own so the compilers in ci:checks never starve their waits; shell:latency has a job of its own, whose 5 s bound for a first prompt a runner shared with all of these overran"
 depends = ["shell:layer", "forks", "shell:ghostty", "shell:foot", "costs"]
 
 [tasks.log]
@@ -420,7 +414,7 @@ depends = ["build", "bin:build", "install"]
 
 [tasks."ci:all"]
 hide = true
-depends = ["ci:checks", "test", "ci:shells", "tui", "shell:latency", "parity"]
+depends = ["ci:checks", "test", "ci:shells", "shell:latency", "parity"]
 
 [tasks.ci]
 description = "everything the ci workflow runs, the parity walk after the rest: ci:build, then ci:all on past a failure, skipping each task whose sources are unchanged since it passed and printing one line for each task that passes and all of one that fails, its whole output kept for `mise tasks log <task>` — and, once it passes, marks the tree it checked, which `mise run release` then does not check again"

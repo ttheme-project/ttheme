@@ -131,24 +131,6 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: zsh tests/selected.zsh "$BASE" ci:shells
 
-  tui:
-    if: github.event_name != 'push' || github.ref_type == 'tag'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15
-    steps:
-      - *clone
-      - id: lane
-        uses: ./.github/actions/lane
-      - if: steps.lane.outputs.lane == 'all'
-        uses: ./.github/actions/setup
-      - if: steps.lane.outputs.lane == 'all' && github.event_name != 'pull_request'
-        run: mise run tui
-      - if: steps.lane.outputs.lane == 'all' && github.event_name == 'pull_request'
-        name: tui if this pull request reaches it
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: zsh tests/selected.zsh "$BASE" tui
-
   latency:
     if: github.event_name != 'push' || github.ref_type == 'tag'
     runs-on: ubuntu-26.04

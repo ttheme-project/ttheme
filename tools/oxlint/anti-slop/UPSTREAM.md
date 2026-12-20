@@ -47,10 +47,10 @@ skill installs:
   `no-unsafe-dictionary-type` are off in the files `.oxlintrc.json`'s
   `overrides` lists: the modules that decode a file or a response into
   ttheme's types by hand.
-- oxlint's default `correctness` category is off. Biome is ttheme's general
-  linter; `mise run lint` runs it and then oxlint, which runs these rules and
-  nothing else (`mise run format` applies oxlint's fixes before Biome's).
-- Biome skips this folder (`biome.json`), so it keeps upstream's formatting.
+- `.oxlintrc.json` turns oxlint's default `correctness` category off and names
+  every rule it runs; `bun lint` reads it, and `mise run lint` runs it.
+- `bun fmt` and `bun lint` skip this folder (the ignore patterns of
+  `bunfig.toml` and `.oxlintrc.json`), so it keeps upstream's formatting.
 
 ## Dependencies
 

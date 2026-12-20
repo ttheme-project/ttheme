@@ -78,7 +78,7 @@ const IGNORED = [
   /^tests\/failures\.tsv$/,
   /^tools\//,
   /^\.oxlintrc\.json$/,
-  /^biome\.jsonc?$/,
+  /^eslint\.docs\.config\.ts$/,
   /^schemas\//,
 ]
 

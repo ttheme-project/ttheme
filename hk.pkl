@@ -14,9 +14,9 @@ local staged = new Mapping<String, Step> {
     check = "bun fmt --check {{files}}"
     fix = "bun fmt {{files}}"
   }
-  ["biome"] {
-    glob = List("**/*.ts", "**/*.tsx", "**/*.js", "**/*.mjs", "**/*.json", "**/*.jsonc", "**/*.md")
-    check = "biome lint --no-errors-on-unmatched {{files}}"
+  ["docs"] {
+    glob = List("**/*.json", "**/*.jsonc", "**/*.md")
+    check = "bun lint --config eslint.docs.config.ts {{files}}"
   }
   ["types"] {
     glob = List("**/*.ts", "**/*.tsx")

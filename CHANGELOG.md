@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.2.137
+
 ### ttheme knows the terminal it runs in, even one opened from another's tab! Plus kitty's progress bar and pictures cropped in place in iTerm2 ヽ(・∀・)ﾉ
 
 A terminal started from another's tab keeps that tab's variables, and ttheme used to take it for the one it came from. Now, only where the clues disagree, it asks the terminal once. In this release:

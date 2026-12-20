@@ -51,7 +51,7 @@ export function TerminalList({ icons }: { icons: Record<string, string> }) {
       <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div class="grid gap-2">
           <h2 id="terminals" class="font-display text-display-lg font-black">
-            Cozy in the terminal you love
+            Works with your terminal
           </h2>
           <p class="text-soft-foreground">
             One{' '}
@@ -99,7 +99,7 @@ export function TerminalList({ icons }: { icons: Record<string, string> }) {
       <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-3xl border border-dashed border-input px-6 py-5">
         <div class="grid gap-1">
           <p class="font-display text-base font-extrabold">Missing your terminal?</p>
-          <p class="text-sm text-soft-foreground">Tell us which one you'd love to see next!</p>
+          <p class="text-sm text-soft-foreground">Tell us which terminal you'd like ttheme to support.</p>
         </div>
         <LinkButton variant="outline" href={REQUEST_URL} target="_blank" rel="noopener">
           <BrandIcon icon={siGithub} class="size-4" />

@@ -24,6 +24,8 @@ typeset -g CONTOUR_APP=${TTHEME_CONTOUR_APP:-/Applications/contour.app}
 typeset -g CONTOUR_GUI="contour working-directory $SANDBOX"
 typeset -g REX_APP=${TTHEME_REX_APP:-/Applications/Rex.app}
 typeset -g REX_CLI="${commands[rex]:-$REX_APP/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex}"
+typeset -g ORCA_APP=${TTHEME_ORCA_APP:-/Applications/Orca.app}
+typeset -g ORCA_DATA=${TTHEME_ORCA_DATA:-$REAL_HOME/.cache/ttheme-compat-orca}
 typeset -g WARP_LAUNCH=$HOME/.warp/launch_configurations/ttheme-sandbox.yaml
 typeset -g KONSOLE_GUI="konsole --separate --workdir $SANDBOX"
 typeset -g FOOT_GUI="foot --app-id=ttheme-sandbox"
@@ -32,6 +34,7 @@ typeset -g SWAY_RUN=${TTHEME_SWAY_RUN:-${${TMPDIR:-/tmp}%/}/ttheme-sway}
 typeset -gi PICTURED=0 BRING=0 LINUX=0
 typeset -ga GHOSTTY_SIZE=()
 [[ $OSTYPE == linux* ]] && LINUX=1
+export ORCA_CLI_COMMAND=false
 typeset -ga FOREIGN=(GHOSTTY_RESOURCES_DIR GHOSTTY_BIN_DIR GHOSTTY_SHELL_FEATURES TERM_PROGRAM TERM_PROGRAM_VERSION
   COLORTERM TERMINFO KITTY_WINDOW_ID ITERM_SESSION_ID ITERM_PROFILE WEZTERM_PANE WEZTERM_EXECUTABLE WEZTERM_UNIX_SOCKET
   WT_SESSION WT_PROFILE_ID ALACRITTY_WINDOW_ID KONSOLE_VERSION KONSOLE_DBUS_SERVICE KONSOLE_DBUS_SESSION KONSOLE_DBUS_WINDOW)
@@ -50,6 +53,14 @@ rex_cli() {
   env -u ZDOTDIR -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_STATE_HOME -u XDG_CACHE_HOME HOME=$REAL_HOME "$REX_CLI" "$@"
 }
 
+orca_cli() {
+  env ORCA_USER_DATA_PATH=$ORCA_DATA $ORCA_APP/Contents/Resources/bin/orca "$@"
+}
+
+quit_orca() {
+  pkill -f -- "$ORCA_DATA" 2>/dev/null || :
+}
+
 quit_rex() {
   [[ -x $REX_CLI ]] || return 0
   rex_cli --autostart=false kill $SUITE > /dev/null 2>&1 || :
@@ -66,8 +77,9 @@ fresh() {
   pkill -f -- "sway -c $SWAY_RUN/config" 2>/dev/null || :
   quit_iterm
   quit_rex
+  quit_orca
   defaults delete $SUITE 2>/dev/null || :
-  rm -rf -- $SANDBOX $SANDBOX-mine $SUITE_DIR
+  rm -rf -- $SANDBOX $SANDBOX-mine $SUITE_DIR $ORCA_DATA
   mkdir -p $SANDBOX
   print -rl -- 'autoload -Uz compinit && compinit' "PROMPT='%F{8}sandbox%f %~ %# '" > $SANDBOX/.zshrc
 }
@@ -341,6 +353,27 @@ open_contour() {
   env ${FOREIGN/#/-u} $CONTOUR_APP/Contents/MacOS/contour working-directory $SANDBOX /bin/zsh -il > /dev/null 2>&1 &!
 }
 
+orca_up() {
+  local i
+  (( ! LINUX )) && [[ -x $ORCA_APP/Contents/Resources/bin/orca ]] || return 1
+  mkdir -p $SANDBOX/orca-shell $SANDBOX/orca-project
+  : > $SANDBOX/orca-shell/.zshrc
+  git -C $SANDBOX/orca-project init -q 2>/dev/null
+  env -i HOME=$REAL_HOME PATH=/usr/bin:/bin:/usr/sbin:/sbin USER=$USER LOGNAME=$USER SHELL=/bin/zsh TMPDIR=$TMPDIR \
+    LANG=${LANG:-en_US.UTF-8} ZDOTDIR=$SANDBOX/orca-shell ORCA_USER_DATA_PATH=$ORCA_DATA \
+    $ORCA_APP/Contents/MacOS/Orca --user-data-dir=$ORCA_DATA > $SANDBOX/orca.log 2>&1 &!
+  for i in {1..150}; do
+    orca_cli status --json 2>/dev/null | grep -q '"reachable": true' && break
+    sleep 0.2
+  done
+  orca_cli repo add --path ${SANDBOX:A}/orca-project --json > /dev/null 2>&1
+}
+
+open_orca() {
+  sandbox_shell
+  orca_cli terminal create --worktree path:${SANDBOX:A}/orca-project --command "exec $SANDBOX/sandbox.command" --focus --json > /dev/null 2>&1
+}
+
 open_rex() {
   (( ! LINUX )) && [[ -x $REX_CLI ]] || return 1
   rex_cli --autostart=false new $SUITE --shell=none --cwd $SANDBOX --env HOME=$SANDBOX --env ZDOTDIR=$SANDBOX \
@@ -419,13 +452,13 @@ told() {
   fi
 }
 
-usage() { print -u2 "usage: sandbox [--here | --behind] [--iterm [--legacy] [--trust] | --wezterm | --kitty | --alacritty | --warp | --terminal-app | --konsole | --rio | --contour | --rex | --foot] [--pictured] [--size COLSxROWS] [--zshenv FILE] [--empty | --mine | palette…]" }
+usage() { print -u2 "usage: sandbox [--here | --behind] [--iterm [--legacy] [--trust] | --wezterm | --kitty | --alacritty | --warp | --terminal-app | --konsole | --rio | --contour | --rex | --orca | --foot] [--pictured] [--size COLSxROWS] [--zshenv FILE] [--empty | --mine | palette…]" }
 
 main() {
-  local -a here behind iterm wezterm kitty alacritty warp tapp konsole rio contour rex foot legacy trust empty mine pictured zshenv size
+  local -a here behind iterm wezterm kitty alacritty warp tapp konsole rio contour rex orca foot legacy trust empty mine pictured zshenv size
   zparseopts -D -E -F -- -here=here -behind=behind -iterm=iterm -wezterm=wezterm -kitty=kitty -alacritty=alacritty -warp=warp -terminal-app=tapp \
-    -konsole=konsole -rio=rio -contour=contour -rex=rex -foot=foot -legacy=legacy -trust=trust -empty=empty -mine=mine -pictured=pictured -zshenv:=zshenv -size:=size || { usage; return 1 }
-  local -i other=$(( $#iterm + $#wezterm + $#kitty + $#alacritty + $#warp + $#tapp + $#konsole + $#rio + $#contour + $#rex + $#foot ))
+    -konsole=konsole -rio=rio -contour=contour -rex=rex -orca=orca -foot=foot -legacy=legacy -trust=trust -empty=empty -mine=mine -pictured=pictured -zshenv:=zshenv -size:=size || { usage; return 1 }
+  local -i other=$(( $#iterm + $#wezterm + $#kitty + $#alacritty + $#warp + $#tapp + $#konsole + $#rio + $#contour + $#rex + $#orca + $#foot ))
   (( other > 1 || $#here && ($#behind || other) || ($#legacy || $#trust) && ! $#iterm || ($#empty || $#mine) && $# || $#empty && $#mine )) && { usage; return 1 }
   if (( $#mine )); then
     (( $#warp || $#tapp )) && { print -u2 -r -- "--mine stays out of --warp and --terminal-app, which wire the user's own app settings"; return 1 }
@@ -496,6 +529,13 @@ main() {
     open_contour "${behind:+1}" || { absent contour "no Contour at $CONTOUR_APP — TTHEME_CONTOUR_APP names another contour.app"; return 1 }
     (( $#behind )) && hand_back "$front" $CONTOUR_GUI
     told Contour "${behind:+1}"
+    return
+  fi
+  if (( $#orca )); then
+    orca_up || { absent orca "no Orca at $ORCA_APP — TTHEME_ORCA_APP names another Orca.app"; return 1 }
+    ( unset $FOREIGN ORCA_CLI_COMMAND; TERM_PROGRAM=Orca ORCA_USER_DATA_PATH=$ORCA_DATA wire $label $palettes )
+    open_orca || { print -u2 "Orca never opened a terminal"; return 1 }
+    print -r -- "opened a terminal in a second Orca with its own profile ($ORCA_DATA); quitting it ends it; files stay until the next run"
     return
   fi
   if (( $#rex )); then

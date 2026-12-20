@@ -4,6 +4,7 @@ expect	ghostty	039bf5cdc	2026-12-20	745efd55bc+
 expect	iterm2	3.7.10	2026-12-20	745efd55bc+
 expect	kitty	0.51.1	2026-12-20	745efd55bc+
 expect	konsole	konsole 26.12.0	2026-12-20	745efd55bc+
+expect	orca	1.4.315	2026-12-20	610a0602cc+
 expect	rex	1.0.1	2026-12-05	76292bd898+
 expect	terminal-app	2.15	2026-12-20	745efd55bc+
 expect	warp	0.2026.12.16.08.18.00	2026-12-20	745efd55bc+

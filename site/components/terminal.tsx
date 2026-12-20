@@ -45,6 +45,10 @@ function RunText({ run, inspect }: { run: Run; inspect: boolean }) {
   )
 }
 
+function blank(runs: Line | undefined): boolean {
+  return runs?.every((run) => run.text === '' && run.live === undefined) ?? false
+}
+
 export function TerminalLines({ lines, inspect = false }: { lines: Line[]; inspect?: boolean }) {
   return (
     <>
@@ -56,6 +60,7 @@ export function TerminalLines({ lines, inspect = false }: { lines: Line[]; inspe
           ))}
         </>
       ))}
+      {blank(lines.at(-1)) ? '\n' : ''}
     </>
   )
 }
@@ -93,7 +98,14 @@ export function TerminalScreen({
       class={className}
       style={fitted || undefined}
     >
-      {lines ? <TerminalLines lines={lines} inspect={inspect} /> : children}
+      {lines ? (
+        <>
+          {'\n'}
+          <TerminalLines lines={lines} inspect={inspect} />
+        </>
+      ) : (
+        children
+      )}
     </pre>
   )
 }

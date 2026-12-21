@@ -56,6 +56,22 @@ function kittyConfig(configHome: string): string {
   return join(configHome, 'kitty', 'kitty.conf')
 }
 
+export function kittyFont(configHome: string): string | undefined {
+  let family: string | undefined
+
+  for (const line of readText(kittyConfig(configHome)).split('\n')) {
+    const [, value] = /^\s*font_family\s+(.+?)\s*$/.exec(line) ?? []
+    const named = value && (/family=(?:"([^"]+)"|'([^']+)'|(\S+))/.exec(value) ?? undefined)
+    const found = named ? (named[1] ?? named[2] ?? named[3]) : value
+
+    if (found) {
+      family = found === 'monospace' || found === 'auto' ? undefined : found
+    }
+  }
+
+  return family
+}
+
 function kittyOwn(dataHome: DataHome): string {
   return join(ttTerminals(dataHome), 'kitty.conf')
 }

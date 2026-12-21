@@ -1,17 +1,14 @@
 import type { PropsWithChildren } from '@kitajs/html'
 import { Mail, Paintbrush, X } from 'lucide'
-import { siGithub, type SimpleIcon, siX } from 'simple-icons'
+import { type SimpleIcon, siX } from 'simple-icons'
 import { Button, LinkButton } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { SLOT_EDGE, SLOT_FIGURE, SLOT_MARK } from '@/lib/art-slot'
-import { REPO, REPO_URL } from '@/lib/gallery'
 import { BrandIcon, Icon, NewTab } from '@/lib/icons'
 import { CAST } from '@/lib/lead-cast'
 import { paint, type Theme } from '@/lib/themes'
 
 const ART_CALL = 'art-call'
-
-const ART_FORM = `${REPO_URL}/issues/new?template=art.yml`
 
 const ART_MAIL = 'hello@ttheme.dev'
 
@@ -162,17 +159,6 @@ export function ArtCallDialog({ lead, stickers }: { lead: Theme; stickers: Recor
             <div class="grid gap-2.5">
               <h3 class="font-bold">Say hello, whichever way suits you</h3>
               <ul class="grid">
-                <Way
-                  icon={<Brand icon={siGithub} />}
-                  name="GitHub"
-                  address={REPO}
-                  action={
-                    <LinkButton variant="outline" size="sm" href={ART_FORM} target="_blank" rel="noopener">
-                      Open the Form
-                      <NewTab />
-                    </LinkButton>
-                  }
-                />
                 <Way
                   icon={<Icon node={Mail} class="size-4 flex-none" />}
                   name="Email"

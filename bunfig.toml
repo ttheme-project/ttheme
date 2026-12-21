@@ -6,7 +6,7 @@ randomize = true
 printWidth = 120
 semi = false
 singleQuote = true
-ignorePatterns = ["site/app/globals.css", "site/app/terminals/", "tools/oxlint/anti-slop/", "**/*.md", "**/*.yml", "**/*.yaml", "**/*.toml"]
+ignorePatterns = ["site/app/globals.css", "site/app/terminals/", "tools/lint/anti-slop/", "**/*.md", "**/*.yml", "**/*.yaml", "**/*.toml"]
 
 [fmt.sortImports]
 newlinesBetween = false
@@ -26,11 +26,11 @@ ignorePatterns = [
   ".pi/**",
   ".roo/**",
   ".windsurf/**",
-  "tools/oxlint/anti-slop/**",
+  "tools/lint/anti-slop/**",
 ]
 plugins = [
-  { name = "anti-slop", specifier = "./tools/oxlint/anti-slop/index.ts" },
-  { name = "ttheme", specifier = "./tools/oxlint/ttheme/index.ts" },
+  { name = "anti-slop", specifier = "./tools/lint/anti-slop/index.ts" },
+  { name = "ttheme", specifier = "./tools/lint/ttheme/index.ts" },
 ]
 
 [lint.rules]
@@ -978,6 +978,12 @@ excludeFiles = ["site/build.ts", "**/*.test.ts"]
 
 [lint.overrides.rules]
 no-restricted-imports = ["error", { patterns = [{ group = ["**/src/terminals/**", "**/src/tui/**", "**/src/cli/**"], message = "the site renders from src/core, src/store and src/pictures — never a terminal, a screen or a verb" }] }]
+
+[[lint.overrides]]
+files = ["tools/lint/**"]
+
+[lint.overrides.rules]
+"typescript/no-unsafe-enum-comparison" = "off"
 
 [[lint.overrides]]
 files = ["tools/design-system/**", "tools/palette/**"]

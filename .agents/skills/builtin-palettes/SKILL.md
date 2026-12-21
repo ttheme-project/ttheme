@@ -1,6 +1,13 @@
+---
+name: builtin-palettes
+description: Add or change the built-in palettes in ttheme-project/marketplace from a ttheme checkout, with the steps of the ttheme-palette skill and what the built-in marketplace changes in them. Use inside the ttheme repository when making, changing or measuring again a built-in palette.
+metadata:
+  internal: true
+---
+
 # The built-in palettes
 
-The built-in palettes live in their own repository, ttheme-project/marketplace. Clone it beside the ttheme checkout (`gh repo clone ttheme-project/marketplace ../marketplace`) and make them with the steps in `SKILL.md`, run from the ttheme checkout, with these changes:
+The built-in palettes live in their own repository, ttheme-project/marketplace. Clone it beside the ttheme checkout (`gh repo clone ttheme-project/marketplace ../marketplace`) and make them with the steps in `skills/ttheme-palette/SKILL.md`, run from the ttheme checkout, with these changes:
 
 - Step 0: run the CLI from the ttheme checkout, `bun src/bin.ts palette measure`, `consensus` and `make --in ../marketplace`, never an installed ttheme.
 - Step 3: decide the picture yourself, as every other step, and report to the owner afterwards as step 8 says.

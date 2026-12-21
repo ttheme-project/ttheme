@@ -1,5 +1,5 @@
 typeset -g HERE=${${(%):-%x}:A:h}
-typeset -g ROOT=${HERE:h:h:h:h}
+typeset -g ROOT=${HERE:h:h}
 typeset -g SANDBOX=${${TMPDIR:-/tmp}%/}/ttheme-sandbox
 
 window_of() {

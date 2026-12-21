@@ -169,9 +169,10 @@ One palette per pull request. At most three open at a time.
   everywhere: `ttheme check` and Browse show a built-in palette's numbers, and
   nothing refuses one that misses a check.
 
-The `ttheme-palette` skill (`skills/ttheme-palette/SKILL.md` and its
-`references/builtin.md`) documents how the existing palettes were measured and
-harmonized, if you want to build one the same way.
+The `ttheme-palette` skill (`skills/ttheme-palette/SKILL.md`), with what
+`.agents/skills/builtin-palettes/SKILL.md` changes in it for the built-in
+marketplace, documents how the existing palettes were measured and harmonized,
+if you want to build one the same way.
 
 ## Setting Up
 

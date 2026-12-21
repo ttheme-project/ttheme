@@ -25,6 +25,7 @@ interface Out {
 }
 
 const WAIT = 2000
+const WINDOWS_WAIT = 10_000
 const SHOWN = { copied: 2000, tmux: 5000, sent: 5000 } as const
 const SETTLE = 150
 
@@ -38,7 +39,7 @@ function feed(
     try {
       const child = spawn(command, args, {
         stdio: ['pipe', 'ignore', 'ignore'],
-        timeout: WAIT,
+        timeout: command === 'powershell.exe' ? WINDOWS_WAIT : WAIT,
         ...(env ? { env } : {}),
       })
 

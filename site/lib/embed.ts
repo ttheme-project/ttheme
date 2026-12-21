@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { deflateRawSync } from 'node:zlib'
 import subsetFont from 'subset-font'
 
@@ -17,10 +18,43 @@ function pack(bytes: Uint8Array): string {
   return deflateRawSync(bytes, { level: 9 }).toString('base64')
 }
 
-export function revision(...files: string[]): string {
+const SITE = fileURLToPath(new URL('..', import.meta.url))
+const IMPORTED = /^(?:import|export)\s+(?!type\b)(?:[^'"]*?\sfrom\s+)?'([^']+)'/gm
+
+function sourceOf(from: string, specifier: string): string | undefined {
+  const base = specifier.startsWith('@/')
+    ? join(SITE, specifier.slice(2))
+    : specifier.startsWith('.')
+      ? join(dirname(from), specifier)
+      : undefined
+
+  return base && [base, `${base}.ts`, `${base}.tsx`].find((file) => /\.tsx?$/.test(file) && existsSync(file))
+}
+
+function reached(file: string, seen: Set<string>): void {
+  if (seen.has(file)) {
+    return
+  }
+
+  seen.add(file)
+
+  for (const [, specifier = ''] of readFileSync(file, 'utf8').matchAll(IMPORTED)) {
+    const source = sourceOf(file, specifier)
+
+    if (source) {
+      reached(source, seen)
+    }
+  }
+}
+
+export function revision(...entries: string[]): string {
+  const seen = new Set<string>()
+
+  for (const entry of entries) reached(fileURLToPath(new URL(entry, import.meta.url)), seen)
+
   const hash = createHash('sha1')
 
-  for (const file of files) hash.update(readFileSync(new URL(file, import.meta.url)))
+  for (const file of [...seen].sort()) hash.update(readFileSync(file))
 
   return hash.digest('hex').slice(0, 8)
 }

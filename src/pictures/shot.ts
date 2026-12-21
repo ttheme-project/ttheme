@@ -1,10 +1,10 @@
-import { spawnSync } from 'node:child_process'
+import { execFile } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { initWasm, Resvg } from '@resvg/resvg-wasm'
 import { decodePng, pngHead } from '../core/png.ts'
-import { type ShotColors, shotLayout, shotSvg } from '../core/shot.ts'
+import { advanceSvg, type ShotColors, shotLayout, shotSvg } from '../core/shot.ts'
 import { ROOT } from '../root.ts'
 import { type DataHome, ttData } from '../store/paths.ts'
 import { readBackdrop } from './conf.ts'
@@ -64,15 +64,17 @@ function engine(dataHome: DataHome): Promise<void> {
   return started
 }
 
-function ran(command: string, args: readonly string[]): string | undefined {
-  const done = spawnSync(command, args, { encoding: 'utf8', timeout: WAIT, stdio: ['ignore', 'pipe', 'ignore'] })
-
-  return done.status === 0 ? done.stdout.trim() : undefined
+function ran(command: string, args: readonly string[]): Promise<string | undefined> {
+  return new Promise((done) => {
+    execFile(command, args, { encoding: 'utf8', timeout: WAIT }, (error, stdout) => {
+      done(error ? undefined : stdout.trim())
+    })
+  })
 }
 
-function fontFiles(family: string): string[] {
+async function fontFiles(family: string): Promise<string[]> {
   if (process.platform === 'darwin') {
-    const found = (ran('osascript', ['-l', 'JavaScript', '-e', FONT_FILES, family]) ?? '')
+    const found = ((await ran('osascript', ['-l', 'JavaScript', '-e', FONT_FILES, family])) ?? '')
       .split('\n')
       .flatMap((line) => {
         const [, weight, path] = /^(\d+) (\/.+)$/.exec(line) ?? []
@@ -84,13 +86,13 @@ function fontFiles(family: string): string[] {
     return [...new Set(found.map((face) => face.path))]
   }
 
-  const matched = ran('fc-match', ['-f', '%{family}\n%{file}', family])?.split('\n')
+  const matched = (await ran('fc-match', ['-f', '%{family}\n%{file}', family]))?.split('\n')
 
   if (!matched?.[1] || !matched[0]?.toLowerCase().split(',').includes(family.toLowerCase())) {
     return []
   }
 
-  const bold = ran('fc-match', ['-f', '%{file}', `${family}:bold`])
+  const bold = await ran('fc-match', ['-f', '%{file}', `${family}:bold`])
 
   return [...new Set([matched[1], ...(bold ? [bold] : [])])]
 }
@@ -100,14 +102,14 @@ interface Fonts {
   buffers: Uint8Array[]
 }
 
-function fontsOf(dataHome: DataHome, family: string | undefined): Fonts {
+async function fontsOf(dataHome: DataHome, family: string | undefined): Promise<Fonts> {
   const fallback = SHOT_FONTS.flatMap((file) => {
     const path = bundled(dataHome, file)
 
     return path ? [path] : []
   })
 
-  const own = family ? fontFiles(family) : []
+  const own = family ? await fontFiles(family) : []
 
   const read = (paths: readonly string[]) =>
     paths.flatMap((path) => {
@@ -129,7 +131,7 @@ function fontsOf(dataHome: DataHome, family: string | undefined): Fonts {
   }
 
   for (const system of SYSTEM) {
-    const found = read(fontFiles(system))
+    const found = read(await fontFiles(system))
 
     if (found.length > 0) {
       return { family: system, buffers: found }
@@ -147,10 +149,7 @@ function options(buffers: Uint8Array[]) {
 
 function advanceOf(family: string, buffers: Uint8Array[]): number {
   const width = (count: number) => {
-    const resvg = new Resvg(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="4000" height="40"><text x="0" y="30" font-family="${family.replaceAll('"', '')}" font-size="10">${'0'.repeat(count)}</text></svg>`,
-      options(buffers),
-    )
+    const resvg = new Resvg(advanceSvg(family, count), options(buffers))
 
     const box = resvg.getBBox()
     resvg.free()
@@ -180,10 +179,11 @@ function pictureOf(request: ShotRequest, width: number, height: number): string 
 }
 
 export async function renderShot(request: ShotRequest): Promise<Uint8Array> {
+  const fonts = fontsOf(request.dataHome, request.family)
   await engine(request.dataHome)
   const layout = shotLayout(request.width, request.height)
-  const { family, buffers } = fontsOf(request.dataHome, request.family)
   const picture = pictureOf(request, layout.body.w, layout.body.h)
+  const { family, buffers } = await fonts
 
   const svg = shotSvg({
     title: request.title,

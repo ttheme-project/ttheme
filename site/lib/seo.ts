@@ -8,7 +8,7 @@ import { revision } from './embed.ts' with { type: 'macro' }
 
 export const ORIGIN = new URL(SHARE_URL).origin
 
-export const CARD_REV = `${pkg.version}-${revision('./card.ts', './shot-card.ts', '../../src/core/shot.ts', '../../src/core/scenes.ts', '../../src/pictures/shot-picture.ts', '../../src/pictures/drawing.ts', './brand-art.ts', '../../src/core/mark.ts', './wordmark.ts', './raster.ts', '../../src/core/oklab.ts', './embed.ts')}`
+export const CARD_REV = `${pkg.version}-${revision('./card.ts', './shot-card.ts', './embed.ts')}`
 
 const [OWNER] = REPO.split('/') as [string]
 

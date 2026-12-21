@@ -7,6 +7,7 @@ import {
   alphaBox,
   blur,
   type Box,
+  type Canvas,
   type Mask,
   type Plane,
   quantize,
@@ -16,6 +17,8 @@ import {
   transparency,
 } from '../core/png.ts'
 import { CLOSED, paperOf, type Sides, sidesOf, stickered } from '../core/sticker.ts'
+import { POSITIONS } from '../core/theme.ts'
+import type { ProfileBackground } from './conf.ts'
 import { keepable, matte } from './cutout.ts'
 
 export const FILL = { width: 2560, height: 1550 }
@@ -534,4 +537,28 @@ export function frameAt(
   }
 
   return { x, y, w: dw, h: dh }
+}
+
+export interface WindowSize {
+  width: number
+  height: number
+}
+
+export function canvasFor(
+  width: number,
+  height: number,
+  picture: ProfileBackground,
+  window: WindowSize | undefined,
+): Canvas {
+  const W = window?.width ?? width
+  const H = window?.height ?? height
+  const at = (POSITIONS as readonly string[]).indexOf(picture.position) + 1 || 5
+  const box = frameAt(width, height, W, H, 100, at, picture.cover)
+  const k = Math.min(1, width / Math.max(1, box.w))
+
+  return {
+    width: Math.max(1, Math.round(W * k)),
+    height: Math.max(1, Math.round(H * k)),
+    at: { x: Math.round(box.x * k), y: Math.round(box.y * k), w: Math.round(box.w * k), h: Math.round(box.h * k) },
+  }
 }

@@ -1,0 +1,30 @@
+name: 🚀 Feature Request
+description: Suggest an idea, feature, or a terminal to support
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for submitting an idea. It helps make ttheme better.
+
+        If you want to discuss ttheme, or see how others use it, join our
+        [Discord](https://discord.gg/CAkvsW26TF) server, where you can share in the `#general` channel.
+
+        Asking for a terminal ttheme does not wire yet? Say its name, where it lives, the
+        systems you use it on and how it takes colors.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is the problem this feature would solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What is the feature you are proposing to solve the problem?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What alternatives have you considered?

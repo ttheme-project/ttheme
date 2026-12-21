@@ -11,6 +11,7 @@ import { type DocLink, DOCS, DOCS_HOME, DOCS_PATH, REPOSITORY } from '@/lib/docs
 import type { Facts } from '@/lib/facts'
 import { BrandIcon, Icon, NewTab } from '@/lib/icons'
 import type { Heading } from '@/lib/markdown'
+import { ORIGIN } from '@/lib/seo'
 import { DocGroupIcon } from './doc-group-icon'
 import { GLASS } from './glass'
 import { SiteFooter } from './site-footer'
@@ -171,7 +172,7 @@ export function DocsNotice({ path }: { path: string }) {
         </div>
         <p class="mt-1 text-base">
           <a
-            href={`${REPOSITORY}/issues/new?template=docs.yml&page=${encodeURIComponent(path)}`}
+            href={`${REPOSITORY}/issues/new?template=3-docs-issue.yml&page=${encodeURIComponent(`${ORIGIN}${path}`)}`}
             target="_blank"
             rel="noopener"
             class="rounded-sm font-semibold whitespace-nowrap text-foreground underline underline-offset-4 outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"

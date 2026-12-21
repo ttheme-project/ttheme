@@ -5,7 +5,7 @@ import { REPO_URL } from '@/lib/gallery'
 import { BrandIcon, Icon, NewTab } from '@/lib/icons'
 import { TERMINALS } from '../../src/core/terminals.ts'
 
-const REQUEST_URL = `${REPO_URL}/issues/new?template=feature.yml`
+const REQUEST_URL = `${REPO_URL}/issues/new?template=2-feature-request.yml`
 
 function TerminalIcon({ src }: { src: string | undefined }) {
   return src ? (

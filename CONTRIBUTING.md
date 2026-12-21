@@ -17,19 +17,18 @@ for a first `init` that has no network.
 
 Every issue starts from one of three forms:
 
-- **Bug report** — paste what `ttheme info` prints in the terminal where it
-  happened (`npx ttheme@latest info` when ttheme is not set up or
-  `init` failed), and any error text, or what `TTHEME_DEBUG=1 ttheme …` prints.
-- **Feature request** — the situation you are in, before any solution. A
-  terminal ttheme does not wire yet is one too: its name, where it lives and
-  how it takes colors.
-- **Docs** — the page, and the part that was hard to follow, wrong or
-  missing something.
+- **Bug Report** — what `ttheme info` prints in the terminal where it
+  happened (`npx ttheme@latest info` when ttheme is not set up or `init`
+  failed), the steps that reproduce it, what you expected and what you see
+  instead.
+- **Feature Request** — the problem it would solve, what you propose and what
+  else you considered. A terminal ttheme does not wire yet is asked for here
+  too: its name, where it lives and how it takes colors.
+- **Documentation Issue** — what is missing, wrong or confusing, and the page
+  you found it on.
 
-A question goes to
-[Discussions](https://github.com/ttheme-project/ttheme/discussions/new?category=q-a),
-where others can find the answer too, and anything else to
-[Discord](https://discord.gg/CAkvsW26TF).
+A question, a support request or anything else goes to our
+[Discord](https://discord.gg/CAkvsW26TF) server.
 
 A work or a character the lists lack, or a picture of one, is asked for in
 [aninames' issues](https://github.com/ttheme-project/aninames/issues/new/choose), and

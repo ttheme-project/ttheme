@@ -22,12 +22,6 @@ Thank you for helping make ttheme better!
 All activity in ttheme-project is subject to our
 [Code of Conduct](https://github.com/ttheme-project/.github/blob/main/CODE_OF_CONDUCT.md).
 
-### Things we will (probably) not merge
-
-- **Character art, or any other asset made of a character.** ttheme ships color
-  values, names and post numbers only; pictures are fetched and drawn on each
-  user's own machine, and `.gitignore` blocks the common image formats.
-
 ### We love PRs that...
 
 - **Fix or extend the docs**: browse the [docs issues](https://github.com/ttheme-project/ttheme/issues?q=is%3Aissue%20state%3Aopen%20label%3Adocumentation).

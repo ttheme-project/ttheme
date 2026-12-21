@@ -150,19 +150,19 @@ export class Dialogs {
       return
     }
 
-    const exports = this.options.exports
+    const exporter = this.options.exports
 
-    if (!exports) {
+    if (!exporter) {
       return
     }
 
     try {
       const edited = this.edited()
-      const code = exports.code(edited)
+      const code = exporter.code(edited)
       const what = entry === 0 ? 'code' : entry === 1 ? 'command' : 'file'
 
       state.copied = {
-        text: entry === 0 ? code : entry === 1 ? `${exports.command} ${code}` : exports.toml(edited),
+        text: entry === 0 ? code : entry === 1 ? `${exporter.command} ${code}` : exporter.toml(edited),
         told: (how) => copiedExport(what, how),
       }
     } catch (error) {

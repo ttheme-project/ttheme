@@ -90,8 +90,7 @@ const DRAWN_AGAIN: ReadonlySet<Stale> = new Set(['undrawn', 'blur', 'matte', 'st
 
 function sameAttempt(a: Attempt | undefined, b: Attempt): boolean {
   return (
-    a !== undefined &&
-    a.blur === b.blur &&
+    a?.blur === b.blur &&
     a.matte === b.matte &&
     a.sticker === b.sticker &&
     a.light === b.light &&

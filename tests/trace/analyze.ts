@@ -227,7 +227,7 @@ export function quantile(values: readonly number[], q: number): number {
 }
 
 function differs(a: Uint8Array | undefined, b: Uint8Array | undefined): boolean {
-  if (!a || !b || a.length !== b.length) {
+  if (!a || a.length !== b?.length) {
     return true
   }
 

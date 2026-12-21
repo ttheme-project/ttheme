@@ -16,7 +16,7 @@ local staged = new Mapping<String, Step> {
   }
   ["docs"] {
     glob = List("**/*.json", "**/*.jsonc", "**/*.md")
-    check = "bun lint --config eslint.docs.config.ts {{files}}"
+    check = "bun --config=/dev/null lint --config eslint.docs.config.ts {{files}}"
   }
   ["types"] {
     glob = List("**/*.ts", "**/*.tsx")

@@ -77,7 +77,6 @@ const IGNORED = [
   /^shell\/check\.zsh$/,
   /^tests\/failures\.tsv$/,
   /^tools\//,
-  /^\.oxlintrc\.json$/,
   /^eslint\.docs\.config\.ts$/,
   /^schemas\//,
 ]
@@ -398,10 +397,10 @@ export class Atlas {
 
   importers(file: string, outward: string): { file: string; local: string }[] {
     const out: { file: string; local: string }[] = []
-    const exports: { file: string; outward: string }[] = [{ file, outward }]
+    const chase: { file: string; outward: string }[] = [{ file, outward }]
     const seen = new Set<string>()
 
-    for (let next = exports.pop(); next !== undefined; next = exports.pop()) {
+    for (let next = chase.pop(); next !== undefined; next = chase.pop()) {
       const key = `${next.file} ${next.outward}`
 
       if (seen.has(key)) {
@@ -416,7 +415,7 @@ export class Atlas {
         }
 
         if (edge.re) {
-          exports.push({ file: edge.file, outward: edge.local === '*' ? next.outward : edge.local })
+          chase.push({ file: edge.file, outward: edge.local === '*' ? next.outward : edge.local })
         } else {
           out.push({ file: edge.file, local: edge.local })
         }
@@ -557,7 +556,7 @@ function jsTargets(ctx: Context, change: Change): Target[] | string {
     const y = now.get(key)
     const block = y ?? x
 
-    if (!block || (x && y && x.text === y.text) || block.kind === 'type') {
+    if (!block || (x && x.text === y?.text) || block.kind === 'type') {
       continue
     }
 

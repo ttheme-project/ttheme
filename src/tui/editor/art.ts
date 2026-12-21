@@ -286,7 +286,7 @@ export class PickerLayer {
     const at = `${piece.box.row};${piece.box.col};${piece.box.cols};${piece.box.rows}`
     const was = this.shown.get(piece.name)
 
-    if (was && was.key === piece.key && !fresh) {
+    if (was?.key === piece.key && !fresh) {
       if (was.at === at) {
         return ''
       }

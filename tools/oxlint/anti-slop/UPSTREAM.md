@@ -21,7 +21,7 @@ needed merging.
 ## Files
 
 - `index.ts`, `rules/`, `shared/` — the generic plugin, registered in
-  `.oxlintrc.json` as `anti-slop`.
+  `bunfig.toml`'s `[lint]` as `anti-slop`.
 - `effect/` — the opt-in Effect plugin. It is not registered, since ttheme does
   not depend on `effect`.
 - `vendor/eslint-stylistic/` — ESLint Stylistic's
@@ -44,13 +44,13 @@ skill installs:
   the rule came in), and with `exactOptionalPropertyTypes` off the statement
   form it asks for would only trade expressions for mutation.
 - `no-runtime-typeof`, `no-unknown-parameters`, `no-unknown-returns` and
-  `no-unsafe-dictionary-type` are off in the files `.oxlintrc.json`'s
-  `overrides` lists: the modules that decode a file or a response into
+  `no-unsafe-dictionary-type` are off in the files one of `bunfig.toml`'s
+  `[[lint.overrides]]` lists: the modules that decode a file or a response into
   ttheme's types by hand.
-- `.oxlintrc.json` turns oxlint's default `correctness` category off and names
-  every rule it runs; `bun lint` reads it, and `mise run lint` runs it.
+- `bunfig.toml`'s `[lint]` turns off the rules Bun runs by default and names
+  every rule it runs; `mise run lint` runs it.
 - `bun fmt` and `bun lint` skip this folder (the ignore patterns of
-  `bunfig.toml` and `.oxlintrc.json`), so it keeps upstream's formatting.
+  `bunfig.toml`'s `[fmt]` and `[lint]`), so it keeps upstream's formatting.
 
 ## Dependencies
 

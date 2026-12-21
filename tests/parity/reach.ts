@@ -245,7 +245,7 @@ function covered(script: V8Script, origin: Origin, index: Index, into: Map<strin
       const a = origin(range.startOffset)
       const b = origin(Math.max(range.startOffset, range.endOffset - 1))
 
-      if (!a || !b || a[0] !== b[0] || b[1] < a[1]) {
+      if (!a || a[0] !== b?.[0] || b[1] < a[1]) {
         return
       }
 

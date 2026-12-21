@@ -1292,7 +1292,7 @@ class PaletteBuilder extends HTMLElement {
     const picker = this.#picker
     const drag = picker?.drag
 
-    if (!picker || !drag || event.pointerId !== drag.pointer) return
+    if (!picker || event.pointerId !== drag?.pointer) return
     drag.at = [event.clientX, event.clientY]
 
     if (drag.frame) return

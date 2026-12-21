@@ -43,7 +43,7 @@ export function contentRows(
     const row: Cellrow = [
       { text: ' ', sgr: base },
       ...(lines[i] ?? []).map((part, r): Piece => {
-        const here = pinned && pinned.pane === tile.id && pinned.line === i && pinned.run === r
+        const here = pinned?.pane === tile.id && pinned.line === i && pinned.run === r
 
         const sgr = p.color
           ? here

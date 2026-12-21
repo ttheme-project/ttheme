@@ -19,3 +19,85 @@ export function wordmarkSvg(x: number, baseline: number, size: number, fill: str
 
   return `<path transform="translate(${x - INK.x * scale} ${baseline}) scale(${scale})" d="${WORDMARK}" fill="${fill}"/>`
 }
+
+type Point = [number, number]
+
+function contours(path: string): Point[][] {
+  const tokens = path.match(/[MLQZ]|-?\d*\.?\d+/g) ?? []
+  const outlines: Point[][] = []
+  let outline: Point[] = []
+  let at: Point = [0, 0]
+  let index = 0
+  const next = () => Number(tokens[index++])
+
+  while (index < tokens.length) {
+    const command = tokens[index++]
+
+    if (command === 'M') {
+      if (outline.length) outlines.push(outline)
+      at = [next(), next()]
+      outline = [at]
+    } else if (command === 'L') {
+      at = [next(), next()]
+      outline.push(at)
+    } else if (command === 'Q') {
+      const control: Point = [next(), next()]
+      const end: Point = [next(), next()]
+
+      for (let step = 1; step <= 4; step++) {
+        const t = step / 4
+        const u = 1 - t
+        outline.push([
+          u * u * at[0] + 2 * u * t * control[0] + t * t * end[0],
+          u * u * at[1] + 2 * u * t * control[1] + t * t * end[1],
+        ])
+      }
+
+      at = end
+    }
+  }
+
+  if (outline.length) outlines.push(outline)
+
+  return outlines
+}
+
+function below(outline: Point[], cut: number): Point[] {
+  const kept: Point[] = []
+
+  for (const [index, point] of outline.entries()) {
+    const previous = outline[(index + outline.length - 1) % outline.length] as Point
+    const inside = point[1] >= cut
+
+    if (inside !== previous[1] >= cut) {
+      const t = (cut - previous[1]) / (point[1] - previous[1])
+      kept.push([previous[0] + t * (point[0] - previous[0]), cut])
+    }
+
+    if (inside) kept.push(point)
+  }
+
+  return kept
+}
+
+export function wordmarkTail(leading: number, height: number, bleed: number): string {
+  const line = Math.round(leading * 1000)
+  const bottom = line - ((line - ASCENT - DESCENT) / 2 + ASCENT)
+  const scale = height / line
+  const cut = bottom - bleed / scale
+  const em = (value: number) => `${Number(value.toFixed(3))}em`
+  const at = ([x, y]: Point) => `${em((x - INK.x) * scale)} ${em(1 + (y - cut) * scale)}`
+
+  const outlines = contours(WORDMARK)
+    .map((outline) => below(outline, cut))
+    .filter((outline) => outline.length > 2)
+
+  const points = outlines.flatMap((outline) => [...outline, outline[0] as Point].map(at))
+
+  const back = outlines
+    .slice(0, -1)
+    .reverse()
+    .map((outline) => at(outline[0] as Point))
+
+  return `polygon(evenodd, ${[...points, ...back].join(', ')})`
+}

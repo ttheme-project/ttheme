@@ -99,6 +99,8 @@ function ArtImage({
   )
 }
 
+const WORK_EDGES = ['top', 'left', 'right'] as const
+
 export function WorkArt({
   art,
   facets,
@@ -138,14 +140,14 @@ export function WorkArt({
   )
 }
 
-function HeroArt({ art, facets, sizes }: { art: KeyArt | null; facets: string; sizes: string }) {
+function HeroArt({ art, facets, sizes, eager }: { art: KeyArt | null; facets: string; sizes: string; eager: boolean }) {
   if (!art) return <FacetArt style={facets} />
 
-  if (!art.cover) return <ArtImage art={art} sizes={sizes} eager class="object-(--art-focus)" />
+  if (!art.cover) return <ArtImage art={art} sizes={sizes} eager={eager} class="object-(--art-focus)" />
 
   return (
     <>
-      <ArtImage art={art} sizes={sizes} eager class="-inset-10 size-[calc(100%+5rem)] blur-2xl saturate-125" />
+      <ArtImage art={art} sizes={sizes} eager={eager} class="-inset-10 size-[calc(100%+5rem)] blur-2xl saturate-125" />
       <img
         src={art.src}
         alt=""
@@ -156,17 +158,42 @@ function HeroArt({ art, facets, sizes }: { art: KeyArt | null; facets: string; s
   )
 }
 
-export function WorkHero({ art, facets, sizes }: { art: KeyArt | null; facets: string; sizes: string }) {
+function HeroLayers({
+  art,
+  facets,
+  sizes,
+  eager,
+}: {
+  art: KeyArt | null
+  facets: string
+  sizes: string
+  eager: boolean
+}) {
   return (
-    <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 -z-10">
+    <>
       {art ? (
         <div data-slot="work-glow" class="absolute inset-x-0 top-0 h-375 overflow-hidden max-sm:h-275">
-          <ArtImage art={art} sizes={sizes} eager />
+          <ArtImage art={art} sizes={sizes} eager={eager} />
         </div>
       ) : null}
       <div data-slot="work-hero" class="absolute inset-x-0 top-0 h-175 overflow-hidden max-sm:h-135">
-        <HeroArt art={art} facets={facets} sizes={sizes} />
+        <HeroArt art={art} facets={facets} sizes={sizes} eager={eager} />
       </div>
+    </>
+  )
+}
+
+export function WorkHero({ art, facets, sizes }: { art: KeyArt | null; facets: string; sizes: string }) {
+  return (
+    <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 -z-10">
+      <HeroLayers art={art} facets={facets} sizes={sizes} eager />
+      {WORK_EDGES.map((edge) => (
+        <div data-work-edge={edge}>
+          <div data-work-copy>
+            <HeroLayers art={art} facets={facets} sizes={sizes} eager={false} />
+          </div>
+        </div>
+      ))}
     </div>
   )
 }

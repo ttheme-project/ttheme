@@ -9,7 +9,7 @@ import { CommandRow, InitRow } from './command-row'
 import { FeatureTour } from './feature-tour'
 import { HomeFetch } from './home-fetch'
 import { Thanks } from './home-thanks'
-import { LeadCredits, LeadHero, LeadWorld } from './lead-stage'
+import { LeadCredits, LeadEdges, LeadHero, LeadSeam, LeadWorld } from './lead-stage'
 import { SiteFooter } from './site-footer'
 import { SiteHeader } from './site-header'
 import { TerminalList } from './terminal-list'
@@ -70,8 +70,12 @@ export function Home({
       <main id="content" class="grid grid-cols-[minmax(0,1fr)]">
         <div data-lead-stage>
           <LeadWorld stickers={stickers} />
-          <LeadCredits />
-          <LeadHero cast={cast} />
+          <LeadSeam />
+          <div data-lead-front>
+            <LeadEdges />
+            <LeadCredits />
+            <LeadHero cast={cast} />
+          </div>
           <div data-lead-sheet>
             <section
               aria-labelledby="features"

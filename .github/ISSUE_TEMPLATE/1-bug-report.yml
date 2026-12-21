@@ -20,6 +20,8 @@ body:
       label: What does `ttheme info` print?
       description: Run it in the terminal where the bug happened. If ttheme is not set up or `init` failed, run `npx ttheme@latest info` instead.
       render: shell
+    validations:
+      required: true
   - type: textarea
     id: steps
     attributes:

@@ -4,8 +4,13 @@ import type { Facts } from '@/lib/facts'
 import { BROWSE_PATH, marketplacePath, MARKETPLACES_PATH, NPM_URL, REPO_URL, X_URL } from '@/lib/gallery'
 import { BrandIcon, NewTab } from '@/lib/icons'
 import { BUILTIN } from '@/lib/themes'
+import { wordmarkTail } from '@/lib/wordmark'
 import { Mark, MouthSpot } from './mark'
 import { Wordmark } from './wordmark'
+
+const EDGES = ['left', 'left-echo', 'right', 'right-echo', 'solid', 'echo'] as const
+
+const GLYPHS = wordmarkTail(0.85, 0.8, 0.27)
 
 interface FooterLink {
   label: string
@@ -108,47 +113,59 @@ export function SiteFooter({
   class?: string
 }) {
   return (
-    <footer data-site-footer data-footer class={className}>
-      <div data-footer-top>
-        <div aria-hidden="true" data-footer-field>
-          <i data-footer-echo />
-          <i data-footer-solid />
-        </div>
-        <div aria-hidden="true" translate="no" data-footer-mega class="text-mega select-none">
-          <Wordmark leading={0.85} />
-        </div>
-        <div data-footer-body data-mouth>
-          <div class="grid content-start justify-items-start gap-3">
-            <a
-              href="/"
-              translate="no"
-              data-slot="lockup"
-              class="rounded-sm text-display-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <Mark mouth />
-              <MouthSpot />
-              <Wordmark />
-            </a>
-            <p class="text-base font-medium">Use your favorite character</p>
+    <div data-footer-reach class={className}>
+      <footer-edges aria-hidden="true" data-footer-edges>
+        {EDGES.map((edge) => (
+          <div data-footer-edge={edge}>
+            <i />
           </div>
-          <Columns current={current} />
+        ))}
+        <div data-footer-edge="mark" class="text-mega" style={`--glyphs:${GLYPHS}`}>
+          <i />
         </div>
-      </div>
-      <pill-train>
-        <div aria-hidden="true" data-footer-pills>
-          {SLOTS.map((slot) => (
-            <i
-              class="block h-2.5 min-w-1.5 rounded-full inset-ring inset-ring-foreground/16 forced-color-adjust-none motion-safe:animate-dance"
-              style={`background:var(--a${slot});width:${slot % 3 === 0 ? 28 : 12}px;animation-delay:${slot * -0.6}s`}
-            />
-          ))}
+      </footer-edges>
+      <footer data-site-footer data-footer>
+        <div data-footer-top>
+          <div aria-hidden="true" data-footer-field>
+            <i data-footer-echo />
+            <i data-footer-solid />
+          </div>
+          <div aria-hidden="true" translate="no" data-footer-mega class="text-mega select-none">
+            <Wordmark leading={0.85} />
+          </div>
+          <div data-footer-body data-mouth>
+            <div class="grid content-start justify-items-start gap-3">
+              <a
+                href="/"
+                translate="no"
+                data-slot="lockup"
+                class="rounded-sm text-display-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Mark mouth />
+                <MouthSpot />
+                <Wordmark />
+              </a>
+              <p class="text-base font-medium">Use your favorite character</p>
+            </div>
+            <Columns current={current} />
+          </div>
         </div>
-      </pill-train>
-      <div data-footer-line class="text-xs text-muted-foreground">
-        <span>MIT</span>
-        <span translate="no" safe>{`v${facts.version}`}</span>
-        <span>A palette is colors and post numbers, never code</span>
-      </div>
-    </footer>
+        <pill-train>
+          <div aria-hidden="true" data-footer-pills>
+            {SLOTS.map((slot) => (
+              <i
+                class="block h-2.5 min-w-1.5 rounded-full inset-ring inset-ring-foreground/16 forced-color-adjust-none motion-safe:animate-dance"
+                style={`background:var(--a${slot});width:${slot % 3 === 0 ? 28 : 12}px;animation-delay:${slot * -0.6}s`}
+              />
+            ))}
+          </div>
+        </pill-train>
+        <div data-footer-line class="text-xs text-muted-foreground">
+          <span>MIT</span>
+          <span translate="no" safe>{`v${facts.version}`}</span>
+          <span>A palette is colors and post numbers, never code</span>
+        </div>
+      </footer>
+    </div>
   )
 }

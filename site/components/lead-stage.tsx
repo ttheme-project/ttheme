@@ -71,6 +71,40 @@ export function LeadWorld({ stickers }: { stickers: Record<string, string> }) {
   )
 }
 
+function EdgeField() {
+  return (
+    <>
+      <div data-lead-edge-was>
+        <i />
+      </div>
+      <div data-lead-edge-solid>
+        <i />
+      </div>
+    </>
+  )
+}
+
+export function LeadSeam() {
+  return (
+    <div aria-hidden="true" data-lead-edge="top">
+      <EdgeField />
+    </div>
+  )
+}
+
+export function LeadEdges() {
+  return (
+    <div aria-hidden="true" data-lead-edges>
+      <div data-lead-edge="left">
+        <EdgeField />
+      </div>
+      <div data-lead-edge="right">
+        <EdgeField />
+      </div>
+    </div>
+  )
+}
+
 export function LeadCredits() {
   return (
     <div data-lead-credits>

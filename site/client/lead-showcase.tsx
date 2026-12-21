@@ -279,7 +279,7 @@ class LeadShowcase extends HTMLElement {
 
   #wiped = (event: AnimationEvent) => {
     const solid = this.#solid
-    const world = this.#world
+    const world = this.#stage
 
     if (!solid || event.target !== solid || event.animationName !== `lead-wipe-${solid.dataset.turn}`) return
     delete solid.dataset.turn
@@ -303,8 +303,8 @@ class LeadShowcase extends HTMLElement {
     return this.querySelector('[data-lead-ring]')
   }
 
-  get #world(): HTMLElement | null {
-    return this.querySelector('[data-lead-world]')
+  get #stage(): HTMLElement | null {
+    return this.querySelector('[data-lead-stage]')
   }
 
   get #solid(): HTMLElement | null {
@@ -408,7 +408,7 @@ class LeadShowcase extends HTMLElement {
   }
 
   #lean([x, y]: [number, number]) {
-    const world = this.#world
+    const world = this.#stage
 
     world?.style.setProperty('--px', x.toFixed(4))
     world?.style.setProperty('--py', y.toFixed(4))
@@ -520,7 +520,7 @@ class LeadShowcase extends HTMLElement {
   }
 
   #wipe(from: Theme, to: Theme) {
-    const world = this.#world
+    const world = this.#stage
     const solid = this.#solid
 
     if (!world || !solid || reducedMotion()) return

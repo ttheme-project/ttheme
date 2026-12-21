@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, isAbsolute, join } from 'node:path'
 import { need } from '../core/need.ts'
 import { owned } from '../core/theme.ts'
 import { editBlock, leftAlone, ownColors, writeFile } from '../messages/terminals.ts'
@@ -71,21 +71,48 @@ function alacrittyCandidates(at: At): string[] {
   ]
 }
 
-export function alacrittyFont(at: At): string | undefined {
-  for (const file of alacrittyCandidates(at)) {
-    const text = readText(file)
+function alacrittyImports(file: string, text: string, home: string): string[] {
+  const [, list = ''] = /^[ \t]*import[ \t]*=[ \t]*\[([^\]]*)\]/m.exec(text) ?? []
 
-    const found =
-      /^\[font\.normal\][^[]*?^\s*family\s*=\s*"([^"]+)"/ms.exec(text) ??
-      /^\s*normal\s*=\s*\{[^}]*family\s*=\s*"([^"]+)"/m.exec(text) ??
-      /^\s*font\.normal\.family\s*=\s*"([^"]+)"/m.exec(text)
+  return [...list.matchAll(/"([^"]+)"|'([^']+)'/g)].map(([, double, single]) => {
+    const path = (double ?? single ?? '').replace(/^~(?=\/)/, home)
 
-    if (found?.[1]) {
-      return found[1]
+    return isAbsolute(path) ? path : join(dirname(file), path)
+  })
+}
+
+function alacrittyFamily(file: string, home: string, seen: Set<string>): string | undefined {
+  if (seen.has(file)) {
+    return undefined
+  }
+
+  seen.add(file)
+  const text = readText(file)
+
+  const found =
+    /^\[font\.normal\][^[]*?^\s*family\s*=\s*"([^"]+)"/ms.exec(text) ??
+    /^\s*normal\s*=\s*\{[^}]*family\s*=\s*"([^"]+)"/m.exec(text) ??
+    /^\s*font\.normal\.family\s*=\s*"([^"]+)"/m.exec(text)
+
+  if (found?.[1]) {
+    return found[1]
+  }
+
+  for (const imported of alacrittyImports(file, text, home).toReversed()) {
+    const family = alacrittyFamily(imported, home, seen)
+
+    if (family) {
+      return family
     }
   }
 
   return undefined
+}
+
+export function alacrittyFont(at: At): string | undefined {
+  const file = alacrittyCandidates(at).find((each) => existsSync(each))
+
+  return file ? alacrittyFamily(file, at.home, new Set()) : undefined
 }
 
 interface AlacrittyConfig {

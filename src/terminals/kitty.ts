@@ -1,5 +1,5 @@
-import { existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, readdirSync } from 'node:fs'
+import { dirname, isAbsolute, join } from 'node:path'
 import type { Mode } from '../core/mode.ts'
 import { owned } from '../core/theme.ts'
 import { row } from '../messages/row.ts'
@@ -56,10 +56,69 @@ function kittyConfig(configHome: string): string {
   return join(configHome, 'kitty', 'kitty.conf')
 }
 
-export function kittyFont(configHome: string): string | undefined {
+function kittyPath(target: string, at: At): string {
+  const expanded = target
+    .replace(/^~(?=\/|$)/, at.home)
+    .replace(
+      /\$\{(\w+)\}|\$(\w+)/g,
+      (whole, braced?: string, bare?: string) => process.env[braced ?? bare ?? ''] ?? whole,
+    )
+
+  return isAbsolute(expanded) ? expanded : join(at.configHome, 'kitty', expanded)
+}
+
+function globbed(pattern: string): string[] {
+  const dir = dirname(pattern)
+
+  if (/[*?[]/.test(dir)) {
+    return []
+  }
+
+  const name = pattern.slice(dir.length + 1)
+
+  const matcher = new RegExp(
+    `^${name
+      .replace(/[.+^${}()|\\]/g, '\\$&')
+      .replaceAll('*', '[^/]*')
+      .replaceAll('?', '[^/]')}$`,
+  )
+
+  try {
+    return readdirSync(dir)
+      .filter((each) => matcher.test(each))
+      .sort()
+      .map((each) => join(dir, each))
+  } catch {
+    return []
+  }
+}
+
+function kittyLines(file: string, at: At, seen: Set<string>): string[] {
+  if (seen.has(file)) {
+    return []
+  }
+
+  seen.add(file)
+
+  return readText(file)
+    .split('\n')
+    .flatMap((line) => {
+      const [, kind, target] = /^\s*(include|globinclude)\s+(.+?)\s*$/.exec(line) ?? []
+
+      if (!kind || !target) {
+        return [line]
+      }
+
+      const path = kittyPath(target, at)
+
+      return (kind === 'include' ? [path] : globbed(path)).flatMap((each) => kittyLines(each, at, seen))
+    })
+}
+
+export function kittyFont(at: At): string | undefined {
   let family: string | undefined
 
-  for (const line of readText(kittyConfig(configHome)).split('\n')) {
+  for (const line of kittyLines(kittyConfig(at.configHome), at, new Set())) {
     const [, value] = /^\s*font_family\s+(.+?)\s*$/.exec(line) ?? []
     const named = value && (/family=(?:"([^"]+)"|'([^']+)'|(\S+))/.exec(value) ?? undefined)
     const found = named ? (named[1] ?? named[2] ?? named[3]) : value

@@ -373,11 +373,10 @@ __tt_verb() {
   case $1 in
     add|update|marketplace|new|palette) __tt_installs "$@"; return ;;
     edit|check|share)
-      local REPLY worn cell=""
+      local REPLY worn
       __tt_name_of "$TTHEME_SPEC"
       worn=${TTHEME_PALETTE[$REPLY]:+$REPLY}
-      [[ $1 == share && -t 1 ]] && __tt_cell && cell=$REPLY
-      TTHEME_WORN=$worn TTHEME_CELL=$cell __tt_installs "$@"
+      TTHEME_WORN=$worn __tt_installs "$@"
       return ;;
     on|off) __tt_switch "$@"; return ;;
     info) TTHEME_ZSH=$ZSH_VERSION __tt_cli "$@"; return ;;

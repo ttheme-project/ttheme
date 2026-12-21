@@ -371,37 +371,35 @@ __tt_bg_cells() {
   local -i l=2 r=2 t=2 b=2 bal=0 fs=0 sc=2 i
   local -a files
   local -A seen
-  if [[ $1 != cell ]]; then
-    files=(${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/config{,.ghostty})
-    [[ $OSTYPE == darwin* ]] && files+=("$HOME/Library/Application Support/com.mitchellh.ghostty/config"{,.ghostty})
-    for (( i = 1; i <= ${#files}; i++ )); do
-      f=$files[i]
-      (( ${+seen[$f]} )) && continue
-      seen[$f]=1
-      [[ -f $f && -r $f ]] || continue
-      for line in "${(@f)$(<$f)}"; do
-        v=${${line#*=}// /}
-        case $line in
-          window-padding-x*=*) [[ $v == <->(|,<->) ]] && l=${v%%,*} r=${v##*,} ;;
-          window-padding-y*=*) [[ $v == <->(|,<->) ]] && t=${v%%,*} b=${v##*,} ;;
-          window-padding-balance*=*) case $v in (0|f|F|false) bal=0 ;; (1|t|T|true) bal=1 ;; (equal) bal=2 ;; esac ;;
-          font-size*=*) [[ $v == <->(|.<->) ]] && fs=${v%%.*} ;;
-          config-file*=*)
-            v=${line#*=}
-            v=${${v#"${v%%[^[:space:]]*}"}%"${v##*[^[:space:]]}"}
-            [[ $v == \"*\" ]] && v=${${v#\"}%\"}
-            v=${v#\?}
-            [[ $v == \"*\" ]] && v=${${v#\"}%\"}
-            [[ -n $v ]] || continue
-            [[ $v == \~/* ]] && v=$HOME/${v#\~/}
-            [[ $v == /* ]] || v=${f:h}/$v
-            files+=("${v:a}")
-            ;;
-        esac
-      done
+  files=(${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/config{,.ghostty})
+  [[ $OSTYPE == darwin* ]] && files+=("$HOME/Library/Application Support/com.mitchellh.ghostty/config"{,.ghostty})
+  for (( i = 1; i <= ${#files}; i++ )); do
+    f=$files[i]
+    (( ${+seen[$f]} )) && continue
+    seen[$f]=1
+    [[ -f $f && -r $f ]] || continue
+    for line in "${(@f)$(<$f)}"; do
+      v=${${line#*=}// /}
+      case $line in
+        window-padding-x*=*) [[ $v == <->(|,<->) ]] && l=${v%%,*} r=${v##*,} ;;
+        window-padding-y*=*) [[ $v == <->(|,<->) ]] && t=${v%%,*} b=${v##*,} ;;
+        window-padding-balance*=*) case $v in (0|f|F|false) bal=0 ;; (1|t|T|true) bal=1 ;; (equal) bal=2 ;; esac ;;
+        font-size*=*) [[ $v == <->(|.<->) ]] && fs=${v%%.*} ;;
+        config-file*=*)
+          v=${line#*=}
+          v=${${v#"${v%%[^[:space:]]*}"}%"${v##*[^[:space:]]}"}
+          [[ $v == \"*\" ]] && v=${${v#\"}%\"}
+          v=${v#\?}
+          [[ $v == \"*\" ]] && v=${${v#\"}%\"}
+          [[ -n $v ]] || continue
+          [[ $v == \~/* ]] && v=$HOME/${v#\~/}
+          [[ $v == /* ]] || v=${f:h}/$v
+          files+=("${v:a}")
+          ;;
+      esac
     done
-    probe=$'\e_Ga=t,f=24,s=1,v=1,i=1,q=2;AAAA\e\\\e_Ga=p,i=1,p=9,P=999998,Q=1,C=1,q=1\e\\\e_Ga=d,d=i,i=1,p=9,q=2\e\\'$probe
-  fi
+  done
+  probe=$'\e_Ga=t,f=24,s=1,v=1,i=1,q=2;AAAA\e\\\e_Ga=p,i=1,p=9,P=999998,Q=1,C=1,q=1\e\\\e_Ga=d,d=i,i=1,p=9,q=2\e\\'$probe
   __tt_ask $probe || return 0
   resp=$REPLY
   [[ $resp == *'[6;'<1->';'<1->t ]] || return 0

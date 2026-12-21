@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The `ttheme-palette` skill reaches the Claude Code plugin and `npx skills` with each release instead of with every change to main, so it always matches the ttheme on npm. If you added it with `npx skills add ttheme-project/ttheme`, add it again with `npx skills add https://github.com/ttheme-project/ttheme/releases/latest/download/ttheme-palette.tar.gz`, and from then on `npx skills update` brings each release's skill. On a canary ttheme, `npx ttheme@canary init` is the way to a matching skill
+- `ttheme share` no longer draws a QR code: it shows the link with a line on how to open and install it, and `c` copies the link
 
 ## 1.2.138
 

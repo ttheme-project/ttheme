@@ -514,8 +514,6 @@ __tt_bg_cells() {
   bgch=$(( 2 * px[1] / cells[1] )) bgcw=$(( 2 * px[2] / cells[2] ))
 }
 
-__tt_cell() { return 1 }
-
 __tt_bg_transmit() {
   local b64=base64 text=${2%.png}.b64
   local -a wrap=(-w 4096) chunks

@@ -1,4 +1,3 @@
-import { randomInt } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Cancelled } from '../core/cancelled.ts'
@@ -8,7 +7,6 @@ import { type Draft, paletteToml, readOwnText, shareLink } from '../core/draft.t
 import type { Manifest, PaletteEntry } from '../core/manifest.ts'
 import { shareCode } from '../core/own.ts'
 import { readmeOf, repoFor } from '../core/scaffold.ts'
-import { cells } from '../core/text.ts'
 import { fullName, MARKETPLACE_FILE, publisherOf, slugOf, slugProblem, tailFor, tailOf } from '../core/theme.ts'
 import { upstreamFrom } from '../core/upstream.ts'
 import { selectIt } from '../messages/clip.ts'
@@ -20,11 +18,9 @@ import { dropOwnIn, type LocalMarketplace, localMarketplaces, ownIn, writeOwnIn 
 import { type Homes, homesOf } from '../store/paths.ts'
 import { readMarketplaceInfo, REPO_NAME, shownSource } from '../store/sources.ts'
 import { readTone, tonedModes } from '../store/tone.ts'
-import { colorless } from '../terminals/osc.ts'
 import { linked } from '../tui/ansi.ts'
 import { type Offer, offerCopy } from '../tui/clip.ts'
 import { pending, say } from '../tui/pending.ts'
-import { qrModules, qrPicture, qrText } from '../tui/qr.ts'
 import { interactive } from '../tui/terminal.ts'
 import * as p from './ask.ts'
 import { draftFor } from './craft.ts'
@@ -128,56 +124,21 @@ async function toned(
   )
 }
 
-const CELL = /^([1-9]\d{0,3})x([1-9]\d{0,3})$/
-
-function cellOf(env: NodeJS.ProcessEnv): { w: number; h: number } | undefined {
-  const size = CELL.exec(env.TTHEME_CELL ?? '')
-
-  return size && !colorless(env) && !env.TMUX ? { w: Number(size[1]), h: Number(size[2]) } : undefined
-}
-
-function rowsOf(text: string, cols: number): number {
-  return text.split('\n').reduce((sum, line) => sum + Math.max(1, Math.ceil(cells(line) / cols)), 0)
-}
-
 function linkCopy(link: string): Offer {
   return { text: link, what: 'link', named: 'the link', otherwise: selectIt('the link') }
 }
 
-async function showLink(
-  link: string,
-  note: (scanned: boolean) => string,
-  shorter: boolean,
-  copy: Offer = linkCopy(link),
-): Promise<void> {
+async function showLink(link: string, note: string, copy: Offer = linkCopy(link)): Promise<void> {
   if (!process.stdout.isTTY) {
     console.log(link)
 
     return
   }
 
-  const keys = interactive()
-  const modules = qrModules(link)
-  const cols = process.stdout.columns || 80
-  const rows = process.stdout.rows || 24
-  const below = 1 + rowsOf(note(true), cols) + rowsOf(link, cols) + (keys ? 1 : 0)
-  const room = { cols, rows: rows - below }
-  const cell = cellOf(process.env)
-  const qr = modules && (cell ? qrPicture(modules, cell, room, randomInt(2 ** 24, 2 ** 30)) : qrText(modules))
-  const fits = qr !== undefined && qr.cols <= room.cols && qr.rows <= room.rows
-
-  if (qr && fits) {
-    process.stdout.write(qr.out)
-  } else if (!qr) {
-    console.error(msg.qrTooLong(shorter))
-  } else {
-    console.error(msg.qrTooBig(`${qr.cols}×${qr.rows}`, `${cols}×${rows}`, shorter))
-  }
-
-  console.error(`\n${note(fits)}`)
+  console.error(note)
   console.log(linked(link, link))
 
-  if (keys) {
+  if (interactive()) {
     await offerCopy(copy)
   }
 }
@@ -226,11 +187,7 @@ export async function runShare(names: readonly string[], tone?: Tone): Promise<v
         ? { as: tunedOne.as, from: tunedOne.from }
         : 'several'
 
-  await showLink(
-    shareLink(shareCode(drafts)),
-    (scanned) => msg.linkNote(scanned, drafts.length, first?.name, tuning),
-    many,
-  )
+  await showLink(shareLink(shareCode(drafts)), msg.linkNote(drafts.length, first?.name, tuning))
 }
 
 export async function runShareAsked(tone?: Tone): Promise<void> {
@@ -627,7 +584,7 @@ async function shareMarketplace(tone?: Tone): Promise<void> {
     say(msg.shared(marketplace.id, repoUrl(repo)))
   }
 
-  await showLink(repoUrl(repo), (scanned) => msg.marketplaceNote(scanned, repoText(repo), open), false, {
+  await showLink(repoUrl(repo), msg.marketplaceNote(repoText(repo), open), {
     text: msg.addCommand(repoText(repo)),
     what: 'command',
     named: 'the add command',

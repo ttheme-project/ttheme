@@ -24,18 +24,6 @@ export function originalLabel(single: boolean): string {
   return single ? 'The original' : 'The originals'
 }
 
-export function qrTooLong(shorter: boolean): string {
-  return `The link is too long for a QR code${shorter ? shorterTail() : ''}`
-}
-
-export function qrTooBig(need: string, have: string, shorter: boolean): string {
-  return `The QR code needs ${need} cells and this window has ${have}, zoom out and share again${shorter ? shorterTail() : ''}`
-}
-
-function shorterTail(): string {
-  return ', or share them as a marketplace, whose link stays short'
-}
-
 export function tooLongName(name: string, problem: string): string {
   return `${name} ${problem}, share the original or tune a palette with a shorter name`
 }
@@ -44,7 +32,7 @@ export function cannotShareTuned(name: string, reason: string): string {
   return `${name} cannot be shared with your tuning (${reason}), share the original`
 }
 
-export function linkNote(scanned: boolean, count: number, first: string | undefined, tuning: Tuning): string {
+export function linkNote(count: number, first: string | undefined, tuning: Tuning): string {
   const many = count > 1
 
   const tail =
@@ -54,7 +42,7 @@ export function linkNote(scanned: boolean, count: number, first: string | undefi
         ? "\nThe ones you tuned travel as <palette>-tuned, `ttheme add` puts them in the receiver's own marketplace"
         : `\nIt carries your tuning as ${tuning.as}, made from ${tuning.from}, \`ttheme add\` puts it in the receiver's own marketplace`
 
-  return `Anyone can open the link${scanned ? ' or scan the code' : ''} to see ${many ? `these ${count} palettes` : (first ?? '')}, and \`ttheme add <link>\` installs ${many ? 'them' : 'it'}${tail}`
+  return `Anyone can open the link to see ${many ? `these ${count} palettes` : (first ?? '')}, and \`ttheme add <link>\` installs ${many ? 'them' : 'it'}${tail}`
 }
 
 export function howPrompt(): string {
@@ -221,6 +209,6 @@ export function addCommand(repo: string): string {
   return `ttheme marketplace add ${repo}`
 }
 
-export function marketplaceNote(scanned: boolean, repo: string, open: boolean): string {
-  return `Anyone can open the link${scanned ? ' or scan the code' : ''}, and \`${addCommand(repo)}\` adds it${open ? "\nBrowse's search lists it within the hour" : '\nIt is private, so only you can add it'}`
+export function marketplaceNote(repo: string, open: boolean): string {
+  return `Anyone can open the link, and \`${addCommand(repo)}\` adds it${open ? "\nBrowse's search lists it within the hour" : '\nIt is private, so only you can add it'}`
 }

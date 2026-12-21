@@ -953,12 +953,11 @@ files = [
   "src/tui/hub.ts",
   "src/tui/notice.ts",
   "src/tui/parts.ts",
-  "src/tui/qr.ts",
   "src/tui/track.ts",
 ]
 
 [lint.overrides.rules]
-no-restricted-imports = ["error", { patterns = [{ group = ["**/cli/**"], message = "tui imports nothing above it: core < store < pictures < terminals < tui < cli" }, { group = ["./*", "./*/**", "!./acks.ts", "!./ansi.ts", "!./behaviors.ts", "!./field.ts", "!./keycaps.ts", "!./keys.ts", "!./line.ts", "!./motion.ts", "!./pending.ts", "!./screen.ts", "!./style.ts", "!./terminal.ts", "!./kitty.ts", "!./zones.ts", "!./bar.ts", "!./help.ts", "!./hub.ts", "!./notice.ts", "!./parts.ts", "!./qr.ts", "!./track.ts", "!./kit", "!./kit/**"], message = "a part imports no screen: kit < runtime < parts < screens" }] }]
+no-restricted-imports = ["error", { patterns = [{ group = ["**/cli/**"], message = "tui imports nothing above it: core < store < pictures < terminals < tui < cli" }, { group = ["./*", "./*/**", "!./acks.ts", "!./ansi.ts", "!./behaviors.ts", "!./field.ts", "!./keycaps.ts", "!./keys.ts", "!./line.ts", "!./motion.ts", "!./pending.ts", "!./screen.ts", "!./style.ts", "!./terminal.ts", "!./kitty.ts", "!./zones.ts", "!./bar.ts", "!./help.ts", "!./hub.ts", "!./notice.ts", "!./parts.ts", "!./track.ts", "!./kit", "!./kit/**"], message = "a part imports no screen: kit < runtime < parts < screens" }] }]
 
 [[lint.overrides]]
 files = ["src/tui/**"]

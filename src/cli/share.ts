@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { Cancelled } from '../core/cancelled.ts'
 import { messageOf } from '../core/caught.ts'
 import { workToml } from '../core/commons.ts'
-import { type Draft, paletteToml, readOwnText, shareLink } from '../core/draft.ts'
+import { type Draft, paletteToml, readOwnText, SHARE_URL, shareLink } from '../core/draft.ts'
 import type { Manifest, PaletteEntry } from '../core/manifest.ts'
 import { shareCode } from '../core/own.ts'
 import { readmeOf, repoFor } from '../core/scaffold.ts'
@@ -165,6 +165,8 @@ function styled(role: 'bold' | 'dim', text: string): string {
 
 const SHOT = { width: 1600, height: 900 }
 const WARM = 10_000
+const CARD = /<meta property="og:image" content="([^"]+)"/
+const SHARE_ORIGIN = new URL(SHARE_URL).origin
 
 function shotOf(homes: Homes, picture: string, draft: Draft, renders: Renderer): Shot {
   const home = homedir()
@@ -185,11 +187,18 @@ function shotOf(homes: Homes, picture: string, draft: Draft, renders: Renderer):
   }
 }
 
+async function warmed(link: string): Promise<void> {
+  const signal = AbortSignal.timeout(WARM)
+  const page = await (await fetch(link, { signal })).text()
+  const card = CARD.exec(page)?.[1]?.replaceAll('&amp;', '&')
+
+  if (card?.startsWith(SHARE_ORIGIN)) {
+    await (await fetch(card, { signal })).arrayBuffer()
+  }
+}
+
 function warm(link: string): void {
-  void fetch(`${link}/card.png`, { signal: AbortSignal.timeout(WARM) }).then(
-    (response) => response.body?.cancel(),
-    () => {},
-  )
+  void warmed(link).catch(() => {})
 }
 
 function linkOffer(link: string, post: string, shot: Shot): Offer {

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import type { Copied } from '../messages/clip.ts'
 import * as say from '../messages/clip.ts'
 import { colorless } from '../terminals/osc.ts'
-import { fit } from './ansi.ts'
+import { fit, linked } from './ansi.ts'
 import { keysOf } from './keys.ts'
 import { close, MARKS, open } from './style.ts'
 import { HIDE_CURSOR } from './terminal.ts'
@@ -110,11 +110,21 @@ export async function copyText(
   return env.TMUX && (await run('tmux', ['load-buffer', '-w', '-'], text)) ? 'tmux' : 'sent'
 }
 
+export interface Post {
+  label: string
+  service: string
+  hint?: string
+  url: string
+}
+
 export interface Offer {
   text: string
   what: string
   named: string
   otherwise: string
+  title?: string
+  posts?: readonly Post[]
+  open?: (url: string) => boolean
 }
 
 type Input = NodeJS.ReadStream & { setRawMode?: (on: boolean) => void }
@@ -125,20 +135,77 @@ export async function offerCopy(
   out: Out = process.stdout,
   copy: (text: string, out: Out) => Promise<Copied> = copyText,
 ): Promise<void> {
-  const draw = (line: string): void => {
-    out.write(`\r\x1b[2K${fit(line, (out.columns || 80) - 1, false)}`)
+  const plain = colorless()
+
+  const role = (name: 'dim' | 'ok' | 'bold' | 'accent', text: string): string =>
+    plain ? text : `${open(name)}${text}${close(name)}`
+
+  const posts = offer.posts ?? []
+  const listed = posts.length > 0
+  let focus = 0
+  let status: string | undefined
+  let drawn = 0
+  let timer: NodeJS.Timeout | undefined
+
+  const keysLine = (): string =>
+    listed
+      ? [
+          ['c', say.copyKey(offer.what)],
+          ['↑↓', say.pickKey()],
+          ['enter', say.openKey()],
+          ['esc', say.closeKey()],
+        ]
+          .map(([key = '', label = '']) => `${role('bold', key)} ${role('dim', label)}`)
+          .join('   ')
+      : role('dim', say.copyKeys(offer.what))
+
+  const frame = (): string[] => {
+    if (!listed) {
+      return [status ?? keysLine()]
+    }
+
+    const bar = role('accent', '│')
+
+    return [
+      `${role('accent', '◆')}  ${offer.title ?? ''}`,
+      ...posts.map((post, i) =>
+        i === focus
+          ? `${bar}  ${role('ok', MARKS.on)} ${post.label}${post.hint ? ` ${role('dim', `(${post.hint})`)}` : ''}`
+          : `${bar}  ${role('dim', `${MARKS.off} ${post.label}`)}`,
+      ),
+      `${role('accent', '└')}  ${keysLine()}`,
+      ...(status ? [status] : []),
+    ]
   }
 
-  const [dim, undim] = colorless() ? ['', ''] : [open('dim'), close('dim')]
-  const [ok, unok] = colorless() ? ['', ''] : [open('ok'), close('ok')]
-  const hint = `${dim}${say.copyKeys(offer.what)}${undim}`
+  const erase = (): string => `${drawn > 1 ? `\x1b[${drawn - 1}A` : ''}\r\x1b[J`
+
+  const draw = (): void => {
+    const width = (out.columns || 80) - 1
+    const lines = frame().map((line) => fit(line, width, false))
+
+    out.write(`${erase()}${lines.join('\r\n')}`)
+    drawn = lines.length
+  }
+
+  const flash = (line: string, ms: number): void => {
+    clearTimeout(timer)
+    status = line
+    draw()
+    timer = setTimeout(() => {
+      status = undefined
+      draw()
+    }, ms)
+  }
 
   const done = (how: Copied): string =>
     how === 'copied'
-      ? `${ok}${MARKS.ok} ${say.copiedTo(offer.named, how, offer.otherwise)}${unok}`
-      : `${dim}${say.copiedTo(offer.named, how, offer.otherwise)}${undim}`
+      ? role(
+          'ok',
+          `${MARKS.ok} ${listed ? say.copiedToPaste(offer.named) : say.copiedTo(offer.named, how, offer.otherwise)}`,
+        )
+      : role('dim', say.copiedTo(offer.named, how, offer.otherwise))
 
-  let timer: NodeJS.Timeout | undefined
   let copying = false
   let pressed: ((chunk: Buffer) => void) | undefined
   let left = false
@@ -151,7 +218,7 @@ export async function offerCopy(
 
   out.write(HIDE_CURSOR.on)
   process.once('exit', shown)
-  draw(hint)
+  draw()
   input.setRawMode?.(true)
   input.resume()
 
@@ -164,7 +231,41 @@ export async function offerCopy(
           return
         }
 
-        if (!keys.every((key) => key === 'c' || key === 'C')) {
+        const copyKeyed = keys.every((key) => key === 'c' || key === 'C')
+
+        if (listed && !copyKeyed) {
+          if (keys.includes('esc') || keys.includes('ctrl-c')) {
+            leave()
+
+            return
+          }
+
+          const step = keys.reduce(
+            (sum, key) => sum + (key === 'down' || key === 'tab' ? 1 : key === 'up' || key === 'shift-tab' ? -1 : 0),
+            0,
+          )
+
+          if (step !== 0) {
+            focus = (((focus + step) % posts.length) + posts.length) % posts.length
+            draw()
+
+            return
+          }
+
+          const post = posts[focus]
+
+          if (post && keys.every((key) => key === 'enter')) {
+            if (!offer.open?.(post.url)) {
+              out.write(`${erase()}${say.openToPost(post.service)}\r\n${linked(post.url, post.url)}\r\n`)
+              drawn = 0
+              draw()
+            }
+          }
+
+          return
+        }
+
+        if (!copyKeyed) {
           leave()
 
           return
@@ -183,9 +284,7 @@ export async function offerCopy(
             return
           }
 
-          clearTimeout(timer)
-          draw(done(how))
-          timer = setTimeout(() => draw(hint), SHOWN[how])
+          flash(done(how), SHOWN[how])
         })
       }
 
@@ -202,6 +301,6 @@ export async function offerCopy(
 
     input.setRawMode?.(false)
     input.pause()
-    out.write(`\r\x1b[2K${HIDE_CURSOR.off}`)
+    out.write(`${erase()}${HIDE_CURSOR.off}`)
   }
 }

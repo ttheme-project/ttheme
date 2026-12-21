@@ -32,9 +32,7 @@ export function cannotShareTuned(name: string, reason: string): string {
   return `${name} cannot be shared with your tuning (${reason}), share the original`
 }
 
-export function linkNote(count: number, first: string | undefined, tuning: Tuning): string {
-  const many = count > 1
-
+export function linkNote(count: number, tuning: Tuning): string {
   const tail =
     tuning === 'none'
       ? ''
@@ -42,7 +40,23 @@ export function linkNote(count: number, first: string | undefined, tuning: Tunin
         ? "\nThe ones you tuned travel as <palette>-tuned, `ttheme add` puts them in the receiver's own marketplace"
         : `\nIt carries your tuning as ${tuning.as}, made from ${tuning.from}, \`ttheme add\` puts it in the receiver's own marketplace`
 
-  return `Anyone can open the link to see ${many ? `these ${count} palettes` : (first ?? '')}, and \`ttheme add <link>\` installs ${many ? 'them' : 'it'}${tail}`
+  return `Anyone with the link can try ${count > 1 ? 'them' : 'it'} on, and \`ttheme add <link>\` keeps ${count > 1 ? 'them' : 'it'}${tail}`
+}
+
+export function postText(slugs: readonly string[]): string {
+  return `${listed(slugs)} in my terminal, made with ttheme`
+}
+
+export function nextPrompt(): string {
+  return 'Show it off'
+}
+
+export function postLabel(service: string): string {
+  return `Post on ${service}`
+}
+
+export function fediverseHint(): string {
+  return 'Mastodon, Misskey and friends'
 }
 
 export function howPrompt(): string {

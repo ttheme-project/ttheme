@@ -19,3 +19,27 @@ export function selectIt(named: string): string {
 export function allowClipboard(): string {
   return 'let your terminal write to the clipboard'
 }
+
+export function copyKey(what: string): string {
+  return `copy ${what}`
+}
+
+export function pickKey(): string {
+  return 'pick'
+}
+
+export function openKey(): string {
+  return 'open'
+}
+
+export function closeKey(): string {
+  return 'close'
+}
+
+export function openToPost(service: string): string {
+  return `No browser here, open this to post on ${service}`
+}
+
+export function copiedToPaste(named: string): string {
+  return `Copied ${named}, paste it anywhere (・ω・)`
+}

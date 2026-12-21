@@ -66,8 +66,11 @@ Ask a coding agent such as Claude Code for a character's palette, and the
 `ttheme-palette` skill researches the character, measures its colors and
 installs the palette.
 
+`ttheme init` adds it for the coding agents it finds. For any other, add the
+skill of the latest release, and `npx skills update` brings the next one's:
+
 ```sh
-npx skills add ttheme-project/ttheme   # the same skill, for Claude Code, Codex, Cline and others
+npx skills add https://github.com/ttheme-project/ttheme/releases/latest/download/ttheme-palette.tar.gz
 ```
 
 ## On the Web

@@ -13,6 +13,6 @@ What no check catches. Lint, typecheck, the tests and the commit hooks hold the 
 - `mise run sandbox`, `compat` and `trace` open windows on the user's screen: run them only when the person asks. Never run ttheme end to end against the real `~/.config` or `~/.zshrc`.
 - A report on a terminal-side change says whether real terminals were checked.
 - A commit body says how things were, how they are now and why. A change a user would notice adds a line for that user under `## Unreleased` in `CHANGELOG.md`, unless it only changes the site, which ships on its own and stays out of the release notes, and a change to a verb or a setting updates its page in `docs/` and a change to a terminal's support its row's `palette` and `picture` in `src/core/terminals.ts`, all in the same commit.
-- Release only with `mise run release`; never tag, publish or edit a release by hand. A release that broke something: point npm's `latest` back at the last good version, then ship the fix with `--hotfix`.
+- Release only with `mise run release`; never tag, publish or edit a release by hand. A release that broke something: point npm's `latest` and the `stable` branch back at the last good version, then ship the fix with `--hotfix`.
 - A built-in palette in ttheme-project/marketplace is made with `.agents/skills/builtin-palettes`, never with the ttheme-palette skill alone: that one runs an installed ttheme and writes to the user's own marketplace.
 

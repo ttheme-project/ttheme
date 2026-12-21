@@ -1,5 +1,6 @@
 import type { PropsWithChildren } from '@kitajs/html'
 import type { Facts } from '@/lib/facts'
+import { CAST } from '@/lib/lead-cast'
 import { json } from '@/lib/render'
 import type { Credited } from '@/lib/thanks'
 import { fullNameOf, isBuiltin, type Theme } from '@/lib/themes'
@@ -68,7 +69,7 @@ export function Home({
     <lead-showcase class="flex min-h-dvh flex-col">
       <SiteHeader current="/" facts={facts} />
       <main id="content" class="grid grid-cols-[minmax(0,1fr)]">
-        <div data-lead-stage>
+        <div data-lead-stage style={`--ink-left:${CAST[0]?.ink[0] ?? 1410}`}>
           <LeadWorld stickers={stickers} />
           <LeadSeam />
           <div data-lead-front>
@@ -87,11 +88,15 @@ export function Home({
               <FeatureTour cast={cast} stickers={stickers} data={TOUR_DATA} />
             </section>
           </div>
+          <div data-lead-terminals>
+            <LeadEdges sides={['right']} />
+            <div class="mx-auto grid w-[min(1280px,calc(100%-40px))] grid-cols-[minmax(0,1fr)]">
+              <TerminalList icons={terminals} />
+            </div>
+          </div>
         </div>
 
-        <div class="mx-auto grid w-[min(1280px,calc(100%-40px))] grid-cols-[minmax(0,1fr)] gap-5">
-          <TerminalList icons={terminals} />
-
+        <div class="mx-auto grid w-[min(1280px,calc(100%-40px))] grid-cols-[minmax(0,1fr)]">
           <section aria-labelledby="install" class="grid gap-6 py-12">
             <h2 id="install" class="font-display text-display-lg font-black">
               Get started in three steps

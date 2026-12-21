@@ -39,6 +39,7 @@ import { SEARCH_PATH, type SearchIndex } from '@/lib/search'
 import { searchPalette } from '@/lib/search-data'
 import { crumbs, ORIGIN, ROBOTS, siteGraph, sitemapXml } from '@/lib/seo'
 import { readShared, type Shared } from '@/lib/share'
+import { shotCard } from '@/lib/shot-card'
 import { faviconIco, touchIconPng } from '@/lib/tab-icon'
 import type { Credited } from '@/lib/thanks'
 import { BUILTIN, type Marketplace, type Theme } from '@/lib/themes'
@@ -628,7 +629,12 @@ export const site = new Elysia({ name: 'site' })
 
         return found instanceof Error ? status(404, gone(found.message)) : { found }
       })
-      .get('/card.png', { fixed: true }, async ({ found }) => png(await cardPng(sharedTheme(found))))
+      .get('/card.png', async ({ found, set }) => {
+        const card = await shotCard(found)
+        set.headers['cache-control'] = card.complete ? FIXED : RETRY
+
+        return png(card.png)
+      })
       .get('/credits.json', async ({ found }) => {
         const { pictures, complete } = await creditsOf(found)
 

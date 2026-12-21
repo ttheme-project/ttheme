@@ -92,15 +92,14 @@ export function LeadSeam() {
   )
 }
 
-export function LeadEdges() {
+export function LeadEdges({ sides = ['left', 'right'] }: { sides?: readonly ('left' | 'right')[] }) {
   return (
     <div aria-hidden="true" data-lead-edges>
-      <div data-lead-edge="left">
-        <EdgeField />
-      </div>
-      <div data-lead-edge="right">
-        <EdgeField />
-      </div>
+      {sides.map((side) => (
+        <div data-lead-edge={side}>
+          <EdgeField />
+        </div>
+      ))}
     </div>
   )
 }

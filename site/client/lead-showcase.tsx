@@ -552,6 +552,10 @@ class LeadShowcase extends HTMLElement {
 
       for (const sticker of stickers) sticker.dataset.on = String(sticker === shown)
 
+      const ink = shown?.style.getPropertyValue('--ink-left')
+
+      if (ink) this.#stage?.style.setProperty('--ink-left', ink)
+      else this.#stage?.style.removeProperty('--ink-left')
       this.#credit(shown ? name : null)
     }
 

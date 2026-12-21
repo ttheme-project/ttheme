@@ -38,6 +38,8 @@ export interface Shot {
 
 const WIDE = 1600
 const SHELL = 0
+const SHADOW_STOPS = 12
+const SHADOW_REACH = 3
 
 export function shotLayout(width: number, height: number): ShotLayout {
   const scale = width / WIDE
@@ -162,6 +164,79 @@ function cornered({ x, y, w, h }: Box, r: number): string {
   return `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`
 }
 
+export function advanceSvg(family: string, count: number): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="4000" height="40"><text x="0" y="30" font-family="${escaped(family)}" font-size="10">${'0'.repeat(count)}</text></svg>`
+}
+
+function normal(x: number): number {
+  const t = 1 / (1 + (0.3275911 * Math.abs(x)) / Math.SQRT2)
+  const tail = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))))
+  const half = 0.5 * tail * Math.exp(-(x * x) / 2)
+
+  return x >= 0 ? 1 - half : half
+}
+
+function fade(id: string, along: 'x' | 'y', inward: boolean, stop: (share: number) => string): string {
+  const end = along === 'x' ? 'x2="1" y2="0"' : 'x2="0" y2="1"'
+
+  const stops = Array.from({ length: SHADOW_STOPS + 1 }, (_, i) => {
+    const at = i / SHADOW_STOPS
+    const share = normal(SHADOW_REACH * (2 * (inward ? at : 1 - at) - 1))
+
+    return `<stop offset="${at.toFixed(3)}" ${stop(share)}/>`
+  }).join('')
+
+  return `<linearGradient id="${id}" x1="0" y1="0" ${end}>${stops}</linearGradient>`
+}
+
+interface Shadow {
+  defs: string
+  body: string
+}
+
+function shadowOf({ window, scale }: ShotLayout): Shadow {
+  const reach = SHADOW_REACH * 22 * scale
+  const lift = window.y + 16 * scale
+  const x0 = Math.round(window.x - reach)
+  const x1 = Math.round(window.x + reach)
+  const x2 = Math.round(window.x + window.w - reach)
+  const x3 = Math.round(window.x + window.w + reach)
+  const y0 = Math.round(lift - reach)
+  const y1 = Math.round(lift + reach)
+  const y2 = Math.round(lift + window.h - reach)
+  const y3 = Math.round(lift + window.h + reach)
+  const opacity = 0.5
+  const alpha = (share: number) => `stop-color="#000" stop-opacity="${(opacity * share).toFixed(4)}"`
+  const light = (share: number) => `stop-color="rgb(${new Array(3).fill(Math.round(255 * share)).join(',')})"`
+
+  const defs = [
+    fade('shadow-t', 'y', true, alpha),
+    fade('shadow-b', 'y', false, alpha),
+    fade('shadow-l', 'x', true, alpha),
+    fade('shadow-r', 'x', false, alpha),
+    fade('shadow-ml', 'x', true, light),
+    fade('shadow-mr', 'x', false, light),
+    `<mask id="shadow-cl" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#shadow-ml)"/></mask>`,
+    `<mask id="shadow-cr" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#shadow-mr)"/></mask>`,
+  ].join('')
+
+  const rect = (x: number, y: number, w: number, h: number, fill: string, mask = '') =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${fill})"${mask ? ` mask="url(#${mask})"` : ''}/>`
+
+  const body = [
+    rect(x1, y0, x2 - x1, y1 - y0, 'shadow-t'),
+    rect(x1, y2, x2 - x1, y3 - y2, 'shadow-b'),
+    rect(x0, y1, x1 - x0, y2 - y1, 'shadow-l'),
+    rect(x2, y1, x3 - x2, y2 - y1, 'shadow-r'),
+    rect(x0, y0, x1 - x0, y1 - y0, 'shadow-t', 'shadow-cl'),
+    rect(x2, y0, x3 - x2, y1 - y0, 'shadow-t', 'shadow-cr'),
+    rect(x0, y2, x1 - x0, y3 - y2, 'shadow-b', 'shadow-cl'),
+    rect(x2, y2, x3 - x2, y3 - y2, 'shadow-b', 'shadow-cr'),
+  ].join('')
+
+  return { defs, body }
+}
+
 export function shotSvg(shot: Shot): string {
   const { colors, layout, picture } = shot
   const { width, height, window, body, bar, radius, scale } = layout
@@ -169,6 +244,7 @@ export function shotSvg(shot: Shot): string {
   const ground = mix(selection, cursor, 0.35)
   const inks = marksOf(ground, foreground, cursor, selection)
   const outline = cornered(window, radius)
+  const shadow = shadowOf(layout)
 
   const lights = ['#ff5f57', '#febc2e', '#28c840']
     .map(
@@ -184,9 +260,9 @@ export function shotSvg(shot: Shot): string {
 
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" font-family="${escaped(shot.family)}">`,
-    `<defs><clipPath id="window"><path d="${outline}"/></clipPath><filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feGaussianBlur stdDeviation="${22 * scale}"/></filter></defs>`,
+    `<defs><clipPath id="window"><path d="${outline}"/></clipPath>${shadow.defs}</defs>`,
     `<rect width="${width}" height="${height}" fill="${ground}"/>`,
-    `<path d="${outline}" transform="translate(0 ${16 * scale})" fill="#000" fill-opacity="0.5" filter="url(#shadow)"/>`,
+    shadow.body,
     `<path d="${outline}" fill="${background}"/>`,
     '<g clip-path="url(#window)">',
     picture

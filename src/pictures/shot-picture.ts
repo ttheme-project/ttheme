@@ -31,20 +31,11 @@ export function sharedLayer(
 ): string {
   const at = (POSITIONS as readonly string[]).indexOf(shared.position ?? DEFAULT_POSITION) + 1 || 5
 
-  const { image } = tryOn(
-    inked(source, false, true),
-    colors,
-    backdropTone(colors),
-    width,
-    height,
-    0,
-    {
-      size: shared.size ?? 'fill',
-      at,
-      ...(shared.strength === undefined || transparency(source) === 0 ? {} : { scale: shared.strength }),
-    },
-    'original',
-  )
+  const { image } = tryOn(inked(source, false, true), colors, backdropTone(colors), width, height, 0, {
+    size: shared.size ?? 'fill',
+    at,
+    ...(shared.strength === undefined || transparency(source) === 0 ? {} : { scale: shared.strength }),
+  })
 
   return pictureUri(encodeRgba(image))
 }

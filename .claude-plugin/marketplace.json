@@ -8,12 +8,17 @@
   "plugins": [
     {
       "name": "ttheme-palette",
-      "source": ".",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/ttheme-project/ttheme.git",
+        "path": "skills",
+        "ref": "stable"
+      },
       "description": "Make a ttheme palette for a character from colors measured on its official art, with the installed ttheme CLI",
       "homepage": "https://ttheme.dev",
       "license": "MIT",
       "strict": false,
-      "skills": ["./skills/ttheme-palette"]
+      "skills": ["./ttheme-palette"]
     }
   ]
 }

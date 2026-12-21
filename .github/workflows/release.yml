@@ -55,6 +55,7 @@ jobs:
             [ "$term" = shell ] || tar -czf "release/ttheme-$term.tar.gz" -C dist "$term"
           done
           tar -czf release/ttheme-all.tar.gz dist shell README.md
+          tar -czf release/ttheme-palette.tar.gz -C skills ttheme-palette
 
       - name: notes
         if: github.ref_type == 'tag' && !contains(github.ref_name, '-canary.')
@@ -122,6 +123,14 @@ jobs:
             { print }
           ' >> notes.md
           gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --notes-file notes.md --verify-tag
+
+      - name: move stable to the release
+        if: ${{ !contains(github.ref_name, '-canary.') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/stable" -f sha="$GITHUB_SHA" -F force=false > /dev/null ||
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/heads/stable -f sha="$GITHUB_SHA" > /dev/null
 
       - name: close the weekly release issue
         if: ${{ !contains(github.ref_name, '-canary.') }}

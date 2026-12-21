@@ -15,7 +15,8 @@ for a first `init` that has no network.
 
 ## Issues
 
-Every issue starts from one of three forms:
+Most issues start from one of three forms, and one that fits none of them can
+start blank:
 
 - **Bug Report** — what `ttheme info` prints in the terminal where it
   happened (`npx ttheme@latest info` when ttheme is not set up or `init`

@@ -1,7 +1,9 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { cells } from '../../src/core/text.ts'
-import { readAvailable } from '../../src/store/available.ts'
+import { slugOf } from '../../src/core/theme.ts'
+import { find, readAvailable } from '../../src/store/available.ts'
+import { readInstalled } from '../../src/store/installed.ts'
 import { homesOf } from '../../src/store/paths.ts'
 
 type Packed = [string, number, number, number, string?, string?]
@@ -26,17 +28,21 @@ const SGR = new RegExp(`${ESC}\\[([0-9;:]*)m|([^${ESC}]+)`, 'g')
 const OSC = new RegExp(`${ESC}\\][^${BEL}${ESC}]*(?:${BEL}|${ESC}\\\\)`, 'g')
 const EXAMPLE = /(Search… e\.g\. )(.+?)(\s*│?\s*)$/
 
-const [dir = '', out = ''] = process.argv.slice(2)
-const { palettes } = readAvailable(homesOf())
+const [dir = '', out = '', ...walk] = process.argv.slice(2)
+const homes = homesOf()
+const { palettes, works } = readAvailable(homes)
+const installed = readInstalled(homes).palettes
 
-function slugOf(name: string): string {
-  return name.slice(name.lastIndexOf('/') + 1)
+function paletteOf(slug: string) {
+  return find(palettes, slug, installed)
+}
+
+function isPalette(slug: string): boolean {
+  return installed.some((name) => slugOf(name) === slug)
 }
 
 function slotsOf(slug: string): Map<string, number> {
-  const palette = palettes.find((one) => slugOf(one.name) === slug)
-
-  if (!palette) throw new Error(`no installed palette ${slug}`)
+  const palette = paletteOf(slug)
   const slots = new Map<string, number>()
 
   for (const shade of palette.other ? [palette, palette.other] : [palette]) {
@@ -53,14 +59,20 @@ function slotsOf(slug: string): Map<string, number> {
   return slots
 }
 
-function palOf(frame: string): string | null {
+function palOf(frame: string): string {
   const slug = frame.replace(/^(use|check|pv|pic)-/, '')
 
   if (frame === 'pins') return 'izumi-konata'
 
-  if (/^(use|check|pv|pic)-/.test(frame)) return palettes.some((one) => slugOf(one.name) === slug) ? slug : null
+  if (/^(use|check|pic)-/.test(frame) || (frame.startsWith('pv-') && isPalette(slug))) return slug
 
-  return 'hatsune-miku'
+  if (!frame.startsWith('pv-')) return 'hatsune-miku'
+  const at = walk.indexOf(slug)
+  const before = walk.slice(0, Math.max(at, 0)).findLast(isPalette)
+
+  if (at < 0 || !before) throw new Error(`${frame} is not a row the preview walk passed below a palette`)
+
+  return before
 }
 
 function hex(rgb: number[]): string {
@@ -190,15 +202,40 @@ function thumbOf(lines: Packed[][]): Rect | undefined {
   return bottom > top + 1 && right > left + 1 ? [top + 1, left + 1, bottom - top - 1, right - left - 1] : undefined
 }
 
-function expected(frame: string, pal: string | null): string | undefined {
-  if (frame.startsWith('pin-')) return `─ ${PINNED} ─`
+function missedOf(frame: string, lines: Packed[][], thumb: Rect | undefined): string | undefined {
+  const rows = lines.map((runs) => runs.map((run) => run[0]).join(''))
+  const [top = '', next = ''] = rows
+  const slug = frame.replace(/^(use|check|pv|pic)-/, '')
 
-  if (!pal || !/^(pv|pic|use|check)-/.test(frame)) return undefined
+  if (frame.startsWith('pin-')) return top.includes(`─ ${PINNED} ─`) ? undefined : `shows "${top.trim()}"`
 
-  return /^(pv|pic)-/.test(frame) ? `◆ ${pal} ` : ` ${pal}`
+  if (frame.startsWith('use-'))
+    return next.startsWith('~ ❯ git status') ? undefined : `ttheme use said "${next.trim()}"`
+
+  if (frame.startsWith('check-')) {
+    const name = paletteOf(slug).name
+
+    return next.startsWith(`${name} `) ? undefined : `ttheme check began "${next.trim()}", not ${name}`
+  }
+
+  if (frame.startsWith('pic-') && !thumb) return 'has no Picture panel open'
+
+  if (/^(pv|pic)-/.test(frame) && isPalette(slug))
+    return top.includes(`◆ ${slug} `) ? undefined : `shows "${top.trim()}"`
+
+  if (frame.startsWith('pv-')) {
+    const work = works.find((one) => one.id === slug)
+    const row = rows.find((one) => one.startsWith('▌')) ?? ''
+
+    if (!work) return `names no work in the marketplaces`
+
+    return row.includes(`▾ ${work.name}`) ? undefined : `has its cursor on "${row.trim()}"`
+  }
+
+  return undefined
 }
 
-const frames: Record<string, { pal: string | null; lines: Packed[][]; thumb?: Rect }> = {}
+const frames: Record<string, { pal: string; lines: Packed[][]; thumb?: Rect }> = {}
 const missed: string[] = []
 
 for (const file of readdirSync(dir)
@@ -206,12 +243,11 @@ for (const file of readdirSync(dir)
   .toSorted()) {
   const frame = basename(file, '.ansi')
   const pal = palOf(frame)
-  const lines = linesOf(readFileSync(join(dir, file), 'utf8'), slotsOf(pal ?? 'hatsune-miku'))
+  const lines = linesOf(readFileSync(join(dir, file), 'utf8'), slotsOf(pal))
   const thumb = thumbOf(lines)
-  const top = (lines[0] ?? []).map((run) => run[0]).join('')
-  const want = expected(frame, pal)
+  const miss = missedOf(frame, lines, thumb)
 
-  if (want && !top.includes(want)) missed.push(`${frame} shows "${top.trim()}"`)
+  if (miss) missed.push(`${frame} ${miss}`)
   frames[frame] = { pal, lines, ...(thumb ? { thumb } : {}) }
 }
 

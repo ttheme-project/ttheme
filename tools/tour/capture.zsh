@@ -11,9 +11,13 @@ typeset -g ROOT=${${(%):-%x}:A:h:h:h}
 typeset -g HERE=$ROOT/tools/tour
 typeset -g SOCKET=ttheme-tour-$$
 typeset -g HOME_DIR OUT_DIR
-typeset -ga OFFICIAL=(hatsune-miku femme-soule souryuu-asuka-langley izumi-konata hakurei-reimu kochiya-sanae)
+typeset -ga OFFICIAL=(ttheme-project@ttheme/vocaloid/hatsune-miku ttheme-project@ttheme/pukey-goddess-shot-trick/femme-soule
+  ttheme-project@ttheme/evangelion/souryuu-asuka-langley ttheme-project@ttheme/lucky-star/izumi-konata
+  ttheme-project@ttheme/touhou-project/hakurei-reimu ttheme-project@ttheme/touhou-project/kochiya-sanae)
 typeset -ga FETCHED=(kecan0406@bemani/pop-n-music/usanuko)
 typeset -ga TABS=(hatsune-miku femme-soule usanuko)
+typeset -ga WALK=(hatsune-miku vocaloid kochiya-sanae hakurei-reimu touhou-project usanuko pop-n-music izumi-konata
+  lucky-star souryuu-asuka-langley evangelion femme-soule pukey-goddess-shot-trick)
 typeset -ga OPEN=(Enter Down Down Enter Down Down Enter Down Down Enter Down Down Enter Down Down Down Enter Down)
 
 base_env() {
@@ -28,7 +32,7 @@ ttheme_quiet() {
 
 ttheme_online() {
   base_env
-  env -i ${reply:#HTTP*_PROXY=*} node $ROOT/bin/ttheme.js "$@" < /dev/null > /dev/null 2>&1 || {
+  env -i ${reply:#HTTP*_PROXY=*} node $ROOT/bin/ttheme.js "$@" < /dev/null > /dev/null || {
     print -u2 "site:tour could not run ttheme $*"
     return 1
   }
@@ -102,7 +106,7 @@ make_home() {
   cp $ROOT/site/commons.json $HOME_DIR/.cache/ttheme/commons.json
   ttheme_quiet add $OFFICIAL
   ttheme_online add $FETCHED
-  in_home bun $HERE/pictures.ts $OFFICIAL ${FETCHED:t}
+  in_home bun $HERE/pictures.ts $OFFICIAL $FETCHED
   ttheme_quiet sync
   print -l '~/work/api/**  ttheme-project@ttheme/lucky-star/izumi-konata' \
     '~/blog/**  ttheme-project@ttheme/touhou-project/hakurei-reimu' \
@@ -114,14 +118,15 @@ make_home() {
 
 capture() {
   local p
-  local -a up5=(Up Up Up Up Up) up6=(Up Up Up Up Up Up)
+  local -a up5=(Up Up Up Up Up) up6=(Up Up Up Up Up Up) walk=(=pv-$WALK[1])
+  for p in $WALK[2,-1]; do
+    walk+=(Up =pv-$p)
+  done
   for p in $TABS; do
     scene use-$p "source $HERE/use.zsh $p" =use-$p
     scene check-$p "source $HERE/check.zsh $p" =check-$p
   done
-  scene -p preview ttheme $OPEN =pv-hatsune-miku Up =pv-vocaloid Up =pv-kochiya-sanae Up =pv-hakurei-reimu Up =pv-touhou-project \
-    Up =pv-usanuko Up =pv-pop-n-music Up =pv-izumi-konata Up =pv-lucky-star Up =pv-souryuu-asuka-langley Up =pv-evangelion \
-    Up =pv-femme-soule Up =pv-pukey-goddess-shot-trick
+  scene -p preview ttheme $OPEN $walk
   scene -p picture ttheme $OPEN Enter =pic-hatsune-miku Escape $up5 Enter =pic-usanuko Escape $up6 Enter =pic-femme-soule
   scene -p config ttheme M-c =config-default Right =config-stream Right =config-work
   scene -p browse ttheme Tab =browse-card Down =browse-add Down =browse-search
@@ -136,7 +141,7 @@ capture() {
   OUT_DIR=$(mktemp -d)
   make_home
   capture
-  in_home bun $HERE/frames.ts $OUT_DIR $ROOT/site/tour.json
+  in_home bun $HERE/frames.ts $OUT_DIR $ROOT/site/tour.json $WALK
 } always {
   [[ -n $HOME_DIR ]] && rm -rf $HOME_DIR
   [[ -n $OUT_DIR ]] && rm -rf $OUT_DIR

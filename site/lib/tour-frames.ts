@@ -2,7 +2,7 @@ import type { Packed, Rect, TourData, TourFrame } from '@/lib/tour'
 import captured from '@/tour.json' with { type: 'json' }
 
 interface Captured {
-  pal: string | null
+  pal: string
   lines: readonly (readonly (readonly (string | number)[])[])[]
   thumb?: readonly number[]
 }

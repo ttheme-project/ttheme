@@ -85,7 +85,7 @@ export type Packed = [string, number, number, number, string?, string?]
 export type Rect = [number, number, number, number]
 
 export interface TourFrame {
-  pal: string | null
+  pal: string
   lines: Packed[][]
   thumb?: Rect
 }

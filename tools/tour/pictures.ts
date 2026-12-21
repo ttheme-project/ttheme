@@ -1,6 +1,7 @@
 import { STICKER_CREDITS } from '../../site/lib/lead-cast.ts'
 import { toneFor } from '../../src/core/backdrop-tone.ts'
 import type { Rgba } from '../../src/core/png.ts'
+import { slugOf } from '../../src/core/theme.ts'
 import { installBackdrop } from '../../src/pictures/backdrop.ts'
 import { colorsOf, type Original } from '../../src/pictures/store.ts'
 import { find, readAvailable } from '../../src/store/available.ts'
@@ -41,7 +42,8 @@ function sourceOf(name: string, id: number): Original {
 }
 
 for (const [at, name] of names.entries()) {
-  const colors = colorsOf(find(palettes, name))
-  const tone = toneFor(colors, find(palettes, name).backdrop?.slot ?? 'cursor')
-  installBackdrop(homes.dataHome, colors, tone, figure(), sourceOf(name, at + 1), WINDOW, 0, 'tone', true)
+  const palette = find(palettes, name)
+  const colors = colorsOf(palette)
+  const tone = toneFor(colors, palette.backdrop?.slot ?? 'cursor')
+  installBackdrop(homes.dataHome, colors, tone, figure(), sourceOf(slugOf(name), at + 1), WINDOW, 0, 'tone', true)
 }

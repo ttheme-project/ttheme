@@ -15,6 +15,9 @@ Thank you for helping make ttheme better!
 - **Ask questions on [Discord](https://discord.gg/CAkvsW26TF)**, and report a
   vulnerability privately, as [SECURITY.md](SECURITY.md) says, never in a public
   issue.
+- **Write an issue or a pull request for the person who reads it.** They come to
+  it without your context: say plainly what you saw, what you changed or what
+  you want, keep it short, and be kind.
 
 All activity in ttheme-project is subject to our
 [Code of Conduct](https://github.com/ttheme-project/.github/blob/main/CODE_OF_CONDUCT.md).
@@ -24,8 +27,6 @@ All activity in ttheme-project is subject to our
 - **Character art, or any other asset made of a character.** ttheme ships color
   values, names and post numbers only; pictures are fetched and drawn on each
   user's own machine, and `.gitignore` blocks the common image formats.
-- **Giant refactorings.**
-- **LLM-generated work the author doesn't understand.**
 
 ### We love PRs that...
 
@@ -64,14 +65,11 @@ mise run ci                           # exactly what CI runs
 
 When preparing your pull request:
 
-- **Keep each pull request about one thing**, leaving unrelated changes for
-  another one.
 - **Write each commit subject as `<area>: <summary>`**, with an area from
   [`tests/commits.zsh`](tests/commits.zsh), which names them when a subject
   misses.
 - **Say how you verified it**, as the pull request template asks: for a change
-  to how ttheme drives a terminal, which real terminals you checked it in. For a
-  visual change, attach screenshots.
+  to how ttheme drives a terminal, which real terminals you checked it in.
 
 **After you open it**, a maintainer reviews it and puts it in the merge queue,
 which runs every check on it merged with `main`. A maintainer adds the

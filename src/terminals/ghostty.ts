@@ -81,12 +81,10 @@ const BALANCES = new Map<string, 0 | 1 | 2>([
   ['equal', 2],
 ])
 
-export function ghosttyPadding(at: At, cell: Cell, platform: NodeJS.Platform = process.platform): Padding {
+function ghosttyLines(at: At, platform: NodeJS.Platform): string[] {
   const files = ghosttyFiles(at, platform)
   const seen = new Set<string>()
-  const pad = { left: 2, right: 2, top: 2, bottom: 2 }
-  let balance: 0 | 1 | 2 = 0
-  let fontSize = 0
+  const lines: string[] = []
 
   for (let i = 0; i < files.length; i++) {
     const file = files[i] ?? ''
@@ -98,32 +96,62 @@ export function ghosttyPadding(at: At, cell: Cell, platform: NodeJS.Platform = p
     seen.add(file)
 
     for (const line of configText(file)?.split('\n') ?? []) {
+      lines.push(line)
       const eq = line.indexOf('=')
 
-      if (eq < 0) {
-        continue
-      }
-
-      const value = line.slice(eq + 1).replaceAll(' ', '')
-      const pair = /^(\d+)(?:,(\d+))?$/.exec(value)
-
-      if (line.startsWith('window-padding-x') && pair) {
-        pad.left = Number(pair[1])
-        pad.right = Number(pair[2] ?? pair[1])
-      } else if (line.startsWith('window-padding-y') && pair) {
-        pad.top = Number(pair[1])
-        pad.bottom = Number(pair[2] ?? pair[1])
-      } else if (line.startsWith('window-padding-balance')) {
-        balance = BALANCES.get(value) ?? balance
-      } else if (line.startsWith('font-size') && /^\d+(?:\.\d+)?$/.test(value)) {
-        fontSize = Math.trunc(Number(value))
-      } else if (line.startsWith('config-file')) {
+      if (eq >= 0 && line.startsWith('config-file')) {
         const next = included(line.slice(eq + 1), file, at.home)
 
         if (next !== undefined) {
           files.push(next)
         }
       }
+    }
+  }
+
+  return lines
+}
+
+export function ghosttyFont(at: At, platform: NodeJS.Platform = process.platform): string | undefined {
+  let families: string[] = []
+
+  for (const line of ghosttyLines(at, platform)) {
+    const eq = line.indexOf('=')
+
+    if (eq >= 0 && line.slice(0, eq).trim() === 'font-family') {
+      const family = unquoted(line.slice(eq + 1).trim())
+      families = family === '' ? [] : [...families, family]
+    }
+  }
+
+  return families[0]
+}
+
+export function ghosttyPadding(at: At, cell: Cell, platform: NodeJS.Platform = process.platform): Padding {
+  const pad = { left: 2, right: 2, top: 2, bottom: 2 }
+  let balance: 0 | 1 | 2 = 0
+  let fontSize = 0
+
+  for (const line of ghosttyLines(at, platform)) {
+    const eq = line.indexOf('=')
+
+    if (eq < 0) {
+      continue
+    }
+
+    const value = line.slice(eq + 1).replaceAll(' ', '')
+    const pair = /^(\d+)(?:,(\d+))?$/.exec(value)
+
+    if (line.startsWith('window-padding-x') && pair) {
+      pad.left = Number(pair[1])
+      pad.right = Number(pair[2] ?? pair[1])
+    } else if (line.startsWith('window-padding-y') && pair) {
+      pad.top = Number(pair[1])
+      pad.bottom = Number(pair[2] ?? pair[1])
+    } else if (line.startsWith('window-padding-balance')) {
+      balance = BALANCES.get(value) ?? balance
+    } else if (line.startsWith('font-size') && /^\d+(?:\.\d+)?$/.test(value)) {
+      fontSize = Math.trunc(Number(value))
     }
   }
 

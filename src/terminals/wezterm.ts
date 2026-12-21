@@ -53,6 +53,15 @@ export function upsertLuaBlock(content: string, body: string): string | undefine
   return `${content.slice(0, last.index)}${block}\n${content.slice(last.index)}`
 }
 
+export function weztermFont(configHome: string, home: string): string | undefined {
+  const text = readText(weztermConfig(configHome, home))
+
+  const [, family] =
+    /\bwezterm\.font(?:_with_fallback)?\s*\(?\s*\{?\s*(?:family\s*=\s*)?["']([^"']+)["']/.exec(text) ?? []
+
+  return family
+}
+
 function weztermConfig(configHome: string, home: string): string {
   const dotfile = join(home, '.wezterm.lua')
 

@@ -71,6 +71,23 @@ function alacrittyCandidates(at: At): string[] {
   ]
 }
 
+export function alacrittyFont(at: At): string | undefined {
+  for (const file of alacrittyCandidates(at)) {
+    const text = readText(file)
+
+    const found =
+      /^\[font\.normal\][^[]*?^\s*family\s*=\s*"([^"]+)"/ms.exec(text) ??
+      /^\s*normal\s*=\s*\{[^}]*family\s*=\s*"([^"]+)"/m.exec(text) ??
+      /^\s*font\.normal\.family\s*=\s*"([^"]+)"/m.exec(text)
+
+    if (found?.[1]) {
+      return found[1]
+    }
+  }
+
+  return undefined
+}
+
 interface AlacrittyConfig {
   file: string
   yaml?: string

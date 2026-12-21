@@ -248,6 +248,7 @@ open_ghostty() {
     --config-default-files=false \
     --config-file=$SANDBOX/.config/ghostty/config \
     --window-save-state=never \
+    --quit-after-last-window-closed=true \
     --working-directory=$SANDBOX \
     $GHOSTTY_SIZE
 }

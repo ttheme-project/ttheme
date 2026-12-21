@@ -28,6 +28,7 @@ const WAIT = 2000
 const WINDOWS_WAIT = 10_000
 const SHOWN = { copied: 2000, tmux: 5000, sent: 5000 } as const
 const SETTLE = 150
+const KEPT_NAMES = 99
 
 function feed(
   command: string,
@@ -199,14 +200,23 @@ export async function pasteImage(
     }
   }
 
-  try {
-    const path = join(downloads(env), `${name}.png`)
-    writeFileSync(path, png)
+  const folder = downloads(env)
 
-    return { kind: 'saved', path }
-  } catch {
-    return { kind: 'none' }
+  for (let n = 1; n <= KEPT_NAMES; n++) {
+    const path = join(folder, `${name}${n === 1 ? '' : `-${n}`}.png`)
+
+    try {
+      writeFileSync(path, png, { flag: 'wx' })
+
+      return { kind: 'saved', path }
+    } catch (error) {
+      if (!(error instanceof Error && 'code' in error && error.code === 'EEXIST')) {
+        return { kind: 'none' }
+      }
+    }
   }
+
+  return { kind: 'none' }
 }
 
 export interface Post {
@@ -312,7 +322,13 @@ export async function offerCopy(
   let posting = false
 
   const postTo = async ({ to }: Post): Promise<void> => {
-    const png = offer.shot ? await offer.shot.png.catch(() => undefined) : undefined
+    if (offer.shot) {
+      clearTimeout(timer)
+      status = role('dim', say.shotDrawing())
+      draw()
+    }
+
+    const png = offer.shot ? await offer.shot.png : undefined
     const pasted = offer.shot && png ? await pasteImage(png, offer.shot.name) : undefined
 
     if (left) {
@@ -332,6 +348,7 @@ export async function offerCopy(
     } else if (!to) {
       flash(role('dim', say.shotFailed()), SHOWN.sent)
     } else {
+      status = undefined
       draw()
     }
   }

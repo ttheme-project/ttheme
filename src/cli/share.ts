@@ -174,21 +174,23 @@ function shotOf(homes: Homes, picture: string, draft: Draft, renders: Renderer):
 
   return {
     name: `${slugOf(draft.name)}-ttheme`,
-    png: renders.run({
-      job: 'shot',
-      dataHome: homes.dataHome,
-      name: picture,
-      home,
-      title: slugOf(draft.name),
-      colors: draft,
-      ...SHOT,
-      ...(family ? { family } : {}),
-    }),
+    png: renders
+      .run({
+        job: 'shot',
+        dataHome: homes.dataHome,
+        name: picture,
+        home,
+        title: slugOf(draft.name),
+        colors: draft,
+        ...SHOT,
+        ...(family ? { family } : {}),
+      })
+      .catch(() => undefined),
   }
 }
 
-async function warmed(link: string): Promise<void> {
-  const signal = AbortSignal.timeout(WARM)
+async function warmed(link: string, stop: AbortSignal): Promise<void> {
+  const signal = AbortSignal.any([stop, AbortSignal.timeout(WARM)])
   const page = await (await fetch(link, { signal })).text()
   const card = CARD.exec(page)?.[1]?.replaceAll('&amp;', '&')
 
@@ -197,8 +199,11 @@ async function warmed(link: string): Promise<void> {
   }
 }
 
-function warm(link: string): void {
-  void warmed(link).catch(() => {})
+function warm(link: string): AbortController {
+  const stop = new AbortController()
+  void warmed(link, stop.signal).catch(() => {})
+
+  return stop
 }
 
 function linkOffer(link: string, post: string, shot: Shot): Offer {
@@ -298,11 +303,12 @@ export async function runShare(names: readonly string[], tone?: Tone): Promise<v
       }
 
       const renders = new Renderer()
-      warm(link)
+      const warming = warm(link)
 
       try {
         await offerCopy(linkOffer(link, msg.postText(slugs), shotOf(homes, lead.original.name, first, renders)))
       } finally {
+        warming.abort()
         renders.close()
       }
     },

@@ -60,6 +60,10 @@ export function shotSaved(path: string, posting: boolean): string {
   return `Screenshot saved to ${path}${posting ? ', add it to your post' : ''}`
 }
 
+export function shotDrawing(): string {
+  return 'Getting the screenshot ready…'
+}
+
 export function shotFailed(): string {
   return 'The screenshot could not be drawn'
 }

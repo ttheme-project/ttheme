@@ -8,7 +8,6 @@ What no check catches. Lint, typecheck, the tests and the commit hooks hold the 
 - `mise run ci` skips a task while the files its `sources` in `mise.toml` match are as they were when it last passed, and a pull request's ci run skips every task whose sources its diff misses (`tests/reach.ts`), leaving it to the merge queue. A task's sources name everything it reads, relative to its `dir`: a file they leave out, or a pattern that matches nothing, lets a change through unchecked.
 - Off CI `mise run parity` walks only what the reach map `mise run parity:record` writes says a change can reach, and CI walks everything. `IGNORED` in `tests/parity/affected.ts` names what no walk reads: a file a walk starts reading leaves it.
 - While a change goes back and forth with the person you work for, run no check unless a round asks to see something.
-- Until 2026-12-30 every test failure you fix gets a row in `tests/failures.tsv`: a caught regression (the code was wrong), a change detector (the change was right and the test pinned what it replaced) or a test bug. Then the files that only ever detected change go, and their patterns get a line here.
 - A test holds what a screen does, never its copy: no golden of a whole screen, no regex over a question's whole line, its badge or the spaces between its answers.
 - `mise run sandbox`, `compat` and `trace` open windows on the user's screen: run them only when the person asks. Never run ttheme end to end against the real `~/.config` or `~/.zshrc`.
 

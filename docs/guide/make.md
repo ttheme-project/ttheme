@@ -84,9 +84,12 @@ Send your palettes to anyone as a link. The link carries the palettes
 themselves, pictures included, and `ttheme add` installs them anywhere.
 Under the link, `c` copies it and a list opens a post that carries it on X,
 Bluesky, Threads or the fediverse (Mastodon, Misskey and others, through
-Share₂Fedi, which asks for your instance); `esc` closes it. Pasted anywhere
-that shows link previews, Discord included, it unfolds into a card in the
-palette's colors.
+Share₂Fedi, which asks for your instance); `esc` closes it. Opening a post
+also copies a screenshot of the palette in a terminal, drawn in your
+terminal's font over your picture for it, so pasting adds it to the post;
+where nothing can take a picture from ttheme, such as over SSH, it is saved
+in your Downloads folder instead. Pasted anywhere that shows link previews,
+Discord included, the link unfolds into the same kind of screenshot.
 
 ```sh
 ttheme share ayanami-rei                      # one palette

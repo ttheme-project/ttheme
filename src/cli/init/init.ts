@@ -9,6 +9,7 @@ import { runnerOf } from '../../core/runner.ts'
 import { detectTerminal, terminalName, traitsOf, type Wired } from '../../core/terminals.ts'
 import * as msg from '../../messages/install.ts'
 import { decodable } from '../../pictures/backdrop.ts'
+import { SHOT_FONTS, SHOT_WASM } from '../../pictures/shot.ts'
 import { backgroundsDir, coloringOf, readStore } from '../../pictures/store.ts'
 import { ROOT } from '../../root.ts'
 import { agentHomes, placedSkills, placeSkill, SKILL, skillPath } from '../../store/agent-skills.ts'
@@ -276,7 +277,7 @@ export async function runInit(flags: { yes?: boolean; prompt?: boolean } = {}): 
   const paint = painter(process.stdout.isTTY === true && !colorless())
   console.log(['', ...logoOf(paint, ['ttheme', 'Installer']), ''].join('\n'))
 
-  for (const file of ['ttheme.js', 'package.json']) {
+  for (const file of ['ttheme.js', 'package.json', SHOT_WASM, ...SHOT_FONTS]) {
     if (!existsSync(join(ROOT, 'bin', file))) {
       throw new Error(msg.missingBin(file))
     }

@@ -43,3 +43,11 @@ export function openToPost(service: string): string {
 export function copiedToPaste(named: string): string {
   return `Copied ${named}, paste it anywhere (・ω・)`
 }
+
+export function shotCopied(mac: boolean): string {
+  return `Screenshot copied too, ${mac ? '⌘V' : 'Ctrl+V'} adds it to your post`
+}
+
+export function shotSaved(path: string): string {
+  return `Screenshot saved to ${path}, add it to your post`
+}

@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { Cancelled } from '../core/cancelled.ts'
 import { messageOf } from '../core/caught.ts'
@@ -7,10 +8,12 @@ import { type Draft, paletteToml, readOwnText, shareLink } from '../core/draft.t
 import type { Manifest, PaletteEntry } from '../core/manifest.ts'
 import { shareCode } from '../core/own.ts'
 import { readmeOf, repoFor } from '../core/scaffold.ts'
+import { detectTerminal } from '../core/terminals.ts'
 import { fullName, MARKETPLACE_FILE, publisherOf, slugOf, slugProblem, tailFor, tailOf } from '../core/theme.ts'
 import { upstreamFrom } from '../core/upstream.ts'
 import { selectIt } from '../messages/clip.ts'
 import * as msg from '../messages/share.ts'
+import { Renderer } from '../pictures/render.ts'
 import { available, find, readBundled, readMarketplaces, shown, untuned } from '../store/available.ts'
 import { writeAtomic } from '../store/edits.ts'
 import { readInstalled } from '../store/installed.ts'
@@ -18,9 +21,10 @@ import { dropOwnIn, type LocalMarketplace, localMarketplaces, ownIn, writeOwnIn 
 import { type Homes, homesOf } from '../store/paths.ts'
 import { readMarketplaceInfo, REPO_NAME, shownSource } from '../store/sources.ts'
 import { readTone, tonedModes } from '../store/tone.ts'
+import { terminalFont } from '../terminals/fonts.ts'
 import { colorless } from '../terminals/osc.ts'
 import { linked } from '../tui/ansi.ts'
-import { type Offer, offerCopy } from '../tui/clip.ts'
+import { type Offer, offerCopy, type Shot } from '../tui/clip.ts'
 import { pending, say } from '../tui/pending.ts'
 import { close, open } from '../tui/style.ts'
 import { interactive } from '../tui/terminal.ts'
@@ -159,8 +163,38 @@ function styled(role: 'bold' | 'dim', text: string): string {
   return colorless() ? text : `${open(role)}${text}${close(role)}`
 }
 
-function linkOffer(link: string, post: string): Offer {
+const SHOT = { width: 1600, height: 900 }
+const WARM = 10_000
+
+function shotOf(homes: Homes, picture: string, draft: Draft, renders: Renderer): Shot {
+  const home = homedir()
+  const family = terminalFont(detectTerminal(process.env), { ...homes, home })
+
   return {
+    name: `${slugOf(draft.name)}-ttheme`,
+    png: renders.run({
+      job: 'shot',
+      dataHome: homes.dataHome,
+      name: picture,
+      home,
+      title: slugOf(draft.name),
+      colors: draft,
+      ...SHOT,
+      ...(family ? { family } : {}),
+    }),
+  }
+}
+
+function warm(link: string): void {
+  void fetch(`${link}/card.png`, { signal: AbortSignal.timeout(WARM) }).then(
+    (response) => response.body?.cancel(),
+    () => {},
+  )
+}
+
+function linkOffer(link: string, post: string, shot: Shot): Offer {
+  return {
+    shot,
     text: link,
     what: 'link',
     named: 'the link',
@@ -241,10 +275,26 @@ export async function runShare(names: readonly string[], tone?: Tone): Promise<v
   const link = shareLink(shareCode(drafts))
   const slugs = drafts.map((draft) => slugOf(draft.name))
 
+  const [first] = drafts
+  const [lead] = shared
+
   await showLink(
     link,
     msg.linkNote(drafts.length, tuning),
-    () => offerCopy(linkOffer(link, msg.postText(slugs))),
+    async () => {
+      if (!first || !lead) {
+        return
+      }
+
+      const renders = new Renderer()
+      warm(link)
+
+      try {
+        await offerCopy(linkOffer(link, msg.postText(slugs), shotOf(homes, lead.original.name, first, renders)))
+      } finally {
+        renders.close()
+      }
+    },
     msg.listed(slugs),
   )
 }

@@ -17,6 +17,7 @@ import { framedBy, imageKey, installBackdrop, rackOf, type Tune, writeTune } fro
 import { type Framing, type Inked, inked, type Paint, tryOn } from './drawing.ts'
 import { paletteMatch } from './fit.ts'
 import { redrawOne } from './redrawing.ts'
+import { renderShot, type ShotRequest } from './shot.ts'
 import { backgroundsDir, type Picture, writeThumb } from './store.ts'
 import { dhash, sameArtwork } from './works.ts'
 
@@ -117,6 +118,10 @@ interface Redraw {
   coloring?: Coloring
 }
 
+interface Shot extends ShotRequest {
+  job: 'shot'
+}
+
 interface Shrink {
   job: 'shrink'
   dataHome: DataHome
@@ -129,7 +134,7 @@ export interface Look {
   hash: string
 }
 
-export type Task = Thumb | Band | Match | Twin | Clear | Show | Backdrop | Redraw | Shrink
+export type Task = Thumb | Band | Match | Twin | Clear | Show | Backdrop | Redraw | Shrink | Shot
 
 export type Lane = 'tile' | 'band' | 'view' | 'ahead' | 'install'
 
@@ -143,9 +148,11 @@ export type Result<T extends Task> = T extends Match
       ? Picture | null
       : T extends Shrink
         ? boolean
-        : T extends Show
-          ? Shown
-          : number
+        : T extends Shot
+          ? Uint8Array
+          : T extends Show
+            ? Shown
+            : number
 
 const LANES: Record<Task['job'], Lane> = {
   thumb: 'tile',
@@ -157,11 +164,16 @@ const LANES: Record<Task['job'], Lane> = {
   backdrop: 'install',
   redraw: 'view',
   shrink: 'view',
+  shot: 'ahead',
 }
 
 let held: { from: string; sticker: boolean; clear: number; inked: Inked } | undefined
 
-async function work(task: Task): Promise<number | boolean | Look | Picture | Shown | null> {
+async function work(task: Task): Promise<number | boolean | Look | Picture | Shown | Uint8Array | null> {
+  if (task.job === 'shot') {
+    return renderShot(task)
+  }
+
   if (task.job === 'twin') {
     const whole =
       held?.from === task.whole ? held.inked.plain : decodeImage(new Uint8Array(readFileSync(task.whole)), MAX_PIXELS)

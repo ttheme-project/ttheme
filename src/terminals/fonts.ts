@@ -11,7 +11,7 @@ export function terminalFont(terminal: Terminal, at: At): string | undefined {
   }
 
   if (terminal === 'kitty') {
-    return kittyFont(at.configHome)
+    return kittyFont(at)
   }
 
   if (terminal === 'alacritty') {

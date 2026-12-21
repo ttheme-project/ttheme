@@ -27,7 +27,6 @@ All activity in ttheme-project is subject to our
 - **Fix or extend the docs**: browse the [docs issues](https://github.com/ttheme-project/ttheme/issues?q=is%3Aissue%20state%3Aopen%20label%3Adocumentation).
 - **Close issues curated for newcomers**: [good first issues](https://github.com/ttheme-project/ttheme/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22).
 - **Fix bugs**: start with the [open bugs](https://github.com/ttheme-project/ttheme/issues?q=is%3Aissue%20state%3Aopen%20label%3Abug).
-- **Make ttheme work in more terminals**: see the [terminal requests](https://github.com/ttheme-project/ttheme/issues?q=is%3Aissue%20state%3Aopen%20label%3Aterminal).
 
 ## AI Policy
 

@@ -23,7 +23,15 @@ Every issue starts from a form:
 - **Feature request** — the situation you are in, before any solution.
 - **Docs** — the page, and the part that was hard to follow, wrong or
   missing something.
-- **Something else** — a question or a note.
+- **Terminal request** — a terminal ttheme does not wire yet, where you use
+  it and how it takes colors.
+- **Offer art for the banner** — a picture you drew, to stand behind the
+  terminal on ttheme.dev: the link to your post and the character's palette.
+- **Something else** — a note that fits none of these.
+
+A question goes to
+[Discussions](https://github.com/ttheme-project/ttheme/discussions/new?category=q-a),
+where others can find the answer too.
 
 A work or a character the lists lack, or a picture of one, is asked for in
 [aninames' issues](https://github.com/ttheme-project/aninames/issues/new/choose), and
@@ -198,7 +206,8 @@ mise run ci
 ```
 
 That checks your commit subjects (`<area>: <summary>`, the areas listed in
-[`AGENTS.md`](AGENTS.md)), then runs lint, typecheck, tests, the build, the shell check, the Ghostty config check (where `ghostty` is
+[`tests/commits.zsh`](tests/commits.zsh), which names them when a subject
+misses), then runs lint, typecheck, tests, the build, the shell check, the Ghostty config check (where `ghostty` is
 installed, which it is not on CI), the node bundle check, the TUI screens, the
 site's typecheck and XSS scan, the cost ratchet and the parity walk — exactly
 what CI runs. Once `mise run parity:record` has recorded a reach map, the parity

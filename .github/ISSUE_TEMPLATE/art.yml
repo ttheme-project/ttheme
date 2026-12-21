@@ -1,5 +1,6 @@
 name: Offer art for the banner
 description: A picture you drew, to stand behind the terminal on ttheme.dev
+labels: [art]
 body:
   - type: input
     id: post

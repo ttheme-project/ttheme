@@ -28,6 +28,10 @@ export function pickKey(): string {
   return 'pick'
 }
 
+export function copyShotKey(): string {
+  return 'copy'
+}
+
 export function openKey(): string {
   return 'open'
 }
@@ -48,6 +52,14 @@ export function shotCopied(mac: boolean): string {
   return `Screenshot copied too, ${mac ? '⌘V' : 'Ctrl+V'} adds it to your post`
 }
 
-export function shotSaved(path: string): string {
-  return `Screenshot saved to ${path}, add it to your post`
+export function shotOnly(): string {
+  return 'Copied the screenshot, paste it anywhere (・ω・)'
+}
+
+export function shotSaved(path: string, posting: boolean): string {
+  return `Screenshot saved to ${path}${posting ? ', add it to your post' : ''}`
+}
+
+export function shotFailed(): string {
+  return 'The screenshot could not be drawn'
 }

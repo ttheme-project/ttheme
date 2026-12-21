@@ -211,9 +211,8 @@ export async function pasteImage(
 
 export interface Post {
   label: string
-  service: string
   hint?: string
-  url: string
+  to?: { service: string; url: string }
 }
 
 export interface Offer {
@@ -252,7 +251,7 @@ export async function offerCopy(
       ? [
           ['c', say.copyKey(offer.what)],
           ['↑↓', say.pickKey()],
-          ['enter', say.openKey()],
+          ['enter', posts[focus]?.to ? say.openKey() : say.copyShotKey()],
           ['esc', say.closeKey()],
         ]
           .map(([key = '', label = '']) => `${role('bold', key)} ${role('dim', label)}`)
@@ -312,7 +311,7 @@ export async function offerCopy(
 
   let posting = false
 
-  const postTo = async (post: Post): Promise<void> => {
+  const postTo = async ({ to }: Post): Promise<void> => {
     const png = offer.shot ? await offer.shot.png.catch(() => undefined) : undefined
     const pasted = offer.shot && png ? await pasteImage(png, offer.shot.name) : undefined
 
@@ -320,15 +319,18 @@ export async function offerCopy(
       return
     }
 
-    if (!offer.open?.(post.url)) {
-      out.write(`${erase()}${say.openToPost(post.service)}\r\n${linked(post.url, post.url)}\r\n`)
+    if (to && !offer.open?.(to.url)) {
+      out.write(`${erase()}${say.openToPost(to.service)}\r\n${linked(to.url, to.url)}\r\n`)
       drawn = 0
     }
 
     if (pasted?.kind === 'copied') {
-      flash(role('ok', `${MARKS.ok} ${say.shotCopied(process.platform === 'darwin')}`), SHOWN.sent)
+      const mac = process.platform === 'darwin'
+      flash(role('ok', `${MARKS.ok} ${to ? say.shotCopied(mac) : say.shotOnly()}`), SHOWN.sent)
     } else if (pasted?.kind === 'saved') {
-      flash(role('ok', `${MARKS.ok} ${say.shotSaved(pasted.path)}`), SHOWN.sent)
+      flash(role('ok', `${MARKS.ok} ${say.shotSaved(pasted.path, to !== undefined)}`), SHOWN.sent)
+    } else if (!to) {
+      flash(role('dim', say.shotFailed()), SHOWN.sent)
     } else {
       draw()
     }

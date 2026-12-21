@@ -55,6 +55,10 @@ export function postLabel(service: string): string {
   return `Post on ${service}`
 }
 
+export function shotLabel(): string {
+  return 'Copy the screenshot'
+}
+
 export function fediverseHint(): string {
   return 'Mastodon, Misskey and friends'
 }

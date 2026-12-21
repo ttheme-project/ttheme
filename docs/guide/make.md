@@ -86,7 +86,8 @@ Under the link, `c` copies it and a list opens a post that carries it on X,
 Bluesky, Threads or the fediverse (Mastodon, Misskey and others, through
 Share₂Fedi, which asks for your instance); `esc` closes it. Opening a post
 also copies a screenshot of the palette in a terminal, drawn in your
-terminal's font over your picture for it, so pasting adds it to the post;
+terminal's font over your picture for it, so pasting adds it to the post,
+and **Copy the screenshot** at the end of the list copies it alone;
 where nothing can take a picture from ttheme, such as over SSH, it is saved
 in your Downloads folder instead. Pasted anywhere that shows link previews,
 Discord included, the link unfolds into the same kind of screenshot.

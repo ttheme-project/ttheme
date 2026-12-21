@@ -209,12 +209,14 @@ function linkOffer(link: string, post: string, shot: Shot): Offer {
     named: 'the link',
     otherwise: selectIt('the link'),
     title: msg.nextPrompt(),
-    posts: postsOf(post, link).map(({ service, url }) => ({
-      service,
-      url,
-      label: msg.postLabel(service),
-      ...(service === 'the fediverse' ? { hint: msg.fediverseHint() } : {}),
-    })),
+    posts: [
+      ...postsOf(post, link).map(({ service, url }) => ({
+        to: { service, url },
+        label: msg.postLabel(service),
+        ...(service === 'the fediverse' ? { hint: msg.fediverseHint() } : {}),
+      })),
+      { label: msg.shotLabel() },
+    ],
     open: visit,
   }
 }

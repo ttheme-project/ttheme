@@ -87,9 +87,10 @@ ttheme adds one block to each config it wires and sets colors only.
 
 ## Contributing
 
-The built-in palettes
-take pull requests. [CONTRIBUTING.md](CONTRIBUTING.md) has their rules, and the docs are
-Markdown in [`docs/`](docs).
+[CONTRIBUTING.md](CONTRIBUTING.md) says what to settle before a pull request and
+how to send one. The built-in palettes take pull requests in
+[ttheme-project/marketplace](https://github.com/ttheme-project/marketplace), and
+the docs are Markdown in [`docs/`](docs).
 
 ## Credits
 

@@ -1,0 +1,44 @@
+name: 🐛 Bug Report
+description: Report an issue that should be fixed
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for submitting a bug report. It helps make ttheme better.
+
+        If you need help using ttheme and are not reporting a bug, join our
+        [Discord](https://discord.gg/CAkvsW26TF) server, where you can ask in the `#help` channel.
+
+        Make sure you are running the latest version of ttheme: `ttheme update` installs it.
+        The bug you are experiencing may already have been fixed.
+
+        Please try to include as much information as possible.
+  - type: textarea
+    id: info
+    attributes:
+      label: What does `ttheme info` print?
+      description: Run it in the terminal where the bug happened. If ttheme is not set up or `init` failed, run `npx ttheme@latest info` instead.
+      render: shell
+  - type: textarea
+    id: steps
+    attributes:
+      label: What steps can reproduce the bug?
+      description: Explain the bug and the commands or keys that reproduce it.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What is the expected behavior?
+      description: Paste text as text. A screenshot helps when the bug is in colors or pictures.
+  - type: textarea
+    id: actual
+    attributes:
+      label: What do you see instead?
+      description: Paste text as text. A screenshot helps when the bug is in colors or pictures.
+  - type: textarea
+    id: more
+    attributes:
+      label: Additional information
+      description: Is there anything else you think we should know? What `TTHEME_DEBUG=1 ttheme …` prints often helps.

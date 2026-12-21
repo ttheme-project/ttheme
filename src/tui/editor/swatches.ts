@@ -10,7 +10,7 @@ export function sameLinks(one: Links, other: Links): boolean {
     one.entries().every(([bright, by]) => {
       const there = other.get(bright)
 
-      return there !== undefined && there.l === by.l && there.c === by.c && there.h === by.h
+      return there?.l === by.l && there.c === by.c && there.h === by.h
     })
   )
 }

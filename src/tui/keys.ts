@@ -731,9 +731,8 @@ export class Keys {
       const last = this.pressed
 
       const again =
-        last !== undefined &&
+        last?.row === event.row &&
         last.button === event.button &&
-        last.row === event.row &&
         Math.abs(last.col - event.col) <= 1 &&
         now - last.at <= CLICK_GAP
 

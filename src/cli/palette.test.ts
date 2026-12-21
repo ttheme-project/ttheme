@@ -170,7 +170,7 @@ test('palette make says which palettes would write over one the marketplace alre
   const out = spyOn(process.stdout, 'write').mockImplementation(() => true)
   const restore = pointXdg(home)
 
-  let printed = ''
+  let printed: string
 
   try {
     await runPalette('make', undefined, { anchors, in: dir, json: true, 'dry-run': true })

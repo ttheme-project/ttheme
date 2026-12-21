@@ -93,7 +93,7 @@ export class Inspector {
     }
 
     const at = state.inspect?.spot
-    const again = at !== undefined && at.pane === spot.pane && at.line === spot.line && at.run === spot.run
+    const again = at?.pane === spot.pane && at.line === spot.line && at.run === spot.run
     state.inspect = again ? undefined : { spot }
   }
 

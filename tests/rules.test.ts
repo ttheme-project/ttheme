@@ -25,7 +25,7 @@ const matching = (files: string[], pattern: RegExp) =>
 const ZSH = listed(
   'shell/*.zsh',
   'tests/*.zsh',
-  '.agents/skills/sandbox/scripts/*.zsh',
+  'tools/sandbox/*.zsh',
   '.githooks/*',
   '.claude/hooks/*',
   'tests/*.sh',

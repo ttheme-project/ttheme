@@ -3,7 +3,7 @@ emulate -L zsh
 setopt err_return pipe_fail
 
 typeset -g HERE=${${(%):-%x}:A:h}
-typeset -g ROOT=${HERE:h:h:h:h}
+typeset -g ROOT=${HERE:h:h}
 typeset -g SOCKET=ttheme-sandbox
 typeset -g COLS=110 ROWS=32
 

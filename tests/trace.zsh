@@ -4,7 +4,7 @@ setopt err_return pipe_fail extended_glob
 zmodload -F zsh/stat b:zstat
 
 typeset -g ROOT=${${(%):-%x}:A:h:h}
-typeset -g SCRIPTS=$ROOT/.agents/skills/sandbox/scripts
+typeset -g SCRIPTS=$ROOT/tools/sandbox
 typeset -g SANDBOX=${${TMPDIR:-/tmp}%/}/ttheme-sandbox
 typeset -g WORK=${${TMPDIR:-/tmp}%/}/ttheme-trace
 typeset -g BIN=$WORK/bin

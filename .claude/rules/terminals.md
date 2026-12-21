@@ -10,7 +10,7 @@ paths:
   - "tests/{compat,sandbox,tui}*"
   - "tests/compat/**"
   - "tests/parity/**"
-  - ".agents/skills/sandbox/**"
+  - "tools/sandbox/**"
 ---
 
 # Terminals, pictures and the shell layer

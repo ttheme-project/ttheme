@@ -3,12 +3,11 @@ import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Hex } from '../core/color.ts'
 import { need } from '../core/need.ts'
-import { type Canvas, decodePng, encodeRgb, flatten, pngHead, type Rgba } from '../core/png.ts'
+import { decodePng, encodeRgb, flatten, pngHead, type Rgba } from '../core/png.ts'
 import type { Theme } from '../core/theme.ts'
-import { owned, POSITIONS, stem } from '../core/theme.ts'
+import { owned, stem } from '../core/theme.ts'
 import { profileDefault, profileList } from '../messages/terminals.ts'
-import type { ProfileBackground } from '../pictures/conf.ts'
-import { frameAt } from '../pictures/drawing.ts'
+import { canvasFor, type WindowSize } from '../pictures/drawing.ts'
 import { rewrite, writeAtomic } from '../store/edits.ts'
 import type { Host } from '../store/host.ts'
 import { type DataHome, stateRoot, ttTerminals } from '../store/paths.ts'
@@ -242,34 +241,10 @@ function baseOf(state: Moment['state'], host: Host): string {
   return state.terminalBase ?? (now && !now.startsWith(OURS) ? now : 'Basic')
 }
 
-interface Window {
-  width: number
-  height: number
-}
-
-export function windowOf(env: Host['env'], home: string): Window | undefined {
+export function windowOf(env: Host['env'], home: string): WindowSize | undefined {
   const size = /^(\d+)x(\d+)$/.exec(readText(terminalWindow(env, home)).trim())
 
   return size ? { width: Number(size[1]) * 2, height: Number(size[2]) * 2 } : undefined
-}
-
-export function canvasFor(
-  width: number,
-  height: number,
-  picture: ProfileBackground,
-  window: Window | undefined,
-): Canvas {
-  const W = window?.width ?? width
-  const H = window?.height ?? height
-  const at = (POSITIONS as readonly string[]).indexOf(picture.position) + 1 || 5
-  const box = frameAt(width, height, W, H, 100, at, picture.cover)
-  const k = Math.min(1, width / Math.max(1, box.w))
-
-  return {
-    width: Math.max(1, Math.round(W * k)),
-    height: Math.max(1, Math.round(H * k)),
-    at: { x: Math.round(box.x * k), y: Math.round(box.y * k), w: Math.round(box.w * k), h: Math.round(box.h * k) },
-  }
 }
 
 const LAID = /^ttheme-(.+)\.([0-9a-z-]+)\.png$/

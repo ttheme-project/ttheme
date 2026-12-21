@@ -1,5 +1,7 @@
-import { spawn } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { execFileSync, spawn } from 'node:child_process'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { homedir, tmpdir } from 'node:os'
+import { join } from 'node:path'
 import type { Copied } from '../messages/clip.ts'
 import * as say from '../messages/clip.ts'
 import { colorless } from '../terminals/osc.ts'
@@ -8,7 +10,12 @@ import { keysOf } from './keys.ts'
 import { close, MARKS, open } from './style.ts'
 import { HIDE_CURSOR } from './terminal.ts'
 
-type Feed = (command: string, args: readonly string[], text: string, env?: NodeJS.ProcessEnv) => Promise<boolean>
+type Feed = (
+  command: string,
+  args: readonly string[],
+  text: string | Uint8Array,
+  env?: NodeJS.ProcessEnv,
+) => Promise<boolean>
 
 type Native = [command: string, args: string[], env?: NodeJS.ProcessEnv]
 
@@ -21,7 +28,12 @@ const WAIT = 2000
 const SHOWN = { copied: 2000, tmux: 5000, sent: 5000 } as const
 const SETTLE = 150
 
-function feed(command: string, args: readonly string[], text: string, env?: NodeJS.ProcessEnv): Promise<boolean> {
+function feed(
+  command: string,
+  args: readonly string[],
+  text: string | Uint8Array,
+  env?: NodeJS.ProcessEnv,
+): Promise<boolean> {
   return new Promise((done) => {
     try {
       const child = spawn(command, args, {
@@ -110,6 +122,92 @@ export async function copyText(
   return env.TMUX && (await run('tmux', ['load-buffer', '-w', '-'], text)) ? 'tmux' : 'sent'
 }
 
+export interface Shot {
+  png: Promise<Uint8Array | undefined>
+  name: string
+}
+
+export type Pasted = { kind: 'copied' } | { kind: 'saved'; path: string } | { kind: 'none' }
+
+function windowsPath(file: string): string {
+  try {
+    return execFileSync('wslpath', ['-w', file], { encoding: 'utf8', timeout: WAIT }).trim().replaceAll("'", "''")
+  } catch {
+    return file
+  }
+}
+
+function imageNatives(file: string, env: NodeJS.ProcessEnv, platform: NodeJS.Platform): Native[] {
+  if (platform === 'darwin') {
+    return [['osascript', ['-e', `set the clipboard to (read (POSIX file "${file}") as «class PNGf»)`]]]
+  }
+
+  if (platform !== 'linux') {
+    return []
+  }
+
+  if (wsl()) {
+    return [
+      [
+        'powershell.exe',
+        [
+          '-NoProfile',
+          '-STA',
+          '-Command',
+          `Add-Type -AssemblyName System.Windows.Forms,System.Drawing; [System.Windows.Forms.Clipboard]::SetImage([System.Drawing.Image]::FromFile('${windowsPath(file)}'))`,
+        ],
+      ],
+    ]
+  }
+
+  return [
+    ...(env.WAYLAND_DISPLAY ? ([['wl-copy', ['--type', 'image/png']]] satisfies Native[]) : []),
+    ...(env.DISPLAY ? ([['xclip', ['-selection', 'clipboard', '-t', 'image/png', '-i']]] satisfies Native[]) : []),
+  ]
+}
+
+function downloads(env: NodeJS.ProcessEnv): string {
+  const home = env.HOME ?? homedir()
+  const named = env.XDG_DOWNLOAD_DIR?.replace(/^\$HOME/, home)
+  const folder = named && existsSync(named) ? named : join(home, 'Downloads')
+
+  return existsSync(folder) ? folder : home
+}
+
+export async function pasteImage(
+  png: Uint8Array,
+  name: string,
+  env: NodeJS.ProcessEnv = process.env,
+  platform: NodeJS.Platform = process.platform,
+  run: Feed = feed,
+): Promise<Pasted> {
+  if (!env.SSH_CONNECTION && !env.SSH_TTY) {
+    const dir = mkdtempSync(join(tmpdir(), 'ttheme-shot-'))
+    const file = join(dir, `${name}.png`)
+
+    try {
+      writeFileSync(file, png)
+
+      for (const [command, args, using] of imageNatives(file, env, platform)) {
+        if (await run(command, args, png, using)) {
+          return { kind: 'copied' }
+        }
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  }
+
+  try {
+    const path = join(downloads(env), `${name}.png`)
+    writeFileSync(path, png)
+
+    return { kind: 'saved', path }
+  } catch {
+    return { kind: 'none' }
+  }
+}
+
 export interface Post {
   label: string
   service: string
@@ -125,6 +223,7 @@ export interface Offer {
   title?: string
   posts?: readonly Post[]
   open?: (url: string) => boolean
+  shot?: Shot
 }
 
 type Input = NodeJS.ReadStream & { setRawMode?: (on: boolean) => void }
@@ -210,6 +309,30 @@ export async function offerCopy(
   let pressed: ((chunk: Buffer) => void) | undefined
   let left = false
 
+  let posting = false
+
+  const postTo = async (post: Post): Promise<void> => {
+    const png = offer.shot ? await offer.shot.png.catch(() => undefined) : undefined
+    const pasted = offer.shot && png ? await pasteImage(png, offer.shot.name) : undefined
+
+    if (left) {
+      return
+    }
+
+    if (!offer.open?.(post.url)) {
+      out.write(`${erase()}${say.openToPost(post.service)}\r\n${linked(post.url, post.url)}\r\n`)
+      drawn = 0
+    }
+
+    if (pasted?.kind === 'copied') {
+      flash(role('ok', `${MARKS.ok} ${say.shotCopied(process.platform === 'darwin')}`), SHOWN.sent)
+    } else if (pasted?.kind === 'saved') {
+      flash(role('ok', `${MARKS.ok} ${say.shotSaved(pasted.path)}`), SHOWN.sent)
+    } else {
+      draw()
+    }
+  }
+
   const shown = (): void => {
     out.write(HIDE_CURSOR.off)
   }
@@ -254,12 +377,11 @@ export async function offerCopy(
 
           const post = posts[focus]
 
-          if (post && keys.every((key) => key === 'enter')) {
-            if (!offer.open?.(post.url)) {
-              out.write(`${erase()}${say.openToPost(post.service)}\r\n${linked(post.url, post.url)}\r\n`)
-              drawn = 0
-              draw()
-            }
+          if (post && keys.every((key) => key === 'enter') && !posting) {
+            posting = true
+            void postTo(post).finally(() => {
+              posting = false
+            })
           }
 
           return

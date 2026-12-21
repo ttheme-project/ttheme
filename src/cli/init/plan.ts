@@ -9,6 +9,7 @@ import type { Shell } from '../../core/shell.ts'
 import { terminalName, WIRED, type Wired } from '../../core/terminals.ts'
 import { VERSION } from '../../core/version.ts'
 import * as msg from '../../messages/install.ts'
+import { SHOT_FONTS, SHOT_WASM } from '../../pictures/shot.ts'
 import type { AgentHomes, SkillTarget } from '../../store/agent-skills.ts'
 import { available, type Bundled, readMarketplaces, readPackaged } from '../../store/available.ts'
 import { compileZsh } from '../../store/edits.ts'
@@ -80,6 +81,7 @@ export function planInit(opts: InitOptions, paths: InitPaths): InitPlan {
     { from: join(paths.root, 'bin', 'ttheme.js.map'), to: 'ttheme.js.map' },
     { from: join(paths.root, 'bin', 'package.json'), to: 'package.json' },
     { from: join(paths.root, 'dist', 'builtin.json'), to: 'builtin.json' },
+    ...[SHOT_WASM, ...SHOT_FONTS].map((file) => ({ from: join(paths.root, 'bin', file), to: file })),
     { from: join(paths.root, 'shell', 'ttheme.zsh'), to: 'ttheme.zsh' },
     { from: join(paths.root, 'shell', 'preview.zsh'), to: 'preview.zsh' },
     ...copyDir(join(paths.root, 'shell', 'layer'), 'layer'),

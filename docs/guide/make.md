@@ -82,6 +82,11 @@ browser. Export a palette as a `.toml`, a share link or a marketplace.
 
 Send your palettes to anyone as a link. The link carries the palettes
 themselves, pictures included, and `ttheme add` installs them anywhere.
+Under the link, `c` copies it and a list opens a post that carries it on X,
+Bluesky, Threads or the fediverse (Mastodon, Misskey and others, through
+Share₂Fedi, which asks for your instance); `esc` closes it. Pasted anywhere
+that shows link previews, Discord included, it unfolds into a card in the
+palette's colors.
 
 ```sh
 ttheme share ayanami-rei                      # one palette

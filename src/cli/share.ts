@@ -18,9 +18,11 @@ import { dropOwnIn, type LocalMarketplace, localMarketplaces, ownIn, writeOwnIn 
 import { type Homes, homesOf } from '../store/paths.ts'
 import { readMarketplaceInfo, REPO_NAME, shownSource } from '../store/sources.ts'
 import { readTone, tonedModes } from '../store/tone.ts'
+import { colorless } from '../terminals/osc.ts'
 import { linked } from '../tui/ansi.ts'
 import { type Offer, offerCopy } from '../tui/clip.ts'
 import { pending, say } from '../tui/pending.ts'
+import { close, open } from '../tui/style.ts'
 import { interactive } from '../tui/terminal.ts'
 import * as p from './ask.ts'
 import { draftFor } from './craft.ts'
@@ -44,8 +46,28 @@ import {
   unsaved,
   withDescription,
 } from './publish.ts'
+import { visit } from './visit.ts'
 
 export type Tone = 'tuned' | 'original'
+
+const POSTS = [
+  { service: 'X', page: 'https://x.com/intent/post', params: (text: string, link: string) => ({ text, url: link }) },
+  {
+    service: 'Bluesky',
+    page: 'https://bsky.app/intent/compose',
+    params: (text: string, link: string) => ({ text: `${text}\n${link}` }),
+  },
+  {
+    service: 'Threads',
+    page: 'https://www.threads.com/intent/post',
+    params: (text: string, link: string) => ({ text, url: link }),
+  },
+  {
+    service: 'the fediverse',
+    page: 'https://toot.kytta.dev/',
+    params: (text: string, link: string) => ({ text: `${text}\n${link}` }),
+  },
+]
 
 interface Toned {
   entry: PaletteEntry
@@ -124,22 +146,52 @@ async function toned(
   )
 }
 
-function linkCopy(link: string): Offer {
-  return { text: link, what: 'link', named: 'the link', otherwise: selectIt('the link') }
+function postsOf(text: string, link: string): { service: string; url: string }[] {
+  return POSTS.map(({ service, page, params }) => {
+    const url = new URL(page)
+    url.search = new URLSearchParams(params(text, link)).toString()
+
+    return { service, url: url.toString() }
+  })
 }
 
-async function showLink(link: string, note: string, copy: Offer = linkCopy(link)): Promise<void> {
+function styled(role: 'bold' | 'dim', text: string): string {
+  return colorless() ? text : `${open(role)}${text}${close(role)}`
+}
+
+function linkOffer(link: string, post: string): Offer {
+  return {
+    text: link,
+    what: 'link',
+    named: 'the link',
+    otherwise: selectIt('the link'),
+    title: msg.nextPrompt(),
+    posts: postsOf(post, link).map(({ service, url }) => ({
+      service,
+      url,
+      label: msg.postLabel(service),
+      ...(service === 'the fediverse' ? { hint: msg.fediverseHint() } : {}),
+    })),
+    open: visit,
+  }
+}
+
+async function showLink(link: string, note: string, next: () => Promise<void>, title?: string): Promise<void> {
   if (!process.stdout.isTTY) {
     console.log(link)
 
     return
   }
 
-  console.error(note)
+  if (title) {
+    console.error(styled('bold', title))
+  }
+
   console.log(linked(link, link))
+  console.error(styled('dim', note))
 
   if (interactive()) {
-    await offerCopy(copy)
+    await next()
   }
 }
 
@@ -175,7 +227,6 @@ export async function runShare(names: readonly string[], tone?: Tone): Promise<v
     return copy
   })
 
-  const [first] = drafts
   const many = drafts.length > 1
   const tuned = shared.flatMap((s, i) => (s.tuned ? [{ from: s.entry.name, as: drafts[i]?.name }] : []))
   const [tunedOne] = tuned
@@ -187,7 +238,15 @@ export async function runShare(names: readonly string[], tone?: Tone): Promise<v
         ? { as: tunedOne.as, from: tunedOne.from }
         : 'several'
 
-  await showLink(shareLink(shareCode(drafts)), msg.linkNote(drafts.length, first?.name, tuning))
+  const link = shareLink(shareCode(drafts))
+  const slugs = drafts.map((draft) => slugOf(draft.name))
+
+  await showLink(
+    link,
+    msg.linkNote(drafts.length, tuning),
+    () => offerCopy(linkOffer(link, msg.postText(slugs))),
+    msg.listed(slugs),
+  )
 }
 
 export async function runShareAsked(tone?: Tone): Promise<void> {
@@ -584,10 +643,12 @@ async function shareMarketplace(tone?: Tone): Promise<void> {
     say(msg.shared(marketplace.id, repoUrl(repo)))
   }
 
-  await showLink(repoUrl(repo), msg.marketplaceNote(repoText(repo), open), {
-    text: msg.addCommand(repoText(repo)),
-    what: 'command',
-    named: 'the add command',
-    otherwise: selectIt('it above'),
-  })
+  await showLink(repoUrl(repo), msg.marketplaceNote(repoText(repo), open), () =>
+    offerCopy({
+      text: msg.addCommand(repoText(repo)),
+      what: 'command',
+      named: 'the add command',
+      otherwise: selectIt('it above'),
+    }),
+  )
 }

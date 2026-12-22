@@ -3440,7 +3440,6 @@ label:has(> input:checked) [data-tab-mark],
 }
 
 [data-slot='picker-thumb'] {
-  background: var(--now);
   box-shadow:
     0 0 0 1.5px var(--background),
     0 0 0 2.5px var(--foreground);

@@ -371,34 +371,30 @@ function Cell({ row }: { row: RowView }) {
   )
 }
 
-export function BaseRows({ rows }: { rows: RowView[] }) {
+export function BaseRow({ row }: { row: RowView }) {
   return (
-    <>
-      {rows.map((row) => (
-        <div
-          data-row={String(row.slot)}
-          data-open={row.open ? '' : undefined}
-          class="grid h-13 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 hover:bg-muted data-open:bg-accent"
-        >
-          <button
-            type="button"
-            data-slot-open={String(row.slot)}
-            aria-label={`${row.name} ${row.hex}${row.miss ? ', fails a contrast check' : ''}`}
-            aria-expanded={String(row.open)}
-            class="flex min-w-0 items-center gap-3 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <Swatch hex={row.hex} size="row" miss={row.miss} />
-            <span class="flex min-w-0 items-center gap-1.5 text-sm font-medium">
-              <span safe>{row.name}</span>
-              <Changed on={row.changed} />
-            </span>
-          </button>
-          <span class="font-mono text-xs text-soft-foreground tabular-nums" safe>
-            {row.value}
-          </span>
-        </div>
-      ))}
-    </>
+    <div
+      data-row={String(row.slot)}
+      data-open={row.open ? '' : undefined}
+      class="grid h-13 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 hover:bg-muted data-open:bg-accent"
+    >
+      <button
+        type="button"
+        data-slot-open={String(row.slot)}
+        aria-label={`${row.name} ${row.hex}${row.miss ? ', fails a contrast check' : ''}`}
+        aria-expanded={String(row.open)}
+        class="flex min-w-0 items-center gap-3 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <Swatch hex={row.hex} size="row" miss={row.miss} />
+        <span class="flex min-w-0 items-center gap-1.5 text-sm font-medium">
+          <span safe>{row.name}</span>
+          <Changed on={row.changed} />
+        </span>
+      </button>
+      <span class="font-mono text-xs text-soft-foreground tabular-nums" safe>
+        {row.value}
+      </span>
+    </div>
   )
 }
 
@@ -420,20 +416,16 @@ function LinkButton({ pair }: { pair: PairView }) {
   )
 }
 
-export function PairRows({ pairs }: { pairs: PairView[] }) {
+export function PairRow({ pair }: { pair: PairView }) {
   return (
-    <>
-      {pairs.map((pair) => (
-        <div data-pair class="grid h-10 grid-cols-[56px_minmax(0,1fr)_24px_minmax(0,1fr)] items-center gap-1 px-4">
-          <span class="truncate text-sm text-soft-foreground" safe>
-            {pair.label}
-          </span>
-          <Cell row={pair.normal} />
-          <LinkButton pair={pair} />
-          <Cell row={pair.bright} />
-        </div>
-      ))}
-    </>
+    <div data-pair class="grid h-10 grid-cols-[56px_minmax(0,1fr)_24px_minmax(0,1fr)] items-center gap-1 px-4">
+      <span class="truncate text-sm text-soft-foreground" safe>
+        {pair.label}
+      </span>
+      <Cell row={pair.normal} />
+      <LinkButton pair={pair} />
+      <Cell row={pair.bright} />
+    </div>
   )
 }
 
@@ -452,7 +444,9 @@ export function ColorsPanel({ rows, format, hidden }: { rows: Rows; format: RowF
       </div>
       <Group name="base" count="4">
         <div data-draft data-base-rows>
-          <BaseRows rows={rows.base} />
+          {rows.base.map((row) => (
+            <BaseRow row={row} />
+          ))}
         </div>
       </Group>
       <Group name="ansi" count="16">
@@ -466,7 +460,9 @@ export function ColorsPanel({ rows, format, hidden }: { rows: Rows; format: RowF
           <span class="pl-1">Bright 8–15</span>
         </div>
         <div data-draft data-pair-rows>
-          <PairRows pairs={rows.pairs} />
+          {rows.pairs.map((pair) => (
+            <PairRow pair={pair} />
+          ))}
         </div>
       </Group>
       <Empty data-rows-empty hidden={!rows.empty}>
@@ -607,7 +603,6 @@ export function Picker({ p, track, panes }: { p: PickerView; track: string; pane
       aria-label={`${s.name} ${s.hex}`}
       data-picker-card
       class="grid gap-3 rounded-2xl border border-border bg-popover p-3.5 text-popover-foreground shadow-lg motion-safe:animate-enter"
-      style={`--now:${s.hex}`}
     >
       <div class="flex items-center gap-2.5">
         <div data-picker-head class="contents">
@@ -637,7 +632,7 @@ export function Picker({ p, track, panes }: { p: PickerView; track: string; pane
           data-slot="picker-thumb"
           data-place="plane"
           aria-hidden="true"
-          style={`left:${at(s.x)};top:${at(s.y)}`}
+          style={`left:${at(s.x)};top:${at(s.y)};background:${s.hex}`}
         />
         <input
           type="range"
@@ -674,7 +669,12 @@ export function Picker({ p, track, panes }: { p: PickerView; track: string; pane
           data-on={p.origin ? '' : undefined}
           style={p.origin ? `left:${at(p.origin.along)};top:50%` : ''}
         />
-        <i data-thumb-hue data-slot="picker-thumb" aria-hidden="true" style={`left:${at(s.along)};top:50%`} />
+        <i
+          data-thumb-hue
+          data-slot="picker-thumb"
+          aria-hidden="true"
+          style={`left:${at(s.along)};top:50%;background:${s.hex}`}
+        />
         <input
           type="range"
           data-hue
@@ -701,7 +701,12 @@ export function Picker({ p, track, panes }: { p: PickerView; track: string; pane
               style={`left:${at(tick.at)}`}
             />
           ))}
-          <i data-thumb-contrast data-slot="picker-thumb" aria-hidden="true" style={`left:${at(partner.at)};top:50%`} />
+          <i
+            data-thumb-contrast
+            data-slot="picker-thumb"
+            aria-hidden="true"
+            style={`left:${at(partner.at)};top:50%;background:${s.hex}`}
+          />
           <input
             type="range"
             data-contrast

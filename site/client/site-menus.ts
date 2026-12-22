@@ -1,5 +1,6 @@
 import { NAV_DRAWER } from '@/components/nav-drawer'
 import { DraftCard, InUseCard, MENUS, NAV_ANCHOR } from '@/components/site-menus'
+import { SEARCH_POPUP } from '@/components/site-search'
 import { DRAFT_KEY, type DraftLine, draftLines, STORE } from '@/lib/drafts'
 import { palettePath } from '@/lib/gallery'
 import type { MenuWork } from '@/lib/menu'
@@ -27,6 +28,8 @@ const SLOW_PX_PER_MS = 0.1
 
 const BUFFER = 0.5
 
+const SWAP_MS = 80
+
 const POPUPS = Object.values(MENUS)
 
 function popupOf(target: EventTarget | null): HTMLElement | null {
@@ -50,8 +53,20 @@ function drawerOf(): HTMLDialogElement | null {
   return drawer instanceof HTMLDialogElement ? drawer : null
 }
 
-function isOpen(popup: HTMLElement): boolean {
-  return popup.matches(':popover-open')
+function isOpen(popup: HTMLElement | null): boolean {
+  return popup?.matches(':popover-open') ?? false
+}
+
+function swapTo(popup: HTMLElement, last: HTMLElement) {
+  const from = last.offsetHeight
+  const swapped = [last, popup]
+
+  for (const one of swapped) one.dataset.swap = ''
+  show(popup, 'trigger-hover')
+  popup.style.setProperty('--grown-from', String(Math.min(1, from / Math.max(1, popup.offsetHeight))))
+  window.setTimeout(() => {
+    for (const one of swapped) delete one.dataset.swap
+  }, SWAP_MS)
 }
 
 type Point = readonly [number, number]
@@ -133,10 +148,10 @@ class SiteMenus extends HTMLElement {
     if (!popup || (this.#wait?.to === 'open' && this.#wait.popup === popup)) return
     this.#settle()
 
-    if (isOpen(popup)) return
-    const switching = this.#open() !== null && this.#pinned === null
+    if (isOpen(popup) || isOpen(document.getElementById(SEARCH_POPUP))) return
+    const last = this.#pinned === null ? this.#open() : null
 
-    if (switching) show(popup, 'trigger-hover')
+    if (last) swapTo(popup, last)
     else this.#wait = { to: 'open', popup, timer: window.setTimeout(() => this.#waited(), OPEN_MS) }
   }
 

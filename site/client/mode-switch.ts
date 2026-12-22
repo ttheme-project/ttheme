@@ -23,10 +23,9 @@ class ModeSwitch extends HTMLElement {
   }
 
   #click = () => {
+    this.dataset.turned = ''
     choosing(nextSetting())
-
-    for (const each of document.querySelectorAll('mode-switch button'))
-      each.setAttribute('title', `${setting()}, click for ${nextSetting()}`)
+    this.#sync()
   }
 }
 

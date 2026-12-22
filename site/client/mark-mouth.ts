@@ -6,7 +6,7 @@ const NUMBER = /-?\d*\.?\d+/g
 const FLATTEN = 60
 const BACK = 260
 const CURL = 360
-const LIVE = '[data-glide] :is(:focus-visible, [data-popup-open], a[data-glide-from])'
+const LIVE = '[data-glide] :focus-visible, nav-notch[data-live]:not([data-rest])'
 const HOVER = '[data-glide]:hover'
 const EVENTS = ['pointerover', 'pointerout', 'focusin', 'focusout'] as const
 
@@ -78,8 +78,10 @@ class MarkMouth extends HTMLElement {
   }
 
   connectedCallback() {
-    if (CSS.supports('d', 'path("M0 0")') || !CSS.supports('anchor-name', '--glide')) return
+    if (CSS.supports('d', 'path("M0 0")')) return
     const scope = this.closest('[data-mouth]')
+
+    if (!scope?.matches('[data-site-header]') && !CSS.supports('anchor-name', '--glide')) return
     const path = scope?.querySelector<SVGPathElement>('[data-mouth-path]')
     const flat = path ? /path\("([^"]*)"\)/.exec(getComputedStyle(path).getPropertyValue('--flat'))?.[1] : undefined
 
@@ -99,7 +101,7 @@ class MarkMouth extends HTMLElement {
     this.#watch.observe(scope, {
       subtree: true,
       attributes: true,
-      attributeFilter: ['data-popup-open', 'data-glide-from'],
+      attributeFilter: ['data-rest'],
     })
     this.#held = this.#live()
 

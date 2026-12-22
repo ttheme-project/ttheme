@@ -113,10 +113,4 @@ for (const type of ['pointerover', 'pointerout', 'focusin', 'focusout'] as const
 
 for (const type of ['scroll', 'resize'] as const) window.addEventListener(type, settle, { passive: true })
 
-new MutationObserver(queue).observe(document.documentElement, {
-  subtree: true,
-  attributes: true,
-  attributeFilter: ['data-popup-open'],
-})
-
 requestAnimationFrame(refresh)

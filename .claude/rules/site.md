@@ -42,7 +42,7 @@ paths:
 - A page wrapper that is a `grid` takes `grid-cols-[minmax(0,1fr)]`.
 - A swatch that stands for a palette is one element, never one element per color.
 - A box that scrolls goes in a `ScrollArea` as its first child, and the page's own bar is the `ScrollBar page` in `app/document.tsx`: both lie over the content and take no room. A browser's own bar stays on touch, in forced colors and without scripts (the `bars` and `lines` variants).
-- Only a long list of works marks its bar, one `tick()` a section; a docs page's bar carries none, since its TOC names the same headings.
+- Only a long list of works marks its bar, one `tick()` a section, and the header's search marks none; a docs page's bar carries none, since its TOC names the same headings.
 
 ## Client code
 
@@ -81,7 +81,14 @@ paths:
 - The header's breakpoints are its row's own, written only in the custom variants in `globals.css`; a part added to the row, or a label that grows, means measuring the row again at every width.
 - No header part that cannot shrink gets `min-w-0`.
 - Tailwind's `max-[Npx]` is exclusive and `min-[Npx]` inclusive, so a pair takes the same N.
-- The header's fold never moves the page, and its hand-off between pages is CSS animations, not script.
+- The header is 50px tall (`--header`) on every page and at every scroll, and its hand-off between pages is CSS animations, not script.
+- The header is the page's own color, and one 2px line in the palette's cursor color runs along its foot: it steps up at 45° under the current page's label, and the palette's tab stands on it. Opening a `Popover` with `dock` (`client/dock.ts`) lets the line down around it, under the labels for a menu and under the field for the search, and the link at its foot (`data-dock-go`) stands on the line as a tab too. A menu that would end near a foot of the palette's tab ends on it, so its side runs on into the tab's slant.
+- At the top of a page the header is open: no fill, no line, the palette's tab on the row's middle, and the page's own ground, picture or color behind it. `TOP_SCRIPT` (`lib/top.ts`) marks that as `data-top` on `<html>`, from 24px on the way up so the bar is gone as the page lands, and `--barred` (0 or 1) brings the bar in on scroll, under an open docked panel, on a keyboard focus and in a `fixed` header. Four numbers follow it, each with its own time: `--lit` the fill, `--seat` the tab, `--run` the line and `--wipe` the tab's color on the landing. Nothing else in the header listens to the scroll.
+- The bar and its line are one element across the whole header (`nav-notch`): two that meet show the joint while they fade.
+- A popover or dialog inside the header sets those four back to 1, or each frame of the bar restyles everything it holds.
+- What the open header lies on keeps its text readable: from 1180px up the landing's tools take `--bg` over the color field and the palette's tab turns over, since its own color is the field's, and `--veil` over a work's picture holds 4.5:1 on the pictures it was measured on.
+- The line, its step and the palette's tab are drawn over the row's own layout, right before any script runs: script only moves them.
+- The palette's tab stands on the header's foot, and everything else in the row on its middle.
 - Every terminal window the site draws goes through `TerminalFrame` (the builder's `MockWindow`), and nested corners share a center.
 - One stylesheet colors every terminal screen: never color a run with a class or an inline style.
 - A kaomoji is always `aria-hidden`.
@@ -93,6 +100,9 @@ paths:
 
 ## Traps
 
+- Two polygons that share an edge both blend their pixels there, so the one beneath shows through as a hairline: the header's fill stops halfway under its line, never at the same foot, and a docked panel starts 2px above the line it opens.
+- In forced colors Firefox puts a plate in the nearest background's color behind every text: a line drawn as the background of an element that holds text hides that text, so a pseudo-element draws it.
+- A name registered with `@property` is typed for the whole site, and one component's length is another's number: grep a variable before registering it.
 - Lightning CSS writes an `animation` shorthand that names no keyframes as `animation: none`: a rule that leaves the name to another rule takes longhands, and CSS is checked on a built site.
 - An `aria-*` that must read `false` is written `String(value)`.
 - `kita-html check` takes `.map()` over an array from a JSON import for unescaped content: give the array a typed constant first.

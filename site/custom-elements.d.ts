@@ -23,6 +23,7 @@ declare namespace JSX {
     'mark-mouth': HtmlTag
     'marketplace-workspace': HtmlTag
     'mode-switch': HtmlTag
+    'nav-notch': HtmlTag
     'palette-builder': HtmlTag
     'pill-train': HtmlTag
     'pins-player': HtmlTag

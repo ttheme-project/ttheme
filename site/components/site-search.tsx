@@ -18,7 +18,6 @@ import type { FoundWork } from '@/lib/found'
 import { marketplacePath, MARKETPLACES_PATH, searchText } from '@/lib/gallery'
 import { Icon, NewTab } from '@/lib/icons'
 import { markColors } from '@/lib/marks'
-import { tick } from '@/lib/scroll'
 import { lookMark, type SearchMarket, type SearchWork } from '@/lib/search'
 import type { Theme } from '@/lib/themes'
 import { cn } from '@/lib/utils'
@@ -60,25 +59,16 @@ export interface SearchView {
   request: string
 }
 
-function WornLabel() {
+function WornFace() {
   return (
-    <>
-      <span class="contents header-tight:hidden">
-        <PaletteMark />
-      </span>
-      <span class="sr-only">palette in use</span>
-      <span class="flex min-w-0 flex-1 items-baseline gap-2.5">
-        <span
-          data-wear-label
-          translate="no"
-          class="relative min-w-0 truncate font-display text-sm font-extrabold after:content-(--wear-name)"
-        />
-        <span class="min-w-0 flex-1 truncate text-sm text-faint-foreground header-search:sr-only">
-          Search your favorite work!
-        </span>
-      </span>
-      <Icon node={Search} class="size-4 flex-none text-muted-foreground" />
-    </>
+    <span data-face>
+      <Mark />
+      <span
+        data-face-name
+        translate="no"
+        class="min-w-0 truncate font-display text-base leading-5 font-extrabold after:content-(--wear-name)"
+      />
+    </span>
   )
 }
 
@@ -93,7 +83,6 @@ function Shelf({ shelf, worn, arts }: { shelf: WorkShelf; worn: string; arts: Ar
       data-shelf
       data-lead={lead.name}
       data-work={shelf.work?.id}
-      {...tick(shelf.work?.name ?? 'Originals', markColors(lead))}
     >
       <MeltCard size="shelf" style={tileLook(wearing ?? lead)}>
         {pictured ? (
@@ -329,23 +318,22 @@ export function SearchShelves({ view }: { view: SearchView }) {
 
 export function SearchFoot({ href, query, trying }: { href: string | null; query: string; trying: Theme | null }) {
   return (
-    <div class="@container flex h-15 items-center justify-between gap-3 border-t border-border px-5 text-sm">
+    <div data-dock-foot class="@container text-sm">
       {trying ? (
-        <CommandRow command={`ttheme use ${trying.name}`} class="h-10 flex-1" />
+        <CommandRow command={`ttheme use ${trying.name}`} class="mb-2 h-10 flex-1" />
       ) : (
-        <span class="flex min-w-0 items-center gap-2 font-semibold text-foreground [&_[data-slot=mark]]:h-4">
+        <span class="flex min-h-9 min-w-0 items-center gap-2 font-semibold text-foreground [&_[data-slot=mark]]:h-4">
           <Mark />
           <span class="truncate">Search your favorite work or character!</span>
-          <span aria-hidden="true" translate="no" class="flex-none font-normal text-muted-foreground">
-            (・ω・)
-          </span>
+          {href ? null : (
+            <span aria-hidden="true" translate="no" class="flex-none font-normal text-muted-foreground">
+              (・ω・)
+            </span>
+          )}
         </span>
       )}
       {href ? (
-        <a
-          href={href}
-          class="group/go inline-flex flex-none items-center gap-1.5 rounded-sm font-semibold text-foreground outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
-        >
+        <a href={href} data-dock-go class="group/go">
           {query ? (
             <>
               <span class={cn(trying && '@max-md:sr-only')}>See All Results</span>
@@ -365,13 +353,9 @@ export function SearchFoot({ href, query, trying }: { href: string | null; query
 
 export function SiteSearch() {
   return (
-    <site-search class="flex min-w-0 flex-1 items-center justify-end">
+    <site-search class="flex min-w-0 flex-auto">
       <Combobox filter={false}>
-        <search
-          id={SEARCH_BOX}
-          data-search-box
-          class="relative flex h-10 w-130 min-w-0 shrink items-center self-center"
-        >
+        <search id={SEARCH_BOX} data-search-box class="relative flex min-w-0 flex-auto">
           <button
             type="button"
             data-search-open
@@ -379,17 +363,25 @@ export function SiteSearch() {
             aria-expanded="false"
             aria-controls={SEARCH_POPUP}
             aria-keyshortcuts="Meta+K Control+K"
-            class="flex h-10 w-full min-w-0 items-center gap-2.5 rounded-full border border-border bg-card pr-2 pl-3.5 text-left shadow-sm transition-colors outline-none hover:border-input hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            class="flex min-w-0 flex-auto text-left outline-none"
           >
-            <WornLabel />
-            <ShortcutKbd letter="k" class="flex-none header-search:hidden" />
+            <span class="sr-only">palette in use</span>
+            <span data-tool="worn">
+              <span data-tool-paint>
+                <WornFace />
+              </span>
+            </span>
+            <span data-tool="find">
+              <i data-tool-paint />
+              <span data-find-hint class="flex items-center gap-1.5">
+                <Icon node={Search} class="size-3.75 flex-none" />
+                <span class="sr-only">Search your favorite work!</span>
+                <ShortcutKbd letter="K" variant="bare" class="header-plain:hidden" />
+              </span>
+            </span>
           </button>
-          <label
-            id={SEARCH_FIELD}
-            data-search-field
-            class="hidden h-10 min-w-0 items-center gap-2.5 rounded-full border border-border bg-card pr-1.5 pl-3.5 text-soft-foreground shadow-md transition-colors has-focus-visible:border-ring"
-          >
-            <PaletteMark />
+          <label id={SEARCH_FIELD} data-search-field class="absolute hidden items-center gap-2.5 text-soft-foreground">
+            <Icon node={Search} class="size-4 flex-none" />
             <ComboboxInput
               list={SEARCH_LIST}
               label="search works, characters and palettes"
@@ -397,15 +389,15 @@ export function SiteSearch() {
               name="q"
               enterkeyhint="search"
               aria-keyshortcuts="Meta+K Control+K"
-              class="h-full min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-faint-foreground [&::-webkit-search-cancel-button]:hidden"
+              class="h-full min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
             />
             <button
               type="button"
               data-search-close
               aria-label="close search"
-              class="grid size-7 flex-none place-items-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              class="grid size-7 flex-none place-items-center rounded-full text-soft-foreground outline-none hover:bg-foreground/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <Icon node={X} class="size-3.5" />
+              <Icon node={X} class="size-4" />
             </button>
           </label>
         </search>
@@ -413,16 +405,16 @@ export function SiteSearch() {
           id={SEARCH_POPUP}
           manual
           variant="search"
-          align="end"
-          anchor={SEARCH_FIELD}
+          dock="end"
+          anchor={SEARCH_BOX}
           label="search works and palettes"
         >
-          <ScrollArea ticks corners="top" class="flex-1">
+          <ScrollArea corners="top" class="flex-1">
             <ComboboxList
               id={SEARCH_LIST}
               label="palettes by work"
               data-search-list
-              class="grid min-h-0 flex-1 auto-rows-max grid-cols-[minmax(0,1fr)] gap-1.5 overflow-y-auto overscroll-contain scrollbar-gutter-stable p-2 bars:pr-6"
+              class="grid min-h-0 flex-1 auto-rows-max grid-cols-[minmax(0,1fr)] gap-1.5 overflow-y-auto overscroll-contain scrollbar-gutter-stable px-2.5 pt-2.5 pb-2 bars:pr-5"
             />
           </ScrollArea>
           <div data-search-foot />

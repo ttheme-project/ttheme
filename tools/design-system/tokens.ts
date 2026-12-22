@@ -6,7 +6,7 @@ export const COLOR_USAGE: Record<string, string> = {
   card: 'bg-card. The same color as background: a card, a field or a pressed toggle is told apart by its hairline and shadow, never by a lighter fill.',
   'card-foreground': 'text-card-foreground. Text on card.',
   popover:
-    "bg-popover. A popover's solid fill (the palette's background); menus, search and the picker use glass-panel instead.",
+    "bg-popover. A popover's solid fill (the palette's background); the panels that lie over the page's ground use glass-panel instead.",
   'popover-foreground': 'text-popover-foreground. Text on popover.',
   primary:
     "The worn palette's cursor color (--cu), its one accent: the page's main button, links, focus, the current item, the applied card. Never decoration or a section heading. As small text it never carries a meaning alone.",
@@ -28,25 +28,23 @@ export const COLOR_USAGE: Record<string, string> = {
   warning:
     "text-warning. The palette's ansi3 (--a3): a contrast check a marketplace palette fails, beside its number. Advisory, never refusal.",
   star: "GitHub's star, beside a star count: a fixed gold, one per mode.",
-  raised:
-    "bg-raised. foreground at 9% in dark mode, the page's own background in light: the header's GitHub link (Button raised) and the landing's credit tab.",
+  raised: "bg-raised. foreground at 9% in dark mode, the page's own background in light: the landing's credit tab.",
   'raised-edge':
-    'border-raised-edge. foreground at 22%: the hairline of the raised GitHub link and the credit tab. 40% under prefers-contrast: more.',
+    "border-raised-edge. foreground at 22%: the hairline of the landing's credit tab. 40% under prefers-contrast: more.",
   border:
     'border-border. foreground at 14%: every hairline. Never text, never a meaning on its own. 36% under prefers-contrast: more.',
   input: 'border-input. foreground at 26%: a hairline on hover. 50% under prefers-contrast: more.',
   ring: 'ring-ring. The cursor color: focus, a solid 2px ring with a 2px offset in background; a field adds ring-4 ring-ring/35.',
   overlay: "bg-overlay. A dialog's backdrop: the shadow ink at 44% in dark mode, 34% in light.",
   glass:
-    'bg-glass. background at 72%, under blur 14px: the folded header and a glass Badge on a picture. Solid under prefers-reduced-transparency.',
+    'bg-glass. background at 72%, under blur 14px: a glass Badge or Button on a picture. Solid under prefers-reduced-transparency.',
   'glass-panel':
-    'bg-glass-panel. foreground 5% over background, at 70%, under blur 24px: the header menus, the search and the picker.',
+    "bg-glass-panel. foreground 5% over background, at 70%, under blur 22px: the docs menu, a work's list and the picker.",
   sidebar: 'bg-sidebar. foreground at 3%: the workspace sidebar and page bands a hair above background.',
 }
 
 export const SHADOW_USAGE: Record<string, string> = {
-  'shadow-sm':
-    'shadow-sm: a resting card, a pressed toggle, a raised pill. Two layers of the shadow ink at strength × 4% and × 9%.',
+  'shadow-sm': 'shadow-sm: a resting card, a pressed toggle. Two layers of the shadow ink at strength × 4% and × 9%.',
   'shadow-md': 'shadow-md: a hovered card. Layers at strength × 3% and × 17%.',
   'shadow-lg': 'shadow-lg: popovers, dialogs and raised terminal windows. Layers at strength × 4% and × 14%.',
   'shadow-glow':
@@ -93,7 +91,7 @@ const DISPLAY: [string, string, number, string, string, string][] = [
     1.15,
     '-0.01em',
     'hatsune-miku',
-    "text-display-sm. A name on a card, a marketplace's id, the folded wordmark; fluid clamp(20px, 1.9vw, 24px).",
+    "text-display-sm. A name on a card, a marketplace's id, the header's wordmark; fluid clamp(20px, 1.9vw, 24px).",
   ],
   [
     'mega',
@@ -169,9 +167,9 @@ const STEPS: [string, string][] = [
   ['5', 'The page gutter: the track is min(1280px, 100% - 40px).'],
   ['6', 'A heading or a step from what comes before it.'],
   ['8', 'Section padding on wide screens.'],
-  ['13', 'Large section gaps (pt-13); the height of the drawer bar and of a builder row (h-13).'],
-  ['15', "The header's height (min-h-15, 60px), the line height of its menu, and the landing's overlap of it."],
-  ['18', '--clearance (72px): scroll padding and the sticky offset below the header.'],
+  ['13', 'Large section gaps (pt-13); the height of a builder row (h-13).'],
+  ['15', "The height of a line in the phone menu and of the search's foot (h-15, 60px)."],
+  ['18', 'Section padding where the landing stacks (pt-18).'],
 ]
 
 const RADII: [string, string, string][] = [

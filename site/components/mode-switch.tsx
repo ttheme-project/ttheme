@@ -1,25 +1,25 @@
 import { Monitor, Moon, Sun } from 'lucide'
-import { Button } from '@/components/ui/button'
 import { Icon } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 
 const ITEMS = [
-  { label: 'dark', icon: Moon, shown: 'in-data-[setting=dark]:flex' },
-  { label: 'light', icon: Sun, shown: 'in-data-[setting=light]:flex' },
-  { label: 'system', icon: Monitor, shown: 'in-data-[setting=system]:flex' },
+  { label: 'dark', icon: Moon, shown: 'in-data-[setting=dark]:grid' },
+  { label: 'light', icon: Sun, shown: 'in-data-[setting=light]:grid' },
+  { label: 'system', icon: Monitor, shown: 'in-data-[setting=system]:grid' },
 ] as const satisfies readonly { label: string; icon: typeof Moon; shown: string }[]
 
-export function ModeSwitch({ large = false, class: className }: { large?: boolean; class?: string }) {
+export function ModeSwitch() {
   return (
-    <mode-switch class={cn('flex', className)}>
-      <Button variant="outline" size="icon-round" class={cn('size-10 shadow-sm', large && 'size-11')}>
+    <mode-switch class="flex flex-none">
+      <button type="button" data-tool="mode">
+        <i data-tool-paint />
         {ITEMS.map((item) => (
-          <span class={cn('hidden size-full items-center justify-center', item.shown)}>
-            <Icon node={item.icon} />
+          <span data-mode-icon class={cn('hidden place-items-center', item.shown)}>
+            <Icon node={item.icon} class="size-4" />
             <span class="sr-only">mode {item.label}</span>
           </span>
         ))}
-      </Button>
+      </button>
     </mode-switch>
   )
 }

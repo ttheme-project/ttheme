@@ -16,44 +16,16 @@ function drop(at: number) {
   } catch {}
 }
 
-function folded(): number {
+function gutter(): number | null {
+  const row = document.querySelector('[data-header-row]')
+
+  return row ? Number.parseFloat(getComputedStyle(row).paddingLeft) : null
+}
+
+function barred(): boolean {
   const header = document.querySelector('[data-site-header]')
 
-  if (!header) return 0
-
-  if (header.hasAttribute('data-fixed')) return CSS.supports('animation-timeline', 'scroll()') ? 1 : 0
-  const fold = Number.parseFloat(getComputedStyle(header).paddingTop)
-
-  if (!(fold > 0)) return 0
-
-  return Math.round(Math.min(1, Math.max(0, -header.getBoundingClientRect().top / fold)) * 1000) / 1000
-}
-
-function edges(): [number, number] | null {
-  const row = document.querySelector('[data-site-header] > div')
-  const first = row?.firstElementChild
-  const last = row?.lastElementChild
-
-  if (!first || !last) return null
-
-  return [Math.round(first.getBoundingClientRect().left), Math.round(last.getBoundingClientRect().right)]
-}
-
-function underlined(): string | null {
-  const nav = document.querySelector('[data-site-header] [data-glide]')
-
-  if (!nav || !CSS.supports('anchor-name', '--glide')) return null
-
-  if (Number(getComputedStyle(nav, '::before').opacity) < 0.5) return ''
-
-  for (const link of nav.querySelectorAll('a')) {
-    const label = link.querySelector(':scope > span')
-
-    if (label && getComputedStyle(label).getPropertyValue('anchor-name') === '--glide')
-      return link.getAttribute('href') ?? ''
-  }
-
-  return ''
+  return header !== null && Number(getComputedStyle(header).getPropertyValue('--barred')) > 0.5
 }
 
 function leave(event: NavigateEvent) {
@@ -87,10 +59,9 @@ function leave(event: NavigateEvent) {
         v: vars,
         l: light,
         p: point,
-        f: folded(),
-        k: document.querySelector('[data-site-header][data-fixed]') ? 1 : 0,
-        x: edges(),
-        g: underlined(),
+        x: gutter(),
+        b: barred(),
+        g: document.querySelector<HTMLElement>('nav-notch')?.dataset.at ?? null,
         m: moveTo(destination.url),
       }),
     )

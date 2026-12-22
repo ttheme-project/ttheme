@@ -30,7 +30,7 @@ function DocsNav({ path }: { path: string }) {
         <nav
           {...props}
           aria-label="docs"
-          class={`${GLASS} top-34 left-5 m-0 max-h-[calc(100dvh-10rem)] w-72 max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-xl text-foreground shadow-lg inset-auto open:flex docs-side:sticky docs-side:top-(--clearance) docs-side:flex docs-side:max-h-[min(100dvh_-_var(--clearance)_-_--spacing(3),var(--docs-room,100dvh))] docs-side:w-auto docs-side:self-start docs-side:shadow-none`}
+          class={`${GLASS} top-31.5 left-5 m-0 max-h-[calc(100dvh-10rem)] w-72 max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-xl text-foreground shadow-lg inset-auto open:flex docs-side:sticky docs-side:top-(--clearance) docs-side:flex docs-side:max-h-[min(100dvh_-_var(--clearance)_-_--spacing(3),var(--docs-room,100dvh))] docs-side:w-auto docs-side:self-start docs-side:shadow-none`}
         />
       )}
     >

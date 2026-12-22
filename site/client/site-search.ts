@@ -13,6 +13,7 @@ import { composing, letter, typing } from './keys'
 import { NameLookup } from './names'
 import { palettes } from './palettes'
 import { heldIndex, searchIndex } from './search-index'
+import { stretch } from './tools'
 import type { ItemHighlighted, OpenChange, ValueChange } from './ui/change'
 import { hide, show } from './ui/popover'
 import { choose, current, show as wearShow } from './wear'
@@ -156,7 +157,7 @@ class SiteSearch extends HTMLElement {
   #press = (event: MouseEvent) => {
     const target = event.target as Element
 
-    if (target.closest('[data-search-open]')) this.#open()
+    if (target.closest('[data-search-open]')) this.#isOpen() ? this.#close(true) : this.#open()
     else if (target.closest('[data-search-close]')) this.#close(true)
     else if (target.closest('[data-open-work]')) this.#close(false)
   }
@@ -272,6 +273,9 @@ class SiteSearch extends HTMLElement {
     const combo = this.querySelector<HTMLElement>('[data-slot="combobox"]')
 
     if (combo) combo.dataset.value = current()
+    stretch()
+    const tools = this.closest<HTMLElement>('[data-tools]')
+    tools?.style.setProperty('--shut-width', `${tools.offsetWidth}px`)
     this.#box?.setAttribute('data-expanded', '')
     this.#button?.setAttribute('aria-expanded', 'true')
     this.#drawn = ''
@@ -291,6 +295,8 @@ class SiteSearch extends HTMLElement {
   #settle() {
     window.clearTimeout(this.#trying)
     this.#putBack()
+
+    if (this.#box?.hasAttribute('data-expanded')) stretch()
     this.#box?.removeAttribute('data-expanded')
     this.#button?.setAttribute('aria-expanded', 'false')
 

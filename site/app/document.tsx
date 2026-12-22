@@ -14,6 +14,7 @@ import { BAR_SCRIPT } from '@/lib/scroll'
 import { AGENT_SEARCH, CARD_REV, markdownPath, ORIGIN, pageLinks } from '@/lib/seo'
 import { SPECULATION_RULES } from '@/lib/speculation'
 import type { Theme } from '@/lib/themes'
+import { TOP_SCRIPT } from '@/lib/top'
 import { rootStyle, themeIcon, wearScript } from '@/lib/wear'
 
 const RELOAD = `let s=null,b=null;const c=()=>{s?.close();s=null},f=()=>{if(document.visibilityState==='hidden'&&!document.prerendering)c();else if(!s){s=new EventSource('${assets.reload}');s.onmessage=(e)=>{b??=e.data;if(e.data!==b)location.reload()}}};document.addEventListener('visibilitychange',f);addEventListener('pageshow',f);addEventListener('pagehide',c);f()`
@@ -26,6 +27,7 @@ const INLINE = [
   KEYS_SCRIPT,
   CHOICE_SCRIPT,
   WEAR_SCRIPT,
+  TOP_SCRIPT,
   HANDOFF_SCRIPT,
   ROUTE_SCRIPT,
   SPECULATION_RULES,
@@ -158,6 +160,7 @@ function Document({
           {json(fallback)}
         </script>
         {head ? <script>{head}</script> : null}
+        <script>{TOP_SCRIPT}</script>
         <script>{HANDOFF_SCRIPT}</script>
         <script>{ROUTE_SCRIPT}</script>
         <script type="speculationrules">{SPECULATION_RULES}</script>

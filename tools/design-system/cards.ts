@@ -97,8 +97,6 @@ const facts = {
 
 const named = (name: string): Any => everyTheme.find((theme: Any) => theme.name === name)
 
-const PILL = '<button type="button" data-search-open'
-
 const searchView = (query: string, worn: string, only = 0): Any => {
   const asked = query.toLowerCase()
 
@@ -134,10 +132,34 @@ const lit = (html: string, value: string) =>
     `data-slot="combobox-item" data-highlighted data-value="${value}"`,
   )
 
-const expanded = (search: string, query: string) =>
-  cut(search, '<search id="site-search-box"')
-    .replace('<search id="site-search-box"', '<search id="site-search-box" data-expanded')
-    .replace('data-slot="combobox-input"', `data-slot="combobox-input" value="${query}"`)
+const ASIDE = [
+  'data-header-edge="side"',
+  'data-header-edge="top"',
+  'id="site-search"',
+  'id="menu-browse"',
+  'id="menu-builder"',
+  'id="menu-docs"',
+  'id="nav-drawer"',
+]
+
+const rowOf = (header: string) => ASIDE.reduce((html, marker) => html.replace(cut(html, marker), ''), header)
+
+const toolsOf = (header: string) =>
+  `<div style="display:flex;justify-content:flex-end;width:640px;overflow:clip"><div style="flex:none;width:1100px">${rowOf(header)}</div></div>`
+
+const searching = (header: string, query: string) =>
+  toolsOf(
+    header
+      .replace('data-search-box', 'data-search-box data-expanded')
+      .replace('data-slot="combobox-input"', `data-slot="combobox-input" value="${query}"`),
+  )
+
+const inHeader = (html: string, style = '') =>
+  `<div data-site-header style="height:auto;margin:0;${style}">${html}</div>`
+
+const docked = (popup: string, width: number, left: number) =>
+  `<style>[data-dock][open]>*{opacity:1!important}</style>${inHeader(opened(popup, `--grown:1;position:relative;width:${width}px`), `position:relative;top:-4px;z-index:11;margin:0 0 0 ${left}px`)}`
+
 const miku = named('hatsune-miku')
 const asuka = named('souryuu-asuka-langley')
 const rei = named('ayanami-rei')
@@ -311,7 +333,6 @@ const cards: Card[] = [
         'main',
         'outline',
         'muted',
-        'raised',
         'glass',
         'ghost',
         'secondary',
@@ -355,14 +376,19 @@ const cards: Card[] = [
             await LBtn({ variant: 'lead', size: 'xl', href: '#', children: `Browse Palettes${icon('ArrowRight')}` }),
           )}
           ${cell(
-            'main md, glass icon-md (header)',
+            'main md, outline icon-md (the phone’s menu)',
             row(`
               ${await LBtn({ variant: 'main', size: 'md', href: '#', children: 'Install' })}
-              ${await Btn({ variant: 'glass', size: 'icon-md', 'aria-label': 'menu', children: icon('Equal', 'size-5') })}`),
+              ${await Btn({ variant: 'outline', size: 'icon-md', 'aria-label': 'close menu', children: icon('X', 'size-5') })}`),
           )}
           ${cell(
-            'raised sm, outline icon-round',
-            `<div data-setting="dark">${row(`${await parts.GitHubLink({ stars: repo.stars })}${await parts.ModeSwitch({})}`, 8)}</div>`,
+            'outline icon-round (a shelf’s arrows)',
+            row(
+              `
+              ${await Btn({ variant: 'outline', size: 'icon-round', 'aria-label': 'back', children: icon('ChevronLeft') })}
+              ${await Btn({ variant: 'outline', size: 'icon-round', 'aria-label': 'forward', children: icon('ChevronRight') })}`,
+              8,
+            ),
           )}
           ${cell('muted chip (workspace)', row(await parts.PaletteFacts({ theme: miku, gate }), 8))}
           ${cell(
@@ -381,7 +407,7 @@ const cards: Card[] = [
     name: 'Collapsible',
     group: PRIMITIVES,
     body: async () => {
-      const drawer = await parts.NavDrawer({ menu: facts.menu, current: '/browse', stars: repo.stars, fixed: false })
+      const drawer = await parts.NavDrawer({ menu: facts.menu, current: '/browse', stars: repo.stars })
       const nav = cut(drawer, '<nav aria-label="site" class="grid"')
       const navOpen = nav.replace(/<details data-slot="collapsible"[^>]*>/, (tag) => unfolded(tag))
       const tree = cut(pages.workspace, 'data-tree')
@@ -399,20 +425,17 @@ const cards: Card[] = [
     group: PRIMITIVES,
     height: 720,
     body: async () => {
-      const search = await parts.SiteSearch({})
-      const popup = cut(search, 'id="site-search"')
+      const header = await parts.SiteHeader({ current: '/docs', facts, fixed: true })
+      const popup = cut(header, 'id="site-search"')
       const rows = lit(await parts.SearchShelves({ view: searchView('kagamine', 'hatsune-miku') }), 'kagamine-rin')
       const foot = await parts.SearchFoot({
         href: `${gallery.BROWSE_PATH}?q=kagamine`,
         query: 'kagamine',
         trying: null,
       })
-      const filled = fill(opened(popup), 'data-search-list', rows).replace('<div data-search-foot></div>', () => foot)
+      const filled = fill(popup, 'data-search-list', rows).replace('<div data-search-foot></div>', () => foot)
 
-      return page(`<div style="display:grid;justify-items:end;gap:8px">
-        <div style="width:520px;height:40px;display:flex;justify-content:flex-end">${expanded(search, 'kagamine')}</div>
-        ${filled}
-      </div>`)
+      return page(`${searching(header, 'kagamine')}${docked(filled, 539, 93)}`)
     },
   },
   {
@@ -466,19 +489,16 @@ const cards: Card[] = [
   {
     name: 'Kbd',
     group: PRIMITIVES,
-    body: async () => {
-      const pill = cut(await parts.SiteSearch({}), PILL)
-
-      return page(
+    body: async () =>
+      page(
         row(
           `
         ${cell('ShortcutKbd letter="k" (ctrl k off Apple’s platforms)', await ui.ShortcutKbd({ letter: 'k' }))}
         ${cell('on Apple’s platforms', await ui.Kbd({ children: '<span>⌘</span>k' }))}
-        ${cell('at the end of the header’s search pill', `<div style="width:520px;display:flex">${pill}</div>`)}`,
+        ${cell('variant="bare" (the header’s search cell)', await ui.ShortcutKbd({ letter: 'K', variant: 'bare' }))}`,
           40,
         ),
-      )
-    },
+      ),
   },
   {
     name: 'Popover',
@@ -687,7 +707,6 @@ const cards: Card[] = [
         ${col(`
           ${cell('no colors: the page’s palette (--bg, --mark0…2)', row(`${await parts.PaletteMark({})}<span class="font-display text-sm font-extrabold after:content-(--wear-name)" translate="no"></span>`, 10))}
           ${cell('beside a palette title (workspace)', `<div class="flex items-center gap-2.5">${head}</div>`)}
-          ${cell('in the header’s search pill', `<div style="width:520px;display:flex">${cut(await parts.SiteSearch({}), PILL)}</div>`)}
         `)}
       </div>`)
     },
@@ -771,8 +790,7 @@ const cards: Card[] = [
     name: 'Lockup',
     group: TTHEME,
     body: async () => {
-      const header = await parts.SiteHeader({ current: '/', facts })
-      const fixed = await parts.SiteHeader({ current: '/', facts, fixed: true })
+      const header = await parts.SiteHeader({ current: '/docs', facts })
       const footer = await parts.SiteFooter({ facts })
       const mark = (await imp('components/mark.tsx')).Mark
       const lockup = (html: string) => cut(html, 'data-slot="lockup"')
@@ -780,8 +798,7 @@ const cards: Card[] = [
       return page(
         col(`
         <div style="display:flex;gap:48px;align-items:end;flex-wrap:wrap">
-          ${cell('text-display-md (header, footer)', row(lockup(header) + lockup(footer), 24))}
-          ${cell('text-display-sm (fixed header)', lockup(fixed))}
+          ${cell('text-display-sm (header), text-display-md (footer)', row(inHeader(lockup(header)) + lockup(footer), 24))}
           ${cell('Mark alone, at 64px', `<span style="display:inline-flex;font-size:64px">${await mark()}</span>`)}
         </div>
         ${cell('the footer’s mega Wordmark (leading 0.85), in --bg on --cu', `<div class="overflow-hidden rounded-xl" style="background:var(--cu);color:var(--bg);height:150px">${cut(footer, 'data-footer-mega')}</div>`)}`),
@@ -846,8 +863,9 @@ const cards: Card[] = [
     group: TTHEME,
     height: 824,
     body: async () => {
-      const drawer = await parts.NavDrawer({ menu: facts.menu, current: '/browse', stars: repo.stars, fixed: false })
+      const drawer = await parts.NavDrawer({ menu: facts.menu, current: '/browse', stars: repo.stars })
       const sheet = opened(drawer, 'position:relative;height:752px')
+      const PHONE = 'width:390px;height:752px;overflow:hidden;border:1px solid var(--border);border-radius:16px'
       const unfoldNth = (html: string, nth: number) => {
         const section = cut(html, '<details data-slot="collapsible"', nth)
 
@@ -855,8 +873,8 @@ const cards: Card[] = [
       }
 
       return `<div data-setting="system" style="display:flex;gap:24px;padding:24px">
-        ${cell('Browse open', `<div class="overflow-hidden rounded-2xl border border-border" style="width:390px;height:752px">${unfoldNth(sheet, 0)}</div>`)}
-        ${cell('Docs open', `<div class="overflow-hidden rounded-2xl border border-border" style="width:390px;height:752px">${unfoldNth(sheet, 2)}</div>`)}
+        ${cell('Browse open', inHeader(unfoldNth(sheet, 0), PHONE))}
+        ${cell('Docs open', inHeader(unfoldNth(sheet, 2), PHONE))}
       </div>`
     },
   },
@@ -912,7 +930,7 @@ const cards: Card[] = [
     body: async () => {
       const top = await parts.SiteHeader({ current: '/browse', facts })
       const fixed = await parts.SiteHeader({ current: '/builder', facts, fixed: true })
-      const menu = opened(cut(top, 'id="menu-browse"'))
+      const menu = cut(top, 'id="menu-browse"')
       const chevronOpen = top.replace(
         /(popovertarget="menu-browse"[^>]*?)data-menu-trigger/,
         '$1data-menu-trigger data-popup-open',
@@ -920,9 +938,9 @@ const cards: Card[] = [
 
       return `<div data-setting="system">${col(
         `
-        ${bleed('top of the page, current /browse, the Browse menu open', `${chevronOpen}<div style="padding:8px 20px 0">${menu}</div>`)}
-        ${bleed('fixed (workspace, builder)', fixed)}
-        ${bleed('a row under 792px (a phone, 390px)', `<div class="overflow-hidden rounded-2xl border border-border" style="width:390px;margin:0 24px 24px">${await parts.SiteHeader({ current: '/', facts })}</div>`)}`,
+        ${bleed('top of the page, current /browse, the Browse menu open', `<div style="margin-bottom:-32px">${rowOf(chevronOpen)}</div>${docked(menu, 802, 124)}`)}
+        ${bleed('fixed (workspace, builder)', rowOf(fixed))}
+        ${bleed('a row under 600px (a phone, 390px)', `<div class="overflow-hidden rounded-2xl border border-border" style="width:390px;margin:0 24px 24px">${rowOf(await parts.SiteHeader({ current: '/', facts }))}</div>`)}`,
         8,
       )}</div>`
     },
@@ -932,26 +950,22 @@ const cards: Card[] = [
     group: TTHEME,
     height: 800,
     body: async () => {
-      const search = await parts.SiteSearch({})
-      const popup = cut(search, 'id="site-search"')
+      const header = await parts.SiteHeader({ current: '/docs', facts, fixed: true })
+      const popup = cut(header, 'id="site-search"')
       const view = searchView('', 'hatsune-miku', 2)
       const rows = lit(await parts.SearchShelves({ view }), 'kagamine-len')
       const foot = await parts.SearchFoot({ href: gallery.BROWSE_PATH, query: '', trying: named('kagamine-len') })
-      const filled = fill(opened(popup), 'data-search-list', rows).replace('<div data-search-foot></div>', () => foot)
-      const drawer = await parts.NavDrawer({ menu: facts.menu, current: '/browse', stars: repo.stars, fixed: false })
+      const filled = fill(popup, 'data-search-list', rows).replace('<div data-search-foot></div>', () => foot)
       const loading = await parts.SearchShelves({ view: { ...view, state: 'loading' } })
 
-      return page(`<div data-setting="dark" style="display:grid;grid-template-columns:340px 1fr;gap:40px;align-items:start">
-        ${col(`
-          ${cell('in the drawer (WornLabel large)', `<div style="width:340px">${cut(drawer, '<button type="button" data-drawer-search')}</div>`)}
-          ${cell('loading', `<div style="width:340px" class="rounded-3xl border border-border bg-glass-panel p-2 shadow-lg">${loading}</div>`)}
-        `)}
-        <div style="display:grid;justify-items:end;gap:8px">
-          ${note('closed: the worn palette, the search’s call, ⌘K, as wide as the panel')}
-          <div style="width:520px;display:flex">${cut(search, PILL)}</div>
+      return page(`<div data-setting="dark" style="display:grid;grid-template-columns:220px 640px;gap:32px;align-items:start">
+        ${cell('loading', `<div class="rounded-3xl border border-border bg-popover p-2 shadow-lg">${loading}</div>`)}
+        <div>
+          ${note('closed: the palette in use, the search and the mode')}
+          ${toolsOf(header)}
+          <div style="height:24px"></div>
           ${note('open, trying a palette on: the foot holds its ttheme use to copy')}
-          <div style="width:520px;height:40px;display:flex;justify-content:flex-end">${expanded(search, '')}</div>
-          ${filled}
+          ${searching(header, '')}${docked(filled, 539, 93)}
         </div>
       </div>`)
     },

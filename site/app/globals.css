@@ -3995,11 +3995,6 @@ scroll-bar[data-orientation='horizontal'] > [data-slot='scroll-ticks'] {
   display: none;
 }
 
-[data-shelf][data-late] > [data-slot='melt-card'] {
-  content-visibility: auto;
-  contain-intrinsic-height: auto calc(var(--spacing) * (9 * var(--rows) + 1) + 18.75px + 15.3px * var(--natives));
-}
-
 [data-shelf][data-folded] > [data-slot='melt-card'] {
   content-visibility: hidden;
   contain-intrinsic-height: calc(var(--tall) - var(--spacing) * 4);

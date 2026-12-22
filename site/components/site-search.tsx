@@ -376,7 +376,7 @@ export function SiteSearch() {
             aria-expanded="false"
             aria-controls={SEARCH_POPUP}
             aria-keyshortcuts="Meta+K Control+K"
-            class="flex h-10 w-full min-w-0 items-center gap-2.5 rounded-full border border-border bg-card pr-2 pl-3.5 text-left shadow-sm transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            class="flex h-10 w-full min-w-0 items-center gap-2.5 rounded-full border border-border bg-card pr-2 pl-3.5 text-left shadow-sm transition-colors outline-none hover:border-input hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <WornLabel />
             <ShortcutKbd letter="k" class="flex-none header-search:hidden" />

@@ -76,6 +76,9 @@ interface Summary {
   parts: [string, string[]][]
 }
 
+const VERSION = /^\d+\.\d+\.\d+$/
+const CANARY = /^\d+\.\d+\.\d+-canary\.\d+$/
+
 const bullet = (line: string): boolean => line.startsWith('- ')
 
 const fail = (message: string): never => {
@@ -200,6 +203,21 @@ const notes = (version: string): string => {
   return `${[block(own.preamble).replace(/^### /, '## '), ...parts].join('\n\n')}\n`
 }
 
+const canary = (version: string): string => {
+  const all = sections(readFileSync(CHANGELOG, 'utf8'))
+  const lines = all.get('Unreleased') ?? []
+
+  if (!lines.some(bullet)) return ''
+  const repo = `${env('GITHUB_SERVER_URL')}/${env('GITHUB_REPOSITORY')}`
+  const stable = [...all.keys()].find((key) => VERSION.test(key)) ?? fail('CHANGELOG.md has no released version')
+
+  return `${[
+    `What \`main\` holds on top of v${stable}, before its release. Try it with \`npx ttheme@${version} init\`.`,
+    block(lines),
+    `**Full Changelog**: ${repo}/compare/v${stable}...v${version}`,
+  ].join('\n\n')}\n`
+}
+
 const check = (): void => {
   const lines = sections(readFileSync(CHANGELOG, 'utf8')).get('Unreleased') ?? []
 
@@ -231,8 +249,6 @@ const cut = (version: string): void => {
   writeFileSync(CHANGELOG, lines.join('\n'))
 }
 
-const VERSION = /^\d+\.\d+\.\d+$/
-
 const [arg, version] = process.argv.slice(2)
 
 if (arg === 'check') {
@@ -241,8 +257,10 @@ if (arg === 'check') {
   cut(version)
 } else if (arg && VERSION.test(arg)) {
   process.stdout.write(notes(arg))
+} else if (arg && CANARY.test(arg)) {
+  process.stdout.write(canary(arg))
 } else {
   fail(
-    'usage: bun tests/notes.ts check | cut <x.y.z> | <x.y.z> — checks the release summary atop ## Unreleased, turns ## Unreleased into the version with its headline escaped into Markdown, or prints the GitHub release notes of a version from CHANGELOG.md',
+    'usage: bun tests/notes.ts check | cut <x.y.z> | <x.y.z[-canary.N]> — checks the release summary atop ## Unreleased, turns ## Unreleased into the version with its headline escaped into Markdown, or prints the GitHub release notes of a version from CHANGELOG.md, which for a canary is ## Unreleased, and nothing when that is empty',
   )
 }

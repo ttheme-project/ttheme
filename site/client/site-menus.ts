@@ -10,6 +10,7 @@ import type { Theme } from '@/lib/themes'
 import { WEAR_EVENT } from '@/lib/wear'
 import { workPath } from '@/lib/works'
 import { ago } from '../../src/core/text.ts'
+import { dockAll } from './dock'
 import { swap } from './dom'
 import { afterPaint } from './palettes'
 import { heldIndex, searchIndex } from './search-index'
@@ -57,12 +58,17 @@ function isOpen(popup: HTMLElement | null): boolean {
   return popup?.matches(':popover-open') ?? false
 }
 
+function hang(popup: HTMLElement) {
+  show(popup, 'trigger-hover')
+  dockAll()
+}
+
 function swapTo(popup: HTMLElement, last: HTMLElement) {
   const from = last.offsetHeight
   const swapped = [last, popup]
 
   for (const one of swapped) one.dataset.swap = ''
-  show(popup, 'trigger-hover')
+  hang(popup)
   popup.style.setProperty('--grown-from', String(Math.min(1, from / Math.max(1, popup.offsetHeight))))
   window.setTimeout(() => {
     for (const one of swapped) delete one.dataset.swap
@@ -70,6 +76,8 @@ function swapTo(popup: HTMLElement, last: HTMLElement) {
 }
 
 type Point = readonly [number, number]
+
+const AWAY: Point = [-1, -1]
 
 function crosses([x, y]: Point, [xi, yi]: Point, [xj, yj]: Point): boolean {
   return yi >= y !== yj >= y && x <= ((xj - xi) * (y - yi)) / (yj - yi) + xi
@@ -122,8 +130,6 @@ interface Wait {
 }
 
 interface Aim {
-  popup: HTMLElement
-  item: HTMLElement
   from: Point
   last: { x: number; y: number; at: number } | null
   timer: number
@@ -140,19 +146,12 @@ class SiteMenus extends HTMLElement {
   #pinned: HTMLElement | null = null
   #aim: Aim | null = null
   #blocked: Block | null = null
+  #pointer = AWAY
 
   #moved = (event: PointerEvent) => {
-    if (event.pointerType !== 'mouse') return
-    const popup = popupOf(event.target)
+    const popup = event.pointerType === 'mouse' ? popupOf(event.target) : null
 
-    if (!popup || (this.#wait?.to === 'open' && this.#wait.popup === popup)) return
-    this.#settle()
-
-    if (isOpen(popup) || isOpen(document.getElementById(SEARCH_POPUP))) return
-    const last = this.#pinned === null ? this.#open() : null
-
-    if (last) swapTo(popup, last)
-    else this.#wait = { to: 'open', popup, timer: window.setTimeout(() => this.#waited(), OPEN_MS) }
+    if (popup) this.#reach(popup)
   }
 
   #out = (event: PointerEvent) => {
@@ -160,10 +159,9 @@ class SiteMenus extends HTMLElement {
     const from = popupOf(event.target)
 
     if (from && from === popupOf(event.relatedTarget)) return
-    const item = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-menu-item]') : null
 
-    if (from && item && from === this.#blocked?.popup && isOpen(from)) {
-      if (!(event.relatedTarget instanceof Node && from.contains(event.relatedTarget))) this.#aimFrom(from, item, event)
+    if (from && from === this.#blocked?.popup && isOpen(from)) {
+      if (!(event.relatedTarget instanceof Node && from.contains(event.relatedTarget))) this.#aimFrom(event)
 
       return
     }
@@ -171,19 +169,24 @@ class SiteMenus extends HTMLElement {
     this.#later()
   }
 
-  #aiming = (event: PointerEvent) => {
-    const aim = this.#aim
+  #tracked = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse') return
+    this.#pointer = [event.clientX, event.clientY]
+    const blocked = this.#blocked
 
-    if (!aim || event.pointerType !== 'mouse') return
-    const target = event.target
+    if (!blocked) return
+    const under = document.elementFromPoint(...this.#pointer)
 
-    if (target instanceof Node && (aim.item.contains(target) || aim.popup.contains(target))) {
-      this.#stopAim()
+    if (blocked.item.contains(under) || blocked.popup.contains(under)) this.#stopAim()
+    else if (this.#aim) this.#judge(this.#pointer, true)
+    else this.#aimFrom(event)
+  }
 
-      return
-    }
+  #gone = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse') return
+    this.#pointer = AWAY
 
-    this.#judge([event.clientX, event.clientY], true)
+    if (this.#blocked) this.#release()
   }
 
   #press = (event: MouseEvent) => {
@@ -211,7 +214,6 @@ class SiteMenus extends HTMLElement {
     if (event.pointerType !== 'mouse') return
 
     if (this.#wait?.to === 'close') this.#settle()
-    this.#stopAim()
     this.#unblock()
   }
 
@@ -230,8 +232,6 @@ class SiteMenus extends HTMLElement {
 
     if (open && reason === 'trigger-hover') this.#block(popup)
     else if (open || this.#blocked?.popup === popup) this.#unblock()
-
-    if (!open && this.#aim?.popup === popup) this.#stopAim()
 
     if (open && popup.id === MENUS.builder) this.#drafts()
   }
@@ -264,6 +264,8 @@ class SiteMenus extends HTMLElement {
     this.addEventListener('pointermove', this.#moved)
     this.addEventListener('pointerout', this.#out)
     this.addEventListener('click', this.#press)
+    document.addEventListener('pointermove', this.#tracked)
+    document.documentElement.addEventListener('pointerleave', this.#gone)
     document.addEventListener('openchange', this.#changed)
     document.addEventListener(WEAR_EVENT, this.#wore)
     drawerOf()?.addEventListener('click', this.#drawerPress)
@@ -283,6 +285,8 @@ class SiteMenus extends HTMLElement {
     this.removeEventListener('pointermove', this.#moved)
     this.removeEventListener('pointerout', this.#out)
     this.removeEventListener('click', this.#press)
+    document.removeEventListener('pointermove', this.#tracked)
+    document.documentElement.removeEventListener('pointerleave', this.#gone)
     document.removeEventListener('openchange', this.#changed)
     document.removeEventListener(WEAR_EVENT, this.#wore)
     drawerOf()?.removeEventListener('click', this.#drawerPress)
@@ -295,7 +299,6 @@ class SiteMenus extends HTMLElement {
     }
 
     this.#settle()
-    this.#stopAim()
     this.#unblock()
   }
 
@@ -323,8 +326,22 @@ class SiteMenus extends HTMLElement {
     this.#wait = null
     const { popup } = wait
 
-    if (wait.to === 'open') show(popup, 'trigger-hover')
+    const under = wait.to === 'close' ? popupOf(document.elementFromPoint(...this.#pointer)) : null
+
+    if (wait.to === 'open') hang(popup)
+    else if (under) this.#reach(under)
     else if (this.#pinned !== popup && !popup.matches(':hover') && !this.querySelector(':hover')) hide(popup, 'none')
+  }
+
+  #reach(popup: HTMLElement) {
+    if (this.#wait?.to === 'open' && this.#wait.popup === popup) return
+    this.#settle()
+
+    if (isOpen(popup) || isOpen(document.getElementById(SEARCH_POPUP))) return
+    const last = this.#pinned === null ? this.#open() : null
+
+    if (last) swapTo(popup, last)
+    else this.#wait = { to: 'open', popup, timer: window.setTimeout(() => this.#waited(), OPEN_MS) }
   }
 
   #later() {
@@ -335,21 +352,21 @@ class SiteMenus extends HTMLElement {
     this.#wait = { to: 'close', popup, timer: window.setTimeout(() => this.#waited(), CLOSE_MS) }
   }
 
-  #aimFrom(popup: HTMLElement, item: HTMLElement, event: PointerEvent) {
+  #aimFrom({ clientX, clientY }: PointerEvent) {
     this.#settle()
     this.#stopAim()
-    this.#aim = { popup, item, from: [event.clientX, event.clientY], last: null, timer: 0 }
-    document.addEventListener('pointermove', this.#aiming)
-    this.#judge([event.clientX, event.clientY], false)
+    this.#aim = { from: [clientX, clientY], last: null, timer: 0 }
+    this.#judge([clientX, clientY], false)
   }
 
   #judge(at: Point, moving: boolean) {
     const aim = this.#aim
+    const blocked = this.#blocked
 
-    if (!aim) return
+    if (!aim || !blocked) return
     window.clearTimeout(aim.timer)
-    const item = aim.item.getBoundingClientRect()
-    const panel = aim.popup.getBoundingClientRect()
+    const item = blocked.item.getBoundingClientRect()
+    const panel = blocked.popup.getBoundingClientRect()
 
     if (aim.from[1] <= item.top + 1) {
       this.#release()
@@ -380,15 +397,12 @@ class SiteMenus extends HTMLElement {
   }
 
   #release() {
-    this.#stopAim()
     this.#unblock()
     this.#later()
   }
 
   #stopAim() {
-    if (!this.#aim) return
-    window.clearTimeout(this.#aim.timer)
-    document.removeEventListener('pointermove', this.#aiming)
+    window.clearTimeout(this.#aim?.timer)
     this.#aim = null
   }
 
@@ -405,6 +419,7 @@ class SiteMenus extends HTMLElement {
 
   #unblock() {
     const blocked = this.#blocked
+    this.#stopAim()
 
     if (!blocked) return
     blocked.nav.style.removeProperty('pointer-events')

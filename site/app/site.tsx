@@ -13,8 +13,11 @@ import { CREDITS_PATH } from '@/lib/art'
 import { RESTORE_SCRIPT } from '@/lib/builder'
 import { builderData, starts } from '@/lib/builder-page'
 import { fallback, gate, themes } from '@/lib/builtin'
+import { FIXED, RETRY } from '@/lib/caching'
 import { cardAlt, cardPng } from '@/lib/card'
 import { CATEGORIES, categoriesFrom, categoryPath } from '@/lib/categories'
+import { changedAt } from '@/lib/changed'
+import { copiesOf } from '@/lib/copies'
 import { creditsOf } from '@/lib/credits'
 import { DOC_PAGES, docAt, DOCS_PATH, menuDocs } from '@/lib/docs'
 import type { Facts, Repo } from '@/lib/facts'
@@ -30,14 +33,14 @@ import {
 } from '@/lib/gallery'
 import { artFor, placesFoundFor } from '@/lib/key-art'
 import { castOf, stickerSet, stickerSizes } from '@/lib/lead-cast'
-import { homeMarkdown, LLMS_FULL_PATH, LLMS_PATH, llmsFullText, llmsText, markdownPath, pageMarkdown } from '@/lib/llms'
+import { LLMS_FULL_PATH, llmsFullText, llmsText } from '@/lib/llms'
 import { castNamed, foundPage, lookUp, prime } from '@/lib/lookup'
 import { marketplaces } from '@/lib/marketplaces'
 import { menuCovers, menuPlaces, menuWork, releaseUrl } from '@/lib/menu'
 import { CAST_FILE, type CastAnswer, MOST_ASKED, NAMES_PATH, type NamesAnswer } from '@/lib/names'
 import { SEARCH_PATH, type SearchIndex } from '@/lib/search'
 import { searchPalette } from '@/lib/search-data'
-import { crumbs, ORIGIN, ROBOTS, siteGraph, sitemapXml } from '@/lib/seo'
+import { AGENT_SEARCH_PATH, article, crumbs, LLMS_PATH, ROBOTS, siteGraph, sitemapXml } from '@/lib/seo'
 import { readShared, type Shared } from '@/lib/share'
 import { shotCard } from '@/lib/shot-card'
 import { faviconIco, touchIconPng } from '@/lib/tab-icon'
@@ -66,6 +69,7 @@ import { ansiStyle, byWork, leadOf, leadsOf, WORK_PATH, workEntries, workPath } 
 import repo from '@/repo.json' with { type: 'json' }
 import pkg from '../../package.json' with { type: 'json' }
 import { type Page, page } from './document'
+import { markdownCopies, refused } from './markdown'
 
 const CONTRIBUTORS: readonly Credited[] = listed
 
@@ -74,8 +78,6 @@ const known = {
   repo: repo as Repo | null,
 }
 
-const FIXED = 'public, max-age=0, s-maxage=31536000'
-const RETRY = 'public, max-age=0, s-maxage=60'
 const DAILY = 'public, max-age=0, s-maxage=86400, stale-while-revalidate=604800'
 const WEEKLY = 'public, max-age=600, s-maxage=604800, stale-while-revalidate=604800'
 
@@ -108,16 +110,6 @@ function png(bytes: Buffer): Response {
 
 function text(body: string, type: string): Response {
   return new Response(body, { headers: { 'content-type': `${type}; charset=utf-8` } })
-}
-
-function markdown(path: string, body: string): Response {
-  return new Response(body, {
-    headers: {
-      'content-type': 'text/markdown; charset=utf-8',
-      'cache-control': FIXED,
-      link: `<${ORIGIN}${path}>; rel="canonical"`,
-    },
-  })
 }
 
 function gone(reason: string): Response {
@@ -221,6 +213,8 @@ const searchIndex: SearchIndex = {
     text: [shelf.id, shelf.repo, shelf.about].join(' ').toLowerCase(),
   })),
 }
+
+const copies = markdownCopies(() => copiesOf({ entries, works, shelves: listings, categories: heldCategories, gate }))
 
 type Stock = {
   marketplace: Marketplace | null
@@ -409,6 +403,11 @@ export const site = new Elysia({ name: 'site' })
       <Missing title="Something went wrong" text="Try again in a moment." facts={facts} />,
     )
   })
+  .wrap(
+    (handle) =>
+      async (request, ...rest) =>
+        copies.answer(request) ?? copies.orLost(request, await handle(request, ...rest)),
+  )
   .macro({
     fixed: {
       afterHandle({ set }) {
@@ -558,33 +557,27 @@ export const site = new Elysia({ name: 'site' })
       {
         ...docsMeta(),
         path: DOCS_PATH,
-        markdown: markdownPath(DOCS_PATH),
         ...CARD,
         ld: [crumbs(DOCS_TRAIL)],
         cache: FIXED,
       },
-      <DocsIndex facts={facts} />,
+      <DocsIndex markdown={copies.textOf(DOCS_PATH)} facts={facts} />,
     ),
   )
-  .get(markdownPath(DOCS_PATH), () => markdown(DOCS_PATH, homeMarkdown()))
   .get(`${DOCS_PATH}/:group/:slug`, ({ params }) => {
-    const copy = params.slug.endsWith('.md')
-    const doc = docAt(params.group, copy ? params.slug.slice(0, -'.md'.length) : params.slug)
+    const doc = docAt(params.group, params.slug)
 
     if (!doc) throw new NotFound()
-
-    if (copy) return markdown(doc.path, pageMarkdown(doc))
 
     return page(
       {
         ...docMeta(doc.title, doc.group.title, doc.description),
         path: doc.path,
-        markdown: markdownPath(doc.path),
         ...CARD,
-        ld: [crumbs([...DOCS_TRAIL, { name: doc.title, path: doc.path }])],
+        ld: [crumbs([...DOCS_TRAIL, { name: doc.title, path: doc.path }]), article(doc, changedAt(doc.path))],
         cache: FIXED,
       },
-      <DocsPage page={doc} facts={facts} icons={assets.terminals} />,
+      <DocsPage page={doc} markdown={copies.textOf(doc.path)} facts={facts} icons={assets.terminals} />,
     )
   })
   .get(
@@ -702,6 +695,9 @@ export const site = new Elysia({ name: 'site' })
   .get('/apple-touch-icon.png', { fixed: true }, () => png(touchIconPng(fallback)))
   .get('/favicon.ico', { fixed: true }, () => image(faviconIco(fallback), 'image/x-icon'))
   .get('/robots.txt', { fixed: true }, () => text(ROBOTS, 'text/plain'))
-  .get('/sitemap.xml', { fixed: true }, () => text(sitemapXml(PRERENDERED), 'application/xml'))
+  .get('/sitemap.xml', { fixed: true }, () => text(sitemapXml(PRERENDERED, changedAt), 'application/xml'))
   .get(LLMS_PATH, { fixed: true }, () => text(llmsText(), 'text/plain'))
   .get(LLMS_FULL_PATH, { fixed: true }, () => text(llmsFullText(), 'text/plain'))
+  .get(AGENT_SEARCH_PATH, ({ query }) => copies.search(String(query.q ?? '')))
+  .query(AGENT_SEARCH_PATH, { parse: 'none' }, ({ request }) => copies.query(request))
+  .all(AGENT_SEARCH_PATH, () => refused('Ask with GET, HEAD or QUERY.', 405, { allow: 'GET, HEAD, QUERY' }))

@@ -1,5 +1,5 @@
 import type { FoundWork } from '@/lib/found'
-import { type Marketplace, shortName, type Theme, type WorkRef } from '@/lib/themes'
+import { addCommand, type Marketplace, type Theme, type WorkRef } from '@/lib/themes'
 import { capitalize } from '@/lib/utils'
 import { TERMINALS } from '../../src/core/terminals.ts'
 
@@ -45,7 +45,8 @@ export function docMeta(title: string, group: string, description: string): Meta
 export function creditsMeta(): Meta {
   return {
     title: 'Credits — where the pictures come from | ttheme',
-    description: 'Where the key art and the character pictures on ttheme.dev come from: TMDB and AniList.',
+    description:
+      'Where the key art, the character pictures and the stickers on ttheme.dev come from, and the artists who drew them.',
   }
 }
 
@@ -104,7 +105,7 @@ export function paletteMeta(theme: Theme): Meta {
 
   return {
     title: `${name} terminal theme${work ? ` — ${work.name}` : ''} | ttheme`,
-    description: `${name} — ${work ? `${work.name} ` : ''}color scheme for your terminal: ${background} background, ${foreground} text, 16 ANSI colors. Install with ttheme use ${shortName(theme.id)}.`,
+    description: `${name} — ${work ? `${work.name} ` : ''}color scheme for your terminal: ${background} background, ${foreground} text, 16 ANSI colors. Install with ${addCommand(theme)}.`,
   }
 }
 

@@ -1,5 +1,5 @@
-import { Check, Copy, Link } from 'lucide'
-import { Button, LinkButton } from '@/components/ui/button'
+import { Copy, Link } from 'lucide'
+import { LinkButton } from '@/components/ui/button'
 import { DialogTrigger } from '@/components/ui/dialog'
 import { Popover } from '@/components/ui/popover'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -8,6 +8,7 @@ import { markColors } from '@/lib/marks'
 import type { Shared } from '@/lib/share'
 import { pinned } from '@/lib/themes'
 import { CommandRow, InitRow } from './command-row'
+import { CopyButton } from './copy-button'
 import { PaletteMark } from './palette-mark'
 import { SectionLabel } from './palette-parts'
 
@@ -110,16 +111,12 @@ export function LinkSection({ shared }: { shared: Shared }) {
         {code}
       </code>
       <div class="flex flex-wrap gap-1.5">
-        <Button variant="outline" size="sm" class="group/copy" data-copy={code} data-copy-hold="1200">
-          <Icon node={Copy} class="group-data-copied/copy:hidden" />
-          <Icon node={Check} class="hidden group-data-copied/copy:block" />
+        <CopyButton text={code} icon={Copy}>
           Copy code
-        </Button>
-        <Button variant="outline" size="sm" class="group/copy" data-copy={link} data-copy-hold="1200">
-          <Icon node={Link} class="group-data-copied/copy:hidden" />
-          <Icon node={Check} class="hidden group-data-copied/copy:block" />
+        </CopyButton>
+        <CopyButton text={link} icon={Link}>
           Copy link
-        </Button>
+        </CopyButton>
       </div>
       <Installs shared={shared} />
     </div>

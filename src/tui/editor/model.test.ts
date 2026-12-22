@@ -320,7 +320,7 @@ test('Apply and Reset sit in the Colors panel, and the top bar gives up the coun
   const top = (cols: number) => shown(cols)[0] ?? ''
 
   for (const cols of [96, 100, 112, 120, 140, 200]) {
-    assert.ok(shown(cols).some((line) => /^│ +\[Apply\](?: s)? {2}Reset/.test(line)))
+    assert.ok(shown(cols).some((line) => /^│.*\bApply\b.*\bReset\b/.test(line)))
     assert.doesNotMatch(top(cols), /Reset|Apply|Save/)
   }
 

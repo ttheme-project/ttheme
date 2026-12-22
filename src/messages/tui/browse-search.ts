@@ -31,7 +31,7 @@ export function back(): string {
 }
 
 export function backLabel(): string {
-  return '← Back'
+  return 'Back'
 }
 
 export function backAbout(): string {

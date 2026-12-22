@@ -575,14 +575,16 @@ __tt_pv_te_searchrow() {
 }
 
 __tt_pv_te_pill() {
-  local z=$TTHEME_SGR[reset] b=$TTHEME_SGR[bold]
-  (( color )) || z= b=
+  local z=$TTHEME_SGR[reset] face=chip
+  (( color )) || z=
   if (( $1 )); then
     (( color )) && out+=$ac$TTHEME_MARKS[focus]$z" "$pl" $3 "$z || out+="$TTHEME_MARKS[focus] [$3]"
-  elif (( color )) && [[ $mhov == "$2" ]]; then
-    out+="  "$TTHEME_SGR[chip]" $3 "$TTHEME_SGR[/chip]
+  elif (( color )); then
+    [[ $mhov == "$2" ]] && face=hot
+    [[ $mhov == "$2" && $mhp == 1 ]] && face=pill
+    out+="  "$TTHEME_SGR[$face]" $3 "$TTHEME_SGR[/$face]
   else
-    (( color )) && out+="  "$b" $3 "$z || out+="   $3 "
+    out+="   $3 "
   fi
 }
 

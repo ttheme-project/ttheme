@@ -7,14 +7,6 @@ import { cap } from './keycaps.ts'
 import { FG_RESET, MARKS, type Paint } from './style.ts'
 import { keyZone } from './zones.ts'
 
-export function tabOf(p: Paint, label: string, on: boolean, mark: (text: string) => string = (text) => text): string {
-  if (!p.color) {
-    return mark(on ? `[${label}]` : ` ${label} `)
-  }
-
-  return mark(on ? p.pill(` ${label} `) : p.dim(` ${label} `))
-}
-
 export function markOf(p: Paint, inks?: readonly Hex[]): string {
   const [mouth, , front] = inks ?? []
 

@@ -231,28 +231,29 @@ __tt_key() {
 }
 
 __tt_unpin_block() {
-  local b=$TTHEME_SGR[bold] d=$TTHEME_SGR[dim] z=$TTHEME_SGR[reset] on=$TTHEME_SGR[pill] bar plain keys top k home=${HOME:a} here=${PWD:a} htip="" REPLY
+  local b=$TTHEME_SGR[bold] d=$TTHEME_SGR[dim] z=$TTHEME_SGR[reset] bar key label top k home=${HOME:a} here=${PWD:a} htip="" REPLY
   local -A own=() below=() parent=() mark=() tstrip=()
   local -a roots=() lp=() lpw=() ll=() lat=() lpal=() lnote=() lflag=() reply gone=(${(f)drops[$1]})
   local -i i width=$(( (COLUMNS > 0 ? COLUMNS : 80) - 1 )) room=$(( (LINES > 0 ? LINES : 24) - 3 ))
-  (( color )) || b= d= z= on=
+  (( color )) || b= d= z=
   if (( color )); then
-    bar=$TTHEME_SGR[pill]" UNPIN "$TTHEME_SGR[reset]" " plain="  UNPIN  "
+    bar=$TTHEME_SGR[pill]" UNPIN "$TTHEME_SGR[reset]" "
   else
-    bar="[UNPIN]" plain=$bar
+    bar="[UNPIN]"
   fi
-  local -a names=()
+  local -a names=() hints=()
   local -i tx=0
   for (( i = 1; i <= ${#lab}; i++ )); do
-    plain+=" ${lab[i]}"
     names+=("${${lab[i]# }% }")
     (( i < $1 )) && (( tx += ${(m)#names[i]} + 2 ))
   done
   __tt_track $1 $tx $(( ${(m)#names[$1]} + 2 )) $names
   bar+=" "$REPLY
-  __tt_capped "←→ choose   enter unpin   esc keep"
-  keys=$REPLY
-  (( ${(m)#plain} + 3 + ${(m)#keys} <= width )) && bar+="   "$d$keys$z
+  for key label in "←→" choose enter unpin esc keep; do
+    __tt_cap $key
+    hints+=("$b$REPLY$z $d$label$z")
+  done
+  __tt_clip "$bar   ${(j:   :)hints}" $width && bar+="   ${(j:   :)hints}"
   __tt_clip "$bar" $width
   bar=$REPLY
   for k in $gone; do

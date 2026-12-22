@@ -37,21 +37,25 @@ jobs:
         with:
           save: true
       - id: times
-        name: the times the merge queue recorded for this commit
+        name: the times the merge queue recorded for the newest commit of this push that has any
         env:
+          BEFORE: ${{ github.event.before }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=merge_group&status=success" --jq '.workflow_runs[0].id // empty')
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?event=merge_group&status=success&per_page=100" --jq '.workflow_runs[] | "\(.head_sha) \(.id)"')
           mkdir -p ~/times
-          for name in parity tests; do
-            if [ -n "$run" ] && gh run download "$run" -R "$GITHUB_REPOSITORY" --pattern "$name-times-*" --dir "$RUNNER_TEMP/$name"; then
-              cat "$RUNNER_TEMP/$name"/*/*.tsv | sort > ~/times/"$name".tsv
-              echo "times: $(wc -l < ~/times/"$name".tsv) $name times from run $run"
+          for sha in $(git rev-list "$BEFORE..$GITHUB_SHA"); do
+            run=$(awk -v sha="$sha" '$1 == sha { print $2; exit }' <<< "$runs")
+            if [ -n "$run" ] && gh run download "$run" -R "$GITHUB_REPOSITORY" --pattern '*-times-*' --dir "$RUNNER_TEMP/times"; then
+              for name in parity tests; do
+                cat "$RUNNER_TEMP/times/$name"-times-*/*.tsv | sort > ~/times/"$name".tsv
+                echo "times: $(wc -l < ~/times/"$name".tsv) $name times from run $run of $sha"
+              done
               echo found=true >> "$GITHUB_OUTPUT"
-            else
-              echo "times: no merge queue run of $GITHUB_SHA left $name times"
+              exit 0
             fi
           done
+          echo "times: no merge queue run of this push left any"
       - if: steps.times.outputs.found == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

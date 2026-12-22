@@ -1,5 +1,5 @@
 name: lane
-description: What this run has to check. checked for a release tag whose commit passed the merge queue, site for a merge queue entry that changes only what tests/lane.sh leaves out, all otherwise.
+description: What this run has to check. checked for a release tag whose commit passed the merge queue, site for a merge queue entry that changes only what the tests/lane.sh of its base leaves out, all otherwise.
 outputs:
   lane:
     description: checked, site or all
@@ -19,7 +19,7 @@ runs:
         }
         if checked; then
           echo lane=checked >> "$GITHUB_OUTPUT"
-        elif [ -n "$BASE" ] && outside=$(sh tests/lane.sh "$BASE" "$GITHUB_SHA") && [ -z "$outside" ]; then
+        elif [ -n "$BASE" ] && outside=$(git show "$BASE:tests/lane.sh" | sh -s "$BASE" "$GITHUB_SHA") && [ -z "$outside" ]; then
           echo lane=site >> "$GITHUB_OUTPUT"
         else
           echo lane=all >> "$GITHUB_OUTPUT"

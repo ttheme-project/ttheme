@@ -51,7 +51,7 @@ git clone https://github.com/ttheme-project/ttheme
 cd ttheme
 mise install
 bun install
-git config core.hooksPath .githooks   # a push runs the checks CI would
+git config core.hooksPath .githooks   # a push runs mise run ci
 mise run format                       # fixes most of what lint would fail on
 mise run ci                           # what CI runs, but the parity walk
 ```

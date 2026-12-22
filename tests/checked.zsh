@@ -60,7 +60,7 @@ push() {
       return 1
     fi
     if (( $#outside )); then
-      print -u2 "pre-push: mise run ci has not passed on this tree, which changes more than site/, docs/, Markdown and the instruction files, so it runs now, as ci would:"
+      print -u2 "pre-push: mise run ci has not passed on this tree, which changes more than site/, docs/, Markdown and the instruction files, so it runs now. It leaves the parity walk to the merge queue: run mise run parity yourself if this changes what a terminal shows. What changed:"
       listed $outside >&2
       if gate >&2; then
         [[ -r $stamp ]] && checked=$(<$stamp)

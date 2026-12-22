@@ -24,6 +24,7 @@ const NEAR = '200px'
 class PillTrain extends HTMLElement {
   #footer: HTMLElement | null = null
   #near: IntersectionObserver | null = null
+  #sized: ResizeObserver | null = null
   #pills: Pill[] = []
   #at: Point = { x: 0, y: 0 }
   #corner: Point | null = null
@@ -57,7 +58,7 @@ class PillTrain extends HTMLElement {
     if (this.#inside || this.#frame) this.#measure()
   }
 
-  #scrolled = () => {
+  #shifted = () => {
     this.#corner = null
   }
 
@@ -137,7 +138,7 @@ class PillTrain extends HTMLElement {
     this.#footer?.addEventListener('pointermove', this.#move, { passive: true })
     this.#footer?.addEventListener('pointerleave', this.#leave)
     window.addEventListener('resize', this.#resize)
-    window.addEventListener('scroll', this.#scrolled, { capture: true, passive: true })
+    window.addEventListener('scroll', this.#shifted, { capture: true, passive: true })
 
     if (!this.#footer) return
     this.#near = new IntersectionObserver(
@@ -145,15 +146,19 @@ class PillTrain extends HTMLElement {
       { rootMargin: NEAR },
     )
     this.#near.observe(this.#footer)
+    this.#sized = new ResizeObserver(this.#shifted)
+    this.#sized.observe(document.body)
   }
 
   disconnectedCallback() {
     this.#footer?.removeEventListener('pointermove', this.#move)
     this.#footer?.removeEventListener('pointerleave', this.#leave)
     window.removeEventListener('resize', this.#resize)
-    window.removeEventListener('scroll', this.#scrolled, { capture: true })
+    window.removeEventListener('scroll', this.#shifted, { capture: true })
     this.#near?.disconnect()
     this.#near = null
+    this.#sized?.disconnect()
+    this.#sized = null
     cancelAnimationFrame(this.#frame)
     this.#frame = 0
   }

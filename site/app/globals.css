@@ -214,7 +214,6 @@
 @property --cut-to { syntax: '<length>'; inherits: true; initial-value: 0px; }
 @property --grown { syntax: '<number>'; inherits: true; initial-value: 1; }
 @property --lit { syntax: '<number>'; inherits: true; initial-value: 1; }
-@property --seat { syntax: '<number>'; inherits: true; initial-value: 1; }
 @property --run { syntax: '<number>'; inherits: true; initial-value: 1; }
 @property --wipe { syntax: '<number>'; inherits: true; initial-value: 1; }
 
@@ -480,42 +479,40 @@ facet-ground .t2 {
   --gap: 24px;
   --lockup: --theme(--text-display-sm inline);
   --barred: 1;
-  --lit: var(--barred);
-  --seat: var(--barred);
-  --run: var(--barred);
-  --wipe: var(--barred);
+  --lit-time: 0.14s;
+  --seat-time: 0.22s;
+  --run-time: 0.5s;
+  --run-ease: cubic-bezier(0.25, 0.6, 0.3, 1);
+  --wipe-time: 0.2s;
   height: var(--header);
   margin-bottom: calc(var(--spacing) * 8);
-  transition:
-    --lit 0.14s ease-out,
-    --seat 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
-    --run 0.5s cubic-bezier(0.25, 0.6, 0.3, 1),
-    --wipe 0.2s cubic-bezier(0.3, 0.6, 0.4, 1);
 }
 
 :root[data-top]:not([data-bar-was='on'])
   [data-site-header]:not([data-fixed], :has([data-dock]:popover-open, :focus-visible)) {
   --barred: 0;
-  transition:
-    --lit 0.16s ease-out,
-    --seat 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
-    --run 0.18s ease-out,
-    --wipe 0.18s cubic-bezier(0.3, 0.6, 0.4, 1);
+  --lit-time: 0.16s;
+  --seat-time: 0.2s;
+  --run-time: 0.18s;
+  --run-ease: ease-out;
+  --wipe-time: 0.18s;
 }
 
 :root[data-bar-was='off'] [data-site-header] {
   --barred: 0;
 }
 
-:root[data-still] [data-site-header] {
-  transition: none !important;
+:root[data-still] [data-site-header],
+[data-site-header] :is([data-slot='popover'], dialog) {
+  --lit-time: 0s !important;
+  --seat-time: 0s !important;
+  --run-time: 0s !important;
+  --run-ease: linear !important;
+  --wipe-time: 0s !important;
 }
 
 [data-site-header] :is([data-slot='popover'], dialog) {
-  --lit: 1;
-  --seat: 1;
-  --run: 1;
-  --wipe: 1;
+  --barred: 1;
 }
 
 @media (width < 720px) {
@@ -537,8 +534,9 @@ facet-ground .t2 {
   inset: 0 0 auto;
   z-index: -1;
   height: var(--header);
-  opacity: var(--lit);
+  opacity: var(--barred);
   pointer-events: none;
+  transition: opacity var(--lit-time) ease-out;
 }
 
 [data-header-edge='side'] {
@@ -598,17 +596,29 @@ facet-ground .t2 {
 }
 
 nav-notch {
+  --run: var(--barred);
   position: relative;
   z-index: 0;
   display: flex;
   flex: 1 0 auto;
-  transition: --filled 0.16s ease 0.14s;
+  transition:
+    --filled 0.16s ease 0.14s,
+    --run var(--run-time) var(--run-ease);
 }
 
 nav-notch:has([data-popup-open]) {
   --filled: 1;
-  transition-delay: 0s;
-  transition-duration: 0.08s;
+  transition:
+    --filled 0.08s ease,
+    --run var(--run-time) var(--run-ease);
+}
+
+nav-notch[data-live] > :is([data-wordmark], site-menus) {
+  --cut: 0;
+  --cut-from: 0px;
+  --cut-to: 0px;
+  --filled: 0;
+  --run: 1;
 }
 
 [data-site-header][data-mouth] nav-notch {
@@ -635,8 +645,9 @@ nav-notch::after,
 
 nav-notch::before,
 [data-nav] a[aria-current='page'] > [data-nav-label]::before {
-  opacity: var(--lit);
+  opacity: var(--barred);
   background: var(--bg);
+  transition: opacity var(--lit-time) ease-out;
   clip-path: polygon(
     0 0,
     100% 0,
@@ -846,7 +857,8 @@ nav-notch[data-live][data-rest] > [data-nav-tick] {
   flex: 0 1 auto;
   align-self: flex-end;
   min-width: calc(var(--stub) + var(--tab));
-  translate: calc(var(--lift) * (1 - var(--seat))) calc(var(--lift) * (var(--seat) - 1));
+  translate: calc(var(--lift) * (1 - var(--barred))) calc(var(--lift) * (var(--barred) - 1));
+  transition: translate var(--seat-time) cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 [data-tool='worn'] > [data-tool-paint] {
@@ -1182,6 +1194,17 @@ nav-notch[data-live][data-rest] > [data-nav-tick] {
   --grown: 1;
 }
 
+[data-slot='popover'][data-dock] > :is([data-slot='scroll-area'], [data-dock-foot], [data-search-foot]) {
+  --grown: 1;
+  --parted: 1;
+  --turn: 0px;
+  --snip: 0px;
+  --lid: 0px;
+  --floor: 0px;
+  --side: 0px;
+  transition: opacity 0.2s ease-out;
+}
+
 [data-slot='popover'][data-dock][data-starting-style] {
   --grown: 0;
   opacity: 1;
@@ -1189,11 +1212,7 @@ nav-notch[data-live][data-rest] > [data-nav-tick] {
   translate: none;
 }
 
-[data-slot='popover'][data-dock] > * {
-  transition: opacity 0.2s ease-out;
-}
-
-[data-slot='popover'][data-dock]:is([data-starting-style], :not(:popover-open)) > * {
+[data-slot='popover'][data-dock]:is([data-starting-style], :not(:popover-open)) > :is([data-slot='scroll-area'], [data-dock-foot], [data-search-foot]) {
   opacity: 0;
 }
 
@@ -1225,11 +1244,11 @@ nav-notch[data-live][data-rest] > [data-nav-tick] {
 }
 
 :root[data-settling] nav-notch {
-  transition-property: --filled !important;
+  transition-property: --filled, --run !important;
 }
 
-:root[data-settling] [data-site-header] {
-  transition-property: --lit, --seat, --run, --wipe !important;
+:root[data-settling] [data-tool='worn'] {
+  transition-property: translate !important;
 }
 
 [data-slot='popover'][data-dock][data-swap][data-starting-style] {
@@ -1250,12 +1269,15 @@ nav-notch[data-live][data-rest] > [data-nav-tick] {
   [data-face-name],
   [data-find-hint],
   [data-slot='popover'][data-dock],
-  [data-slot='popover'][data-dock] > * {
+  [data-slot='popover'][data-dock] > :is([data-slot='scroll-area'], [data-dock-foot], [data-search-foot]) {
     transition: none;
   }
 
   [data-site-header] {
-    transition: none !important;
+    --lit-time: 0s !important;
+    --seat-time: 0s !important;
+    --run-time: 0s !important;
+    --wipe-time: 0s !important;
   }
 }
 
@@ -1808,6 +1830,7 @@ lead-showcase > [data-site-header] {
 
 @media (width >= 1180px) {
   lead-showcase > [data-site-header] :is([data-tools], [data-header-end]) {
+    --lit: var(--barred);
     --foreground: color-mix(in oklab, var(--ink) calc(var(--lit) * 100%), var(--bg));
     --soft-foreground: color-mix(in oklab, var(--ink-soft) calc(var(--lit) * 100%), var(--bg));
     --muted-foreground: color-mix(
@@ -1816,9 +1839,15 @@ lead-showcase > [data-site-header] {
       color-mix(in oklab, var(--bg) 76%, var(--cu))
     );
     --star: color-mix(in oklab, var(--ink-star) calc(var(--lit) * 100%), var(--bg));
+    transition: --lit var(--lit-time) ease-out;
+  }
+
+  :root[data-settling] lead-showcase > [data-site-header] :is([data-tools], [data-header-end]) {
+    transition-property: --lit !important;
   }
 
   lead-showcase > [data-site-header] [data-face] {
+    --wipe: var(--barred);
     --passed: calc(clamp(0, var(--wipe) * 100 - 28, 1) * 100%);
     --mark0: color-mix(in oklab, var(--bg) var(--passed), var(--cu));
     --mark1: color-mix(in oklab, var(--mark0) 52%, color-mix(in oklab, var(--cu) var(--passed), var(--bg)));
@@ -1828,6 +1857,13 @@ lead-showcase > [data-site-header] {
       color-mix(in oklab, var(--cu), var(--fg) var(--hovered)) calc(var(--wipe) * 100%),
       color-mix(in oklab, var(--bg), var(--fg) var(--hovered)) 0
     );
+    transition:
+      --wipe var(--wipe-time) cubic-bezier(0.3, 0.6, 0.4, 1),
+      background-color 0.15s ease;
+  }
+
+  :root[data-settling] lead-showcase > [data-site-header] [data-face] {
+    transition-property: --wipe !important;
   }
 
   lead-showcase > [data-site-header] [data-face-name] {

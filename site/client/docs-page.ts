@@ -53,7 +53,10 @@ class DocsPage extends HTMLElement {
       if (back) back.hidden = still
 
       if (!nav || bottom === undefined) return
-      this.style.setProperty('--docs-room', `${Math.max(0, Math.floor(bottom - top))}px`)
+      const room = `${Math.min(window.innerHeight, Math.max(0, Math.floor(bottom - top)))}px`
+
+      for (const column of [nav, this.querySelector<HTMLElement>('[data-docs-toc]')])
+        column?.style.setProperty('--docs-room', room)
     })
   }
 

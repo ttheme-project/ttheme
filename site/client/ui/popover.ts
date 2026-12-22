@@ -315,3 +315,9 @@ window.addEventListener('resize', () => {
 })
 
 window.addEventListener('scroll', scrolled, { capture: true, passive: true })
+
+if (CSS.supports('selector(:popover-open)')) {
+  for (const popup of document.querySelectorAll<HTMLElement>('[data-slot="popover"]:popover-open')) opened.add(popup)
+
+  if (opened.size > 0) follow()
+}

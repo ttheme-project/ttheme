@@ -36,6 +36,8 @@ const KEYS = new Map<string, Key>([
 
 const TABS = ['1', '2', '3']
 
+const OVER_PAGE = '[data-dock]:popover-open, dialog[open]'
+
 function stopOf(value: string | undefined): Stop | undefined {
   return STOPS.find((stop) => stop === value)
 }
@@ -87,6 +89,16 @@ class FeatureTour extends HTMLElement {
     else if (hit.dataset.to) this.#paint(moved(this.#state, hit.dataset.to, this.#data), false)
   }
 
+  #coach = () => {
+    const coach = this.querySelector<HTMLElement>(`#${TOUR_COACH}`)
+
+    if (!coach) return
+    const open = coach.matches(':popover-open')
+
+    if (!this.#seen && open) coach.hidePopover()
+    else if (this.#seen && this.#settled && !open && !document.querySelector(OVER_PAGE)) coach.showPopover()
+  }
+
   #keydown = (event: KeyboardEvent) => {
     if (!(event.target as Element).closest('[data-tour-body]') || !this.#state) return
 
@@ -121,6 +133,8 @@ class FeatureTour extends HTMLElement {
     this.addEventListener('change', this.#change)
     this.addEventListener('click', this.#click)
     this.addEventListener('keydown', this.#keydown)
+    document.addEventListener('toggle', this.#coach, true)
+    document.addEventListener('close', this.#coach, true)
     this.#view = new IntersectionObserver(
       ([entry]) => {
         this.#seen = (entry?.intersectionRatio ?? 0) >= 0.5
@@ -139,6 +153,8 @@ class FeatureTour extends HTMLElement {
     this.removeEventListener('change', this.#change)
     this.removeEventListener('click', this.#click)
     this.removeEventListener('keydown', this.#keydown)
+    document.removeEventListener('toggle', this.#coach, true)
+    document.removeEventListener('close', this.#coach, true)
     this.#view?.disconnect()
   }
 
@@ -236,16 +252,6 @@ class FeatureTour extends HTMLElement {
       this.#settled = true
       this.#coach()
     })
-  }
-
-  #coach() {
-    const coach = this.querySelector<HTMLElement>(`#${TOUR_COACH}`)
-
-    if (!coach) return
-    const open = coach.matches(':popover-open')
-
-    if (this.#seen && this.#settled && !open) coach.showPopover()
-    else if (!this.#seen && open) coach.hidePopover()
   }
 }
 

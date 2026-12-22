@@ -1,5 +1,6 @@
 import { LABEL, SHOW_EVENT, type Shown } from '@/lib/wear'
 import { reducedMotion } from './dom'
+import { slot } from './settling'
 
 const STRETCH: KeyframeEffectOptions = { duration: 340, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }
 
@@ -84,14 +85,11 @@ function pin(face: HTMLElement, look: Map<string, string>) {
 function sweep(event: Event) {
   const { vars, instant } = (event as CustomEvent<Shown>).detail
   const face = part('[data-face]')
-  const root = document.documentElement
 
   if (!face || instant || reducedMotion()) return
   const goal = new Map(vars)
 
-  const old = new Map(
-    LOOK.map((name) => [name, face.style.getPropertyValue(name) || root.style.getPropertyValue(name)]),
-  )
+  const old = new Map(LOOK.map((name) => [name, face.style.getPropertyValue(name) || slot(name)]))
 
   if (old.get(LABEL) === goal.get(LABEL)) {
     face.removeAttribute('style')

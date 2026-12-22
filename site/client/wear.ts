@@ -4,6 +4,7 @@ import { inMode, type Shade, type Theme } from '@/lib/themes'
 import {
   LABEL,
   MARKS,
+  OWN,
   SHOW_EVENT,
   type Shown,
   SIGNS,
@@ -19,6 +20,7 @@ import {
 } from '@/lib/wear'
 import { reducedMotion } from './dom'
 import { mode, setting, store, watch } from './mode'
+import { partsInSight, settled, settling, slot, wakeAll } from './settling'
 import { respeculate } from './speculation'
 
 type Rgb = [number, number, number]
@@ -32,6 +34,10 @@ interface Fade {
   goal: Vars
   painted: Map<string, Rgb>
 }
+
+const root = document.documentElement
+
+const { body } = document
 
 const chrome = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
 
@@ -132,29 +138,30 @@ function same(slots: Vars, other: Vars): boolean {
   )
 }
 
-function settle(root: HTMLElement) {
+function settle() {
   fading?.clock.cancel()
   fading = null
-  delete root.dataset.settling
+  settled()
 }
 
-function badge(root: HTMLElement) {
+function badge() {
   if (!icon) return
-  const value = (name: string) => root.style.getPropertyValue(name)
-  const href = wearIcon(value('--bg'), value('--fg'), MARKS.map(value))
+  const href = wearIcon(slot('--bg'), slot('--fg'), MARKS.map(slot))
 
   if (icon.getAttribute('href') !== href) icon.href = href
 }
 
-function fade(root: HTMLElement, slots: Vars) {
+function changes(slots: Vars): boolean {
+  return fading ? !same(slots, fading.goal) : slots.some(([name, color]) => slot(name) !== color)
+}
+
+function fade(slots: Vars) {
   const was = fading
 
-  if (was ? same(slots, was.goal) : slots.every(([slot, color]) => root.style.getPropertyValue(slot) === color)) return
+  const fades = slots.map(([name, color]) => {
+    const worn = slot(name)
 
-  const fades = slots.map(([slot, color]) => {
-    const worn = root.style.getPropertyValue(slot)
-
-    return { slot, from: was?.painted.get(slot) ?? rgb(COLOR.test(worn) ? worn : color), to: rgb(color) }
+    return { name, from: was?.painted.get(name) ?? rgb(COLOR.test(worn) ? worn : color), to: rgb(color) }
   })
 
   const timing = new KeyframeEffect(null, null, reducedMotion() ? { duration: 0 } : FADE)
@@ -165,54 +172,52 @@ function fade(root: HTMLElement, slots: Vars) {
     if (fading !== mine) return
     const progress = clock.playState === 'finished' ? 1 : (timing.getComputedTiming().progress ?? 0)
 
-    for (const { slot, from, to } of fades) {
+    for (const { name, from, to } of fades) {
       const color = mix(from, to, progress)
-      mine.painted.set(slot, color)
-      root.style.setProperty(slot, hex(color))
+      mine.painted.set(name, color)
+      body.style.setProperty(name, hex(color))
     }
 
-    chrome?.setAttribute('content', root.style.getPropertyValue('--bg'))
-    requestAnimationFrame(progress < 1 ? step : settled)
+    chrome?.setAttribute('content', slot('--bg'))
+    requestAnimationFrame(progress < 1 ? step : end)
   }
 
-  const settled = () => {
+  const end = () => {
     if (fading !== mine) return
-    settle(root)
-    badge(root)
+    settle()
+    badge()
+    root.style.scrollbarColor = getComputedStyle(body).scrollbarColor
   }
 
   was?.clock.cancel()
   fading = mine
-  root.dataset.settling = ''
   clock.play()
   requestAnimationFrame(step)
 }
 
 function wear(vars: Vars, light: boolean, origin: Point | null) {
-  document.dispatchEvent(new CustomEvent<Shown>(SHOW_EVENT, { detail: { vars, origin, instant: false } }))
-  const root = document.documentElement
+  const slots = withMarks(vars).filter(([name]) => SLOTS.includes(name) || TONES.includes(name) || MARKS.includes(name))
 
-  for (const [name, value] of vars) if (name === LABEL) root.style.setProperty(name, value)
+  const parts = changes(slots) ? partsInSight() : null
+  document.dispatchEvent(new CustomEvent<Shown>(SHOW_EVENT, { detail: { vars, origin, instant: false } }))
+
+  if (parts) settling(parts)
+
+  for (const [name, value] of vars) if (name === LABEL || OWN.includes(name)) body.style.setProperty(name, value)
   root.dataset.mode = light ? 'light' : 'dark'
   root.style.colorScheme = light ? 'light only' : 'dark only'
-  fade(
-    root,
-    withMarks(vars).filter(([name]) => SLOTS.includes(name) || TONES.includes(name) || MARKS.includes(name)),
-  )
+
+  if (parts) fade(slots)
 }
 
 export function show(theme: Theme, origin: Point | null = null) {
-  const root = document.documentElement
   const worn = inMode(theme, mode())
 
-  for (const [name, value] of wearOwn(worn)) root.style.setProperty(name, value)
-  wear(wearVars(worn), worn.mode === 'light', origin)
+  wear([...wearVars(worn), ...wearOwn(worn)], worn.mode === 'light', origin)
 }
 
 export function worn(): Vars {
-  const { style } = document.documentElement
-
-  return [...SLOTS, ...SIGNS, ...MARKS].map((name): [string, string] => [name, style.getPropertyValue(name)])
+  return [...SLOTS, ...SIGNS, ...MARKS].map((name): [string, string] => [name, slot(name)])
 }
 
 function handed(text: string): { vars: Vars; light: boolean; origin: Point | null } | null {
@@ -229,7 +234,6 @@ function handed(text: string): { vars: Vars; light: boolean; origin: Point | nul
 }
 
 export function arrive() {
-  const root = document.documentElement
   const text = root.dataset.handoff
 
   if (text === undefined) return
@@ -237,24 +241,26 @@ export function arrive() {
 
   if (!own) return
   delete root.dataset.handoff
-  settle(root)
+  settle()
   document.dispatchEvent(new CustomEvent<Shown>(SHOW_EVENT, { detail: { vars: worn(), origin: null, instant: true } }))
   wear(own.vars, own.light, own.origin)
 }
 
 window.addEventListener('pageshow', (event) => {
-  if (!event.persisted || !fading) return
-  const root = document.documentElement
+  if (!event.persisted) return
+  wakeAll()
 
-  for (const [slot, color] of fading.goal) root.style.setProperty(slot, color)
-  chrome?.setAttribute('content', root.style.getPropertyValue('--bg'))
-  settle(root)
-  badge(root)
+  if (!fading) return
+
+  for (const [name, color] of fading.goal) body.style.setProperty(name, color)
+  chrome?.setAttribute('content', slot('--bg'))
+  settle()
+  badge()
 })
 
 export function current(): string {
   try {
-    const name: unknown = JSON.parse(getComputedStyle(document.documentElement).getPropertyValue(LABEL))
+    const name: unknown = JSON.parse(slot(LABEL))
 
     return typeof name === 'string' ? name : ''
   } catch {
@@ -292,7 +298,6 @@ export function onMode(listener: (mode: Mode) => void): () => void {
 }
 
 function follow() {
-  const root = document.documentElement
   const next = mode()
   root.dataset.setting = setting()
 

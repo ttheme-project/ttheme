@@ -22,6 +22,8 @@ const PICKS = 'input[name="lead-pick"]'
 
 const LEANERS = '[data-lead-field], [data-lead-cast], [data-lead-edge="top"]'
 
+const FIELDS = '[data-lead-world], [data-lead-credits], [data-lead-edge]'
+
 const SWIPE = 56
 
 const SWIPE_SKIP = 'a, button, input, label, pre, [data-slot="command-row"]'
@@ -284,12 +286,14 @@ class LeadShowcase extends HTMLElement {
 
   #wiped = (event: AnimationEvent) => {
     const solid = this.#solid
-    const world = this.#stage
 
     if (!solid || event.target !== solid || event.animationName !== `lead-turn-${solid.dataset.turn}`) return
     delete solid.dataset.turn
-    world?.style.removeProperty('--lead-was')
-    world?.style.removeProperty('--lead-field')
+
+    for (const field of this.#fields) {
+      field.style.removeProperty('--lead-was')
+      field.style.removeProperty('--lead-field')
+    }
   }
 
   get #hero(): HTMLElement | null {
@@ -308,8 +312,12 @@ class LeadShowcase extends HTMLElement {
     return this.querySelector('[data-lead-ring]')
   }
 
-  get #stage(): HTMLElement | null {
-    return this.querySelector('[data-lead-stage]')
+  get #fields(): NodeListOf<HTMLElement> {
+    return this.querySelectorAll(FIELDS)
+  }
+
+  get #terminals(): HTMLElement | null {
+    return this.querySelector('[data-lead-terminals]')
   }
 
   get #solid(): HTMLElement | null {
@@ -526,14 +534,16 @@ class LeadShowcase extends HTMLElement {
   }
 
   #wipe(from: Theme, to: Theme) {
-    const world = this.#stage
     const solid = this.#solid
 
-    if (!world || !solid || reducedMotion()) return
+    if (!solid || reducedMotion()) return
     const shade = mode()
 
-    world.style.setProperty('--lead-was', inMode(from, shade).cursor)
-    world.style.setProperty('--lead-field', inMode(to, shade).cursor)
+    for (const field of this.#fields) {
+      field.style.setProperty('--lead-was', inMode(from, shade).cursor)
+      field.style.setProperty('--lead-field', inMode(to, shade).cursor)
+    }
+
     solid.dataset.turn = solid.dataset.turn === 'a' ? 'b' : 'a'
   }
 
@@ -560,8 +570,8 @@ class LeadShowcase extends HTMLElement {
 
       const ink = shown?.style.getPropertyValue('--ink-left')
 
-      if (ink) this.#stage?.style.setProperty('--ink-left', ink)
-      else this.#stage?.style.removeProperty('--ink-left')
+      if (ink) this.#terminals?.style.setProperty('--ink-left', ink)
+      else this.#terminals?.style.removeProperty('--ink-left')
       this.#credit(shown ? name : null)
     }
 
@@ -580,8 +590,9 @@ class LeadShowcase extends HTMLElement {
 
     const ghosts = before && !still && !reducedMotion() ? this.#ghosts(before) : null
 
-    if (before && !still) this.#wipe(before, theme)
     show(theme)
+
+    if (before && !still) this.#wipe(before, theme)
     this.#dress(theme, still)
     const name = this.querySelector('[data-lead-name] > span')
 

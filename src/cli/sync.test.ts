@@ -1236,6 +1236,36 @@ function plainTheme(home: string, name: string, channel: WarpChannel = 'stable')
   return plain ?? `no plain theme for ${name}`
 }
 
+test("sync keeps a palette's pictured Warp theme newer than its plain one, even where both were written at once", () => {
+  const configHome = fixture()
+  const home = fixture()
+  const homes = homesAt(configHome, home)
+  const orla = 'ttheme-project@ttheme/orla'
+  const state: Installed = { terminals: ['warp'], palettes: [orla] }
+  pictured(homes, 0.2)
+  sync(homes, manifest, state, home)
+  const at = new Date('2026-01-01T00:00:00Z')
+
+  for (const mode of ['dark', 'light']) {
+    for (const file of warpFiles(home, orla, mode)) {
+      utimesSync(join(warpThemes(home), file), at, at)
+    }
+  }
+
+  sync(homes, manifest, state, home)
+
+  for (const mode of ['dark', 'light']) {
+    const files = warpFiles(home, orla, mode).map((file) => join(warpThemes(home), file))
+
+    const [shown, plain] = [true, false].map((want) =>
+      files.find((file) => readFileSync(file, 'utf8').includes('background_image') === want),
+    )
+
+    assert.ok(shown && plain, mode)
+    assert.ok(statSync(shown).mtimeMs > statSync(plain).mtimeMs, mode)
+  }
+})
+
 test("sync gives a palette's Warp theme its picture under a name of its own, and Warp wears that one", () => {
   const configHome = fixture()
   const home = fixture()

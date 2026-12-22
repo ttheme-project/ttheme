@@ -1,7 +1,7 @@
 import { DraftEntries, DraftRoom } from '@/components/builder-drafts'
 import { FilePanel, LinkPanel, MarketSteps } from '@/components/builder-export'
 import {
-  BaseRows,
+  BaseRow,
   ChangedLabel,
   Checks,
   ContrastHead,
@@ -11,7 +11,7 @@ import {
   Lch,
   MarkTile,
   Modes,
-  PairRows,
+  PairRow,
   Picker,
   PickerActions,
   PickerHead,
@@ -110,7 +110,7 @@ import {
   solveLightness,
 } from '../../src/core/tune.ts'
 import { zip } from '../../src/core/zip.ts'
-import { announce, fill, morph, readJson, reducedMotion } from './dom'
+import { announce, fill, morph, morphRows, readJson, reducedMotion } from './dom'
 import { Inspector } from './inspector'
 import { composing, letter, typing } from './keys'
 import type { OpenChange, PressedChange, ValueChange } from './ui/change'
@@ -138,6 +138,10 @@ interface Picking {
 type Starts = { state: 'idle' | 'loading' | 'failed' } | { state: 'ready'; starts: Start[] }
 
 const SAVE_MS = 400
+
+const REST_MS = 400
+
+const OUT_OF_SIGHT = '[hidden], [popover]:not(:popover-open), details:not([open])'
 
 const LEAST = { cols: 40, rows: 10 }
 
@@ -237,6 +241,9 @@ class PaletteBuilder extends HTMLElement {
   #sharing: Sharing = { state: 'idle' }
   #urls = new Map<string, string>()
   #shown = new WeakMap<Element, string>()
+  #rowsShown = new WeakMap<Element, string[]>()
+  #unseen = new Map<string, (target: Element) => void>()
+  #resting = 0
   #queued: { frame: number; work: () => void } | null = null
   #grid = ''
   #panes = new Map<string, Pane>()
@@ -321,6 +328,7 @@ class PaletteBuilder extends HTMLElement {
     this.#sizer?.disconnect()
     this.#follow.disconnect()
     cancelAnimationFrame(this.#sizing)
+    window.clearTimeout(this.#resting)
     this.#endDrag(false)
     this.#unqueue(false)
     this.#flush()
@@ -352,6 +360,26 @@ class PaletteBuilder extends HTMLElement {
     if (!target || this.#shown.get(target) === markup) return
     this.#shown.set(target, markup)
     morph(target, markup)
+  }
+
+  #morphRows(target: Element, rows: string[]) {
+    morphRows(target, rows, this.#rowsShown.get(target))
+    this.#rowsShown.set(target, rows)
+  }
+
+  #show(every = false) {
+    for (const [selector, draw] of this.#unseen) {
+      const target = this.querySelector(selector)
+
+      if (!every && target?.closest(OUT_OF_SIGHT)) continue
+      this.#unseen.delete(selector)
+
+      if (target) draw(target)
+    }
+
+    window.clearTimeout(this.#resting)
+
+    if (this.#unseen.size > 0) this.#resting = window.setTimeout(() => this.#show(true), REST_MS)
   }
 
   #relink() {
@@ -531,7 +559,7 @@ class PaletteBuilder extends HTMLElement {
     this.#fill(this.querySelector('[data-changed-label]'), html(<ChangedLabel count={edits} />))
 
     if (shown) {
-      shown.hidden = edits === 0 && !this.#only
+      shown.toggleAttribute('hidden', edits === 0 && !this.#only)
       press(shown, this.#only)
     }
 
@@ -542,14 +570,25 @@ class PaletteBuilder extends HTMLElement {
 
     const open = this.#picker?.slot ?? null
     const rows = rowsOf(list, missed, changed, this.#rows, open, this.#linked(), this.#only)
-    this.#morph(this.querySelector('[data-base-rows]'), html(<BaseRows rows={rows.base} />))
-    this.#morph(this.querySelector('[data-pair-rows]'), html(<PairRows pairs={rows.pairs} />))
+    const names = this.#named().map((slot) => slot.name)
+    this.#unseen
+      .set('[data-base-rows]', (target) =>
+        this.#morphRows(
+          target,
+          rows.base.map((row) => html(<BaseRow row={row} />)),
+        ),
+      )
+      .set('[data-pair-rows]', (target) =>
+        this.#morphRows(
+          target,
+          rows.pairs.map((pair) => html(<PairRow pair={pair} />)),
+        ),
+      )
+      .set('[data-gate-checks]', (target) => this.#morph(target, html(<GateChecks gate={gate} names={names} />)))
     const empty = this.querySelector<HTMLElement>('[data-rows-empty]')
 
-    if (empty) empty.hidden = !(this.#only && rows.empty)
+    if (empty) empty.toggleAttribute('hidden', !(this.#only && rows.empty))
     this.#morph(this.querySelector('[data-gate-summary]'), html(<GateSummary gate={gate} />))
-    const names = this.#named().map((slot) => slot.name)
-    this.#morph(this.querySelector('[data-gate-checks]'), html(<GateChecks gate={gate} names={names} />))
     const made = madeMode(edit)
     const editing = modeOfView(edit, this.#view)
 
@@ -561,8 +600,8 @@ class PaletteBuilder extends HTMLElement {
     }
 
     this.#renderPicker()
-    this.#renderAbout()
     this.#renderSeeds()
+    this.#renderAbout()
     this.#renderStatus()
     this.#renderExport()
     this.#renderShared()
@@ -573,16 +612,16 @@ class PaletteBuilder extends HTMLElement {
     const on = this.#state.id === this.#linkId
     const touched = on && dirty(this.#state)
 
-    for (const part of this.querySelectorAll<HTMLElement>('[data-link-only]')) part.hidden = !on
+    for (const part of this.querySelectorAll<HTMLElement>('[data-link-only]')) part.toggleAttribute('hidden', !on)
     const add = this.querySelector<HTMLElement>('[data-add]')
 
-    if (add) add.hidden = !on || touched
+    if (add) add.toggleAttribute('hidden', !on || touched)
     const exporting = this.querySelector<HTMLElement>('[data-bar] [data-export-open]')
 
-    if (exporting) exporting.hidden = on && !touched
+    if (exporting) exporting.toggleAttribute('hidden', on && !touched)
     const note = this.querySelector<HTMLElement>('[data-touched-note]')
 
-    if (note) note.hidden = !touched
+    if (note) note.toggleAttribute('hidden', !touched)
   }
 
   async #loadCredits() {
@@ -614,7 +653,7 @@ class PaletteBuilder extends HTMLElement {
     const shown = this.querySelector<HTMLElement>('[data-name-problem]')
 
     if (shown) {
-      shown.hidden = problem === undefined
+      shown.toggleAttribute('hidden', problem === undefined)
       shown.textContent = problem ? `The name ${problem}` : ''
     }
 
@@ -638,22 +677,22 @@ class PaletteBuilder extends HTMLElement {
       pictures: shown.pictures.map((picture) => ({ ...picture, credit: this.#credits.get(picture.post) ?? null })),
     }
 
-    const box = this.querySelector<HTMLElement>('[data-panel-body="about"]')
-
-    if (!box) return
-    this.#fill(this.querySelector('[data-file-note]'), html(<FileNote about={about} />))
-    this.#fill(this.querySelector('[data-mark-tile]'), html(<MarkTile about={about} />))
-    this.#fill(this.querySelector('[data-modes]'), html(<Modes modes={modesOf(edit)} />))
-    const pictures = this.querySelector('[data-pictures]')
-
-    if (pictures && !pictures.contains(document.activeElement))
-      this.#fill(pictures, html(<PicturesBox about={about} />))
+    if (!this.querySelector('[data-panel-body="about"]')) return
+    this.#unseen
+      .set('[data-file-note]', (target) => this.#fill(target, html(<FileNote about={about} />)))
+      .set('[data-mark-tile]', (target) => this.#fill(target, html(<MarkTile about={about} />)))
+      .set('[data-modes]', (target) => this.#fill(target, html(<Modes modes={modesOf(edit)} />)))
+      .set('[data-pictures]', (target) => {
+        if (!target.contains(document.activeElement)) this.#fill(target, html(<PicturesBox about={about} />))
+      })
 
     for (const input of this.querySelectorAll<HTMLInputElement>('[data-meta]')) {
       if (input.value !== about.subject && document.activeElement !== input) input.value = about.subject
 
       input.setAttribute('aria-invalid', String(about.unread))
     }
+
+    this.#show()
   }
 
   #renderSeeds() {
@@ -664,17 +703,17 @@ class PaletteBuilder extends HTMLElement {
 
     if (first) first.textContent = seeds ? 'Seeds' : 'Colors'
 
-    if (body) body.hidden = !seeds
+    if (body) body.toggleAttribute('hidden', !seeds)
 
-    if (colors) colors.hidden = seeds !== null
+    if (colors) colors.toggleAttribute('hidden', seeds !== null)
 
     if (!seeds) return
     const fresh = this.querySelector<HTMLElement>('[data-seed-default]')
 
-    if (fresh) fresh.hidden = !seedsAtDefault(seeds)
+    if (fresh) fresh.toggleAttribute('hidden', !seedsAtDefault(seeds))
     const cancel = this.querySelector<HTMLElement>('[data-seeds-cancel]')
 
-    if (cancel) cancel.hidden = !this.#seeding?.before
+    if (cancel) cancel.toggleAttribute('hidden', !this.#seeding?.before)
 
     for (const row of seedRowsOf(seeds)) {
       const shown = this.querySelector(`[data-seed-value="${row.key}"]`)
@@ -717,11 +756,12 @@ class PaletteBuilder extends HTMLElement {
     const p = this.#pickerView(picker.slot)
     const { s } = p
     this.#morph(this.querySelector('[data-picker-head]'), html(<PickerHead p={p} />))
-    this.querySelector<HTMLElement>('[data-picker-card]')?.style.setProperty('--now', s.hex)
+
+    for (const thumb of this.querySelectorAll<HTMLElement>('[data-slot="picker-thumb"]')) thumb.style.background = s.hex
 
     if (picker.hue !== s.hue) {
       picker.hue = s.hue
-      this.#fill(this.querySelector('[data-plane-rows]'), html(<PlaneRows s={s} />))
+      this.#morph(this.querySelector('[data-plane-rows]'), html(<PlaneRows s={s} />))
     }
 
     this.#place('[data-thumb-plane]', s.x, s.y)
@@ -741,8 +781,8 @@ class PaletteBuilder extends HTMLElement {
       if (origin && x !== undefined && y !== undefined) this.#place(selector, x, y)
     }
 
-    this.#fill(this.querySelector('[data-lch]'), html(<Lch s={s} />))
-    this.#fill(this.querySelector('[data-contrast-head]'), html(<ContrastHead p={p} />))
+    this.#morph(this.querySelector('[data-lch]'), html(<Lch s={s} />))
+    this.#morph(this.querySelector('[data-contrast-head]'), html(<ContrastHead p={p} />))
     this.#value('[data-plane-l]', Math.round(Number(s.lch[0]) * 100))
     this.#value('[data-plane-c]', Math.round(s.x * 100))
     this.#value('[data-hue]', Math.round(s.hue) % 360)
@@ -936,6 +976,7 @@ class PaletteBuilder extends HTMLElement {
     }
 
     if (!list.matches('[data-panels]')) return
+    this.#show(true)
 
     if (value === 'drafts') this.#renderDrafts()
 
@@ -973,6 +1014,8 @@ class PaletteBuilder extends HTMLElement {
 
       return
     }
+
+    this.#show(true)
 
     if (popup.matches('[data-open-box]') && reason === 'trigger-press')
       requestAnimationFrame(() => this.querySelector<HTMLElement>('[data-open-text]')?.focus({ preventScroll: true }))

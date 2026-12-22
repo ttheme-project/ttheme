@@ -52,12 +52,6 @@ export function whenIdle(run: () => void, timeout: number) {
   else setTimeout(run)
 }
 
-function alike(one: Node, other: Node): boolean {
-  if (one.nodeName !== other.nodeName || one.childNodes.length !== other.childNodes.length) return false
-
-  return [...one.childNodes].every((child, at) => alike(child, other.childNodes[at] as Node))
-}
-
 function follow(one: Node, other: Node) {
   if (one instanceof Text) {
     one.data = (other as Text).data
@@ -65,27 +59,54 @@ function follow(one: Node, other: Node) {
     return
   }
 
-  if (one instanceof Element && other instanceof Element) {
-    for (const name of one.getAttributeNames()) if (!other.hasAttribute(name)) one.removeAttribute(name)
+  if (!(one instanceof Element) || !(other instanceof Element)) return
 
-    for (const { name, value } of other.attributes) if (one.getAttribute(name) !== value) one.setAttribute(name, value)
+  for (const name of one.getAttributeNames()) if (!other.hasAttribute(name)) one.removeAttribute(name)
+
+  for (const { name, value } of other.attributes) if (one.getAttribute(name) !== value) one.setAttribute(name, value)
+}
+
+function pairs(one: Node | null, other: Node | null, apart: [Node, Node][]): boolean {
+  while (one && other) {
+    if (!one.isEqualNode(other)) {
+      if (one.nodeName !== other.nodeName) return false
+      apart.push([one, other])
+
+      if (!pairs(one.firstChild, other.firstChild, apart)) return false
+    }
+
+    one = one.nextSibling
+    other = other.nextSibling
   }
 
-  for (const [at, child] of [...one.childNodes].entries()) follow(child, other.childNodes[at] as Node)
+  return one === other
+}
+
+function blend(one: Node | null, other: Node | null, apart: [Node, Node][] = []): boolean {
+  if (!pairs(one, other, apart)) return false
+
+  for (const [from, to] of apart) follow(from, to)
+
+  return true
 }
 
 export function morph(target: Element | null, markup: string) {
   if (!target) return
   const template = document.createElement('template')
   template.innerHTML = markup
-  const next = template.content
 
-  if (
-    target.childNodes.length === next.childNodes.length &&
-    [...target.childNodes].every((child, at) => alike(child, next.childNodes[at] as Node))
-  )
-    for (const [at, child] of [...target.childNodes].entries()) follow(child, next.childNodes[at] as Node)
-  else target.innerHTML = markup
+  if (!blend(target.firstChild, template.content.firstChild)) target.innerHTML = markup
+}
+
+export function morphRows(target: Element, rows: readonly string[], shown: readonly string[] = []) {
+  if (rows.length !== shown.length || rows.length !== target.children.length) return morph(target, rows.join(''))
+
+  for (const [at, row] of [...target.children].entries()) {
+    if (rows[at] === shown[at]) continue
+    const next = parsed(rows[at] as string)
+
+    if (row.nodeName !== next.nodeName || !blend(row.firstChild, next.firstChild, [[row, next]])) row.replaceWith(next)
+  }
 }
 
 export function announce(phrase: Phrase) {

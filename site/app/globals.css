@@ -350,8 +350,8 @@ html:has([data-site-header] input:focus) {
     text-wrap: pretty;
   }
 
-  ::selection,
-  ::target-text {
+  :root:not([data-unselected]) ::selection,
+  :root:not([data-unselected]) ::target-text {
     background: var(--se);
     color: var(--fg);
   }

@@ -66,6 +66,13 @@ let running = false
 
 let turn = 0
 
+let looking = 0
+
+const moves = new MutationObserver(() => {
+  cancelAnimationFrame(looking)
+  looking = requestAnimationFrame(approach)
+})
+
 if (pins) document.adoptedStyleSheets = [...document.adoptedStyleSheets, pins]
 
 export function slot(name: string): string {
@@ -178,6 +185,8 @@ function wake(block: HTMLElement) {
 
   if (!wait) return
   waiting.delete(block)
+
+  if (waiting.size === 0) moves.disconnect()
   block.setAttribute(WHOLE, '')
   whole.add(block)
   block.removeAttribute(WAITING)
@@ -239,6 +248,9 @@ export function settling({ whole: next, self: partly, away, scheme }: Parts) {
     waiting.set(block, { pinned, list })
   }
 
+  if (waiting.size > 0)
+    moves.observe(body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] })
+
   whole = mark(next, whole, WHOLE)
   self = mark(partly, self, SELF)
 }
@@ -274,5 +286,15 @@ function approach() {
 window.addEventListener('scroll', approach, { capture: true, passive: true })
 
 window.addEventListener('resize', approach)
+
+window.addEventListener('popstate', wakeAll)
+
+window.addEventListener(
+  'click',
+  (event) => {
+    if ((event.target as Element).closest('a[href*="#"]')) wakeAll()
+  },
+  true,
+)
 
 window.addEventListener('beforeprint', wakeAll)

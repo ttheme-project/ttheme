@@ -70,7 +70,7 @@ paths:
 - Regenerate the Nunito advances (`headlineEm`) whenever the Nunito package changes.
 - Never fade the slots with a CSS transition or animation.
 - The worn slots arrive on `<html>` and a script writes them on `<body>`: read one with `slot()` (`client/settling.ts`), and derive a token from them on `body`, since Blink restyles everything when a variable on `<html>` moves, whatever a block sets itself.
-- A palette fades over what is in view alone. A block out of sight waits with the palette it had (`data-waiting`) and takes the new one after the fade, a few at a time or as it comes near: a token derived from the slots goes in the rules that name `:where([data-waiting])`, and a rule about the fade matches `:is([data-settling], [data-settling] *, [data-settling-self])`.
+- A palette fades over what is in view alone. A block out of sight waits with the palette it had (`data-waiting`) and takes the new one after the fade, a few at a time, or in the frame a scroll, a resize or a change to the page's elements brings it near: a token derived from the slots goes in the rules that name `:where([data-waiting])`, and a rule about the fade matches `:is([data-settling], [data-settling] *, [data-settling-self])`.
 - Nothing works out a selection's colors until something is selected (`data-unselected`, `lib/selection.ts`), and a script calls `selecting()` before it selects text. Turning them on restyles the page once, and Blink fires `selectstart` on a plain click as well, so a press turns them on only as it moves.
 - During a palette change read layout first, write after, and scroll in the next frame.
 - A selector that an attribute set on `<html>` during a change reaches ends in a compound with an attribute, class, id or tag of its own.

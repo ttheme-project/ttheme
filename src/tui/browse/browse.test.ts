@@ -701,7 +701,7 @@ test('enter on a listed marketplace adds it and goes back to its card, and ← B
     ['bob@neon'],
   )
   const back = await drive([...SEARCH, 20, UP, '\r', 20, '\x1b'], { io: io({ index }) })
-  assert.match(back.frames, /^ +\[← Back\] +│ Back to your marketplaces +│$/m)
+  assert.match(back.frames, /\[← Back\] +│ Back to your marketplaces/)
   assert.match(back.frames, /\[BROWSE \(SEARCH\)\] enter back {3}\? keys +esc back$/m)
   assert.deepEqual(back.panel.adds, [])
 })

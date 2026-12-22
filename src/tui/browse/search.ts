@@ -13,7 +13,7 @@ import { Field } from '../field.ts'
 import { capped } from '../keycaps.ts'
 import { PaletteList } from '../palette-list.ts'
 import { byWorkName, rowSpot } from '../palette-rows.ts'
-import { SEP, tabOf } from '../parts.ts'
+import { SEP } from '../parts.ts'
 import { ansiSquares, MARKS, type Paint } from '../style.ts'
 import { BROWSE, button, EMPTY, lit, whereOf } from './draw.ts'
 import type { Network } from './network.ts'
@@ -425,7 +425,7 @@ export class Search {
     const after = (text: string) => (text ? `  ${p.dim(text)}` : '')
 
     if (found.kind === 'back') {
-      return `   ${rowSpot(at, 'box', tabOf(p, say.backLabel(), focused))}\n`
+      return `${button(p, at, focused, '←', say.backLabel(), '')}\n`
     }
 
     if (found.kind === 'request') {

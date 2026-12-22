@@ -6,8 +6,9 @@ import { colorText, type Format } from '../../core/slots.ts'
 import { cells } from '../../core/text.ts'
 import { hueLabel, linkChoices, linkVerb, planeLabel } from '../../messages/tui/builder.ts'
 import { fit, spread, wrapText } from '../ansi.ts'
-import { buttonOf, pillOf, SEP } from '../parts.ts'
+import { buttonOf, SEP } from '../parts.ts'
 import { INK_RESET, MARKS, type Paint } from '../style.ts'
+import { spanOf, trackOf } from '../track.ts'
 import { cover, keyZone } from '../zones.ts'
 import type { Art, Drawn } from './art.ts'
 import { boxWidth, type Part, type Popup, slotShort } from './cells.ts'
@@ -183,8 +184,13 @@ function pickerLines(e: Editing, p: Paint, outer: number, room: number): Popup {
   const origin = e.origin()
   const hue = CHANNELS[2]
 
-  const tab = (label: string, format: Format) =>
-    spot({ kind: 'format', format }, e.format === format ? pillOf(p, label) : p.dim(` ${label} `))
+  const labels = FORMATS.map(([label]) => label)
+  const chosen = FORMATS.findIndex(([, format]) => format === e.format)
+
+  const formats = trackOf(p, labels, chosen, {
+    thumb: e.slides.thumb('format', spanOf(labels, chosen)),
+    zone: (i, text) => spot({ kind: 'format', format: FORMATS[i]?.[1] ?? e.format }, text),
+  })
 
   const lines = [
     `${p.dim('╭─')}${p.dim(left)}${p.dim('─'.repeat(dashes))}${p.dim(right)}${p.dim('─╮')}`,
@@ -202,7 +208,7 @@ function pickerLines(e: Editing, p: Paint, outer: number, room: number): Popup {
       ),
     ),
     boxed(contrastLine(p, e, Math.max(8, width - 11), origin?.ratio)),
-    boxed(FORMATS.map(([label, format]) => tab(label, format)).join(' ')),
+    boxed(formats),
     boxed(valueLine(e, p, width)),
     ...(link ? [boxed(link)] : []),
     ...extra.map((line) => boxed(line)),

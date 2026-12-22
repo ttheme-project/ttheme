@@ -7,9 +7,9 @@ import { cells } from '../../core/text.ts'
 import { editorWords as words, noMatch, scopeNote, seedsAbout } from '../../messages/tui/editor-screen.ts'
 import { fit, spread, wrapText } from '../ansi.ts'
 import { capped } from '../keycaps.ts'
-import { boxed, boxEdge, checkOf, moreOf, pillOf, SEP } from '../parts.ts'
+import { boxed, boxEdge, checkOf, moreOf, SEP } from '../parts.ts'
 import { FG_RESET, INK_RESET, LOOKS, MARKS, type Paint, RESET } from '../style.ts'
-import { trackOf } from '../track.ts'
+import { spanOf, trackOf } from '../track.ts'
 import type { Editing } from './model.ts'
 import {
   baseButton,
@@ -62,13 +62,16 @@ function scopeLines(p: Paint, e: Editing): string[] {
     return []
   }
 
-  const items = SCOPES.map((scope) =>
-    spot({ kind: 'scope', scope }, scope !== e.scope ? p.dim(scope) : pillOf(p, scope)),
-  )
+  const at = SCOPES.indexOf(e.scope)
+
+  const items = trackOf(p, SCOPES, at, {
+    thumb: e.slides.thumb('scope', spanOf(SCOPES, at)),
+    zone: (i, text) => spot({ kind: 'scope', scope: SCOPES[i] ?? e.scope }, text),
+  })
 
   const n = e.scoped().length
 
-  return [`${p.dim(words.scope)}  ${items.join('  ')}`, p.dim(scopeNote(n))]
+  return [`${p.dim(words.scope)}  ${items}`, p.dim(scopeNote(n))]
 }
 
 const SEED_SHOWS: Record<keyof Seeds, (c: Colors) => Hex> = {
@@ -216,10 +219,16 @@ function sample(p: Paint, c: Colors, width: number, room: number, scene: number,
 }
 
 function viewTabs(p: Paint, e: Editing, width: number): string {
-  const tab = (name: string, view: Editing['view']) =>
-    spot({ kind: 'view', view }, e.view !== view ? p.dim(` ${name} `) : pillOf(p, name))
+  const views: Editing['view'][] = ['slot', 'relations']
+  const labels = [words.color, words.relations]
+  const at = views.indexOf(e.view)
 
-  return spread(`${tab(words.color, 'slot')}${tab(words.relations, 'relations')}`, '', width)
+  const tabs = trackOf(p, labels, at, {
+    thumb: e.slides.thumb('view', spanOf(labels, at)),
+    zone: (i, text) => spot({ kind: 'view', view: views[i] ?? e.view }, text),
+  })
+
+  return spread(tabs, '', width)
 }
 
 export function detailPane(p: Paint, e: Editing, width: number, height: number, ink: Hex | undefined): Plotted {

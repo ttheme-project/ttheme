@@ -1,5 +1,6 @@
 import type { Colors } from '../../core/seeds.ts'
 import { BASE, PAIRS } from '../../core/slots.ts'
+import { cells } from '../../core/text.ts'
 import {
   actionsTitle,
   applyButton,
@@ -14,7 +15,7 @@ import {
 } from '../../messages/tui/builder.ts'
 import { spread } from '../ansi.ts'
 import { keysBox } from '../help.ts'
-import { boxed, boxEdge, pillOf } from '../parts.ts'
+import { boxed, boxEdge, buttonOf, SEP } from '../parts.ts'
 import { MARKS, type Paint } from '../style.ts'
 import { keyZone } from '../zones.ts'
 import { ansiLabels, baseRow, boxWidth, pairRow } from './cells.ts'
@@ -24,21 +25,34 @@ import { editorBoxTopics } from './topics.ts'
 
 const GATE_LEAST = 5
 
-function actionsRow(e: Editing, p: Paint): string {
+function actionRows(e: Editing, p: Paint, room: number): string[] {
   const pictures = e.options.find || e.pictures > 0
 
-  const button = (key: string, label: string, on: boolean) => keyZone(key, on ? pillOf(p, label) : p.dim(label))
+  const button = (key: string, label: string, on: boolean) => keyZone(key, buttonOf(p, label, on ? 'focus' : 'idle'))
 
-  return ` ${[
-    button('s', applyButton(), true),
+  const buttons = [
+    button('s', applyButton(), false),
     e.resettable() ? button('R', resetButton(), false) : '',
     pictures
       ? button('b', pictureButton(MARKS.pictures, e.pictures), e.pic && (e.pictures > 0 || !!e.options.find))
       : '',
     e.options.exports ? button('x', exportButton(), e.modal?.kind === 'menu' && e.modal.menu === 'export') : '',
-  ]
-    .filter(Boolean)
-    .join('  ')}`
+  ].filter(Boolean)
+
+  const rows: string[] = []
+
+  for (const one of buttons) {
+    const last = rows.at(-1)
+    const joined = last === undefined ? undefined : `${last}${SEP}${one}`
+
+    if (joined !== undefined && cells(joined) <= room) {
+      rows[rows.length - 1] = joined
+    } else {
+      rows.push(` ${one}`)
+    }
+  }
+
+  return rows
 }
 
 export function sidebar(e: Editing, p: Paint, c: Colors, side: number, height: number) {
@@ -84,8 +98,9 @@ export function sidebar(e: Editing, p: Paint, c: Colors, side: number, height: n
   }
 
   rows.push(p.dim(boxEdge(width, rows.length > 0 ? 'mid' : 'top', [[2, actionsTitle()]])))
-  const actions = rows.length
-  rows.push(boxed(p, actionsRow(e, p), width), p.dim(boxEdge(width, 'bottom')))
+  rows.push(...actionRows(e, p, width - 2).map((line) => boxed(p, line, width)))
+  const actions = rows.length - 1
+  rows.push(p.dim(boxEdge(width, 'bottom')))
 
   const keys = keysBox(p, editorBoxTopics(e), width, true)
   const help = body - rows.length - keys.length >= GATE_LEAST ? keys : []

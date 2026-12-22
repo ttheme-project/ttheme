@@ -123,13 +123,18 @@ jobs:
             { print }
           ' >> notes.md
           gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --notes-file notes.md --verify-tag
+          gh release edit "$previous" --repo "$GITHUB_REPOSITORY" --title "$previous" --latest=false ||
+            echo "::warning::$previous keeps the canary in its title"
 
       - name: github pre-release
         if: ${{ contains(github.ref_name, '-canary.') }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          [ ! -s notes.md ] || gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --notes-file notes.md --prerelease --verify-tag
+          [ -s notes.md ] || exit 0
+          gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --notes-file notes.md --prerelease --verify-tag
+          latest=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          gh release edit "$latest" --repo "$GITHUB_REPOSITORY" --title "$latest · canary ${GITHUB_REF_NAME#v}"
 
       - name: move stable to the release
         if: ${{ !contains(github.ref_name, '-canary.') }}

@@ -22,7 +22,7 @@ listed() {
 
 push() {
   local checked="" ref sha remote base tree now
-  local -a lane=(${(f)"$(<tests/lane)"}) changed outside differ rest
+  local -a changed outside differ rest
   [[ -r $stamp ]] && checked=$(<$stamp)
   while read -r ref sha remote base; do
     [[ -n ${sha//0} ]] || continue
@@ -48,8 +48,8 @@ push() {
       fi
     fi
     [[ -n ${base//0} ]] || base=$(git merge-base origin/main $sha 2>/dev/null || git hash-object -t tree /dev/null)
-    outside=(${(f)"$(git diff --no-renames --name-only $base $sha -- $lane)"})
-    if (( $#outside )) && [[ -n $checked ]] && differ=(${(f)"$(git diff --no-renames --name-only $checked $sha -- $lane 2>/dev/null)"}) && (( ! $#differ )); then
+    outside=(${(f)"$(sh tests/lane.sh $base $sha)"})
+    if (( $#outside )) && [[ -n $checked ]] && differ=(${(f)"$(sh tests/lane.sh $checked $sha 2>/dev/null)"}) && (( ! $#differ )); then
       outside=()
     fi
     now=$(snapshot)

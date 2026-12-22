@@ -53,7 +53,7 @@ mise install
 bun install
 git config core.hooksPath .githooks   # a push runs the checks CI would
 mise run format                       # fixes most of what lint would fail on
-mise run ci                           # exactly what CI runs
+mise run ci                           # what CI runs, but the parity walk
 ```
 
 When preparing your pull request:

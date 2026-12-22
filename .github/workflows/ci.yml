@@ -71,10 +71,12 @@ jobs:
       - *clone
       - id: lane
         uses: ./.github/actions/lane
-      - if: steps.lane.outputs.lane == 'all'
+      - if: steps.lane.outputs.lane != 'checked'
         uses: ./.github/actions/setup
-      - if: steps.lane.outputs.lane == 'all'
-        run: mise run --output summary ci:build && mise run --continue-on-error --output summary ci:checks 2>&1 | tee "$RUNNER_TEMP/run.txt"
+      - if: steps.lane.outputs.lane != 'checked'
+        env:
+          TASK: ${{ steps.lane.outputs.lane == 'site' && 'ci:site' || 'ci:checks' }}
+        run: mise run --output summary ci:build && mise run --continue-on-error --output summary "$TASK" 2>&1 | tee "$RUNNER_TEMP/run.txt"
       - name: budgets
         run: '[ ! -f "$RUNNER_TEMP/run.txt" ] || bun tests/budget.ts "$RUNNER_TEMP/run.txt"'
 

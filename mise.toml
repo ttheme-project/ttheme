@@ -420,7 +420,7 @@ description = "the ci workflow's small checks in one job, every failure listed: 
 depends = ["commits", "lint", "fmt", "check", "bin:check", "site:check"]
 
 [tasks."ci:site"]
-description = "what the pre-push hook checks in place of ci when a push changes only what tests/lane leaves out (site/, docs/, Markdown and the instruction files): the commit subjects, lint, site:check and the tests that read those files"
+description = "what the pre-push hook checks in place of ci, and the merge queue in place of the whole ci workflow, when a change touches only what tests/lane.sh leaves out (site/ but its fonts and package.json, docs/, Markdown and the instruction files): the commit subjects, lint, site:check and the tests that read those files"
 depends = ["commits", "lint", "fmt", "site:check", "test ./site ./tests/agents.test.ts ./tests/rules.test.ts ./src/terminals/index.test.ts"]
 
 [tasks."ci:shells"]
@@ -441,8 +441,8 @@ depends = ["build", "bin:build", "install"]
 
 [tasks."ci:all"]
 hide = true
-depends = ["ci:checks", "test", "ci:shells", "shell:latency", "parity"]
+depends = ["ci:checks", "test", "ci:shells", "shell:latency"]
 
 [tasks.ci]
-description = "everything the ci workflow runs, the parity walk after the rest: ci:build, then ci:all on past a failure, skipping each task whose sources are unchanged since it passed and printing one line for each task that passes and all of one that fails, its whole output kept for `mise tasks log <task>` — and, once it passes, marks the tree it checked, which `mise run release` then does not check again"
+description = "everything the ci workflow runs but the parity walk, which the merge queue spreads over ten runners: ci:build, then ci:all on past a failure, skipping each task whose sources are unchanged since it passed and printing one line for each task that passes and all of one that fails, its whole output kept for `mise tasks log <task>` — and, once it passes, marks the tree it checked, which `mise run release` then does not check again"
 run = "zsh tests/checked.zsh ci"

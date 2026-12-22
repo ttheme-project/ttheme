@@ -1,8 +1,8 @@
 name: lane
-description: What this run has to check. checked for a release tag whose commit passed every ci job in the merge queue, all otherwise.
+description: What this run has to check. checked for a release tag whose commit passed the merge queue, site for a merge queue entry that changes only what tests/lane.sh leaves out, all otherwise.
 outputs:
   lane:
-    description: checked or all
+    description: checked, site or all
     value: ${{ steps.lane.outputs.lane }}
 runs:
   using: composite
@@ -10,6 +10,7 @@ runs:
     - id: lane
       shell: bash
       env:
+        BASE: ${{ github.event.merge_group.base_sha }}
         GH_TOKEN: ${{ github.token }}
       run: |
         checked() {
@@ -18,6 +19,8 @@ runs:
         }
         if checked; then
           echo lane=checked >> "$GITHUB_OUTPUT"
+        elif [ -n "$BASE" ] && outside=$(sh tests/lane.sh "$BASE" "$GITHUB_SHA") && [ -z "$outside" ]; then
+          echo lane=site >> "$GITHUB_OUTPUT"
         else
           echo lane=all >> "$GITHUB_OUTPUT"
         fi

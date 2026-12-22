@@ -52,6 +52,7 @@ function DocsNav({ path }: { path: string }) {
             <li data-terms={termsOf(DOCS_HOME.title, DOCS_HOME.title, DOCS_HOME.toc)}>
               <RowLink
                 href={DOCS_PATH}
+                data-docs-link
                 aria-current={path === DOCS_PATH ? 'page' : undefined}
                 class="h-auto py-1 font-medium"
               >
@@ -70,6 +71,7 @@ function DocsNav({ path }: { path: string }) {
                   <li data-terms={termsOf(page.title, page.label, page.toc)}>
                     <RowLink
                       href={page.path}
+                      data-docs-link
                       aria-current={page.path === path ? 'page' : undefined}
                       class="h-auto py-1 font-medium"
                     >

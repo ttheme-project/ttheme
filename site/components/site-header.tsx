@@ -60,6 +60,7 @@ export function SiteHeader({
                 <span data-menu-item={MENUS[item.key]} class="group/item flex items-stretch">
                   <a
                     href={item.href}
+                    data-nav-link
                     aria-current={item.href === current ? 'page' : undefined}
                     class="flex items-stretch pl-3.5 text-base font-medium whitespace-nowrap text-soft-foreground aria-[current=page]:text-foreground"
                   >

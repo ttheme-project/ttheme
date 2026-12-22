@@ -100,7 +100,7 @@ export function DraftsPanel({ list }: { list: DraftList }) {
       selected={false}
       class="pb-6"
     >
-      <div class="flex h-11 items-center justify-between gap-2 border-b border-border pr-3 pl-4">
+      <div class="flex h-11 items-center justify-between gap-2 border-b border-border px-4">
         <span class="text-2xs font-bold tracking-caps text-muted-foreground uppercase">in this browser</span>
         <span data-drafts-room>
           <DraftRoom list={list} />

@@ -1,6 +1,7 @@
 import type { PropsWithChildren } from '@kitajs/html'
 import assets from '@/assets.json' with { type: 'json' }
 import { FacetGround } from '@/components/facet-ground'
+import { ScrollBar } from '@/components/ui/scroll-area'
 import { fallback } from '@/lib/builtin'
 import { CARD_HEIGHT, CARD_WIDTH } from '@/lib/card'
 import { CHOICE_SCRIPT } from '@/lib/choice'
@@ -9,6 +10,7 @@ import { HANDOFF_SCRIPT } from '@/lib/handoff'
 import { KEYS_SCRIPT } from '@/lib/keys'
 import { html, json } from '@/lib/render'
 import { ROUTE_SCRIPT } from '@/lib/route-progress'
+import { BAR_SCRIPT } from '@/lib/scroll'
 import { CARD_REV, ORIGIN } from '@/lib/seo'
 import { SPECULATION_RULES } from '@/lib/speculation'
 import type { Theme } from '@/lib/themes'
@@ -20,9 +22,15 @@ const FONTS: string[] = assets.fonts
 
 const WEAR_SCRIPT = wearScript(fallback)
 
-const INLINE = [KEYS_SCRIPT, CHOICE_SCRIPT, WEAR_SCRIPT, HANDOFF_SCRIPT, ROUTE_SCRIPT, SPECULATION_RULES].concat(
-  assets.reload ? [RELOAD] : [],
-)
+const INLINE = [
+  KEYS_SCRIPT,
+  CHOICE_SCRIPT,
+  WEAR_SCRIPT,
+  HANDOFF_SCRIPT,
+  ROUTE_SCRIPT,
+  SPECULATION_RULES,
+  BAR_SCRIPT,
+].concat(assets.reload ? [RELOAD] : [])
 
 const INSIGHTS = ['/_vercel/insights/script.js', '/_vercel/speed-insights/script.js']
 
@@ -165,6 +173,8 @@ function Document({
         {flat ? null : <FacetGround />}
         {children}
         <p data-announce role="status" class="sr-only" />
+        <ScrollBar page />
+        <script>{BAR_SCRIPT}</script>
       </body>
     </html>
   )

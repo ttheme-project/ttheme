@@ -3,6 +3,7 @@ import { Mail, Paintbrush, X } from 'lucide'
 import { type SimpleIcon, siX } from 'simple-icons'
 import { Button, LinkButton } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { SLOT_EDGE, SLOT_FIGURE, SLOT_MARK } from '@/lib/art-slot'
 import { BrandIcon, Icon, NewTab } from '@/lib/icons'
 import { CAST } from '@/lib/lead-cast'
@@ -124,73 +125,75 @@ export function ArtCallDialog({ lead, stickers }: { lead: Theme; stickers: Recor
             )}
           />
         </div>
-        <div class="@container min-h-0 overflow-y-auto overscroll-contain">
-          <div
-            data-art-banner
-            aria-hidden="true"
-            style={`--cast:${CAST.length};--art-field:${paint(lead, (shade) => shade.cursor)};--art-ink:${paint(lead, (shade) => shade.background)}`}
-          >
-            {CAST.map((member, at) => (
-              <img
-                src={stickers[member.name]}
-                alt=""
-                width="1410"
-                height="756"
-                loading="lazy"
-                decoding="async"
-                style={`--tuck:${at};--ink-left:${member.ink[0]};--ink-right:${1410 - member.ink[1]}`}
-              />
-            ))}
-            <ArtSlot />
-          </div>
-          <div class="grid gap-6 px-7 pt-6 pb-7 text-sm max-[640px]:px-4">
-            <div class="grid gap-2 text-center">
-              <DialogTitle id="art-call-title" class="text-display-sm text-balance">
-                Are you an illustrator?
-                <br />
-                We're looking for character art for the top of this page ✦
-              </DialogTitle>
-              <p class="text-pretty text-soft-foreground">We'd love to feature your cool or cute art here!</p>
+        <ScrollArea corners="bottom">
+          <div class="@container min-h-0 overflow-y-auto overscroll-contain">
+            <div
+              data-art-banner
+              aria-hidden="true"
+              style={`--cast:${CAST.length};--art-field:${paint(lead, (shade) => shade.cursor)};--art-ink:${paint(lead, (shade) => shade.background)}`}
+            >
+              {CAST.map((member, at) => (
+                <img
+                  src={stickers[member.name]}
+                  alt=""
+                  width="1410"
+                  height="756"
+                  loading="lazy"
+                  decoding="async"
+                  style={`--tuck:${at};--ink-left:${member.ink[0]};--ink-right:${1410 - member.ink[1]}`}
+                />
+              ))}
+              <ArtSlot />
             </div>
-            <ul class="grid text-soft-foreground">
-              <Point>Your drawing stays yours, with your name and a link to your post right beside it.</Point>
-              <Point>If you ever want it taken down, just tell us.</Point>
-            </ul>
-            <div class="grid gap-2.5">
-              <h3 class="font-bold">Say hello, whichever way suits you</h3>
-              <ul class="grid">
-                <Way
-                  icon={<Icon node={Mail} class="size-4 flex-none" />}
-                  name="Email"
-                  address={ART_MAIL}
-                  action={
-                    <LinkButton variant="outline" size="sm" href={`mailto:${ART_MAIL}`}>
-                      Write an Email
-                    </LinkButton>
-                  }
-                />
-                <Way
-                  icon={<Brand icon={siX} />}
-                  name="X (Twitter)"
-                  address={`@${ART_X}`}
-                  action={
-                    <LinkButton
-                      variant="outline"
-                      size="sm"
-                      href={`https://x.com/${ART_X}`}
-                      target="_blank"
-                      rel="noopener"
-                    >
-                      Send a DM
-                      <NewTab />
-                    </LinkButton>
-                  }
-                />
+            <div class="grid gap-6 px-7 pt-6 pb-7 text-sm max-[640px]:px-4">
+              <div class="grid gap-2 text-center">
+                <DialogTitle id="art-call-title" class="text-display-sm text-balance">
+                  Are you an illustrator?
+                  <br />
+                  We're looking for character art for the top of this page ✦
+                </DialogTitle>
+                <p class="text-pretty text-soft-foreground">We'd love to feature your cool or cute art here!</p>
+              </div>
+              <ul class="grid text-soft-foreground">
+                <Point>Your drawing stays yours, with your name and a link to your post right beside it.</Point>
+                <Point>If you ever want it taken down, just tell us.</Point>
               </ul>
+              <div class="grid gap-2.5">
+                <h3 class="font-bold">Say hello, whichever way suits you</h3>
+                <ul class="grid">
+                  <Way
+                    icon={<Icon node={Mail} class="size-4 flex-none" />}
+                    name="Email"
+                    address={ART_MAIL}
+                    action={
+                      <LinkButton variant="outline" size="sm" href={`mailto:${ART_MAIL}`}>
+                        Write an Email
+                      </LinkButton>
+                    }
+                  />
+                  <Way
+                    icon={<Brand icon={siX} />}
+                    name="X (Twitter)"
+                    address={`@${ART_X}`}
+                    action={
+                      <LinkButton
+                        variant="outline"
+                        size="sm"
+                        href={`https://x.com/${ART_X}`}
+                        target="_blank"
+                        rel="noopener"
+                      >
+                        Send a DM
+                        <NewTab />
+                      </LinkButton>
+                    }
+                  />
+                </ul>
+              </div>
+              <p class="text-center text-xs text-muted-foreground">Thank you for drawing the characters we love.</p>
             </div>
-            <p class="text-center text-xs text-muted-foreground">Thank you for drawing the characters we love.</p>
           </div>
-        </div>
+        </ScrollArea>
       </div>
     </Dialog>
   )

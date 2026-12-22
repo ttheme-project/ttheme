@@ -6,6 +6,7 @@ import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@/components/
 import { Empty, EmptyFace } from '@/components/ui/empty'
 import { Popover, PopoverTrigger } from '@/components/ui/popover'
 import { RowLink } from '@/components/ui/row'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { SearchField } from '@/components/ui/search-field'
 import { type DocLink, DOCS, DOCS_HOME, DOCS_PATH, REPOSITORY } from '@/lib/docs'
 import type { Facts } from '@/lib/facts'
@@ -42,46 +43,48 @@ function DocsNav({ path }: { path: string }) {
           shortcut="k"
         />
       </search>
-      <div
-        data-docs-list
-        class="grid min-h-0 content-start gap-1 overflow-y-auto overscroll-contain scrollbar-gutter-stable px-3 pb-3"
-      >
-        <ul data-group class="mt-2.5 grid">
-          <li data-terms={termsOf(DOCS_HOME.title, DOCS_HOME.title, DOCS_HOME.toc)}>
-            <RowLink
-              href={DOCS_PATH}
-              aria-current={path === DOCS_PATH ? 'page' : undefined}
-              class="h-auto py-1 font-medium"
-            >
-              {escapeHtml(DOCS_HOME.title)}
-            </RowLink>
-          </li>
-        </ul>
-        {DOCS.map((group) => (
-          <section data-group class="grid gap-0.5">
-            <p class="mt-2.5 mb-0.5 flex items-center gap-1.5 px-2.5 text-2xs font-bold tracking-caps text-muted-foreground uppercase">
-              <DocGroupIcon group={group.slug} class="size-3.25 flex-none" />
-              <span safe>{group.title}</span>
-            </p>
-            <ul class="grid">
-              {group.pages.map((page) => (
-                <li data-terms={termsOf(page.title, page.label, page.toc)}>
-                  <RowLink
-                    href={page.path}
-                    aria-current={page.path === path ? 'page' : undefined}
-                    class="h-auto py-1 font-medium"
-                  >
-                    {escapeHtml(page.label)}
-                  </RowLink>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-        <Empty data-none hidden>
-          No page matches <EmptyFace />
-        </Empty>
-      </div>
+      <ScrollArea corners="bottom" class="flex-1">
+        <div
+          data-docs-list
+          class="grid min-h-0 flex-1 content-start gap-1 overflow-y-auto overscroll-contain scrollbar-gutter-stable px-3 pb-3"
+        >
+          <ul data-group class="mt-2.5 grid">
+            <li data-terms={termsOf(DOCS_HOME.title, DOCS_HOME.title, DOCS_HOME.toc)}>
+              <RowLink
+                href={DOCS_PATH}
+                aria-current={path === DOCS_PATH ? 'page' : undefined}
+                class="h-auto py-1 font-medium"
+              >
+                {escapeHtml(DOCS_HOME.title)}
+              </RowLink>
+            </li>
+          </ul>
+          {DOCS.map((group) => (
+            <section data-group class="grid gap-0.5">
+              <p class="mt-2.5 mb-0.5 flex items-center gap-1.5 px-2.5 text-2xs font-bold tracking-caps text-muted-foreground uppercase">
+                <DocGroupIcon group={group.slug} class="size-3.25 flex-none" />
+                <span safe>{group.title}</span>
+              </p>
+              <ul class="grid">
+                {group.pages.map((page) => (
+                  <li data-terms={termsOf(page.title, page.label, page.toc)}>
+                    <RowLink
+                      href={page.path}
+                      aria-current={page.path === path ? 'page' : undefined}
+                      class="h-auto py-1 font-medium"
+                    >
+                      {escapeHtml(page.label)}
+                    </RowLink>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          <Empty data-none hidden>
+            No page matches <EmptyFace />
+          </Empty>
+        </div>
+      </ScrollArea>
     </Popover>
   )
 }
@@ -113,16 +116,20 @@ function DocsToc({ toc }: { toc: Heading[] }) {
   return (
     <aside
       aria-labelledby="docs-toc"
-      class="sticky top-(--clearance) hidden max-h-[min(100dvh_-_var(--clearance)_-_--spacing(3),var(--docs-room,100dvh))] content-start gap-3 overflow-y-auto scrollbar-gutter-stable pt-3 docs-toc:grid"
+      class="sticky top-(--clearance) hidden max-h-[min(100dvh_-_var(--clearance)_-_--spacing(3),var(--docs-room,100dvh))] flex-col docs-toc:flex"
     >
-      <p
-        id="docs-toc"
-        class="flex items-center gap-1.5 text-2xs font-bold tracking-caps text-muted-foreground uppercase"
-      >
-        <Icon node={TableOfContents} class="size-3.25 flex-none" />
-        <TocName />
-      </p>
-      <TocList toc={toc} />
+      <ScrollArea class="flex-1">
+        <div class="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto scrollbar-gutter-stable pt-3">
+          <p
+            id="docs-toc"
+            class="flex items-center gap-1.5 text-2xs font-bold tracking-caps text-muted-foreground uppercase"
+          >
+            <Icon node={TableOfContents} class="size-3.25 flex-none" />
+            <TocName />
+          </p>
+          <TocList toc={toc} />
+        </div>
+      </ScrollArea>
     </aside>
   )
 }

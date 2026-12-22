@@ -59,7 +59,8 @@ function Face() {
         side="top"
         anchor={FACE}
         offset={12}
-        class="w-60 gap-0.5 p-2"
+        inset="snug"
+        class="w-60"
       >
         {PLACES.map((place) => (
           <RowLink href={place.href} size="lg">

@@ -1,6 +1,8 @@
+import type { PropsWithChildren } from '@kitajs/html'
 import { Plus } from 'lucide'
 import { LinkButton } from '@/components/ui/button'
 import { Empty, EmptyActions, EmptyFace, EmptyTitle } from '@/components/ui/empty'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { SearchField } from '@/components/ui/search-field'
 import { type FoundCast, type FoundMember, nativeLang } from '@/lib/found'
 import { Icon, NewTab } from '@/lib/icons'
@@ -11,10 +13,18 @@ import { SlotArt } from './work-art'
 
 export const CIRCLE = 'relative grid size-24 place-items-center overflow-hidden rounded-full max-sm:size-19'
 
-export const CAST =
-  'relative flex flex-wrap gap-x-5.5 gap-y-5 max-sm:-mx-5 max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-5 max-sm:flex-nowrap max-sm:gap-x-3.5 max-sm:overflow-x-auto max-sm:px-5 max-sm:pt-1.5 max-sm:pb-1.5 max-sm:[scrollbar-width:none]'
+const CAST =
+  'relative flex flex-wrap gap-x-5.5 gap-y-5 max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-5 max-sm:flex-nowrap max-sm:gap-x-3.5 max-sm:overflow-x-auto max-sm:px-5 max-sm:pt-1.5 max-sm:pb-6'
 
 const NOTE = 'text-soft-foreground'
+
+export function CastRow({ children }: PropsWithChildren) {
+  return (
+    <ScrollArea axis="x" corners="inset" class="max-sm:-mx-5">
+      <ul class={CAST}>{children}</ul>
+    </ScrollArea>
+  )
+}
 
 export function Member({ member, lang }: { member: FoundCast; lang: string | null }) {
   return (
@@ -136,7 +146,7 @@ export function CastFound({
 }) {
   if (cast.length > 0) {
     return (
-      <ul class={CAST}>
+      <CastRow>
         {cast.map((member) =>
           member.palette === null ? (
             <Member member={member} lang={lang} />
@@ -144,7 +154,7 @@ export function CastFound({
             <Holding member={member} palette={member.palette} />
           ),
         )}
-      </ul>
+      </CastRow>
     )
   }
 

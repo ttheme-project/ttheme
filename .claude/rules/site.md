@@ -38,6 +38,8 @@ paths:
 - In forced colors a swatch takes `forced-color-adjust: none`, and nothing that holds text does.
 - A page wrapper that is a `grid` takes `grid-cols-[minmax(0,1fr)]`.
 - A swatch that stands for a palette is one element, never one element per color.
+- A box that scrolls goes in a `ScrollArea` as its first child, and the page's own bar is the `ScrollBar page` in `app/document.tsx`: both lie over the content and take no room. A browser's own bar stays on touch, in forced colors and without scripts (the `bars` and `lines` variants).
+- Only a long list of works marks its bar, one `tick()` a section; a docs page's bar carries none, since its TOC names the same headings.
 
 ## Client code
 
@@ -58,6 +60,7 @@ paths:
 - A text that names the worn palette is drawn from the page's vars, never written into the markup.
 - The mark `>ω` has one source, `src/core/mark.ts`, and `--mark0`–`--mark2` are derived, never stored.
 - `WEAR_SCRIPT` keeps its own copy of the lift (`LIFT`): change both together.
+- `BAR_SCRIPT` keeps its own copy of how a bar is measured (`#look` in `client/ui/scroll-bar.ts`), so the first paint has it: change both together.
 - Regenerate the Nunito advances (`headlineEm`) whenever the Nunito package changes.
 - Never fade the slots with a CSS transition or animation.
 - During a palette change read layout first, write after, and scroll in the next frame.

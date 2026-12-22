@@ -2,6 +2,7 @@ import { Check, Copy, Download, FileCode, Link, Package } from 'lucide'
 import { Button, LinkButton } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { TabsList, TabsPanel, TabsTrigger } from '@/components/ui/tabs'
 import type { FileView, LinkView, MarketView } from '@/lib/builder-view'
 import { highlightHtml } from '@/lib/highlight'
@@ -29,13 +30,15 @@ export function FilePanel({ view }: { view: FileView }) {
 
   return (
     <>
-      <pre
-        translate="no"
-        data-highlight
-        class="max-h-64 overflow-auto rounded-xl border border-border bg-muted/65 px-3.5 py-3 font-mono text-xs leading-relaxed text-soft-foreground"
-      >
-        {safeText}
-      </pre>
+      <ScrollArea axis="both">
+        <pre
+          translate="no"
+          data-highlight
+          class="max-h-64 overflow-auto rounded-xl border border-border bg-muted/65 px-3.5 py-3 font-mono text-xs leading-relaxed text-soft-foreground"
+        >
+          {safeText}
+        </pre>
+      </ScrollArea>
       {view.others.length > 0 ? (
         <p class={NOTE}>
           Also in this set:{' '}
@@ -271,35 +274,37 @@ export function ExportDialog({
             Marketplace
           </TabsTrigger>
         </TabsList>
-        <div class="-mx-1 min-h-0 overflow-y-auto overscroll-contain scrollbar-gutter-stable px-1">
-          <TabsPanel
-            id="builder-export-toml"
-            aria-labelledby="builder-export-tab-toml"
-            data-export-panel="toml"
-            selected
-            class={PANEL}
-          >
-            <FilePanel view={file} />
-          </TabsPanel>
-          <TabsPanel
-            id="builder-export-link"
-            aria-labelledby="builder-export-tab-link"
-            data-export-panel="link"
-            selected={false}
-            class={PANEL}
-          >
-            <LinkPanel view={link} />
-          </TabsPanel>
-          <TabsPanel
-            id="builder-export-market"
-            aria-labelledby="builder-export-tab-market"
-            data-export-panel="market"
-            selected={false}
-            class={PANEL}
-          >
-            <MarketPanel view={market} description={description} />
-          </TabsPanel>
-        </div>
+        <ScrollArea class="-mr-6 -ml-1 max-[560px]:-mr-4">
+          <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-gutter-stable pr-6 pl-1 max-[560px]:pr-4">
+            <TabsPanel
+              id="builder-export-toml"
+              aria-labelledby="builder-export-tab-toml"
+              data-export-panel="toml"
+              selected
+              class={PANEL}
+            >
+              <FilePanel view={file} />
+            </TabsPanel>
+            <TabsPanel
+              id="builder-export-link"
+              aria-labelledby="builder-export-tab-link"
+              data-export-panel="link"
+              selected={false}
+              class={PANEL}
+            >
+              <LinkPanel view={link} />
+            </TabsPanel>
+            <TabsPanel
+              id="builder-export-market"
+              aria-labelledby="builder-export-tab-market"
+              data-export-panel="market"
+              selected={false}
+              class={PANEL}
+            >
+              <MarketPanel view={market} description={description} />
+            </TabsPanel>
+          </div>
+        </ScrollArea>
       </div>
     </Dialog>
   )

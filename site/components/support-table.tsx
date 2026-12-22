@@ -3,6 +3,7 @@ import { Check, type IconNode, Info, X } from 'lucide'
 import { HeadingAnchor } from '@/components/heading-anchor'
 import { TerminalName } from '@/components/terminal-list'
 import { Popover, PopoverTrigger } from '@/components/ui/popover'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Icon } from '@/lib/icons'
 import { renderInline } from '@/lib/markdown'
 import { noteOf, SUPPORT_GROUPS, SUPPORT_LABELS, SUPPORT_MARKS, type SupportGroup } from '@/lib/support'
@@ -101,53 +102,55 @@ function SupportTable({ group, icons }: { group: SupportGroup; icons: Readonly<R
           <span safe>{group.title}</span>
         </HeadingAnchor>
       </h2>
-      <div data-scroll>
-        <table aria-labelledby={group.id} style={`--features: ${group.features.length}`}>
-          <thead>
-            <tr>
-              <th scope="col" data-title={group.title}>
-                <span class="sr-only">Terminal</span>
-              </th>
-              {group.features.map((feature) => (
-                <th scope="col">
-                  <span data-name safe>
-                    {feature.name}
-                  </span>
-                  <span data-short aria-hidden="true">
-                    <span safe>{feature.short[0]}</span>
-                    {feature.short[1] ? <span safe>{feature.short[1]}</span> : null}
-                  </span>
-                  <span data-about safe>
-                    {feature.about}
-                  </span>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {group.terminals.map((terminal) => (
+      <ScrollArea axis="x">
+        <div data-scroll>
+          <table aria-labelledby={group.id} style={`--features: ${group.features.length}`}>
+            <thead>
               <tr>
-                <th scope="row">
-                  <TerminalName
-                    name={terminal.name}
-                    url={terminal.url}
-                    src={Object.hasOwn(icons, terminal.id) ? icons[terminal.id] : undefined}
-                  />
+                <th scope="col" data-title={group.title}>
+                  <span class="sr-only">Terminal</span>
                 </th>
                 {group.features.map((feature) => (
-                  <td>
-                    <SupportCell
-                      id={`support-${terminal.id}-${feature.id}`}
-                      name={terminal.name}
-                      support={terminal.support[feature.id]}
-                    />
-                  </td>
+                  <th scope="col">
+                    <span data-name safe>
+                      {feature.name}
+                    </span>
+                    <span data-short aria-hidden="true">
+                      <span safe>{feature.short[0]}</span>
+                      {feature.short[1] ? <span safe>{feature.short[1]}</span> : null}
+                    </span>
+                    <span data-about safe>
+                      {feature.about}
+                    </span>
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {group.terminals.map((terminal) => (
+                <tr>
+                  <th scope="row">
+                    <TerminalName
+                      name={terminal.name}
+                      url={terminal.url}
+                      src={Object.hasOwn(icons, terminal.id) ? icons[terminal.id] : undefined}
+                    />
+                  </th>
+                  {group.features.map((feature) => (
+                    <td>
+                      <SupportCell
+                        id={`support-${terminal.id}-${feature.id}`}
+                        name={terminal.name}
+                        support={terminal.support[feature.id]}
+                      />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </ScrollArea>
     </section>
   )
 }

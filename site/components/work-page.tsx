@@ -17,7 +17,7 @@ import type { CastSlot, Neighbor, WorkMarket, WorkPage } from '@/lib/work-page'
 import { WORN_FACETS } from '@/lib/works'
 import { requestUrl } from '../../src/core/names.ts'
 import { AnsiStrip } from './ansi-strip'
-import { CAST, CastSearch, CIRCLE, Member } from './cast-members'
+import { CastRow, CastSearch, CIRCLE, Member } from './cast-members'
 import { CommandRow } from './command-row'
 import { GLASS } from './glass'
 import { Crumbs } from './page-head'
@@ -399,11 +399,11 @@ function RestOfCast({ rest, total, lang }: { rest: FoundCast[]; total: number; l
     <Collapsible class="group/more grid grid-cols-[minmax(0,1fr)] gap-5">
       <CollapsibleTrigger class={SHOW_ALL}>Show all {total}</CollapsibleTrigger>
       <CollapsiblePanel>
-        <ul class={CAST}>
+        <CastRow>
           {rest.map((member) => (
             <Member member={member} lang={lang} />
           ))}
-        </ul>
+        </CastRow>
       </CollapsiblePanel>
     </Collapsible>
   )
@@ -412,11 +412,11 @@ function RestOfCast({ rest, total, lang }: { rest: FoundCast[]; total: number; l
 function Members({ cast, lang }: { cast: FoundCast[]; lang: string | null }) {
   return (
     <>
-      <ul class={CAST}>
+      <CastRow>
         {cast.slice(0, SHOWN_CAST).map((member) => (
           <Member member={member} lang={lang} />
         ))}
-      </ul>
+      </CastRow>
       <RestOfCast rest={cast.slice(SHOWN_CAST)} total={cast.length} lang={lang} />
     </>
   )
@@ -552,7 +552,7 @@ export function WorkView({ page, facts, path }: { page: WorkPage; facts: Facts; 
                   Show all
                 </button>
               </div>
-              <ul class={CAST}>
+              <CastRow>
                 {cast.map((slot) => (
                   <Who slot={slot} />
                 ))}
@@ -560,7 +560,7 @@ export function WorkView({ page, facts, path }: { page: WorkPage; facts: Facts; 
                   <Member member={member} lang={work.lang} />
                 ))}
                 <Request work={work.name} />
-              </ul>
+              </CastRow>
               <RestOfCast rest={more.slice(room)} total={cast.length + more.length} lang={work.lang} />
               {page.findable ? <CastSearch id={work.id} work={work.name} lang={work.lang} /> : null}
             </section>

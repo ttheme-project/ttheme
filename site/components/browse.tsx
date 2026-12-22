@@ -19,6 +19,7 @@ import { Button, LinkButton } from '@/components/ui/button'
 import { Empty, EmptyActions, EmptyFace, EmptyTitle } from '@/components/ui/empty'
 import { MeltCard } from '@/components/ui/melt-card'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Toggle } from '@/components/ui/toggle'
 import type { KeyArt } from '@/lib/art'
 import {
@@ -44,8 +45,10 @@ import {
 } from '@/lib/gallery'
 import { BrandIcon, Icon, NewTab } from '@/lib/icons'
 import { artFor } from '@/lib/key-art'
+import { markColors } from '@/lib/marks'
 import { makePath } from '@/lib/names'
 import { json } from '@/lib/render'
+import { tick } from '@/lib/scroll'
 import { BUILTIN, type Theme } from '@/lib/themes'
 import { capitalize, cn } from '@/lib/utils'
 import { wearStyle } from '@/lib/wear'
@@ -277,21 +280,20 @@ function groupsOf(entries: WorkEntry[], categories: readonly Category[], categor
 
 function Categories({ categories, current }: { categories: readonly Category[]; current: CategorySlug | undefined }) {
   return (
-    <nav
-      aria-label="category"
-      class="flex flex-[1_1_auto] items-center gap-6 border-b border-border max-sm:basis-full max-sm:overflow-x-auto max-sm:[scrollbar-width:none]"
-    >
-      {categories.map((one) => (
-        <a
-          href={one.slug === current ? BROWSE_PATH : categoryPath(one.slug)}
-          data-keep-query
-          aria-current={one.slug === current ? 'page' : undefined}
-          class="relative -mb-px flex-none px-0.5 pb-3 text-sm font-medium whitespace-nowrap text-soft-foreground transition-colors duration-150 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary after:opacity-0 hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:after:opacity-100 max-sm:mb-0"
-        >
-          {escapeHtml(capitalize(one.label))}
-        </a>
-      ))}
-    </nav>
+    <ScrollArea axis="x" class="flex-[1_1_auto] max-sm:basis-full">
+      <nav aria-label="category" class="flex items-center gap-6 border-b border-border max-sm:overflow-x-auto">
+        {categories.map((one) => (
+          <a
+            href={one.slug === current ? BROWSE_PATH : categoryPath(one.slug)}
+            data-keep-query
+            aria-current={one.slug === current ? 'page' : undefined}
+            class="relative -mb-px flex-none px-0.5 pb-3 text-sm font-medium whitespace-nowrap text-soft-foreground transition-colors duration-150 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary after:opacity-0 hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:after:opacity-100 max-sm:mb-0"
+          >
+            {escapeHtml(capitalize(one.label))}
+          </a>
+        ))}
+      </nav>
+    </ScrollArea>
   )
 }
 
@@ -487,37 +489,40 @@ function MarketShelf({ shelf, stacks, first }: { shelf: Shelf; stacks: Stack[]; 
           </LinkButton>
         </span>
       </div>
-      <ul
-        data-rail
-        data-slot="rail"
-        aria-label="works"
-        class="-mx-5 grid snap-x snap-mandatory scroll-px-5 auto-cols-[14.75rem] grid-flow-col gap-4 overflow-x-auto px-5 pt-0.5 pb-2 [scrollbar-width:none] max-sm:auto-cols-[12.5rem] max-sm:gap-3"
-      >
-        {stacks.map((stack, index) => (
-          <li
-            data-stack
-            data-work={stack.id ?? undefined}
-            data-search={stack.themes.map(searchText).join('\n')}
-            class="grid snap-start"
-          >
-            <WorkThumb
-              href={palettePath(stack.lead)}
-              name={stack.name}
-              native={stack.native}
-              led={stack.led}
-              original={stack.id === null}
-              lang={stack.lang}
-              count={stack.themes.length}
-              art={stack.art}
-              facets={stack.facets}
-              look={stack.look}
-              focus={stack.focus}
-              sizes="(min-width: 640px) 236px, 200px"
-              eager={first && index < RAIL_EAGER}
-            />
-          </li>
-        ))}
-      </ul>
+      <ScrollArea axis="x" corners="inset" ticks class="-mx-5">
+        <ul
+          data-rail
+          data-slot="rail"
+          aria-label="works"
+          class="grid snap-x snap-mandatory scroll-px-5 auto-cols-[14.75rem] grid-flow-col gap-4 overflow-x-auto px-5 pt-0.5 pb-7 max-sm:auto-cols-[12.5rem] max-sm:gap-3"
+        >
+          {stacks.map((stack, index) => (
+            <li
+              data-stack
+              data-work={stack.id ?? undefined}
+              data-search={stack.themes.map(searchText).join('\n')}
+              {...tick(stack.name, markColors(stack.lead))}
+              class="grid snap-start"
+            >
+              <WorkThumb
+                href={palettePath(stack.lead)}
+                name={stack.name}
+                native={stack.native}
+                led={stack.led}
+                original={stack.id === null}
+                lang={stack.lang}
+                count={stack.themes.length}
+                art={stack.art}
+                facets={stack.facets}
+                look={stack.look}
+                focus={stack.focus}
+                sizes="(min-width: 640px) 236px, 200px"
+                eager={first && index < RAIL_EAGER}
+              />
+            </li>
+          ))}
+        </ul>
+      </ScrollArea>
     </section>
   )
 }

@@ -289,7 +289,7 @@ export function SeedsPanel({
 }) {
   return (
     <section data-panel-body="seeds" hidden={!open} class="grid content-start gap-4 pb-6">
-      <div class="flex h-13 items-center gap-2 border-b border-border pr-3 pl-4 text-sm font-semibold">
+      <div class="flex h-13 items-center gap-2 border-b border-border px-4 text-sm font-semibold">
         <span data-seed-verdict class="contents">
           <Verdict ok={gate.passed === gate.lines.length} />
         </span>
@@ -378,7 +378,7 @@ export function BaseRows({ rows }: { rows: RowView[] }) {
         <div
           data-row={String(row.slot)}
           data-open={row.open ? '' : undefined}
-          class="grid h-13 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 pr-3 pl-4 hover:bg-muted data-open:bg-accent"
+          class="grid h-13 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 hover:bg-muted data-open:bg-accent"
         >
           <button
             type="button"
@@ -424,7 +424,7 @@ export function PairRows({ pairs }: { pairs: PairView[] }) {
   return (
     <>
       {pairs.map((pair) => (
-        <div data-pair class="grid h-10 grid-cols-[56px_minmax(0,1fr)_24px_minmax(0,1fr)] items-center gap-1 pr-3 pl-4">
+        <div data-pair class="grid h-10 grid-cols-[56px_minmax(0,1fr)_24px_minmax(0,1fr)] items-center gap-1 px-4">
           <span class="truncate text-sm text-soft-foreground" safe>
             {pair.label}
           </span>
@@ -440,7 +440,7 @@ export function PairRows({ pairs }: { pairs: PairView[] }) {
 export function ColorsPanel({ rows, format, hidden }: { rows: Rows; format: RowFormat; hidden: boolean }) {
   return (
     <section data-panel-body="colors" hidden={hidden} class="relative pb-6">
-      <div class="flex h-11 items-center justify-between gap-2 border-b border-border pr-3 pl-4">
+      <div class="flex h-11 items-center justify-between gap-2 border-b border-border px-4">
         <span class="text-2xs font-bold tracking-caps text-muted-foreground uppercase">values</span>
         <RadioGroup label="values in the list">
           {(['oklch', 'hex'] as const).map((value) => (
@@ -458,7 +458,7 @@ export function ColorsPanel({ rows, format, hidden }: { rows: Rows; format: RowF
       <Group name="ansi" count="16">
         <div
           aria-hidden="true"
-          class="grid h-7 grid-cols-[56px_minmax(0,1fr)_24px_minmax(0,1fr)] items-end gap-1 pr-3 pb-1.5 pl-4 text-2xs font-semibold text-muted-foreground"
+          class="grid h-7 grid-cols-[56px_minmax(0,1fr)_24px_minmax(0,1fr)] items-end gap-1 px-4 pb-1.5 text-2xs font-semibold text-muted-foreground"
         >
           <span />
           <span class="pl-1">Normal 0–7</span>

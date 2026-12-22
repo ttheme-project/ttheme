@@ -12,8 +12,10 @@ import {
 } from '@/components/ui/combobox'
 import { EmptyFace } from '@/components/ui/empty'
 import { Popover } from '@/components/ui/popover'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import type { StartList } from '@/lib/builder-view'
 import { Icon } from '@/lib/icons'
+import { tick } from '@/lib/scroll'
 import { CODE, SHARE_URL } from '../../src/core/draft.ts'
 
 export const ITEM =
@@ -41,7 +43,10 @@ export function StartEntries({ list }: { list: StartList }) {
   return (
     <>
       {list.groups.map((group, at) => (
-        <ComboboxGroup aria-labelledby={`builder-start-group-${at}`}>
+        <ComboboxGroup
+          aria-labelledby={`builder-start-group-${at}`}
+          {...tick(group.title, group.palettes[0]?.mark ?? [])}
+        >
           <p id={`builder-start-group-${at}`} aria-hidden="true" class={HEAD}>
             <span translate="no" safe>
               {group.title}
@@ -134,14 +139,16 @@ export function StartPopover() {
             />
           </label>
         </search>
-        <ComboboxList
-          id="builder-start-list"
-          label="palettes"
-          data-start-list
-          class="min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-gutter-stable px-2 pb-2"
-        >
-          <StartEntries list={{ state: 'loading' }} />
-        </ComboboxList>
+        <ScrollArea ticks corners="bottom" class="flex-1">
+          <ComboboxList
+            id="builder-start-list"
+            label="palettes"
+            data-start-list
+            class="min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-gutter-stable px-2 pb-2 bars:pr-6"
+          >
+            <StartEntries list={{ state: 'loading' }} />
+          </ComboboxList>
+        </ScrollArea>
       </Combobox>
     </Popover>
   )

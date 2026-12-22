@@ -11,6 +11,7 @@ import { TerminalScreen } from '@/components/terminal'
 import { TerminalFrame } from '@/components/terminal-frame'
 import { buttonVariants } from '@/components/ui/button'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { highlightHtml } from '@/lib/highlight'
 import { BrandIcon, Icon } from '@/lib/icons'
 import type { DocIcon } from '@/lib/menu'
@@ -183,7 +184,11 @@ function shell(text: string): string {
 
   const label = commands.length === 1 ? phrase`copy ${commands[0] ?? ''}` : plain(`copy ${commands.length} commands`)
 
-  return `<div data-slot="shell"><pre tabindex="0" translate="no"><code>${rows}</code></pre>${copyButton(commands.join('\n'), label)}</div>\n`
+  return `<div data-slot="shell">${across(`<pre tabindex="0" translate="no"><code>${rows}</code></pre>`)}${copyButton(commands.join('\n'), label)}</div>\n`
+}
+
+function across(safeBox: string): string {
+  return html(<ScrollArea axis="x">{safeBox}</ScrollArea>)
 }
 
 function body(kind: string | undefined, text: string): string {
@@ -191,7 +196,7 @@ function body(kind: string | undefined, text: string): string {
 }
 
 function file(text: string, title: string, kind: string | undefined): string {
-  return `<figure data-slot="file"><figcaption><span translate="no">${escapeHtml(title)}</span>${copyButton(text, phrase`copy ${title}`)}</figcaption><pre tabindex="0" translate="no"><code>${body(kind, text)}</code></pre></figure>\n`
+  return `<figure data-slot="file"><figcaption><span translate="no">${escapeHtml(title)}</span>${copyButton(text, phrase`copy ${title}`)}</figcaption>${across(`<pre tabindex="0" translate="no"><code>${body(kind, text)}</code></pre>`)}</figure>\n`
 }
 
 function screen(text: string, title: string | undefined): string {
@@ -201,7 +206,9 @@ function screen(text: string, title: string | undefined): string {
     <figure data-slot="screen">
       <TerminalFrame title={title} class="shadow-sm">
         <div class="@container px-4.5 pt-1 pb-4">
-          <TerminalScreen lines={lines} cols={Math.max(1, ...lines.map(widthOf))} />
+          <ScrollArea axis="x">
+            <TerminalScreen lines={lines} cols={Math.max(1, ...lines.map(widthOf))} />
+          </ScrollArea>
         </div>
       </TerminalFrame>
     </figure>,
@@ -397,7 +404,7 @@ function markdown(doc: Doc, place: Place): Marked {
 
         if (title) return file(text, title, kind)
 
-        return `<pre data-slot="output" tabindex="0" translate="no"><code>${body(kind, text)}</code></pre>\n`
+        return `${across(`<pre data-slot="output" tabindex="0" translate="no"><code>${body(kind, text)}</code></pre>`)}\n`
       },
       codespan({ text }) {
         if (KEY.test(text)) return `<kbd translate="no">${escapeHtml(text)}</kbd>`
@@ -443,7 +450,7 @@ function markdown(doc: Doc, place: Place): Marked {
           : `<blockquote>${body}</blockquote>\n`
       },
       table(token) {
-        return `<div data-slot="table">${Renderer.prototype.table.call(this, token)}</div>\n`
+        return `${across(`<div data-slot="table">${Renderer.prototype.table.call(this, token)}</div>`)}\n`
       },
       link({ href, title, tokens }) {
         const named = title ? ` title="${escapeHtml(title)}"` : ''

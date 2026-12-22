@@ -323,8 +323,12 @@ html:has([data-site-header] input:focus) {
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
+  :where([class*='border']) {
+    @apply border-border;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex], [class*='outline']) {
+    @apply outline-ring/50;
   }
 
   :root {

@@ -631,9 +631,8 @@ nav-notch {
 
 nav-notch:has([data-popup-open]) {
   --filled: 1;
-  transition:
-    --filled 0.08s ease,
-    --run var(--run-time) var(--run-ease);
+  transition-delay: 0s;
+  transition-duration: 0.08s, var(--run-time);
 }
 
 nav-notch[data-live] > :is([data-wordmark], site-menus) {
@@ -1743,6 +1742,10 @@ body,
 }
 
 @media (prefers-contrast: more) {
+  html {
+    scrollbar-color: color-mix(in oklab, var(--fg) 66%, var(--bg)) transparent;
+  }
+
   body,
   :where([data-waiting]),
   [data-slot='melt-card'] {

@@ -20,6 +20,8 @@ const FADED = ['[data-lead-title]', '[data-lead-use] code']
 
 const PICKS = 'input[name="lead-pick"]'
 
+const LEANERS = '[data-lead-field], [data-lead-cast], [data-lead-edge="top"]'
+
 const SWIPE = 56
 
 const SWIPE_SKIP = 'a, button, input, label, pre, [data-slot="command-row"]'
@@ -70,6 +72,7 @@ class LeadShowcase extends HTMLElement {
   #holds = new Set<string>()
   #view: IntersectionObserver | null = null
   #pointer: [number, number] = [0, 0]
+  #leaners: readonly HTMLElement[] = []
   #leaning: [number, number] = [0, 0]
   #speed: [number, number] = [0, 0]
   #tick = 0
@@ -325,6 +328,7 @@ class LeadShowcase extends HTMLElement {
     this.#leads = readJson<Theme[]>(this, 'script[data-cast]')
     this.#worn = this.#leads[0] ?? null
     this.#looking = this.#worn?.name ?? null
+    this.#leaners = [...this.querySelectorAll<HTMLElement>(LEANERS)]
     this.addEventListener('click', this.#click)
     document.addEventListener('openchange', this.#searched)
     document.addEventListener(SHOW_EVENT, this.#shown)
@@ -410,10 +414,10 @@ class LeadShowcase extends HTMLElement {
   }
 
   #lean([x, y]: [number, number]) {
-    const world = this.#stage
-
-    world?.style.setProperty('--px', x.toFixed(4))
-    world?.style.setProperty('--py', y.toFixed(4))
+    for (const part of this.#leaners) {
+      part.style.setProperty('--px', x.toFixed(4))
+      part.style.setProperty('--py', y.toFixed(4))
+    }
   }
 
   #clock(): Animation | null {

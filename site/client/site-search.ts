@@ -225,7 +225,9 @@ class SiteSearch extends HTMLElement {
   }
 
   #back = (event: PageTransitionEvent) => {
-    if (event.persisted && this.#isOpen()) this.#close(false)
+    if (!event.persisted || !this.#isOpen()) return
+    this.#before = null
+    this.#close(false)
   }
 
   connectedCallback() {
@@ -324,6 +326,7 @@ class SiteSearch extends HTMLElement {
   #settle() {
     window.clearTimeout(this.#trying)
     this.#putBack()
+    this.#before = null
 
     if (this.#box?.hasAttribute('data-expanded')) stretch()
     this.#box?.removeAttribute('data-expanded')

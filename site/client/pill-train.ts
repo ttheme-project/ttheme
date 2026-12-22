@@ -142,7 +142,7 @@ class PillTrain extends HTMLElement {
 
     if (!this.#footer) return
     this.#near = new IntersectionObserver(
-      ([entry]) => this.toggleAttribute('data-away', entry?.isIntersecting === false),
+      (entries) => this.toggleAttribute('data-away', entries.at(-1)?.isIntersecting === false),
       { rootMargin: NEAR },
     )
     this.#near.observe(this.#footer)

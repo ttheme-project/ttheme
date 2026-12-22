@@ -358,9 +358,12 @@ class LeadShowcase extends HTMLElement {
     this.#zoom()
 
     if (hero) {
-      this.#view = new IntersectionObserver(([entry]) => this.#away((entry?.intersectionRatio ?? 0) < IN_VIEW), {
-        threshold: IN_VIEW,
-      })
+      this.#view = new IntersectionObserver(
+        (entries) => this.#away((entries.at(-1)?.intersectionRatio ?? 0) < IN_VIEW),
+        {
+          threshold: IN_VIEW,
+        },
+      )
       this.#view.observe(hero)
     }
 

@@ -151,6 +151,12 @@ function badge() {
   if (icon.getAttribute('href') !== href) icon.href = href
 }
 
+function land() {
+  settle()
+  badge()
+  root.style.scrollbarColor = getComputedStyle(body).scrollbarColor
+}
+
 function changes(slots: Vars): boolean {
   return fading ? !same(slots, fading.goal) : slots.some(([name, color]) => slot(name) !== color)
 }
@@ -183,10 +189,7 @@ function fade(slots: Vars) {
   }
 
   const end = () => {
-    if (fading !== mine) return
-    settle()
-    badge()
-    root.style.scrollbarColor = getComputedStyle(body).scrollbarColor
+    if (fading === mine) land()
   }
 
   was?.clock.cancel()
@@ -241,9 +244,16 @@ export function arrive() {
 
   if (!own) return
   delete root.dataset.handoff
+  const bound = new Map(fading?.goal)
   settle()
   document.dispatchEvent(new CustomEvent<Shown>(SHOW_EVENT, { detail: { vars: worn(), origin: null, instant: true } }))
-  wear(own.vars, own.light, own.origin)
+  wear(
+    own.vars.map(([name, value]) => [name, bound.get(name) ?? value]),
+    own.light,
+    own.origin,
+  )
+
+  if (!fading) land()
 }
 
 window.addEventListener('pageshow', (event) => {
@@ -254,8 +264,7 @@ window.addEventListener('pageshow', (event) => {
 
   for (const [name, color] of fading.goal) body.style.setProperty(name, color)
   chrome?.setAttribute('content', slot('--bg'))
-  settle()
-  badge()
+  land()
 })
 
 export function current(): string {

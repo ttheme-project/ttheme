@@ -3,7 +3,7 @@ import type { Facts } from '@/lib/facts'
 import { CAST } from '@/lib/lead-cast'
 import { json } from '@/lib/render'
 import type { Credited } from '@/lib/thanks'
-import { fullNameOf, isBuiltin, type Theme } from '@/lib/themes'
+import { addCommand, isBuiltin, type Theme } from '@/lib/themes'
 import { TOUR_DATA } from '@/lib/tour-frames'
 import { ArtCallDialog } from './art-call'
 import { CommandRow, InitRow } from './command-row'
@@ -47,7 +47,7 @@ function Step({ number, title, text, children }: PropsWithChildren<{ number: num
 export function LeadUse({ theme }: { theme: Theme }) {
   const use = `ttheme use ${theme.name}`
 
-  return <CommandRow command={isBuiltin(theme) ? use : `ttheme add ${fullNameOf(theme)} && ${use}`} />
+  return <CommandRow command={isBuiltin(theme) ? use : `${addCommand(theme)} && ${use}`} />
 }
 
 export function Home({

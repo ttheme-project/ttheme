@@ -65,6 +65,10 @@ export function fullNameOf(theme: Pick<Theme, 'marketplace' | 'name' | 'subject'
   return fullName(theme.marketplace, theme.name, theme.subject ?? undefined)
 }
 
+export function addCommand(theme: Pick<Theme, 'marketplace' | 'name' | 'subject'>): string {
+  return `ttheme add ${isBuiltin(theme) ? theme.name : fullNameOf(theme)}`
+}
+
 export function shortName(name: string): string {
   return name.startsWith(`${BUILTIN}/`) ? slugOf(name) : name
 }

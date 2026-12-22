@@ -11,7 +11,7 @@ import { KEYS_SCRIPT } from '@/lib/keys'
 import { html, json } from '@/lib/render'
 import { ROUTE_SCRIPT } from '@/lib/route-progress'
 import { BAR_SCRIPT } from '@/lib/scroll'
-import { CARD_REV, ORIGIN } from '@/lib/seo'
+import { AGENT_SEARCH, CARD_REV, markdownPath, ORIGIN, pageLinks } from '@/lib/seo'
 import { SPECULATION_RULES } from '@/lib/speculation'
 import type { Theme } from '@/lib/themes'
 import { rootStyle, themeIcon, wearScript } from '@/lib/wear'
@@ -40,7 +40,6 @@ export interface Page {
   title: string
   description: string
   path?: string
-  markdown?: string
   image?: string
   imageAlt?: string
   robots?: string
@@ -60,11 +59,14 @@ export interface Preload {
   sizes: string
 }
 
+function hasCopy(path: string | undefined, robots = INDEXABLE): path is string {
+  return path !== undefined && robots === INDEXABLE
+}
+
 function Document({
   title,
   description,
   path,
-  markdown,
   image,
   imageAlt,
   robots = INDEXABLE,
@@ -79,7 +81,6 @@ function Document({
   title: string
   description: string
   path?: string
-  markdown?: string
   image?: string
   imageAlt?: string
   robots?: string
@@ -108,7 +109,12 @@ function Document({
             <meta property="og:url" content={`${ORIGIN}${path}`} />
           </>
         )}
-        {markdown ? <link rel="alternate" type="text/markdown" href={`${ORIGIN}${markdown}`} /> : null}
+        {hasCopy(path, robots) ? (
+          <link rel="alternate" type="text/markdown" href={`${ORIGIN}${markdownPath(path)}`} />
+        ) : null}
+        {AGENT_SEARCH.map(([name, content]) => (
+          <meta name={`agent:${name}`} content={content} />
+        ))}
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="ttheme" />
         <meta property="og:locale" content="en_US" />
@@ -185,7 +191,6 @@ export function page(
     title,
     description,
     path,
-    markdown,
     image,
     imageAlt,
     robots,
@@ -205,7 +210,6 @@ export function page(
       title={title}
       description={description}
       path={path}
-      markdown={markdown}
       image={image}
       imageAlt={imageAlt}
       robots={robots}
@@ -226,6 +230,8 @@ export function page(
       'content-type': 'text/html; charset=utf-8',
       'cache-control': cache,
       etag: `"${Bun.hash(text).toString(36)}"`,
+      vary: 'Accept',
+      ...(hasCopy(path, robots) ? { link: pageLinks(path) } : {}),
     },
   })
 }

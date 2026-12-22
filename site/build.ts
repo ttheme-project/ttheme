@@ -8,6 +8,7 @@ import { type Contributor, contributorsIn } from '../src/cli/github.ts'
 import { repoFacts, showcase } from '../src/cli/showcase.ts'
 import { DOCS_URL, docsOf, flagRows, headOf, SECTIONS, usageOf, VERB_SPECS } from '../src/cli/verbs.ts'
 import { messageOf } from '../src/core/caught.ts'
+import { listAt, recordAt, textAt } from '../src/core/record.ts'
 import { reach } from '../src/store/available.ts'
 import {
   castWorks,
@@ -20,8 +21,10 @@ import {
 } from './lib/art-source'
 import { themes } from './lib/builtin'
 import type { Commands } from './lib/commands'
+import type { Repo } from './lib/facts'
 import { REPO } from './lib/gallery'
 import { markMasks, springOf } from './lib/mark-masks'
+import { AGENT_SEARCH_PATH, pageLinks } from './lib/seo'
 import vercel from './vercel.json' with { type: 'json' }
 
 export const SITE = import.meta.dirname
@@ -39,6 +42,8 @@ export const SECURITY_HEADERS = {
 }
 
 const HTML = 'text/html; charset=utf-8'
+
+const MARKDOWN = 'text/markdown; charset=utf-8'
 
 const SNAPSHOT = join(SITE, 'marketplaces.json')
 
@@ -415,9 +420,13 @@ async function fetched<T>(path: string, what: string, load: () => Promise<T>, em
 
 type Credited = Pick<Contributor, 'login' | 'id'>
 
+function githubHeaders(token: string | undefined) {
+  return { accept: 'application/vnd.github+json', ...(token ? { authorization: `Bearer ${token}` } : {}) }
+}
+
 async function contributorsOf(repo: string, token: string | undefined): Promise<Credited[]> {
   const listed: Credited[] = []
-  const headers = { accept: 'application/vnd.github+json', ...(token ? { authorization: `Bearer ${token}` } : {}) }
+  const headers = githubHeaders(token)
 
   for (let page = 1; page <= 10; page++) {
     const url = `https://api.github.com/repos/${repo}/contributors?per_page=100&page=${page}`
@@ -448,6 +457,46 @@ async function contributorsOrNone(token: string | undefined, say: (message: stri
   }
 }
 
+function docsWritten(): string[] {
+  return readdirSync(join(SITE, '..', 'docs'), { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith('.md'))
+    .map((file) => `docs/${file}`)
+}
+
+async function changedOn(file: string, token: string | undefined): Promise<string> {
+  const query = new URLSearchParams({ path: file, per_page: '1' })
+  const url = `https://api.github.com/repos/${REPO}/commits?${query}`
+  const answer: unknown = await (await reach(url, undefined, undefined, githubHeaders(token))).json()
+  const [last] = listAt(answer, 'commits')
+  const date = textAt(recordAt(recordAt(last, 'commit'), 'committer'), 'date')
+
+  if (!date) throw new Error(`GitHub names no commit of ${file}`)
+
+  return date
+}
+
+async function changedOf(token: string | undefined, say: (message: string) => void): Promise<Record<string, string>> {
+  const dated = await Promise.all(
+    docsWritten().map(async (file) => {
+      try {
+        return [[file, await changedOn(file, token)] as const]
+      } catch (error) {
+        say(`no date of ${file}, so its page carries none — ${messageOf(error)}`)
+
+        return []
+      }
+    }),
+  )
+
+  return Object.fromEntries(dated.flat())
+}
+
+async function repoOf(token: string | undefined, say: (message: string) => void): Promise<Repo> {
+  const [facts, changed] = await Promise.all([repoFacts(REPO, token), changedOf(token, say)])
+
+  return { ...facts, changed }
+}
+
 async function authority(): Promise<{ works: unknown[] }> {
   try {
     const response = await fetch(AUTHORITY_URL, { signal: AbortSignal.timeout(15000) })
@@ -476,7 +525,7 @@ export async function snapshot(fresh: boolean): Promise<void> {
 
   await fetched(COMMONS_FILE, 'works', authority, { works: [] }, fresh)
   await fetched(SNAPSHOT, 'marketplaces', () => showcase(token), [], fresh)
-  await fetched(REPO_FILE, `stars of ${REPO}`, () => repoFacts(REPO, token), null, fresh)
+  await fetched(REPO_FILE, `stars of ${REPO}`, () => repoOf(token, say), null, fresh)
   await fetched(CONTRIBUTORS_FILE, `contributors to ${REPO}`, () => contributorsOrNone(token, say), [], fresh)
   const works = worksOf()
 
@@ -498,12 +547,18 @@ async function prerender(bundle: string): Promise<Record<string, { path: string;
   const { default: server, DATA, PRERENDERED } = (await import(bundle)) as typeof import('./server')
   const overrides: Record<string, { path: string; contentType: string }> = {}
 
-  const fetched = async (path: string): Promise<string> => {
-    const response = await server.handle(new Request(`http://site${path}`))
+  const fetched = async (path: string, accept = '*/*'): Promise<Response> => {
+    const response = await server.handle(new Request(`http://site${path}`, { headers: { accept } }))
 
     if (response.status !== 200) throw new Error(`${path} answered ${response.status}`)
 
-    return response.text()
+    return response
+  }
+
+  const copied = async (path: string) => {
+    const type = (await fetched(path, MARKDOWN)).headers.get('content-type')
+
+    if (type !== MARKDOWN) throw new Error(`${path} has no Markdown copy: it answered ${type}`)
   }
 
   const write = (name: string, body: string) => {
@@ -514,12 +569,15 @@ async function prerender(bundle: string): Promise<Record<string, { path: string;
 
   for (const path of PRERENDERED) {
     const name = path === '/' ? 'index' : decodeURIComponent(path.slice(1))
-    write(`${name}.html`, await fetched(path))
+    write(`${name}.html`, await (await fetched(path)).text())
+    await copied(path)
 
     if (path !== '/') overrides[`${name}.html`] = { path: name, contentType: HTML }
   }
 
-  for (const path of DATA) write(decodeURIComponent(path.slice(1)), await fetched(path))
+  for (const path of DATA) write(decodeURIComponent(path.slice(1)), await (await fetched(path)).text())
+
+  await copied(`${AGENT_SEARCH_PATH}?q=palette`)
 
   return overrides
 }
@@ -551,8 +609,20 @@ async function output(): Promise<void> {
       routes: [
         { src: '/(.*)', headers: SECURITY_HEADERS, continue: true },
         { src: '/assets/(.*)', headers: { 'cache-control': IMMUTABLE }, continue: true },
+        {
+          src: '^/(?!assets/).*$',
+          has: [{ type: 'header', key: 'accept', value: '(?i).*text/markdown.*' }],
+          dest: '/render',
+        },
         { handle: 'filesystem' },
         { src: '/(.*)', dest: '/render' },
+        { handle: 'hit' },
+        { src: '^/(?:index)?$', headers: { vary: 'Accept', link: pageLinks('/') }, continue: true },
+        {
+          src: '^/((?!assets/|index$|render$)(?!.*\\.json$).+)$',
+          headers: { vary: 'Accept', link: pageLinks('/$1') },
+          continue: true,
+        },
       ],
       overrides,
     }),
@@ -562,11 +632,7 @@ async function output(): Promise<void> {
 async function docsChecked(): Promise<void> {
   const { DOC_FILES, DOC_PAGES, DOCS_PATH } = await import('./lib/docs')
 
-  const written = readdirSync(join(SITE, '..', 'docs'), { recursive: true, encoding: 'utf8' })
-    .filter((file) => file.endsWith('.md'))
-    .map((file) => `docs/${file}`)
-
-  const loose = written.filter((file) => !DOC_FILES.includes(file))
+  const loose = docsWritten().filter((file) => !DOC_FILES.includes(file))
 
   const unlinked = VERB_SPECS.filter((verb) => !verb.hidden).flatMap((verb) => {
     const url = new URL(docsOf(verb))

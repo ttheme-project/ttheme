@@ -1,22 +1,16 @@
 import { COMMANDS, sectionTitle } from '@/lib/commands'
 import { DOC_PAGES, type DocPage, DOCS, DOCS_HOME, DOCS_PATH, guideOf, type Made, sourceOf } from '@/lib/docs'
 import { BROWSE_PATH, MARKETPLACES_PATH, NPM_URL, palettesPath, REPO_URL } from '@/lib/gallery'
-import { ORIGIN } from '@/lib/seo'
+import { AGENT_SEARCH_PATH, markdownPath, ORIGIN } from '@/lib/seo'
 import { SETTING_GROUPS } from '@/lib/settings'
 import { supportText } from '@/lib/support'
 import { BUILTIN } from '@/lib/themes'
 import { browseMeta, builderMeta, marketplacesMeta, siteMeta } from '@/lib/titles'
 import pkg from '../../package.json' with { type: 'json' }
 
-export const LLMS_PATH = '/llms.txt'
-
 export const LLMS_FULL_PATH = '/llms-full.txt'
 
-export function markdownPath(path: string): string {
-  return `${path}.md`
-}
-
-function twin(target: string): string {
+export function twin(target: string): string {
   if (!target.startsWith('/')) return target
   const [path = '', anchor] = target.split('#')
 
@@ -77,7 +71,8 @@ export function llmsText(): string {
     [
       siteMeta().description,
       `Set it up with \`npx ${init}\` or \`bunx ${init}\`. It needs Node.js \`${pkg.engines.node}\` and zsh.`,
-      'Each docs link below is a Markdown copy of a page: drop the `.md` for the page itself.',
+      `Search the docs, palettes, works and marketplaces at \`${ORIGIN}${AGENT_SEARCH_PATH}?q={query}\`, with keywords or a question, and get Markdown back.`,
+      'Each `.md` link below is the Markdown copy of a page: drop the `.md` for the page itself.',
     ].join('\n'),
     ['## Docs', `- [${DOCS_HOME.title}](${twin(DOCS_PATH)}): ${DOCS_HOME.description}`].join('\n'),
     ...DOCS.map((group) =>
@@ -89,10 +84,11 @@ export function llmsText(): string {
     [
       '## Optional',
       `- [All Docs in One File](${ORIGIN}${LLMS_FULL_PATH}): every docs page above, one after another`,
-      `- [Browse Works](${ORIGIN}${BROWSE_PATH}): ${browseMeta().description}`,
-      `- [Browse Marketplaces](${ORIGIN}${MARKETPLACES_PATH}): ${marketplacesMeta().description}`,
+      `- [Every Page](${ORIGIN}/sitemap.xml): the sitemap, where each page has a copy at its address with \`.md\` added`,
+      `- [Browse Works](${twin(BROWSE_PATH)}): ${browseMeta().description}`,
+      `- [Browse Marketplaces](${twin(MARKETPLACES_PATH)}): ${marketplacesMeta().description}`,
       `- [Built-in Palettes as JSON](${ORIGIN}${palettesPath(BUILTIN)}): every built-in palette with its work, its character, its twenty colors and how it does on the contrast checks`,
-      `- [Builder](${ORIGIN}/builder): ${builderMeta().description}`,
+      `- [Builder](${twin('/builder')}): ${builderMeta().description}`,
       `- [Source](${REPO_URL}): the repository`,
       `- [Changelog](${REPO_URL}/blob/main/CHANGELOG.md): what each release changed`,
       `- [npm](${NPM_URL}): the package`,

@@ -1,9 +1,12 @@
+import { Copy, Link } from 'lucide'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { type Command, COMMANDS, sectionId, sectionTitle } from '@/lib/commands'
 import { type DocPage, DOCS_HOME, guideOf } from '@/lib/docs'
 import type { Facts } from '@/lib/facts'
 import { renderInline } from '@/lib/markdown'
+import { markdownPath, ORIGIN } from '@/lib/seo'
 import { SETTING_GROUPS } from '@/lib/settings'
+import { CopyButton } from './copy-button'
 import { DocGroupIcon } from './doc-group-icon'
 import { DocsFrame, TocDetails } from './docs-frame'
 import { HeadingAnchor } from './heading-anchor'
@@ -14,13 +17,29 @@ function sectionsOf(page: DocPage): DocPage['toc'] {
   return page.toc.filter((heading) => heading.depth === 2)
 }
 
-function Head({ page }: { page: DocPage }) {
+function TakeAway({ path, markdown }: { path: string; markdown: string }) {
+  return (
+    <div class="flex flex-wrap gap-1.5">
+      <CopyButton text={markdown} icon={Copy}>
+        Copy Page as Markdown
+      </CopyButton>
+      <CopyButton text={`${ORIGIN}${markdownPath(path)}`} icon={Link}>
+        <span>
+          Copy Link as <span translate="no">.md</span>
+        </span>
+      </CopyButton>
+    </div>
+  )
+}
+
+function Head({ page, markdown }: { page: DocPage; markdown: string }) {
   return (
     <PageHead
       trail={[{ label: page.group.title, safeIcon: <DocGroupIcon group={page.group.slug} class="size-3.5" /> }]}
       title={page.title}
       safeLede={page.safeLede}
     >
+      <TakeAway path={page.path} markdown={markdown} />
       <TocDetails toc={sectionsOf(page)} />
     </PageHead>
   )
@@ -141,10 +160,12 @@ function SettingsBody() {
 
 export function DocsPage({
   page,
+  markdown,
   facts,
   icons,
 }: {
   page: DocPage
+  markdown: string
   facts: Facts
   icons: Readonly<Record<string, string>>
 }) {
@@ -160,7 +181,7 @@ export function DocsPage({
       source={page.source}
       made={page.made !== undefined}
     >
-      <Head page={page} />
+      <Head page={page} markdown={markdown} />
       <div data-doc-body>
         {safeBody}
         {page.made === 'commands' ? <CommandsBody /> : null}
@@ -171,7 +192,7 @@ export function DocsPage({
   )
 }
 
-export function DocsIndex({ facts }: { facts: Facts }) {
+export function DocsIndex({ markdown, facts }: { markdown: string; facts: Facts }) {
   const home = DOCS_HOME
   const { safeBody } = home
   const toc = home.toc.filter((heading) => heading.depth === 2)
@@ -179,6 +200,7 @@ export function DocsIndex({ facts }: { facts: Facts }) {
   return (
     <DocsFrame facts={facts} path={home.path} toc={toc} next={home.next} source={home.file}>
       <PageHead title={home.title} safeLede={home.safeLede}>
+        <TakeAway path={home.path} markdown={markdown} />
         <TocDetails toc={toc} />
       </PageHead>
       <div data-doc-body>{safeBody}</div>

@@ -11,6 +11,7 @@ import { KEYS_SCRIPT } from '@/lib/keys'
 import { html, json } from '@/lib/render'
 import { ROUTE_SCRIPT } from '@/lib/route-progress'
 import { BAR_SCRIPT } from '@/lib/scroll'
+import { SELECTION_SCRIPT } from '@/lib/selection'
 import { AGENT_SEARCH, CARD_REV, markdownPath, ORIGIN, pageLinks } from '@/lib/seo'
 import { SPECULATION_RULES } from '@/lib/speculation'
 import type { Theme } from '@/lib/themes'
@@ -27,6 +28,7 @@ const INLINE = [
   KEYS_SCRIPT,
   CHOICE_SCRIPT,
   WEAR_SCRIPT,
+  SELECTION_SCRIPT,
   TOP_SCRIPT,
   HANDOFF_SCRIPT,
   ROUTE_SCRIPT,
@@ -160,6 +162,7 @@ function Document({
           {json(fallback)}
         </script>
         {head ? <script>{head}</script> : null}
+        <script>{SELECTION_SCRIPT}</script>
         <script>{TOP_SCRIPT}</script>
         <script>{HANDOFF_SCRIPT}</script>
         <script>{ROUTE_SCRIPT}</script>

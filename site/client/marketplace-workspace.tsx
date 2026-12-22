@@ -10,6 +10,7 @@ import { nameAt, neighbors, type WorkspaceData } from '@/lib/workspace'
 import { announce, fill, readJson, tally } from './dom'
 import { bare, composing, letter, typing } from './keys'
 import { afterPaint, palettes } from './palettes'
+import { selecting } from './selection'
 import type { OpenChange } from './ui/change'
 
 const STEPS = new Map([
@@ -68,6 +69,7 @@ class MarketplaceWorkspace extends HTMLElement {
       if (!field) return
       event.preventDefault()
       field.focus()
+      selecting()
       field.select()
 
       return

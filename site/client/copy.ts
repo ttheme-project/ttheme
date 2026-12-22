@@ -1,6 +1,7 @@
 import { APPLE } from '@/lib/keys'
 import { plain } from '@/lib/phrase'
 import { announce } from './dom'
+import { selecting } from './selection'
 import { flash } from './tip'
 
 const restoring = new WeakMap<HTMLElement, number>()
@@ -22,6 +23,7 @@ function select(button: HTMLElement) {
   const codes = block?.querySelectorAll('code') ?? []
   const shown = [...codes].find((code) => code.getClientRects().length > 0)
 
+  selecting()
   getSelection()?.selectAllChildren(shown ?? button)
 }
 

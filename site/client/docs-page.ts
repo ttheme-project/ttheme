@@ -2,6 +2,7 @@ import { plain } from '@/lib/phrase'
 import { plural } from '@/lib/utils'
 import { announce } from './dom'
 import { composing, letter, typing } from './keys'
+import { selecting } from './selection'
 
 const LAND_MS = 120
 
@@ -115,6 +116,7 @@ class DocsPage extends HTMLElement {
 
     if (getComputedStyle(menu).display === 'none') menu.showPopover()
     field.focus()
+    selecting()
     field.select()
   }
 

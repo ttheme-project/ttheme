@@ -1,3 +1,4 @@
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { type Command, COMMANDS, sectionId, sectionTitle } from '@/lib/commands'
 import { type DocPage, DOCS_HOME, guideOf } from '@/lib/docs'
 import type { Facts } from '@/lib/facts'
@@ -59,9 +60,11 @@ function CommandEntry({ command }: { command: Command }) {
           </code>
         </HeadingAnchor>
       </h3>
-      <pre data-slot="usage" tabindex="0" translate="no">
-        <code safe>{command.usage}</code>
-      </pre>
+      <ScrollArea axis="x">
+        <pre data-slot="usage" tabindex="0" translate="no">
+          <code safe>{command.usage}</code>
+        </pre>
+      </ScrollArea>
       <p>{safeAbout}</p>
       {command.actions.length > 0 ? <Rows rows={command.actions} /> : null}
       {command.flags.length > 0 ? <Rows rows={command.flags} /> : null}

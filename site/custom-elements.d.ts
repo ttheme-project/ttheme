@@ -27,6 +27,7 @@ declare namespace JSX {
     'pill-train': HtmlTag
     'pins-player': HtmlTag
     'route-progress': HtmlTag
+    'scroll-bar': HtmlTag
     'site-menus': HtmlTag
     'site-search': HtmlTag
     'sparkle-burst': HtmlTag

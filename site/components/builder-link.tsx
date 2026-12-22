@@ -2,6 +2,7 @@ import { Check, Copy, Link } from 'lucide'
 import { Button, LinkButton } from '@/components/ui/button'
 import { DialogTrigger } from '@/components/ui/dialog'
 import { Popover } from '@/components/ui/popover'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Icon } from '@/lib/icons'
 import { markColors } from '@/lib/marks'
 import type { Shared } from '@/lib/share'
@@ -42,23 +43,29 @@ function Installs({ shared }: { shared: Shared }) {
 
 export function LinkStrip({ shared }: { shared: Shared }) {
   return (
-    <nav
-      data-strip
-      aria-label="palettes in this link"
-      class="flex min-w-0 items-center gap-1.5 overflow-x-auto px-5 py-2 [grid-area:strip] [scrollbar-width:none] app:py-0"
-    >
-      <span class="mr-2 flex-none text-xs font-medium text-muted-foreground" safe>
-        {`${shared.palettes.length} palettes`}
-      </span>
-      {shared.palettes.map((theme, at) => (
-        <LinkButton variant="ghost" size="sm" href={`?i=${at}`} aria-current={at === shared.index ? 'page' : undefined}>
-          <PaletteMark colors={markColors(pinned(theme))} />
-          <span translate="no" safe>
-            {theme.name}
-          </span>
-        </LinkButton>
-      ))}
-    </nav>
+    <ScrollArea axis="x" corners="inset" data-strip class="[grid-area:strip]">
+      <nav
+        aria-label="palettes in this link"
+        class="flex h-full min-w-0 items-center gap-1.5 overflow-x-auto px-5 py-2 app:py-0"
+      >
+        <span class="mr-2 flex-none text-xs font-medium text-muted-foreground" safe>
+          {`${shared.palettes.length} palettes`}
+        </span>
+        {shared.palettes.map((theme, at) => (
+          <LinkButton
+            variant="ghost"
+            size="sm"
+            href={`?i=${at}`}
+            aria-current={at === shared.index ? 'page' : undefined}
+          >
+            <PaletteMark colors={markColors(pinned(theme))} />
+            <span translate="no" safe>
+              {theme.name}
+            </span>
+          </LinkButton>
+        ))}
+      </nav>
+    </ScrollArea>
   )
 }
 

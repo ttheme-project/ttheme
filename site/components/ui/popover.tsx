@@ -1,27 +1,36 @@
 import type { Children, PropsWithChildren } from '@kitajs/html'
 import { cva, type VariantProps } from 'class-variance-authority'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { cn } from '@/lib/utils'
 
 const popoverVariants = cva('m-0 border border-border bg-popover text-popover-foreground shadow-lg inset-auto', {
   variants: {
     variant: {
       panel:
-        'hidden max-h-[min(640px,calc(100dvh-120px))] w-[min(400px,calc(100vw-32px))] flex-col overflow-y-auto rounded-xl open:flex',
+        'hidden max-h-[min(640px,calc(100dvh-120px))] w-[min(400px,calc(100vw-32px))] flex-col overflow-hidden rounded-xl open:flex',
       sheet:
         'hidden max-h-[min(640px,calc(100dvh-120px))] w-[min(400px,calc(100vw-32px))] flex-col overflow-hidden rounded-3xl open:flex',
       card: 'hidden w-[min(440px,calc(100vw-32px))] gap-2.5 rounded-3xl p-4 open:grid',
       note: 'hidden w-max max-w-[min(280px,calc(100vw-32px))] rounded-xl px-3 py-2 text-sm text-pretty open:block',
-      menu: 'hidden max-h-[calc(100dvh-96px)] max-w-[calc(100vw-32px)] flex-col overflow-y-auto overscroll-contain rounded-3xl bg-glass-panel backdrop-blur-[24px] backdrop-saturate-130 open:flex',
+      menu: 'hidden max-h-[calc(100dvh-96px)] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-3xl bg-glass-panel backdrop-blur-[24px] backdrop-saturate-130 open:flex',
       search:
         'hidden max-h-[min(600px,calc(100dvh-96px))] w-[min(32.5rem,calc(100vw-32px))] flex-col overflow-hidden rounded-3xl bg-glass-panel backdrop-blur-[24px] backdrop-saturate-130 open:flex',
-    },
-    inset: {
-      none: '',
-      padded: 'gap-3 p-4',
     },
   },
   defaultVariants: {
     variant: 'panel',
+  },
+})
+
+const bodyVariants = cva('flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain', {
+  variants: {
+    inset: {
+      none: '',
+      padded: 'gap-3 p-4',
+      snug: 'gap-0.5 p-2',
+    },
+  },
+  defaultVariants: {
     inset: 'none',
   },
 })
@@ -55,6 +64,7 @@ type TriggerAttrs = Omit<JSX.HtmlButtonTag, 'class'> & {
 
 type PopoverProps = PropsWithChildren<
   VariantProps<typeof popoverVariants> &
+    VariantProps<typeof bodyVariants> &
     Omit<JSX.HtmlTag, 'class'> & {
       class?: string
       id: string
@@ -80,6 +90,7 @@ function Popover({
   anchor,
   manual = false,
   render,
+  children,
   ...props
 }: PopoverProps) {
   const popup: PopupAttrs = {
@@ -96,15 +107,19 @@ function Popover({
     'data-anchor': anchor,
   }
 
-  return render ? (
-    render(popup)
-  ) : (
-    <div
-      {...popup}
-      data-variant={variant}
-      data-inset={inset}
-      class={cn(popoverVariants({ variant, inset }), className)}
-    />
+  if (render) return render({ ...popup, children })
+  const scrolls = variant === 'panel' || variant === 'menu'
+
+  return (
+    <div {...popup} data-variant={variant} class={cn(popoverVariants({ variant }), className)}>
+      {scrolls ? (
+        <ScrollArea corners="round" class="flex-1">
+          <div class={bodyVariants({ inset })}>{children}</div>
+        </ScrollArea>
+      ) : (
+        children
+      )}
+    </div>
   )
 }
 

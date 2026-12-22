@@ -12,6 +12,8 @@
 @custom-variant docs-side (@container docs (width >= 760px));
 @custom-variant docs-toc (@container docs (width >= 1080px));
 @custom-variant docs-wide (@container docs (width >= 1360px));
+@custom-variant lines (@media (scripting: enabled) and (forced-colors: none));
+@custom-variant bars (@media (scripting: enabled) and (hover: hover) and (pointer: fine) and (forced-colors: none));
 @custom-variant split (&:is([data-palette-preview]:has(input[name='scene'][value='all']:checked) *));
 
 @font-face {
@@ -1268,6 +1270,7 @@ route-progress[data-state='done'],
   facet-ground,
   route-progress,
   kaomoji-rain,
+  scroll-bar,
   [data-lead-world],
   [data-lead-credits] {
     display: none !important;
@@ -2993,6 +2996,390 @@ label:has(> input:checked) [data-slot='tab-mark'],
   --fade-end: 0px;
 }
 
+@variant lines {
+  [data-slot='scroll-area'][data-axis='x'] > :first-child {
+    scrollbar-width: none;
+  }
+}
+
+scroll-bar {
+  position: absolute;
+  z-index: 20;
+  display: none;
+  isolation: isolate;
+  cursor: default;
+  touch-action: none;
+  user-select: none;
+}
+
+scroll-bar[data-orientation='vertical'] {
+  --thin: calc(var(--spacing) * 1.75);
+  top: var(--bar-start, calc(var(--spacing) * 1.5));
+  right: 0;
+  bottom: var(--bar-end, calc(var(--spacing) * 1.5));
+  width: calc(var(--spacing) * 4.5);
+}
+
+scroll-bar[data-orientation='horizontal'] {
+  --thin: calc(var(--spacing) * 1.5);
+  right: var(--bar-end, 0px);
+  bottom: 0;
+  left: var(--bar-start, 0px);
+  height: calc(var(--spacing) * 3);
+  pointer-events: none;
+}
+
+[data-strip] > scroll-bar[data-orientation] {
+  bottom: calc(var(--spacing) * -1);
+}
+
+[data-slot='command-row'] scroll-bar[data-orientation] {
+  bottom: calc(var(--spacing) * -3.25);
+}
+
+[data-slot='radio-group'] + scroll-bar[data-orientation] {
+  bottom: calc(var(--spacing) * -2.5);
+}
+
+:is([data-slot='table'], [data-slot='support'] [data-scroll]) + scroll-bar[data-orientation] {
+  bottom: calc(var(--spacing) * -2);
+}
+
+[data-slot='terminal-screen'] + scroll-bar[data-orientation] {
+  bottom: calc(var(--spacing) * -3);
+}
+
+scroll-bar[data-page] {
+  --bar-start: calc(var(--spacing) * 17);
+  --bar-end: calc(var(--spacing) * 2.5);
+  position: fixed;
+  z-index: 30;
+}
+
+lead-showcase ~ scroll-bar[data-page] {
+  --bar-lit: var(--foreground);
+}
+
+scroll-bar:not([data-on]) {
+  visibility: hidden;
+}
+
+scroll-bar::before,
+scroll-bar::after,
+[data-slot='scroll-ticks'],
+[data-slot='scroll-trail'],
+[data-slot='scroll-name'] {
+  position: absolute;
+  pointer-events: none;
+}
+
+scroll-bar::before {
+  content: '';
+  border-radius: calc(var(--radius) * 0.2);
+  background: var(--faint-foreground);
+  transition:
+    width 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) 0.12s,
+    height 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) 0.12s,
+    border-radius 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) 0.12s,
+    background-color 0.5s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+scroll-bar::after {
+  content: '';
+  z-index: -1;
+  border-radius: calc(var(--radius) * 0.3);
+  background: color-mix(in oklab, var(--foreground) 9%, transparent);
+  opacity: 0;
+  transition: opacity 0.2s cubic-bezier(0.3, 0.7, 0.2, 1) 0.12s;
+}
+
+scroll-bar[data-orientation='vertical']::before {
+  top: 0;
+  right: calc(var(--spacing) * 1);
+  width: var(--thin);
+  height: var(--size);
+  translate: 0 var(--pos, 0px);
+}
+
+scroll-bar[data-orientation='horizontal']::before {
+  bottom: calc(var(--spacing) * 0.75);
+  left: 0;
+  width: var(--size);
+  height: var(--thin);
+  translate: var(--pos, 0px) 0;
+}
+
+scroll-bar[data-orientation='vertical']::after {
+  top: 0;
+  right: calc(var(--spacing) * 1);
+  bottom: 0;
+  width: calc(var(--spacing) * 2.5);
+}
+
+scroll-bar[data-orientation='horizontal']::after {
+  right: 0;
+  bottom: calc(var(--spacing) * 0.75);
+  left: 0;
+  height: calc(var(--spacing) * 2);
+}
+
+scroll-bar:is(:hover, [data-held], [data-scrolling])::before {
+  background: var(--bar-lit, var(--primary));
+  transition-duration: 0.18s, 0.18s, 0.18s, 0.1s;
+}
+
+scroll-bar:is(:hover, [data-held])::before {
+  border-radius: calc(var(--radius) * 0.3);
+  transition-delay: 0s;
+}
+
+scroll-bar:is(:hover, [data-held])::after {
+  opacity: 1;
+  transition-delay: 0s;
+}
+
+scroll-bar[data-orientation='vertical']:is(:hover, [data-held])::before {
+  width: calc(var(--spacing) * 2.5);
+}
+
+scroll-bar[data-orientation='horizontal']:is(:hover, [data-held])::before {
+  height: calc(var(--spacing) * 2);
+}
+
+[data-slot='scroll-trail'] {
+  z-index: -1;
+  border-radius: calc(var(--radius) * 0.2);
+  opacity: 0;
+  transition: opacity 0.3s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+scroll-bar[data-orientation='vertical'] > [data-slot='scroll-trail'] {
+  top: min(var(--lag, 0px), var(--pos, 0px));
+  right: calc(var(--spacing) * 1);
+  width: var(--thin);
+  height: calc(max(var(--lag, 0px), var(--pos, 0px)) - min(var(--lag, 0px), var(--pos, 0px)) + var(--size, 0px));
+  background: linear-gradient(to var(--ahead, bottom), transparent, color-mix(in oklab, var(--bar-lit, var(--primary)) 70%, transparent));
+}
+
+scroll-bar[data-orientation='horizontal'] > [data-slot='scroll-trail'] {
+  bottom: calc(var(--spacing) * 0.75);
+  left: min(var(--lag, 0px), var(--pos, 0px));
+  width: calc(max(var(--lag, 0px), var(--pos, 0px)) - min(var(--lag, 0px), var(--pos, 0px)) + var(--size, 0px));
+  height: var(--thin);
+  background: linear-gradient(to var(--ahead, right), transparent, color-mix(in oklab, var(--bar-lit, var(--primary)) 70%, transparent));
+}
+
+scroll-bar[data-scrolling] > [data-slot='scroll-trail'] {
+  opacity: 1;
+  transition-duration: 0.05s;
+}
+
+[data-slot='scroll-name'] {
+  --shift: clamp(var(--at, 0px) * -1, -50%, var(--track, 0px) - var(--at, 0px) - 100%);
+  border: 1px solid var(--border);
+  border-radius: calc(infinity * 1px);
+  background: var(--popover);
+  padding: calc(var(--spacing) * 0.75) calc(var(--spacing) * 2.5);
+  color: var(--popover-foreground);
+  font-size: --theme(--text-xs inline);
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  box-shadow: var(--elevation-md);
+  opacity: 0;
+  transition: opacity 0.15s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+scroll-bar[data-orientation='vertical'] > [data-slot='scroll-name'] {
+  top: var(--at, 0px);
+  right: calc(var(--spacing) * 8);
+  translate: 0 var(--shift);
+}
+
+scroll-bar[data-orientation='horizontal'] > [data-slot='scroll-name'] {
+  bottom: calc(var(--spacing) * 7);
+  left: var(--at, 0px);
+  translate: var(--shift) 0;
+}
+
+scroll-bar:is([data-held], [data-near]) > [data-slot='scroll-name']:not(:empty) {
+  opacity: 1;
+}
+
+scroll-bar[data-near] > [data-slot='scroll-name']::after {
+  content: '';
+  position: absolute;
+  border-radius: calc(var(--radius) * 0.1);
+  background: var(--foreground);
+}
+
+scroll-bar[data-near][data-orientation='vertical'] > [data-slot='scroll-name']::after {
+  top: calc(var(--shift) * -1);
+  right: calc(var(--spacing) * -4.25);
+  width: calc(var(--spacing) * 2.5);
+  height: calc(var(--spacing) * 0.5);
+  translate: 0 -50%;
+}
+
+scroll-bar[data-near][data-orientation='horizontal'] > [data-slot='scroll-name']::after {
+  bottom: calc(var(--spacing) * -3.75);
+  left: calc(var(--shift) * -1);
+  width: calc(var(--spacing) * 0.5);
+  height: calc(var(--spacing) * 2.5);
+  translate: -50% 0;
+}
+
+[data-slot='scroll-ticks'] {
+  display: none;
+}
+
+scroll-bar[data-orientation='vertical'] > [data-slot='scroll-ticks'] {
+  top: 0;
+  right: calc(var(--thin) + var(--spacing) * 1.75);
+  bottom: 0;
+  width: calc(var(--spacing) * 1.75);
+  transition: right 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) 0.12s;
+}
+
+scroll-bar[data-orientation='horizontal'] > [data-slot='scroll-ticks'] {
+  right: 0;
+  bottom: calc(var(--thin) + var(--spacing) * 1.5);
+  left: 0;
+  height: calc(var(--spacing) * 1.5);
+  transition: bottom 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) 0.12s;
+}
+
+@supports (animation-timeline: scroll()) and (timeline-scope: --area-y) {
+  [data-slot='scroll-area'] {
+    timeline-scope: --area-y, --area-x;
+  }
+
+  [data-slot='scroll-area'] > :first-child {
+    scroll-timeline: --area-y y, --area-x x;
+  }
+
+  scroll-bar[data-orientation='vertical']::before {
+    animation: bar-down linear both;
+    animation-timeline: --area-y;
+  }
+
+  scroll-bar[data-orientation='horizontal']::before {
+    animation: bar-along linear both;
+    animation-timeline: --area-x;
+  }
+
+  scroll-bar[data-page]::before {
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes bar-down {
+  from {
+    translate: 0 0;
+  }
+
+  to {
+    translate: 0 calc(var(--track, 0px) - var(--size, 0px));
+  }
+}
+
+@keyframes bar-along {
+  from {
+    translate: 0 0;
+  }
+
+  to {
+    translate: calc(var(--track, 0px) - var(--size, 0px)) 0;
+  }
+}
+
+@variant lines {
+  scroll-bar[data-orientation='horizontal'] {
+    display: block;
+  }
+}
+
+@variant bars {
+  :root,
+  [data-slot='scroll-area'] > :first-child {
+    scrollbar-width: none;
+  }
+
+  scroll-bar[data-orientation] {
+    display: block;
+    pointer-events: auto;
+  }
+
+  [data-slot='scroll-ticks'] {
+    display: block;
+  }
+
+  scroll-bar[data-marked][data-orientation='vertical'] {
+    width: calc(var(--spacing) * 6);
+  }
+
+  scroll-bar[data-marked][data-orientation='horizontal'] {
+    height: calc(var(--spacing) * 5);
+  }
+
+  scroll-bar[data-marked][data-orientation='vertical']:is(:hover, [data-held]) > [data-slot='scroll-ticks'] {
+    right: calc(var(--spacing) * 4.25);
+    transition-delay: 0s;
+  }
+
+  scroll-bar[data-marked][data-orientation='horizontal']:is(:hover, [data-held]) > [data-slot='scroll-ticks'] {
+    bottom: calc(var(--spacing) * 3.5);
+    transition-delay: 0s;
+  }
+
+  [data-lead-credit] {
+    padding-right: calc(var(--spacing) * 5);
+  }
+}
+
+@supports not (scrollbar-width: none) {
+  @variant lines {
+    [data-slot='scroll-area'][data-axis='x'] > :first-child::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  @variant bars {
+    :root::-webkit-scrollbar,
+    [data-slot='scroll-area'] > :first-child::-webkit-scrollbar {
+      display: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-settling] scroll-bar::before {
+    transition-property: width, height, border-radius !important;
+  }
+
+  :root[data-settling] [data-slot='scroll-ticks'] {
+    transition-property: right, bottom !important;
+  }
+
+  :root[data-settling] :is([data-slot='scroll-trail'], [data-slot='scroll-name']) {
+    transition-property: opacity !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  scroll-bar::before,
+  scroll-bar::after,
+  [data-slot='scroll-ticks'],
+  [data-slot='scroll-name'] {
+    transition-duration: 0s;
+    transition-delay: 0s;
+  }
+
+  scroll-bar > [data-slot='scroll-trail'] {
+    display: none;
+  }
+}
+
 :root {
   --art-focus: 50% 26%;
 }
@@ -4065,6 +4452,7 @@ label:has(> input:checked) [data-slot='tab-mark'],
     position: absolute;
     top: 0;
     left: 0;
+    z-index: 1;
     margin-top: 0;
     width: 24cqi;
   }
@@ -4149,7 +4537,7 @@ label:has(> input:checked) [data-slot='tab-mark'],
     top: calc(var(--spacing) * 5);
   }
 
-  [data-slot='support'] + [data-slot='support'] > [data-scroll] {
+  [data-slot='support'] + [data-slot='support'] > [data-slot='scroll-area'] {
     margin-top: calc(var(--spacing) * 5);
   }
 }

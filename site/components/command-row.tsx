@@ -1,6 +1,7 @@
 import { Check, Copy } from 'lucide'
 import { siBun, type SimpleIcon, siNpm } from 'simple-icons'
 import { Button } from '@/components/ui/button'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Toggle } from '@/components/ui/toggle'
 import { ToggleGroup } from '@/components/ui/toggle-group'
 import type { Choice } from '@/lib/choice'
@@ -14,8 +15,7 @@ const BOX = 'min-w-0 rounded-lg border bg-muted/65'
 
 const BAR = 'flex h-11 min-w-0 items-center gap-0.5 pr-1.5 pl-4'
 
-const LINE =
-  'relative min-w-0 flex-1 overflow-x-auto pr-6 font-mono text-code leading-snug whitespace-nowrap [scrollbar-width:none]'
+const LINE = 'overflow-x-auto pr-6 font-mono text-code leading-snug whitespace-nowrap'
 
 export type Tabbed<V extends string> = {
   name: Choice
@@ -51,11 +51,13 @@ function Line({ command, class: className }: { command: string; class?: string }
   const safeCommand = highlightHtml('sh', command)
 
   return (
-    <pre tabindex="0" translate="no" class={cn(LINE, className)}>
-      <code translate="no" class="select-all">
-        {safeCommand}
-      </code>
-    </pre>
+    <ScrollArea axis="x" class={cn('flex-1', className)}>
+      <pre tabindex="0" translate="no" class={LINE}>
+        <code translate="no" class="select-all">
+          {safeCommand}
+        </code>
+      </pre>
+    </ScrollArea>
   )
 }
 

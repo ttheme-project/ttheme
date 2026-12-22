@@ -7,6 +7,7 @@ import { Empty, EmptyFace } from '@/components/ui/empty'
 import { Popover, PopoverTrigger } from '@/components/ui/popover'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { RowLink } from '@/components/ui/row'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { SearchField } from '@/components/ui/search-field'
 import type { Facts, Repo } from '@/lib/facts'
 import { BROWSE_PATH, BUILTIN_URL, palettePath, REPO, repoUrl, searchText } from '@/lib/gallery'
@@ -14,6 +15,7 @@ import { gateMarks, gatePassed } from '@/lib/gate'
 import { Icon } from '@/lib/icons'
 import { markColors } from '@/lib/marks'
 import { json } from '@/lib/render'
+import { tick } from '@/lib/scroll'
 import { type Scene, sceneLines, SCENES, useOf } from '@/lib/sessions'
 import type { GateRule, Marketplace, Theme } from '@/lib/themes'
 import { capitalize, cn, plural } from '@/lib/utils'
@@ -180,79 +182,82 @@ export function SlotsPanel({ theme }: { theme: Theme }) {
 
 function Tree({ palettes, current }: { palettes: Theme[]; current: Theme }) {
   return (
-    <nav
-      aria-label="works"
-      data-tree
-      class="grid max-h-80 min-h-0 content-start overflow-y-auto overscroll-contain scrollbar-gutter-stable px-3 pt-3 pb-2 app:max-h-none app:flex-1"
-    >
-      {byWork(palettes).map((shelf) => {
-        const { work, themes } = shelf
-        const lead = leadOf(shelf)
-        const open = themes.includes(current)
-        const title = work?.name ?? 'Originals'
+    <ScrollArea ticks corners="bottom" class="max-h-80 app:max-h-none app:flex-1">
+      <nav
+        aria-label="works"
+        data-tree
+        class="grid min-h-0 flex-1 content-start overflow-y-auto overscroll-contain scrollbar-gutter-stable px-3 pt-3 pb-2 bars:pr-6"
+      >
+        {byWork(palettes).map((shelf) => {
+          const { work, themes } = shelf
+          const lead = leadOf(shelf)
+          const open = themes.includes(current)
+          const title = work?.name ?? 'Originals'
 
-        return (
-          <Collapsible
-            open={open}
-            data-group
-            data-name={`${title} ${work?.native ?? ''}`.toLowerCase()}
-            class="group/work"
-          >
-            <CollapsibleTrigger row="md" class="group-data-open/work:text-foreground">
-              <Icon
-                node={ChevronRight}
-                class="size-3.5 flex-none text-faint-foreground transition-transform duration-150 group-data-open/work:rotate-90 motion-reduce:transition-none"
-              />
-              <PaletteMark colors={markColors(lead)} />
-              <span class="min-w-0 flex-1 truncate" translate={work ? 'no' : undefined} safe>
-                {title}
-              </span>
-              <span data-count class="flex-none font-mono text-xs font-normal text-muted-foreground tabular-nums">
-                {escapeHtml(String(themes.length))}
-              </span>
-            </CollapsibleTrigger>
-            <CollapsiblePanel>
-              <ul class="grid pt-0.5 pb-2 pl-7.5">
-                {work?.native ? (
-                  <li
-                    class="px-2.5 pb-1 text-xs text-muted-foreground"
-                    lang={work.lang ?? undefined}
-                    translate="no"
-                    safe
-                  >
-                    {work.native}
-                  </li>
-                ) : null}
-                {themes.map((theme) => (
-                  <li data-search={searchText(theme)}>
-                    <RowLink
-                      size="sm"
-                      href={palettePath(theme)}
-                      data-pick={theme.name}
-                      aria-current={theme === current ? 'page' : undefined}
+          return (
+            <Collapsible
+              open={open}
+              data-group
+              data-name={`${title} ${work?.native ?? ''}`.toLowerCase()}
+              {...tick(title, markColors(lead))}
+              class="group/work"
+            >
+              <CollapsibleTrigger row="md" class="group-data-open/work:text-foreground">
+                <Icon
+                  node={ChevronRight}
+                  class="size-3.5 flex-none text-faint-foreground transition-transform duration-150 group-data-open/work:rotate-90 motion-reduce:transition-none"
+                />
+                <PaletteMark colors={markColors(lead)} />
+                <span class="min-w-0 flex-1 truncate" translate={work ? 'no' : undefined} safe>
+                  {title}
+                </span>
+                <span data-count class="flex-none font-mono text-xs font-normal text-muted-foreground tabular-nums">
+                  {escapeHtml(String(themes.length))}
+                </span>
+              </CollapsibleTrigger>
+              <CollapsiblePanel>
+                <ul class="grid pt-0.5 pb-2 pl-7.5">
+                  {work?.native ? (
+                    <li
+                      class="px-2.5 pb-1 text-xs text-muted-foreground"
+                      lang={work.lang ?? undefined}
+                      translate="no"
+                      safe
                     >
-                      <PaletteMark colors={markColors(theme)} />
-                      <span class="min-w-0 flex-1 truncate" translate="no" safe>
-                        {theme.name}
-                      </span>
-                      {work && theme === lead ? (
-                        <>
-                          <Icon node={Star} class="size-3 flex-none text-soft-foreground" />
-                          <span class="sr-only">, lead</span>
-                        </>
-                      ) : null}
-                    </RowLink>
-                  </li>
-                ))}
-              </ul>
-            </CollapsiblePanel>
-          </Collapsible>
-        )
-      })}
-      <Empty data-empty hidden>
-        No palette matches <EmptyFace />
-      </Empty>
-    </nav>
+                      {work.native}
+                    </li>
+                  ) : null}
+                  {themes.map((theme) => (
+                    <li data-search={searchText(theme)}>
+                      <RowLink
+                        size="sm"
+                        href={palettePath(theme)}
+                        data-pick={theme.name}
+                        aria-current={theme === current ? 'page' : undefined}
+                      >
+                        <PaletteMark colors={markColors(theme)} />
+                        <span class="min-w-0 flex-1 truncate" translate="no" safe>
+                          {theme.name}
+                        </span>
+                        {work && theme === lead ? (
+                          <>
+                            <Icon node={Star} class="size-3 flex-none text-soft-foreground" />
+                            <span class="sr-only">, lead</span>
+                          </>
+                        ) : null}
+                      </RowLink>
+                    </li>
+                  ))}
+                </ul>
+              </CollapsiblePanel>
+            </Collapsible>
+          )
+        })}
+        <Empty data-empty hidden>
+          No palette matches <EmptyFace />
+        </Empty>
+      </nav>
+    </ScrollArea>
   )
 }
 
@@ -351,38 +356,42 @@ export function MarketplaceWorkspace({
               raised
               class="group/preview flex min-h-96 flex-col app:min-h-0 app:flex-1"
               tabs={
-                <RadioGroup
-                  variant="tab"
-                  label="view"
-                  class="max-[560px]:overflow-x-auto max-[560px]:[scrollbar-width:none]"
-                >
-                  {VIEWS.map((view) => (
-                    <RadioGroupItem
-                      variant="tab"
-                      name="scene"
-                      value={view}
-                      checked={view === 'all'}
-                      class="max-[560px]:flex-none"
-                    >
-                      <span data-mark aria-hidden="true">
-                        ❯
-                      </span>
-                      {escapeHtml(capitalize(view))}
-                    </RadioGroupItem>
-                  ))}
-                </RadioGroup>
+                <ScrollArea axis="x" class="flex-1">
+                  <RadioGroup variant="tab" label="view" class="max-[560px]:overflow-x-auto">
+                    {VIEWS.map((view) => (
+                      <RadioGroupItem
+                        variant="tab"
+                        name="scene"
+                        value={view}
+                        checked={view === 'all'}
+                        class="max-[560px]:flex-none"
+                      >
+                        <span data-mark aria-hidden="true">
+                          ❯
+                        </span>
+                        {escapeHtml(capitalize(view))}
+                      </RadioGroupItem>
+                    ))}
+                  </RadioGroup>
+                </ScrollArea>
               }
             >
-              <div data-scenes class="min-h-0 flex-1 overflow-auto">
-                <ScenePanes theme={theme} />
-              </div>
+              <ScrollArea axis="both" class="flex-1">
+                <div data-scenes class="min-h-0 flex-1 overflow-auto">
+                  <ScenePanes theme={theme} />
+                </div>
+              </ScrollArea>
             </TerminalFrame>
           </WorkspaceStage>
-          <Popover id="workspace-gate" label="contrast checks" inset="padded" align="start" data-gate-panel>
-            <GatePanel theme={theme} gate={gate} where={where} />
+          <Popover id="workspace-gate" label="contrast checks" inset="padded" align="start">
+            <div data-gate-panel class="contents">
+              <GatePanel theme={theme} gate={gate} where={where} />
+            </div>
           </Popover>
-          <Popover id="workspace-slots" label="colors" inset="padded" align="start" data-slots-panel>
-            <SlotsPanel theme={theme} />
+          <Popover id="workspace-slots" label="colors" inset="padded" align="start">
+            <div data-slots-panel class="contents">
+              <SlotsPanel theme={theme} />
+            </div>
           </Popover>
         </main>
         <script type="application/json" data-workspace>

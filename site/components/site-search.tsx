@@ -13,10 +13,12 @@ import { Empty, EmptyActions, EmptyFace, EmptyTitle } from '@/components/ui/empt
 import { ShortcutKbd } from '@/components/ui/kbd'
 import { MeltCard } from '@/components/ui/melt-card'
 import { Popover } from '@/components/ui/popover'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import type { FoundWork } from '@/lib/found'
 import { marketplacePath, MARKETPLACES_PATH, searchText } from '@/lib/gallery'
 import { Icon, NewTab } from '@/lib/icons'
 import { markColors } from '@/lib/marks'
+import { tick } from '@/lib/scroll'
 import { lookMark, type SearchMarket, type SearchWork } from '@/lib/search'
 import type { Theme } from '@/lib/themes'
 import { cn } from '@/lib/utils'
@@ -91,6 +93,7 @@ function Shelf({ shelf, worn, arts }: { shelf: WorkShelf; worn: string; arts: Ar
       data-shelf
       data-lead={lead.name}
       data-work={shelf.work?.id}
+      {...tick(shelf.work?.name ?? 'Originals', markColors(lead))}
     >
       <MeltCard size="shelf" style={tileLook(wearing ?? lead)}>
         {pictured ? (
@@ -414,12 +417,14 @@ export function SiteSearch() {
           anchor={SEARCH_FIELD}
           label="search works and palettes"
         >
-          <ComboboxList
-            id={SEARCH_LIST}
-            label="palettes by work"
-            data-search-list
-            class="grid min-h-0 flex-1 auto-rows-max grid-cols-[minmax(0,1fr)] gap-1.5 overflow-y-auto overscroll-contain scrollbar-gutter-stable p-2"
-          />
+          <ScrollArea ticks corners="top" class="flex-1">
+            <ComboboxList
+              id={SEARCH_LIST}
+              label="palettes by work"
+              data-search-list
+              class="grid min-h-0 flex-1 auto-rows-max grid-cols-[minmax(0,1fr)] gap-1.5 overflow-y-auto overscroll-contain scrollbar-gutter-stable p-2 bars:pr-6"
+            />
+          </ScrollArea>
           <div data-search-foot />
         </Popover>
       </Combobox>

@@ -1,4 +1,5 @@
 import { History, Info, Palette } from 'lucide'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { TabsCount, TabsList, TabsPanel, TabsTrigger } from '@/components/ui/tabs'
 import { blankEdit, type BuilderData, editOf, madeMode, nameTrouble } from '@/lib/builder'
 import {
@@ -102,21 +103,23 @@ export function BuilderPage({
             </TabsList>
           }
         >
-          <div
-            data-side
-            class="app:min-h-0 app:flex-1 app:overflow-y-auto app:overscroll-contain app:scrollbar-thin app:scrollbar-thumb-border app:scrollbar-track-transparent app:scrollbar-gutter-stable"
-          >
-            <TabsPanel id="builder-colors" aria-labelledby="builder-tab-colors" selected>
-              <SeedsPanel seeds={seedRowsOf(SEEDS)} list={seeded} gate={gateOf(seeded)} open={blank} />
-              <ColorsPanel rows={rows} format="hex" hidden={blank} />
-            </TabsPanel>
-            <AboutPanel
-              about={about}
-              modes={modesOf(edit)}
-              link={shared ? <LinkSection shared={shared} /> : undefined}
-            />
-            <DraftsPanel list={draftListOf([], edit.id, '', null, 0)} />
-          </div>
+          <ScrollArea corners="bottom" class="app:flex-1">
+            <div
+              data-side
+              class="app:min-h-0 app:flex-1 app:overflow-y-auto app:overscroll-contain app:scrollbar-gutter-stable"
+            >
+              <TabsPanel id="builder-colors" aria-labelledby="builder-tab-colors" selected>
+                <SeedsPanel seeds={seedRowsOf(SEEDS)} list={seeded} gate={gateOf(seeded)} open={blank} />
+                <ColorsPanel rows={rows} format="hex" hidden={blank} />
+              </TabsPanel>
+              <AboutPanel
+                about={about}
+                modes={modesOf(edit)}
+                link={shared ? <LinkSection shared={shared} /> : undefined}
+              />
+              <DraftsPanel list={draftListOf([], edit.id, '', null, 0)} />
+            </div>
+          </ScrollArea>
         </WorkspaceSide>
         <BuilderBar
           name={edit.name}

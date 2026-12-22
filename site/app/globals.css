@@ -307,6 +307,7 @@
 
 html {
   --header: 50px;
+  --sink: 6px;
   --clearance: calc(var(--header) + var(--spacing) * 5);
   overflow-anchor: none;
   scroll-padding-top: var(--clearance);
@@ -472,7 +473,6 @@ facet-ground .t2 {
   --cut-from: 0px;
   --cut-to: 0px;
   --filled: 0;
-  --sink: 6px;
   --line: 2px;
   --half: calc(var(--line) / 2);
   --bevel: calc(var(--line) * 0.4142);
@@ -4327,8 +4327,22 @@ scroll-bar[data-orientation='horizontal'] > [data-slot='scroll-ticks'] {
   translate: 0 4px;
 }
 
-[data-slot='popover'][data-variant='note'] {
-  clip-path: inset(max(-100px, var(--header) - var(--popup-top, 100vh)) -100px -100px);
+[data-slot='popover'][data-under] {
+  clip-path: polygon(
+    -100px var(--under),
+    calc(var(--label-from) - var(--sink)) var(--under),
+    var(--label-from) calc(var(--under) - var(--sink)),
+    var(--label-to) calc(var(--under) - var(--sink)),
+    calc(var(--label-to) + var(--sink)) var(--under),
+    calc(100% + 100px) var(--under),
+    calc(100% + 100px) calc(100% + 100px),
+    -100px calc(100% + 100px)
+  );
+}
+
+[data-slot='popover'][data-align][data-starting-style],
+[data-slot='popover'][data-variant='note'][data-over] {
+  pointer-events: none;
 }
 
 [data-slot='popover'][data-variant='note'][data-starting-style] {

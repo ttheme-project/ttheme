@@ -3150,7 +3150,9 @@ scroll-bar[data-orientation='horizontal']:is(:hover, [data-held])::before {
   z-index: -1;
   border-radius: calc(var(--radius) * 0.2);
   opacity: 0;
-  transition: opacity 0.3s cubic-bezier(0.3, 0.7, 0.2, 1);
+  transition-duration: 0.3s, 0.18s;
+  transition-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1), cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: 0s, 0.12s;
 }
 
 scroll-bar[data-orientation='vertical'] > [data-slot='scroll-trail'] {
@@ -3159,6 +3161,7 @@ scroll-bar[data-orientation='vertical'] > [data-slot='scroll-trail'] {
   width: var(--thin);
   height: calc(max(var(--lag, 0px), var(--pos, 0px)) - min(var(--lag, 0px), var(--pos, 0px)) + var(--size, 0px));
   background: linear-gradient(to var(--ahead, bottom), transparent, color-mix(in oklab, var(--bar-lit, var(--primary)) 70%, transparent));
+  transition-property: opacity, width;
 }
 
 scroll-bar[data-orientation='horizontal'] > [data-slot='scroll-trail'] {
@@ -3167,11 +3170,24 @@ scroll-bar[data-orientation='horizontal'] > [data-slot='scroll-trail'] {
   width: calc(max(var(--lag, 0px), var(--pos, 0px)) - min(var(--lag, 0px), var(--pos, 0px)) + var(--size, 0px));
   height: var(--thin);
   background: linear-gradient(to var(--ahead, right), transparent, color-mix(in oklab, var(--bar-lit, var(--primary)) 70%, transparent));
+  transition-property: opacity, height;
 }
 
 scroll-bar[data-scrolling] > [data-slot='scroll-trail'] {
   opacity: 1;
-  transition-duration: 0.05s;
+  transition-duration: 0.05s, 0.18s;
+}
+
+scroll-bar:is(:hover, [data-held]) > [data-slot='scroll-trail'] {
+  transition-delay: 0s;
+}
+
+scroll-bar[data-orientation='vertical']:is(:hover, [data-held]) > [data-slot='scroll-trail'] {
+  width: calc(var(--spacing) * 2.5);
+}
+
+scroll-bar[data-orientation='horizontal']:is(:hover, [data-held]) > [data-slot='scroll-trail'] {
+  height: calc(var(--spacing) * 2);
 }
 
 [data-slot='scroll-name'] {

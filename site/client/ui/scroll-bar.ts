@@ -5,7 +5,7 @@ const REST = 700
 
 const HUSH = 400
 
-const CHASE = 11
+const CHASE = 14
 
 const REACH = 26
 
@@ -161,7 +161,10 @@ class ScrollBar extends HTMLElement {
     this.#total = upright ? view.scrollHeight : view.scrollWidth
     this.#room = Math.max(0, this.#total - seen)
     this.#size = Math.max(least, Math.round((this.#track * seen) / Math.max(1, this.#total)))
+    const before = this.#pos
+
     this.#find()
+    this.#lag += this.#pos - before
 
     if (this.#marked) this.#ticks = this.#listed()
   }
@@ -209,7 +212,7 @@ class ScrollBar extends HTMLElement {
   }
 
   #chase = (now: number) => {
-    const passed = Math.min(0.05, (now - this.#last) / 1000)
+    const passed = clamp((now - this.#last) / 1000, 0.05)
     const ahead = this.#upright ? ['bottom', 'top'] : ['right', 'left']
 
     this.#last = now

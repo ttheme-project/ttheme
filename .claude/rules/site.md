@@ -53,6 +53,7 @@ paths:
 - A tip shows only after a copy (`flash()`), never on hover or focus; the docs' floating back-to-top button names itself on hover and focus, and a support table's mark opens its note on hover.
 - A keyboard shortcut goes through `client/keys.ts`, and a single key never fires with a modifier held, in a field or during an IME composition. A letter in a shortcut is matched with `letter()`, so the key works whatever layout is on, such as ⌘ㅋ for ⌘Z.
 - A search field is `autocapitalize="none"` and `autocorrect="off"`.
+- A scroll listener reads the layout in the capture phase on `window`, before the scroll bar writes, and writes in the next `requestAnimationFrame`; with nothing open or in view it returns before it reads.
 - `Dialog`, `Popover`, `Tabs`, `Collapsible`, `Combobox`, `Toggle` and `ToggleGroup` are Base UI's parts on native elements, with Base UI's event and attribute names; a feature only composes them.
 
 ## The worn palette and motion

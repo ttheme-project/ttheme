@@ -26,6 +26,7 @@ class PillTrain extends HTMLElement {
   #near: IntersectionObserver | null = null
   #pills: Pill[] = []
   #at: Point = { x: 0, y: 0 }
+  #corner: Point | null = null
   #inside = false
   #frame = 0
   #last = 0
@@ -56,14 +57,25 @@ class PillTrain extends HTMLElement {
     if (this.#inside || this.#frame) this.#measure()
   }
 
+  #scrolled = () => {
+    this.#corner = null
+  }
+
+  #place(footer: HTMLElement): Point {
+    const { left, top } = footer.getBoundingClientRect()
+    this.#corner = { x: left, y: top }
+
+    return this.#corner
+  }
+
   #step = (now: number) => {
     const footer = this.#footer
 
     if (!footer) return
     const passed = Math.min(0.05, (now - this.#last) / 1000)
     this.#last = now
-    const box = footer.getBoundingClientRect()
-    const pointer = { x: this.#at.x - box.left + AHEAD.x, y: this.#at.y - box.top + AHEAD.y }
+    const corner = this.#corner ?? this.#place(footer)
+    const pointer = { x: this.#at.x - corner.x + AHEAD.x, y: this.#at.y - corner.y + AHEAD.y }
     const want = this.#inside ? 1 : 0
     let ahead: Pill | null = null
     let rest = true
@@ -125,6 +137,7 @@ class PillTrain extends HTMLElement {
     this.#footer?.addEventListener('pointermove', this.#move, { passive: true })
     this.#footer?.addEventListener('pointerleave', this.#leave)
     window.addEventListener('resize', this.#resize)
+    window.addEventListener('scroll', this.#scrolled, { capture: true, passive: true })
 
     if (!this.#footer) return
     this.#near = new IntersectionObserver(
@@ -138,6 +151,7 @@ class PillTrain extends HTMLElement {
     this.#footer?.removeEventListener('pointermove', this.#move)
     this.#footer?.removeEventListener('pointerleave', this.#leave)
     window.removeEventListener('resize', this.#resize)
+    window.removeEventListener('scroll', this.#scrolled, { capture: true })
     this.#near?.disconnect()
     this.#near = null
     cancelAnimationFrame(this.#frame)
@@ -145,16 +159,15 @@ class PillTrain extends HTMLElement {
   }
 
   #measure() {
-    const box = this.#footer?.getBoundingClientRect()
-
-    if (!box) return
+    if (!this.#footer) return
+    const corner = this.#place(this.#footer)
 
     for (const pill of this.#pills) {
       const rect = pill.node.getBoundingClientRect()
       pill.width = pill.node.offsetWidth
       pill.home = {
-        x: rect.left + rect.width / 2 - box.left - pill.x,
-        y: rect.top + rect.height / 2 - box.top - pill.y,
+        x: rect.left + rect.width / 2 - corner.x - pill.x,
+        y: rect.top + rect.height / 2 - corner.y - pill.y,
       }
     }
   }

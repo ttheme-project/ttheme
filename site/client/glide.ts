@@ -4,12 +4,15 @@ type Box = { left: number; right: number; top: number }
 
 const SPAN = 200
 const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)'
-const LISTS = '[data-glide]'
+const NEAR = '200px'
+const EDGES = ['left', 'right', 'top']
 
+const lists = document.querySelectorAll<HTMLElement>('[data-glide]')
 const last = new WeakMap<HTMLElement, Box>()
 const moves = new WeakMap<HTMLElement, Animation>()
 let native: boolean | null = null
 let queued = 0
+let settling = 0
 
 function boxOf(list: HTMLElement): Box {
   const bar = getComputedStyle(list, '::before')
@@ -37,7 +40,7 @@ function same(a: Box, b: Box): boolean {
 function glidesItself(list: HTMLElement): boolean {
   return list
     .getAnimations({ subtree: true })
-    .some((animation) => animation instanceof CSSTransition && animation.transitionProperty === 'left')
+    .some((animation) => animation instanceof CSSTransition && EDGES.includes(animation.transitionProperty))
 }
 
 function frame(box: Box): Keyframe {
@@ -45,7 +48,7 @@ function frame(box: Box): Keyframe {
 }
 
 function refresh() {
-  for (const list of document.querySelectorAll<HTMLElement>(LISTS)) {
+  for (const list of lists) {
     if (moves.has(list)) continue
     const box = boxOf(list)
 
@@ -58,7 +61,13 @@ function check() {
 
   if (native || reducedMotion()) return
 
-  for (const list of document.querySelectorAll<HTMLElement>(LISTS)) {
+  if (native === null && [...lists].some(glidesItself)) {
+    native = true
+
+    return
+  }
+
+  for (const list of lists) {
     const running = moves.get(list)
     const from = running ? boxOf(list) : last.get(list)
     running?.cancel()
@@ -69,10 +78,7 @@ function check() {
     last.set(list, to)
 
     if (!from || !placed(from) || same(from, to)) continue
-
-    if (native === null) native = glidesItself(list)
-
-    if (native) return
+    native = false
 
     const move = list.animate([frame(from), frame(to)], {
       pseudoElement: '::before',
@@ -97,8 +103,6 @@ function queue() {
   queued = requestAnimationFrame(check)
 }
 
-let settling = 0
-
 function settle() {
   if (native || settling) return
 
@@ -108,9 +112,18 @@ function settle() {
   })
 }
 
-for (const type of ['pointerover', 'pointerout', 'focusin', 'focusout'] as const)
-  document.addEventListener(type, queue, true)
+const near = new IntersectionObserver(
+  (entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return
+    near.disconnect()
+    settle()
+    window.addEventListener('resize', settle, { passive: true })
+  },
+  { rootMargin: NEAR },
+)
 
-for (const type of ['scroll', 'resize'] as const) window.addEventListener(type, settle, { passive: true })
+for (const list of lists) {
+  near.observe(list)
 
-requestAnimationFrame(refresh)
+  for (const type of ['pointerover', 'pointerout', 'focusin', 'focusout'] as const) list.addEventListener(type, queue)
+}

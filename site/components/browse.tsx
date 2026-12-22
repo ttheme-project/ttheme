@@ -166,7 +166,7 @@ function Head({
           <span class="sr-only">clear the search</span>
         </LinkButton>
       </div>
-      <div class="flex flex-wrap items-end">{children}</div>
+      <div class="flex flex-wrap items-end gap-y-3">{children}</div>
     </div>
   )
 }
@@ -431,7 +431,7 @@ function MarketShelf({ shelf, stacks, first }: { shelf: Shelf; stacks: Stack[]; 
       class="grid grid-cols-[minmax(0,1fr)] gap-3.5"
     >
       <div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-        <div class="grid min-w-0 flex-[1_1_28rem] gap-1.5">
+        <div class="grid min-w-0 flex-[1_1_28rem] gap-1.5 max-sm:basis-0">
           <span class="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5">
             <h2 id={heading} class="font-display text-display-sm font-black [overflow-wrap:anywhere]">
               <a href={marketplacePath(shelf.id)} translate="no" class="transition-colors hover:text-primary" safe>
@@ -476,18 +476,20 @@ function MarketShelf({ shelf, stacks, first }: { shelf: Shelf; stacks: Stack[]; 
               on
             </span>
           </Button>
-          <a
+          <LinkButton
             href={marketplacePath(shelf.id)}
-            class="ml-1.5 grid size-9 place-items-center rounded-full border text-soft-foreground transition-[background-color,border-color,color,translate] duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground motion-safe:hover:translate-x-0.5"
+            variant="outline"
+            size="icon-round"
+            class="ml-1.5 transition-[background-color,border-color,color,translate] hover:border-primary hover:bg-primary hover:text-primary-foreground max-sm:ml-0 motion-safe:hover:translate-x-0.5"
           >
-            <Icon node={ArrowRight} class="size-4" />
+            <Icon node={ArrowRight} />
             <span class="sr-only">
               open{' '}
               <span translate="no" safe>
                 {shelf.id}
               </span>
             </span>
-          </a>
+          </LinkButton>
         </span>
       </div>
       <ul

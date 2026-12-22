@@ -1,3 +1,4 @@
+import { escapeHtml } from '@kitajs/html'
 import { ArrowRight, ChevronRight, EllipsisVertical, Plus } from 'lucide'
 import { LinkButton } from '@/components/ui/button'
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@/components/ui/collapsible'
@@ -59,7 +60,7 @@ function Who({ slot }: { slot: CastSlot }) {
         </span>
         <span class="grid w-full min-w-0 justify-items-center gap-px">
           <b class="flex max-w-full min-w-0 items-center gap-1.5 font-display text-base leading-snug font-extrabold transition-colors group-hover/who:text-primary">
-            <span translate="no" class="truncate" safe>
+            <span translate="no" class="min-w-0 text-balance wrap-break-word" safe>
               {slot.id}
             </span>
             {slot.lead ? <LeadStar /> : null}
@@ -127,7 +128,7 @@ function Track({ theme, lead, lang }: { theme: Theme; lead: boolean; lang: strin
           <span class="flex min-w-0 items-center gap-1.5">
             <span
               translate="no"
-              class="truncate font-display text-base leading-snug font-extrabold transition-colors group-hover/track:text-primary"
+              class="min-w-0 wrap-break-word font-display text-base leading-snug font-extrabold transition-colors group-hover/track:text-primary"
               safe
             >
               {theme.name}
@@ -167,6 +168,8 @@ function Total({ count, one }: { count: number; one: string }) {
 }
 
 function MarketLabel({ shelf, works, heading }: { shelf: Shelf; works: number; heading: string }) {
+  const [owner, ...market] = shelf.id.split('@')
+
   return (
     <div class="grid content-start justify-items-start gap-2 px-3 max-sm:px-1.5 md:sticky md:top-(--clearance) md:self-start">
       <MarketBadge builtin={shelf.id === BUILTIN} />
@@ -174,8 +177,11 @@ function MarketLabel({ shelf, works, heading }: { shelf: Shelf; works: number; h
         href={marketplacePath(shelf.id)}
         class="group/name inline-flex max-w-full items-center gap-2 rounded-sm font-display text-display-sm font-black outline-none transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <span id={heading} translate="no" class="min-w-0 [overflow-wrap:anywhere]" safe>
-          {shelf.id}
+        <span id={heading} translate="no" class="min-w-0 [overflow-wrap:anywhere]">
+          {escapeHtml(owner)}
+          {market.length > 0 ? '@' : ''}
+          <wbr />
+          {escapeHtml(market.join('@'))}
         </span>
         <Icon
           node={ArrowRight}

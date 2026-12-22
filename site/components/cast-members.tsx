@@ -34,7 +34,7 @@ export function Member({ member, lang }: { member: FoundCast; lang: string | nul
         </span>
         <span class="grid w-full min-w-0 justify-items-center gap-px">
           <b class="flex max-w-full min-w-0 items-center gap-1 font-display text-base leading-snug font-extrabold transition-colors group-hover/who:text-primary">
-            <span translate="no" class="truncate" safe>
+            <span translate="no" class="min-w-0 text-balance wrap-break-word" safe>
               {member.name}
             </span>
           </b>
@@ -77,7 +77,7 @@ function Holding({ member, palette }: { member: FoundCast; palette: string }) {
         </span>
         <span class="grid w-full min-w-0 justify-items-center gap-px">
           <b class="flex max-w-full min-w-0 items-center font-display text-base leading-snug font-extrabold transition-colors group-hover/who:text-primary">
-            <span translate="no" class="truncate" safe>
+            <span translate="no" class="min-w-0 text-balance wrap-break-word" safe>
               {palette}
             </span>
           </b>

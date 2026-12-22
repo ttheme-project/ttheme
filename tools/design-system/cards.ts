@@ -451,7 +451,7 @@ const cards: Card[] = [
       return page(`<div style="display:grid;grid-template-columns:360px 360px;gap:32px;align-items:start">
         ${col(`
           ${cell('size="sm" (the builder’s drafts)', await field('sm', 'Search the drafts'))}
-          ${cell('size="md" shortcut="k" (workspace sidebar)', await field('md', 'Search your favorite work or palette!', 'k'))}
+          ${cell('size="md" shortcut="k" (workspace sidebar)', await field('md', 'Search works or palettes', 'k'))}
           ${cell('default, 40px, shortcut="k" (docs menu)', await field('default', 'Search docs', 'k'))}
           ${cell('size="lg" (a work’s cast search)', await field('lg', 'Find another character'))}
         `)}

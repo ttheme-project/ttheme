@@ -74,7 +74,7 @@ export function AddPopover({ shared }: { shared: Shared }) {
             <button
               type="button"
               {...props}
-              class="font-medium text-foreground underline underline-offset-4 outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+              class="rounded-sm font-medium text-foreground underline underline-offset-4 outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
             >
               export it
             </button>

@@ -90,7 +90,7 @@ export function SiteHeader({
                     popovertargetaction="show"
                     data-menu-trigger
                     aria-label={`${item.label} menu`}
-                    class="group/chevron hidden h-8 cursor-pointer place-items-center self-center rounded-md px-2 text-muted-foreground outline-none group-hover/item:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-popup-open:text-foreground header-wide:grid"
+                    class="group/chevron hidden h-8 place-items-center self-center rounded-md px-2 text-muted-foreground outline-none group-hover/item:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-popup-open:text-foreground header-wide:grid"
                   >
                     <Icon
                       node={ChevronDown}

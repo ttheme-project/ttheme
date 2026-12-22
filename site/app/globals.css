@@ -349,6 +349,10 @@ html:has([data-site-header] input:focus) {
     caret-color: var(--cu);
   }
 
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
@@ -1455,8 +1459,8 @@ lead-showcase > [data-site-header] {
 
 @media (width < 1180px) {
   :is([data-lead-edge='left'], [data-lead-edge='right']) > * {
-    --brow: calc(var(--foot) + (172px - var(--foot)) * var(--turned));
-    --peak: calc(var(--foot) + (172px - var(--drop) * 2 - var(--foot)) * var(--turned));
+    --brow: calc(var(--foot) + (var(--seam) - var(--foot)) * var(--turned));
+    --peak: calc(var(--foot) + (var(--seam) - var(--drop) * 2 - var(--foot)) * var(--turned));
     clip-path: polygon(
       -100% var(--peak),
       0 var(--brow),
@@ -2103,6 +2107,8 @@ pill-train {
 
 @media (width < 1180px) {
   [data-lead-stage] {
+    --crown: calc(var(--spacing) * 15);
+    --seam: calc(var(--crown) + 112px);
     --dip: 56px;
     --drop: min(200px, 25vw);
     --foot: calc(100% + var(--dip));
@@ -2110,9 +2116,9 @@ pill-train {
     --pad: calc(var(--spacing) * 11);
     --gap: calc(var(--spacing) * 3);
     --stack: calc(var(--spacing) * 64.75 + var(--gap) * 2);
-    --fit: calc(var(--screen) - var(--pad) - var(--stack) - var(--gap) - 174px);
+    --fit: calc(var(--screen) - var(--pad) - var(--stack) - var(--gap) - var(--seam) - 2px);
     --cast-height: min(106.7vw, max(var(--fit), 84vw));
-    --cast-bottom: calc(174px + var(--cast-height));
+    --cast-bottom: calc(var(--seam) + 2px + var(--cast-height));
     --hero: max(var(--screen), calc(var(--cast-bottom) + var(--gap) + var(--stack) + var(--pad)));
   }
 
@@ -2123,8 +2129,8 @@ pill-train {
   }
 
   [data-lead-field] > i {
-    --brow: calc(100% + (172px - 100%) * var(--turned));
-    --dent: calc(100% + (172px + var(--drop) - 100%) * var(--turned));
+    --brow: calc(100% + (var(--seam) - 100%) * var(--turned));
+    --dent: calc(100% + (var(--seam) + var(--drop) - 100%) * var(--turned));
     inset: 0;
     transform: none;
     clip-path: polygon(0 var(--brow), 50% var(--dent), 100% var(--brow), 100% 100%, 0 100%);
@@ -2151,7 +2157,7 @@ pill-train {
 
   [data-lead-hero] {
     min-height: var(--hero);
-    padding-top: calc(var(--spacing) * 15);
+    padding-top: var(--crown);
     padding-bottom: var(--pad);
   }
 
@@ -2202,6 +2208,14 @@ pill-train {
     order: 3;
     height: calc(var(--spacing) * 12);
     margin-top: var(--gap);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (720px <= width < 1180px) {
+    [data-lead-stage] {
+      --crown: calc(var(--spacing) * 19);
+    }
   }
 }
 

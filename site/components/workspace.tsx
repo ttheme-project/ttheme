@@ -106,7 +106,7 @@ function ScenePanes({ theme }: { theme: Theme }) {
         aria-hidden="true"
         class="col-span-full hidden h-6 items-center justify-between gap-4 bg-(--a2) px-2.5 font-mono text-xs text-(--bg) split:flex"
       >
-        <span>
+        <span class="flex-none">
           <b>[ttheme]</b> 0:all*
         </span>
         <span data-status class="truncate" translate="no" safe>
@@ -318,7 +318,7 @@ export function MarketplaceWorkspace({
               <SearchField
                 size="md"
                 name="query"
-                placeholder="Search your favorite work or palette!"
+                placeholder="Search works or palettes"
                 aria-label="search works and palettes"
                 shortcut="k"
               />

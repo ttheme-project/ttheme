@@ -33,7 +33,7 @@ function repository() {
   git('config', 'user.name', 'Tester')
   mkdirSync(join(dir, 'tests'))
   copyFileSync(join(ROOT, 'tests', 'checked.zsh'), join(dir, 'tests', 'checked.zsh'))
-  copyFileSync(join(ROOT, 'tests', 'lane'), join(dir, 'tests', 'lane'))
+  copyFileSync(join(ROOT, 'tests', 'lane.sh'), join(dir, 'tests', 'lane.sh'))
 
   const base = commit('base', { 'package.json': '{}\n', 'CHANGELOG.md': '# Changelog\n', 'code.ts': 'one\n' })
   commit('work', { 'code.ts': 'two\n' })
@@ -78,4 +78,12 @@ test('a push that moves code under site/ is refused', () => {
   const pushed = push(git('rev-parse', 'HEAD'))
   assert.notEqual(pushed.status, 0)
   assert.match(pushed.stderr, /code\.ts/)
+})
+
+test('a push that changes a font the CLI bundles from the site is checked as code', () => {
+  const { commit, git, push } = repository()
+  mkdirSync(join(git('rev-parse', '--show-toplevel'), 'site', 'app', 'fonts'), { recursive: true })
+  const pushed = push(commit('site: change a font', { 'site/app/fonts/face.woff2': 'face\n' }))
+  assert.notEqual(pushed.status, 0)
+  assert.match(pushed.stderr, /site\/app\/fonts\/face\.woff2/)
 })

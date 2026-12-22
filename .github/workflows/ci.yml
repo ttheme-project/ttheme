@@ -63,13 +63,23 @@ jobs:
           path: ~/times/
           retention-days: 30
 
+  seed-queue:
+    if: github.event_name == 'push' && github.ref_type == 'branch' && startsWith(vars.CI_RUNNER, 'blacksmith-')
+    runs-on: ${{ vars.CI_RUNNER }}
+    timeout-minutes: 15
+    steps:
+      - *clone
+      - uses: ./.github/actions/setup
+        with:
+          save: true
+
   checks:
     if: &gate >-
       (github.event_name != 'push' || github.ref_type == 'tag') &&
       (github.event_name != 'pull_request' ||
       github.event.pull_request.head.repo.full_name != github.repository ||
       github.event.pull_request.user.login == 'dependabot[bot]')
-    runs-on: ubuntu-26.04
+    runs-on: &runner ${{ github.event_name == 'merge_group' && vars.CI_RUNNER || 'ubuntu-26.04' }}
     timeout-minutes: 15
     steps:
       - *clone
@@ -87,7 +97,7 @@ jobs:
   tests-1:
     if: *gate
     name: tests (1/2)
-    runs-on: ubuntu-26.04
+    runs-on: *runner
     timeout-minutes: 15
     env:
       SHARD: 1
@@ -117,7 +127,7 @@ jobs:
   tests-2:
     if: *gate
     name: tests (2/2)
-    runs-on: ubuntu-26.04
+    runs-on: *runner
     timeout-minutes: 15
     env:
       SHARD: 2
@@ -125,7 +135,7 @@ jobs:
 
   shells:
     if: *gate
-    runs-on: ubuntu-26.04
+    runs-on: *runner
     timeout-minutes: 15
     steps:
       - *clone
@@ -138,7 +148,7 @@ jobs:
 
   latency:
     if: *gate
-    runs-on: ubuntu-26.04
+    runs-on: *runner
     timeout-minutes: 15
     steps:
       - *clone
@@ -152,7 +162,7 @@ jobs:
   parity-1:
     if: *gate
     name: parity (1/10)
-    runs-on: ubuntu-26.04
+    runs-on: *runner
     timeout-minutes: 15
     env:
       SHARD: 1
@@ -180,7 +190,7 @@ jobs:
   parity-2:
     if: *gate
     name: parity (2/10)
-    runs-on: ubuntu-26.04
+    runs-on: *runner
     timeout-minutes: 15
     env:
       SHARD: 2
@@ -189,7 +199,7 @@ jobs:
   parity-3:
     if: *gate
     name: parity (3/10)
-    runs-on: ubuntu-26.04
+    runs-on: *runner
     timeout-minutes: 15
     env:
       SHARD: 3
@@ -198,7 +208,7 @@ jobs:
   parity-4:
     if: *gate
     name: parity (4/10)
-    runs-on: ubuntu-26.04
+    runs-on: *runner
     timeout-minutes: 15
     env:
       SHARD: 4
@@ -207,7 +217,7 @@ jobs:
   parity-5:
     if: *gate
     name: parity (5/10)
-    runs-on: ubuntu-26.04
+    runs-on: *runner
     timeout-minutes: 15
     env:
       SHARD: 5
@@ -216,7 +226,7 @@ jobs:
   parity-6:
     if: *gate
     name: parity (6/10)
-    runs-on: ubuntu-26.04
+    runs-on: *runner
     timeout-minutes: 15
     env:
       SHARD: 6
@@ -225,7 +235,7 @@ jobs:
   parity-7:
     if: *gate
     name: parity (7/10)
-    runs-on: ubuntu-26.04
+    runs-on: *runner
     timeout-minutes: 15
     env:
       SHARD: 7
@@ -234,7 +244,7 @@ jobs:
   parity-8:
     if: *gate
     name: parity (8/10)
-    runs-on: ubuntu-26.04
+    runs-on: *runner
     timeout-minutes: 15
     env:
       SHARD: 8
@@ -243,7 +253,7 @@ jobs:
   parity-9:
     if: *gate
     name: parity (9/10)
-    runs-on: ubuntu-26.04
+    runs-on: *runner
     timeout-minutes: 15
     env:
       SHARD: 9
@@ -252,7 +262,7 @@ jobs:
   parity-10:
     if: *gate
     name: parity (10/10)
-    runs-on: ubuntu-26.04
+    runs-on: *runner
     timeout-minutes: 15
     env:
       SHARD: 10

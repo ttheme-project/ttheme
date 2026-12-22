@@ -76,8 +76,8 @@ for (const kind of ['parity', 'tests']) {
 }
 
 test('every job of the ci workflow a pull request waits on runs under the same condition', () => {
-  const { seed, ...jobs } = jobsOf('ci.yml')
-  assert.ok(seed)
+  const { seed, 'seed-queue': seedQueue, ...jobs } = jobsOf('ci.yml')
+  assert.ok(seed && seedQueue)
   assert.equal(new Set(Object.values(jobs).map((job) => job.if)).size, 1)
 })
 

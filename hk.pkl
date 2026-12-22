@@ -42,6 +42,9 @@ hooks {
       ["ci"] {
         check = "zsh tests/checked.zsh push <<'REFS'\n{{hook_stdin}}\nREFS"
       }
+      ["runner"] {
+        check = "zsh tests/runner.zsh"
+      }
     }
   }
 }

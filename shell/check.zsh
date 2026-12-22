@@ -2230,6 +2230,7 @@ out=$(PATH=$XDG_CONFIG_HOME/fakebin:$PATH HTTPS_PROXY=http://proxy.invalid:3128 
   [[ "$(<$calls)" == $'sync\nreload\nrefresh ttheme-project@ttheme/vocaloid/hatsune-miku' ]] ||
     { print -u2 "a sync that moved the pictures did not refresh the terminal's pictures once: $(<$calls)"; exit 1 }
   rm -f $calls
+  touch -t 202601010000 $store
   __tt_fresh() { print -r -- fresh >> $calls }
   __tt_resync here || { print -u2 "a mode verb's sync failed"; exit 1 }
   [[ "$(<$calls)" == $'sync\nreload\nfresh\nrefresh ttheme-project@ttheme/vocaloid/hatsune-miku' ]] ||

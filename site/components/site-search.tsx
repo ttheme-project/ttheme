@@ -72,7 +72,7 @@ function WornFace() {
   )
 }
 
-function Shelf({ shelf, worn, arts }: { shelf: WorkShelf; worn: string; arts: Arts }) {
+export function SearchShelf({ shelf, worn, arts }: { shelf: WorkShelf; worn: string; arts: Arts }) {
   const lead = leadOf(shelf)
   const wearing = shelf.themes.find((theme) => theme.name === worn)
   const pictured = shelf.work ? arts.get(shelf.work.id) : undefined
@@ -83,6 +83,7 @@ function Shelf({ shelf, worn, arts }: { shelf: WorkShelf; worn: string; arts: Ar
       data-shelf
       data-lead={lead.name}
       data-work={shelf.work?.id}
+      style={`--rows:${shelf.themes.length};--natives:${shelf.work?.native ? 1 : 0}`}
     >
       <MeltCard size="shelf" style={tileLook(wearing ?? lead)}>
         {pictured ? (
@@ -246,7 +247,7 @@ function MarketRow({ markets, query }: { markets: SearchMarket[]; query: string 
   )
 }
 
-export function SearchShelves({ view }: { view: SearchView }) {
+export function SearchRest({ view }: { view: SearchView }) {
   if (view.state === 'loading') {
     return <p class="px-2.5 py-2 text-xs text-muted-foreground">Loading the palettes…</p>
   }
@@ -260,9 +261,6 @@ export function SearchShelves({ view }: { view: SearchView }) {
 
   return (
     <>
-      {view.shelves.map((shelf) => (
-        <Shelf shelf={shelf} worn={view.worn} arts={view.arts} />
-      ))}
       {more ? (
         <div class="grid gap-0.5">
           <p class="mt-1.5 mb-1 px-2.5 text-2xs font-bold tracking-caps text-muted-foreground uppercase">More works</p>
@@ -409,7 +407,7 @@ export function SiteSearch() {
           anchor={SEARCH_BOX}
           label="search works and palettes"
         >
-          <ScrollArea corners="top" class="flex-1">
+          <ScrollArea corners="top" data-dock-body class="flex-1">
             <ComboboxList
               id={SEARCH_LIST}
               label="palettes by work"

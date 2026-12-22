@@ -126,6 +126,12 @@ const searchView = (query: string, worn: string, only = 0): Any => {
   }
 }
 
+const searchRows = async (view: Any): Promise<string> => {
+  const shelves = view.shelves.map((shelf: Any) => parts.SearchShelf({ shelf, worn: view.worn, arts: view.arts }))
+
+  return [...(await Promise.all(shelves)), await parts.SearchRest({ view })].join('')
+}
+
 const lit = (html: string, value: string) =>
   html.replace(
     `data-slot="combobox-item" data-value="${value}"`,
@@ -427,7 +433,7 @@ const cards: Card[] = [
     body: async () => {
       const header = await parts.SiteHeader({ current: '/docs', facts, fixed: true })
       const popup = cut(header, 'id="site-search"')
-      const rows = lit(await parts.SearchShelves({ view: searchView('kagamine', 'hatsune-miku') }), 'kagamine-rin')
+      const rows = lit(await searchRows(searchView('kagamine', 'hatsune-miku')), 'kagamine-rin')
       const foot = await parts.SearchFoot({
         href: `${gallery.BROWSE_PATH}?q=kagamine`,
         query: 'kagamine',
@@ -839,10 +845,7 @@ const cards: Card[] = [
           focus: entry.focus,
           sizes: '240px',
         })
-      const shelf = cut(
-        await parts.SearchShelves({ view: searchView('evangelion', 'ayanami-rei', 1) }),
-        'data-slot="melt-card"',
-      )
+      const shelf = cut(await searchRows(searchView('evangelion', 'ayanami-rei', 1)), 'data-slot="melt-card"')
 
       return page(
         col(`
@@ -953,10 +956,10 @@ const cards: Card[] = [
       const header = await parts.SiteHeader({ current: '/docs', facts, fixed: true })
       const popup = cut(header, 'id="site-search"')
       const view = searchView('', 'hatsune-miku', 2)
-      const rows = lit(await parts.SearchShelves({ view }), 'kagamine-len')
+      const rows = lit(await searchRows(view), 'kagamine-len')
       const foot = await parts.SearchFoot({ href: gallery.BROWSE_PATH, query: '', trying: named('kagamine-len') })
       const filled = fill(popup, 'data-search-list', rows).replace('<div data-search-foot></div>', () => foot)
-      const loading = await parts.SearchShelves({ view: { ...view, state: 'loading' } })
+      const loading = await parts.SearchRest({ view: { ...view, state: 'loading' } })
 
       return page(`<div data-setting="dark" style="display:grid;grid-template-columns:220px 640px;gap:32px;align-items:start">
         ${cell('loading', `<div class="rounded-3xl border border-border bg-popover p-2 shadow-lg">${loading}</div>`)}

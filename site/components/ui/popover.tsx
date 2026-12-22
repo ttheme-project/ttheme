@@ -121,7 +121,7 @@ function Popover({
   return (
     <div {...popup} data-variant={variant} class={cn(popoverVariants({ variant }), className)}>
       {scrolls ? (
-        <ScrollArea corners="round" class="flex-1">
+        <ScrollArea corners="round" data-dock-body={dock !== undefined} class="flex-1">
           <div class={bodyVariants({ inset })}>{children}</div>
         </ScrollArea>
       ) : (

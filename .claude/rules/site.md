@@ -49,6 +49,7 @@ paths:
 - Interactivity is vanilla TypeScript in `client/`: a custom element per widget, reading its data from a `<script type="application/json">` the server wrote with `json()`.
 - A list of palettes is fetched, never inlined, and no widget waits on it to show what the page drew.
 - A widget re-renders a fragment with the same KitaJS component the server used.
+- The header's search keeps each shelf it has made and moves it into place. A shelf far down its list is drawn once the list is open and the browser idle (`data-late`), and `globals.css` works out its height until then from `--rows` and `--natives`: a row or a heading that changes its height changes it there too.
 - Every command a page offers to copy is a `CommandRow`.
 - A tip shows only after a copy (`flash()`), never on hover or focus; the docs' floating back-to-top button names itself on hover and focus, and a support table's mark opens its note on hover.
 - A keyboard shortcut goes through `client/keys.ts`, and a single key never fires with a modifier held, in a field or during an IME composition. A letter in a shortcut is matched with `letter()`, so the key works whatever layout is on, such as ⌘ㅋ for ⌘Z.
@@ -112,6 +113,7 @@ paths:
 - Lightning CSS writes an `animation` shorthand that names no keyframes as `animation: none`: a rule that leaves the name to another rule takes longhands, and CSS is checked on a built site.
 - Blink keeps one invalidation set for every `:has()` on the site, read off the first part of each rule's last compound, so one rule widens them all: what follows a `:has()` names a rare attribute first, never `*`, a bare tag or `data-slot`.
 - No `*` rule reads a variable, and neither does a `::selection` that always matches: either makes Blink restyle every element in full when an inherited value changes.
+- A rule that follows a popover's or a fold's open state ends in an attribute or a class of its target alone (`data-dock-body`, `.fold-mark`): one that ends in `data-slot` or a bare tag restyles everything inside as it opens and closes.
 - An `aria-*` that must read `false` is written `String(value)`.
 - `kita-html check` takes `.map()` over an array from a JSON import for unescaped content: give the array a typed constant first.
 - `Bun.build` lowers no built-in.

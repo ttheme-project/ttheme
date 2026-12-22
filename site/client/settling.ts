@@ -1,4 +1,5 @@
 import { LABEL, MARKS, OWN, SLOTS, TONES } from '@/lib/wear'
+import { whenIdle } from './dom'
 import { deselected } from './selection'
 
 const WHOLE = 'data-settling'
@@ -187,11 +188,6 @@ function wake(block: HTMLElement) {
   if (block.getAttribute('style') === '') block.removeAttribute('style')
 }
 
-function idle(run: () => void) {
-  if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: IDLE_MS })
-  else setTimeout(run)
-}
-
 function rest(mine: number) {
   if (mine !== turn) return
   let count = 0
@@ -211,7 +207,7 @@ function clearNext(mine: number) {
       if (mine !== turn) return
       clear()
 
-      if (waiting.size > 0) idle(() => rest(mine))
+      if (waiting.size > 0) whenIdle(() => rest(mine), IDLE_MS)
     }),
   )
 }
@@ -252,7 +248,7 @@ export function settled() {
   running = false
   clear()
 
-  if (waiting.size > 0) idle(() => rest(turn))
+  if (waiting.size > 0) whenIdle(() => rest(turn), IDLE_MS)
 }
 
 export function wakeAll() {

@@ -17,6 +17,8 @@ const ART = 'data-move-art'
 
 const FRAME = 'data-move-frame'
 
+const FRAMED = 'data-framed'
+
 const TILE = 8 / 5
 
 const LENSES: Page[] = ['works', 'marketplaces']
@@ -60,6 +62,8 @@ function clear() {
   for (const element of document.querySelectorAll(`[${ART}]`)) element.removeAttribute(ART)
 
   for (const frame of document.querySelectorAll(`[${FRAME}]`)) frame.remove()
+
+  for (const holder of document.querySelectorAll(`[${FRAMED}]`)) holder.removeAttribute(FRAMED)
 }
 
 function artIn(holder: Element): HTMLImageElement | SVGSVGElement | null {
@@ -127,6 +131,7 @@ function frame(holder: HTMLElement): boolean {
   if (copy instanceof HTMLImageElement) copy.decoding = 'sync'
   else copy.setAttribute('viewBox', `${crop.x + (view?.x ?? 0)} ${crop.y + (view?.y ?? 0)} ${crop.w} ${crop.h}`)
   holder.prepend(copy)
+  holder.setAttribute(FRAMED, '')
 
   return true
 }

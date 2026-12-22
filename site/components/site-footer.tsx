@@ -84,6 +84,7 @@ function Columns({ current }: { current: string }) {
               <li>
                 <a
                   href={link.href}
+                  data-glide-link
                   target={outside(link.href) ? '_blank' : undefined}
                   rel={outside(link.href) ? 'noopener' : undefined}
                   aria-current={link.href === current ? 'page' : undefined}
@@ -92,7 +93,9 @@ function Columns({ current }: { current: string }) {
                   {link.brand ? (
                     <BrandIcon icon={link.brand} class="mr-1.5 inline-block size-3.5 align-middle" />
                   ) : null}
-                  <span>{outside(link.href) ? <OutLabel label={link.label} /> : <span safe>{link.label}</span>}</span>
+                  <span data-glide-text>
+                    {outside(link.href) ? <OutLabel label={link.label} /> : <span safe>{link.label}</span>}
+                  </span>
                 </a>
               </li>
             ))}
@@ -139,6 +142,7 @@ export function SiteFooter({
                 href="/"
                 translate="no"
                 data-slot="lockup"
+                data-mouthed
                 class="rounded-sm text-display-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Mark mouth />

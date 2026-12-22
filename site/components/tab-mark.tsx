@@ -13,6 +13,7 @@ export function TabMark({
     <i
       aria-hidden="true"
       data-slot="tab-mark"
+      data-tab-mark
       data-size={size === 'tab' ? undefined : size}
       data-on={on ? '' : undefined}
       style={colors ? markStyle(colors) : undefined}

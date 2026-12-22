@@ -106,6 +106,7 @@ paths:
 - In forced colors Firefox puts a plate in the nearest background's color behind every text: a line drawn as the background of an element that holds text hides that text, so a pseudo-element draws it.
 - A name registered with `@property` is typed for the whole site, and one component's length is another's number: grep a variable before registering it.
 - Lightning CSS writes an `animation` shorthand that names no keyframes as `animation: none`: a rule that leaves the name to another rule takes longhands, and CSS is checked on a built site.
+- Blink keeps one invalidation set for every `:has()` on the site, read off the first part of each rule's last compound, so one rule widens them all: what follows a `:has()` names a rare attribute first, never `*`, a bare tag or `data-slot`.
 - An `aria-*` that must read `false` is written `String(value)`.
 - `kita-html check` takes `.map()` over an array from a JSON import for unescaped content: give the array a typed constant first.
 - `Bun.build` lowers no built-in.

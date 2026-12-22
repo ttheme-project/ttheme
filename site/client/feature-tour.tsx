@@ -136,8 +136,8 @@ class FeatureTour extends HTMLElement {
     document.addEventListener('toggle', this.#coach, true)
     document.addEventListener('close', this.#coach, true)
     this.#view = new IntersectionObserver(
-      ([entry]) => {
-        this.#seen = (entry?.intersectionRatio ?? 0) >= 0.5
+      (entries) => {
+        this.#seen = (entries.at(-1)?.intersectionRatio ?? 0) >= 0.5
         this.#coach()
       },
       { threshold: [0, 0.5, 1] },

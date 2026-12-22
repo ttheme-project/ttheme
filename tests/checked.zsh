@@ -31,7 +31,7 @@ push() {
       return 1
     fi
     if [[ $sha != $(git rev-parse HEAD) ]]; then
-      print -u2 "pre-push: ${remote#refs/heads/} is not checked out here, so its pull request's ci checks it"
+      print -u2 "pre-push: ${remote#refs/heads/} is not checked out here, so the merge queue checks it"
       continue
     fi
     tree=$(git rev-parse "$sha^{tree}")

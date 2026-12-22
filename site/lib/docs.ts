@@ -3,6 +3,7 @@ import { COMMANDS, commandsToc } from '@/lib/commands'
 import { type Doc, type Heading, renderDoc } from '@/lib/markdown'
 import type { DocIcon, GroupSlug, MenuDocGroup, MenuDocs } from '@/lib/menu'
 import { SETTING_GROUPS } from '@/lib/settings'
+import { SUPPORT_TOC } from '@/lib/support'
 import commands from '../../docs/cli/commands.md' with { type: 'text' }
 import configuration from '../../docs/cli/configuration.md' with { type: 'text' }
 import environment from '../../docs/cli/environment.md' with { type: 'text' }
@@ -13,7 +14,6 @@ import use from '../../docs/guide/use.md' with { type: 'text' }
 import indexText from '../../docs/index.md' with { type: 'text' }
 import terminals from '../../docs/reference/terminals.md' with { type: 'text' }
 import { GATE_RULES } from '../../src/core/contrast.ts'
-import { supportTable, TERMINALS } from '../../src/core/terminals.ts'
 
 export type Made = 'commands' | 'settings' | 'terminals'
 
@@ -117,7 +117,7 @@ const NAV: Group[] = [
       {
         slug: 'terminals',
         label: 'Terminal Support',
-        text: `${terminals.trimEnd()}\n\n${supportTable()}\n`,
+        text: terminals,
         made: 'terminals',
         menu: { blurb: 'Every terminal ttheme wires, and what each one shows', icon: 'terminals' },
       },
@@ -181,23 +181,16 @@ function madeToc(made: Made | undefined): Heading[] {
     ])
   }
 
+  if (made === 'terminals') return SUPPORT_TOC
+
   return []
 }
 
-type Icons = Readonly<Record<string, string>>
-
-function placeOf(from: string, here: string, icons: Icons): Parameters<typeof renderDoc>[1] {
+function placeOf(from: string, here: string): Parameters<typeof renderDoc>[1] {
   return {
     resolve: resolver(from, here),
     verbs: VERBS,
     theme: (id) => themes.find((theme) => theme.id === id),
-    terminal: (name) => {
-      const terminal = TERMINALS.find((each) => each.name === name)
-
-      return terminal
-        ? { url: terminal.url, icon: Object.hasOwn(icons, terminal.id) ? icons[terminal.id] : undefined }
-        : undefined
-    },
     docIcon: (path) =>
       NAV.flatMap((group) => group.pages.map((entry) => ({ path: pathOf(group.slug, entry.slug), entry }))).find(
         (each) => each.path === path,
@@ -208,7 +201,7 @@ function placeOf(from: string, here: string, icons: Icons): Parameters<typeof re
 const FLAT = NAV.flatMap((group) =>
   group.pages.map((entry) => {
     const file = `docs/${group.slug}/${entry.slug}.md`
-    const doc = renderDoc(entry.text, placeOf(file, pathOf(group.slug, entry.slug), {}))
+    const doc = renderDoc(entry.text, placeOf(file, pathOf(group.slug, entry.slug)))
 
     const extra = madeToc(entry.made)
 
@@ -253,7 +246,7 @@ export interface DocsHome extends Doc {
 const FIRST = DOC_PAGES[0]
 
 export const DOCS_HOME: DocsHome = {
-  ...renderDoc(indexText, placeOf(INDEX_FILE, DOCS_PATH, {})),
+  ...renderDoc(indexText, placeOf(INDEX_FILE, DOCS_PATH)),
   path: DOCS_PATH,
   file: INDEX_FILE,
   ...(FIRST ? { next: { title: FIRST.title, path: FIRST.path } } : {}),
@@ -293,10 +286,6 @@ function entryOf(page: DocPage): Entry {
   return entry
 }
 
-export function bodyOf(page: DocPage, icons: Icons): string {
-  return renderDoc(entryOf(page).text, placeOf(page.file, page.path, icons)).safeBody
-}
-
 export function sourceOf(page: DocPage | DocsHome, link: (target: string) => string): string {
   const resolve = resolver(page.file, page.path)
   let fenced = false
@@ -313,10 +302,6 @@ export function sourceOf(page: DocPage | DocsHome, link: (target: string) => str
           )
     })
     .join('\n')
-}
-
-export function homeBody(icons: Icons): string {
-  return renderDoc(indexText, placeOf(INDEX_FILE, DOCS_PATH, icons)).safeBody
 }
 
 export function docAt(group: string, slug: string): DocPage | undefined {

@@ -58,7 +58,7 @@ jobs:
           tar -czf release/ttheme-palette.tar.gz -C skills ttheme-palette
 
       - name: notes
-        if: github.ref_type == 'tag' && !contains(github.ref_name, '-canary.')
+        if: github.ref_type == 'tag'
         run: bun tests/notes.ts "${GITHUB_REF_NAME#v}" > notes.md
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -123,6 +123,13 @@ jobs:
             { print }
           ' >> notes.md
           gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --notes-file notes.md --verify-tag
+
+      - name: github pre-release
+        if: ${{ contains(github.ref_name, '-canary.') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ ! -s notes.md ] || gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --notes-file notes.md --prerelease --verify-tag
 
       - name: move stable to the release
         if: ${{ !contains(github.ref_name, '-canary.') }}

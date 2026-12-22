@@ -420,7 +420,7 @@ description = "the ci workflow's small checks in one job, every failure listed: 
 depends = ["commits", "lint", "fmt", "check", "bin:check", "site:check"]
 
 [tasks."ci:site"]
-description = "what the pre-push hook checks in place of ci, and the ci workflow in place of ci:checks, ci:shells and parity, when a push changes only what tests/lane leaves out (site/, docs/, Markdown and the instruction files): the commit subjects, lint, site:check and the tests that read those files"
+description = "what the pre-push hook checks in place of ci when a push changes only what tests/lane leaves out (site/, docs/, Markdown and the instruction files): the commit subjects, lint, site:check and the tests that read those files"
 depends = ["commits", "lint", "fmt", "site:check", "test ./site ./tests/agents.test.ts ./tests/rules.test.ts ./src/terminals/index.test.ts"]
 
 [tasks."ci:shells"]

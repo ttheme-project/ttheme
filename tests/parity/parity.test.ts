@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { YAML } from 'bun'
 import { isTerminal, traitsOf, WIRED } from '../../src/core/terminals.ts'
 import {
   BRIDGES,
@@ -34,28 +35,58 @@ test('every terminal ttheme knows runs the journeys, the reference first', () =>
   }
 })
 
-const shards = (name: string) => {
-  const whole = readFileSync(join(import.meta.dirname, '..', '..', '.github', 'workflows', name), 'utf8')
-  const text = whole.slice(Math.max(0, whole.search(/^ {2}(parity|flakes):$/m)))
-
-  return {
-    list: /^\s+shard: \[([\d, ]+)\]$/m.exec(text)?.[1]?.split(',').map(Number) ?? [],
-    flags: /^\s+SHARD: (.+)$/m.exec(text)?.[1] ?? '',
-  }
+interface Job {
+  if?: string
+  name?: string
+  env?: { SHARD?: number | string }
+  strategy?: { matrix: { shard: number[] } }
+  steps: { run?: string }[]
 }
 
-test("the ci workflow's parity jobs are shards 1 to N, each once", () => {
-  const { list, flags } = shards('ci.yml')
-  assert.ok(list.length > 1)
-  assert.deepEqual(
-    list,
-    Array.from({ length: list.length }, (_, i) => i + 1),
-  )
-  assert.match(flags, /^--shard \$\{\{ matrix\.shard \}\}\/\$\{\{ strategy\.job-total \}\} /)
+const jobsOf = (name: string) => {
+  const file = join(import.meta.dirname, '..', '..', '.github', 'workflows', name)
+
+  return (YAML.parse(readFileSync(file, 'utf8')) as { jobs: Record<string, Job> }).jobs
+}
+
+const shardsOf = (kind: string) => Object.values(jobsOf('ci.yml')).filter((job) => job.name?.startsWith(`${kind} (`))
+const upTo = (count: number) => Array.from({ length: count }, (_, i) => i + 1)
+
+for (const kind of ['parity', 'tests']) {
+  test(`the ci workflow's ${kind} jobs are shards 1 to N, each once`, () => {
+    const jobs = shardsOf(kind)
+    const count = jobs.length
+    assert.ok(count > 1)
+    assert.deepEqual(
+      jobs.map((job) => job.name),
+      upTo(count).map((shard) => `${kind} (${shard}/${count})`),
+    )
+    assert.deepEqual(
+      jobs.map((job) => job.env?.SHARD),
+      upTo(count),
+    )
+
+    for (const job of jobs) {
+      assert.ok(
+        job.steps.some((step) => step.run?.includes(`"$SHARD/${count}"`)),
+        `${job.name} runs no share of ${count}`,
+      )
+    }
+  })
+}
+
+test('every job of the ci workflow a pull request waits on runs under the same condition', () => {
+  const { seed, ...jobs } = jobsOf('ci.yml')
+  assert.ok(seed)
+  assert.equal(new Set(Object.values(jobs).map((job) => job.if)).size, 1)
 })
 
 test("the nightly walks parity again in the ci workflow's shards", () => {
-  assert.deepEqual(shards('nightly.yml'), shards('ci.yml'))
+  const { flakes } = jobsOf('nightly.yml')
+  const parity = shardsOf('parity')
+  assert.deepEqual(flakes?.strategy?.matrix.shard, upTo(parity.length))
+  const slots = /--slots \d+/.exec(String(flakes.env?.SHARD))?.[0]
+  assert.ok(slots && parity[0]?.steps.some((step) => step.run?.includes(slots)))
 })
 
 test("the model's terminals behave the way mise run compat measured them", () => {

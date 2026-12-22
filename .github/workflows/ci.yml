@@ -60,37 +60,32 @@ jobs:
           retention-days: 30
 
   checks:
-    if: github.event_name != 'push' || github.ref_type == 'tag'
+    if: &gate >-
+      (github.event_name != 'push' || github.ref_type == 'tag') &&
+      (github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name != github.repository ||
+      github.event.pull_request.user.login == 'dependabot[bot]')
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - *clone
       - id: lane
         uses: ./.github/actions/lane
-      - if: steps.lane.outputs.lane != 'checked'
+      - if: steps.lane.outputs.lane == 'all'
         uses: ./.github/actions/setup
-      - if: steps.lane.outputs.lane == 'site' || steps.lane.outputs.lane == 'all' && github.event_name != 'pull_request'
-        env:
-          TASK: ${{ steps.lane.outputs.lane == 'site' && 'ci:site' || 'ci:checks' }}
-        run: mise run --output summary ci:build && mise run --continue-on-error --output summary "$TASK" 2>&1 | tee "$RUNNER_TEMP/run.txt"
-      - if: steps.lane.outputs.lane == 'all' && github.event_name == 'pull_request'
-        name: ci:checks this pull request reaches
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: mise run --output summary ci:build && zsh tests/selected.zsh "$BASE" ci:checks 2>&1 | tee "$RUNNER_TEMP/run.txt"
+      - if: steps.lane.outputs.lane == 'all'
+        run: mise run --output summary ci:build && mise run --continue-on-error --output summary ci:checks 2>&1 | tee "$RUNNER_TEMP/run.txt"
       - name: budgets
         run: '[ ! -f "$RUNNER_TEMP/run.txt" ] || bun tests/budget.ts "$RUNNER_TEMP/run.txt"'
 
-  tests:
-    if: github.event_name != 'push' || github.ref_type == 'tag'
-    name: tests (${{ matrix.shard }}/${{ strategy.job-total }})
+  tests-1:
+    if: *gate
+    name: tests (1/2)
     runs-on: ubuntu-26.04
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2]
-    steps:
+    env:
+      SHARD: 1
+    steps: &tests
       - *clone
       - id: lane
         uses: ./.github/actions/lane
@@ -102,19 +97,28 @@ jobs:
         name: times fetched
         run: until [ -s "$RUNNER_TEMP/times.rc" ]; do sleep 0.1; done; cat "$RUNNER_TEMP/times.log"; exit "$(cat "$RUNNER_TEMP/times.rc")"
       - if: steps.lane.outputs.lane == 'all'
-        run: bun tests/split.ts ${{ matrix.shard }}/${{ strategy.job-total }} --times ~/times/tests.tsv --record ~/tested.tsv 2>&1 | tee "$RUNNER_TEMP/run.txt"
+        run: bun tests/split.ts "$SHARD/2" --times ~/times/tests.tsv --record ~/tested.tsv 2>&1 | tee "$RUNNER_TEMP/run.txt"
       - name: budgets
         run: '[ ! -f "$RUNNER_TEMP/run.txt" ] || bun tests/budget.ts "$RUNNER_TEMP/run.txt"'
       - if: steps.lane.outputs.lane == 'all' && github.event_name == 'merge_group'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: tests-times-${{ matrix.shard }}
+          name: tests-times-${{ env.SHARD }}
           path: ~/tested.tsv
           retention-days: 7
           if-no-files-found: error
 
+  tests-2:
+    if: *gate
+    name: tests (2/2)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    env:
+      SHARD: 2
+    steps: *tests
+
   shells:
-    if: github.event_name != 'push' || github.ref_type == 'tag'
+    if: *gate
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
@@ -123,16 +127,11 @@ jobs:
         uses: ./.github/actions/lane
       - if: steps.lane.outputs.lane == 'all'
         uses: ./.github/actions/setup
-      - if: steps.lane.outputs.lane == 'all' && github.event_name != 'pull_request'
+      - if: steps.lane.outputs.lane == 'all'
         run: mise run ci:shells
-      - if: steps.lane.outputs.lane == 'all' && github.event_name == 'pull_request'
-        name: ci:shells this pull request reaches
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: zsh tests/selected.zsh "$BASE" ci:shells
 
   latency:
-    if: github.event_name != 'push' || github.ref_type == 'tag'
+    if: *gate
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
@@ -141,26 +140,17 @@ jobs:
         uses: ./.github/actions/lane
       - if: steps.lane.outputs.lane == 'all'
         uses: ./.github/actions/setup
-      - if: steps.lane.outputs.lane == 'all' && github.event_name != 'pull_request'
+      - if: steps.lane.outputs.lane == 'all'
         run: mise run shell:latency
-      - if: steps.lane.outputs.lane == 'all' && github.event_name == 'pull_request'
-        name: shell:latency if this pull request reaches it
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: zsh tests/selected.zsh "$BASE" shell:latency
 
-  parity:
-    if: github.event_name != 'push' || github.ref_type == 'tag'
-    name: parity (${{ matrix.shard }}/${{ strategy.job-total }})
+  parity-1:
+    if: *gate
+    name: parity (1/10)
     runs-on: ubuntu-26.04
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     env:
-      SHARD: --shard ${{ matrix.shard }}/${{ strategy.job-total }} --slots 16
-    steps:
+      SHARD: 1
+    steps: &parity
       - *clone
       - id: lane
         uses: ./.github/actions/lane
@@ -171,17 +161,93 @@ jobs:
       - if: steps.lane.outputs.lane == 'all'
         name: times fetched
         run: until [ -s "$RUNNER_TEMP/times.rc" ]; do sleep 0.1; done; cat "$RUNNER_TEMP/times.log"; exit "$(cat "$RUNNER_TEMP/times.rc")"
-      - if: steps.lane.outputs.lane == 'all' && github.event_name != 'pull_request'
-        run: mise run parity $SHARD --balance ~/times/parity.tsv --times ~/walked.tsv
-      - if: steps.lane.outputs.lane == 'all' && github.event_name == 'pull_request'
-        name: parity this pull request reaches
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: zsh tests/selected.zsh "$BASE" parity -- $SHARD --balance ~/times/parity.tsv
+      - if: steps.lane.outputs.lane == 'all'
+        run: mise run parity --shard "$SHARD/10" --slots 16 --balance ~/times/parity.tsv --times ~/walked.tsv
       - if: steps.lane.outputs.lane == 'all' && github.event_name == 'merge_group'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: parity-times-${{ matrix.shard }}
+          name: parity-times-${{ env.SHARD }}
           path: ~/walked.tsv
           retention-days: 7
           if-no-files-found: error
+
+  parity-2:
+    if: *gate
+    name: parity (2/10)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    env:
+      SHARD: 2
+    steps: *parity
+
+  parity-3:
+    if: *gate
+    name: parity (3/10)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    env:
+      SHARD: 3
+    steps: *parity
+
+  parity-4:
+    if: *gate
+    name: parity (4/10)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    env:
+      SHARD: 4
+    steps: *parity
+
+  parity-5:
+    if: *gate
+    name: parity (5/10)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    env:
+      SHARD: 5
+    steps: *parity
+
+  parity-6:
+    if: *gate
+    name: parity (6/10)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    env:
+      SHARD: 6
+    steps: *parity
+
+  parity-7:
+    if: *gate
+    name: parity (7/10)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    env:
+      SHARD: 7
+    steps: *parity
+
+  parity-8:
+    if: *gate
+    name: parity (8/10)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    env:
+      SHARD: 8
+    steps: *parity
+
+  parity-9:
+    if: *gate
+    name: parity (9/10)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    env:
+      SHARD: 9
+    steps: *parity
+
+  parity-10:
+    if: *gate
+    name: parity (10/10)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    env:
+      SHARD: 10
+    steps: *parity

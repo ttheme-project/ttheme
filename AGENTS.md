@@ -5,7 +5,7 @@ What no check catches. Lint, typecheck, the tests and the commit hooks hold the 
 ## Commands
 
 - Every dev command is a `mise` task (`mise tasks`). The pre-push hook runs `mise run ci` first. Never push with `--no-verify`.
-- `mise run ci` skips a task while the files its `sources` in `mise.toml` match are as they were when it last passed, and a pull request's ci run skips every task whose sources its diff misses (`tests/reach.ts`), leaving it to the merge queue. A task's sources name everything it reads, relative to its `dir`: a file they leave out, or a pattern that matches nothing, lets a change through unchecked.
+- `mise run ci` skips a task while the files its `sources` in `mise.toml` match are as they were when it last passed. A task's sources name everything it reads, relative to its `dir`: a file they leave out, or a pattern that matches nothing, lets a change through unchecked.
 - Off CI `mise run parity` walks only what the reach map `mise run parity:record` writes says a change can reach, and CI walks everything. `IGNORED` in `tests/parity/affected.ts` names what no walk reads: a file a walk starts reading leaves it.
 - While a change goes back and forth with the person you work for, run no check unless a round asks to see something.
 - A test holds what a screen does, never its copy: no golden of a whole screen, no regex over a question's whole line, its badge or the spaces between its answers.
@@ -27,6 +27,6 @@ What no check catches. Lint, typecheck, the tests and the commit hooks hold the 
 
 ### With push access
 
-- A change reaches `main` only through a pull request in the merge queue, which runs all of ci on it merged: push a branch, then `gh pr create --fill` and `gh pr merge --auto`. A change landing on `main` deploys the site and Pages.
+- A change reaches `main` only through a pull request in the merge queue, which runs all of ci on it merged: push a branch, then `gh pr create --fill` and `gh pr merge --auto`. The pull request's own ci run skips every job, unless it comes from a fork or Dependabot, so the queue is the first to run a change on Linux: `gh workflow run ci.yml --ref <branch>` runs it there sooner. A change the queue drops needs `gh pr merge --auto` again after the fix. A change landing on `main` deploys the site and Pages.
 - A change a user would notice adds a line for that user under `## Unreleased` in `CHANGELOG.md`, unless it only changes the site, which ships on its own and stays out of the release notes, and a change to a verb or a setting updates its page in `docs/` and a change to a terminal's support its row's `support` in `src/core/terminals.ts`, all in the same commit. An outside pull request gets them on its branch before it merges.
 - Release only with `mise run release`; never tag, publish or edit a release by hand. A release that broke something: point npm's `latest` and the `stable` branch back at the last good version, then ship the fix with `--hotfix`.

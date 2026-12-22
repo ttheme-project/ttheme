@@ -26,7 +26,7 @@ const ESC = String.fromCharCode(27)
 const BEL = String.fromCharCode(7)
 const SGR = new RegExp(`${ESC}\\[([0-9;:]*)m|([^${ESC}]+)`, 'g')
 const OSC = new RegExp(`${ESC}\\][^${BEL}${ESC}]*(?:${BEL}|${ESC}\\\\)`, 'g')
-const EXAMPLE = /(Search… e\.g\. )(.+?)(\s*│?\s*)$/
+const EXAMPLE = /(Search… e\.g\. )(.*)$/
 
 const [dir = '', out = '', ...walk] = process.argv.slice(2)
 const homes = homesOf()
@@ -151,9 +151,23 @@ function fitted(text: string, width: number): string {
 }
 
 function scrub(text: string): string {
-  return text
-    .replace(/\bv?\d+\.\d+\.\d+\S*/g, (found) => ' '.repeat(found.length))
-    .replace(EXAMPLE, (_, lead: string, example: string, tail: string) => lead + fitted(HINT, cells(example)) + tail)
+  return text.replace(/\bv?\d+\.\d+\.\d+\S*/g, (found) => ' '.repeat(found.length))
+}
+
+function pinHint(runs: Packed[]): void {
+  const at = runs.findIndex((run) => EXAMPLE.test(run[0]))
+  const hint = runs[at]
+  const gap = runs[at + 1]
+
+  if (!hint || gap?.[0].trim() !== '') return
+  const width = cells(hint[0]) + cells(gap[0])
+
+  hint[0] = hint[0].replace(EXAMPLE, (_, lead: string, example: string) => {
+    const room = Math.max(cells(example), cells(example) + cells(gap[0]) - 2)
+
+    return lead + fitted(HINT, room).trimEnd()
+  })
+  gap[0] = ' '.repeat(width - cells(hint[0]))
 }
 
 function plainRun(run: Packed): boolean {
@@ -181,6 +195,8 @@ function linesOf(text: string, slots: Map<string, number>): Packed[][] {
         last[0] += run[0]
       else runs.push(run)
     }
+
+    pinHint(runs)
 
     while (runs.length > 0 && (runs.at(-1) as Packed)[0].trim() === '' && (keyLine || plainRun(runs.at(-1) as Packed)))
       runs.pop()

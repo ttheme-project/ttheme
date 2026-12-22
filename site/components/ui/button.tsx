@@ -19,7 +19,6 @@ const buttonVariants = cva(
           'border-border bg-glass text-foreground backdrop-blur-[14px] backdrop-saturate-130 hover:border-input hover:bg-secondary',
         muted:
           'bg-muted text-soft-foreground hover:bg-secondary hover:text-foreground aria-expanded:bg-secondary aria-expanded:text-foreground data-popup-open:bg-secondary data-popup-open:text-foreground',
-        raised: 'border-raised-edge bg-raised text-soft-foreground shadow-sm hover:border-input hover:text-foreground',
         ghost:
           'text-soft-foreground hover:bg-muted hover:text-foreground aria-expanded:bg-muted data-popup-open:bg-muted data-pressed:bg-accent data-pressed:text-primary data-pressed:inset-ring data-pressed:inset-ring-primary/45 aria-[current=page]:bg-accent aria-[current=page]:text-primary aria-[current=page]:inset-ring aria-[current=page]:inset-ring-primary/45',
         scene: 'text-(--fg)/65 hover:bg-(--fg)/12 hover:text-(--fg)',

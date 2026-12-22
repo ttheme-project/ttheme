@@ -188,29 +188,11 @@ function fade(root: HTMLElement, slots: Vars) {
   requestAnimationFrame(step)
 }
 
-function relabel(root: HTMLElement, name: string) {
-  const was = root.style.getPropertyValue(LABEL)
-  root.style.setProperty(LABEL, name)
-
-  if (!was || was === name || reducedMotion()) return
-
-  for (const label of document.querySelectorAll<HTMLElement>('[data-wear-label]')) {
-    label.style.setProperty('--wear-was', was)
-
-    if (label.dataset.renaming === undefined) label.dataset.renaming = ''
-    else
-      for (const animation of label.getAnimations({ subtree: true })) {
-        animation.cancel()
-        animation.play()
-      }
-  }
-}
-
 function wear(vars: Vars, light: boolean, origin: Point | null) {
   document.dispatchEvent(new CustomEvent<Shown>(SHOW_EVENT, { detail: { vars, origin, instant: false } }))
   const root = document.documentElement
 
-  for (const [name, value] of vars) if (name === LABEL) relabel(root, value)
+  for (const [name, value] of vars) if (name === LABEL) root.style.setProperty(name, value)
   root.dataset.mode = light ? 'light' : 'dark'
   root.style.colorScheme = light ? 'light only' : 'dark only'
   fade(

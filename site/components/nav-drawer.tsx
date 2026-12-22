@@ -8,9 +8,9 @@ import { BROWSE_PATH, MARKETPLACES_PATH } from '@/lib/gallery'
 import { Icon } from '@/lib/icons'
 import type { MenuFacts } from '@/lib/menu'
 import { makePath } from '@/lib/names'
-import { capitalize, cn } from '@/lib/utils'
+import { capitalize } from '@/lib/utils'
+import { GitHubLink } from './github-link'
 import { Mark } from './mark'
-import { ModeSwitch } from './mode-switch'
 import { BUILDER_DRAFTS, BUILDER_OPEN, BUILDER_START, MenuGo } from './site-menus'
 import { Wordmark } from './wordmark'
 
@@ -71,19 +71,16 @@ function SubLink({ href, children }: { href: string; children: Children }) {
   )
 }
 
-export function NavDrawer({ menu, current, fixed }: { menu: MenuFacts; current: string; fixed: boolean }) {
+export function NavDrawer({ menu, current, stars }: { menu: MenuFacts; current: string; stars: number | null }) {
   return (
     <Dialog id={NAV_DRAWER} size="screen" aria-label="site menu">
-      <div data-drawer-bar class="flex h-13 flex-none items-center justify-between gap-2.5 px-5">
+      <div data-drawer-bar class="flex flex-none items-center justify-between gap-2.5 px-5">
         <a
           href="/"
           data-wordmark
           data-slot="lockup"
           translate="no"
-          class={cn(
-            'rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            fixed ? 'text-display-sm' : 'text-display-md',
-          )}
+          class="rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Mark />
           <Wordmark />
@@ -130,8 +127,8 @@ export function NavDrawer({ menu, current, fixed }: { menu: MenuFacts; current: 
               </Section>
             </nav>
           </div>
-          <div class="mt-auto flex items-center gap-1.5 border-t border-border pt-4">
-            <ModeSwitch large />
+          <div class="mt-auto flex items-center border-t border-border pt-4">
+            <GitHubLink id="github-mark-drawer" stars={stars} class="h-11" />
           </div>
         </div>
       </ScrollArea>

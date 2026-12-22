@@ -45,14 +45,6 @@ const NAME = 'truncate font-display text-display-sm font-black'
 
 const STRIPES = 'absolute inset-x-0 top-0 -z-10 h-[84%]'
 
-function MenuFoot({ children }: { children: Children }) {
-  return (
-    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border px-5.5 py-3.5 text-sm text-muted-foreground">
-      {children}
-    </div>
-  )
-}
-
 export function MenuGo({ href, label }: { href: string; label: string }) {
   return (
     <a
@@ -62,6 +54,18 @@ export function MenuGo({ href, label }: { href: string; label: string }) {
       <span safe>{label}</span>
       <Icon node={ArrowRight} class="size-4 transition-transform duration-150 group-hover/go:translate-x-0.5" />
     </a>
+  )
+}
+
+function MenuFoot({ href, label, children }: { href: string; label: string; children: Children }) {
+  return (
+    <div data-dock-foot class="text-sm text-muted-foreground">
+      <div class="flex min-h-9 min-w-0 items-center">{children}</div>
+      <a href={href} data-dock-go class="group/go">
+        <span safe>{label}</span>
+        <Icon node={ArrowRight} class="size-4 transition-transform duration-150 group-hover/go:translate-x-0.5" />
+      </a>
+    </div>
   )
 }
 
@@ -104,7 +108,7 @@ export function InUseCard({
         art={work?.art ?? null}
         facets={WORN_FACETS}
         focus={work ? focusOf(work.id) : null}
-        sizes="300px"
+        sizes="228px"
         melt
         class="absolute inset-x-0 top-0 -z-10 h-[86%]"
       />
@@ -180,11 +184,15 @@ export function BrowseMenu({ menu }: { menu: MenuFacts }) {
   return (
     <Popover
       id={MENUS.browse}
-      variant="menu"
-      align="start"
+      variant="dock"
+      dock="start"
       anchor={NAV_ANCHOR}
       label="browse"
-      class="w-[min(800px,calc(100vw-32px))]"
+      foot={
+        <MenuFoot href={BROWSE_PATH} label="Browse Works">
+          <span>Palettes of your favorite characters</span>
+        </MenuFoot>
+      }
     >
       <div class="flex gap-2.5 p-2.5">
         <div data-feature="browse" class="contents">
@@ -197,10 +205,6 @@ export function BrowseMenu({ menu }: { menu: MenuFacts }) {
           <MarketsRow markets={menu.markets} />
         </ul>
       </div>
-      <MenuFoot>
-        <span>Palettes of your favorite characters</span>
-        <MenuGo href={BROWSE_PATH} label="Browse Works" />
-      </MenuFoot>
     </Popover>
   )
 }
@@ -284,11 +288,20 @@ export function BuilderMenu({ menu }: { menu: MenuFacts }) {
   return (
     <Popover
       id={MENUS.builder}
-      variant="menu"
-      align="start"
+      variant="dock"
+      dock="start"
       anchor={NAV_ANCHOR}
       label="builder"
-      class="w-[min(760px,calc(100vw-32px))]"
+      foot={
+        <MenuFoot href="/builder" label="Open Builder">
+          <span>
+            Share it as a link, install it with{' '}
+            <code translate="no" class="font-mono text-code text-foreground">
+              ttheme add
+            </code>
+          </span>
+        </MenuFoot>
+      }
     >
       <div class="flex gap-2.5 p-2.5">
         <div data-feature="builder" class="contents">
@@ -331,15 +344,6 @@ export function BuilderMenu({ menu }: { menu: MenuFacts }) {
           </ToolRow>
         </ul>
       </div>
-      <MenuFoot>
-        <span>
-          Share it as a link, install it with{' '}
-          <code translate="no" class="font-mono text-code text-foreground">
-            ttheme add
-          </code>
-        </span>
-        <MenuGo href="/builder" label="Open Builder" />
-      </MenuFoot>
     </Popover>
   )
 }
@@ -361,11 +365,31 @@ export function DocsMenu({ menu }: { menu: MenuFacts }) {
   return (
     <Popover
       id={MENUS.docs}
-      variant="menu"
-      align="start"
+      variant="dock"
+      dock="start"
       anchor={NAV_ANCHOR}
       label="docs"
-      class="w-[min(800px,calc(100vw-32px))]"
+      foot={
+        <MenuFoot href="/docs" label="Read Docs">
+          <span class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+            <span>
+              <b class="font-mono font-medium text-foreground" translate="no" safe>
+                {menu.release.version}
+              </b>{' '}
+              is out
+            </span>
+            <a
+              href={menu.release.url}
+              target="_blank"
+              rel="noopener"
+              class="inline-flex items-center gap-1 text-soft-foreground underline underline-offset-3 hover:text-foreground"
+            >
+              See What Changed
+              <NewTab class="size-3.5" />
+            </a>
+          </span>
+        </MenuFoot>
+      }
     >
       <div class="flex gap-2.5 p-2.5">
         <MeltCard size="feature" lift>
@@ -409,26 +433,6 @@ export function DocsMenu({ menu }: { menu: MenuFacts }) {
           ))}
         </div>
       </div>
-      <MenuFoot>
-        <span class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-          <span>
-            <b class="font-mono font-medium text-foreground" translate="no" safe>
-              {menu.release.version}
-            </b>{' '}
-            is out
-          </span>
-          <a
-            href={menu.release.url}
-            target="_blank"
-            rel="noopener"
-            class="inline-flex items-center gap-1 text-soft-foreground underline underline-offset-3 hover:text-foreground"
-          >
-            See What Changed
-            <NewTab class="size-3.5" />
-          </a>
-        </span>
-        <MenuGo href="/docs" label="Read Docs" />
-      </MenuFoot>
     </Popover>
   )
 }

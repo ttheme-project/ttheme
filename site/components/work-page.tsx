@@ -361,7 +361,7 @@ function WorkHead({
   const links = placeLinks(places)
 
   return (
-    <div class="relative mx-auto grid min-h-133 w-[min(1280px,calc(100%-40px))] grid-cols-[minmax(0,1fr)] content-end gap-1.5 pt-15 pb-8 max-sm:min-h-102">
+    <div class="relative mx-auto grid min-h-133 w-[min(1280px,calc(100%-40px))] grid-cols-[minmax(0,1fr)] content-end gap-1.5 pt-12.5 pb-8 max-sm:min-h-102">
       <Crumbs trail={[{ label: 'Browse', href: BROWSE_PATH }, { label: 'Works' }]} />
       <h1 translate="no" class="font-display text-display-xl font-black text-balance [overflow-wrap:anywhere]" safe>
         {name}

@@ -13,8 +13,8 @@ const popoverVariants = cva('m-0 border border-border bg-popover text-popover-fo
       card: 'hidden w-[min(440px,calc(100vw-32px))] gap-2.5 rounded-3xl p-4 open:grid',
       note: 'hidden w-max max-w-[min(280px,calc(100vw-32px))] rounded-xl px-3 py-2 text-sm text-pretty open:block',
       menu: 'hidden max-h-[calc(100dvh-96px)] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-3xl bg-glass-panel backdrop-blur-[24px] backdrop-saturate-130 open:flex',
-      search:
-        'hidden max-h-[min(600px,calc(100dvh-96px))] w-[min(32.5rem,calc(100vw-32px))] flex-col overflow-hidden rounded-3xl bg-glass-panel backdrop-blur-[24px] backdrop-saturate-130 open:flex',
+      dock: 'hidden max-h-[calc(100dvh-62px)] flex-col shadow-none open:flex',
+      search: 'hidden max-h-[min(600px,calc(100dvh-62px))] flex-col shadow-none open:flex',
     },
   },
   defaultVariants: {
@@ -39,6 +39,8 @@ type Align = 'start' | 'center' | 'end'
 
 type Side = 'top' | 'bottom'
 
+type Dock = 'start' | 'end'
+
 type PopupAttrs = Omit<JSX.HtmlTag, 'class'> & {
   id: string
   children?: Children
@@ -48,6 +50,7 @@ type PopupAttrs = Omit<JSX.HtmlTag, 'class'> & {
   'data-closed': true
   'data-side'?: Side
   'data-align'?: Align
+  'data-dock'?: Dock
   'data-offset'?: string
   'data-anchor'?: string
 }
@@ -70,10 +73,12 @@ type PopoverProps = PropsWithChildren<
       id: string
       label?: string
       align?: Align
+      dock?: Dock
       side?: Side
       offset?: number
       anchor?: string
       manual?: boolean
+      foot?: JSX.Element
       render?: (props: PopupAttrs) => JSX.Element
     }
 >
@@ -85,10 +90,12 @@ function Popover({
   id,
   label,
   align,
+  dock,
   side = 'bottom',
   offset,
   anchor,
   manual = false,
+  foot,
   render,
   children,
   ...props
@@ -103,12 +110,13 @@ function Popover({
     'data-closed': true,
     'data-side': align ? side : undefined,
     'data-align': align,
+    'data-dock': dock,
     'data-offset': offset === undefined ? undefined : String(offset),
     'data-anchor': anchor,
   }
 
   if (render) return render({ ...popup, children })
-  const scrolls = variant === 'panel' || variant === 'menu'
+  const scrolls = variant === 'panel' || variant === 'menu' || variant === 'dock'
 
   return (
     <div {...popup} data-variant={variant} class={cn(popoverVariants({ variant }), className)}>
@@ -119,6 +127,7 @@ function Popover({
       ) : (
         children
       )}
+      {foot ? foot : null}
     </div>
   )
 }

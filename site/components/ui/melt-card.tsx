@@ -10,7 +10,7 @@ const meltCardVariants = cva(
         tile: 'aspect-[14/11] rounded-2xl shadow-sm',
         cover: 'h-125 rounded-3xl shadow-sm',
         panel: 'rounded-3xl shadow-sm',
-        feature: 'min-h-80 w-75 flex-none rounded-xl max-[880px]:hidden',
+        feature: 'min-h-80 w-57 flex-none rounded-xl max-[880px]:hidden',
         shelf: 'rounded-xl px-1.5 pt-2.5 pb-1.5 transition-colors duration-200 motion-reduce:transition-none',
       },
       lift: {

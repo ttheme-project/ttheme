@@ -31,6 +31,26 @@ function spotOf(stroke: Stroke): string {
 
 const MOUTH = STROKES.find((stroke) => stroke.tone === 0)
 
+const MARK_EM = 0.75
+
+const MARK_DROP_EM = 0.03
+
+function restOf(stroke: Stroke): string {
+  const points = pointsOf(stroke)
+  const xs = points.map(([x]) => x)
+  const half = stroke.width / 2
+  const em = (value: number) => ((value / GLYPH.height) * MARK_EM).toFixed(4)
+  const line = Math.max(...points.map(([, y]) => y)) - GLYPH.y - GLYPH.height / 2
+
+  return [
+    `--mouth-from:${em(Math.min(...xs) - half - GLYPH.x)}`,
+    `--mouth-to:${em(Math.max(...xs) + half - GLYPH.x)}`,
+    `--mouth-line:${(Number(em(line)) + MARK_DROP_EM).toFixed(4)}`,
+  ].join(';')
+}
+
+export const MOUTH_REST = MOUTH ? restOf(MOUTH) : undefined
+
 function Ink({ stroke, mouth = false }: { stroke: Stroke; mouth?: boolean }) {
   const moving = mouth && stroke.tone === 0
 

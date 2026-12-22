@@ -60,7 +60,6 @@ paths:
 - `WEAR_SCRIPT` keeps its own copy of the lift (`LIFT`): change both together.
 - Regenerate the Nunito advances (`headlineEm`) whenever the Nunito package changes.
 - Never fade the slots with a CSS transition or animation.
-- `fadeThrough` clips through a stylesheet of its own, never through a custom property on `<html>`.
 - During a palette change read layout first, write after, and scroll in the next frame.
 - A selector that an attribute set on `<html>` during a change reaches ends in a compound with an attribute, class, id or tag of its own.
 - The facet ground's colors all come from `shade`; never move per-facet work into DOM elements or CSS.

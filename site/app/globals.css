@@ -204,6 +204,7 @@
 @property --mark0 { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
 @property --mark1 { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
 @property --mark2 { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --turned { syntax: '<number>'; inherits: false; initial-value: 1; }
 
 :root {
   --overlay: color-mix(in oklab, var(--shadow-ink) 44%, transparent);
@@ -1312,8 +1313,6 @@ lead-showcase > [data-site-header] {
 [data-lead-stage] {
   --px: 0;
   --py: 0;
-  --notch: polygon(44% 0, 100% 0, 100% 100%, 44% 100%, 66% 50%);
-  --notch-from: polygon(100% 0, 100% 0, 100% 100%, 100% 100%, 100% 50%);
   --dip: 120px;
   --shoulder: calc(var(--dip) / 0.34);
   --lead-column: 1280px;
@@ -1339,7 +1338,13 @@ lead-showcase > [data-site-header] {
   inset: -12px;
   transform: translate3d(calc(var(--px) * -5px), calc(min(var(--py), 0) * -3px), 0);
   display: block;
-  clip-path: var(--notch);
+  clip-path: polygon(
+    calc(100% - 56% * var(--turned)) 0,
+    100% 0,
+    100% 100%,
+    calc(100% - 56% * var(--turned)) 100%,
+    calc(100% - 34% * var(--turned)) 50%
+  );
 }
 
 [data-lead-was] {
@@ -1350,38 +1355,8 @@ lead-showcase > [data-site-header] {
   visibility: hidden;
 }
 
-:root[data-entry] [data-lead-solid] {
-  animation: lead-wipe-a 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
 [data-lead-solid] {
   background: var(--lead-field, var(--cu));
-}
-
-[data-lead-solid][data-turn='a'] {
-  animation: lead-wipe-a 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-[data-lead-solid][data-turn='b'] {
-  animation: lead-wipe-b 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-@keyframes lead-wipe-a {
-  from {
-    clip-path: var(--notch-from);
-  }
-  to {
-    clip-path: var(--notch);
-  }
-}
-
-@keyframes lead-wipe-b {
-  from {
-    clip-path: var(--notch-from);
-  }
-  to {
-    clip-path: var(--notch);
-  }
 }
 
 [data-lead-cast] {
@@ -1480,38 +1455,39 @@ lead-showcase > [data-site-header] {
 
 @media (width < 1180px) {
   :is([data-lead-edge='left'], [data-lead-edge='right']) > * {
-    clip-path: var(--rise);
-  }
-
-  :root[data-entry] :is([data-lead-edge='left'], [data-lead-edge='right']) > [data-lead-edge-solid],
-  [data-lead-stage]:has([data-lead-solid][data-turn='a'])
-    :is([data-lead-edge='left'], [data-lead-edge='right'])
-    > [data-lead-edge-solid] {
-    animation: lead-rise-a 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
-
-  [data-lead-stage]:has([data-lead-solid][data-turn='b'])
-    :is([data-lead-edge='left'], [data-lead-edge='right'])
-    > [data-lead-edge-solid] {
-    animation: lead-rise-b 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    --brow: calc(var(--foot) + (172px - var(--foot)) * var(--turned));
+    --peak: calc(var(--foot) + (172px - var(--drop) * 2 - var(--foot)) * var(--turned));
+    clip-path: polygon(
+      -100% var(--peak),
+      0 var(--brow),
+      100% var(--brow),
+      200% var(--peak),
+      200% var(--foot),
+      -100% var(--foot)
+    );
   }
 }
 
-@keyframes lead-rise-a {
+:root[data-entry] :is([data-lead-solid], [data-lead-edge-solid]),
+[data-lead-solid][data-turn='a'],
+[data-lead-stage]:has([data-lead-solid][data-turn='a']) [data-lead-edge-solid] {
+  animation: lead-turn-a 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+[data-lead-solid][data-turn='b'],
+[data-lead-stage]:has([data-lead-solid][data-turn='b']) [data-lead-edge-solid] {
+  animation: lead-turn-b 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes lead-turn-a {
   from {
-    clip-path: var(--rise-from);
-  }
-  to {
-    clip-path: var(--rise);
+    --turned: 0;
   }
 }
 
-@keyframes lead-rise-b {
+@keyframes lead-turn-b {
   from {
-    clip-path: var(--rise-from);
-  }
-  to {
-    clip-path: var(--rise);
+    --turned: 0;
   }
 }
 
@@ -1646,21 +1622,13 @@ lead-showcase > [data-site-header] {
     --sx: calc(-12px + var(--px) * -5px);
     --sy: calc(-12px + min(var(--py), 0) * -3px);
     --side: calc(100% + 24px);
-    --notch-up: polygon(
-      var(--sx) calc(var(--sy) - var(--side)),
+    clip-path: polygon(
+      calc(var(--sx) + var(--side) * (1 - var(--turned))) calc(var(--sy) - var(--side)),
       calc(var(--sx) + var(--side) + 100vw) calc(var(--sy) - var(--side)),
       calc(var(--sx) + var(--side) + 100vw) calc(var(--sy) + var(--side)),
-      calc(var(--sx) + var(--side) * 0.44) calc(var(--sy) + var(--side)),
-      calc(var(--sx) + var(--side) * 0.66) calc(var(--sy) + var(--side) * 0.5)
+      calc(var(--sx) + var(--side) * (1 - 0.56 * var(--turned))) calc(var(--sy) + var(--side)),
+      calc(var(--sx) + var(--side) * (1 - 0.34 * var(--turned))) calc(var(--sy) + var(--side) * 0.5)
     );
-    --notch-up-from: polygon(
-      calc(var(--sx) + var(--side)) calc(var(--sy) - var(--side)),
-      calc(var(--sx) + var(--side) + 100vw) calc(var(--sy) - var(--side)),
-      calc(var(--sx) + var(--side) + 100vw) calc(var(--sy) + var(--side)),
-      calc(var(--sx) + var(--side)) calc(var(--sy) + var(--side)),
-      calc(var(--sx) + var(--side)) calc(var(--sy) + var(--side) * 0.5)
-    );
-    clip-path: var(--notch-up);
   }
 
   [data-lead-edge='top'] i {
@@ -1668,15 +1636,6 @@ lead-showcase > [data-site-header] {
     left: -400px;
     width: calc(100% + 800px);
     height: 800px;
-  }
-
-  :root[data-entry] [data-lead-edge='top'] > [data-lead-edge-solid],
-  [data-lead-stage]:has([data-lead-solid][data-turn='a']) [data-lead-edge='top'] > [data-lead-edge-solid] {
-    animation: lead-wipe-up-a 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
-
-  [data-lead-stage]:has([data-lead-solid][data-turn='b']) [data-lead-edge='top'] > [data-lead-edge-solid] {
-    animation: lead-wipe-up-b 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 
   :is([data-footer-edge='left'], [data-footer-edge='solid'], [data-footer-edge='echo'], [data-footer-edge='mark']) {
@@ -1711,24 +1670,6 @@ lead-showcase > [data-site-header] {
     width: 1em;
     height: 1em;
     clip-path: var(--glyphs);
-  }
-}
-
-@keyframes lead-wipe-up-a {
-  from {
-    clip-path: var(--notch-up-from);
-  }
-  to {
-    clip-path: var(--notch-up);
-  }
-}
-
-@keyframes lead-wipe-up-b {
-  from {
-    clip-path: var(--notch-up-from);
-  }
-  to {
-    clip-path: var(--notch-up);
   }
 }
 
@@ -2164,25 +2105,7 @@ pill-train {
   [data-lead-stage] {
     --dip: 56px;
     --drop: min(200px, 25vw);
-    --notch: polygon(0 172px, 50% calc(172px + var(--drop)), 100% 172px, 100% 100%, 0 100%);
-    --notch-from: polygon(0 100%, 50% 100%, 100% 100%, 100% 100%, 0 100%);
     --foot: calc(100% + var(--dip));
-    --rise: polygon(
-      -100% calc(172px - var(--drop) * 2),
-      0 172px,
-      100% 172px,
-      200% calc(172px - var(--drop) * 2),
-      200% var(--foot),
-      -100% var(--foot)
-    );
-    --rise-from: polygon(
-      -100% var(--foot),
-      0 var(--foot),
-      100% var(--foot),
-      200% var(--foot),
-      200% var(--foot),
-      -100% var(--foot)
-    );
     --screen: max(100svh, 640px);
     --pad: calc(var(--spacing) * 11);
     --gap: calc(var(--spacing) * 3);
@@ -2200,8 +2123,11 @@ pill-train {
   }
 
   [data-lead-field] > i {
+    --brow: calc(100% + (172px - 100%) * var(--turned));
+    --dent: calc(100% + (172px + var(--drop) - 100%) * var(--turned));
     inset: 0;
     transform: none;
+    clip-path: polygon(0 var(--brow), 50% var(--dent), 100% var(--brow), 100% 100%, 0 100%);
   }
 
   [data-lead-cast] {
@@ -2386,14 +2312,6 @@ pill-train {
 
 [data-wear-label][data-renaming]::after {
   animation: fade-in 0.28s cubic-bezier(0.3, 0.7, 0.2, 1) 0.12s both;
-}
-
-:root[data-fading] lead-showcase [data-lead-title] {
-  view-transition-name: lead-title;
-}
-
-:root[data-fading] lead-showcase [data-lead-use] code {
-  view-transition-name: lead-use;
 }
 
 :root {

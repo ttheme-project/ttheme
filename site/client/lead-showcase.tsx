@@ -5,8 +5,8 @@ import { isCast } from '@/lib/lead-cast'
 import { phrase } from '@/lib/phrase'
 import { html } from '@/lib/render'
 import { inMode, type Theme } from '@/lib/themes'
-import { LABEL, SHOW_EVENT, type Shown } from '@/lib/wear'
-import { announce, fadeThrough, fill, readJson, reducedMotion } from './dom'
+import { LABEL, SHOW_EVENT, type Shown, wearOwn } from '@/lib/wear'
+import { announce, fadeFrom, fill, ghostOf, readJson, reducedMotion } from './dom'
 import { mode } from './mode'
 import { SparkleBurst } from './sparkle-burst'
 import type { OpenChange } from './ui/change'
@@ -15,6 +15,8 @@ import { choose, onMode, onWear, recall, show } from './wear'
 const CYCLE_MS = 5000
 
 const IN_VIEW = 0.25
+
+const FADED = ['[data-lead-title]', '[data-lead-use] code']
 
 const PICKS = 'input[name="lead-pick"]'
 
@@ -281,7 +283,7 @@ class LeadShowcase extends HTMLElement {
     const solid = this.#solid
     const world = this.#stage
 
-    if (!solid || event.target !== solid || event.animationName !== `lead-wipe-${solid.dataset.turn}`) return
+    if (!solid || event.target !== solid || event.animationName !== `lead-turn-${solid.dataset.turn}`) return
     delete solid.dataset.turn
     world?.style.removeProperty('--lead-was')
     world?.style.removeProperty('--lead-field')
@@ -496,7 +498,7 @@ class LeadShowcase extends HTMLElement {
     const next = this.#after(this.#heading)
 
     this.#coming = next
-    fadeThrough(() => this.#draw(next))
+    this.#draw(next)
   }
 
   #remode() {
@@ -516,7 +518,7 @@ class LeadShowcase extends HTMLElement {
     }
 
     this.#coming = theme
-    fadeThrough(() => this.#draw(theme))
+    this.#draw(theme)
   }
 
   #wipe(from: Theme, to: Theme) {
@@ -572,6 +574,8 @@ class LeadShowcase extends HTMLElement {
 
     if (this.#coming?.name === theme.name) this.#coming = null
 
+    const ghosts = before && !still && !reducedMotion() ? this.#ghosts(before) : null
+
     if (before && !still) this.#wipe(before, theme)
     show(theme)
     this.#dress(theme, still)
@@ -582,6 +586,27 @@ class LeadShowcase extends HTMLElement {
 
     if (!still && sparkles instanceof SparkleBurst) sparkles.burst()
     fill(this.querySelector('[data-lead-use]'), html(<LeadUse theme={theme} />))
+
+    for (const [selector, ghost] of ghosts ?? []) {
+      const next = this.querySelector<HTMLElement>(selector)
+
+      if (next) fadeFrom(ghost, next)
+    }
+  }
+
+  #ghosts(theme: Theme): [string, HTMLElement][] {
+    for (const ghost of this.querySelectorAll('[data-ghost]')) ghost.remove()
+
+    return FADED.flatMap((selector) => {
+      const node = this.querySelector<HTMLElement>(selector)
+
+      if (!node) return []
+      const ghost = ghostOf(node)
+
+      for (const [name, value] of wearOwn(theme)) ghost.style.setProperty(name, value)
+
+      return [[selector, ghost]]
+    })
   }
 }
 

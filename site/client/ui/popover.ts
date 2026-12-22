@@ -5,6 +5,10 @@ const GAP = 8
 
 const EDGE = 16
 
+const HEADER = '[data-site-header]'
+
+const LABEL = `${HEADER} a[aria-current="page"] > [data-nav-label]`
+
 const anchors = new WeakMap<Element, Element>()
 
 const asked = new WeakMap<Element, string>()
@@ -92,19 +96,28 @@ function place(popup: HTMLElement) {
   const width = popup.offsetWidth
   const height = popup.offsetHeight
   const gap = Number(popup.dataset.offset ?? GAP)
-  const below = window.innerHeight - spot.bottom - gap - EDGE
-  const above = spot.top - gap - EDGE
+  const foot = document.querySelector(HEADER)?.getBoundingClientRect().bottom ?? 0
+  const roof = foot + EDGE
+  const floor = window.innerHeight - EDGE
+  const below = floor - spot.bottom - gap
+  const above = spot.top - gap - roof
   const up = asked.get(popup) === 'top' ? height <= above || above > below : height > below && above > below
 
   const edge =
     align === 'end' ? spot.right - width : align === 'center' ? spot.left + (spot.width - width) / 2 : spot.left
 
   const left = Math.max(EDGE, Math.min(edge, window.innerWidth - width - EDGE))
-  const top = up ? Math.max(EDGE, spot.top - gap - height) : spot.bottom + gap
+  const lowest = popup.dataset.variant === 'note' ? Math.max(roof, floor - height) : Number.POSITIVE_INFINITY
+  const top = up ? Math.max(roof, spot.top - gap - height) : Math.min(spot.bottom + gap, lowest)
+  const label = document.querySelector(LABEL)?.getBoundingClientRect()
   popup.dataset.side = up ? 'top' : 'bottom'
+  popup.toggleAttribute('data-over', top < spot.bottom && top + height > spot.top)
+  popup.toggleAttribute('data-under', top < foot)
   popup.style.top = `${top}px`
-  popup.style.setProperty('--popup-top', `${top}px`)
   popup.style.left = `${left}px`
+  popup.style.setProperty('--under', `${foot - top}px`)
+  popup.style.setProperty('--label-from', `${(label?.left || -EDGE) - left}px`)
+  popup.style.setProperty('--label-to', `${(label?.right || -EDGE) - left}px`)
   popup.style.setProperty(
     '--transform-origin',
     `${Math.max(0, Math.min(spot.left + spot.width / 2 - left, width))}px ${up ? '100%' : '0'}`,

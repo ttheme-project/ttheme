@@ -4327,6 +4327,10 @@ scroll-bar[data-orientation='horizontal'] > [data-slot='scroll-ticks'] {
   translate: 0 4px;
 }
 
+[data-slot='popover'][data-variant='note'] {
+  clip-path: inset(max(-100px, var(--header) - var(--popup-top, 100vh)) -100px -100px);
+}
+
 [data-slot='popover'][data-variant='note'][data-starting-style] {
   scale: none;
   translate: none;

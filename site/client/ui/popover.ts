@@ -100,8 +100,10 @@ function place(popup: HTMLElement) {
     align === 'end' ? spot.right - width : align === 'center' ? spot.left + (spot.width - width) / 2 : spot.left
 
   const left = Math.max(EDGE, Math.min(edge, window.innerWidth - width - EDGE))
+  const top = up ? Math.max(EDGE, spot.top - gap - height) : spot.bottom + gap
   popup.dataset.side = up ? 'top' : 'bottom'
-  popup.style.top = `${up ? Math.max(EDGE, spot.top - gap - height) : spot.bottom + gap}px`
+  popup.style.top = `${top}px`
+  popup.style.setProperty('--popup-top', `${top}px`)
   popup.style.left = `${left}px`
   popup.style.setProperty(
     '--transform-origin',

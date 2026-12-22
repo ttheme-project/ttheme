@@ -46,6 +46,8 @@ const AT_ONCE = 4
 
 const MOST_MADE = 300
 
+const FOLDS = CSS.supports('overlay', 'auto')
+
 type Loaded = { state: 'idle' | 'loading' | 'failed' } | { state: 'ready'; themes: Theme[]; shelves: WorkShelf[] }
 
 const LISTS = [BROWSE_PATH, ...CATEGORIES.map((category) => categoryPath(category.slug)), MARKETPLACES_PATH]
@@ -597,7 +599,7 @@ class SiteSearch extends HTMLElement {
 
   #fold() {
     window.clearTimeout(this.#drawing)
-    const list = this.querySelector('[data-search-list]')?.getBoundingClientRect()
+    const list = FOLDS ? this.querySelector('[data-search-list]')?.getBoundingClientRect() : null
 
     if (!list) return
 

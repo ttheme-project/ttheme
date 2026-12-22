@@ -50,7 +50,7 @@ paths:
 - A list of palettes is fetched, never inlined, and no widget waits on it to show what the page drew.
 - A widget re-renders a fragment with the same KitaJS component the server used.
 - The builder draws what is in sight as a color moves. A part inside something hidden or closed waits in `#unseen`, and `#show(true)` draws it in the task that opens the panel, the popover or the fold around it: a new way to open one calls it too.
-- The header's search keeps each shelf it has made and moves it into place. A shelf far down its list is drawn once the list is open and the browser idle (`data-late`), and `globals.css` works out its height until then from `--rows` and `--natives`: a row or a heading that changes its height changes it there too.
+- The header's search keeps each shelf it has made and moves it into place. A shelf far down its list is drawn once the list is open and the browser idle (`data-late`), and `globals.css` works out its height until then from `--rows` and `--natives`: a row or a heading that changes its height changes it there too. Folding the shelves out of view as it closes (`data-folded`) pays only in an engine that keeps a closing popover in the top layer (`overlay`), and costs the first frame in the others.
 - Every command a page offers to copy is a `CommandRow`.
 - A tip shows only after a copy (`flash()`), never on hover or focus; the docs' floating back-to-top button names itself on hover and focus, and a support table's mark opens its note on hover.
 - A keyboard shortcut goes through `client/keys.ts`, and a single key never fires with a modifier held, in a field or during an IME composition. A letter in a shortcut is matched with `letter()`, so the key works whatever layout is on, such as ⌘ㅋ for ⌘Z.

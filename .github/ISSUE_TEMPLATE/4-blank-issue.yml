@@ -1,9 +1,0 @@
-name: Blank Issue
-description: Something that fits none of the forms above
-body:
-  - type: textarea
-    id: what
-    attributes:
-      label: What is on your mind?
-    validations:
-      required: true

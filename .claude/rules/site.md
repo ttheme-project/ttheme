@@ -66,6 +66,9 @@ paths:
 - `BAR_SCRIPT` keeps its own copy of how a bar is measured (`#look` in `client/ui/scroll-bar.ts`), so the first paint has it: change both together.
 - Regenerate the Nunito advances (`headlineEm`) whenever the Nunito package changes.
 - Never fade the slots with a CSS transition or animation.
+- The worn slots arrive on `<html>` and a script writes them on `<body>`: read one with `slot()` (`client/settling.ts`), and derive a token from them on `body`, since Blink restyles everything when a variable on `<html>` moves, whatever a block sets itself.
+- A palette fades over what is in view alone. A block out of sight waits with the palette it had (`data-waiting`) and takes the new one after the fade, a few at a time or as it comes near: a token derived from the slots goes in the rules that name `:where([data-waiting])`, and a rule about the fade matches `:is([data-settling], [data-settling] *, [data-settling-self])`.
+- Nothing works out a selection's colors until something is selected (`data-unselected`, `lib/selection.ts`), and a script calls `selecting()` before it selects text.
 - During a palette change read layout first, write after, and scroll in the next frame.
 - A selector that an attribute set on `<html>` during a change reaches ends in a compound with an attribute, class, id or tag of its own.
 - The facet ground's colors all come from `shade`; never move per-facet work into DOM elements or CSS.
@@ -107,6 +110,7 @@ paths:
 - A name registered with `@property` is typed for the whole site, and one component's length is another's number: grep a variable before registering it.
 - Lightning CSS writes an `animation` shorthand that names no keyframes as `animation: none`: a rule that leaves the name to another rule takes longhands, and CSS is checked on a built site.
 - Blink keeps one invalidation set for every `:has()` on the site, read off the first part of each rule's last compound, so one rule widens them all: what follows a `:has()` names a rare attribute first, never `*`, a bare tag or `data-slot`.
+- No `*` rule reads a variable, and neither does a `::selection` that always matches: either makes Blink restyle every element in full when an inherited value changes.
 - An `aria-*` that must read `false` is written `String(value)`.
 - `kita-html check` takes `.map()` over an array from a JSON import for unescaped content: give the array a typed constant first.
 - `Bun.build` lowers no built-in.

@@ -69,7 +69,7 @@ export function Home({
     <lead-showcase class="flex min-h-dvh flex-col">
       <SiteHeader current="/" facts={facts} />
       <main id="content" class="grid grid-cols-[minmax(0,1fr)]">
-        <div data-lead-stage style={`--ink-left:${CAST[0]?.ink[0] ?? 1410}`}>
+        <div data-lead-stage>
           <LeadWorld stickers={stickers} />
           <LeadSeam />
           <div data-lead-front>
@@ -88,7 +88,7 @@ export function Home({
               <FeatureTour cast={cast} stickers={stickers} data={TOUR_DATA} />
             </section>
           </div>
-          <div data-lead-terminals>
+          <div data-lead-terminals style={`--ink-left:${CAST[0]?.ink[0] ?? 1410}`}>
             <LeadEdges sides={['right']} />
             <div class="mx-auto grid w-[min(1280px,calc(100%-40px))] grid-cols-[minmax(0,1fr)]">
               <TerminalList icons={terminals} />

@@ -89,7 +89,7 @@ export const LABEL = '--wear-name'
 
 export const SIGNS = [LABEL, ...TONES]
 
-const OWN = ['--palette-name', '--palette-work', '--palette-em']
+export const OWN = ['--palette-name', '--palette-work', '--palette-em']
 
 export type Vars = [string, string][]
 

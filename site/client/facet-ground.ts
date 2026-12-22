@@ -117,8 +117,8 @@ class FacetGround extends HTMLElement {
     this.append(canvas)
     this.#canvas = canvas
     this.#context = context
-    const root = getComputedStyle(document.documentElement)
-    const slot = (name: string) => root.getPropertyValue(name).trim()
+    const worn = getComputedStyle(document.body)
+    const slot = (name: string) => worn.getPropertyValue(name).trim()
 
     const paint = this.#paint(
       slot('--bg'),

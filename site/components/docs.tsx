@@ -1,5 +1,5 @@
 import { type Command, COMMANDS, sectionId, sectionTitle } from '@/lib/commands'
-import { bodyOf, type DocPage, DOCS_HOME, guideOf, homeBody } from '@/lib/docs'
+import { type DocPage, DOCS_HOME, guideOf } from '@/lib/docs'
 import type { Facts } from '@/lib/facts'
 import { renderInline } from '@/lib/markdown'
 import { SETTING_GROUPS } from '@/lib/settings'
@@ -7,6 +7,7 @@ import { DocGroupIcon } from './doc-group-icon'
 import { DocsFrame, TocDetails } from './docs-frame'
 import { HeadingAnchor } from './heading-anchor'
 import { PageHead } from './page-head'
+import { SupportTables } from './support-table'
 
 function sectionsOf(page: DocPage): DocPage['toc'] {
   return page.toc.filter((heading) => heading.depth === 2)
@@ -144,7 +145,7 @@ export function DocsPage({
   facts: Facts
   icons: Readonly<Record<string, string>>
 }) {
-  const safeBody = bodyOf(page, icons)
+  const { safeBody } = page
 
   return (
     <DocsFrame
@@ -161,14 +162,15 @@ export function DocsPage({
         {safeBody}
         {page.made === 'commands' ? <CommandsBody /> : null}
         {page.made === 'settings' ? <SettingsBody /> : null}
+        {page.made === 'terminals' ? <SupportTables icons={icons} /> : null}
       </div>
     </DocsFrame>
   )
 }
 
-export function DocsIndex({ facts, icons }: { facts: Facts; icons: Readonly<Record<string, string>> }) {
+export function DocsIndex({ facts }: { facts: Facts }) {
   const home = DOCS_HOME
-  const safeBody = homeBody(icons)
+  const { safeBody } = home
   const toc = home.toc.filter((heading) => heading.depth === 2)
 
   return (

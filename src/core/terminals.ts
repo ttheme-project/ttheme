@@ -47,7 +47,10 @@ type Appearance = { appears: 'reports'; listens: true } | { appears?: 'hooks' | 
 
 export type Traits = Abilities & Appearance
 
-export type Support = { mark: '✓' | '✗'; note?: string } | { mark: '△'; note: string }
+export type Support =
+  { mark: '✓'; from?: string; note?: string } | { mark: '△'; from?: string; note: string } | { mark: '✗' }
+
+export type Feature = 'palette' | 'palettePerTab' | 'picture' | 'picturePerTab' | 'systemMode'
 
 export type Clue =
   | { set: string }
@@ -65,8 +68,17 @@ interface Row {
   answersFrom?: string
   traits: Traits
   since?: readonly (readonly [trait: Gated, version: string])[]
-  palette: Support
-  picture: Support
+  support: Record<Feature, Support>
+}
+
+const PORTAL_ONLY: Support = {
+  mark: '△',
+  note: 'On Linux, works if your desktop tells apps when it turns light or dark. On macOS and Windows, also set up a terminal that supports it, such as WezTerm, and keep it open.',
+}
+
+const SYSTEM_BESIDE: Support = {
+  mark: '△',
+  note: 'Also set up a terminal that supports it, such as WezTerm, and keep it open.',
 }
 
 const ROWS = {
@@ -92,8 +104,16 @@ const ROWS = {
       pads: true,
       progress: {},
     },
-    palette: { mark: '✓' },
-    picture: { mark: '△', note: 'One picture for the whole app, set by the tab in front.' },
+    support: {
+      palette: { mark: '✓' },
+      palettePerTab: { mark: '✓' },
+      picture: { mark: '✓' },
+      picturePerTab: {
+        mark: '✓',
+        note: 'Shows the picture of the tab in front. Splits and other windows share it.',
+      },
+      systemMode: { mark: '✓' },
+    },
   },
   iterm2: {
     name: 'iTerm2',
@@ -124,8 +144,13 @@ const ROWS = {
       ['progress', '3.6.6'],
       ['crops', '3.7.7'],
     ],
-    palette: { mark: '✓' },
-    picture: { mark: '✓', note: 'Needs iTerm2 3.7 or later.' },
+    support: {
+      palette: { mark: '✓' },
+      palettePerTab: { mark: '✓' },
+      picture: { mark: '✓', from: '3.7' },
+      picturePerTab: { mark: '✓', from: '3.7' },
+      systemMode: { mark: '✓' },
+    },
   },
   kitty: {
     name: 'kitty',
@@ -148,8 +173,13 @@ const ROWS = {
       progress: {},
     },
     since: [['progress', '0.39.0']],
-    palette: { mark: '✓' },
-    picture: { mark: '✓' },
+    support: {
+      palette: { mark: '✓' },
+      palettePerTab: { mark: '✓' },
+      picture: { mark: '✓' },
+      picturePerTab: { mark: '✓' },
+      systemMode: { mark: '✓' },
+    },
   },
   wezterm: {
     name: 'WezTerm',
@@ -173,8 +203,13 @@ const ROWS = {
       views: true,
       progress: {},
     },
-    palette: { mark: '✓' },
-    picture: { mark: '✓' },
+    support: {
+      palette: { mark: '✓' },
+      palettePerTab: { mark: '✓' },
+      picture: { mark: '✓' },
+      picturePerTab: { mark: '✓' },
+      systemMode: { mark: '✓' },
+    },
   },
   alacritty: {
     name: 'Alacritty',
@@ -192,8 +227,13 @@ const ROWS = {
       focus: true,
       holds: true,
     },
-    palette: { mark: '✓' },
-    picture: { mark: '✗' },
+    support: {
+      palette: { mark: '✓' },
+      palettePerTab: { mark: '✓' },
+      picture: { mark: '✗' },
+      picturePerTab: { mark: '✗' },
+      systemMode: PORTAL_ONLY,
+    },
   },
   warp: {
     name: 'Warp',
@@ -213,11 +253,19 @@ const ROWS = {
       holds: true,
       profiles: true,
     },
-    palette: {
-      mark: '△',
-      note: 'One theme for the whole app, set by the tab in front, and the split panes of a tab share it.',
+    support: {
+      palette: { mark: '✓' },
+      palettePerTab: {
+        mark: '✓',
+        note: 'Shows the palette of the tab in front. Splits and other windows share it. Needs `sqlite3` to switch with the tab.',
+      },
+      picture: { mark: '✓' },
+      picturePerTab: {
+        mark: '✓',
+        note: 'Shows the picture of the tab in front. Splits and other windows share it. Needs `sqlite3` to switch with the tab.',
+      },
+      systemMode: PORTAL_ONLY,
     },
-    picture: { mark: '△', note: 'One picture for the whole app, set by the tab in front.' },
   },
   'terminal-app': {
     name: 'Terminal.app',
@@ -238,10 +286,15 @@ const ROWS = {
       profiles: true,
       resetless: true,
     },
-    palette: { mark: '✓' },
-    picture: {
-      mark: '✓',
-      note: 'A palette added or a picture pinned while Terminal runs shows its picture once Terminal restarts.',
+    support: {
+      palette: { mark: '✓' },
+      palettePerTab: { mark: '✓' },
+      picture: {
+        mark: '✓',
+        note: 'A palette you add or a picture you change shows its picture after a restart.',
+      },
+      picturePerTab: { mark: '✓' },
+      systemMode: SYSTEM_BESIDE,
     },
   },
   'windows-terminal': {
@@ -262,8 +315,13 @@ const ROWS = {
       tabs: 'frame',
       progress: {},
     },
-    palette: { mark: '✓' },
-    picture: { mark: '✗' },
+    support: {
+      palette: { mark: '✓' },
+      palettePerTab: { mark: '✓' },
+      picture: { mark: '✗' },
+      picturePerTab: { mark: '✗' },
+      systemMode: SYSTEM_BESIDE,
+    },
   },
   konsole: {
     name: 'Konsole',
@@ -292,13 +350,23 @@ const ROWS = {
       bus: true,
     },
     since: [['bus', '26.8.3']],
-    palette: {
-      mark: '✓',
-      note: 'From Konsole 26.08.3 a tab changes palette by switching profile over D-Bus: a hover in preview shows only the background, text and cursor, and a palette added or a mode switched while Konsole runs gets its ANSI colors once it restarts.',
-    },
-    picture: {
-      mark: '✓',
-      note: 'From Konsole 26.08.3 a changed picture shows once no tab wears its palette or Konsole restarts.',
+    support: {
+      palette: { mark: '✓' },
+      palettePerTab: {
+        mark: '△',
+        from: '26.08.3',
+        note: 'Preview shows only the background, text and cursor. A palette you add gets its ANSI colors after a restart.',
+      },
+      picture: {
+        mark: '△',
+        from: '26.08.3',
+        note: 'A picture you change shows once no tab uses its palette, or after a restart.',
+      },
+      picturePerTab: { mark: '✓' },
+      systemMode: {
+        mark: '△',
+        note: 'On Linux, works if your desktop tells apps when it turns light or dark. Since Konsole 26.08.3, ANSI colors change after a restart.',
+      },
     },
   },
   rio: {
@@ -320,8 +388,13 @@ const ROWS = {
       holds: true,
       progress: {},
     },
-    palette: { mark: '✓' },
-    picture: { mark: '✗' },
+    support: {
+      palette: { mark: '✓' },
+      palettePerTab: { mark: '✓' },
+      picture: { mark: '✗' },
+      picturePerTab: { mark: '✗' },
+      systemMode: PORTAL_ONLY,
+    },
   },
   contour: {
     name: 'Contour',
@@ -345,11 +418,16 @@ const ROWS = {
       appears: 'reports',
       progress: {},
     },
-    palette: {
-      mark: '△',
-      note: 'A tab on another palette keeps the background of the palette Contour started with.',
+    support: {
+      palette: { mark: '△', note: 'A new default palette shows its background after a restart.' },
+      palettePerTab: {
+        mark: '△',
+        note: 'A tab on another palette keeps the default palette’s background.',
+      },
+      picture: { mark: '✗' },
+      picturePerTab: { mark: '✗' },
+      systemMode: { mark: '△', note: 'The background changes only after a restart.' },
     },
-    picture: { mark: '✗' },
   },
   rex: {
     name: 'Rex',
@@ -371,8 +449,13 @@ const ROWS = {
       listens: true,
       appears: 'reports',
     },
-    palette: { mark: '✓' },
-    picture: { mark: '✗' },
+    support: {
+      palette: { mark: '△', note: 'New tabs open in Rex’s own theme. Pick a palette in each tab.' },
+      palettePerTab: { mark: '✓' },
+      picture: { mark: '✗' },
+      picturePerTab: { mark: '✗' },
+      systemMode: { mark: '△', note: 'Also set up a terminal that supports it, such as WezTerm.' },
+    },
   },
   orca: {
     name: 'Orca',
@@ -394,8 +477,16 @@ const ROWS = {
       listens: true,
       switchResets: true,
     },
-    palette: { mark: '✓', note: 'Needs Orca 1.4.295 or later, which keeps the colors of a tab while it is hidden.' },
-    picture: { mark: '✗' },
+    support: {
+      palette: { mark: '✓', note: 'Pick `ttheme` as the terminal theme once, under Settings › Terminal.' },
+      palettePerTab: {
+        mark: '✓',
+        from: '1.4.295',
+      },
+      picture: { mark: '✗' },
+      picturePerTab: { mark: '✗' },
+      systemMode: PORTAL_ONLY,
+    },
   },
   tecolot: {
     name: 'Tecolot',
@@ -418,11 +509,16 @@ const ROWS = {
       appears: 'os',
       progress: {},
     },
-    palette: {
-      mark: '△',
-      note: 'New tabs open on it once a profile picks the themes "ttheme light" and "ttheme dark", and a new default or mode reaches them when Tecolot restarts, since it reads its themes once, when it starts.',
+    support: {
+      palette: {
+        mark: '△',
+        note: 'Pick `ttheme light` and `ttheme dark` once, under Settings › Profiles › Appearance. New tabs open in a new default palette after a restart.',
+      },
+      palettePerTab: { mark: '✓' },
+      picture: { mark: '✗' },
+      picturePerTab: { mark: '✗' },
+      systemMode: { mark: '✓' },
     },
-    picture: { mark: '✗' },
   },
   foot: {
     name: 'foot',
@@ -443,11 +539,17 @@ const ROWS = {
       listens: true,
       switchResets: true,
     },
-    palette: {
-      mark: '△',
-      note: 'New windows open on it from foot 1.26, and a `foot --server` opens them on the palette it started with until it restarts.',
+    support: {
+      palette: {
+        mark: '✓',
+        from: '1.26',
+        note: 'With `foot --server`, restart the server after you change the default palette.',
+      },
+      palettePerTab: { mark: '✓', note: 'foot has no tabs, so each window has its own palette.' },
+      picture: { mark: '✗' },
+      picturePerTab: { mark: '✗' },
+      systemMode: { mark: '△', note: 'On Linux, works if your desktop tells apps when it turns light or dark.' },
     },
-    picture: { mark: '✗' },
   },
 } as const satisfies Record<string, Row>
 
@@ -742,25 +844,4 @@ export function answering(env: Env, reply: string): Known | undefined {
 
 export function editorOf(env: Env): string | undefined {
   return EDITORS.find((editor) => holds(env, editor.clue))?.name
-}
-
-const RANK = { '✓': 0, '△': 1, '✗': 2 }
-
-function cell(support: Support): string {
-  return support.note ? `${support.mark} ${support.note}` : support.mark
-}
-
-export function supportTable(): string {
-  const rows = TERMINALS.toSorted(
-    (a, b) =>
-      RANK[a.picture.mark] - RANK[b.picture.mark] ||
-      RANK[a.palette.mark] - RANK[b.palette.mark] ||
-      a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
-  )
-
-  return [
-    '| | Palette | Picture |',
-    '|---|---|---|',
-    ...rows.map((row) => `| ${row.name} | ${cell(row.palette)} | ${cell(row.picture)} |`),
-  ].join('\n')
 }

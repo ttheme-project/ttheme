@@ -563,7 +563,7 @@ export const site = new Elysia({ name: 'site' })
         ld: [crumbs(DOCS_TRAIL)],
         cache: FIXED,
       },
-      <DocsIndex facts={facts} icons={assets.terminals} />,
+      <DocsIndex facts={facts} />,
     ),
   )
   .get(markdownPath(DOCS_PATH), () => markdown(DOCS_PATH, homeMarkdown()))

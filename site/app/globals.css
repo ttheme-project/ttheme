@@ -3952,6 +3952,214 @@ label:has(> input:checked) [data-slot='tab-mark'],
   font-weight: 600;
 }
 
+[data-slot='support'] {
+  position: relative;
+  container: support / inline-size;
+}
+
+[data-slot='support'] [data-scroll] {
+  overflow-x: auto;
+}
+
+[data-slot='support'] table {
+  --lead: 6.5rem;
+  --mark: max(2.625rem, 13cqi);
+  width: 100%;
+  min-width: calc(var(--lead) + var(--features) * var(--mark));
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: --theme(--text-sm inline);
+}
+
+[data-slot='support'] :is(th, td) {
+  border-bottom: 1px solid var(--border);
+  padding: calc(var(--spacing) * 2) 0;
+  text-align: center;
+  vertical-align: middle;
+}
+
+[data-slot='support'] th {
+  font-weight: 600;
+}
+
+[data-slot='support'] [data-slot='popover'] {
+  text-align: left;
+}
+
+[data-slot='support'] [data-slot='popover'] code {
+  white-space: nowrap;
+}
+
+[data-slot='support'] :is(th, td):first-child {
+  text-align: left;
+}
+
+[data-slot='support'] thead th {
+  border-bottom-color: var(--input);
+  vertical-align: bottom;
+}
+
+[data-slot='support'] thead th:not(:first-child) {
+  width: var(--mark);
+}
+
+[data-slot='support'] tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+[data-slot='support'] [data-about] {
+  display: none;
+}
+
+[data-slot='support'] [data-short] > span {
+  display: block;
+  font-size: --theme(--text-2xs inline);
+  line-height: --theme(--text-2xs--line-height inline);
+}
+
+[data-slot='support'] thead [data-name] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+[data-slot='support'] :is([data-from], tbody th a > svg) {
+  display: none;
+}
+
+[data-slot='support'] [data-noted] {
+  position: absolute;
+  top: calc(var(--spacing) * -0.75);
+  right: calc(var(--spacing) * -0.75);
+  width: calc(var(--spacing) * 2);
+  height: calc(var(--spacing) * 2);
+  border: 2px solid var(--card);
+  border-radius: 50%;
+  background: var(--soft-foreground);
+}
+
+[data-slot='support'] [data-noted] > svg {
+  display: none;
+}
+
+[data-slot='support'] tbody th a:not(:hover) {
+  text-decoration-line: none;
+}
+
+@container support (width < 19.5rem) {
+  [data-slot='support'] table {
+    --lead: 5.25rem;
+    --mark: 2.5rem;
+  }
+
+  [data-slot='support'] tbody th a > :is(img, [aria-hidden]) {
+    display: none;
+  }
+}
+
+@container support (width >= 42.5rem) {
+  [data-slot='support'] > h2 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin-top: 0;
+    width: 24cqi;
+  }
+
+  [data-slot='support'] table {
+    width: calc(24cqi + var(--features) * 15.2cqi);
+  }
+
+  [data-slot='support'] :is(th, td) {
+    text-align: left;
+  }
+
+  [data-slot='support'] thead th {
+    padding: 0 0 calc(var(--spacing) * 2.5);
+    vertical-align: top;
+  }
+
+  [data-slot='support'] thead th:not(:first-child) {
+    width: 15.2cqi;
+  }
+
+  [data-slot='support'] thead [data-title]::before {
+    display: block;
+    font-family: --theme(--font-display inline);
+    font-size: --theme(--text-display-sm inline);
+    font-weight: 900;
+    line-height: --theme(--text-display-sm--line-height inline);
+    letter-spacing: -0.01em;
+    visibility: hidden;
+    content: attr(data-title);
+  }
+
+  [data-slot='support'] [data-mark='from'] {
+    padding: 0 calc(var(--spacing) * 2) 0 calc(var(--spacing) * 1.5);
+  }
+
+  [data-slot='support'] thead [data-name] {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  [data-slot='support'] [data-short] {
+    display: none;
+  }
+
+  [data-slot='support'] [data-about] {
+    display: block;
+    color: var(--muted-foreground);
+    font-size: --theme(--text-xs inline);
+    font-weight: 400;
+  }
+
+  [data-slot='support'] :is([data-from], tbody th a > svg) {
+    display: block;
+  }
+
+  [data-slot='support'] [data-noted] {
+    position: static;
+    width: auto;
+    height: auto;
+    border: 0;
+    background: none;
+  }
+
+  [data-slot='support'] [data-noted] > svg {
+    display: block;
+  }
+
+  [data-slot='support'] [data-noted='version'] {
+    display: none;
+  }
+
+  [data-slot='support'] > h2 [data-hash] {
+    position: absolute;
+  }
+
+  [data-slot='support'] + [data-slot='support'] > h2 {
+    top: calc(var(--spacing) * 5);
+  }
+
+  [data-slot='support'] + [data-slot='support'] > [data-scroll] {
+    margin-top: calc(var(--spacing) * 5);
+  }
+}
+
+@container support (42.5rem <= width < 46rem) {
+  [data-slot='support'] [data-noted='both'] {
+    display: none;
+  }
+}
+
 [data-slot='callout'] {
   --tone: var(--primary);
   display: grid;

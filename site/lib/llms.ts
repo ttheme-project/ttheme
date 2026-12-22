@@ -3,6 +3,7 @@ import { DOC_PAGES, type DocPage, DOCS, DOCS_HOME, DOCS_PATH, guideOf, type Made
 import { BROWSE_PATH, MARKETPLACES_PATH, NPM_URL, palettesPath, REPO_URL } from '@/lib/gallery'
 import { ORIGIN } from '@/lib/seo'
 import { SETTING_GROUPS } from '@/lib/settings'
+import { supportText } from '@/lib/support'
 import { BUILTIN } from '@/lib/themes'
 import { browseMeta, builderMeta, marketplacesMeta, siteMeta } from '@/lib/titles'
 import pkg from '../../package.json' with { type: 'json' }
@@ -57,7 +58,7 @@ function settingsText(): string[] {
   ])
 }
 
-const MADE: Record<Made, () => string[]> = { commands: commandsText, settings: settingsText, terminals: () => [] }
+const MADE: Record<Made, () => string[]> = { commands: commandsText, settings: settingsText, terminals: supportText }
 
 export function pageMarkdown(page: DocPage): string {
   return `${[sourceOf(page, twin).trim(), ...(page.made ? MADE[page.made]() : [])].join('\n\n')}\n`

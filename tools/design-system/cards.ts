@@ -27,7 +27,6 @@ const { searchPalette } = await imp('lib/search-data.ts')
 const { sceneLines, useOf } = await imp('lib/sessions.ts')
 const { builderData } = await imp('lib/builder-page.ts')
 const { Icon } = await imp('lib/icons.tsx')
-const { renderDoc } = await imp('lib/markdown.tsx')
 const pkg = (await import(`${SITE}/../package.json`)).default
 const repo = (await import(`${SITE}/repo.json`)).default
 const castFile = (await import(`${SITE}/cast.json`)).default
@@ -67,6 +66,7 @@ const parts = {
   ...(await imp('components/site-menus.tsx')),
   ...(await imp('components/site-search.tsx')),
   ...(await imp('components/terminal-frame.tsx')),
+  ...(await imp('components/support-table.tsx')),
   ...(await imp('components/terminal.tsx')),
   ...(await imp('components/window-mode.tsx')),
   ...(await imp('components/work-art.tsx')),
@@ -492,22 +492,17 @@ const cards: Card[] = [
         cut(chips, 'popovertarget="workspace-gate"'),
       ]
       const pressed = (html: string) => retag(html, (tag) => tag.replace(/^<button/, '<button data-popup-open'))
-      const noteTable = renderDoc(
-        '# Support\n\nA lede.\n\n| | Palette | Picture |\n|---|---|---|\n| Ghostty | ✓ | △ One picture for the whole app, set by the tab in front. |\n| Alacritty | ✓ | ✗ |\n',
-        {
-          resolve: (href: string) => href,
-          verbs: [],
-          theme: () => undefined,
-          terminal: () => undefined,
-          docIcon: () => undefined,
-        },
-      ).safeBody
+      const supportTables = await parts.SupportTables({ icons: {} })
+      const partly = cut(supportTables, 'popovertarget="support-warp-systemMode"')
+      const partlyNote = cut(supportTables, 'id="support-warp-systemMode"')
 
       return page(`<div style="display:grid;grid-template-columns:repeat(2,max-content);gap:32px;align-items:start">
         ${cell('variant="panel" inset="padded", align="start"', col(`${row(pressed(contrast))}${gatePanel}`, 8))}
         ${cell('the same, for the colors', col(`${row(pressed(colors))}${slotsPanel}`, 8))}
-        ${cell('variant="note", openOnHover: a support table’s △ and its note', col(`${row(pressed(cut(noteTable, 'data-open-on-hover')))}${opened(cut(noteTable, 'data-variant="note"'))}`, 8))}
-        ${cell('the table it sits in', `<div style="width:420px">${cut(noteTable, 'data-slot="table"')}</div>`)}
+      </div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:32px;margin-top:32px;width:736px">
+        ${cell('variant="note", openOnHover: a support table’s △ and its note', `<div data-slot="support">${col(`${row(pressed(partly))}${opened(partlyNote)}`, 8)}</div>`)}
+        ${cell('the table it sits in', `<div data-doc-body>${cut(supportTables, 'data-slot="support"')}</div>`)}
       </div>`)
     },
   },

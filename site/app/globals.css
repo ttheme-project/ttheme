@@ -2505,6 +2505,10 @@ pill-train {
   display: contents;
 }
 
+pill-train[data-away] i {
+  animation-play-state: paused;
+}
+
 [data-footer-pills] {
   position: absolute;
   top: 50%;

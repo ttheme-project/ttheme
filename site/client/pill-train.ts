@@ -19,9 +19,11 @@ const GROW = 0.5
 const SPACE = 5
 const HALF = Math.PI / 2
 const TEXT = '[data-footer-body] > *, [data-footer-line]'
+const NEAR = '200px'
 
 class PillTrain extends HTMLElement {
   #footer: HTMLElement | null = null
+  #near: IntersectionObserver | null = null
   #pills: Pill[] = []
   #at: Point = { x: 0, y: 0 }
   #inside = false
@@ -123,12 +125,21 @@ class PillTrain extends HTMLElement {
     this.#footer?.addEventListener('pointermove', this.#move, { passive: true })
     this.#footer?.addEventListener('pointerleave', this.#leave)
     window.addEventListener('resize', this.#resize)
+
+    if (!this.#footer) return
+    this.#near = new IntersectionObserver(
+      ([entry]) => this.toggleAttribute('data-away', entry?.isIntersecting === false),
+      { rootMargin: NEAR },
+    )
+    this.#near.observe(this.#footer)
   }
 
   disconnectedCallback() {
     this.#footer?.removeEventListener('pointermove', this.#move)
     this.#footer?.removeEventListener('pointerleave', this.#leave)
     window.removeEventListener('resize', this.#resize)
+    this.#near?.disconnect()
+    this.#near = null
     cancelAnimationFrame(this.#frame)
     this.#frame = 0
   }

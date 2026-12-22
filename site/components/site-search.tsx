@@ -83,7 +83,6 @@ export function SearchShelf({ shelf, worn, arts }: { shelf: WorkShelf; worn: str
       data-shelf
       data-lead={lead.name}
       data-work={shelf.work?.id}
-      style={`--rows:${shelf.themes.length};--natives:${shelf.work?.native ? 1 : 0}`}
     >
       <MeltCard size="shelf" style={tileLook(wearing ?? lead)}>
         {pictured ? (

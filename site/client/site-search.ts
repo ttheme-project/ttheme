@@ -34,15 +34,7 @@ const FADE_MS = 260
 
 const LATE_MARGIN = '320px 0px'
 
-const ROW_PX = 36
-
-const FIRST_PX = 1200
-
-const OPENING_MS = 350
-
 const IDLE_MS = 500
-
-const AT_ONCE = 4
 
 const MOST_MADE = 300
 
@@ -101,8 +93,8 @@ class SiteSearch extends HTMLElement {
   #footed = ''
   #lit: HTMLElement | null = null
   #made = new Map<string, { shelf: HTMLElement; look: string }>()
+  #folded: HTMLElement[] = []
   #late: IntersectionObserver | null = null
-  #drawing = 0
   #names = new NameLookup((asked) => {
     if (asked === this.#query()) this.#render()
   })
@@ -236,21 +228,6 @@ class SiteSearch extends HTMLElement {
     if (event.persisted && this.#isOpen()) this.#close(false)
   }
 
-  #scrolled = () => {
-    const late = this.querySelectorAll('[data-search-list] > [data-late]')
-    const list = late[0]?.parentElement?.getBoundingClientRect()
-
-    if (!list) return
-
-    const near = [...late].filter((shelf) => {
-      const box = shelf.getBoundingClientRect()
-
-      return box.bottom > list.top - list.height && box.top < list.bottom + list.height
-    })
-
-    for (const shelf of near) shelf.removeAttribute('data-late')
-  }
-
   connectedCallback() {
     this.#input = this.querySelector<HTMLInputElement>('[data-slot="combobox-input"]')
     this.#popup = document.getElementById(SEARCH_POPUP)
@@ -262,7 +239,6 @@ class SiteSearch extends HTMLElement {
     this.#box?.addEventListener('pointerenter', this.#load)
     this.#box?.addEventListener('focusin', this.#load)
     this.#popup?.addEventListener('openchange', this.#toggled)
-    this.querySelector('[data-search-list]')?.addEventListener('scroll', this.#scrolled, { passive: true })
     this.addEventListener('click', this.#press)
     this.addEventListener('mousedown', this.#keep)
     this.addEventListener('itemhighlighted', this.#lighted)
@@ -279,7 +255,6 @@ class SiteSearch extends HTMLElement {
     this.#box?.removeEventListener('pointerenter', this.#load)
     this.#box?.removeEventListener('focusin', this.#load)
     this.#popup?.removeEventListener('openchange', this.#toggled)
-    this.querySelector('[data-search-list]')?.removeEventListener('scroll', this.#scrolled)
     this.removeEventListener('click', this.#press)
     this.removeEventListener('mousedown', this.#keep)
     this.removeEventListener('itemhighlighted', this.#lighted)
@@ -289,7 +264,6 @@ class SiteSearch extends HTMLElement {
     document.removeEventListener('pointerdown', this.#outside, true)
     window.clearTimeout(this.#trying)
     window.clearTimeout(this.#saying)
-    window.clearTimeout(this.#drawing)
     this.#late?.disconnect()
     this.#names.stop()
   }
@@ -325,7 +299,10 @@ class SiteSearch extends HTMLElement {
     this.#box?.setAttribute('data-expanded', '')
     this.#button?.setAttribute('aria-expanded', 'true')
     this.#render()
-    this.#hold(this.#shelves())
+
+    for (const shelf of this.#folded) shelf.removeAttribute('data-folded')
+
+    this.#folded = []
 
     if (this.#popup) show(this.#popup, 'none')
 
@@ -516,7 +493,6 @@ class SiteSearch extends HTMLElement {
     const shelves = view.shelves.map((shelf) => this.#shelf(list, shelf, view))
     const rest = document.createElement('template')
     rest.innerHTML = html(SearchRest({ view }))
-    this.#hold(shelves, new Set(before))
     arrange(list, [...shelves, ...rest.content.childNodes])
     const next = new Set(shelves)
 
@@ -571,34 +547,7 @@ class SiteSearch extends HTMLElement {
     return [...this.querySelectorAll<HTMLElement>('[data-search-list] > [data-shelf]')]
   }
 
-  #hold(shelves: readonly HTMLElement[], drawn: ReadonlySet<HTMLElement> = new Set()) {
-    let down = 0
-
-    for (const shelf of shelves) {
-      shelf.removeAttribute('data-folded')
-
-      if (!drawn.has(shelf)) shelf.toggleAttribute('data-late', down > FIRST_PX)
-      down += ROW_PX * (Number(shelf.style.getPropertyValue('--rows')) + 1)
-    }
-
-    window.clearTimeout(this.#drawing)
-    this.#drawing = window.setTimeout(() => this.#catchUp(), OPENING_MS)
-  }
-
-  #catchUp() {
-    if (!this.#isOpen()) return
-    const late = this.querySelectorAll('[data-search-list] > [data-late]')
-
-    if (late.length === 0) return
-
-    whenIdle(() => {
-      for (const shelf of [...late].slice(0, AT_ONCE)) shelf.removeAttribute('data-late')
-      this.#drawing = window.setTimeout(() => this.#catchUp())
-    }, IDLE_MS)
-  }
-
   #fold() {
-    window.clearTimeout(this.#drawing)
     const list = FOLDS ? this.querySelector('[data-search-list]')?.getBoundingClientRect() : null
 
     if (!list) return
@@ -612,8 +561,9 @@ class SiteSearch extends HTMLElement {
     for (const [shelf, tall] of away) {
       shelf.style.setProperty('--tall', `${tall}px`)
       shelf.setAttribute('data-folded', '')
-      shelf.removeAttribute('data-late')
     }
+
+    this.#folded = away.map(([shelf]) => shelf)
   }
 
   #say(view: SearchView) {

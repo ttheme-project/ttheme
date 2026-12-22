@@ -11,6 +11,7 @@ import {
   realpathSync,
   rmSync,
   statSync,
+  utimesSync,
   writeFileSync,
 } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
@@ -433,6 +434,22 @@ function abandoned(file: string): boolean {
   return maker !== undefined && file.startsWith(owned('')) && !running(Number(maker))
 }
 
+function placePictured(out: Out, dir: string, theme: Theme, file: string, content: string): void {
+  const path = join(dir, file)
+  const plain = join(dir, warpThemeFile(plainOf(theme)))
+  out.place(path, content)
+
+  if (!existsSync(plain)) {
+    return
+  }
+
+  const written = statSync(plain).mtimeMs
+
+  if (statSync(path).mtimeMs <= written) {
+    utimesSync(path, new Date(), (written + 1) / 1000)
+  }
+}
+
 function writePictures(ctx: Ctx, out: Out, files: Map<string, string>, shelf: WarpShelf): void {
   const { dir } = shelf
 
@@ -465,7 +482,7 @@ function writePictures(ctx: Ctx, out: Out, files: Map<string, string>, shelf: Wa
 
       const content = warpTheme(theme, laid)
       produced.set(file, content)
-      out.place(join(dir, file), content)
+      placePictured(out, dir, theme, file, content)
 
       for (const shade of inOther(theme)) {
         const other: WarpPicture = {
@@ -491,7 +508,7 @@ function writePictures(ctx: Ctx, out: Out, files: Map<string, string>, shelf: Wa
         const content = warpTheme(shade, other)
         kept.add(name)
         produced.set(name, content)
-        out.place(join(dir, name), content)
+        placePictured(out, dir, shade, name, content)
       }
     }
   }

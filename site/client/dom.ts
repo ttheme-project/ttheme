@@ -35,6 +35,23 @@ export function parsed(markup: string): HTMLElement {
   return template.content.firstElementChild as HTMLElement
 }
 
+export function arrange(holder: Element, next: readonly Node[]) {
+  const kept = new Set(next)
+
+  for (const child of Array.from(holder.childNodes)) if (!kept.has(child)) child.remove()
+  let at = holder.firstChild
+
+  for (const node of next)
+    if (node === at) at = at.nextSibling
+    else if (at) at.before(node)
+    else holder.append(node)
+}
+
+export function whenIdle(run: () => void, timeout: number) {
+  if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout })
+  else setTimeout(run)
+}
+
 function alike(one: Node, other: Node): boolean {
   if (one.nodeName !== other.nodeName || one.childNodes.length !== other.childNodes.length) return false
 

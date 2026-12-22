@@ -358,7 +358,7 @@ function markdown(doc: Doc, place: Place): Marked {
         if (opened) {
           if (folded) throw new Error(`${doc.title}: a <details> sits inside another`)
           folded = true
-          const chevron = html(<Icon node={ChevronRight} />)
+          const chevron = html(<Icon node={ChevronRight} class="fold-mark" />)
 
           return `${FOLD}<summary data-slot="collapsible-trigger">${chevron}<span>${escapeHtml((opened[1] as string).trim())}</span></summary><div data-slot="collapsible-panel"><div data-fold-body>\n`
         }

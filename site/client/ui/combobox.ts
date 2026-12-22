@@ -90,6 +90,15 @@ function narrow(root: HTMLElement, block?: ScrollLogicalPosition, keep = false):
   return shown.length
 }
 
+function shut(root: HTMLElement): boolean {
+  return root.querySelector('[popover]:not(:popover-open)') !== null
+}
+
+export function begin(root: HTMLElement) {
+  mark(root)
+  narrow(root, 'center')
+}
+
 function pick(root: HTMLElement, item: HTMLElement) {
   const value = item.dataset.value ?? ''
 
@@ -120,7 +129,7 @@ document.addEventListener('keydown', (event) => {
   if (!root || event.target !== inputOf(root) || composing(event) || event.altKey || event.metaKey || event.ctrlKey)
     return
 
-  if (root.querySelector('[popover]:not(:popover-open)')) return
+  if (shut(root)) return
   const shown = shownIn(root)
   const current = root.querySelector<HTMLElement>('[data-highlighted]:not([hidden])') ?? undefined
 
@@ -204,6 +213,7 @@ const lists = new MutationObserver((records) => {
   }
 
   for (const root of roots) {
+    if (shut(root)) continue
     mark(root)
     narrow(root, 'center', true)
   }

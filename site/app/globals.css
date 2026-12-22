@@ -548,7 +548,7 @@ facet-ground .t2 {
   margin-bottom: 0;
 }
 
-[data-site-header] :is(a, button, input):not(:popover-open *) {
+[data-site-header] :is(a, button, input):not([popover] *) {
   scroll-margin-block: calc(var(--clearance) * -1) var(--clearance);
 }
 
@@ -1225,7 +1225,7 @@ nav-notch[data-live][data-rest] > [data-nav-tick] {
   --grown: 1;
 }
 
-[data-slot='popover'][data-dock] > :is([data-slot='scroll-area'], [data-dock-foot], [data-search-foot]) {
+[data-slot='popover'][data-dock] > :is([data-dock-body], [data-dock-foot], [data-search-foot]) {
   --grown: 1;
   --parted: 1;
   --turn: 0px;
@@ -1248,7 +1248,7 @@ nav-notch[data-live][data-rest] > [data-nav-tick] {
   translate: none;
 }
 
-[data-slot='popover'][data-dock]:is([data-starting-style], :not(:popover-open)) > :is([data-slot='scroll-area'], [data-dock-foot], [data-search-foot]) {
+[data-slot='popover'][data-dock]:is([data-starting-style], :not(:popover-open)) > :is([data-dock-body], [data-dock-foot], [data-search-foot]) {
   opacity: 0;
 }
 
@@ -1305,7 +1305,7 @@ nav-notch:is([data-settling], [data-settling] *, [data-settling-self]) {
   [data-face-name],
   [data-find-hint],
   [data-slot='popover'][data-dock],
-  [data-slot='popover'][data-dock] > :is([data-slot='scroll-area'], [data-dock-foot], [data-search-foot]) {
+  [data-slot='popover'][data-dock] > :is([data-dock-body], [data-dock-foot], [data-search-foot]) {
     transition: none;
   }
 
@@ -3996,6 +3996,16 @@ scroll-bar[data-orientation='horizontal'] > [data-slot='scroll-ticks'] {
   display: none;
 }
 
+[data-shelf][data-late] > [data-slot='melt-card'] {
+  content-visibility: auto;
+  contain-intrinsic-height: auto calc(var(--spacing) * (9 * var(--rows) + 1) + 18.75px + 15.3px * var(--natives));
+}
+
+[data-shelf][data-folded] > [data-slot='melt-card'] {
+  content-visibility: hidden;
+  contain-intrinsic-height: calc(var(--tall) - var(--spacing) * 4);
+}
+
 [data-slot='stripes'] {
   overflow: hidden;
   forced-color-adjust: none;
@@ -5344,7 +5354,7 @@ scroll-bar[data-orientation='horizontal'] > [data-slot='scroll-ticks'] {
   display: none;
 }
 
-[data-fold] > summary > svg {
+[data-fold] > summary > .fold-mark {
   flex: none;
   width: calc(var(--spacing) * 4);
   height: calc(var(--spacing) * 4);
@@ -5352,7 +5362,7 @@ scroll-bar[data-orientation='horizontal'] > [data-slot='scroll-ticks'] {
   transition: rotate 0.2s ease;
 }
 
-[data-fold][data-open] > summary > svg {
+[data-fold][data-open] > summary > .fold-mark {
   rotate: 90deg;
 }
 

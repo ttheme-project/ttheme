@@ -1,4 +1,11 @@
-import { type OtherWork, SEARCH_POPUP, SearchFoot, SearchShelves, type SearchView } from '@/components/site-search'
+import {
+  type OtherWork,
+  SEARCH_POPUP,
+  SearchFoot,
+  SearchRest,
+  SearchShelf,
+  type SearchView,
+} from '@/components/site-search'
 import { CATEGORIES, categoryPath } from '@/lib/categories'
 import { BROWSE_PATH, MARKETPLACES_PATH, palettesPath, searchText } from '@/lib/gallery'
 import { makePath } from '@/lib/names'
@@ -8,13 +15,14 @@ import { marketsFor, type SearchWork, searchWorks } from '@/lib/search'
 import { BUILTIN, type Theme } from '@/lib/themes'
 import { byWork, tileLook, workPath, type WorkShelf } from '@/lib/works'
 import { paletteNameOf, requestUrl } from '../../src/core/names.ts'
-import { announce, fill, reducedMotion } from './dom'
+import { announce, arrange, fill, parsed, reducedMotion, whenIdle } from './dom'
 import { composing, letter, typing } from './keys'
 import { NameLookup } from './names'
 import { palettes } from './palettes'
 import { heldIndex, searchIndex } from './search-index'
 import { stretch } from './tools'
 import type { ItemHighlighted, OpenChange, ValueChange } from './ui/change'
+import { begin } from './ui/combobox'
 import { hide, show } from './ui/popover'
 import { choose, current, show as wearShow } from './wear'
 
@@ -25,6 +33,18 @@ const SAY_MS = 600
 const FADE_MS = 260
 
 const LATE_MARGIN = '320px 0px'
+
+const ROW_PX = 36
+
+const FIRST_PX = 1200
+
+const OPENING_MS = 350
+
+const IDLE_MS = 500
+
+const AT_ONCE = 4
+
+const MOST_MADE = 300
 
 type Loaded = { state: 'idle' | 'loading' | 'failed' } | { state: 'ready'; themes: Theme[]; shelves: WorkShelf[] }
 
@@ -58,6 +78,12 @@ function reveal(image: HTMLImageElement) {
   if (image.dataset.srcset) image.srcset = image.dataset.srcset
 
   if (image.dataset.src) image.src = image.dataset.src
+  delete image.dataset.srcset
+  delete image.dataset.src
+}
+
+function cardOf(shelf: Element): HTMLElement | null {
+  return shelf.querySelector('[data-slot="melt-card"]')
 }
 
 class SiteSearch extends HTMLElement {
@@ -72,7 +98,9 @@ class SiteSearch extends HTMLElement {
   #drawn = ''
   #footed = ''
   #lit: HTMLElement | null = null
+  #made = new Map<string, { shelf: HTMLElement; look: string }>()
   #late: IntersectionObserver | null = null
+  #drawing = 0
   #names = new NameLookup((asked) => {
     if (asked === this.#query()) this.#render()
   })
@@ -86,7 +114,14 @@ class SiteSearch extends HTMLElement {
       ([themes]) => {
         this.#loaded = { state: 'ready', themes, shelves: byWork(themes) }
 
-        if (!this.#isOpen()) return
+        if (!this.#isOpen()) {
+          whenIdle(() => {
+            if (!this.#isOpen()) this.#render()
+          }, IDLE_MS)
+
+          return
+        }
+
         this.#before ??= this.#themed(current())
         this.#render()
       },
@@ -99,6 +134,7 @@ class SiteSearch extends HTMLElement {
   }
 
   #typed = () => {
+    this.querySelector('[data-search-list]')?.scrollTo(0, 0)
     this.#names.later(this.#query())
     this.#render()
   }
@@ -175,18 +211,8 @@ class SiteSearch extends HTMLElement {
     if (this.#lit && this.#lit !== shelf) this.#rest(this.#lit)
     this.#lit = shelf
 
-    if (shelf && theme) shelf.querySelector('[data-slot="melt-card"]')?.setAttribute('style', tileLook(theme))
-    window.clearTimeout(this.#trying)
-
-    if (!this.#isOpen()) return
-
-    if (!theme) {
-      this.#putBack()
-
-      return
-    }
-
-    this.#trying = window.setTimeout(() => this.#tryOn(theme, lit), TRY_MS)
+    if (shelf && theme) cardOf(shelf)?.setAttribute('style', tileLook(theme))
+    this.#tryLater(theme, lit)
   }
 
   #picked = (event: CustomEvent<ValueChange>) => {
@@ -208,6 +234,21 @@ class SiteSearch extends HTMLElement {
     if (event.persisted && this.#isOpen()) this.#close(false)
   }
 
+  #scrolled = () => {
+    const late = this.querySelectorAll('[data-search-list] > [data-late]')
+    const list = late[0]?.parentElement?.getBoundingClientRect()
+
+    if (!list) return
+
+    const near = [...late].filter((shelf) => {
+      const box = shelf.getBoundingClientRect()
+
+      return box.bottom > list.top - list.height && box.top < list.bottom + list.height
+    })
+
+    for (const shelf of near) shelf.removeAttribute('data-late')
+  }
+
   connectedCallback() {
     this.#input = this.querySelector<HTMLInputElement>('[data-slot="combobox-input"]')
     this.#popup = document.getElementById(SEARCH_POPUP)
@@ -219,6 +260,7 @@ class SiteSearch extends HTMLElement {
     this.#box?.addEventListener('pointerenter', this.#load)
     this.#box?.addEventListener('focusin', this.#load)
     this.#popup?.addEventListener('openchange', this.#toggled)
+    this.querySelector('[data-search-list]')?.addEventListener('scroll', this.#scrolled, { passive: true })
     this.addEventListener('click', this.#press)
     this.addEventListener('mousedown', this.#keep)
     this.addEventListener('itemhighlighted', this.#lighted)
@@ -235,6 +277,7 @@ class SiteSearch extends HTMLElement {
     this.#box?.removeEventListener('pointerenter', this.#load)
     this.#box?.removeEventListener('focusin', this.#load)
     this.#popup?.removeEventListener('openchange', this.#toggled)
+    this.querySelector('[data-search-list]')?.removeEventListener('scroll', this.#scrolled)
     this.removeEventListener('click', this.#press)
     this.removeEventListener('mousedown', this.#keep)
     this.removeEventListener('itemhighlighted', this.#lighted)
@@ -244,6 +287,7 @@ class SiteSearch extends HTMLElement {
     document.removeEventListener('pointerdown', this.#outside, true)
     window.clearTimeout(this.#trying)
     window.clearTimeout(this.#saying)
+    window.clearTimeout(this.#drawing)
     this.#late?.disconnect()
     this.#names.stop()
   }
@@ -278,15 +322,21 @@ class SiteSearch extends HTMLElement {
     tools?.style.setProperty('--shut-width', `${tools.offsetWidth}px`)
     this.#box?.setAttribute('data-expanded', '')
     this.#button?.setAttribute('aria-expanded', 'true')
-    this.#drawn = ''
     this.#render()
+    this.#hold(this.#shelves())
 
     if (this.#popup) show(this.#popup, 'none')
+
+    if (combo) begin(combo)
     this.#input?.focus({ preventScroll: true })
   }
 
   #close(refocus: boolean) {
-    if (this.#isOpen() && this.#popup) hide(this.#popup, 'none')
+    if (this.#isOpen() && this.#popup) {
+      this.#fold()
+      hide(this.#popup, 'none')
+    }
+
     this.#settle()
 
     if (refocus) this.#button?.focus({ preventScroll: true })
@@ -315,6 +365,20 @@ class SiteSearch extends HTMLElement {
     this.#foot()
   }
 
+  #tryLater(theme: Theme | null, lit: HTMLElement | null) {
+    window.clearTimeout(this.#trying)
+
+    if (!this.#isOpen()) return
+
+    if (!theme) {
+      this.#putBack()
+
+      return
+    }
+
+    this.#trying = window.setTimeout(() => this.#tryOn(theme, lit), TRY_MS)
+  }
+
   #tryOn(theme: Theme, lit: HTMLElement | null) {
     if (!this.#isOpen() || current() === theme.name) return
     const spot = lit?.getBoundingClientRect()
@@ -332,7 +396,7 @@ class SiteSearch extends HTMLElement {
 
     const theme = this.#themed(here ? worn : shelf.dataset.lead)
 
-    if (theme) shelf.querySelector('[data-slot="melt-card"]')?.setAttribute('style', tileLook(theme))
+    if (theme) cardOf(shelf)?.setAttribute('style', tileLook(theme))
   }
 
   #view(): SearchView {
@@ -415,17 +479,16 @@ class SiteSearch extends HTMLElement {
       view.state,
       view.query,
       view.worn,
+      view.arts.size,
       view.shelves.map((shelf) => [shelf.key, ...shelf.themes.map((theme) => theme.name)]),
       view.others.map((other) => other.work.id),
       view.found.map((work) => work.id),
       view.markets.map((market) => market.id),
     ])
 
-    if (drawn !== this.#drawn) {
+    if (list && drawn !== this.#drawn) {
       this.#drawn = drawn
-      this.#lit = null
-      fill(list, html(SearchShelves({ view })))
-      this.#watch(list)
+      this.#draw(list, view)
     }
 
     this.#foot()
@@ -445,11 +508,51 @@ class SiteSearch extends HTMLElement {
     fill(foot, html(SearchFoot({ href, query, trying })))
   }
 
-  #watch(list: Element | null) {
-    this.#late?.disconnect()
+  #draw(list: Element, view: SearchView) {
+    if (this.#made.size > MOST_MADE) this.#made.clear()
+    const before = this.#shelves()
+    const shelves = view.shelves.map((shelf) => this.#shelf(list, shelf, view))
+    const rest = document.createElement('template')
+    rest.innerHTML = html(SearchRest({ view }))
+    this.#hold(shelves, new Set(before))
+    arrange(list, [...shelves, ...rest.content.childNodes])
+    const next = new Set(shelves)
 
-    const late = new IntersectionObserver(
-      (entries) => {
+    for (const { shelf, look } of this.#made.values()) {
+      if (next.has(shelf) || !before.includes(shelf)) continue
+      cardOf(shelf)?.setAttribute('style', look)
+
+      for (const item of shelf.querySelectorAll('[data-highlighted]')) item.removeAttribute('data-highlighted')
+    }
+
+    if (this.#lit && !next.has(this.#lit)) this.#lit = null
+    const lit = list.querySelector<HTMLElement>('[data-highlighted]')
+
+    if (lit) this.#tryLater(this.#themed(lit.dataset.value), lit)
+  }
+
+  #shelf(list: Element, shelf: WorkShelf, view: SearchView): HTMLElement {
+    const key = JSON.stringify([
+      shelf.key,
+      shelf.work !== null && view.arts.has(shelf.work.id),
+      shelf.themes.some((theme) => theme.name === view.worn) ? view.worn : '',
+      ...shelf.themes.map((theme) => theme.name),
+    ])
+
+    const made = this.#made.get(key)
+
+    if (made) return made.shelf
+    const drawn = parsed(html(SearchShelf({ shelf, worn: view.worn, arts: view.arts })))
+    this.#made.set(key, { shelf: drawn, look: cardOf(drawn)?.getAttribute('style') ?? '' })
+
+    for (const image of drawn.querySelectorAll('img[data-src]')) this.#watch(list).observe(image)
+
+    return drawn
+  }
+
+  #watch(list: Element): IntersectionObserver {
+    this.#late ??= new IntersectionObserver(
+      (entries, late) => {
         for (const { isIntersecting, target } of entries) {
           if (!isIntersecting) continue
           late.unobserve(target)
@@ -459,8 +562,56 @@ class SiteSearch extends HTMLElement {
       { root: list, rootMargin: LATE_MARGIN },
     )
 
-    for (const image of list?.querySelectorAll('img[data-src]') ?? []) late.observe(image)
-    this.#late = late
+    return this.#late
+  }
+
+  #shelves(): HTMLElement[] {
+    return [...this.querySelectorAll<HTMLElement>('[data-search-list] > [data-shelf]')]
+  }
+
+  #hold(shelves: readonly HTMLElement[], drawn: ReadonlySet<HTMLElement> = new Set()) {
+    let down = 0
+
+    for (const shelf of shelves) {
+      shelf.removeAttribute('data-folded')
+
+      if (!drawn.has(shelf)) shelf.toggleAttribute('data-late', down > FIRST_PX)
+      down += ROW_PX * (Number(shelf.style.getPropertyValue('--rows')) + 1)
+    }
+
+    window.clearTimeout(this.#drawing)
+    this.#drawing = window.setTimeout(() => this.#catchUp(), OPENING_MS)
+  }
+
+  #catchUp() {
+    if (!this.#isOpen()) return
+    const late = this.querySelectorAll('[data-search-list] > [data-late]')
+
+    if (late.length === 0) return
+
+    whenIdle(() => {
+      for (const shelf of [...late].slice(0, AT_ONCE)) shelf.removeAttribute('data-late')
+      this.#drawing = window.setTimeout(() => this.#catchUp())
+    }, IDLE_MS)
+  }
+
+  #fold() {
+    window.clearTimeout(this.#drawing)
+    const list = this.querySelector('[data-search-list]')?.getBoundingClientRect()
+
+    if (!list) return
+
+    const away = this.#shelves().flatMap((shelf) => {
+      const box = shelf.getBoundingClientRect()
+
+      return box.bottom < list.top || box.top > list.bottom ? [[shelf, box.height] as const] : []
+    })
+
+    for (const [shelf, tall] of away) {
+      shelf.style.setProperty('--tall', `${tall}px`)
+      shelf.setAttribute('data-folded', '')
+      shelf.removeAttribute('data-late')
+    }
   }
 
   #say(view: SearchView) {

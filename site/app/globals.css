@@ -465,6 +465,37 @@ facet-ground .t2 {
   container: site-header / inline-size;
 }
 
+[data-header-edge] {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(-100% 0, 0 0, 0 100%, 100% 100%, 100% 0, 200% 0, 200% 100%, -100% 100%);
+  pointer-events: none;
+}
+
+[data-header-edge='line'] {
+  top: auto;
+  height: 1px;
+}
+
+[data-header-edge] > i {
+  position: fixed;
+  top: -400px;
+  left: -400px;
+  display: block;
+  width: calc(100% + 800px);
+  height: 800px;
+  background: var(--glass);
+}
+
+[data-header-edge='line'] > i {
+  background: var(--border);
+}
+
+:root[data-unfold] [data-header-edge] {
+  display: none;
+}
+
 [data-drawer-bar] {
   margin-top: calc(var(--fold) / 2);
 }
@@ -485,6 +516,7 @@ facet-ground .t2 {
   }
 
   [data-site-header]::before,
+  [data-header-edge],
   [data-site-header] > div,
   [data-site-header] [data-wordmark] {
     animation-timing-function: linear;
@@ -493,12 +525,14 @@ facet-ground .t2 {
     animation-range: 0px var(--fold);
   }
 
-  [data-site-header]::before {
+  [data-site-header]::before,
+  [data-header-edge] {
     opacity: 0;
     animation-name: glass-on;
   }
 
-  [data-site-header][data-fixed]::before {
+  [data-site-header][data-fixed]::before,
+  [data-site-header][data-fixed] [data-header-edge] {
     opacity: 1;
   }
 
@@ -550,6 +584,7 @@ facet-ground .t2 {
 }
 
 :root [data-site-header][data-fixed]::before,
+:root [data-site-header][data-fixed] [data-header-edge],
 :root [data-site-header][data-fixed] > div,
 :root [data-site-header][data-fixed] [data-wordmark] {
   animation: none;
@@ -1280,6 +1315,7 @@ lead-showcase > [data-site-header] {
   --notch: polygon(44% 0, 100% 0, 100% 100%, 44% 100%, 66% 50%);
   --notch-from: polygon(100% 0, 100% 0, 100% 100%, 100% 100%, 100% 50%);
   --dip: 120px;
+  --shoulder: calc(var(--dip) / 0.34);
   --lead-column: 1280px;
   --lead-gutter: 20px;
   --lead-panel: calc(var(--spacing) * 130);
@@ -1381,18 +1417,14 @@ lead-showcase > [data-site-header] {
   position: relative;
   display: block;
   clip-path: polygon(
-    0 0,
-    100% 0,
-    100% 172px,
-    calc(100% + 100vw) 172px,
-    calc(100% + 100vw) 100%,
+    -100% -100lvh,
+    200% -100lvh,
+    200% calc(100% - var(--shoulder)),
     100% 100%,
     100% calc(100% + var(--dip)),
     0 calc(100% + var(--dip)),
     0 100%,
-    -100vw 100%,
-    -100vw 172px,
-    0 172px
+    -100% 100%
   );
 }
 
@@ -1439,14 +1471,18 @@ lead-showcase > [data-site-header] {
 }
 
 [data-lead-edge='left'] {
-  clip-path: polygon(-100vw 172px, 0 172px, 0 100%, -100vw 100%);
+  clip-path: polygon(-100% -100lvh, 0 -100lvh, 0 100%, -100% 100%);
 }
 
 [data-lead-edge='right'] {
-  clip-path: polygon(100% 172px, calc(100% + 100vw) 172px, calc(100% + 100vw) 100%, 100% 100%);
+  clip-path: polygon(100% -100lvh, 200% -100lvh, 200% calc(100% - var(--shoulder)), 100% 100%);
 }
 
 @media (width < 1180px) {
+  :is([data-lead-edge='left'], [data-lead-edge='right']) > * {
+    clip-path: var(--rise);
+  }
+
   :root[data-entry] :is([data-lead-edge='left'], [data-lead-edge='right']) > [data-lead-edge-solid],
   [data-lead-stage]:has([data-lead-solid][data-turn='a'])
     :is([data-lead-edge='left'], [data-lead-edge='right'])
@@ -1463,19 +1499,19 @@ lead-showcase > [data-site-header] {
 
 @keyframes lead-rise-a {
   from {
-    clip-path: inset(calc(100% + var(--dip)) 0 0);
+    clip-path: var(--rise-from);
   }
   to {
-    clip-path: inset(172px 0 0);
+    clip-path: var(--rise);
   }
 }
 
 @keyframes lead-rise-b {
   from {
-    clip-path: inset(calc(100% + var(--dip)) 0 0);
+    clip-path: var(--rise-from);
   }
   to {
-    clip-path: inset(172px 0 0);
+    clip-path: var(--rise);
   }
 }
 
@@ -1538,19 +1574,19 @@ lead-showcase > [data-site-header] {
   }
 
   [data-footer-edge='left'] {
-    clip-path: polygon(-100vw 0, 0 0, 0 var(--shut), -100vw var(--shut));
+    clip-path: polygon(-100% 0, 0 0, 0 var(--shut), -100% calc(var(--shut) - 96px));
   }
 
   [data-footer-edge='left-echo'] {
-    clip-path: polygon(-100vw var(--shut), 0 var(--shut), 0 var(--hem), -100vw var(--hem));
+    clip-path: polygon(-100% calc(var(--shut) - 96px), 0 var(--shut), 0 var(--hem), -100% calc(var(--hem) - 96px));
   }
 
   [data-footer-edge='right'] {
-    clip-path: polygon(100% 0, calc(100% + 100vw) 0, calc(100% + 100vw) var(--shut), 100% var(--shut));
+    clip-path: polygon(100% 0, 200% 0, 200% calc(var(--shut) - 96px), 100% var(--shut));
   }
 
   [data-footer-edge='right-echo'] {
-    clip-path: polygon(100% var(--shut), calc(100% + 100vw) var(--shut), calc(100% + 100vw) var(--hem), 100% var(--hem));
+    clip-path: polygon(100% var(--shut), 200% calc(var(--shut) - 96px), 200% calc(var(--hem) - 96px), 100% var(--hem));
   }
 }
 
@@ -1559,32 +1595,19 @@ lead-showcase > [data-site-header] {
     right: calc(var(--spacing) * -6);
   }
 
-  [data-lead-front] {
-    clip-path: polygon(
-      -100vw -100lvh,
-      calc(100% + 100vw) -100lvh,
-      calc(100% + 100vw) 100%,
-      100% 100%,
-      100% calc(100% + var(--dip)),
-      0 calc(100% + var(--dip)),
-      0 100%,
-      -100vw 100%
-    );
-  }
-
   [data-lead-edge='left'] {
     display: none;
   }
 
   [data-lead-stage] {
     clip-path: polygon(
-      -100vw -100lvh,
-      calc(100% + 100vw) -100lvh,
-      calc(100% + 100vw) 100%,
+      -100% -100lvh,
+      200% -100lvh,
+      200% calc(100% + var(--shoulder)),
       100% 100%,
       66% calc(100% - var(--dip)),
       21% 100%,
-      -100vw 100%
+      -100% 100%
     );
   }
 
@@ -1596,7 +1619,7 @@ lead-showcase > [data-site-header] {
   }
 
   [data-lead-terminals] [data-lead-edge='right'] {
-    clip-path: polygon(100% 0, calc(100% + 100vw) 0, calc(100% + 100vw) 100%, 100% 100%);
+    clip-path: polygon(100% 2px, 200% 2px, 200% calc(100% + var(--shoulder)), 100% 100%);
   }
 
   [data-lead-terminals] section {
@@ -1607,10 +1630,6 @@ lead-showcase > [data-site-header] {
         ) -
         var(--left) - 40px
     );
-  }
-
-  [data-lead-edge='right'] {
-    clip-path: polygon(100% -100lvh, calc(100% + 100vw) -100lvh, calc(100% + 100vw) 100%, 100% 100%);
   }
 
   [data-lead-edge='top'] {
@@ -1670,7 +1689,8 @@ lead-showcase > [data-site-header] {
 
   [data-footer-edge='solid'] {
     clip-path: polygon(
-      -100vw 100%,
+      -100vw calc(100% - 1px),
+      66% calc(100% - 1px),
       66% 100%,
       2% 284%,
       -100vw 284%
@@ -1687,7 +1707,7 @@ lead-showcase > [data-site-header] {
   }
 
   [data-footer-edge='mark'] {
-    inset: calc(100% - 1em) auto auto calc(var(--track) - 16px);
+    inset: calc(100% - 1em - 1px) auto auto calc(var(--track) - 16px);
     width: 1em;
     height: 1em;
     clip-path: var(--glyphs);
@@ -2143,8 +2163,26 @@ pill-train {
 @media (width < 1180px) {
   [data-lead-stage] {
     --dip: 56px;
-    --notch: polygon(0 172px, 50% calc(172px + min(200px, 25vw)), 100% 172px, 100% 100%, 0 100%);
+    --drop: min(200px, 25vw);
+    --notch: polygon(0 172px, 50% calc(172px + var(--drop)), 100% 172px, 100% 100%, 0 100%);
     --notch-from: polygon(0 100%, 50% 100%, 100% 100%, 100% 100%, 0 100%);
+    --foot: calc(100% + var(--dip));
+    --rise: polygon(
+      -100% calc(172px - var(--drop) * 2),
+      0 172px,
+      100% 172px,
+      200% calc(172px - var(--drop) * 2),
+      200% var(--foot),
+      -100% var(--foot)
+    );
+    --rise-from: polygon(
+      -100% var(--foot),
+      0 var(--foot),
+      100% var(--foot),
+      200% var(--foot),
+      200% var(--foot),
+      -100% var(--foot)
+    );
     --screen: max(100svh, 640px);
     --pad: calc(var(--spacing) * 11);
     --gap: calc(var(--spacing) * 3);

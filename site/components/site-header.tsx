@@ -22,6 +22,8 @@ const NAV = [
 const ITEM =
   'rounded-sm px-3 text-sm leading-15 font-medium whitespace-nowrap text-soft-foreground underline decoration-transparent decoration-2 underline-offset-4 aria-[current=page]:text-foreground aria-[current=page]:decoration-primary'
 
+const HEADER_EDGES = ['glass', 'line'] as const
+
 export function SiteHeader({
   current,
   facts,
@@ -44,6 +46,11 @@ export function SiteHeader({
       data-fixed={fixed}
       class="sticky z-10 before:absolute before:inset-0 before:-z-1 before:border-b before:border-border before:bg-glass before:backdrop-blur-[14px] before:backdrop-saturate-130"
     >
+      {HEADER_EDGES.map((edge) => (
+        <i aria-hidden="true" data-header-edge={edge}>
+          <i />
+        </i>
+      ))}
       <div
         class={cn(
           'relative mx-auto flex min-h-15 flex-wrap items-stretch justify-between gap-x-4 header-menu:gap-x-2.5',

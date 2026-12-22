@@ -52,18 +52,26 @@ class DocsPage extends HTMLElement {
       const still = page.scrollHeight <= page.clientHeight
       const nav = this.querySelector<HTMLElement>('#docs-menu')
       this.#top = nav ? Number.parseFloat(getComputedStyle(nav).top) || 0 : 0
+      const room = this.#measure()
 
       if (back) back.hidden = still
-      this.#shorten()
+      this.#shorten(room)
     })
   }
 
-  #shorten = () => {
-    const bottom = this.querySelector('#content')?.getBoundingClientRect().bottom
+  #creep = () => {
+    const room = this.#measure()
 
-    if (bottom === undefined) return
-    const room = Math.min(window.innerHeight, Math.max(0, Math.floor(bottom - this.#top)))
+    if (room !== this.#room) requestAnimationFrame(() => this.#shorten(room))
+  }
 
+  #measure(): number {
+    const bottom = this.querySelector('#content')?.getBoundingClientRect().bottom ?? window.innerHeight
+
+    return Math.min(window.innerHeight, Math.max(0, Math.floor(bottom - this.#top)))
+  }
+
+  #shorten(room: number) {
     if (room === this.#room) return
     this.#room = room
 
@@ -261,7 +269,7 @@ class DocsPage extends HTMLElement {
     for (const kind of ['wheel', 'touchstart', 'keydown'])
       window.addEventListener(kind, this.#release, { passive: true })
     window.addEventListener('scroll', this.#scrolled, { passive: true })
-    window.addEventListener('scroll', this.#shorten, { capture: true, passive: true })
+    window.addEventListener('scroll', this.#creep, { capture: true, passive: true })
     window.addEventListener('resize', this.#fit, { passive: true })
     const main = this.querySelector('#content')
     this.#sized = new ResizeObserver(this.#fit)
@@ -281,7 +289,7 @@ class DocsPage extends HTMLElement {
 
     for (const kind of ['wheel', 'touchstart', 'keydown']) window.removeEventListener(kind, this.#release)
     window.removeEventListener('scroll', this.#scrolled)
-    window.removeEventListener('scroll', this.#shorten, { capture: true })
+    window.removeEventListener('scroll', this.#creep, { capture: true })
     this.#unpin()
     window.removeEventListener('resize', this.#fit)
     this.#sized?.disconnect()

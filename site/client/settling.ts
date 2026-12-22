@@ -260,32 +260,43 @@ export function settled() {
   running = false
   clear()
 
-  if (waiting.size > 0) whenIdle(() => rest(turn), IDLE_MS)
+  const mine = turn
+
+  if (waiting.size > 0) whenIdle(() => rest(mine), IDLE_MS)
 }
 
 export function wakeAll() {
   if (waiting.size > 0) rouse(waiting.keys())
 }
 
-function approach() {
-  if (waiting.size === 0) return
+function near(): HTMLElement[] {
   const sight = view(NEAR)
   const sights = new Map<Element, Box>()
 
-  const near = [...waiting].filter(([block, { list }]) => {
-    if (!list) return !beyond(block.getBoundingClientRect(), sight)
-    const inner = sights.get(list) ?? shared(sight, around(list.getBoundingClientRect(), NEAR))
-    sights.set(list, inner)
+  return [...waiting].flatMap(([block, { list }]) => {
+    const inner = list ? (sights.get(list) ?? shared(sight, around(list.getBoundingClientRect(), NEAR))) : sight
 
-    return !beyond(block.getBoundingClientRect(), inner)
+    if (list) sights.set(list, inner)
+
+    return beyond(block.getBoundingClientRect(), inner) ? [] : block
   })
-
-  if (near.length > 0) rouse(near.map(([block]) => block))
 }
 
-window.addEventListener('scroll', approach, { capture: true, passive: true })
+function approach() {
+  const blocks = waiting.size > 0 ? near() : []
 
-window.addEventListener('resize', approach)
+  if (blocks.length > 0) rouse(blocks)
+}
+
+function approaching() {
+  const blocks = waiting.size > 0 ? near() : []
+
+  if (blocks.length > 0) requestAnimationFrame(() => rouse(blocks))
+}
+
+window.addEventListener('scroll', approaching, { capture: true, passive: true })
+
+window.addEventListener('resize', approaching)
 
 window.addEventListener('popstate', wakeAll)
 

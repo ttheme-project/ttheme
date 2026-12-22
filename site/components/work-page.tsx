@@ -121,7 +121,7 @@ function Track({ theme, lead, lang }: { theme: Theme; lead: boolean; lang: strin
       <a
         href={palettePath(theme)}
         data-who={theme.character?.id ?? ''}
-        class="group/track grid min-h-15 grid-cols-[1.5rem_minmax(0,1fr)_minmax(7.5rem,18.75rem)_1.75rem] items-center gap-4 rounded-lg border-y border-transparent bg-clip-padding px-3 py-2 outline-none transition-[background-color,opacity] duration-150 hover:bg-muted focus-visible:inset-ring-2 focus-visible:inset-ring-ring data-dim:opacity-40 data-picked:bg-accent max-sm:grid-cols-[1.5rem_minmax(0,1fr)_4.5rem] max-sm:gap-3 max-sm:px-1.5"
+        class="group/track grid min-h-15 grid-cols-[1.5rem_minmax(9rem,1fr)_minmax(4.5rem,18.75rem)_1.75rem] items-center gap-4 rounded-lg border-y border-transparent bg-clip-padding px-3 py-2 outline-none transition-[background-color,opacity] duration-150 hover:bg-muted focus-visible:inset-ring-2 focus-visible:inset-ring-ring data-dim:opacity-40 data-picked:bg-accent max-sm:grid-cols-[1.5rem_minmax(0,1fr)_4.5rem] max-sm:gap-3 max-sm:px-1.5"
       >
         <PaletteMark colors={markColors(theme)} />
         <span class="grid min-w-0 gap-px">

@@ -315,6 +315,7 @@ const cards: Card[] = [
         'glass',
         'ghost',
         'secondary',
+        'forward',
         'destructive',
         'link',
       ]

@@ -476,12 +476,7 @@ function MarketShelf({ shelf, stacks, first }: { shelf: Shelf; stacks: Stack[]; 
               on
             </span>
           </Button>
-          <LinkButton
-            href={marketplacePath(shelf.id)}
-            variant="outline"
-            size="icon-round"
-            class="ml-1.5 transition-[background-color,border-color,color,translate] hover:border-primary hover:bg-primary hover:text-primary-foreground max-sm:ml-0 motion-safe:hover:translate-x-0.5"
-          >
+          <LinkButton href={marketplacePath(shelf.id)} variant="forward" size="icon-round" class="ml-1.5 max-sm:ml-0">
             <Icon node={ArrowRight} />
             <span class="sr-only">
               open{' '}

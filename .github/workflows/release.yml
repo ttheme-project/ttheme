@@ -134,7 +134,7 @@ jobs:
           [ -s notes.md ] || exit 0
           gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --notes-file notes.md --prerelease --verify-tag
           latest=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
-          gh release edit "$latest" --repo "$GITHUB_REPOSITORY" --title "$latest · canary ${GITHUB_REF_NAME#v}"
+          gh release edit "$latest" --repo "$GITHUB_REPOSITORY" --title "${latest#v} · ${GITHUB_REF_NAME#v}"
 
       - name: move stable to the release
         if: ${{ !contains(github.ref_name, '-canary.') }}

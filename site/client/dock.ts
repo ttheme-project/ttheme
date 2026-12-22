@@ -55,7 +55,7 @@ function dock(popup: HTMLElement, row: HTMLElement, tools: HTMLElement, tab: Spa
   popup.style.width = `${right - left}px`
 }
 
-function dockAll() {
+export function dockAll() {
   const row = document.querySelector<HTMLElement>('[data-header-row]')
   const tools = row?.querySelector<HTMLElement>('[data-tools]')
   const worn = tools?.querySelector<HTMLElement>('[data-tool="worn"]')

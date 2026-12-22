@@ -115,6 +115,7 @@ function TocName() {
 function DocsToc({ toc }: { toc: Heading[] }) {
   return (
     <aside
+      data-docs-toc
       aria-labelledby="docs-toc"
       class="sticky top-(--clearance) hidden max-h-[min(100dvh_-_var(--clearance)_-_--spacing(3),var(--docs-room,100dvh))] flex-col docs-toc:flex"
     >

@@ -105,7 +105,6 @@ function changes(state: unknown): boolean {
 }
 
 function swap(event: PageSwapEvent) {
-  delete document.documentElement.dataset.fading
   const { activation, viewTransition } = event
 
   if (!viewTransition || depart(event)) return

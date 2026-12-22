@@ -93,48 +93,24 @@ export function reducedMotion(): boolean {
   return matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-let fades = 0
+const FADE_EASING = 'cubic-bezier(0.3, 0.7, 0.2, 1)'
 
-let band: CSSStyleSheet | null = null
+export function ghostOf(node: HTMLElement): HTMLElement {
+  const ghost = node.cloneNode(true) as HTMLElement
 
-function clip(top: number, bottom: number) {
-  if (!band) {
-    band = new CSSStyleSheet()
-    document.adoptedStyleSheets = [...document.adoptedStyleSheets, band]
-  }
+  ghost.dataset.ghost = ''
+  ghost.setAttribute('aria-hidden', 'true')
+  ghost.style.position = 'absolute'
+  ghost.style.opacity = getComputedStyle(node).opacity
 
-  band.replaceSync(`::view-transition{clip-path:inset(${top}px 0 ${bottom}px)}`)
+  return ghost
 }
 
-export function fadeThrough(update: () => void) {
-  if (reducedMotion() || !('startViewTransition' in document)) {
-    update()
+export function fadeFrom(ghost: HTMLElement, next: HTMLElement) {
+  const gone = () => ghost.remove()
 
-    return
-  }
-
-  const height = window.innerHeight
-  let top = 0
-  let bottom = height
-
-  for (const sticky of document.querySelectorAll('[data-sticky]')) {
-    const box = sticky.getBoundingClientRect()
-
-    if (box.bottom <= height / 2) top = Math.max(top, box.bottom)
-    else if (box.top >= height / 2) bottom = Math.min(bottom, box.top)
-  }
-
-  clip(top, height - bottom)
-  const root = document.documentElement
-  const turn = ++fades
-
-  const done = () => {
-    if (turn === fades) delete root.dataset.fading
-  }
-
-  root.dataset.fading = ''
-  const transition = document.startViewTransition(update)
-
-  transition.ready.catch(() => {})
-  transition.finished.then(done, done)
+  for (const animation of next.getAnimations()) animation.cancel()
+  next.before(ghost)
+  next.animate({ opacity: [0, 1] }, { duration: 280, delay: 120, easing: FADE_EASING, fill: 'backwards' })
+  ghost.animate({ opacity: 0 }, { duration: 120, easing: FADE_EASING, fill: 'forwards' }).finished.then(gone, gone)
 }

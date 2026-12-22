@@ -15,7 +15,7 @@ const BOX = 'min-w-0 rounded-lg border bg-muted/65'
 const BAR = 'flex h-11 min-w-0 items-center gap-0.5 pr-1.5 pl-4'
 
 const LINE =
-  'min-w-0 flex-1 overflow-x-auto pr-6 font-mono text-code leading-snug whitespace-nowrap [scrollbar-width:none]'
+  'relative min-w-0 flex-1 overflow-x-auto pr-6 font-mono text-code leading-snug whitespace-nowrap [scrollbar-width:none]'
 
 export type Tabbed<V extends string> = {
   name: Choice

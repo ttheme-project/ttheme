@@ -10,7 +10,7 @@ import { type Start, typedDrop } from '../find/attach.ts'
 import { overlay } from '../help.ts'
 import { capped } from '../keycaps.ts'
 import { type Cell, CELL_QUERY, CellProbe, PIXEL_QUERY, PixelProbe } from '../keys.ts'
-import { contrastOf, hintOf } from '../parts.ts'
+import { buttonOf, contrastOf, hintOf } from '../parts.ts'
 import { Screen } from '../screen.ts'
 import { grounded, MARKS, painter, surfaceOf } from '../style.ts'
 import { ALT_SCREEN, HIDE_CURSOR, NO_WRAP, PASTES, pointing, within } from '../terminal.ts'
@@ -104,7 +104,7 @@ function drawFrame(e: Editing, cols: number, rows: number, color: boolean, look:
   const gate = `${failing === 0 ? MARKS.ok : MARKS.miss} ${contrastOf(failing)}`
   const shown = pictureCount(MARKS.pictures, e.pictures)
   const shelf = e.pictures > 0 ? p.dim(`${shown}   `) : ''
-  const reset = e.resettable() ? `${keyZone('R', p.dim(words.reset))}   ` : ''
+  const reset = e.resettable() ? `${keyZone('R', buttonOf(p, words.reset, 'idle'))}   ` : ''
   const state = `${e.dirty() ? `${p.warn(MARKS.on)} ${words.unsaved}   ` : ''}${reset}${shelf}${failing === 0 ? p.ok(gate) : p.dim(gate)}`
   const title = `${p.accent(MARKS.current)} ${p.bold(e.options.title)}  ${p.dim(e.options.name)}`
   const height = rows - 4

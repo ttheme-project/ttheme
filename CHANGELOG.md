@@ -7,6 +7,7 @@
 - `ttheme share` posts its link: a list under it opens a post that carries it on X, Bluesky, Threads or the fediverse in your browser, or print that post's address where no browser opens; the palettes' names head the link
 - `ttheme share` adds a screenshot to a post: opening one copies a picture of the palette in a terminal, in your terminal's font and over your picture for it, so pasting puts it in the post, or saves it in your Downloads folder where the clipboard cannot take a picture; **Copy the screenshot** at the end of the list copies it without opening a post
 - Buttons and choices match across Preview, the palette editor and Browse: Preview's EDIT buttons and the editor's Apply and Reset sit on the same gray as other buttons, so Apply no longer looks selected and Reset no longer looks disabled, **← Back** in Browse's search is a button too, the editor's Color / Relations, Scope and Hex / OKLCH choices slide like the tabs, and `ttheme unpin` bolds its keys
+- The palette editor's Scope choices wrap onto a second row in a narrow window instead of being cut off, and below 140 columns its picture button reads **Picture**, or **▣** with the count, so the buttons stay on one row
 
 ## 1.2.138
 

@@ -88,7 +88,11 @@ export function resetButton(): string {
   return 'Reset'
 }
 
-export function pictureButton(mark: string, count: number): string {
+export function pictureButton(mark: string, count: number, tight = false): string {
+  if (tight) {
+    return count > 0 ? `${mark} ${count}` : 'Picture'
+  }
+
   return `${mark} ${count > 0 ? `${count} ` : ''}Picture`
 }
 

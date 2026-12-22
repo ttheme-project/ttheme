@@ -6,6 +6,7 @@ import { need } from '../../core/need.ts'
 import type { Colors } from '../../core/seeds.ts'
 import { BASE, type Check, type Format, gatedOf, ruleSlots, slotAbbr, slotChecks } from '../../core/slots.ts'
 import { cells } from '../../core/text.ts'
+import { editorWords } from '../../messages/tui/editor-screen.ts'
 import {
   fixHintFollow,
   fixHintMove,
@@ -345,6 +346,16 @@ export function editorTips(p: Paint, e: Editing): Tip[] {
     tip('[ ]', (spot) => spot?.kind === 'version' && spot.index === version),
     tip('shift+←→', (spot) => spot?.kind === 'scene' && spot.scene === last),
   ]
+}
+
+export const VIEWS = ['slot', 'relations'] as const
+
+export function viewLabels(): string[] {
+  return [editorWords.color, editorWords.relations]
+}
+
+export function viewSpan(view: (typeof VIEWS)[number]): Span {
+  return spanOf(viewLabels(), VIEWS.indexOf(view))
 }
 
 export function quitSpan(focus: QuitAnswer): Span {

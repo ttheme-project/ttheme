@@ -17,7 +17,7 @@ import { heldIndex, searchIndex } from './search-index'
 import type { OpenChange } from './ui/change'
 import { hide as hideDialog } from './ui/dialog'
 import { hide, show } from './ui/popover'
-import { fallback, recall } from './wear'
+import { chosen } from './wear'
 
 const OPEN_MS = 50
 
@@ -257,7 +257,9 @@ class SiteMenus extends HTMLElement {
   }
 
   #back = (event: PageTransitionEvent) => {
-    if (event.persisted) drawerOf()?.close()
+    if (!event.persisted) return
+    drawerOf()?.close()
+    this.#inUse(chosen())
   }
 
   connectedCallback() {
@@ -277,7 +279,7 @@ class SiteMenus extends HTMLElement {
       popup.addEventListener('pointerleave', this.#leave)
     }
 
-    this.#inUse(recall() ?? fallback())
+    this.#inUse(chosen())
     this.#drafts()
   }
 
@@ -467,7 +469,7 @@ class SiteMenus extends HTMLElement {
     afterPaint(() =>
       searchIndex().then(
         () => {
-          if ((recall() ?? fallback())?.work?.id === id) this.#inUse(recall() ?? fallback())
+          if (chosen()?.work?.id === id) this.#inUse(chosen())
         },
         () => undefined,
       ),

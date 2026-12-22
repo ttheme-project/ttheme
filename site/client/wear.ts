@@ -74,7 +74,7 @@ function isTheme(value: unknown): value is Theme {
 
 let fallen: Theme | null = null
 
-export function fallback(): Theme | null {
+function fallback(): Theme | null {
   if (fallen) return fallen
 
   try {
@@ -97,6 +97,10 @@ export function recall(): Theme | null {
   } catch {
     return null
   }
+}
+
+export function chosen(): Theme | null {
+  return recall() ?? fallback()
 }
 
 export function remember(theme: Theme) {
@@ -306,15 +310,17 @@ export function onMode(listener: (mode: Mode) => void): () => void {
   return () => document.removeEventListener(MODE_EVENT, handle)
 }
 
-function follow() {
-  const next = mode()
-  root.dataset.setting = setting()
-
-  if (root.dataset.mode === next) return
-  const theme = recall() ?? fallback()
-  const event = new CustomEvent<Mode>(MODE_EVENT, { detail: next, cancelable: true })
+function dress() {
+  const theme = chosen()
+  const event = new CustomEvent<Mode>(MODE_EVENT, { detail: mode(), cancelable: true })
 
   if (document.dispatchEvent(event) && theme) show(theme)
+}
+
+function follow() {
+  root.dataset.setting = setting()
+
+  if (root.dataset.mode !== mode()) dress()
 }
 
 export function choosing(next: Setting) {
@@ -326,5 +332,8 @@ export function choosing(next: Setting) {
 watch(follow)
 
 window.addEventListener('pageshow', (event) => {
-  if (event.persisted) follow()
+  if (!event.persisted) return
+  root.dataset.setting = setting()
+
+  if (root.dataset.mode !== mode() || chosen()?.name !== current()) dress()
 })

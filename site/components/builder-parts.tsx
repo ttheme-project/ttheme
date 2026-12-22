@@ -123,7 +123,7 @@ export function BuilderBar({
   link: string | null
 }) {
   return (
-    <WorkspaceBar data-bar class="relative z-10 [grid-area:bar] max-[760px]:flex-wrap max-[760px]:py-3">
+    <WorkspaceBar data-bar class="relative z-6 [grid-area:bar] max-[760px]:flex-wrap max-[760px]:py-3">
       <h1 class="sr-only">palette builder</h1>
       <WorkspaceTitle>
         <TitleLine>

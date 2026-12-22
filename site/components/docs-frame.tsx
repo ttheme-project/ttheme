@@ -287,7 +287,7 @@ export function DocsFrame({
           </main>
           {toc.length > 0 ? <DocsToc toc={toc} /> : null}
         </docs-page>
-        <div class="pointer-events-none sticky bottom-5 z-40 h-7">
+        <div class="pointer-events-none sticky bottom-5 z-1 h-7">
           <LinkButton
             href="#top"
             variant="glass"

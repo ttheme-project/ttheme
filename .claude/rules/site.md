@@ -87,6 +87,7 @@ paths:
 - The bar and its line are one element across the whole header (`nav-notch`): two that meet show the joint while they fade.
 - A popover or dialog inside the header sets those four back to 1, or each frame of the bar restyles everything it holds.
 - What belongs to the page passes under the header: a part that scrolls keeps its `z-index` below the header's 10, and `place()` keeps a `Popover` with `align` under the header's foot, then cuts it along the line's own steps once its anchor scrolls under. A `note` is never cut by the window either: with room on neither side it lies over its anchor and lets the pointer through.
+- The last popover shown lies on top, so one that opens by itself, as the tour's tip does, waits while a docked panel or a dialog is open.
 - What the open header lies on keeps its text readable: from 1180px up the landing's tools take `--bg` over the color field and the palette's tab turns over, since its own color is the field's, and `--veil` over a work's picture holds 4.5:1 on the pictures it was measured on.
 - The line, its step and the palette's tab are drawn over the row's own layout, right before any script runs: script only moves them.
 - The palette's tab stands on the header's foot, and everything else in the row on its middle.

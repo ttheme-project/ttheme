@@ -49,11 +49,13 @@ export function panelMasks(art: Art, cell: Cell, width: number, height: number):
   const track = { x: tabs.x, y: tabs.y + inset, w: art.tabs.cols * cell.w, h: cell.h - 2 * inset }
   const segment = Math.floor(art.tabs.cols / art.tabs.count) * cell.w
   const pad = Math.max(1, Math.round(inset / 2))
+  const last = track.w - (art.tabs.count - 1) * segment
+  const grown = Math.max(0, art.tabs.active - (art.tabs.count - 2))
 
   const active = {
     x: track.x + art.tabs.active * segment + pad,
     y: track.y + pad,
-    w: (art.tabs.active === art.tabs.count - 1 ? track.w - art.tabs.active * segment : segment) - 2 * pad,
+    w: segment + (last - segment) * grown - 2 * pad,
     h: track.h - 2 * pad,
   }
 

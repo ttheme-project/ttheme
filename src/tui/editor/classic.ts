@@ -27,9 +27,12 @@ import {
   slotMarks,
   spot,
   used,
+  viewLabels,
+  VIEWS,
+  viewSpan,
 } from './paint.ts'
 import { moved, type Plotted, relations } from './relations.ts'
-import { CHANNELS, SCOPES } from './tuning.ts'
+import { CHANNELS, type Scope, SCOPES } from './tuning.ts'
 import type { Modal } from './types.ts'
 
 const SEED_BAR = 11
@@ -57,21 +60,54 @@ function channelLines(p: Paint, e: Editing, at: Oklch, barWidth: number): string
   })
 }
 
-function scopeLines(p: Paint, e: Editing): string[] {
+function scopeRows(p: Paint, room: number): Scope[][] {
+  const gap = p.color ? 0 : 1
+  const rows: Scope[][] = []
+  let taken = Number.POSITIVE_INFINITY
+
+  for (const scope of SCOPES) {
+    const wide = scope.length + 2
+
+    if (taken + gap + wide > room) {
+      rows.push([scope])
+      taken = wide
+    } else {
+      rows.at(-1)?.push(scope)
+      taken += gap + wide
+    }
+  }
+
+  return rows
+}
+
+function scopeLines(p: Paint, e: Editing, width: number): string[] {
   if (e.mode !== 'tune' || e.slot() < BASE.length) {
     return []
   }
 
   const at = SCOPES.indexOf(e.scope)
+  const thumb = e.slides.thumb('scope', spanOf(SCOPES, at))
+  const beside = scopeRows(p, width - cells(words.scope) - 2)
+  const rows = beside.length === 1 ? beside : scopeRows(p, width)
+  let first = 0
+  let left = 0
 
-  const items = trackOf(p, SCOPES, at, {
-    thumb: e.slides.thumb('scope', spanOf(SCOPES, at)),
-    zone: (i, text) => spot({ kind: 'scope', scope: SCOPES[i] ?? e.scope }, text),
+  const tracks = rows.map((row) => {
+    const track = trackOf(p, row, at - first, {
+      thumb: { x: thumb.x - left, w: thumb.w },
+      zone: (i, text) => spot({ kind: 'scope', scope: row[i] ?? e.scope }, text),
+    })
+
+    first += row.length
+    left += row.reduce((sum, scope) => sum + scope.length + 2, 0)
+
+    return track
   })
 
-  const n = e.scoped().length
+  const label = p.dim(words.scope)
+  const note = p.dim(scopeNote(e.scoped().length))
 
-  return [`${p.dim(words.scope)}  ${items}`, p.dim(scopeNote(n))]
+  return beside.length === 1 ? [`${label}  ${tracks.join('')}`, note] : [label, ...tracks, note]
 }
 
 const SEED_SHOWS: Record<keyof Seeds, (c: Colors) => Hex> = {
@@ -219,13 +255,11 @@ function sample(p: Paint, c: Colors, width: number, room: number, scene: number,
 }
 
 function viewTabs(p: Paint, e: Editing, width: number): string {
-  const views: Editing['view'][] = ['slot', 'relations']
-  const labels = [words.color, words.relations]
-  const at = views.indexOf(e.view)
+  const at = VIEWS.indexOf(e.view)
 
-  const tabs = trackOf(p, labels, at, {
-    thumb: e.slides.thumb('view', spanOf(labels, at)),
-    zone: (i, text) => spot({ kind: 'view', view: views[i] ?? e.view }, text),
+  const tabs = trackOf(p, viewLabels(), at, {
+    thumb: e.slides.thumb('view', viewSpan(e.view)),
+    zone: (i, text) => spot({ kind: 'view', view: VIEWS[i] ?? e.view }, text),
   })
 
   return spread(tabs, '', width)
@@ -257,7 +291,7 @@ export function detailPane(p: Paint, e: Editing, width: number, height: number, 
     lines.push(`${block}${e.changed(slot) ? baseButton(p, e, room, value) : p.dim(e.based())}`)
   }
 
-  lines.push('', ...channelLines(p, e, at, barWidth), contrastLine(p, e, barWidth), ...scopeLines(p, e))
+  lines.push('', ...channelLines(p, e, at, barWidth), contrastLine(p, e, barWidth), ...scopeLines(p, e, width))
 
   if (e.view === 'relations') {
     lines.push('')

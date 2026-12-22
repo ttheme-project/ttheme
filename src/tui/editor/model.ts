@@ -42,6 +42,7 @@ import { Slides } from '../track.ts'
 import { Dialogs, NAME_CHAR } from './dialogs.ts'
 import { History, keptOf, same } from './history.ts'
 import { Inspector, UNBUILT } from './inspect.ts'
+import { viewSpan } from './paint.ts'
 import { Swatches } from './swatches.ts'
 import { editorLegend, editorTopics } from './topics.ts'
 import { alongside, clamp, FAST, type Scope, Tuner } from './tuning.ts'
@@ -600,10 +601,15 @@ export class PaletteEditor {
       return false
     }
 
-    this.view = this.view === 'slot' ? 'relations' : 'slot'
+    this.turnTo(this.view === 'slot' ? 'relations' : 'slot')
     this.inspect = undefined
 
     return true
+  }
+
+  private turnTo(view: PaletteEditor['view']): void {
+    this.slides.seed('view', viewSpan(this.view))
+    this.view = view
   }
 
   private seedNudge(key: string): void {
@@ -1058,7 +1064,7 @@ export class PaletteEditor {
 
   viewTo(view: PaletteEditor['view']): void {
     if (!this.modal && this.mode !== 'seeds') {
-      this.view = view
+      this.turnTo(view)
     }
   }
 

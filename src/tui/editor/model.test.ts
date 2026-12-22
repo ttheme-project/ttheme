@@ -314,6 +314,16 @@ test('the footer keeps enter and s at 80 columns, and names the tune', () => {
   assert.match(renderEditor(press(e, 'tab'), 80, 24, false).at(-1) ?? '', /^\[EDIT \(TUNE\)\] /)
 })
 
+test('Reset joining the buttons under Colors leaves them on one row', () => {
+  const exports = { code: () => '', toml: () => '', command: '' }
+  const e = editor({ find: async () => ({ count: 1 }), exports })
+  const row = () => renderEditor(e, 100, 40, false).findIndex((line) => /^│.*\bExport\b/.test(line))
+  const before = row()
+  press(e, 'tab', '9', 'enter')
+  assert.equal(row(), before)
+  assert.ok(renderEditor(e, 100, 40, false).some((line) => /^│.*\bApply\b.*\bReset\b.*\bExport\b/.test(line)))
+})
+
 test('Apply and Reset sit in the Colors panel, and the top bar gives up the count, then the word, then the title', () => {
   const e = press(editor({ name: 'kai@dust/a-rather-long-palette-name' }), 'tab', '9', 'enter')
   const shown = (cols: number) => renderEditor(e, cols, 40, false)
@@ -398,6 +408,11 @@ test('◐ moves lightness until the ratio changes: home goes to the floor, a dig
   press(e, 'end')
   assert.match(e.notice ?? '', /stops at/)
   assert.match(screen(e), /▸◐/)
+})
+
+test('a narrow window still shows which scope is chosen', () => {
+  const e = press(editor({ colors: drifted }), ...RED, 'tab', 'a', 'a', 'a')
+  assert.match(screen(e, 80, 30), /\[accents\]/)
 })
 
 test('a scope moves every slot in it by the same step, and esc puts them all back', () => {

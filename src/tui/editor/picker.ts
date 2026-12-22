@@ -301,6 +301,8 @@ function artOf(
   const along = (ratio: number) => Math.log(Math.max(1, ratio)) / Math.log(21)
   const floor = e.partner().floor
   const origin = e.origin()
+  const chosen = FORMATS.findIndex(([, format]) => format === e.format)
+  const segment = Math.max(1, Math.floor(popup.tabs.cols / FORMATS.length))
 
   return {
     panel: { row, col, cols: popup.plane.cols + 2, rows: height },
@@ -316,7 +318,11 @@ function artOf(
       color: hex,
       lit: e.channel === CONTRAST,
     },
-    tabs: { ...box(popup.tabs), active: FORMATS.findIndex(([, format]) => format === e.format), count: FORMATS.length },
+    tabs: {
+      ...box(popup.tabs),
+      active: e.slides.knob('format', chosen * segment) / segment,
+      count: FORMATS.length,
+    },
     field: box(popup.field),
     divider: popup.divider === undefined ? undefined : row + popup.divider,
     origin: origin && { ...origin.lch, color: origin.hex, at: along(origin.ratio) },

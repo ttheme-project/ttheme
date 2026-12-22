@@ -25,34 +25,24 @@ import { editorBoxTopics } from './topics.ts'
 
 const GATE_LEAST = 5
 
-function actionRows(e: Editing, p: Paint, room: number): string[] {
+function actionsRow(e: Editing, p: Paint, room: number): string {
   const pictures = e.options.find || e.pictures > 0
 
   const button = (key: string, label: string, on: boolean) => keyZone(key, buttonOf(p, label, on ? 'focus' : 'idle'))
 
-  const buttons = [
-    button('s', applyButton(), false),
-    e.resettable() ? button('R', resetButton(), false) : '',
-    pictures
-      ? button('b', pictureButton(MARKS.pictures, e.pictures), e.pic && (e.pictures > 0 || !!e.options.find))
-      : '',
-    e.options.exports ? button('x', exportButton(), e.modal?.kind === 'menu' && e.modal.menu === 'export') : '',
-  ].filter(Boolean)
+  const row = (tight: boolean, reset: boolean) =>
+    ` ${[
+      button('s', applyButton(), false),
+      reset ? button('R', resetButton(), false) : '',
+      pictures
+        ? button('b', pictureButton(MARKS.pictures, e.pictures, tight), e.pic && (e.pictures > 0 || !!e.options.find))
+        : '',
+      e.options.exports ? button('x', exportButton(), e.modal?.kind === 'menu' && e.modal.menu === 'export') : '',
+    ]
+      .filter(Boolean)
+      .join(tight ? ' ' : SEP)}`
 
-  const rows: string[] = []
-
-  for (const one of buttons) {
-    const last = rows.at(-1)
-    const joined = last === undefined ? undefined : `${last}${SEP}${one}`
-
-    if (joined !== undefined && cells(joined) <= room) {
-      rows[rows.length - 1] = joined
-    } else {
-      rows.push(` ${one}`)
-    }
-  }
-
-  return rows
+  return row(cells(row(false, true)) > room, e.resettable())
 }
 
 export function sidebar(e: Editing, p: Paint, c: Colors, side: number, height: number) {
@@ -98,9 +88,8 @@ export function sidebar(e: Editing, p: Paint, c: Colors, side: number, height: n
   }
 
   rows.push(p.dim(boxEdge(width, rows.length > 0 ? 'mid' : 'top', [[2, actionsTitle()]])))
-  rows.push(...actionRows(e, p, width - 2).map((line) => boxed(p, line, width)))
-  const actions = rows.length - 1
-  rows.push(p.dim(boxEdge(width, 'bottom')))
+  const actions = rows.length
+  rows.push(boxed(p, actionsRow(e, p, width - 2), width), p.dim(boxEdge(width, 'bottom')))
 
   const keys = keysBox(p, editorBoxTopics(e), width, true)
   const help = body - rows.length - keys.length >= GATE_LEAST ? keys : []

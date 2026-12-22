@@ -18,6 +18,8 @@ const DOCKED = '[data-slot="popover"][data-dock]'
 
 type Span = readonly [left: number, right: number]
 
+const popups = document.querySelectorAll<HTMLElement>(DOCKED)
+
 let following = 0
 
 const px = (value: string) => Number.parseFloat(value) || 0
@@ -56,16 +58,16 @@ function dock(popup: HTMLElement, row: HTMLElement, tools: HTMLElement, tab: Spa
 }
 
 export function dockAll() {
+  const shown = [...popups].filter((popup) => popup.getClientRects().length > 0)
   const row = document.querySelector<HTMLElement>('[data-header-row]')
   const tools = row?.querySelector<HTMLElement>('[data-tools]')
   const worn = tools?.querySelector<HTMLElement>('[data-tool="worn"]')
 
-  if (!row || !tools || !worn) return
+  if (shown.length === 0 || !row || !tools || !worn) return
   const { left } = tools.getBoundingClientRect()
   const tab: Span = [left, left + px(getComputedStyle(worn).width)]
 
-  for (const popup of document.querySelectorAll<HTMLElement>(DOCKED))
-    if (popup.getClientRects().length > 0) dock(popup, row, tools, tab)
+  for (const popup of shown) dock(popup, row, tools, tab)
 }
 
 function follow() {
@@ -83,6 +85,12 @@ const tools = document.querySelector('[data-tools]')
 
 if (tools) new ResizeObserver(dockAll).observe(tools)
 
-window.addEventListener('scroll', follow, { capture: true, passive: true })
+window.addEventListener(
+  'scroll',
+  () => {
+    if ([...popups].some((popup) => popup.matches(':popover-open'))) follow()
+  },
+  { capture: true, passive: true },
+)
 
 window.addEventListener('resize', follow)

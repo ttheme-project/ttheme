@@ -29,6 +29,8 @@ const waits = new WeakMap<Element, number>()
 
 const hovered = new WeakSet<Element>()
 
+const opened = new Set<HTMLElement>()
+
 function isPopup(target: EventTarget | null): target is HTMLElement {
   return target instanceof HTMLElement && target.matches('[data-slot="popover"]')
 }
@@ -84,15 +86,17 @@ export function show(popup: HTMLElement, reason: Reason) {
   cause = before
 }
 
-function place(popup: HTMLElement) {
+function placing(popup: HTMLElement): (() => void) | null {
   const align = popup.dataset.align
   const anchor = anchorOf(popup)
 
-  if (!align || !anchor) return
+  if (!align || !anchor) return null
 
   if (!asked.has(popup)) asked.set(popup, popup.dataset.side ?? 'bottom')
   const spot = anchor.getBoundingClientRect()
-  popup.style.setProperty('--anchor-width', `${spot.width}px`)
+  const across = `${spot.width}px`
+
+  if (popup.style.getPropertyValue('--anchor-width') !== across) popup.style.setProperty('--anchor-width', across)
   const width = popup.offsetWidth
   const height = popup.offsetHeight
   const gap = Number(popup.dataset.offset ?? GAP)
@@ -110,18 +114,31 @@ function place(popup: HTMLElement) {
   const lowest = popup.dataset.variant === 'note' ? Math.max(roof, floor - height) : Number.POSITIVE_INFINITY
   const top = up ? Math.max(roof, spot.top - gap - height) : Math.min(spot.bottom + gap, lowest)
   const label = document.querySelector(LABEL)?.getBoundingClientRect()
-  popup.dataset.side = up ? 'top' : 'bottom'
-  popup.toggleAttribute('data-over', top < spot.bottom && top + height > spot.top)
-  popup.toggleAttribute('data-under', top < foot)
-  popup.style.top = `${top}px`
-  popup.style.left = `${left}px`
-  popup.style.setProperty('--under', `${foot - top}px`)
-  popup.style.setProperty('--label-from', `${(label?.left || -EDGE) - left}px`)
-  popup.style.setProperty('--label-to', `${(label?.right || -EDGE) - left}px`)
-  popup.style.setProperty(
-    '--transform-origin',
-    `${Math.max(0, Math.min(spot.left + spot.width / 2 - left, width))}px ${up ? '100%' : '0'}`,
-  )
+
+  return () => {
+    popup.dataset.side = up ? 'top' : 'bottom'
+    popup.toggleAttribute('data-over', top < spot.bottom && top + height > spot.top)
+    popup.toggleAttribute('data-under', top < foot)
+    popup.style.top = `${top}px`
+    popup.style.left = `${left}px`
+    popup.style.setProperty('--under', `${foot - top}px`)
+    popup.style.setProperty('--label-from', `${(label?.left || -EDGE) - left}px`)
+    popup.style.setProperty('--label-to', `${(label?.right || -EDGE) - left}px`)
+    popup.style.setProperty(
+      '--transform-origin',
+      `${Math.max(0, Math.min(spot.left + spot.width / 2 - left, width))}px ${up ? '100%' : '0'}`,
+    )
+  }
+}
+
+function place(popup: HTMLElement) {
+  placing(popup)?.()
+}
+
+function placings(): (() => void)[] {
+  for (const popup of opened) if (!popup.matches(':popover-open')) opened.delete(popup)
+
+  return [...opened].flatMap((popup) => placing(popup) ?? [])
 }
 
 function follow() {
@@ -130,9 +147,17 @@ function follow() {
   following = requestAnimationFrame(() => {
     following = 0
 
-    for (const popup of document.querySelectorAll<HTMLElement>('[data-slot="popover"][data-align]:popover-open'))
-      place(popup)
+    for (const put of placings()) put()
   })
+}
+
+function scrolled() {
+  const moves = placings()
+
+  if (moves.length > 0)
+    requestAnimationFrame(() => {
+      for (const put of moves) put()
+    })
 }
 
 document.addEventListener(
@@ -239,6 +264,7 @@ document.addEventListener(
     const trigger = reason === 'trigger-press' ? (anchors.get(popup) ?? null) : null
 
     if (!opening) {
+      opened.delete(popup)
       hovered.delete(popup)
       emit(popup, 'openchange', { open: false, reason, trigger }, false)
       mark(popup, false)
@@ -262,6 +288,7 @@ document.addEventListener(
       return
     }
 
+    opened.add(popup)
     mark(popup, true)
   },
   true,
@@ -278,7 +305,7 @@ document.addEventListener('focusout', (event) => {
 })
 
 window.addEventListener('resize', () => {
-  for (const popup of document.querySelectorAll<HTMLElement>('[data-slot="popover"]:popover-open')) {
+  for (const popup of opened) {
     const all = invokers(popup)
 
     if (all.length > 0 && !all.some(shown)) hide(popup, 'window-resize')
@@ -287,4 +314,4 @@ window.addEventListener('resize', () => {
   follow()
 })
 
-window.addEventListener('scroll', follow, { capture: true, passive: true })
+window.addEventListener('scroll', scrolled, { capture: true, passive: true })

@@ -37,6 +37,10 @@ class DocsPage extends HTMLElement {
 
   #frame = 0
 
+  #top = 0
+
+  #room = -1
+
   #sized: ResizeObserver | null = null
 
   #fit = () => {
@@ -45,20 +49,26 @@ class DocsPage extends HTMLElement {
       this.#frame = 0
       const back = this.parentElement?.querySelector<HTMLElement>('[data-to-top]')
       const page = document.documentElement
-      const nav = this.querySelector<HTMLElement>('#docs-menu')
-      const main = this.querySelector<HTMLElement>('#content')
       const still = page.scrollHeight <= page.clientHeight
-      const top = nav ? Number.parseFloat(getComputedStyle(nav).top) || 0 : 0
-      const bottom = main?.getBoundingClientRect().bottom
+      const nav = this.querySelector<HTMLElement>('#docs-menu')
+      this.#top = nav ? Number.parseFloat(getComputedStyle(nav).top) || 0 : 0
 
       if (back) back.hidden = still
-
-      if (!nav || bottom === undefined) return
-      const room = `${Math.min(window.innerHeight, Math.max(0, Math.floor(bottom - top)))}px`
-
-      for (const column of [nav, this.querySelector<HTMLElement>('[data-docs-toc]')])
-        column?.style.setProperty('--docs-room', room)
+      this.#shorten()
     })
+  }
+
+  #shorten = () => {
+    const bottom = this.querySelector('#content')?.getBoundingClientRect().bottom
+
+    if (bottom === undefined) return
+    const room = Math.min(window.innerHeight, Math.max(0, Math.floor(bottom - this.#top)))
+
+    if (room === this.#room) return
+    this.#room = room
+
+    for (const column of this.querySelectorAll<HTMLElement>('#docs-menu, [data-docs-toc]'))
+      column.style.setProperty('--docs-room', `${room}px`)
   }
 
   #input = (event: Event) => {
@@ -251,7 +261,7 @@ class DocsPage extends HTMLElement {
     for (const kind of ['wheel', 'touchstart', 'keydown'])
       window.addEventListener(kind, this.#release, { passive: true })
     window.addEventListener('scroll', this.#scrolled, { passive: true })
-    window.addEventListener('scroll', this.#fit, { passive: true })
+    window.addEventListener('scroll', this.#shorten, { capture: true, passive: true })
     window.addEventListener('resize', this.#fit, { passive: true })
     const main = this.querySelector('#content')
     this.#sized = new ResizeObserver(this.#fit)
@@ -271,7 +281,7 @@ class DocsPage extends HTMLElement {
 
     for (const kind of ['wheel', 'touchstart', 'keydown']) window.removeEventListener(kind, this.#release)
     window.removeEventListener('scroll', this.#scrolled)
-    window.removeEventListener('scroll', this.#fit)
+    window.removeEventListener('scroll', this.#shorten, { capture: true })
     this.#unpin()
     window.removeEventListener('resize', this.#fit)
     this.#sized?.disconnect()

@@ -68,7 +68,10 @@ function move() {
   if (from.open !== to.open) widen(tools, from.all, to.all)
   const field = to.open && !from.open ? part('[data-search-field]') : null
 
-  if (field) moves.push(field.animate({ translate: [`${from.worn - to.worn}px 0`, '0 0'], opacity: [0, 1] }, STRETCH))
+  const seen = Math.abs(from.all - to.all) < 1 ? 1 : 0
+
+  if (field)
+    moves.push(field.animate({ translate: [`${from.worn - to.worn}px 0`, '0 0'], opacity: [seen, 1] }, STRETCH))
   settle(tools)
 }
 

@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 
 @custom-variant app (@media (width >= 900px) and (height >= 600px));
+@custom-variant header-wide (@container site-header (width >= 980px));
 @custom-variant header-snug (@container site-header (width < 940px));
 @custom-variant header-plain (@container site-header (width < 900px));
 @custom-variant header-lean (@container site-header (width < 664px) or (740px <= width < 872px));
@@ -1026,6 +1027,29 @@ nav-notch[data-live][data-rest] > [data-nav-tick] {
   right: calc(var(--tab) * 0.82);
   left: calc(var(--stub) + var(--lift) + 12px + var(--tab) * 0.72);
   display: flex;
+}
+
+@container site-header (width >= 980px) {
+  [data-tools] {
+    width: 480px;
+  }
+
+  [data-find-hint] {
+    justify-content: flex-start;
+    padding-inline: calc(var(--tab) * 0.72 + var(--lap)) calc(var(--tab) * 0.82);
+    transition: none;
+    container: find-hint / inline-size;
+  }
+
+  [data-find-hint] > kbd {
+    margin-left: auto;
+  }
+}
+
+@container find-hint (width < 200px) {
+  [data-find-rest] {
+    display: none;
+  }
 }
 
 @container site-header (width < 900px) {

@@ -19,7 +19,7 @@ function sectionsOf(page: DocPage): DocPage['toc'] {
 
 function TakeAway({ path, markdown }: { path: string; markdown: string }) {
   return (
-    <div class="flex flex-wrap gap-1.5">
+    <div data-take-away class="flex flex-wrap gap-1.5">
       <CopyButton text={markdown} icon={Copy}>
         Copy Page as Markdown
       </CopyButton>
@@ -135,7 +135,7 @@ function SettingsBody() {
             </HeadingAnchor>
           </h2>
           {group.settings.map((setting) => (
-            <section data-entry>
+            <section data-entry="setting">
               <h3 id={setting.id}>
                 <HeadingAnchor id={setting.id}>
                   <code translate="no" safe>

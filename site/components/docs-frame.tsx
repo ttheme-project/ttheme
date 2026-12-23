@@ -30,7 +30,7 @@ function DocsNav({ path }: { path: string }) {
         <nav
           {...props}
           aria-label="docs"
-          class={`${GLASS} top-31.5 left-5 m-0 max-h-[calc(100dvh-10rem)] w-72 max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-xl text-foreground shadow-lg inset-auto open:flex docs-side:sticky docs-side:top-(--clearance) docs-side:flex docs-side:max-h-[min(100dvh_-_var(--clearance)_-_--spacing(3),var(--docs-room,100dvh))] docs-side:w-auto docs-side:self-start docs-side:rounded-none docs-side:border-0 docs-side:bg-transparent docs-side:shadow-none docs-side:backdrop-filter-none`}
+          class={`${GLASS} top-31.5 left-5 m-0 max-h-[calc(100dvh-10rem)] w-72 max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-xl text-foreground shadow-lg inset-auto open:flex docs-side:sticky docs-side:top-(--header) docs-side:flex docs-side:max-h-[min(100dvh_-_var(--header),var(--docs-room,100dvh))] docs-side:w-auto docs-side:pt-4 docs-side:self-start docs-side:rounded-none docs-side:border-0 docs-side:bg-transparent docs-side:shadow-none docs-side:backdrop-filter-none`}
         />
       )}
     >
@@ -46,7 +46,7 @@ function DocsNav({ path }: { path: string }) {
       <ScrollArea corners="bottom" class="flex-1">
         <div
           data-docs-list
-          class="grid min-h-0 flex-1 content-start gap-1 overflow-y-auto overscroll-contain scrollbar-gutter-stable px-3 pb-3 docs-side:pl-0"
+          class="grid min-h-0 flex-1 content-start gap-1 overflow-y-auto overscroll-contain scrollbar-gutter-stable px-3 pb-3 docs-side:overscroll-auto docs-side:pl-0"
         >
           <ul data-group class="mt-2.5 grid">
             <li data-terms={termsOf(DOCS_HOME.title, DOCS_HOME.title, DOCS_HOME.toc)}>
@@ -119,7 +119,7 @@ function DocsToc({ toc }: { toc: Heading[] }) {
     <aside
       data-docs-toc
       aria-labelledby="docs-toc"
-      class="sticky top-(--clearance) hidden max-h-[min(100dvh_-_var(--clearance)_-_--spacing(3),var(--docs-room,100dvh))] flex-col docs-toc:flex"
+      class="sticky top-(--header) hidden max-h-[min(100dvh_-_var(--header),var(--docs-room,100dvh))] flex-col pt-4 docs-toc:flex"
     >
       <ScrollArea class="flex-1">
         <div class="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto scrollbar-gutter-stable pt-3 pl-3">
@@ -202,18 +202,28 @@ function Step({ link, rel }: { link: DocLink; rel: 'prev' | 'next' }) {
       href={link.path}
       rel={rel}
       data-rel={rel}
-      class="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-foreground transition-colors hover:border-input hover:bg-muted data-[rel=next]:col-start-2 data-[rel=next]:justify-end data-[rel=next]:text-right"
+      class="group/step flex items-center gap-3 rounded-sm py-1 transition-colors outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring data-[rel=next]:col-start-2 data-[rel=next]:justify-end data-[rel=next]:text-right"
     >
-      {rel === 'prev' ? <Icon node={ChevronLeft} class="size-4 flex-none text-muted-foreground" /> : null}
+      {rel === 'prev' ? (
+        <Icon
+          node={ChevronLeft}
+          class="size-4.5 flex-none text-muted-foreground transition-[translate] duration-200 motion-safe:group-hover/step:-translate-x-0.5"
+        />
+      ) : null}
       <span class="grid min-w-0 gap-0.5">
         <span class="text-2xs font-bold tracking-caps text-muted-foreground uppercase">
           {rel === 'prev' ? 'previous' : 'next'}
         </span>
-        <span class="font-semibold [overflow-wrap:anywhere]" safe>
+        <span class="font-display text-display-sm font-black [overflow-wrap:anywhere]" safe>
           {link.title}
         </span>
       </span>
-      {rel === 'next' ? <Icon node={ChevronRight} class="size-4 flex-none text-muted-foreground" /> : null}
+      {rel === 'next' ? (
+        <Icon
+          node={ChevronRight}
+          class="size-4.5 flex-none text-muted-foreground transition-[translate] duration-200 motion-safe:group-hover/step:translate-x-0.5"
+        />
+      ) : null}
     </a>
   )
 }
@@ -239,8 +249,8 @@ export function DocsFrame({
   return (
     <div class="flex min-h-dvh flex-col">
       <SiteHeader current={DOCS_PATH} facts={facts} wide />
-      <div data-docs class="mx-auto w-[min(1600px,calc(100%-40px))] pt-3 pb-5">
-        <docs-page class="grid grid-cols-[minmax(0,1fr)] items-start gap-3 docs-side:grid-cols-[15.5rem_minmax(0,1fr)] docs-toc:grid-cols-[15.5rem_minmax(0,1fr)_13.5rem] docs-wide:grid-cols-[16.5rem_minmax(0,1fr)_14.5rem]">
+      <div data-docs class="mx-auto flex w-[min(1600px,calc(100%-40px))] flex-1 flex-col pt-5 side:pt-0">
+        <docs-page class="grid flex-1 grid-cols-[minmax(0,1fr)] content-start items-start gap-3 docs-side:content-stretch docs-side:grid-cols-[15.5rem_minmax(0,1fr)] docs-toc:grid-cols-[15.5rem_minmax(0,1fr)_13.5rem] docs-wide:grid-cols-[16.5rem_minmax(0,1fr)_14.5rem]">
           <PopoverTrigger
             popover="docs-menu"
             dialog={false}
@@ -254,13 +264,13 @@ export function DocsFrame({
           <DocsNav path={path} />
           <main
             id="content"
-            class="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6 docs-side:border-l docs-side:py-3 docs-side:pl-6 docs-toc:border-r docs-toc:pr-6 docs-wide:px-8"
+            class="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6 pb-16 docs-side:self-stretch docs-side:border-l docs-side:pt-7 docs-side:pl-6 docs-toc:border-r docs-toc:pr-6 docs-wide:px-8"
           >
             <DocsNotice path={path} />
             {children}
-            <footer class="grid gap-3 pt-3">
+            <footer class="grid gap-4 pt-6">
               {prev || next ? (
-                <nav aria-label="pages" class="grid grid-cols-2 gap-3">
+                <nav aria-label="pages" class="grid grid-cols-2 gap-6 border-t pt-4">
                   {prev ? <Step link={prev} rel="prev" /> : null}
                   {next ? <Step link={next} rel="next" /> : null}
                 </nav>
@@ -290,7 +300,7 @@ export function DocsFrame({
           </main>
           {toc.length > 0 ? <DocsToc toc={toc} /> : null}
         </docs-page>
-        <div class="pointer-events-none sticky bottom-5 z-1 h-7">
+        <div class="pointer-events-none sticky bottom-5 z-1 -mt-12 mb-5 h-7">
           <LinkButton
             href="#top"
             variant="glass"

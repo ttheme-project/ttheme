@@ -65,6 +65,7 @@ class FeatureTour extends HTMLElement {
   #timer = 0
   #frame = 0
   #melting = 0
+  #leaving = 0
   #touring = false
   #written = new Map<string, string>()
   #found = new Map<string, HTMLElement>()
@@ -86,6 +87,11 @@ class FeatureTour extends HTMLElement {
 
     this.#measure()
     this.#cue(this.#chapter, at)
+  }
+
+  #staged = () => {
+    this.#cross(this.#touring)
+    this.#recut()
   }
 
   #resized = () => {
@@ -124,7 +130,7 @@ class FeatureTour extends HTMLElement {
     this.addEventListener('click', this.#click)
     document.addEventListener('visibilitychange', this.#hidden)
     document.addEventListener(MODE_EVENT, this.#recut)
-    STAGE.addEventListener('change', this.#recut)
+    STAGE.addEventListener('change', this.#staged)
     this.#hold('paused', reducedMotion())
     this.#hidden()
     this.#size = new ResizeObserver(this.#resized)
@@ -141,6 +147,8 @@ class FeatureTour extends HTMLElement {
 
     if (body) this.#size.observe(body)
 
+    for (const say of this.#all('[data-tour-say] > div')) this.#size.observe(say)
+
     if (frame) this.#views[0]?.observe(frame)
     this.#views[1]?.observe(this)
     void document.fonts.ready.then(this.#resized)
@@ -151,12 +159,13 @@ class FeatureTour extends HTMLElement {
     this.removeEventListener('click', this.#click)
     document.removeEventListener('visibilitychange', this.#hidden)
     document.removeEventListener(MODE_EVENT, this.#recut)
-    STAGE.removeEventListener('change', this.#recut)
+    STAGE.removeEventListener('change', this.#staged)
     this.#size?.disconnect()
 
     for (const view of this.#views) view.disconnect()
     this.#stop()
     window.clearTimeout(this.#melting)
+    window.clearTimeout(this.#leaving)
     this.#clock?.cancel()
   }
 
@@ -262,7 +271,7 @@ class FeatureTour extends HTMLElement {
     return STAGE.matches ? `0 ${short}` : `${short} 0`
   }
 
-  #cue(chapter: number, at = 0) {
+  #cue(chapter: number, at = this.#holds.has('paused') && reducedMotion() ? Number.POSITIVE_INFINITY : 0) {
     this.#chapter = chapter
 
     for (const [nth, part] of this.#parts.entries()) {
@@ -282,7 +291,7 @@ class FeatureTour extends HTMLElement {
     if (!clock) return
     clock.onfinish = this.#ended
     clock.pause()
-    clock.currentTime = reducedMotion() ? duration : Math.min(at * 1000, duration - 1)
+    clock.currentTime = Math.min(at * 1000, this.#holds.has('paused') ? duration : duration - 1)
     this.#clock = clock
     this.#run()
   }
@@ -364,11 +373,19 @@ class FeatureTour extends HTMLElement {
     else frame?.removeAttribute('data-window-mode')
 
     if (!this.#changed('field', field)) return
+    const shared = [...(this.closest('[data-lead-stage]')?.querySelectorAll<HTMLElement>(SHARED) ?? [])]
 
-    for (const one of this.closest('[data-lead-stage]')?.querySelectorAll<HTMLElement>(SHARED) ?? []) {
+    window.clearTimeout(this.#leaving)
+
+    for (const one of shared) {
       one.toggleAttribute('data-toured', true)
       one.style.setProperty('--tour-field', field)
     }
+
+    if (field === '')
+      this.#leaving = window.setTimeout(() => {
+        for (const one of shared) one.removeAttribute('data-toured')
+      }, MELT_MS)
   }
 
   #front(name: string) {
@@ -399,7 +416,7 @@ class FeatureTour extends HTMLElement {
 
     if (art > 0 && this.#changed('hung', worn)) void this.#hang(worn)
 
-    if (this.#changed('thumb', thumb ? frame : ''))
+    if (this.#changed('thumb', thumb ? `${frame} ${thumb.join()}` : ''))
       fill(this.#one('[data-tour-pic]'), thumb && own ? html(<TourThumb thumb={thumb} art={own} />) : '')
   }
 

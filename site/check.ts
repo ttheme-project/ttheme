@@ -1,12 +1,15 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { checkTour } from './lib/tour-frames'
 
 const SITE = import.meta.dirname
 const stand = mkdtempSync(join(tmpdir(), 'ttheme-site-check-'))
 let failed = 0
 
 try {
+  checkTour()
+
   writeFileSync(
     join(stand, 'assets.json'),
     JSON.stringify({ css: '', js: '', builder: '', fonts: [], terminals: {}, stickers: {}, reload: '' }),

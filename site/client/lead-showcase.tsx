@@ -166,7 +166,10 @@ class LeadShowcase extends HTMLElement {
 
   #hidden = () => this.#hold('hidden', document.hidden)
 
-  #toured = (event: Event) => this.#hold('tour', (event as CustomEvent<boolean>).detail)
+  #toured = (event: Event) => {
+    this.#hold('tour', (event as CustomEvent<boolean>).detail)
+    this.#shutCredits()
+  }
 
   #searched = (event: Event) => {
     const { open } = (event as CustomEvent<OpenChange>).detail
@@ -464,9 +467,11 @@ class LeadShowcase extends HTMLElement {
 
   #away(away: boolean) {
     this.#hold('away', away)
-    const credits = this.#credits
+    this.#shutCredits()
+  }
 
-    if (credits) credits.inert = away
+  #shutCredits() {
+    if (this.#credits) this.#credits.inert = this.#holds.has('away') || this.#holds.has('tour')
   }
 
   #credit(name: string | null) {

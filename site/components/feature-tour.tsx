@@ -5,7 +5,18 @@ import { stickerSet } from '@/lib/lead-cast'
 import { json } from '@/lib/render'
 import type { Line } from '@/lib/terminal'
 import type { Theme } from '@/lib/themes'
-import { filmOf, linesOf, type Look, type Rect, type Shot, TOUR_TAB, TOUR_TITLE, type TourData } from '@/lib/tour'
+import {
+  cameraOf,
+  filmOf,
+  linesOf,
+  type Look,
+  type Rect,
+  type Room,
+  type Shot,
+  TOUR_TAB,
+  TOUR_TITLE,
+  type TourData,
+} from '@/lib/tour'
 import { type Chapter, CHAPTERS } from '@/lib/tour-chapters'
 import { wearStyle } from '@/lib/wear'
 import { CommandRow } from './command-row'
@@ -28,6 +39,8 @@ const ART_SIZES = '(min-width: 900px) 640px, 100vw'
 const THUMB_SIZES = '180px'
 
 const FIRST: Look = { home: TOUR_TAB, near: false, mode: 'dark' }
+
+const FIRST_ROOM: Room = { width: 60.6, height: 35.36, cell: 0.6, line: 1.36 }
 
 export function TourPicture({ art, thumb = false }: { art: TourArt; thumb?: boolean }) {
   return (
@@ -56,21 +69,10 @@ export function TourLine({ line }: { line: Line }) {
   return <TerminalLines lines={[line]} />
 }
 
-export function TourNote({ words }: { words: string }) {
-  return (
-    <>
-      {words.split('\n').map((line) => (
-        <span class="block" safe>
-          {line}
-        </span>
-      ))}
-    </>
-  )
-}
-
 function TourWindow({ cast, data }: { cast: Theme[]; data: TourData }) {
   const home = cast.find(({ name }) => name === TOUR_TAB) as Theme
-  const lines = linesOf(data, filmOf(0, data, FIRST).shots[0] as Shot, FIRST)
+  const first = filmOf(0, data, FIRST).shots[0] as Shot
+  const { scale } = cameraOf(first, FIRST_ROOM, false)
 
   return (
     <div data-tour-window>
@@ -84,9 +86,9 @@ function TourWindow({ cast, data }: { cast: Theme[]; data: TourData }) {
         <span data-tour-art aria-hidden="true" />
         <div data-tour-body aria-hidden="true">
           <div data-tour-view>
-            <div data-tour-camera>
+            <div data-tour-camera style={`--first:${scale.toFixed(4)}`}>
               <TerminalScreen>
-                {lines.map((line) => (
+                {linesOf(data, first, FIRST).map((line) => (
                   <span data-tour-row>
                     <TourLine line={line} />
                   </span>
@@ -100,7 +102,6 @@ function TourWindow({ cast, data }: { cast: Theme[]; data: TourData }) {
               <b />
             </i>
             <i data-tour-ring />
-            <p data-tour-note class="rounded-xl border px-3 py-2 text-sm shadow-lg" />
           </div>
         </div>
       </TerminalFrame>

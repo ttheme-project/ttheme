@@ -47,14 +47,11 @@ interface Marked {
 interface Take {
   frame: string
   rests: number
-  note: string
   spot: Marked | 'tab'
   near?: Marked
-  under?: Marked
   worn?: string
   tab?: string
   upto?: string
-  hides?: Marked
   turn?: readonly [from: number, to: number]
   hub?: boolean
   bare?: boolean
@@ -101,7 +98,6 @@ const listed = (palette: string, rests: number): Take => ({
   hub: true,
   bare: true,
   spot: { from: '▾', to: MIKU },
-  note: 'Move through the list, and the whole tab\ntries each palette on.',
   rests,
 })
 
@@ -110,25 +106,17 @@ const tabbed = (palette: string, rests: number): Take => ({
   worn: palette,
   tab: palette,
   spot: 'tab',
-  note: 'Each tab keeps its own palette.\nTry the tabs above.',
   rests,
 })
 
 function pinnedOf(home: string): Take[] {
   const { blog, api } = [REIMU, KONATA].includes(home) ? OTHERS_PINNED : PINNED
   const reach = { hub: true, spot: { box: ` ${home} ` }, near: { from: '→ ~/work', to: 'pinned to' } }
-
-  const map = {
-    frame: `pins-${home}`,
-    under: { from: '← here', to: 'nas' },
-    hides: { from: 'Here  ', to: 'ttheme pin picks' },
-    note: 'Step into a folder, and its palette comes along.',
-    rests: 1.3,
-  }
+  const map = { frame: `pins-${home}`, rests: 1.3 }
 
   return [
-    { ...reach, frame: `pin-here-${home}`, note: 'Choose how far the pin reaches.', rests: 1.1 },
-    { ...reach, frame: `pin-below-${home}`, note: 'Choose how far the pin reaches.', rests: 1.5 },
+    { ...reach, frame: `pin-here-${home}`, rests: 1.1 },
+    { ...reach, frame: `pin-below-${home}`, rests: 1.5 },
     { ...map, worn: blog, upto: '~/blog ❯', spot: { from: 'blog/' } },
     { ...map, worn: api, upto: '~/work/api ❯', spot: { from: 'api/' } },
     { ...map, spot: { from: 'work/' } },
@@ -136,24 +124,17 @@ function pinnedOf(home: string): Take[] {
 }
 
 function storyOf(home: string): readonly (readonly Take[])[] {
-  const picture = {
-    frame: `picture-${home}`,
-    hub: true,
-    spot: { box: ' Picture ' },
-    note: 'Set how strongly it shows behind your text.',
-  }
-
-  const preset = {
-    hub: true,
-    spot: { box: ' Preset ' },
-    near: { from: '▌ Preset' },
-    note: 'Pick a preset, and every tab switches at once.',
-    rests: 1.3,
-  }
-
+  const picture = { frame: `picture-${home}`, hub: true, spot: { box: ' Picture ' } }
+  const preset = { hub: true, spot: { box: ' Preset ' }, near: { from: '▌ Preset' }, rests: 1.3 }
   const share = `share-${home}`
 
   return [
+    [1, 2, 3].map((ticked) => ({
+      frame: `init-${ticked}`,
+      upto: 'Tecolot',
+      spot: { from: 'Wire which', to: 'Tecolot' },
+      rests: ticked === 3 ? 2.2 : 1.1,
+    })),
     [listed(home, 0.9), ...after(HUB_UP, home).map((palette) => listed(palette, 0.72)), listed(home, 1.3)],
     [
       { ...picture, turn: [20, 20], rests: 1.2 },
@@ -161,15 +142,7 @@ function storyOf(home: string): readonly (readonly Take[])[] {
       { ...picture, turn: [4, 10], rests: 0.4 },
       { ...picture, frame: `saved-${home}`, rests: 1.6 },
     ],
-    [
-      {
-        frame: `check-${home}`,
-        upto: 'Passes every',
-        spot: { from: '✓', to: 'Passes every' },
-        note: '13 readability checks for every palette.',
-        rests: 3.6,
-      },
-    ],
+    [{ frame: `check-${home}`, spot: { from: '✓', to: 'Passes every' }, rests: 3.6 }],
     [tabbed(home, 0.7), ...after(TABS, home).map((palette) => tabbed(palette, 0.8)), tabbed(home, 1.3)],
     pinnedOf(home),
     [
@@ -179,59 +152,25 @@ function storyOf(home: string): readonly (readonly Take[])[] {
         frame: 'preset',
         away: true,
         bare: true,
-        upto: 'pins',
+        upto: '~ ❯ ttheme preset home',
         spot: { from: ' work  ', to: 'pins' },
-        note: 'No pictures at work.',
         rests: 1.8,
       },
-      {
-        frame: 'preset',
-        upto: '4 pins',
-        spot: { from: ' home  ', to: 'pins' },
-        note: 'Your art is back at home.',
-        rests: 1.6,
-      },
+      { frame: 'preset', spot: { from: ' home  ', to: 'pins' }, rests: 1.6 },
     ],
     [
-      {
-        frame: share,
-        upto: 'keeps it',
-        spot: { from: home, to: 'keeps it' },
-        note: 'The link carries the palette itself,\nready for anyone to add.',
-        rests: 2.4,
-      },
+      { frame: share, upto: 'keeps it', spot: { from: home, to: 'keeps it' }, rests: 2.4 },
       {
         frame: share,
         upto: 'Copy the screenshot',
         spot: { from: 'Show it off', to: 'Copy the screenshot' },
-        note: 'Then show it off wherever you post.',
         rests: 2,
       },
     ],
     [
-      {
-        frame: 'browse',
-        hub: true,
-        spot: { box: ' alice@pastel ' },
-        near: { box: ' alice@pastel ', from: 'blueberry', to: 'peach' },
-        note: 'A whole set of palettes,\nready for any fan to pick.',
-        rests: 2.6,
-      },
-      {
-        frame: 'market',
-        upto: 'updating on its own',
-        spot: { from: 'marketplace add', to: 'updating on its own' },
-        note: 'One command adds the whole set.',
-        rests: 2.4,
-      },
+      { frame: 'browse', hub: true, spot: { box: ' alice@pastel ' }, rests: 2.6 },
+      { frame: 'market', spot: { from: 'marketplace add', to: 'updating on its own' }, rests: 2.4 },
     ],
-    [1, 2, 3].map((ticked) => ({
-      frame: `init-${ticked}`,
-      upto: 'Tecolot',
-      spot: { from: 'Wire which', to: 'Tecolot' },
-      note: 'Tick the terminals you use.\nOne init sets them all up.',
-      rests: ticked === 3 ? 2.2 : 1.1,
-    })),
   ]
 }
 
@@ -249,14 +188,11 @@ export interface Shot {
   tab: string
   away: boolean
   rows: number
-  hides: Area | null
   turn: number | null
   art: number
   shell: boolean
   area: Area
   spot: Area | null
-  under: Area
-  note: string
 }
 
 export interface Film {
@@ -393,13 +329,12 @@ export function filmOf(chapter: number, data: TourData, look: Look): Film {
   if (!takes) throw new Error(`the tour has no story for its chapter ${chapter + 1}`)
 
   for (const take of takes) {
-    const { frame, worn = look.home, tab = look.home, upto, turn, note } = take
+    const { frame, worn = look.home, tab = look.home, upto, turn } = take
     const { hub = false, bare = false, away = false } = take
     const texts = textsOf(frameOf(data, frame, look))
     const mark = (look.near && take.near) || take.spot
     const spot = mark === 'tab' ? null : markedOf(texts, mark, hub)
     const rows = upto === undefined ? lastOf(texts) : rowOf(texts, upto) + 1
-    const under = take.under ? markedOf(texts, take.under, hub) : (spot ?? { top: 0, left: 0, width: 0, height: rows })
 
     const shoot = (lasts: number, one: Partial<Shot> = {}) => {
       shots.push({
@@ -409,14 +344,11 @@ export function filmOf(chapter: number, data: TourData, look: Look): Film {
         tab,
         away,
         rows,
-        hides: take.hides ? markedOf(texts, take.hides, hub) : null,
         turn: null,
         art: bare ? 0 : ART,
         shell: !hub,
         area: framedOf(texts, spot, hub, look.near),
         spot,
-        under,
-        note,
         ...one,
       })
       at += lasts
@@ -476,7 +408,7 @@ export function linesOf(data: TourData, shot: Shot, look: Look): Line[] {
   return Array.from({ length: TOUR_ROWS }, (_, row) => {
     const line = ((row === opacity ? turned : frame.lines[row]) ?? []).map(unpacked)
 
-    if (row >= shot.rows || (shot.hides && row >= shot.hides.top && row < shot.hides.top + shot.hides.height)) return []
+    if (row >= shot.rows) return []
     const prompt = row === shot.rows - 1 ? promptOf(`${line.map((run) => run.text).join('')} `) : 0
 
     return prompt > 0 ? waitingLine(line, prompt) : line
@@ -501,29 +433,31 @@ export interface Camera {
   cut: boolean
 }
 
-const LEAST_CELL = 5.1
+const SPARE_ROWS = 0.6
 
-const NOTE = { line: 21, around: 39 }
+const FADE = 22
 
-export function cameraOf({ area, shell, rows, note }: Shot, room: Room, near: boolean): Camera {
-  const { width, height, cell, line } = room
+export function cameraOf(
+  { area, shell, rows }: Pick<Shot, 'area' | 'shell' | 'rows'>,
+  { width, height, cell, line }: Room,
+  near: boolean,
+): Camera {
   const across = width / ((area.width + 2) * cell)
-  const clear = height - NOTE.around - NOTE.line * note.split('\n').length
 
   if (shell) {
-    const scale = near ? across : Math.min(across, Math.max(1, clear / (rows * line)))
-    const up = near ? Math.max(0, rows - Math.floor(clear / (line * scale))) : 0
+    const scale = near ? across : Math.min(across, Math.max(1, height / ((rows + SPARE_ROWS) * line)))
+    const up = near ? Math.max(0, Math.ceil(rows + SPARE_ROWS - height / (line * scale))) : 0
 
     return { x: 0, y: -up * line * scale, scale, cut: false }
   }
 
-  const scale = Math.min(across, near ? Math.max(LEAST_CELL / cell, clear / (area.height * line)) : 1)
-  const tall = line * scale
-  const middle = Math.round(area.top + (area.height - clear / tall) / 2)
-  const least = Math.ceil(area.top + area.height - clear / tall - 0.01)
-  const up = near ? Math.max(0, least, Math.min(middle, area.top, Math.floor(TOUR_ROWS - height / tall))) : 0
+  const scale = Math.min(across, near ? (height - FADE) / (area.height * line) : 1)
+  const seen = height / (line * scale)
+  const around = seen - area.height
+  const middle = Math.min(Math.floor(area.top - around / 2), Math.floor(TOUR_ROWS - seen))
+  const up = near ? Math.max(0, around < 3 ? area.top : middle) : 0
 
-  return { x: 0, y: -up * tall, scale, cut: TOUR_ROWS * tall > height + 4 }
+  return { x: 0, y: -up * line * scale, scale, cut: TOUR_ROWS > seen + 0.2 }
 }
 
 export interface Box {
@@ -544,16 +478,4 @@ export function ringOf({ top, left, width, height }: Area, { x, y, scale }: Came
   const bottom = Math.min(room.height + SPILL.y, y + (top + height) * tall + RIM.y)
 
   return { ...from, width: right - from.x, height: bottom - from.y }
-}
-
-const GAP = 8
-
-export function noteAt(ring: Box, note: Pick<Box, 'width' | 'height'>, room: Room): Pick<Box, 'x' | 'y'> {
-  const [below, above] = [ring.y + ring.height + GAP, ring.y - GAP - note.height]
-  const lowest = room.height - GAP - note.height
-
-  return {
-    x: Math.max(0, Math.min(ring.x, room.width - note.width)),
-    y: below > lowest && above >= 0 ? above : Math.min(below, lowest),
-  }
 }

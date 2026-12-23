@@ -4334,7 +4334,7 @@ feature-tour {
   font-family: var(--font-mono);
   font-size: calc((100cqi - var(--spacing) * 8) / 60.6);
   line-height: var(--term-leading);
-  transform: scale(0.9902);
+  transform: scale(var(--first));
   transform-origin: 0 0;
   transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
 }
@@ -4453,21 +4453,6 @@ feature-tour {
 
 [data-tour-marks]:not([data-dims]) > [data-tour-ring] {
   transition-duration: 0.4s;
-}
-
-[data-tour-note] {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: max-content;
-  max-width: min(calc(var(--spacing) * 80), 100%);
-  border-color: color-mix(in oklab, var(--fg) 22%, var(--bg));
-  background: var(--bg);
-  color: var(--fg);
-  transition:
-    background-color 0.4s cubic-bezier(0.3, 0.7, 0.2, 1),
-    border-color 0.4s cubic-bezier(0.3, 0.7, 0.2, 1),
-    color 0.4s cubic-bezier(0.3, 0.7, 0.2, 1);
 }
 
 [data-tour-play] {
@@ -4768,7 +4753,6 @@ feature-tour:not([data-playing]) [data-tour-icon='pause'] {
       [data-tour-marks],
       [data-tour-shade],
       [data-tour-ring],
-      [data-tour-note],
       [data-tour-part],
       [data-tour-go],
       [data-tour-say]

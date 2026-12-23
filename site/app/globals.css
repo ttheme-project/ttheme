@@ -62,7 +62,6 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
@@ -1699,7 +1698,6 @@ body,
   --background: var(--bg);
   --foreground: var(--fg);
   --card: var(--bg);
-  --card-foreground: var(--fg);
   --popover: var(--bg);
   --popover-foreground: var(--fg);
   --primary: var(--cu);
@@ -4634,6 +4632,10 @@ scroll-bar[data-orientation='horizontal'] > [data-slot='scroll-ticks'] {
   flex: none;
   border-bottom: 1px solid var(--border);
   padding: calc(var(--spacing) * 3) calc(var(--spacing) * 3) calc(var(--spacing) * 2);
+
+  @variant docs-side {
+    padding-left: 0;
+  }
 }
 
 [data-doc-body] {
@@ -4644,7 +4646,7 @@ scroll-bar[data-orientation='horizontal'] > [data-slot='scroll-ticks'] {
   text-wrap: pretty;
 }
 
-/* Sentences wrap at 72ch; screens, files, tables and rows take the card's whole width. */
+/* Sentences wrap at 72ch; screens, files, tables and rows take the column's whole width. */
 [data-doc-body]
   :is(h2, h3, p, ul, ol, blockquote, [data-slot='callout']):not(
     [data-slot='steps'],

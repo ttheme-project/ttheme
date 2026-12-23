@@ -4,7 +4,6 @@ export const COLOR_USAGE: Record<string, string> = {
   foreground:
     "text-foreground. Names, headings and body text: the palette's foreground (--fg). On background, card and popover.",
   card: 'bg-card. The same color as background: a card, a field or a pressed toggle is told apart by its hairline and shadow, never by a lighter fill.',
-  'card-foreground': 'text-card-foreground. Text on card.',
   popover:
     "bg-popover. A popover's solid fill, the header's docked menus and search included; a panel that floats over the page's ground uses glass-panel.",
   'popover-foreground': 'text-popover-foreground. Text on popover.',
@@ -39,9 +38,9 @@ export const COLOR_USAGE: Record<string, string> = {
   glass:
     'bg-glass. background at 72%, under blur 14px: a glass Badge or Button on a picture. Solid under prefers-reduced-transparency.',
   'glass-panel':
-    "bg-glass-panel. foreground 5% over background, at 70%, under blur 22px: the workspace's side, the docs' sidebar, a work page's list and the not-found page's menu.",
+    "bg-glass-panel. foreground 5% over background, at 70%, under blur 22px, for what floats over the page or lies over a picture: the docs' page menu on a phone, a work page's list and the not-found page's menu.",
   sidebar:
-    "bg-sidebar. foreground at 3%: the docs' shell and file blocks, tabs and open folds, and the workspace and builder side where the page scrolls (under 900 × 600).",
+    "bg-sidebar. foreground at 3%: the docs' shell and file blocks, tabs and open folds, and the workspace's and the builder's side.",
 }
 
 export const SHADOW_USAGE: Record<string, string> = {

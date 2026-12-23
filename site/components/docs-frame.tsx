@@ -30,7 +30,7 @@ function DocsNav({ path }: { path: string }) {
         <nav
           {...props}
           aria-label="docs"
-          class={`${GLASS} top-31.5 left-5 m-0 max-h-[calc(100dvh-10rem)] w-72 max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-xl text-foreground shadow-lg inset-auto open:flex docs-side:sticky docs-side:top-(--clearance) docs-side:flex docs-side:max-h-[min(100dvh_-_var(--clearance)_-_--spacing(3),var(--docs-room,100dvh))] docs-side:w-auto docs-side:self-start docs-side:shadow-none`}
+          class={`${GLASS} top-31.5 left-5 m-0 max-h-[calc(100dvh-10rem)] w-72 max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-xl text-foreground shadow-lg inset-auto open:flex docs-side:sticky docs-side:top-(--clearance) docs-side:flex docs-side:max-h-[min(100dvh_-_var(--clearance)_-_--spacing(3),var(--docs-room,100dvh))] docs-side:w-auto docs-side:self-start docs-side:rounded-none docs-side:border-0 docs-side:bg-transparent docs-side:shadow-none docs-side:backdrop-filter-none`}
         />
       )}
     >
@@ -46,7 +46,7 @@ function DocsNav({ path }: { path: string }) {
       <ScrollArea corners="bottom" class="flex-1">
         <div
           data-docs-list
-          class="grid min-h-0 flex-1 content-start gap-1 overflow-y-auto overscroll-contain scrollbar-gutter-stable px-3 pb-3"
+          class="grid min-h-0 flex-1 content-start gap-1 overflow-y-auto overscroll-contain scrollbar-gutter-stable px-3 pb-3 docs-side:pl-0"
         >
           <ul data-group class="mt-2.5 grid">
             <li data-terms={termsOf(DOCS_HOME.title, DOCS_HOME.title, DOCS_HOME.toc)}>
@@ -122,7 +122,7 @@ function DocsToc({ toc }: { toc: Heading[] }) {
       class="sticky top-(--clearance) hidden max-h-[min(100dvh_-_var(--clearance)_-_--spacing(3),var(--docs-room,100dvh))] flex-col docs-toc:flex"
     >
       <ScrollArea class="flex-1">
-        <div class="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto scrollbar-gutter-stable pt-3">
+        <div class="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto scrollbar-gutter-stable pt-3 pl-3">
           <p
             id="docs-toc"
             class="flex items-center gap-1.5 text-2xs font-bold tracking-caps text-muted-foreground uppercase"
@@ -254,7 +254,7 @@ export function DocsFrame({
           <DocsNav path={path} />
           <main
             id="content"
-            class="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6 rounded-3xl border border-border bg-card p-4 text-card-foreground shadow-md docs-side:p-6 docs-wide:p-8"
+            class="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6 docs-side:border-l docs-side:py-3 docs-side:pl-6 docs-toc:border-r docs-toc:pr-6 docs-wide:px-8"
           >
             <DocsNotice path={path} />
             {children}

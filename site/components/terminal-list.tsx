@@ -83,7 +83,7 @@ export function TerminalList({ icons }: { icons: Record<string, string> }) {
                 translate="no"
                 class="group/terminal flex min-w-0 flex-1 flex-col items-center gap-3 rounded-3xl border border-transparent px-1 pt-4.5 pb-3.5 text-center outline-none transition-[translate,background-color,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-input hover:bg-muted hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring motion-reduce:hover:translate-y-0 max-[640px]:gap-2 max-[640px]:pt-3 max-[640px]:pb-2.5"
               >
-                <TerminalIcon src={terminal.id === 'terminal-app' ? undefined : icons[terminal.id]} />
+                <TerminalIcon src={icons[terminal.id]} />
                 <span class="text-sm font-medium text-foreground max-[640px]:text-xs">
                   {words.length > 0 ? <span safe>{`${words.join(' ')} `}</span> : null}
                   <span class="whitespace-nowrap">

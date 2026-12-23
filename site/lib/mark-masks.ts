@@ -80,7 +80,7 @@ function ink(stroke: Stroke, path = pathOf(stroke)): string {
 }
 
 function maskOf(body: string, box = BOX): string {
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='${box}' fill='none' stroke='#000' stroke-linecap='round' stroke-linejoin='round'>${body}</svg>`
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='${box}' preserveAspectRatio='none' fill='none' stroke='#000' stroke-linecap='round' stroke-linejoin='round'>${body}</svg>`
 
   const encoded = encodeURIComponent(svg).replace(/['()]/g, (char) => `%${char.charCodeAt(0).toString(16)}`)
 

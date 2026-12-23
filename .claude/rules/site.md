@@ -82,8 +82,11 @@ paths:
 - Nothing works out a selection's colors until something is selected (`data-unselected`, `lib/selection.ts`), and a script calls `selecting()` before it selects text. Turning them on restyles the page once, and Blink fires `selectstart` on a plain click as well, so a press turns them on only as it moves.
 - During a palette change read layout first, write after, and scroll in the next frame.
 - A selector that an attribute set on `<html>` during a change reaches ends in a compound with an attribute, class, id or tag of its own.
-- The route progress bar moves only `opacity` and `translate`; never drive it through a custom property animation.
-- The route record is written at `navigate`, never at `pagehide`.
+- The route progress bar (`route-progress`) is a 2px line that fills from the left along the window's top edge. Once full it stays where it is and fades, its left end first, and a faint strip (`::before`) is the last of it to go: nothing runs off to the right. It moves only `opacity` and `translate`, never through a custom property animation or an `animation-delay` before a page is left.
+- Every change of page draws the bar, however fast it is: a link, a script's `location.assign`, the browser's back and forward, from its cache (`pageshow`) or loaded again (`back_forward`), and an address a page pushes for itself, as the workspace does for each palette. An anchor and a `replaceState` stay on the page and draw none.
+- Nothing holds a link back for the bar. WebKit draws nothing more of a page once a link opens, and keeps only an animation moving that its layer already has, so there the bar starts as the mouse presses, unseen for its first 0.1s, and waits 0.1s after the release for the move, which WebKit tells of late. A page left by a key or a touch shows none there, and the next one draws the whole of it.
+- The page that arrives holds the bar where it was until it is parsed and on screen itself, two frames on, and only then runs it to its end (`data-arriving="done"`): WebKit sets an animation off before it shows a page's first frame, so on a heavy page the run was over unseen.
+- The route record is written at `navigate`, never at `pagehide`, and says when the bar started only once it has been drawn. The next page reads it at `pagereveal`, since a prerendered page ran its head before the click.
 - A terminal's cursor blinks a cover by `opacity`, never the cell's `background-color`.
 - The head's inline scripts share one global scope: keep each script's variables inside its functions.
 - A value the server writes into an inline script goes through `json()`, never a bare `JSON.stringify`.

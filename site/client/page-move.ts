@@ -99,12 +99,16 @@ function frame(holder: HTMLElement): boolean {
   const { naturalWidth: across, naturalHeight: down } = art
 
   if (!(down > 0 && width > 0 && height > 0)) return false
-  const rise = Number.parseFloat(getComputedStyle(art).objectPosition.split(' ')[1] ?? '50') / 100
+
+  const [along = 0.5, rise = 0.5] = getComputedStyle(art)
+    .objectPosition.split(' ')
+    .map((part) => Number.parseFloat(part) / 100)
+
   const scale = Math.max(width / across, height / down)
 
   const crop =
     across / down >= TILE
-      ? { x: (across - down * TILE) / 2, y: 0, w: down * TILE, h: down }
+      ? { x: (across - down * TILE) * along, y: 0, w: down * TILE, h: down }
       : { x: 0, y: (down - across / TILE) / 2, w: across, h: across / TILE }
 
   const copy = art.cloneNode(true) as HTMLImageElement
@@ -113,7 +117,7 @@ function frame(holder: HTMLElement): boolean {
   copy.setAttribute(ART, '')
   Object.assign(copy.style, {
     position: 'absolute',
-    left: `${(width - scale * across) / 2 + scale * crop.x}px`,
+    left: `${(width - scale * across) * along + scale * crop.x}px`,
     top: `${(height - scale * down) * rise + scale * crop.y}px`,
     width: `${scale * crop.w}px`,
     height: `${scale * crop.h}px`,

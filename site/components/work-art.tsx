@@ -99,7 +99,7 @@ function ArtImage({
   )
 }
 
-const WORK_EDGES = ['top', 'left', 'right'] as const
+const WORK_EDGES = ['top', 'right'] as const
 
 export function WorkArt({
   art,
@@ -140,43 +140,45 @@ export function WorkArt({
   )
 }
 
-function HeroArt({ art, sizes, eager }: { art: KeyArt; sizes: string; eager: boolean }) {
-  if (!art.cover) return <ArtImage art={art} sizes={sizes} eager={eager} class="object-(--art-focus)" />
-
+function HeroLayer({ art, sizes, eager }: { art: KeyArt; sizes: string; eager: boolean }) {
   return (
-    <>
-      <ArtImage art={art} sizes={sizes} eager={eager} class="-inset-10 size-[calc(100%+5rem)] blur-2xl saturate-125" />
-      <img
-        src={art.src}
-        alt=""
-        decoding="async"
-        class="absolute top-21 right-[6%] h-100 w-auto max-w-[40%] rounded-xl object-contain shadow-lg max-sm:top-17 max-sm:h-44"
-      />
-    </>
+    <div data-slot="work-hero">
+      {art.cover ? (
+        <>
+          <ArtImage
+            art={art}
+            sizes={sizes}
+            eager={eager}
+            class="-inset-10 size-[calc(100%+5rem)] blur-2xl saturate-125"
+          />
+          <img
+            src={art.src}
+            alt=""
+            decoding="async"
+            class="absolute top-16 right-[8%] h-56 w-auto max-w-[45%] rounded-xl object-contain shadow-lg side:top-18 side:h-74"
+          />
+        </>
+      ) : (
+        <ArtImage art={art} sizes={sizes} eager={eager} class="object-(--art-focus)" />
+      )}
+    </div>
   )
 }
 
-function HeroLayers({ art, sizes, eager }: { art: KeyArt; sizes: string; eager: boolean }) {
-  return (
-    <>
-      <div data-slot="work-glow" class="absolute inset-x-0 top-0 h-375 overflow-hidden max-sm:h-275">
-        <ArtImage art={art} sizes={sizes} eager={eager} />
-      </div>
-      <div data-slot="work-hero" class="absolute inset-x-0 top-0 h-175 overflow-hidden max-sm:h-135">
-        <HeroArt art={art} sizes={sizes} eager={eager} />
-      </div>
-    </>
-  )
-}
+export function WorkHero({ art, sizes, focus }: { art: KeyArt; sizes: string; focus: string | null }) {
+  const across = focus?.split(' ')[0]
 
-export function WorkHero({ art, sizes }: { art: KeyArt; sizes: string }) {
   return (
-    <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 -z-10">
-      <HeroLayers art={art} sizes={sizes} eager />
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-x-0 top-0 -z-10"
+      style={across ? `--art-focus:${across} var(--art-rise)` : undefined}
+    >
+      <HeroLayer art={art} sizes={sizes} eager />
       {WORK_EDGES.map((edge) => (
         <div data-work-edge={edge}>
           <div data-work-copy>
-            <HeroLayers art={art} sizes={sizes} eager={false} />
+            <HeroLayer art={art} sizes={sizes} eager={false} />
           </div>
         </div>
       ))}

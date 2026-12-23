@@ -3,47 +3,27 @@ import { commons } from '@/lib/builtin'
 import { castFor, personOf } from '@/lib/cast'
 import { type Place, placesOf } from '@/lib/categories'
 import type { FoundCast } from '@/lib/found'
-import { marketplacePath, type Shelf } from '@/lib/gallery'
+import type { Shelf } from '@/lib/gallery'
 import { artFor, lineageOf, placesFoundFor } from '@/lib/key-art'
 import type { Lineage } from '@/lib/lineage'
 import { listedWorks } from '@/lib/marketplaces'
 import { langOf } from '@/lib/theme-entry'
 import { BUILTIN, type Theme, type WorkRef } from '@/lib/themes'
-import { byWork, leadOf, type Neighbor, swatchStyle, workPath, type WorkShelf } from '@/lib/works'
+import { byWork, type CastPick, type CastSlot, leadOf, swatchStyle } from '@/lib/works'
 import { mergeWorks, type Work, workOf, workOfListed } from '../../src/core/commons.ts'
-
-export interface CastSlot {
-  id: string
-  native: string | null
-  lang: string | null
-  picture: string | null
-  tones: string | null
-  lead: boolean
-}
-
-export interface Catalog {
-  works: number
-  lead: Theme
-  before: number
-  previous: Neighbor[]
-  next: Neighbor[]
-  after: number
-  more: boolean
-}
 
 export interface WorkMarket {
   shelf: Shelf
   palettes: Theme[]
-  catalog: Catalog
+  works: number
 }
-
-const NEIGHBORS = 2
 
 export interface WorkPage {
   work: WorkRef
   lead: Theme
   art: KeyArt | null
   cast: CastSlot[]
+  picks: CastPick[]
   more: FoundCast[]
   findable: boolean
   markets: WorkMarket[]
@@ -103,37 +83,29 @@ function orderOf(themes: readonly Theme[], cast: CastSlot[], lead: Theme): Theme
   return themes.toSorted((a, b) => Number(b === lead) - Number(a === lead) || at(a) - at(b) || cmp(a.name, b.name))
 }
 
-function worksIn(groups: readonly WorkShelf[]): number {
-  return groups.filter((group) => group.work !== null).length
+function picksOf(cast: readonly CastSlot[], themes: readonly Theme[]): CastPick[] {
+  const known = cast.flatMap((slot) =>
+    themes.flatMap((theme) => (theme.character?.id === slot.id ? [{ slot, theme }] : [])),
+  )
+
+  const loose = themes.flatMap((theme) =>
+    theme.character
+      ? []
+      : [
+          {
+            slot: { id: theme.name, native: null, lang: null, picture: null, tones: swatchStyle(theme), lead: false },
+            theme,
+          },
+        ],
+  )
+
+  return [...known, ...loose]
 }
 
-function neighborOf(group: WorkShelf, shelf: Shelf): Neighbor {
-  return {
-    name: group.work?.name ?? 'Originals',
-    lead: leadOf(group),
-    palettes: group.themes,
-    path: group.work ? workPath(group.work.id) : marketplacePath(shelf.id),
-  }
-}
-
-function catalogOf(shelf: Shelf, id: string): Catalog | null {
-  const groups = byWork(shelf.palettes)
-  const at = groups.findIndex((group) => group.work?.id === id)
-  const here = groups[at]
-
-  if (!here) return null
-  const first = Math.max(0, at - NEIGHBORS)
-  const last = Math.min(groups.length, at + 1 + NEIGHBORS)
-
-  return {
-    works: worksIn(groups),
-    lead: leadOf(here),
-    before: worksIn(groups.slice(0, first)),
-    previous: groups.slice(first, at).map((group) => neighborOf(group, shelf)),
-    next: groups.slice(at + 1, last).map((group) => neighborOf(group, shelf)),
-    after: worksIn(groups.slice(last)),
-    more: first > 0 || last < groups.length,
-  }
+function restOf(cast: readonly CastSlot[], picks: readonly CastPick[]): FoundCast[] {
+  return cast.flatMap((slot) =>
+    picks.some((pick) => pick.slot === slot) ? [] : [{ name: slot.id, native: slot.native, picture: slot.picture }],
+  )
 }
 
 export function workPages(themes: readonly Theme[], shelves: readonly Shelf[]): Map<string, WorkPage> {
@@ -156,17 +128,23 @@ export function workPages(themes: readonly Theme[], shelves: readonly Shelf[]): 
           lead,
         )
 
-        const catalog = palettes.length > 0 ? catalogOf(shelf, ref.id) : null
+        const held = byWork(shelf.palettes).filter((one) => one.work !== null).length
 
-        return catalog ? [{ shelf, palettes, catalog }] : []
+        return palettes.length > 0 ? [{ shelf, palettes, works: held }] : []
       })
+
+    const picks = picksOf(
+      cast,
+      markets.flatMap((market) => market.palettes),
+    )
 
     pages.set(ref.id, {
       work: ref,
       lead,
       art: artFor(ref.id)?.art ?? null,
       cast,
-      more: castFor(ref.id),
+      picks,
+      more: [...restOf(cast, picks), ...castFor(ref.id)],
       findable: works.some((work) => work.id === ref.id && Boolean(work.danbooru)),
       markets,
       places: placesOf(ref.id, placesFoundFor(ref.id)),

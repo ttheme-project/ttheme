@@ -10,6 +10,8 @@ export function channelOf(version: string): Channel {
 
 export const CHANNEL = channelOf(pkg.version)
 
+export const REPOSITORY = pkg.repository.url.replace(/^git\+/, '').replace(/\.git$/, '')
+
 export function isNewer(latest: string, running: string): boolean {
   const a = VERSION.exec(latest)
   const b = VERSION.exec(running)

@@ -22,7 +22,7 @@
     "type": "git",
     "url": "git+https://github.com/ttheme-project/ttheme.git"
   },
-  "homepage": "https://github.com/ttheme-project/ttheme#readme",
+  "homepage": "https://ttheme.dev",
   "bugs": "https://github.com/ttheme-project/ttheme/issues",
   "keywords": [
     "terminal",

@@ -11,6 +11,7 @@ import {
   MARK_BOX,
   markBody,
   onCursor,
+  paletteSvg,
   socialSvg,
   svgOf,
   TILE_BOX,
@@ -19,7 +20,7 @@ import {
   wordmarkBody,
   xBannerSvg,
 } from '@/lib/brand-art'
-import { fallback } from '@/lib/builtin'
+import { fallback, themes } from '@/lib/builtin'
 import { raster } from '@/lib/raster'
 import { inMode } from '@/lib/themes'
 
@@ -74,7 +75,16 @@ const LINKS = [
   { path: 'x', name: 'X' },
 ]
 
+const WORN = ['hatsune-miku', 'megurine-luka', 'akemi-homura', 'kita-ikuyo'].map((name) => {
+  const theme = themes.find((each) => each.subject?.endsWith(`/${name}`))
+
+  if (!theme) throw new Error(`no built-in palette is called ${name}`)
+
+  return { path: `palette/ttheme-palette-${name}.png`, svg: paletteSvg(inMode(theme, 'dark')) }
+})
+
 const PICTURES = [
+  ...WORN,
   { path: 'social/ttheme-banner-dark.png', svg: bannerSvg(kit, dark) },
   { path: 'social/ttheme-banner-light.png', svg: bannerSvg(kit, light) },
   { path: 'social/ttheme-social.png', svg: socialSvg(kit, dark) },

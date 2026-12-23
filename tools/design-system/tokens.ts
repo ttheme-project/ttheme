@@ -84,7 +84,7 @@ const DISPLAY: [string, string, number, string, string, string][] = [
     1.15,
     '-0.01em',
     'ttheme',
-    "text-display-md. Browse's two lists, its categories and a marketplace's id, the footer's lockup; fluid clamp(24px, 2.4vw, 30px).",
+    "text-display-md. Browse's two lists, its categories and a marketplace's id, the title under the landing's tour on a narrow window, the footer's lockup; fluid clamp(24px, 2.4vw, 30px).",
   ],
   [
     'display-sm',
@@ -92,7 +92,7 @@ const DISPLAY: [string, string, number, string, string, string][] = [
     1.15,
     '-0.01em',
     'hatsune-miku',
-    "text-display-sm. Section titles on a work page, a palette's name over its window, a docs h2, the header's lockup; fluid clamp(20px, 1.9vw, 24px).",
+    "text-display-sm. Section titles on a work page, the titles beside the landing's tour, a palette's name over its window, a docs h2, the header's lockup; fluid clamp(20px, 1.9vw, 24px).",
   ],
   [
     'mega',
@@ -100,7 +100,7 @@ const DISPLAY: [string, string, number, string, string, string][] = [
     0.85,
     '-0.04em',
     'ttheme',
-    "text-mega. The landing footer's wordmark only, cropped through its glyphs; fluid clamp(88px, 20.83vw, 300px).",
+    "text-mega. The footer's wordmark only, cropped through its glyphs; fluid clamp(88px, 20.83vw, 300px).",
   ],
 ]
 
@@ -115,7 +115,15 @@ const TEXT: [string, string, number, number, string | null, string, string][] = 
     'text-base. Running text and search fields.',
   ],
   ['text-sm', '13px', 1.55, 500, null, 'Browse Palettes', 'text-sm. Controls, buttons (600), rows, popover text.'],
-  ['text-xs', '12px', 1.55, 500, null, 'Updated 2 days ago', 'text-xs. Taglines, counts, terminal tabs, the tip.'],
+  [
+    'text-xs',
+    '12px',
+    1.55,
+    500,
+    null,
+    'Updated 2 days ago',
+    "text-xs. Taglines, counts, a terminal window's views, the tip.",
+  ],
   [
     'text-2xs-caps',
     '11px',
@@ -167,10 +175,10 @@ const STEPS: [string, string][] = [
   ['4.5', "px-4.5: inside a card or a panel; a terminal screen's side padding."],
   ['5', 'The page gutter: the track is min(1280px, 100% - 40px).'],
   ['6', 'A heading or a step from what comes before it.'],
-  ['8', 'Section padding on wide screens.'],
-  ['13', 'Large section gaps (pt-13); the height of a builder row (h-13).'],
-  ['15', 'The height of a line in the phone menu (h-15, 60px).'],
-  ['18', 'Section padding where the landing stacks (pt-18).'],
+  ['8', 'h-8: the smallest field and a round icon button; gap-x-8: between columns.'],
+  ['12', "gap-12 and py-12: between a page's sections."],
+  ['13', "h-13: a row in the builder, the foot of the landing's stepper."],
+  ['15', "h-15: a line in the phone menu; size-15: a tile in the header's menus."],
 ]
 
 const RADII: [string, string, string][] = [

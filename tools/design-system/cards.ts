@@ -273,6 +273,8 @@ const page = (inner: string) => `<div style="padding:24px">${inner}</div>`
 const bleed = (label: string, inner: string) =>
   `<div><div style="padding:16px 24px 0">${note(label)}</div>${inner}</div>`
 const cell = (label: string, inner: string) => `<div style="min-width:0">${note(label)}${inner}</div>`
+const windowed = (inner: string) =>
+  `<div class="rounded-xl bg-(--bg) p-2 text-(--fg)" style="${wearStyle(asuka)}">${inner}</div>`
 
 type Card = { name: string; group: string; width?: number; height?: number; body: () => Promise<string> }
 
@@ -524,8 +526,6 @@ const cards: Card[] = [
           )
         ).join(''),
       })
-      const windowed = (inner: string) =>
-        `<div class="rounded-xl bg-(--bg) p-2 text-(--fg)" style="${wearStyle(asuka)}">${inner}</div>`
 
       return page(
         col(`
@@ -760,16 +760,18 @@ const cards: Card[] = [
         ).join(''),
         14,
       )
-      const tabs = await parts.WindowTabs({ themes: names.map(named), active: 'souryuu-asuka-langley' })
+      const tabs = windowed(await parts.WindowTabs({ themes: names.map(named), active: 'souryuu-asuka-langley' }))
       const ticks = await parts.TileTicks({ colors: names.map((name) => parts.markColors(named(name))[1]), at: 1 })
 
-      return page(`<div style="display:grid;grid-template-columns:300px 1fr;gap:40px;align-items:start">
-        ${cell('TabMark colors={markColors(theme)}: off, then on', marks)}
-        ${col(`
-          ${cell('WindowTabs: the tab in use smiles', `<div style="width:600px">${tabs}</div>`)}
+      return page(
+        col(`
+        <div style="display:grid;grid-template-columns:300px 1fr;gap:40px;align-items:start">
+          ${cell('TabMark colors={markColors(theme)}: off, then on', marks)}
           ${cell('TabMouth: a Browse tile’s ticks, one per palette', `<div class="flex w-40 items-end gap-1">${ticks}</div>`)}
-        `)}
-      </div>`)
+        </div>
+        ${cell('WindowTabs: the tab in use smiles', `<form>${tabs}</form>`)}
+        ${cell('WindowTabs on a phone: the others keep their marks alone', `<form style="max-width:366px">${tabs}</form>`)}`),
+      )
     },
   },
   {

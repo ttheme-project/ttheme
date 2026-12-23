@@ -67,13 +67,11 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-soft-foreground: var(--soft-foreground);
   --color-faint-foreground: var(--faint-foreground);
   --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-success: var(--success);
   --color-warning: var(--warning);
@@ -93,7 +91,6 @@
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
   --font-sans: 'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Nunito', 'Nunito Fallback', 'Hiragino Maru Gothic ProN', 'Hiragino Maru Gothic Pro', 'BIZ UDGothic', 'BIZ UDGothic Fallback', sans-serif;
   --font-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
@@ -1717,13 +1714,11 @@ body,
   --primary: var(--cu);
   --primary-foreground: var(--bg);
   --secondary: var(--se);
-  --secondary-foreground: var(--fg);
   --muted: color-mix(in oklab, var(--fg) 6%, var(--bg));
   --muted-foreground: color-mix(in oklab, var(--fg) 62%, var(--bg));
   --soft-foreground: color-mix(in oklab, var(--fg) 82%, var(--bg));
   --faint-foreground: color-mix(in oklab, var(--fg) 42%, var(--bg));
   --accent: color-mix(in oklab, var(--cu) 15%, var(--bg));
-  --accent-foreground: var(--fg);
   --success: var(--a2);
   --warning: var(--a3);
   --destructive: var(--a1);
@@ -3373,10 +3368,6 @@ pill-train[data-away] i {
     --mark0 0.2s cubic-bezier(0.3, 0.7, 0.2, 1),
     --mark1 0.2s cubic-bezier(0.3, 0.7, 0.2, 1),
     --mark2 0.2s cubic-bezier(0.3, 0.7, 0.2, 1);
-}
-
-[data-slot='tab-mark'][data-size='pick'] {
-  height: calc(var(--spacing) * 3.75);
 }
 
 [data-slot='tab-mark']::before,

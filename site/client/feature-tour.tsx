@@ -1,15 +1,26 @@
-import { TOUR_PAUSE, TOUR_PLAY, type TourArt, TourLine, TourPicture, TourThumb } from '@/components/feature-tour'
+import {
+  TOUR_PAUSE,
+  TOUR_PLAY,
+  type TourArt,
+  TourLine,
+  TourNote,
+  TourPicture,
+  TourThumb,
+} from '@/components/feature-tour'
 import { MODE_EVENT, otherOf } from '@/lib/mode'
 import { html } from '@/lib/render'
 import type { Line } from '@/lib/terminal'
 import { paint, type Theme } from '@/lib/themes'
 import {
+  type Box,
   cameraOf,
   type Film,
   filmOf,
   linesOf,
   type Look,
   momentAt,
+  noteAt,
+  ringOf,
   type Room,
   type Shot,
   thumbOf,
@@ -32,13 +43,19 @@ const MIDDLE = '-55% 0px -45%'
 
 const MELT_MS = 400
 
+const GLIDE_MS = 600
+
 const EASE = 'cubic-bezier(0.3, 0.7, 0.2, 1)'
 
 const IDLE_MS = 1000
 
 const STAGE = matchMedia('(width >= 1180px)')
 
+const HOVERS = matchMedia('(hover: hover)')
+
 const TABS = '[data-tour-frame] input'
+
+const COPYING = ':has(:focus-visible, [data-copied])'
 
 const SHARED = '[data-lead-field], [data-lead-edge="right"]'
 
@@ -108,7 +125,7 @@ class FeatureTour extends HTMLElement {
     )
   }
 
-  #ended = () => this.#cue((this.#chapter + 1) % this.#parts.length)
+  #ended = () => this.#cue(this.#copying ? this.#chapter : (this.#chapter + 1) % this.#parts.length)
 
   connectedCallback() {
     this.#cast = new Map(readJson<Theme[]>(document.body, 'script[data-cast]').map((theme) => [theme.name, theme]))
@@ -168,6 +185,12 @@ class FeatureTour extends HTMLElement {
 
   get #now(): number {
     return Number(this.#clock?.currentTime ?? 0) / 1000
+  }
+
+  get #copying(): boolean {
+    const command = this.#parts[this.#chapter]?.querySelector('[data-slot="command-row"]')
+
+    return command?.matches(HOVERS.matches ? `:hover, ${COPYING}` : COPYING) ?? false
   }
 
   #one(selector: string): HTMLElement | null {
@@ -424,19 +447,65 @@ class FeatureTour extends HTMLElement {
   }
 
   #aim(shot: Shot, room: Room, near: boolean) {
-    const { x, y, scale, cut } = cameraOf(shot, room, near)
+    const camera = cameraOf(shot, room, near)
+    const { x, y, scale, cut } = camera
     const move = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${scale.toFixed(4)})`
-    const camera = this.#one('[data-tour-camera]')
-    const spot = this.#one('[data-tour-spot]')
+    const screen = this.#one('[data-tour-camera]')
+    const ring = shot.spot ? ringOf(shot.spot, camera, room) : this.#tabBox()
 
-    camera?.toggleAttribute('data-still', shot.shell)
+    screen?.toggleAttribute('data-still', shot.shell)
 
-    if (camera && this.#changed('camera', move)) camera.style.transform = move
-    this.#one('[data-tour-body]')?.toggleAttribute('data-cut', cut)
-    spot?.toggleAttribute('data-on', shot.spot !== null)
+    if (screen && this.#changed('camera', move)) screen.style.transform = move
+    this.#one('[data-tour-view]')?.toggleAttribute('data-cut', cut)
+    this.#ring(ring, shot.spot !== null)
+    this.#tell(shot.note, ringOf(shot.under, camera, room), room)
+  }
 
-    if (shot.spot && this.#changed('spot', JSON.stringify(shot.spot)))
-      for (const [side, cells] of Object.entries(shot.spot)) spot?.style.setProperty(`--${side}`, String(cells))
+  #tabBox(): Box {
+    const tabs = this.#all('.window-tab')
+    const at = tabs.findIndex((tab) => tab.querySelector(':checked'))
+    const [tab, body] = [tabs[at], this.#one('[data-tour-body]')]
+
+    if (!tab || !body) return { x: 0, y: 0, width: 0, height: 0 }
+    const [{ left, top, width, height }, from] = [tab.getBoundingClientRect(), body.getBoundingClientRect()]
+    const style = getComputedStyle(tab)
+    const [y, grows] = [top - from.top, Number(style.getPropertyValue('--front-grow'))]
+
+    if (grows === 0) return { x: left - from.left, y, width, height }
+    const [start, end] = [tabs[0]?.getBoundingClientRect().left ?? 0, tabs.at(-1)?.getBoundingClientRect().right ?? 0]
+    const least = px(style.paddingLeft) + px(style.paddingRight)
+    const share = (end - start - least * tabs.length) / (tabs.length - 1 + grows)
+
+    return { x: start + at * (least + share) - from.left, y, width: least + share * grows, height }
+  }
+
+  #ring(ring: Box, dims: boolean) {
+    const marks = this.#one('[data-tour-marks]')
+
+    marks?.toggleAttribute('data-on', true)
+    marks?.toggleAttribute('data-dims', dims)
+
+    if (!this.#changed('ring', JSON.stringify(ring))) return
+
+    for (const [side, size] of Object.entries(ring)) marks?.style.setProperty(`--${side}`, `${size.toFixed(1)}px`)
+  }
+
+  #tell(words: string, under: Box, room: Room) {
+    const note = this.#one('[data-tour-note]')
+
+    if (!note || !this.#changed('told', JSON.stringify([words, under, room]))) return
+    const [first, was] = [!this.#written.has('note'), note.style.translate]
+    const fresh = this.#changed('note', words)
+    const ghost = fresh && !first && !reducedMotion() ? ghostOf(note) : null
+
+    if (fresh) fill(note, html(<TourNote words={words} />))
+    const { x, y } = noteAt(under, { width: note.offsetWidth, height: note.offsetHeight }, room)
+
+    note.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`
+
+    if (ghost) fadeFrom(ghost, note)
+    else if (!fresh && !reducedMotion())
+      note.animate({ translate: [was, note.style.translate] }, { duration: GLIDE_MS, easing: EASE })
   }
 }
 

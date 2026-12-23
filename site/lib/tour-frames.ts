@@ -1,5 +1,6 @@
 import { CAST } from '@/lib/lead-cast'
-import { CHAPTERS, filmOf, type Packed, type Rect, type TourData, type TourFrame } from '@/lib/tour'
+import { filmOf, type Packed, type Rect, type TourData, type TourFrame } from '@/lib/tour'
+import { CHAPTERS } from '@/lib/tour-chapters'
 import captured from '@/tour.json' with { type: 'json' }
 
 type Raw = readonly (string | number)[]

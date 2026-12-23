@@ -38,7 +38,7 @@ const SGR = new RegExp(`${ESC}\\[([0-9;:]*)m|([^${ESC}]+)`, 'g')
 const OSC = new RegExp(`${ESC}\\][^${BEL}${ESC}]*(?:${BEL}|${ESC}\\\\)`, 'g')
 const EXAMPLE = /(Search… e\.g\. )(.*)$/
 const STEP = /^dial-(\d+)$/
-const EACH = /^(use|pv|check|picture|saved|share)-(.+)$/
+const EACH = /^(use|pv|check|picture|saved|share|pins|pin-here|pin-below)-(.+)$/
 const CAPTURED = /^(.+)@(\d+)\.ansi$/
 
 const SHOWS = new Map([
@@ -48,12 +48,18 @@ const SHOWS = new Map([
   ['saved', ['◆ @ ', '0.20', 'Saved']],
   ['check', ['~ ❯ ttheme check @', 'Passes every contrast check']],
   ['use', ['~ ❯ ttheme use @']],
-  ['pins', ['~ ← here', 'api/   izumi-konata', '~/work/api ❯ cd']],
-  ['pins-other', ['~ ← here', 'api/   kochiya-sanae', '~/work/api ❯ cd']],
-  ['preset', ['~ ❯ ttheme preset workPreset work', '2 pins~ ❯ ttheme preset homePreset home']],
+  ['pin-here', ['pinned to this directory', '└── work/ ← here   @    new', 'PREVIEW (PIN)']],
+  ['pin-below', ['pinned to this directory and below', '└── work/ ← here   @    new', 'PREVIEW (PIN)']],
+  ['pins', ['~ ← here', '└── work/   @', '~/work/api ❯ cd ~/work~/work ❯']],
+  ['config-home', ['‹ home ›']],
+  ['config-work', ['‹ work ›', 'no pictures']],
+  ['preset', ['~ ❯ ttheme preset', 'Preset work', '2 pins~ ❯ ttheme preset homePreset home']],
   ['share', ['@', 'https://ttheme.dev/builder/', 'Show it off']],
   ['market', ['alice@pastel  github.com/alice/']],
   ['browse', ['╭─ alice@pastel ─']],
+  ['init-1', ['~ ❯ npx ttheme init', '◼ Ghostty (detected)', '◻ iTerm2']],
+  ['init-2', ['◼ iTerm2', '◻ WezTerm']],
+  ['init-3', ['◼ iTerm2', '◼ WezTerm']],
 ])
 
 const [dir = '', out = ''] = process.argv.slice(2)

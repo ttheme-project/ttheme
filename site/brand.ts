@@ -3,7 +3,9 @@ import { dirname, join } from 'node:path'
 import {
   avatarOf,
   bannerSvg,
+  gravatarSvg,
   inksOf,
+  linkSvg,
   LOCKUP_BOX,
   lockupBody,
   MARK_BOX,
@@ -64,11 +66,21 @@ const SQUARES = [
 
 for (const { path, body } of SQUARES) both(path, body, TILE_BOX, 512)
 
+const LINKS = [
+  { path: 'site', name: 'Site' },
+  { path: 'browse', name: 'Browse' },
+  { path: 'github', name: 'GitHub' },
+  { path: 'discord', name: 'Discord' },
+  { path: 'x', name: 'X' },
+]
+
 const PICTURES = [
   { path: 'social/ttheme-banner-dark.png', svg: bannerSvg(kit, dark) },
   { path: 'social/ttheme-banner-light.png', svg: bannerSvg(kit, light) },
   { path: 'social/ttheme-social.png', svg: socialSvg(kit, dark) },
   { path: 'social/ttheme-x-banner.png', svg: xBannerSvg(kit, dark) },
+  { path: 'social/ttheme-gravatar-header.png', svg: gravatarSvg(kit, dark) },
+  ...LINKS.map(({ path, name }) => ({ path: `link/ttheme-link-${path}.png`, svg: linkSvg(kit, dark, name) })),
 ]
 
 for (const { path, svg } of PICTURES) put(path, kit.png(svg))

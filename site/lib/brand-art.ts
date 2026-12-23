@@ -198,19 +198,46 @@ export function gravatarSvg(kit: Raster, theme: Theme): string {
   })
 }
 
-export function linkSvg(kit: Raster, theme: Theme, name: string): string {
+interface Named {
+  height: number
+  ground: number
+  mark: number
+  name: string
+  line?: string
+}
+
+function namedSvg(kit: Raster, theme: Theme, { height, ground, mark, name, line }: Named): string {
   const width = 1280
-  const height = 720
-  const ground = 300
   const apex = ground + (SLOPE * height) / 2
   const room = width - apex
-  const size = kit.fit(name, kit.family.display, 900, room - 96, 150)
-  const ink = kit.ink(name, kit.family.display, size, 900, 0)
-  const x = apex + (room - ink.width) / 2 - ink.x - 16
-  const mark = markIn(theme, 210, (ground + (apex - ground) / 2) / 2, height / 2)
-  const text = `<text x="${x}" y="${height / 2 + size * 0.36}" font-family="${kit.family.display}" font-size="${size}" font-weight="900" fill="${theme.background}">${xml(name)}</text>`
+  const { display, ui } = kit.family
+  const size = kit.fit(name, display, 900, room - 96, 150)
+  const small = line === undefined ? 0 : kit.fit(line, ui, 500, room - 96, 30)
+  const middle = apex + room / 2 - 16
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${fieldOf(theme, width, height, ground)}${mark}${text}</svg>`
+  const centered = (text: string, family: string, weight: number, em: number, y: number, fill: string) => {
+    const ink = kit.ink(text, family, em, weight, 0)
+
+    return `<text x="${middle - ink.width / 2 - ink.x}" y="${y}" font-family="${family}" font-size="${em}" font-weight="${weight}" fill="${fill}">${xml(text)}</text>`
+  }
+
+  const baseline = height / 2 + size * 0.36 - small
+  const title = centered(name, display, 900, size, baseline, theme.background)
+
+  const under =
+    line === undefined
+      ? ''
+      : centered(line, ui, 500, small, baseline + small * 2.4, mixOk(theme.cursor, theme.background, 0.75))
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${fieldOf(theme, width, height, ground)}${markIn(theme, mark, (ground + (apex - ground) / 2) / 2, height / 2)}${title}${under}</svg>`
+}
+
+export function linkSvg(kit: Raster, theme: Theme, name: string): string {
+  return namedSvg(kit, theme, { height: 720, ground: 300, mark: 210, name })
+}
+
+export function repoSvg(kit: Raster, theme: Theme, name: string, line: string): string {
+  return namedSvg(kit, theme, { height: 640, ground: 300, mark: 196, name, line })
 }
 
 export function paletteSvg(theme: Theme): string {

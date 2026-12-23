@@ -12,6 +12,7 @@ import {
   markBody,
   onCursor,
   paletteSvg,
+  repoSvg,
   socialSvg,
   svgOf,
   TILE_BOX,
@@ -75,6 +76,12 @@ const LINKS = [
   { path: 'x', name: 'X' },
 ]
 
+const REPOS = [
+  { name: 'marketplace', line: 'The palettes that come with ttheme' },
+  { name: 'aninames', line: 'Anime names in every language' },
+  { name: 'brand', line: 'Logos, colors and pictures' },
+]
+
 const WORN = ['hatsune-miku', 'megurine-luka', 'akemi-homura', 'kita-ikuyo'].map((name) => {
   const theme = themes.find((each) => each.subject?.endsWith(`/${name}`))
 
@@ -91,6 +98,7 @@ const PICTURES = [
   { path: 'social/ttheme-x-banner.png', svg: xBannerSvg(kit, dark) },
   { path: 'social/ttheme-gravatar-header.png', svg: gravatarSvg(kit, dark) },
   ...LINKS.map(({ path, name }) => ({ path: `link/ttheme-link-${path}.png`, svg: linkSvg(kit, dark, name) })),
+  ...REPOS.map(({ name, line }) => ({ path: `social/ttheme-repo-${name}.png`, svg: repoSvg(kit, dark, name, line) })),
 ]
 
 for (const { path, svg } of PICTURES) put(path, kit.png(svg))

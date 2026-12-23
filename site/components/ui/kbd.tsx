@@ -9,7 +9,6 @@ const kbdVariants = cva(
       variant: {
         key: 'h-5 min-w-5 gap-1 rounded-sm bg-muted px-1.25 inset-ring inset-ring-border',
         bare: 'gap-0.5',
-        cap: 'h-10 min-w-11 rounded-xl bg-foreground px-4 font-mono text-base font-bold text-background shadow-lg max-[900px]:h-8.5 max-[900px]:min-w-9.5 max-[900px]:px-3 max-[900px]:text-sm',
       },
     },
     defaultVariants: {

@@ -1,6 +1,6 @@
+import { escapeHtml } from '@kitajs/html'
 import { Pause, Play } from 'lucide'
 import { Button } from '@/components/ui/button'
-import { Kbd } from '@/components/ui/kbd'
 import { Icon } from '@/lib/icons'
 import { stickerSet } from '@/lib/lead-cast'
 import { json } from '@/lib/render'
@@ -19,7 +19,6 @@ import {
   type TourData,
 } from '@/lib/tour'
 import { wearStyle } from '@/lib/wear'
-import { CommandRow } from './command-row'
 import { LeadEdges } from './lead-stage'
 import { WindowTabs } from './tab-window'
 import { TerminalLines, TerminalScreen } from './terminal'
@@ -95,14 +94,27 @@ function TourWindow({ cast, data }: { cast: Theme[]; data: TourData }) {
           </div>
         </div>
       </TerminalFrame>
-      <span data-tour-cap aria-hidden="true">
-        <Kbd variant="cap" />
-      </span>
     </div>
   )
 }
 
-function Part({ chapter: { title, text, command }, at }: { chapter: Chapter; at: number }) {
+function Told({ text }: { text: string }) {
+  return (
+    <>
+      {text.split('`').map((part, at) =>
+        at % 2 === 0 ? (
+          escapeHtml(part)
+        ) : (
+          <code translate="no" class="font-mono" safe>
+            {part}
+          </code>
+        ),
+      )}
+    </>
+  )
+}
+
+function Part({ chapter: { title, text }, at }: { chapter: Chapter; at: number }) {
   const id = `tour-${at + 1}`
 
   return (
@@ -111,13 +123,14 @@ function Part({ chapter: { title, text, command }, at }: { chapter: Chapter; at:
         <span safe>{title}</span>
       </button>
       <div id={id} data-tour-say>
-        <h3 class="font-display text-display-md font-black text-balance" safe>
-          {title}
-        </h3>
-        <p class="text-base text-pretty text-soft-foreground" safe>
-          {text}
-        </p>
-        <CommandRow command={command} class="max-w-full" />
+        <div>
+          <h3 class="font-display text-display-md font-black text-balance" safe>
+            {title}
+          </h3>
+          <p class="text-base text-pretty text-soft-foreground">
+            <Told text={text} />
+          </p>
+        </div>
       </div>
       <i data-tour-bar aria-hidden="true">
         <b />

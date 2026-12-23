@@ -2,7 +2,23 @@
 
 ## Unreleased
 
-- A first `init` asks its questions again: which terminals to set up, light, dark or system, which palettes to install, and whether your coding agents get the ttheme-palette skill. Since 1.2.129 it asked none of them on a new machine, set up only the terminal it ran in and installed no palette. If that was your first `init`, `ttheme init --prompt` asks them now.
+### A first init asks its questions again! It sets up the terminals you tick and installs the palettes you pick ヽ(>∀<☆)ノ
+
+On a new machine `init` had asked nothing since 1.2.130 and went straight to a plan without a palette in it. In this release:
+
+- A first `init` asks which terminals to set up, light, dark or system, and which palettes to install
+- It sets up every terminal you tick, not only the one it runs in
+- `ttheme init --prompt` asks the same questions on a machine where they were skipped
+
+> Set ttheme up for the first time with a version from 1.2.130 to 1.2.140? An update does not ask again, so run `ttheme init --prompt` once.
+
+#### Bug fixes
+
+- **First `init`:** On a new machine it asks its questions again, so it sets up the terminals you tick and installs the palettes you pick. It also offers the `ttheme-palette` skill where you have a coding agent.
+
+#### All changes
+
+- A first `init` asks its questions again: which terminals to set up, light, dark or system, which palettes to install, and whether your coding agents get the `ttheme-palette` skill. Since 1.2.130 it asked none of them on a new machine, set up only the terminal it ran in and installed no palette. If that was your first `init`, `ttheme init --prompt` asks them now
 
 ## 1.2.140
 

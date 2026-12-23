@@ -99,6 +99,7 @@ paths:
 - The last popover shown lies on top, so one that opens by itself, as the tour's tip does, waits while a docked panel or a dialog is open.
 - What the open header lies on keeps its text readable: from 1180px up the landing's tools take `--bg` over the color field and the palette's tab turns over, since its own color is the field's, and `--veil` over a work's picture holds 4.5:1 on the pictures it was measured on.
 - The line, its step and the palette's tab are drawn over the row's own layout, right before any script runs: script only moves them.
+- From 980px of row the tools are as wide closed as the open search makes them, and `data-find-hint` has its glass and words where the field will: an open only folds the palette's name away. Move one with the other.
 - The palette's tab stands on the header's foot, and everything else in the row on its middle.
 - Every terminal window the site draws goes through `TerminalFrame` (the builder's `MockWindow`), and nested corners share a center.
 - One stylesheet colors every terminal screen: never color a run with a class or an inline style.

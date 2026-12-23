@@ -319,7 +319,7 @@ html {
   --sink: 6px;
   --clearance: calc(var(--header) + var(--spacing) * 5);
   overflow-anchor: none;
-  scroll-padding-top: var(--clearance);
+  scroll-padding-top: calc(50px + 1.25rem);
   scrollbar-color: color-mix(in oklab, var(--fg) 42%, var(--bg)) transparent;
 }
 

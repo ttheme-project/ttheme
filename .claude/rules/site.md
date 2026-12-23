@@ -52,7 +52,7 @@ paths:
 - A list of palettes is fetched, never inlined, and no widget waits on it to show what the page drew.
 - A widget re-renders a fragment with the same KitaJS component the server used.
 - The builder draws what is in sight as a color moves. A part inside something hidden or closed waits in `#unseen`, and `#show(true)` draws it in the task that opens the panel, the popover or the fold around it: a new way to open one calls it too.
-- The header's search keeps each shelf it has made and moves it into place. Folding the shelves out of view as it closes (`data-folded`) pays only in an engine that keeps a closing popover in the top layer (`overlay`), and costs the first frame in the others.
+- The header's search keeps each shelf it has made and moves it into place. Folding the shelves out of view as it closes (`data-folded`) pays only in an engine that keeps a closing popover in the top layer (`overlay`), and costs the first frame in the others. An open unfolds what the first screen shows at once and the rest a few a frame, each at the height it had, and a key unfolds them all before it moves.
 - Every command a page offers to copy is a `CommandRow`.
 - A tip shows only after a copy (`flash()`), never on hover or focus; the docs' floating back-to-top button names itself on hover and focus, and a support table's mark opens its note on hover.
 - A keyboard shortcut goes through `client/keys.ts`, and a single key never fires with a modifier held, in a field or during an IME composition. A letter in a shortcut is matched with `letter()`, so the key works whatever layout is on, such as ⌘ㅋ for ⌘Z.
@@ -116,6 +116,7 @@ paths:
 - A name registered with `@property` is typed for the whole site, and one component's length is another's number: grep a variable before registering it.
 - Lightning CSS writes an `animation` shorthand that names no keyframes as `animation: none`: a rule that leaves the name to another rule takes longhands, and CSS is checked on a built site.
 - Blink keeps one invalidation set for every `:has()` on the site, read off the first part of each rule's last compound, so one rule widens them all: what follows a `:has()` names a rare attribute first, never `*`, a bare tag or `data-slot`.
+- `html`'s `scroll-padding-top` is `--clearance` written out in numbers: with a `var()` in it, Blink restyles the whole page each time the search takes or loses the focus. Change both together.
 - No `*` rule reads a variable, and neither does a `::selection` that always matches: either makes Blink restyle every element in full when an inherited value changes.
 - Setting `hidden` to what it already is restyles the element and asks every `:has()` about it again: what runs each frame uses `toggleAttribute('hidden', …)`.
 - A rule that follows a popover's or a fold's open state ends in an attribute or a class of its target alone (`data-dock-body`, `.fold-mark`): one that ends in `data-slot` or a bare tag restyles everything inside as it opens and closes.

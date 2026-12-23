@@ -212,3 +212,9 @@ export function linkSvg(kit: Raster, theme: Theme, name: string): string {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${fieldOf(theme, width, height, ground)}${mark}${text}</svg>`
 }
+
+export function paletteSvg(theme: Theme): string {
+  const size = 1080
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${fieldOf(theme, size, size, 600)}${markIn(theme, 400, 420, size / 2)}</svg>`
+}

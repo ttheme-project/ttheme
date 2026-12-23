@@ -9,7 +9,7 @@ import type { Lineage } from '@/lib/lineage'
 import { listedWorks } from '@/lib/marketplaces'
 import { langOf } from '@/lib/theme-entry'
 import { BUILTIN, type Theme, type WorkRef } from '@/lib/themes'
-import { byWork, facetStyle, leadOf, swatchStyle, workPath, type WorkShelf } from '@/lib/works'
+import { byWork, facetStyle, leadOf, type Neighbor, swatchStyle, workPath, type WorkShelf } from '@/lib/works'
 import { mergeWorks, type Work, workOf, workOfListed } from '../../src/core/commons.ts'
 
 export interface CastSlot {
@@ -19,13 +19,6 @@ export interface CastSlot {
   picture: string | null
   tones: string | null
   lead: boolean
-}
-
-export interface Neighbor {
-  name: string
-  lead: Theme
-  palettes: Theme[]
-  path: string
 }
 
 export interface Catalog {

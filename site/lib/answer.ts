@@ -9,12 +9,14 @@ export function answerOf(
   works: readonly Work[],
   shelved: ReadonlySet<string>,
   found: FoundWork[],
+  inside: readonly string[] = [],
 ): NamesAnswer {
   const named = namedWorks(hits, works)
+  const beside = [...new Set([...named.above, ...inside])].filter((id) => shelved.has(id))
 
   return {
-    works: [...named.works, ...named.above].filter((id) => shelved.has(id)),
-    above: named.above.filter((id) => shelved.has(id)),
+    works: [...new Set([...named.works.filter((id) => shelved.has(id)), ...beside])],
+    beside,
     found,
     label: query,
     request: requestUrl(query),

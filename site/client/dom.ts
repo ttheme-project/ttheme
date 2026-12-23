@@ -131,6 +131,14 @@ export function plainClick(event: MouseEvent): boolean {
   return event.button === 0 && !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
 }
 
+export function pageLink(target: EventTarget | null): HTMLAnchorElement | null {
+  const link = target instanceof Element ? target.closest<HTMLAnchorElement>('a[href]') : null
+
+  if (!link || link.target || link.matches('[download], [data-pick]') || link.origin !== location.origin) return null
+
+  return link.pathname === location.pathname && link.search === location.search ? null : link
+}
+
 export function reducedMotion(): boolean {
   return matchMedia('(prefers-reduced-motion: reduce)').matches
 }

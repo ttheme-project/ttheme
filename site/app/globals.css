@@ -1679,24 +1679,34 @@ mark-mouth {
 }
 
 route-progress {
-  --route-delay: 0.2s;
-  --route-speed: 0.2s;
-  --route-wait: var(--route-delay);
-  --route-drift: linear(0, 0.25 5%, 0.4 10%, 0.55 18%, 0.7 30%, 0.8 45%, 0.88 60%, 0.94 75%, 0.98 90%, 1);
+  --route-span: 10s;
+  --route-back: 0s;
+  --route-fill: 0.36s;
+  --route-fade: 0.24s;
+  --route-trace: 0.125s;
   position: fixed;
   inset: 0 0 auto;
   z-index: 50;
-  height: 3px;
-  border-radius: 0 9999px 9999px 0;
-  background: var(--primary);
-  opacity: 0;
+  height: 2px;
   translate: -100%;
   visibility: hidden;
   pointer-events: none;
 }
 
+route-progress::before,
+route-progress::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--primary);
+}
+
+route-progress::before {
+  background: linear-gradient(to right, transparent, color-mix(in oklab, var(--primary) 40%, transparent));
+}
+
 :root[data-arriving] route-progress {
-  --route-wait: calc(var(--route-delay) - var(--route-from) * 1ms);
+  --route-back: calc(var(--route-from) * -1ms);
 }
 
 route-progress[data-state],
@@ -1704,43 +1714,77 @@ route-progress[data-state],
   visibility: visible;
 }
 
-route-progress[data-state='going'] {
+route-progress[data-state='going'],
+:root[data-arriving] route-progress:not([data-state]) {
+  animation: route-drift var(--route-span) linear var(--route-back) both;
+}
+
+route-progress[data-state='held'] {
   animation:
-    route-in var(--route-speed) ease var(--route-wait) both,
-    route-drift 10s var(--route-drift) var(--route-wait) both;
+    route-drift var(--route-span) linear both,
+    route-hold var(--route-span) linear both;
 }
 
 route-progress[data-state='stopped'] {
   animation:
-    route-in var(--route-speed) ease var(--route-wait) both paused,
-    route-drift 10s var(--route-drift) var(--route-wait) both paused,
-    route-out var(--route-speed) ease forwards;
+    route-drift var(--route-span) linear both paused,
+    route-out 0.2s ease forwards;
 }
 
 route-progress[data-state='done'],
-:root[data-arriving] route-progress:not([data-state]) {
+:root[data-arriving='done'] route-progress:not([data-state]) {
   animation:
-    route-in var(--route-speed) ease var(--route-wait) both paused,
-    route-drift 10s var(--route-drift) var(--route-wait) both paused,
-    route-done var(--route-speed) ease forwards,
-    route-out var(--route-speed) ease var(--route-speed) forwards;
+    route-drift var(--route-span) linear var(--route-back) both paused,
+    route-done var(--route-fill) cubic-bezier(0.4, 0, 0.2, 1) forwards,
+    route-out calc(var(--route-fade) + var(--route-trace)) cubic-bezier(0.4, 0, 0.6, 1) var(--route-fill) forwards;
 }
 
-@keyframes route-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+route-progress[data-state='done']::after,
+:root[data-arriving='done'] route-progress:not([data-state])::after {
+  animation: route-out var(--route-fade) ease var(--route-fill) forwards;
 }
 
 @keyframes route-drift {
-  from {
+  0% {
     translate: -92%;
   }
-  to {
+  5% {
+    translate: -70%;
+  }
+  10% {
+    translate: -57%;
+  }
+  18% {
+    translate: -44%;
+  }
+  30% {
+    translate: -31%;
+  }
+  45% {
+    translate: -22%;
+  }
+  60% {
+    translate: -15%;
+  }
+  75% {
+    translate: -10%;
+  }
+  90% {
+    translate: -7%;
+  }
+  100% {
     translate: -5%;
+  }
+}
+
+@keyframes route-hold {
+  0%,
+  1% {
+    opacity: 0;
+  }
+  1.2%,
+  100% {
+    opacity: 1;
   }
 }
 
@@ -1756,8 +1800,25 @@ route-progress[data-state='done'],
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  route-progress::before {
+    display: none;
+  }
+
+  route-progress[data-state='done'],
+  :root[data-arriving='done'] route-progress:not([data-state]) {
+    animation:
+      route-drift var(--route-span) linear var(--route-back) both paused,
+      route-out 0.2s ease forwards;
+  }
+}
+
 @media (forced-colors: active) {
-  route-progress {
+  route-progress::before {
+    display: none;
+  }
+
+  route-progress::after {
     forced-color-adjust: none;
     background: Highlight;
   }

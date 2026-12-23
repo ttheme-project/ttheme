@@ -1,4 +1,14 @@
-import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { join, relative } from 'node:path'
 import { parseArgs } from 'node:util'
 import type { Theme } from '../../site/lib/themes.ts'
@@ -24,7 +34,8 @@ const { values, positionals: only } = parseArgs({
 })
 
 const OUT = join(import.meta.dir, 'out')
-const PROJECT = join(OUT, 'project')
+const LAST = join(OUT, 'project')
+const PROJECT = join(OUT, 'next')
 const ASSETS = join(import.meta.dir, '../../site/.vercel/output/static/assets')
 
 export const THEMES = [
@@ -163,14 +174,14 @@ function resolve(): Resolved {
 function shoot(faces: Face[]) {
   const shots = join(OUT, 'shots')
   mkdirSync(shots, { recursive: true })
-  const components = join(PROJECT, 'components')
+  const components = join(LAST, 'components')
 
   for (const card of readdirSync(components, { withFileTypes: true })) {
     if (!card.isDirectory() || (only.length > 0 && !only.includes(card.name))) continue
     const dir = join(components, card.name)
     const source = readFileSync(join(dir, 'preview.html'), 'utf8')
     const height = Math.max(Number(/height=(\d+)/.exec(source)?.[1] ?? 400), 120)
-    const rel = (path: string) => relative(dir, join(PROJECT, path))
+    const rel = (path: string) => relative(dir, join(LAST, path))
 
     const fonts = faces
       .map(
@@ -198,18 +209,40 @@ function shoot(faces: Face[]) {
   console.log(`shots in ${relative(process.cwd(), shots)}`)
 }
 
-if (only.length === 0) rmSync(PROJECT, { recursive: true, force: true })
+const COMPONENTS = join(PROJECT, 'components')
+const BUNDLE = join(COMPONENTS, 'bundle.css')
+
+rmSync(PROJECT, { recursive: true, force: true })
+
+if (only.length > 0 && existsSync(join(LAST, 'components')))
+  cpSync(join(LAST, 'components'), COMPONENTS, { recursive: true })
 const every = writeBundle()
 const resolved = resolve()
 process.env.DS_OUT = OUT
+process.env.DS_PROJECT = PROJECT
 process.env.DS_CARDS = only.join(',')
-await import('./cards.ts')
+const { NAMES } = await import('./cards.ts')
 
-const shown = shownIn(join(PROJECT, 'components'))
-const [whole, pruned] = pruneCss(join(PROJECT, 'components/bundle.css'), shown)
-const faces = pruneFonts(PROJECT, every, shown)
+for (const entry of readdirSync(COMPONENTS, { withFileTypes: true }))
+  if (entry.isDirectory() && !NAMES.includes(entry.name)) rmSync(join(COMPONENTS, entry.name), { recursive: true })
+
+const missing = NAMES.filter((name) => !existsSync(join(COMPONENTS, name, 'preview.html')))
+let faces = every
+
+if (missing.length > 0)
+  console.log(
+    `bundle.css and the fonts stay whole: ${missing.length} cards have no preview, so run it with no card named`,
+  )
+else {
+  const shown = shownIn(COMPONENTS)
+  const [whole, pruned] = pruneCss(BUNDLE, shown)
+  faces = pruneFonts(PROJECT, every, shown, readFileSync(BUNDLE, 'utf8'))
+  console.log(`bundle.css ${(whole / 1024).toFixed(0)} KB, pruned to ${(pruned / 1024).toFixed(0)} KB`)
+}
+
 writeFileSync(join(PROJECT, 'tokens.json'), `${JSON.stringify(tokensJson(THEMES, resolved, faces), null, 2)}\n`)
-console.log(`bundle.css ${(whole / 1024).toFixed(0)} KB, pruned to ${(pruned / 1024).toFixed(0)} KB`)
 console.log(`${faces.length} of ${every.length} font files, tokens.json for ${THEMES.length} themes`)
+rmSync(LAST, { recursive: true, force: true })
+renameSync(PROJECT, LAST)
 
 if (values.shots) shoot(faces)

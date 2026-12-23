@@ -107,7 +107,7 @@ export function BuilderPage({
           <ScrollArea corners="bottom" class="app:flex-1">
             <div
               data-side
-              class="app:pl-1 app:min-h-0 app:flex-1 app:overflow-y-auto app:overscroll-contain app:scrollbar-gutter-stable"
+              class="[--pane-end:--spacing(5)] [--pane-start:--spacing(5)] app:min-h-0 app:flex-1 app:overflow-y-auto app:overscroll-contain app:[--pane-end:var(--rim)]"
             >
               <TabsPanel id="builder-colors" aria-labelledby="builder-tab-colors" selected>
                 <SeedsPanel seeds={seedRowsOf(SEEDS)} list={seeded} gate={gateOf(seeded)} open={blank} />

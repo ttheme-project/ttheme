@@ -184,7 +184,7 @@ export function BuilderBar({
             </Button>
           )}
         />
-        <span class="flex flex-none">
+        <span class="flex flex-none max-[760px]:-ml-1.5">
           <Button variant="ghost" size="icon-sm" data-undo aria-label="undo" title="Undo" disabled>
             <Icon node={Undo2} />
           </Button>
@@ -289,24 +289,20 @@ export function SeedsPanel({
 }) {
   return (
     <section data-panel-body="seeds" hidden={!open} class="grid content-start gap-4 pb-6">
-      <div class="flex h-13 items-center gap-2 border-b border-border px-4 text-sm font-semibold beside:hidden">
+      <div class="flex h-13 items-center gap-2 border-b border-border px-pane text-sm font-semibold beside:hidden">
         <span data-seed-verdict class="contents">
           <Verdict ok={gate.passed === gate.lines.length} />
         </span>
         <span data-seed-gate safe>{`${gate.passed} / ${gate.lines.length} pass`}</span>
         <span class="font-medium text-muted-foreground">at every seed</span>
       </div>
-      <div data-seed-fields class="grid gap-4 px-4 beside:pt-5">
+      <div data-seed-fields class="grid gap-4 px-pane beside:pt-5">
         <SeedFields seeds={seeds} />
       </div>
-      <div
-        data-seed-strip
-        aria-hidden="true"
-        class="mx-4 flex h-6 overflow-hidden rounded-md ring-1 ring-border inset-ring inset-ring-black/14"
-      >
+      <div data-seed-strip aria-hidden="true" class="mx-pane flex h-6 overflow-hidden rounded-md border">
         <SeedStrip list={list} />
       </div>
-      <div class="flex gap-2 px-4">
+      <div class="flex gap-2 px-pane">
         <Button size="sm" data-seeds-keep>
           Keep these colors
         </Button>
@@ -360,7 +356,7 @@ function Cell({ row, label }: { row: RowView; label: string }) {
       data-open={row.open ? '' : undefined}
       aria-label={`${row.name} ${row.hex}${row.miss ? ', fails a contrast check' : ''}`}
       aria-expanded={String(row.open)}
-      class="flex h-10 min-w-0 items-center gap-2 rounded-md px-1 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-open:bg-accent data-open:inset-ring data-open:inset-ring-primary/45"
+      class="flex h-10 min-w-0 items-center gap-2 rounded-md px-1 text-left outline-none first:-ml-1 last:-mr-1 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-open:bg-accent data-open:inset-ring data-open:inset-ring-primary/45"
     >
       <Swatch hex={row.hex} size="cell" miss={row.miss} />
       <span class="grid min-w-0 flex-1 gap-px leading-tight">
@@ -383,7 +379,7 @@ export function BaseRow({ row }: { row: RowView }) {
     <div
       data-row={String(row.slot)}
       data-open={row.open ? '' : undefined}
-      class="grid h-13 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 hover:bg-muted data-open:bg-accent"
+      class="grid h-13 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-pane hover:bg-muted data-open:bg-accent"
     >
       <button
         type="button"
@@ -425,7 +421,7 @@ function LinkButton({ pair }: { pair: PairView }) {
 
 export function PairRow({ pair }: { pair: PairView }) {
   return (
-    <div data-pair class="grid h-11 grid-cols-[minmax(0,1fr)_24px_minmax(0,1fr)] items-center gap-1 px-3">
+    <div data-pair class="grid h-11 grid-cols-[minmax(0,1fr)_24px_minmax(0,1fr)] items-center gap-1 px-pane">
       <Cell row={pair.normal} label={pair.label} />
       <LinkButton pair={pair} />
       <Cell row={pair.bright} label="Bright" />
@@ -436,7 +432,7 @@ export function PairRow({ pair }: { pair: PairView }) {
 export function ColorsPanel({ rows, format, hidden }: { rows: Rows; format: RowFormat; hidden: boolean }) {
   return (
     <section data-panel-body="colors" hidden={hidden} class="relative pb-6">
-      <div class="flex h-11 items-center justify-between gap-2 border-b border-border px-4">
+      <div class="flex h-11 items-center justify-between gap-2 border-b border-border px-pane">
         <span class="text-2xs font-bold tracking-caps text-muted-foreground uppercase">values</span>
         <RadioGroup label="values in the list">
           {(['oklch', 'hex'] as const).map((value) => (
@@ -456,9 +452,9 @@ export function ColorsPanel({ rows, format, hidden }: { rows: Rows; format: RowF
       <Group name="ansi" count="16">
         <div
           aria-hidden="true"
-          class="grid h-7 grid-cols-[minmax(0,1fr)_24px_minmax(0,1fr)] items-end gap-1 px-3 pb-1.5 text-2xs font-semibold text-muted-foreground"
+          class="grid h-7 grid-cols-[minmax(0,1fr)_24px_minmax(0,1fr)] items-end gap-1 px-pane pb-1.5 text-2xs font-semibold text-muted-foreground"
         >
-          <span class="pl-1">Normal 0–7</span>
+          <span>Normal 0–7</span>
           <span />
           <span class="pl-1">Bright 8–15</span>
         </div>
@@ -784,7 +780,7 @@ export function Picker({ p, track, panes }: { p: PickerView; track: string; pane
 export function MarkTile({ about }: { about: AboutView }) {
   return (
     <div
-      class="grid size-20 flex-none place-items-center rounded-2xl ring-1 ring-border forced-color-adjust-none [&_[data-slot=mark]]:h-9"
+      class="grid size-20 flex-none place-items-center rounded-2xl border forced-color-adjust-none [&_[data-slot=mark]]:h-9"
       style={`background:${about.background};--mark0:${about.marks[0]};--mark1:${about.marks[1]};--mark2:${about.marks[2]}`}
     >
       <Mark />
@@ -854,7 +850,7 @@ export function AboutPanel({ about, modes, link }: { about: AboutView; modes: Mo
   return (
     <TabsPanel id="builder-about" aria-labelledby="builder-tab-about" data-panel-body="about" selected={false}>
       {link ? link : null}
-      <div class="grid gap-3 border-b border-border p-4">
+      <div class="grid gap-3 border-b border-border px-pane py-4">
         <SectionLabel icon={<Icon node={FileCode} />}>File</SectionLabel>
         <label for="builder-about-name" class="grid gap-1.5 text-sm">
           <span class="text-muted-foreground">Name</span>
@@ -875,19 +871,19 @@ export function AboutPanel({ about, modes, link }: { about: AboutView; modes: Mo
           <FileNote about={about} />
         </p>
       </div>
-      <div class="grid gap-3 border-b border-border p-4">
+      <div class="grid gap-3 border-b border-border px-pane py-4">
         <SectionLabel icon={<Icon node={Sparkles} />}>Mark</SectionLabel>
         <div data-mark-tile class="contents">
           <MarkTile about={about} />
         </div>
       </div>
-      <div class="grid gap-2.5 border-b border-border p-4">
+      <div class="grid gap-2.5 border-b border-border px-pane py-4">
         <SectionLabel icon={<Icon node={Blend} />}>Modes</SectionLabel>
         <div data-modes class="grid gap-2.5">
           <Modes modes={modes} />
         </div>
       </div>
-      <div class="grid gap-3 border-b border-border p-4">
+      <div class="grid gap-3 border-b border-border px-pane py-4">
         <SectionLabel icon={<Icon node={List} />}>Sources</SectionLabel>
         <label for="builder-subject" class="grid gap-1.5 text-sm">
           <span class="text-muted-foreground">Subject</span>
@@ -907,7 +903,7 @@ export function AboutPanel({ about, modes, link }: { about: AboutView; modes: Mo
           />
         </label>
       </div>
-      <div class="grid gap-2.5 p-4">
+      <div class="grid gap-2.5 px-pane py-4">
         <SectionLabel icon={<Icon node={Image} />}>Pictures</SectionLabel>
         <div data-pictures class="grid gap-2.5">
           <PicturesBox about={about} />

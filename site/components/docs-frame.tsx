@@ -30,7 +30,7 @@ function DocsNav({ path }: { path: string }) {
         <nav
           {...props}
           aria-label="docs"
-          class={`${GLASS} top-31.5 left-5 m-0 max-h-[calc(100dvh-10rem)] w-72 max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-xl text-foreground shadow-lg inset-auto open:flex docs-side:sticky docs-side:top-(--header) docs-side:flex docs-side:max-h-[min(100dvh_-_var(--header),var(--docs-room,100dvh))] docs-side:w-auto docs-side:pt-4 docs-side:self-start docs-side:rounded-none docs-side:border-0 docs-side:bg-transparent docs-side:shadow-none docs-side:backdrop-filter-none`}
+          class={`${GLASS} top-31.5 left-5 m-0 max-h-[calc(100dvh-10rem)] w-72 max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-xl text-foreground shadow-lg inset-auto open:flex docs-side:sticky docs-side:top-(--header) docs-side:left-auto docs-side:-ml-(--bleed) docs-side:flex docs-side:max-h-[min(100dvh_-_var(--header),var(--docs-room,100dvh))] docs-side:w-auto docs-side:max-w-none docs-side:pt-4 docs-side:self-start docs-side:rounded-none docs-side:border-0 docs-side:bg-transparent docs-side:shadow-none docs-side:backdrop-filter-none`}
         />
       )}
     >
@@ -46,7 +46,7 @@ function DocsNav({ path }: { path: string }) {
       <ScrollArea corners="bottom" class="flex-1">
         <div
           data-docs-list
-          class="grid min-h-0 flex-1 content-start gap-1 overflow-y-auto overscroll-contain scrollbar-gutter-stable px-3 pb-3 docs-side:overscroll-auto docs-side:pl-0"
+          class="grid min-h-0 flex-1 content-start gap-1 overflow-y-auto overscroll-contain px-3 pb-3 docs-side:overscroll-auto docs-side:pt-1.5 docs-side:pr-(--rim) docs-side:pl-(--bleed)"
         >
           <ul data-group class="mt-2.5 grid">
             <li data-terms={termsOf(DOCS_HOME.title, DOCS_HOME.title, DOCS_HOME.toc)}>
@@ -119,7 +119,7 @@ function DocsToc({ toc }: { toc: Heading[] }) {
     <aside
       data-docs-toc
       aria-labelledby="docs-toc"
-      class="sticky top-(--header) hidden max-h-[min(100dvh_-_var(--header),var(--docs-room,100dvh))] flex-col pt-4 docs-toc:flex"
+      class="sticky top-(--header) hidden max-h-[min(100dvh_-_var(--header),var(--docs-room,100dvh))] flex-col pt-4 pl-3 docs-toc:flex"
     >
       <ScrollArea class="flex-1">
         <div class="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto scrollbar-gutter-stable pt-3 pl-3">
@@ -250,7 +250,7 @@ export function DocsFrame({
     <div class="flex min-h-dvh flex-col">
       <SiteHeader current={DOCS_PATH} facts={facts} wide />
       <div data-docs class="mx-auto flex w-[min(1600px,calc(100%-40px))] flex-1 flex-col pt-5 side:pt-0">
-        <docs-page class="grid flex-1 grid-cols-[minmax(0,1fr)] content-start items-start gap-3 docs-side:content-stretch docs-side:grid-cols-[15.5rem_minmax(0,1fr)] docs-toc:grid-cols-[15.5rem_minmax(0,1fr)_13.5rem] docs-wide:grid-cols-[16.5rem_minmax(0,1fr)_14.5rem]">
+        <docs-page class="grid flex-1 grid-cols-[minmax(0,1fr)] content-start items-start gap-3 docs-side:content-stretch docs-side:gap-0 docs-side:grid-cols-[var(--rail)_minmax(0,1fr)] docs-toc:grid-cols-[var(--rail)_minmax(0,1fr)_14.25rem] docs-wide:grid-cols-[var(--rail)_minmax(0,1fr)_15.25rem]">
           <PopoverTrigger
             popover="docs-menu"
             dialog={false}
@@ -264,7 +264,7 @@ export function DocsFrame({
           <DocsNav path={path} />
           <main
             id="content"
-            class="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6 pb-16 docs-side:self-stretch docs-side:border-l docs-side:pt-7 docs-side:pl-6 docs-toc:border-r docs-toc:pr-6 docs-wide:px-8"
+            class="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6 pb-16 docs-side:self-stretch docs-side:hairline-left docs-side:pt-7 docs-side:pl-[calc(var(--main-inset)+1px)] docs-toc:hairline-right docs-toc:pr-[calc(var(--main-inset)+1px)]"
           >
             <DocsNotice path={path} />
             {children}

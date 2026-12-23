@@ -90,7 +90,7 @@ function WorkHead({
   return (
     <div
       class={cn(
-        'grid grid-cols-[minmax(0,1fr)] gap-1.5 [container-type:inline-size] side:mr-3 side:ml-2.5',
+        'grid grid-cols-[minmax(0,1fr)] gap-1.5 [container-type:inline-size] side:ml-2.5',
         pictured && 'not-side:[&>nav]:text-soft-foreground',
       )}
     >
@@ -172,9 +172,9 @@ function Markets({ markets }: { markets: readonly WorkMarket[] }) {
       <h2 id="marketplaces" class={HEADING}>
         Marketplaces <span class={COUNT}>{markets.length}</span>
       </h2>
-      <ul class="grid grid-cols-[minmax(0,1fr)] border-t">
+      <ul class="grid grid-cols-[minmax(0,1fr)]">
         {markets.map(({ shelf, works }) => (
-          <li class="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-b py-3">
+          <li class="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t py-3">
             <span class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1.5">
               <a
                 href={marketplacePath(shelf.id)}
@@ -228,7 +228,7 @@ function BranchRow({ branch }: { branch: Branch }) {
   )
 
   return (
-    <li class="grid min-w-0 border-b">
+    <li class="grid min-w-0 border-t">
       {branch.id === null ? (
         <span class={row}>{about}</span>
       ) : (
@@ -259,7 +259,7 @@ function Works({ lineage }: { lineage: Lineage }) {
       <h2 id="works" class={HEADING}>
         Works <span class={COUNT}>{works}</span>
       </h2>
-      <div class="grid grid-cols-[minmax(0,1fr)] border-t">
+      <div class="grid grid-cols-[minmax(0,1fr)]">
         <ol class={BRANCHES}>
           {branches.slice(0, shown).map((branch) => (
             <BranchRow branch={branch} />
@@ -311,7 +311,7 @@ function NoPalettes({ work }: { work: FoundWork }) {
 
 function NeighborWork({ neighbor, open }: { neighbor: Neighbor; open: boolean }) {
   return (
-    <li class="relative border-b">
+    <li class="relative border-t">
       <Collapsible open={open} class="group/work">
         <CollapsibleTrigger class="flex min-h-12 items-center gap-2.5 rounded-sm pr-12 font-display text-base font-extrabold transition-colors outline-none hover:text-primary focus-visible:inset-ring-2 focus-visible:inset-ring-ring">
           <Icon
@@ -364,7 +364,7 @@ function Near({ near }: { near: readonly Neighbor[] }) {
         Palettes of related works{' '}
         <span class={COUNT}>{near.reduce((sum, { palettes }) => sum + palettes.length, 0)}</span>
       </h2>
-      <ul class="grid grid-cols-[minmax(0,1fr)] border-t">
+      <ul class="grid grid-cols-[minmax(0,1fr)]">
         {near.map((neighbor) => (
           <NeighborWork neighbor={neighbor} open={near.length <= OPEN_NEAR} />
         ))}

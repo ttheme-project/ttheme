@@ -461,7 +461,8 @@ const cards: Card[] = [
           `
         ${cell('ShortcutKbd letter="k" (ctrl k off Apple’s platforms)', await ui.ShortcutKbd({ letter: 'k' }))}
         ${cell('on Apple’s platforms', await ui.Kbd({ children: '<span>⌘</span>k' }))}
-        ${cell('variant="bare" (the header’s search cell)', await ui.ShortcutKbd({ letter: 'K', variant: 'bare' }))}`,
+        ${cell('variant="bare" (the header’s search cell)', await ui.ShortcutKbd({ letter: 'K', variant: 'bare' }))}
+        ${cell('variant="cap" (the key the landing’s tour presses)', await ui.Kbd({ variant: 'cap', children: 'enter' }))}`,
           40,
         ),
       ),
@@ -760,7 +761,10 @@ const cards: Card[] = [
         ).join(''),
         14,
       )
-      const tabs = await parts.WindowTabs({ tabs: names.map((name, id) => ({ id, theme: named(name) })), active: 1 })
+      const tabs = await parts.WindowTabs({
+        tabs: names.map((name) => ({ title: name, theme: named(name) })),
+        active: 1,
+      })
       const ticks = await parts.TileTicks({ colors: names.map((name) => parts.markColors(named(name))[1]), at: 1 })
 
       return page(`<div style="display:grid;grid-template-columns:300px 1fr;gap:40px;align-items:start">

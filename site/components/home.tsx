@@ -77,16 +77,9 @@ export function Home({
             <LeadCredits />
             <LeadHero cast={cast} />
           </div>
-          <div data-lead-sheet>
-            <section
-              aria-labelledby="features"
-              class="mx-auto grid w-[min(1280px,calc(100%-40px))] grid-cols-[minmax(0,1fr)] gap-12 py-12 lead-stacked:gap-4 lead-stacked:pt-18"
-            >
-              <h2 id="features" class="font-display text-display-lg font-black">
-                Everything you can do with ttheme
-              </h2>
-              <FeatureTour cast={cast} stickers={stickers} data={TOUR_DATA} />
-            </section>
+          <div data-lead-tour>
+            <LeadEdges sides={['right']} />
+            <FeatureTour cast={cast} stickers={stickers} data={TOUR_DATA} />
           </div>
           <div data-lead-terminals style={`--ink-left:${CAST[0]?.ink[0] ?? 1410}`}>
             <LeadEdges sides={['right']} />

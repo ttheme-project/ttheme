@@ -5,6 +5,7 @@ import { isCast } from '@/lib/lead-cast'
 import { phrase } from '@/lib/phrase'
 import { html } from '@/lib/render'
 import { inMode, type Theme } from '@/lib/themes'
+import { TOUR_EVENT } from '@/lib/tour'
 import { LABEL, SHOW_EVENT, type Shown, wearOwn } from '@/lib/wear'
 import { announce, fadeFrom, fill, ghostOf, readJson, reducedMotion } from './dom'
 import { mode } from './mode'
@@ -164,6 +165,8 @@ class LeadShowcase extends HTMLElement {
   }
 
   #hidden = () => this.#hold('hidden', document.hidden)
+
+  #toured = (event: Event) => this.#hold('tour', (event as CustomEvent<boolean>).detail)
 
   #searched = (event: Event) => {
     const { open } = (event as CustomEvent<OpenChange>).detail
@@ -338,6 +341,7 @@ class LeadShowcase extends HTMLElement {
     this.#looking = this.#worn?.name ?? null
     this.#leaners = [...this.querySelectorAll<HTMLElement>(LEANERS)]
     this.addEventListener('click', this.#click)
+    this.addEventListener(TOUR_EVENT, this.#toured)
     document.addEventListener('openchange', this.#searched)
     document.addEventListener(SHOW_EVENT, this.#shown)
     this.#solid?.addEventListener('animationend', this.#wiped)
@@ -394,6 +398,7 @@ class LeadShowcase extends HTMLElement {
 
   disconnectedCallback() {
     this.removeEventListener('click', this.#click)
+    this.removeEventListener(TOUR_EVENT, this.#toured)
     document.removeEventListener('openchange', this.#searched)
     document.removeEventListener(SHOW_EVENT, this.#shown)
     this.removeEventListener('pointermove', this.#point)

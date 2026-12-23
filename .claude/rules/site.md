@@ -68,7 +68,7 @@ paths:
 ## The worn palette and motion
 
 - A palette's address shows that palette in the workspace's preview pane only.
-- A window that shows another palette sets the slots on its own `TerminalFrame` only.
+- A window that shows another palette sets the slots on its own `TerminalFrame` only. The landing's tour alone colors what is behind its window too: `--tour-field`, the cursor color of the palette its window wears, on the color field and the strips at the page's sides.
 - Another palette's color is written as `light-dark(<light>,<dark>)`, and a text that depends on the mode goes inside `ByMode`.
 - A text that names the worn palette is drawn from the page's vars, never written into the markup.
 - The mark `>ω` has one source, `src/core/mark.ts`, and `--mark0`–`--mark2` are derived, never stored.
@@ -114,7 +114,6 @@ paths:
 - The bar and its line are one element across the whole header (`nav-notch`): two that meet show the joint while they fade.
 - A variable that moves each frame sits on the element that draws with it and stops there: `nav-notch` and a docked `Popover` set theirs back on their children, or each frame restyles everything they hold.
 - What belongs to the page passes under the header: a part that scrolls keeps its `z-index` below the header's 10, and `place()` keeps a `Popover` with `align` under the header's foot, then cuts it along the line's own steps once its anchor scrolls under. A `note` is never cut by the window either: with room on neither side it lies over its anchor and lets the pointer through.
-- The last popover shown lies on top, so one that opens by itself, as the tour's tip does, waits while a docked panel or a dialog is open.
 - What the open header lies on keeps its text readable: from 1180px up the landing's tools take `--bg` over the color field and the palette's tab turns over, since its own color is the field's, and `--veil` over a work's picture holds 4.5:1 on the pictures it was measured on.
 - The line, its step and the palette's tab are drawn over the row's own layout, right before any script runs: script only moves them.
 - From 980px of row the tools are as wide closed as the open search makes them, and `data-find-hint` has its glass and words where the field will: an open only folds the palette's name away. Move one with the other.
@@ -124,6 +123,9 @@ paths:
 - One stylesheet colors every terminal screen: never color a run with a class or an inline style.
 - A kaomoji is always `aria-hidden`.
 - The landing's hero never moves under its visitor.
+- The landing's tour is one terminal that the scroll works: `sceneAt()` (`lib/tour.ts`) turns a place in a chapter into what the window shows, and the script writes only the rows that changed. A `STORY` names a frame's rows and boxes by their words, never by number, so a new capture keeps them, and the build fails on words its frame no longer holds.
+- Every screen of the tour is captured from ttheme (`mise run site:tour`), the narrow ones a phone shows as well, and only what `git` and `ls` print there is staged (`tools/tour/shell.zsh`): a change to what a scene shows captures it again, never edits `tour.json`.
+- From 1180px up the hero's color field runs on behind the tour to the terminals' list, so the tour draws none of its own there, and `data-touring` on the stage puts the characters away meanwhile. Below that the tour brings a field that starts where the hero's ends.
 - The CLI's scenes are computed inside the render, so the browser bundle holds none of them.
 - A button that looks pressable always goes somewhere.
 - The builder's text is labels, values, commands, warnings and problems, with no sentence that repeats what a control's label says.

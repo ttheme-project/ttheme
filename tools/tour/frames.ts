@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { basename, join } from 'node:path'
+import { join } from 'node:path'
+import { inMode, type PaletteEntry } from '../../src/core/manifest.ts'
 import { cells } from '../../src/core/text.ts'
-import { slugOf } from '../../src/core/theme.ts'
 import { find, readAvailable } from '../../src/store/available.ts'
 import { readInstalled } from '../../src/store/installed.ts'
 import { homesOf } from '../../src/store/paths.ts'
@@ -18,61 +18,109 @@ interface Pen {
 
 type Rect = [number, number, number, number]
 
+interface Dial {
+  row: number
+  rows: Packed[][]
+}
+
+interface Screen {
+  cols?: number
+  lines: Packed[][]
+  thumb?: Rect
+  dial?: Dial
+}
+
+interface Frame extends Screen {
+  pal: string
+  near?: Screen
+}
+
 const BOLD = 1
 const FAINT = 2
+const COLS = 100
+const TURN = 0.02
 const HINT = 'hatsune-miku | Vocaloid'
-const PINNED = 'hatsune-miku'
+const DEFAULT = 'hatsune-miku'
 const ESC = String.fromCharCode(27)
 const BEL = String.fromCharCode(7)
 const SGR = new RegExp(`${ESC}\\[([0-9;:]*)m|([^${ESC}]+)`, 'g')
 const OSC = new RegExp(`${ESC}\\][^${BEL}${ESC}]*(?:${BEL}|${ESC}\\\\)`, 'g')
 const EXAMPLE = /(Search… e\.g\. )(.*)$/
+const TURNED = /^(.+)-(\d+)$/
+const CAPTURED = /^(.+)@(\d+)\.ansi$/
 
-const [dir = '', out = '', ...walk] = process.argv.slice(2)
+const WORN = new Map([
+  ['pin-here', 'usanuko'],
+  ['pin-below', 'usanuko'],
+  ['pins', 'izumi-konata'],
+  ['config-default', 'izumi-konata'],
+  ['config-stream', 'izumi-konata'],
+  ['config-work', 'izumi-konata'],
+  ['preset', 'souryuu-asuka-langley'],
+  ['share-how', 'souryuu-asuka-langley'],
+  ['share-out', 'souryuu-asuka-langley'],
+  ['market', 'souryuu-asuka-langley'],
+  ['browse', 'kochiya-sanae'],
+])
+
+const SHOWS = new Map([
+  ['shell', '~ ❯ ttheme'],
+  ['check', 'Passes every contrast check'],
+  ['pin-here', '→ ~/work  this directory'],
+  ['pin-below', '→ ~/work  and below'],
+  ['pins', 'api/ ← here'],
+  ['config-default', '● default'],
+  ['config-stream', '● stream'],
+  ['config-work', '● work'],
+  ['preset', 'work  dark, new tabs souryuu-asuka-langley'],
+  ['share-how', '● A link'],
+  ['share-out', 'https://ttheme.dev/builder/'],
+  ['market', 'alice@pastel  github.com/alice/'],
+  ['browse', '╭─ alice@pastel ─'],
+])
+
+const [dir = '', out = ''] = process.argv.slice(2)
 const homes = homesOf()
-const { palettes, works } = readAvailable(homes)
+const { palettes } = readAvailable(homes)
 const installed = readInstalled(homes).palettes
 
 function paletteOf(slug: string) {
   return find(palettes, slug, installed)
 }
 
-function isPalette(slug: string): boolean {
-  return installed.some((name) => slugOf(name) === slug)
+function shadesOf(palette: PaletteEntry): [light: string[], dark: string[]] {
+  const [light, dark] = (['light', 'dark'] as const).map((mode) => {
+    const { background, foreground, cursor, selection, ansi } = inMode(palette, mode)
+
+    return [background, foreground, cursor, selection, ...ansi].map((color) => color.toLowerCase())
+  })
+
+  return [light ?? [], dark ?? []]
 }
 
 function slotsOf(slug: string): Map<string, number> {
-  const palette = paletteOf(slug)
   const slots = new Map<string, number>()
 
-  for (const shade of palette.other ? [palette, palette.other] : [palette]) {
-    for (const [at, color] of [
-      shade.background,
-      shade.foreground,
-      shade.cursor,
-      shade.selection,
-      ...shade.ansi,
-    ].entries())
-      if (!slots.has(color.toLowerCase())) slots.set(color.toLowerCase(), at)
-  }
+  for (const colors of shadesOf(paletteOf(slug)).toReversed())
+    for (const [at, color] of colors.entries()) if (!slots.has(color)) slots.set(color, at)
 
   return slots
 }
 
+function paired(entries: readonly PaletteEntry[]): Map<string, string> {
+  const pairs = new Map<string, string>()
+
+  for (const [light, dark] of entries.map(shadesOf))
+    for (const [at, color] of dark.entries())
+      if (!pairs.has(color)) pairs.set(color, `light-dark(${light[at]},${color})`)
+
+  return pairs
+}
+
+const pairs = paired([...installed.map((name) => paletteOf(name)), ...palettes])
+
 function palOf(frame: string): string {
-  const slug = frame.replace(/^(use|check|pv|pic)-/, '')
-
-  if (frame === 'pins') return 'izumi-konata'
-
-  if (/^(use|check|pic)-/.test(frame) || (frame.startsWith('pv-') && isPalette(slug))) return slug
-
-  if (!frame.startsWith('pv-')) return 'hatsune-miku'
-  const at = walk.indexOf(slug)
-  const before = walk.slice(0, Math.max(at, 0)).findLast(isPalette)
-
-  if (at < 0 || !before) throw new Error(`${frame} is not a row the preview walk passed below a palette`)
-
-  return before
+  return /^(use|pv|pic)-/.test(frame) ? frame.replace(/^[a-z]+-/, '') : (WORN.get(frame) ?? DEFAULT)
 }
 
 function hex(rgb: number[]): string {
@@ -125,7 +173,7 @@ function side(color: Pen['fg'], slots: Map<string, number>, plain: number): Side
   if (color[0] === 'i') return color[1] < 16 ? { slot: 4 + color[1] } : { slot: plain }
   const slot = slots.get(color[1])
 
-  return slot === undefined ? { slot: plain, literal: color[1] } : { slot }
+  return slot === undefined ? { slot: plain, literal: pairs.get(color[1]) ?? color[1] } : { slot }
 }
 
 function packed(text: string, pen: Pen, slots: Map<string, number>): Packed {
@@ -218,54 +266,70 @@ function thumbOf(lines: Packed[][]): Rect | undefined {
   return bottom > top + 1 && right > left + 1 ? [top + 1, left + 1, bottom - top - 1, right - left - 1] : undefined
 }
 
-function missedOf(frame: string, lines: Packed[][], thumb: Rect | undefined): string | undefined {
-  const rows = lines.map((runs) => runs.map((run) => run[0]).join(''))
-  const [top = '', next = ''] = rows
-  const slug = frame.replace(/^(use|check|pv|pic)-/, '')
-
-  if (frame.startsWith('pin-')) return top.includes(`─ ${PINNED} ─`) ? undefined : `shows "${top.trim()}"`
-
-  if (frame.startsWith('use-'))
-    return next.startsWith('~ ❯ git status') ? undefined : `ttheme use said "${next.trim()}"`
-
-  if (frame.startsWith('check-')) {
-    const name = paletteOf(slug).name
-
-    return next.startsWith(`${name} `) ? undefined : `ttheme check began "${next.trim()}", not ${name}`
-  }
-
-  if (frame.startsWith('pic-') && !thumb) return 'has no Picture panel open'
-
-  if (/^(pv|pic)-/.test(frame) && isPalette(slug))
-    return top.includes(`◆ ${slug} `) ? undefined : `shows "${top.trim()}"`
-
-  if (frame.startsWith('pv-')) {
-    const work = works.find((one) => one.id === slug)
-    const row = rows.find((one) => one.startsWith('▌')) ?? ''
-
-    if (!work) return `names no work in the marketplaces`
-
-    return row.includes(`▾ ${work.name}`) ? undefined : `has its cursor on "${row.trim()}"`
-  }
-
-  return undefined
+function textOf(line: Packed[]): string {
+  return line.map((run) => run[0]).join('')
 }
 
-const frames: Record<string, { pal: string; lines: Packed[][]; thumb?: Rect }> = {}
+function missedOf(frame: string, lines: Packed[][]): string | undefined {
+  const rows = lines.map(textOf)
+  const slug = palOf(frame)
+
+  const wanted = frame.startsWith('use-')
+    ? `~ ❯ ttheme use ${slug}`
+    : /^(pv|pic)-/.test(frame)
+      ? `◆ ${slug} `
+      : SHOWS.get(frame)
+
+  if (wanted === undefined) return 'is a scene no one described'
+
+  const shown = rows.some((row) => row.includes(wanted) || (row.startsWith('▌') && row.includes(` ${slug} `)))
+
+  return shown ? undefined : `does not show "${wanted}"`
+}
+
+function dialOf({ lines, dial }: Screen, turned: Packed[][]): Dial {
+  const row = dial?.row ?? lines.findIndex((line) => textOf(line).includes('▶ Opacity'))
+  const rows = [...(dial?.rows ?? [lines[row] ?? []]), turned[row] ?? []]
+  const value = ((rows.length - 1) * TURN).toFixed(2)
+
+  if (!textOf(rows.at(-1) ?? []).includes(value)) throw new Error(`the opacity never came to ${value}`)
+
+  return { row, rows }
+}
+
+const frames: Record<string, Frame> = {}
 const missed: string[] = []
 
-for (const file of readdirSync(dir)
-  .filter((one) => one.endsWith('.ansi'))
-  .toSorted()) {
-  const frame = basename(file, '.ansi')
+const files = readdirSync(dir)
+  .flatMap((file) => {
+    const [, name = '', cols = ''] = CAPTURED.exec(file) ?? []
+
+    return name === '' ? [] : [{ file, name, cols: Number(cols) }]
+  })
+  .toSorted((one, other) => other.cols - one.cols || one.name.localeCompare(other.name, 'en', { numeric: true }))
+
+for (const { file, name, cols } of files) {
+  const [, turned] = TURNED.exec(name) ?? []
+  const frame = turned ?? name
   const pal = palOf(frame)
   const lines = linesOf(readFileSync(join(dir, file), 'utf8'), slotsOf(pal))
-  const thumb = thumbOf(lines)
-  const miss = missedOf(frame, lines, thumb)
+  const miss = missedOf(frame, lines)
+  const wide = frames[frame]
+  const screen = (cols < COLS && wide?.near) || wide
 
-  if (miss) missed.push(`${frame} ${miss}`)
-  frames[frame] = { pal, lines, ...(thumb ? { thumb } : {}) }
+  if (miss) missed.push(`${name} at ${cols} columns ${miss}`)
+
+  if (turned !== undefined && screen) screen.dial = dialOf(screen, lines)
+  else {
+    const thumb = thumbOf(lines)
+    const printed = { ...(cols === COLS ? {} : { cols }), lines, ...(thumb ? { thumb } : {}) }
+
+    if (wide) wide.near = printed
+    else frames[frame] = { pal, ...printed }
+  }
 }
+
+for (const frame of SHOWS.keys()) if (!frames[frame]) missed.push(`${frame} was never captured`)
 
 if (missed.length > 0) throw new Error(`the keys landed somewhere else:\n${missed.join('\n')}`)
 

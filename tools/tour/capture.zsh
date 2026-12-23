@@ -9,20 +9,18 @@ fi
 
 typeset -g ROOT=${${(%):-%x}:A:h:h:h}
 typeset -g HERE=$ROOT/tools/tour
-typeset -g SOCKET=ttheme-tour-$$
 typeset -g HOME_DIR OUT_DIR
 typeset -ga OFFICIAL=(ttheme-project@ttheme/vocaloid/hatsune-miku ttheme-project@ttheme/pukey-goddess-shot-trick/femme-soule
   ttheme-project@ttheme/evangelion/souryuu-asuka-langley ttheme-project@ttheme/lucky-star/izumi-konata
   ttheme-project@ttheme/touhou-project/hakurei-reimu ttheme-project@ttheme/touhou-project/kochiya-sanae)
 typeset -ga FETCHED=(kecan0406@bemani/pop-n-music/usanuko)
 typeset -ga TABS=(hatsune-miku femme-soule usanuko)
-typeset -ga WALK=(hatsune-miku vocaloid kochiya-sanae hakurei-reimu touhou-project usanuko pop-n-music izumi-konata
-  lucky-star souryuu-asuka-langley evangelion femme-soule pukey-goddess-shot-trick)
-typeset -ga OPEN=(Enter Down Down Enter Down Down Enter Down Down Enter Down Down Enter Down Down Down Enter Down)
+typeset -ga OPEN=(Enter 2xDown Enter 2xDown Enter 2xDown Enter 2xDown Enter 3xDown Enter Down)
+typeset -g PROXY=http://127.0.0.1:9
 
 base_env() {
   reply=(PATH=$PATH HOME=$HOME_DIR XDG_CONFIG_HOME=$HOME_DIR TTHEME_AUTO_UPDATE=off TTHEME_MARKETPLACE_LOOKUP=off
-    HTTPS_PROXY=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 ZDOTDIR=$HOME_DIR GHOSTTY_RESOURCES_DIR=x)
+    HTTPS_PROXY=$PROXY HTTP_PROXY=$PROXY ZDOTDIR=$HOME_DIR GHOSTTY_RESOURCES_DIR=x)
 }
 
 ttheme_quiet() {
@@ -63,47 +61,72 @@ await() {
   return 1
 }
 
+press() {
+  case $1 in
+    '='*)
+      tmux -L $SOCKET capture-pane -e -p -N > $OUT_DIR/${1#=}@$COLS.ansi
+      return
+      ;;
+    '~'*) await "${1#'~'}" ;;
+    '$'*) tmux -L $SOCKET send-keys -l -- "${1#'$'}" && tmux -L $SOCKET send-keys Enter ;;
+    ':'*) tmux -L $SOCKET send-keys -l -- "${1#:}" ;;
+    <->x*) tmux -L $SOCKET send-keys -N ${1%%x*} -- "${1#*x}" ;;
+    S-Enter) tmux -L $SOCKET send-keys -- $'\e[13;2u' ;;
+    *) tmux -L $SOCKET send-keys -- "$1" ;;
+  esac
+  settle
+}
+
 scene() {
-  local -a as=()
-  if [[ $1 == -p ]]; then
-    as=(-u TMUX KITTY_WINDOW_ID=1)
+  local COLS=100 SOCKET=ttheme-tour-$$-$1 key
+  shift
+  local -a as=(-u GHOSTTY_RESOURCES_DIR -u KITTY_WINDOW_ID -u WEZTERM_PANE -u ALACRITTY_WINDOW_ID -u ITERM_SESSION_ID -u NO_COLOR)
+  local -a envs=(HOME=$HOME_DIR XDG_CONFIG_HOME=$HOME_DIR XDG_DATA_HOME=$HOME_DIR/.local/share
+    XDG_STATE_HOME=$HOME_DIR/.local/state XDG_CACHE_HOME=$HOME_DIR/.cache ZDOTDIR=$HOME_DIR COLORTERM=truecolor TTHEME_FORCE=1
+    TTHEME_GROUP=work TTHEME_SORT=cast TTHEME_ANNOUNCE=0 TTHEME_MARKETPLACE_LOOKUP=off TTHEME_AUTO_UPDATE=off
+    TTHEME_KEYS=text HTTPS_PROXY=$PROXY HTTP_PROXY=$PROXY)
+  while [[ $1 == -* ]]; do
+    case $1 in
+      -p) as+=(-u TMUX) envs+=(KITTY_WINDOW_ID=1) ;;
+      -r) envs+=(NODE_OPTIONS=--import=$HERE/github.mjs TTHEME_TOUR_REPO=$HOME_DIR/pastel.tgz) ;;
+      -w) COLS=$2 && shift ;;
+    esac
     shift
-  fi
-  local name=$1 cmd=$2 key
-  shift 2
-  local -a envs=(XDG_CONFIG_HOME=$HOME_DIR XDG_DATA_HOME=$HOME_DIR/.local/share XDG_STATE_HOME=$HOME_DIR/.local/state
-    XDG_CACHE_HOME=$HOME_DIR/.cache HOME=$HOME_DIR TTHEME_FORCE=1 TTHEME_GROUP=work TTHEME_SORT=cast TTHEME_ANNOUNCE=0
-    TTHEME_MARKETPLACE_LOOKUP=off TTHEME_AUTO_UPDATE=off TTHEME_KEYS=text HTTPS_PROXY=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9)
+  done
   {
-    tmux -L $SOCKET kill-server 2>/dev/null || true
-    env -u TERM_PROGRAM -u TERM_PROGRAM_VERSION -u TMUX tmux -L $SOCKET new-session -d -x 100 -y 26 \
-      "env -u GHOSTTY_RESOURCES_DIR -u KITTY_WINDOW_ID -u WEZTERM_PANE -u ALACRITTY_WINDOW_ID -u ITERM_SESSION_ID -u NO_COLOR $as $envs COLORTERM=truecolor zsh -f -c 'source $HOME_DIR/.local/share/ttheme/ttheme.zsh; cd ~; ${cmd}; sleep 120'"
+    env -u TERM_PROGRAM -u TERM_PROGRAM_VERSION -u TMUX \
+      tmux -L $SOCKET new-session -d -x $COLS -y 26 "env $as $envs zsh -d -i"
     settle
     for key in "$@"; do
-      if [[ $key == '='* ]]; then
-        tmux -L $SOCKET capture-pane -e -p -N > $OUT_DIR/${key#=}.ansi
-      elif [[ $key == '~'* ]]; then
-        await "${key#'~'}"
-        settle
-      elif [[ $key == S-Enter ]]; then
-        tmux -L $SOCKET send-keys -- $'\e[13;2u'
-        settle
-      else
-        tmux -L $SOCKET send-keys -- "$key"
-        settle
-      fi
+      press "$key"
     done
   } always {
     tmux -L $SOCKET kill-server 2>/dev/null || true
   }
 }
 
+together() {
+  local -a jobs=()
+  local one failed=0
+  for one in "$@"; do
+    ${=one} &
+    jobs+=($!)
+  done
+  for one in $jobs; do
+    wait $one || failed=1
+  done
+  return $failed
+}
+
 make_home() {
   HOME_DIR=$(mktemp -d)
   ttheme_quiet init --yes
   perl -pi -e 's/^: \$\{TTHEME_MODE:=system\}$/: \$\{TTHEME_MODE:=dark\}/' $HOME_DIR/ttheme/config.zsh
+  cat $HERE/shell.zsh >> $HOME_DIR/.zshrc
   mkdir -p $HOME_DIR/.cache/ttheme $HOME_DIR/work/api/.git $HOME_DIR/blog
   cp $ROOT/site/commons.json $HOME_DIR/.cache/ttheme/commons.json
+  in_home bun $HERE/pastel.ts $HOME_DIR/ttheme-pastel
+  tar czf $HOME_DIR/pastel.tgz -C $HOME_DIR ttheme-pastel
   ttheme_quiet add $OFFICIAL
   ttheme_online add $FETCHED
   in_home bun $HERE/pictures.ts $OFFICIAL $FETCHED
@@ -111,37 +134,61 @@ make_home() {
   print -l '~/work/api/**  ttheme-project@ttheme/lucky-star/izumi-konata' \
     '~/blog/**  ttheme-project@ttheme/touhou-project/hakurei-reimu' \
     'ssh:nas  ttheme-project@ttheme/touhou-project/kochiya-sanae' > $HOME_DIR/ttheme/pins
-  scene setup 'ttheme preset work' y
-  scene setup 'ttheme default souryuu-asuka-langley; ttheme preset stream' y
-  scene setup 'ttheme default femme-soule; ttheme preset default'
+  scene setup '$ttheme preset work' y '$ttheme default souryuu-asuka-langley' '$ttheme preset stream' y \
+    '$ttheme default femme-soule' '$ttheme preset default'
 }
 
-capture() {
-  local p
-  local -a up5=(Up Up Up Up Up) up6=(Up Up Up Up Up Up) walk=(=pv-$WALK[1])
-  for p in $WALK[2,-1]; do
-    walk+=(Up =pv-$p)
+shell_scenes() {
+  local tab
+  scene shell '$git status -sb' '$ls -F' :ttheme =shell
+  scene check '$ttheme check hatsune-miku' '~Passes every' =check
+  for tab in $TABS; do
+    scene use "\$ttheme use $tab" '$git status -sb' '$ls -F' =use-$tab
   done
-  for p in $TABS; do
-    scene use-$p "source $HERE/use.zsh $p" =use-$p
-    scene check-$p "source $HERE/check.zsh $p" =check-$p
+}
+
+list_scene() {
+  scene list-$1 -p -w $1 '$ttheme' $OPEN =pv-hatsune-miku 2xUp =pv-kochiya-sanae Up =pv-hakurei-reimu 2xUp =pv-usanuko \
+    2xUp =pv-izumi-konata 2xUp =pv-souryuu-asuka-langley 2xUp =pv-femme-soule
+}
+
+picture_scene() {
+  local at
+  local -a dial=(=pic-hatsune-miku)
+  for at in {1..20}; do
+    dial+=(2xRight =pic-hatsune-miku-$at)
   done
-  scene -p preview ttheme $OPEN $walk
-  scene -p picture ttheme $OPEN Enter =pic-hatsune-miku Escape $up5 Enter =pic-usanuko Escape $up6 Enter =pic-femme-soule
-  scene -p config ttheme M-c =config-default Right =config-stream Right =config-work
-  scene -p browse ttheme Tab =browse-card Down =browse-add Down =browse-search
-  scene -p pin 'cd ~/work; ttheme pin' Down Down Down Down Down Enter Down S-Enter =pin-below Left =pin-here
-  scene pins 'cd ~/work/api; print -P "%F{2}~/work/api%f %F{5}❯%f ttheme pins"; ttheme pins' =pins
-  scene share 'ttheme share' =share-link Down =share-marketplace
-  scene link 'print -P "%F{2}~%f %F{5}❯%f ttheme share hatsune-miku"; ttheme share hatsune-miku | cat' =share-out
-  scene init "export NO_MOTION=1; clear; node $ROOT/bin/ttheme.js init --prompt" '~Wire which' =init-ghostty Down =init-down Space =init-iterm Down Down =init-more
+  scene picture-$1 -p -w $1 '$ttheme' $OPEN Enter '~Opacity' 6xDown 14xLeft $dial
+}
+
+share_scene() {
+  scene share-$1 -w $1 '$ttheme use souryuu-asuka-langley' '$clear' '$ttheme share' '~Share how' =share-how \
+    Enter '~◆ Palettes' Enter '~Show it off' =share-out
+}
+
+market_scene() {
+  scene market -r -w $1 '$ttheme marketplace add alice/ttheme-pastel' '~once a day' y '~Browse tab' =market
+}
+
+story_scenes() {
+  scene pin -p '$cd work' '$ttheme use usanuko' '$clear' '$ttheme pin' S-Enter =pin-below Left =pin-here Right Enter \
+    '$cd api' '$ttheme pins' =pins
+  scene pins -w 49 '$cd work' '$clear' '$cd api' '$ttheme pins' =pins
+  scene config -p '$ttheme use izumi-konata' '$clear' '$ttheme' M-c =config-default Right =config-stream Right \
+    =config-work Enter =preset
+  market_scene 49
+  ttheme_quiet marketplace remove alice@pastel
+  market_scene 77
+  scene browse -p '$ttheme use kochiya-sanae' '$clear' '$ttheme' Tab Down =browse
+  scene browse -p -w 48 '$ttheme use kochiya-sanae' '$clear' '$ttheme' Tab Down Right =browse
 }
 
 {
   OUT_DIR=$(mktemp -d)
   make_home
-  capture
-  in_home bun $HERE/frames.ts $OUT_DIR $ROOT/site/tour.json $WALK
+  together shell_scenes 'list_scene 100' 'list_scene 48' 'picture_scene 100' 'picture_scene 48' 'share_scene 72' \
+    'share_scene 48' story_scenes
+  in_home bun $HERE/frames.ts $OUT_DIR $ROOT/site/tour.json
 } always {
   [[ -n $HOME_DIR ]] && rm -rf $HOME_DIR
   [[ -n $OUT_DIR ]] && rm -rf $OUT_DIR

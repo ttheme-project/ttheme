@@ -40,7 +40,8 @@ export const COLOR_USAGE: Record<string, string> = {
     'bg-glass. background at 72%, under blur 14px: a glass Badge or Button on a picture. Solid under prefers-reduced-transparency.',
   'glass-panel':
     "bg-glass-panel. foreground 5% over background, at 70%, under blur 22px: the workspace's side, the docs' sidebar, a work page's list and the not-found page's menu.",
-  sidebar: 'bg-sidebar. foreground at 3%: the workspace and builder side where the page scrolls (under 900 × 600).',
+  sidebar:
+    "bg-sidebar. foreground at 3%: the docs' shell and file blocks, tabs and open folds, and the workspace and builder side where the page scrolls (under 900 × 600).",
 }
 
 export const SHADOW_USAGE: Record<string, string> = {

@@ -24,6 +24,7 @@ interface Shown {
   classes: Set<string>
   marks: Set<string>
   text: string
+  attributes: Map<string, string>
 }
 
 const decoded = (text: string) =>
@@ -36,23 +37,43 @@ const decoded = (text: string) =>
     .replaceAll('&amp;', '&')
 
 export function shownIn(components: string): Shown {
-  const html = readdirSync(components, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => readFileSync(join(components, entry.name, 'preview.html'), 'utf8'))
-    .join('\n')
+  const classes = new Set<string>()
+  const marks = new Set(STATES)
+  const attributes = new Map<string, string>()
+  let text = ''
 
-  const text = decoded(html)
+  const reader = new HTMLRewriter()
+    .on('*', {
+      element({ tagName, attributes: own }) {
+        if (tagName.includes('-')) marks.add(tagName)
 
-  return {
-    classes: new Set([...text.matchAll(/\sclass="([^"]*)"/g)].flatMap((found) => (found[1] ?? '').split(/\s+/))),
-    marks: new Set([
-      ...STATES,
-      ...[...text.matchAll(/\s(data-[\w-]+)(?=[\s=>])/g)].map((found) => found[1] as string),
-      ...[...text.matchAll(/<([a-z]+-[\w-]+)/g)].map((found) => found[1] as string),
-      ...[...text.matchAll(/data-slot="([\w-]+)"/g)].map((found) => `slot:${found[1]}`),
-    ]),
-    text,
-  }
+        for (const [name, raw] of own) {
+          const value = decoded(raw)
+          attributes.set(name, `${attributes.get(name) ?? ''}${value}\n`)
+
+          if (name === 'class') for (const one of value.split(/\s+/)) classes.add(one)
+          else if (name.startsWith('data-')) marks.add(name)
+
+          if (name === 'data-slot') marks.add(`slot:${value}`)
+        }
+      },
+    })
+    .onDocument({
+      text(part) {
+        text += part.text
+      },
+    })
+
+  for (const entry of readdirSync(components, { withFileTypes: true }))
+    if (entry.isDirectory())
+      reader.transform(
+        readFileSync(join(components, entry.name, 'preview.html'), 'utf8').replace(
+          /<(style|script)\b[\s\S]*?<\/\1>/g,
+          '',
+        ),
+      )
+
+  return { classes, marks, text: decoded(text), attributes }
 }
 
 function closeOf(text: string, start: number): number {
@@ -164,9 +185,23 @@ function covers(range: string, points: Set<number>): boolean {
   })
 }
 
-export function pruneFonts(project: string, faces: Face[], shown: Shown): Face[] {
-  const words = shown.text.replace(/<(style|script)[\s\S]*?<\/\1>/g, '').replace(/<[^>]*>/g, '')
-  const points = new Set([...words].map((char) => char.codePointAt(0) as number))
+const quoted = (value: string) =>
+  [...value.matchAll(/"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'/g)]
+    .map((found) => found[1] ?? found[2] ?? '')
+    .join('')
+    .replace(/\\([\da-f]{1,6})\s?/gi, (_, code: string) => String.fromCodePoint(Number.parseInt(code, 16)))
+
+function drawnBy(css: string, { attributes }: Shown): string {
+  const said = [attributes.get('placeholder'), attributes.get('value'), quoted(attributes.get('style') ?? '')]
+  postcss.parse(css).walkDecls(/^(?:content|--.+)$/, ({ value }) => {
+    said.push(quoted(value), ...[...value.matchAll(/attr\(\s*([\w-]+)/g)].map(([, name]) => attributes.get(name ?? '')))
+  })
+
+  return said.join('')
+}
+
+export function pruneFonts(project: string, faces: Face[], shown: Shown, css: string): Face[] {
+  const points = new Set([...shown.text, ...drawnBy(css, shown)].map((char) => char.codePointAt(0) as number))
   const held = faces.filter((face) => !face.unicodeRange || covers(face.unicodeRange, points))
   const files = new Set(held.map((face) => face.file))
 

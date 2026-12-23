@@ -4,8 +4,9 @@ import { dumpDom } from './chrome.ts'
 
 const SITE = join(import.meta.dir, '../../site')
 const OUT = process.env.DS_OUT as string
+const PROJECT = process.env.DS_PROJECT as string
 const ONLY = (process.env.DS_CARDS ?? '').split(',').filter(Boolean)
-const COMPONENTS = join(OUT, 'project/components')
+const COMPONENTS = join(PROJECT, 'components')
 
 // eslint-disable-next-line typescript/no-explicit-any -- modules come in by path, typed as documentation only
 type Any = any
@@ -1047,7 +1048,7 @@ const cards: Card[] = [
 
 const fontCss = (dir: string) => {
   const faces = JSON.parse(readFileSync(join(OUT, 'fonts.json'), 'utf8')) as Any[]
-  const rel = (path: string) => relative(dir, join(OUT, 'project', path))
+  const rel = (path: string) => relative(dir, join(PROJECT, path))
 
   return faces
     .map(
@@ -1085,6 +1086,8 @@ const documentOf = (card: Card, height: number, body: string) =>
 <body class="bg-background text-foreground font-sans" style="margin:0">${body}</body>
 </html>
 `
+
+export const NAMES = cards.map(({ name }) => name)
 
 for (const card of cards) {
   if (ONLY.length > 0 && !ONLY.includes(card.name)) continue

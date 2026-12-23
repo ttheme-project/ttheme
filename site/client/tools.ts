@@ -2,7 +2,7 @@ import { LABEL, SHOW_EVENT, type Shown } from '@/lib/wear'
 import { reducedMotion } from './dom'
 import { slot } from './settling'
 
-const STRETCH: KeyframeEffectOptions = { duration: 340, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }
+const STRETCH: KeyframeEffectOptions = { duration: 220, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }
 
 const SWEEP: KeyframeEffectOptions = { duration: 460, easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)' }
 

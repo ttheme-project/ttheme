@@ -38,22 +38,20 @@ const SGR = new RegExp(`${ESC}\\[([0-9;:]*)m|([^${ESC}]+)`, 'g')
 const OSC = new RegExp(`${ESC}\\][^${BEL}${ESC}]*(?:${BEL}|${ESC}\\\\)`, 'g')
 const EXAMPLE = /(Search… e\.g\. )(.*)$/
 const STEP = /^dial-(\d+)$/
-const EACH = /^(use|pv|check|picture|saved|share-out)-(.+)$/
+const EACH = /^(use|pv|check|picture|saved|share)-(.+)$/
 const CAPTURED = /^(.+)@(\d+)\.ansi$/
 
 const SHOWS = new Map([
-  ['shell', ['~ ❯ ttheme']],
   ['pv', ['◆ @ |▌    ■ @ ']],
   ['picture', ['◆ @ ', '▶ Opacity', '0.00']],
   ['dial', ['▶ Opacity']],
   ['saved', ['◆ @ ', '0.20', 'Saved']],
   ['check', ['~ ❯ ttheme check @', 'Passes every contrast check']],
   ['use', ['~ ❯ ttheme use @']],
-  ['pins', ['api/ ← here   izumi-konata']],
-  ['pins-other', ['api/ ← here   kochiya-sanae']],
-  ['preset', ['no pictures, new tabs hatsune-miku, 2 pins', 'home  ']],
-  ['share-how', ['● A link']],
-  ['share-out', ['@', 'https://ttheme.dev/builder/', 'Show it off']],
+  ['pins', ['~ ← here', 'api/   izumi-konata', '~/work/api ❯ cd']],
+  ['pins-other', ['~ ← here', 'api/   kochiya-sanae', '~/work/api ❯ cd']],
+  ['preset', ['~ ❯ ttheme preset workPreset work', '2 pins~ ❯ ttheme preset homePreset home']],
+  ['share', ['@', 'https://ttheme.dev/builder/', 'Show it off']],
   ['market', ['alice@pastel  github.com/alice/']],
   ['browse', ['╭─ alice@pastel ─']],
 ])

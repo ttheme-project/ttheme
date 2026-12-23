@@ -8641,25 +8641,17 @@
           ["~", 6, 0, 0],
           [" ", 1, 0, 0],
           ["❯", 9, 0, 0],
-          [" cd blog", 1, 0, 0]
-        ],
-        [
-          ["~/blog", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" cd ~/work/api", 1, 0, 0]
-        ],
-        [
-          ["~/work/api", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
           [" ttheme pins", 1, 0, 0]
         ],
-        [["~", 1, 0, 2]],
+        [
+          ["~", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["← here", 1, 0, 1]
+        ],
         [
           ["├── ", 1, 0, 2],
           ["blog/", 1, 0, 1],
-          ["            ", 1, 0, 0],
+          ["     ", 1, 0, 0],
           [" hakurei-reimu ", 1, 0, 0, "light-dark(#221f1e,#e8e1df)", "light-dark(#fff8f7,#201513)"],
           ["  ", 1, 0, 0],
           ["■ ", 1, 0, 0, "light-dark(#221f1e,#e8e1df)", ""],
@@ -8674,7 +8666,7 @@
         [
           ["└── ", 1, 0, 2],
           ["work/", 1, 0, 1],
-          ["            ", 1, 0, 0],
+          ["     ", 1, 0, 0],
           [" usanuko       ", 1, 0, 0, "light-dark(#2d1b18,#fddbd6)", "light-dark(#fff8f7,#201513)"],
           ["  ", 1, 0, 0],
           ["■ ", 1, 0, 0, "light-dark(#2d1b18,#fddbd6)", ""],
@@ -8690,8 +8682,6 @@
           ["    ", 1, 0, 0],
           ["└── ", 1, 0, 0, "light-dark(#af382c,#d95647)", ""],
           ["api/", 1, 0, 1],
-          [" ", 1, 0, 0],
-          ["← here", 1, 0, 1, "light-dark(#306a9d,#598fc4)", ""],
           ["  ", 1, 0, 0],
           [" izumi-konata  ", 1, 0, 0, "light-dark(#17202a,#dae3f1)", "light-dark(#f8f9ff,#13181e)"],
           ["  ", 1, 0, 0],
@@ -8708,7 +8698,7 @@
         [
           ["└── ", 1, 0, 2],
           ["nas", 1, 0, 1],
-          ["              ", 1, 0, 0],
+          ["       ", 1, 0, 0],
           [" kochiya-sanae ", 1, 0, 0, "light-dark(#172219,#d8e6d7)", "light-dark(#f4fcf1,#121913)"],
           ["  ", 1, 0, 0],
           ["■ ", 1, 0, 0, "light-dark(#172219,#d8e6d7)", ""],
@@ -8721,12 +8711,20 @@
           ["while connected", 1, 0, 2]
         ],
         [],
-        [
-          ["Here  ", 1, 0, 0],
-          [" izumi-konata ", 1, 0, 0, "light-dark(#17202a,#dae3f1)", "light-dark(#f8f9ff,#13181e)"],
-          [" pinned to this directory and below", 1, 0, 0]
-        ],
+        [["Here  no pin, the tab's own palette", 1, 0, 0]],
         [["ttheme pin picks one here, ttheme unpin drops one, pins live in ~/.config/tt…", 1, 0, 2]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" cd blog", 1, 0, 0]
+        ],
+        [
+          ["~/blog", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" cd ~/work/api", 1, 0, 0]
+        ],
         [
           ["~/work/api", 6, 0, 0],
           [" ", 1, 0, 0],
@@ -8758,25 +8756,17 @@
           ["~", 6, 0, 0],
           [" ", 1, 0, 0],
           ["❯", 9, 0, 0],
-          [" cd blog", 1, 0, 0]
-        ],
-        [
-          ["~/blog", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" cd ~/work/api", 1, 0, 0]
-        ],
-        [
-          ["~/work/api", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
           [" ttheme pins", 1, 0, 0]
         ],
-        [["~", 1, 0, 2]],
+        [
+          ["~", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["← here", 1, 0, 1]
+        ],
         [
           ["├── ", 1, 0, 2],
           ["blog/", 1, 0, 1],
-          ["            ", 1, 0, 0],
+          ["     ", 1, 0, 0],
           [" hatsune-miku          ", 1, 0, 0, "light-dark(#122221,#d3e6e3)", "light-dark(#f1fcf9,#101918)"],
           ["  ", 1, 0, 0],
           ["■ ", 1, 0, 0, "light-dark(#122221,#d3e6e3)", ""],
@@ -8791,7 +8781,7 @@
         [
           ["└── ", 1, 0, 2],
           ["work/", 1, 0, 1],
-          ["            ", 1, 0, 0],
+          ["     ", 1, 0, 0],
           [" femme-soule           ", 1, 0, 0, "light-dark(#2c1b1f,#fadbe1)", "light-dark(#fff8f8,#201517)"],
           ["  ", 1, 0, 0],
           ["■ ", 1, 0, 0, "light-dark(#2c1b1f,#fadbe1)", ""],
@@ -8807,8 +8797,6 @@
           ["    ", 1, 0, 0],
           ["└── ", 1, 0, 0, "light-dark(#af4e6d,#d8849b)", ""],
           ["api/", 1, 0, 1],
-          [" ", 1, 0, 0],
-          ["← here", 1, 0, 1, "light-dark(#1d8247,#58b675)", ""],
           ["  ", 1, 0, 0],
           [" kochiya-sanae         ", 1, 0, 0, "light-dark(#172219,#d8e6d7)", "light-dark(#f4fcf1,#121913)"],
           ["  ", 1, 0, 0],
@@ -8825,7 +8813,7 @@
         [
           ["└── ", 1, 0, 2],
           ["nas", 1, 0, 1],
-          ["              ", 1, 0, 0],
+          ["       ", 1, 0, 0],
           [" souryuu-asuka-langley ", 1, 0, 0, "light-dark(#2d1b18,#fddbd5)", "light-dark(#fff8f6,#211513)"],
           ["  ", 1, 0, 0],
           ["■ ", 1, 0, 0, "light-dark(#2d1b18,#fddbd5)", ""],
@@ -8838,12 +8826,20 @@
           ["while connected", 1, 0, 2]
         ],
         [],
-        [
-          ["Here  ", 1, 0, 0],
-          [" kochiya-sanae ", 1, 0, 0, "light-dark(#172219,#d8e6d7)", "light-dark(#f4fcf1,#121913)"],
-          [" pinned to this directory and below", 1, 0, 0]
-        ],
+        [["Here  no pin, the tab's own palette", 1, 0, 0]],
         [["ttheme pin picks one here, ttheme unpin drops one, pins live in ~/.config/tt…", 1, 0, 2]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" cd blog", 1, 0, 0]
+        ],
+        [
+          ["~/blog", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" cd ~/work/api", 1, 0, 0]
+        ],
         [
           ["~/work/api", 6, 0, 0],
           [" ", 1, 0, 0],
@@ -8913,68 +8909,7 @@
         []
       ]
     },
-    "share-how": {
-      "lines": [
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" ttheme share", 1, 0, 0]
-        ],
-        [["│", 12, 0, 0]],
-        [
-          ["◆", 10, 0, 0],
-          ["  Share how?", 1, 0, 0]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["●", 6, 0, 0],
-          [" A link ", 1, 0, 0],
-          ["(the palettes travel inside it, and `ttheme add <link>`", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          [" installs them)", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["○", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["A marketplace on GitHub", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["↑/↓", 1, 0, 2],
-          [" to navigate • ", 1, 0, 0],
-          ["Enter:", 1, 0, 2],
-          [" confirm", 1, 0, 0]
-        ],
-        [["└", 10, 0, 0]],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        []
-      ]
-    },
-    "share-out-femme-soule": {
+    "share-femme-soule": {
       "lines": [
         [
           ["~", 6, 0, 0],
@@ -9062,7 +8997,7 @@
         []
       ]
     },
-    "share-out-hakurei-reimu": {
+    "share-hakurei-reimu": {
       "lines": [
         [
           ["~", 6, 0, 0],
@@ -9150,7 +9085,7 @@
         []
       ]
     },
-    "share-out-hatsune-miku": {
+    "share-hatsune-miku": {
       "lines": [
         [
           ["~", 6, 0, 0],
@@ -9238,7 +9173,7 @@
         []
       ]
     },
-    "share-out-izumi-konata": {
+    "share-izumi-konata": {
       "lines": [
         [
           ["~", 6, 0, 0],
@@ -9326,7 +9261,7 @@
         []
       ]
     },
-    "share-out-kochiya-sanae": {
+    "share-kochiya-sanae": {
       "lines": [
         [
           ["~", 6, 0, 0],
@@ -9414,7 +9349,7 @@
         []
       ]
     },
-    "share-out-souryuu-asuka-langley": {
+    "share-souryuu-asuka-langley": {
       "lines": [
         [
           ["~", 6, 0, 0],
@@ -9502,7 +9437,7 @@
         []
       ]
     },
-    "share-out-usanuko": {
+    "share-usanuko": {
       "lines": [
         [
           ["~", 6, 0, 0],
@@ -9580,69 +9515,6 @@
           [" ", 1, 0, 0],
           ["close", 1, 0, 2]
         ],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        []
-      ]
-    },
-    "shell": {
-      "lines": [
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" git status -sb", 1, 0, 0]
-        ],
-        [
-          ["## ", 1, 0, 0],
-          ["main", 6, 0, 0],
-          ["...", 1, 0, 0],
-          ["origin/main", 5, 0, 0]
-        ],
-        [
-          [" M", 5, 0, 0],
-          [" src/app.ts", 1, 0, 0]
-        ],
-        [
-          ["??", 5, 0, 0],
-          [" notes.md", 1, 0, 0]
-        ],
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" ls -F", 1, 0, 0]
-        ],
-        [
-          ["docs/", 8, 0, 1],
-          ["  ", 1, 0, 0],
-          ["src/", 8, 0, 1],
-          ["  ", 1, 0, 0],
-          ["setup.sh*", 6, 0, 1],
-          ["  README.md", 1, 0, 0]
-        ],
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" ttheme", 1, 0, 0]
-        ],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
         [],
         [],
         [],
@@ -12521,6 +12393,54 @@
           ["~", 6, 0, 0],
           [" ", 1, 0, 0],
           ["❯", 9, 0, 0],
+          [" ttheme pins", 1, 0, 0]
+        ],
+        [
+          ["~", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["← here", 1, 0, 1]
+        ],
+        [
+          ["├── ", 1, 0, 2],
+          ["blog/", 1, 0, 1],
+          ["     ", 1, 0, 0],
+          [" hakurei-reimu ", 1, 0, 0, "light-dark(#221f1e,#e8e1df)", "light-dark(#fff8f7,#201513)"],
+          ["  ", 1, 0, 0],
+          ["and below", 1, 0, 2]
+        ],
+        [
+          ["└── ", 1, 0, 2],
+          ["work/", 1, 0, 1],
+          ["     ", 1, 0, 0],
+          [" usanuko       ", 1, 0, 0, "light-dark(#2d1b18,#fddbd6)", "light-dark(#fff8f7,#201513)"],
+          ["  ", 1, 0, 0],
+          ["and below", 1, 0, 2]
+        ],
+        [
+          ["    ", 1, 0, 0],
+          ["└── ", 1, 0, 0, "light-dark(#af382c,#d95647)", ""],
+          ["api/", 1, 0, 1],
+          ["  ", 1, 0, 0],
+          [" izumi-konata  ", 1, 0, 0, "light-dark(#17202a,#dae3f1)", "light-dark(#f8f9ff,#13181e)"],
+          ["  ", 1, 0, 0],
+          ["and below", 1, 0, 2]
+        ],
+        [["ssh", 1, 0, 2]],
+        [
+          ["└── ", 1, 0, 2],
+          ["nas", 1, 0, 1],
+          ["       ", 1, 0, 0],
+          [" kochiya-sanae ", 1, 0, 0, "light-dark(#172219,#d8e6d7)", "light-dark(#f4fcf1,#121913)"],
+          ["  ", 1, 0, 0],
+          ["while connected", 1, 0, 2]
+        ],
+        [],
+        [["Here  no pin, the tab's own palette", 1, 0, 0]],
+        [["ttheme pin picks one here, ttheme unpin drops o…", 1, 0, 2]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
           [" cd blog", 1, 0, 0]
         ],
         [
@@ -12529,48 +12449,6 @@
           ["❯", 9, 0, 0],
           [" cd ~/work/api", 1, 0, 0]
         ],
-        [
-          ["~/work/api", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" ttheme pins", 1, 0, 0]
-        ],
-        [["~", 1, 0, 2]],
-        [
-          ["├── ", 1, 0, 2],
-          ["blog/", 1, 0, 1],
-          ["            ", 1, 0, 0],
-          [" hakurei-reimu ", 1, 0, 0, "light-dark(#221f1e,#e8e1df)", "light-dark(#fff8f7,#201513)"]
-        ],
-        [
-          ["└── ", 1, 0, 2],
-          ["work/", 1, 0, 1],
-          ["            ", 1, 0, 0],
-          [" usanuko       ", 1, 0, 0, "light-dark(#2d1b18,#fddbd6)", "light-dark(#fff8f7,#201513)"]
-        ],
-        [
-          ["    ", 1, 0, 0],
-          ["└── ", 1, 0, 0, "light-dark(#af382c,#d95647)", ""],
-          ["api/", 1, 0, 1],
-          [" ", 1, 0, 0],
-          ["← here", 1, 0, 1, "light-dark(#306a9d,#598fc4)", ""],
-          ["  ", 1, 0, 0],
-          [" izumi-konata  ", 1, 0, 0, "light-dark(#17202a,#dae3f1)", "light-dark(#f8f9ff,#13181e)"]
-        ],
-        [["ssh", 1, 0, 2]],
-        [
-          ["└── ", 1, 0, 2],
-          ["nas", 1, 0, 1],
-          ["              ", 1, 0, 0],
-          [" kochiya-sanae ", 1, 0, 0, "light-dark(#172219,#d8e6d7)", "light-dark(#f4fcf1,#121913)"]
-        ],
-        [],
-        [
-          ["Here  ", 1, 0, 0],
-          [" izumi-konata ", 1, 0, 0, "light-dark(#17202a,#dae3f1)", "light-dark(#f8f9ff,#13181e)"],
-          [" pinned to this directory a…", 1, 0, 0]
-        ],
-        [["ttheme pin picks one here, ttheme unpin drops o…", 1, 0, 2]],
         [
           ["~/work/api", 6, 0, 0],
           [" ", 1, 0, 0],
@@ -12602,6 +12480,46 @@
           ["~", 6, 0, 0],
           [" ", 1, 0, 0],
           ["❯", 9, 0, 0],
+          [" ttheme pins", 1, 0, 0]
+        ],
+        [
+          ["~", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["← here", 1, 0, 1]
+        ],
+        [
+          ["├── ", 1, 0, 2],
+          ["blog/", 1, 0, 1],
+          ["     ", 1, 0, 0],
+          [" hatsune-miku          ", 1, 0, 0, "light-dark(#122221,#d3e6e3)", "light-dark(#f1fcf9,#101918)"]
+        ],
+        [
+          ["└── ", 1, 0, 2],
+          ["work/", 1, 0, 1],
+          ["     ", 1, 0, 0],
+          [" femme-soule           ", 1, 0, 0, "light-dark(#2c1b1f,#fadbe1)", "light-dark(#fff8f8,#201517)"]
+        ],
+        [
+          ["    ", 1, 0, 0],
+          ["└── ", 1, 0, 0, "light-dark(#af4e6d,#d8849b)", ""],
+          ["api/", 1, 0, 1],
+          ["  ", 1, 0, 0],
+          [" kochiya-sanae         ", 1, 0, 0, "light-dark(#172219,#d8e6d7)", "light-dark(#f4fcf1,#121913)"]
+        ],
+        [["ssh", 1, 0, 2]],
+        [
+          ["└── ", 1, 0, 2],
+          ["nas", 1, 0, 1],
+          ["       ", 1, 0, 0],
+          [" souryuu-asuka-langley ", 1, 0, 0, "light-dark(#2d1b18,#fddbd5)", "light-dark(#fff8f6,#211513)"]
+        ],
+        [],
+        [["Here  no pin, the tab's own palette", 1, 0, 0]],
+        [["ttheme pin picks one here, ttheme unpin drops o…", 1, 0, 2]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
           [" cd blog", 1, 0, 0]
         ],
         [
@@ -12610,48 +12528,6 @@
           ["❯", 9, 0, 0],
           [" cd ~/work/api", 1, 0, 0]
         ],
-        [
-          ["~/work/api", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" ttheme pins", 1, 0, 0]
-        ],
-        [["~", 1, 0, 2]],
-        [
-          ["├── ", 1, 0, 2],
-          ["blog/", 1, 0, 1],
-          ["            ", 1, 0, 0],
-          [" hatsune-miku          ", 1, 0, 0, "light-dark(#122221,#d3e6e3)", "light-dark(#f1fcf9,#101918)"]
-        ],
-        [
-          ["└── ", 1, 0, 2],
-          ["work/", 1, 0, 1],
-          ["            ", 1, 0, 0],
-          [" femme-soule           ", 1, 0, 0, "light-dark(#2c1b1f,#fadbe1)", "light-dark(#fff8f8,#201517)"]
-        ],
-        [
-          ["    ", 1, 0, 0],
-          ["└── ", 1, 0, 0, "light-dark(#af4e6d,#d8849b)", ""],
-          ["api/", 1, 0, 1],
-          [" ", 1, 0, 0],
-          ["← here", 1, 0, 1, "light-dark(#1d8247,#58b675)", ""],
-          ["  ", 1, 0, 0],
-          [" kochiya-sanae         ", 1, 0, 0, "light-dark(#172219,#d8e6d7)", "light-dark(#f4fcf1,#121913)"]
-        ],
-        [["ssh", 1, 0, 2]],
-        [
-          ["└── ", 1, 0, 2],
-          ["nas", 1, 0, 1],
-          ["              ", 1, 0, 0],
-          [" souryuu-asuka-langley ", 1, 0, 0, "light-dark(#2d1b18,#fddbd5)", "light-dark(#fff8f6,#211513)"]
-        ],
-        [],
-        [
-          ["Here  ", 1, 0, 0],
-          [" kochiya-sanae ", 1, 0, 0, "light-dark(#172219,#d8e6d7)", "light-dark(#f4fcf1,#121913)"],
-          [" pinned to this directory …", 1, 0, 0]
-        ],
-        [["ttheme pin picks one here, ttheme unpin drops o…", 1, 0, 2]],
         [
           ["~/work/api", 6, 0, 0],
           [" ", 1, 0, 0],
@@ -15723,72 +15599,7 @@
       ],
       "thumb": [7, 4, 3, 11]
     },
-    "share-how@near": {
-      "lines": [
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" ttheme share", 1, 0, 0]
-        ],
-        [["│", 12, 0, 0]],
-        [
-          ["◆", 10, 0, 0],
-          ["  Share how?", 1, 0, 0]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["●", 6, 0, 0],
-          [" A link ", 1, 0, 0],
-          ["(the palettes travel", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["inside it, and `ttheme add <link>`", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["installs them)", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["○", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["A marketplace on GitHub", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["↑/↓", 1, 0, 2],
-          [" to navigate • ", 1, 0, 0],
-          ["Enter:", 1, 0, 2],
-          [" confirm", 1, 0, 0]
-        ],
-        [["└", 10, 0, 0]],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        []
-      ]
-    },
-    "share-out-femme-soule@near": {
+    "share-femme-soule@near": {
       "lines": [
         [
           ["~", 6, 0, 0],
@@ -15877,7 +15688,7 @@
         []
       ]
     },
-    "share-out-hakurei-reimu@near": {
+    "share-hakurei-reimu@near": {
       "lines": [
         [
           ["~", 6, 0, 0],
@@ -15966,7 +15777,7 @@
         []
       ]
     },
-    "share-out-hatsune-miku@near": {
+    "share-hatsune-miku@near": {
       "lines": [
         [
           ["~", 6, 0, 0],
@@ -16055,7 +15866,7 @@
         []
       ]
     },
-    "share-out-izumi-konata@near": {
+    "share-izumi-konata@near": {
       "lines": [
         [
           ["~", 6, 0, 0],
@@ -16144,7 +15955,7 @@
         []
       ]
     },
-    "share-out-kochiya-sanae@near": {
+    "share-kochiya-sanae@near": {
       "lines": [
         [
           ["~", 6, 0, 0],
@@ -16233,7 +16044,7 @@
         []
       ]
     },
-    "share-out-souryuu-asuka-langley@near": {
+    "share-souryuu-asuka-langley@near": {
       "lines": [
         [
           ["~", 6, 0, 0],
@@ -16322,7 +16133,7 @@
         []
       ]
     },
-    "share-out-usanuko@near": {
+    "share-usanuko@near": {
       "lines": [
         [
           ["~", 6, 0, 0],

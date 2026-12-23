@@ -84,7 +84,6 @@ press() {
     '~'*) await "${1#'~'}" ;;
     '>'*) reach "${1#'>'}" ;;
     '$'*) tmux -L $SOCKET send-keys -l -- "${1#'$'}" && tmux -L $SOCKET send-keys Enter ;;
-    ':'*) tmux -L $SOCKET send-keys -l -- "${1#:}" ;;
     <->x*) tmux -L $SOCKET send-keys -N ${1%%x*} -- "${1#*x}" ;;
     *) tmux -L $SOCKET send-keys -- "$1" ;;
   esac
@@ -180,10 +179,6 @@ each_up() {
   done
 }
 
-shell_scene() {
-  scene shell $1 '$git status -sb' '$ls -F' :ttheme =shell
-}
-
 check_scene() {
   each '$ttheme check @' '~Passes every' =check-@ '$clear'
   scene check $1 $reply
@@ -214,13 +209,13 @@ dial_scene() {
 }
 
 share_scene() {
-  each '$ttheme use @' '$clear' '$ttheme share' '~Share how' =share-how Enter '~◆ Palettes' Enter '~Show it off' \
-    =share-out-@ Escape '$clear'
+  each '$ttheme use @' '$clear' '$ttheme share' '~Share how' Enter '~◆ Palettes' Enter '~Show it off' =share-@ \
+    Escape '$clear'
   scene share $1 $reply
 }
 
 pins_scene() {
-  scene $2 $1 '$cd blog' '$cd ~/work/api' '$ttheme pins' '$cd' =$2
+  scene $2 $1 '$ttheme pins' '$cd blog' '$cd ~/work/api' '$cd' =$2
 }
 
 more_pins() {
@@ -235,8 +230,12 @@ preset_scenes() {
   set_in presets/work/ TTHEME_MODE $away
   set_in presets/work/ TTHEME_BG off
   perl -ni -e 'print if m{^~/work}' $HOME_DIR/.config/ttheme/presets/work/pins
-  scene preset $SHELL_COLS '$ttheme preset work' '~no pictures' '$ttheme preset home' '~, 4 pins' =preset
-  scene preset $PHONE_COLS '$ttheme preset work' '~no pictures' '$ttheme preset home' '~, 4 pins' =preset
+  preset_scene $SHELL_COLS
+  preset_scene $PHONE_COLS
+}
+
+preset_scene() {
+  scene preset $1 '$ttheme preset work' '~no pictures' '$ttheme preset home' '~, 4 pins' =preset
 }
 
 market_scenes() {
@@ -260,7 +259,7 @@ record() {
     preset_scenes
     return
   fi
-  together "check_scene $SHELL_COLS" {shell,tabs,share}_scene\ {$SHELL_COLS,$PHONE_COLS} \
+  together "check_scene $SHELL_COLS" {tabs,share}_scene\ {$SHELL_COLS,$PHONE_COLS} \
     pins_scene\ {$SHELL_COLS,$PHONE_COLS}\ pins {list,picture,dial}_scene\ {$HUB_COLS,$PHONE_COLS}
   more_pins
   preset_scenes

@@ -4263,7 +4263,7 @@ feature-tour {
   inset: 0;
   z-index: -1;
   opacity: 0;
-  transition: opacity 0.2s linear;
+  transition: opacity 0.4s linear;
   will-change: opacity;
 }
 
@@ -4329,7 +4329,7 @@ feature-tour {
   font-family: var(--font-mono);
   font-size: calc((100cqi - var(--spacing) * 8) / 60.6);
   line-height: var(--term-leading);
-  transform: scale(1.2785);
+  transform: scale(0.9902);
   transform-origin: 0 0;
   transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
 }

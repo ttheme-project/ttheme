@@ -83,8 +83,7 @@ interface Take {
   rests: number
   worn?: string
   tab?: string
-  play?: { from: string; to?: string }
-  waits?: number
+  upto?: string
   turn?: readonly [from: number, to: number]
   box?: string
   hub?: string
@@ -148,50 +147,29 @@ function storyOf(home: string): readonly (readonly Take[])[] {
   const { frame: pins, blog, api } = [REIMU, KONATA].includes(home) ? OTHER_PINS : PINS
 
   return [
+    [listed(home, 0.9), ...after(HUB_UP, home).map((palette) => listed(palette, 0.72)), listed(home, 1.3)],
     [
-      { frame: 'shell', play: { from: '~ ❯ ttheme' }, bare: true, rests: 0 },
-      { frame: `pv-${home}`, hub: LIST, bare: true, rests: 1 },
-      ...after(HUB_UP, home).map((palette) => listed(palette, 0.68)),
-      listed(home, 1.6),
+      { ...picture, turn: [20, 20], rests: 1.2 },
+      { ...picture, turn: [20, 4], rests: 0.3 },
+      { ...picture, turn: [4, 10], rests: 0.4 },
+      { ...picture, frame: `saved-${home}`, rests: 1.6 },
+    ],
+    [{ frame: `check-${home}`, rests: 3.6 }],
+    [tabbed(home, 0.7), ...after(TABS, home).map((palette) => tabbed(palette, 0.8)), tabbed(home, 1.3)],
+    [
+      { frame: pins, upto: '~ ❯ cd blog', rests: 2 },
+      { frame: pins, worn: blog, upto: '~/blog ❯', rests: 1.3 },
+      { frame: pins, worn: api, upto: '~/work/api ❯', rests: 1.3 },
+      { frame: pins, rests: 1.4 },
     ],
     [
-      { ...picture, turn: [0, 0], rests: 1 },
-      { ...picture, turn: [0, 20], rests: 0.5 },
-      { ...picture, turn: [20, 10], rests: 0.7 },
-      { ...picture, frame: `saved-${home}`, rests: 1.8 },
+      { frame: 'preset', away: true, bare: true, upto: '~ ❯ ttheme preset home', rests: 2.4 },
+      { frame: 'preset', rests: 2.4 },
     ],
-    [{ frame: `check-${home}`, play: { from: '~ ❯ ttheme check' }, rests: 2.6 }],
+    [{ frame: `share-${home}`, rests: 3.8 }],
     [
-      { frame: `use-${home}`, rests: 1.1 },
-      ...after(TABS, home).map((palette) => tabbed(palette, 0.8)),
-      tabbed(home, 1.5),
-    ],
-    [
-      { frame: pins, play: { from: '~ ❯ cd blog', to: '~/blog ❯' }, rests: 0 },
-      { frame: pins, worn: blog, play: { from: '~/blog ❯', to: '~/work/api ❯' }, waits: 1, rests: 0 },
-      { frame: pins, worn: api, play: { from: '~/work/api ❯ ttheme', to: '~/work/api ❯' }, waits: 0.9, rests: 0 },
-      { frame: pins, worn: api, play: { from: '~/work/api ❯ cd', to: '~ ❯' }, waits: 1.6, rests: 0 },
-      { frame: pins, rests: 1.5 },
-    ],
-    [
-      { frame: 'preset', play: { from: '~ ❯ ttheme preset work', to: '~ ❯' }, rests: 0 },
-      {
-        frame: 'preset',
-        away: true,
-        bare: true,
-        play: { from: '~ ❯ ttheme preset home', to: '~ ❯' },
-        waits: 1.6,
-        rests: 0,
-      },
-      { frame: 'preset', rests: 1.8 },
-    ],
-    [
-      { frame: 'share-how', play: { from: '~ ❯ ttheme share' }, rests: 1.1 },
-      { frame: `share-out-${home}`, play: { from: '◇ Palettes' }, waits: 0.3, rests: 2.4 },
-    ],
-    [
-      { frame: 'market', play: { from: '~ ❯ ttheme marketplace' }, rests: 1.6 },
-      { frame: 'browse', hub: ' alice@pastel ', rests: 2.6 },
+      { frame: 'browse', hub: ' alice@pastel ', rests: 3 },
+      { frame: 'market', rests: 2.4 },
     ],
   ]
 }
@@ -210,7 +188,6 @@ export interface Shot {
   tab: string
   away: boolean
   rows: number
-  typed: number | null
   turn: number | null
   art: number
   shell: boolean
@@ -229,15 +206,7 @@ const FAINT = 2
 
 const PROMPT = /^\S+ ❯ ?/
 
-const WAIT = 0.6
-
-const STROKE = 0.055
-
-const ENTER = 0.32
-
-const ROW = 0.04
-
-const NOTCH = 0.08
+const NOTCH = 0.06
 
 function frameOf(data: TourData, name: string, { near, mode }: Look): TourFrame {
   const lit = mode === 'light'
@@ -258,8 +227,8 @@ function textsOf(frame: TourFrame): string[] {
   )
 }
 
-function rowOf(texts: readonly string[], start: string, after = -1): number {
-  const row = texts.findIndex((text, at) => at > after && text.startsWith(start))
+function rowOf(texts: readonly string[], start: string): number {
+  const row = texts.findIndex((text) => text.startsWith(start))
 
   if (row < 0) throw new Error(`the tour finds no row "${start}", \`mise run site:tour\` captures it again`)
 
@@ -323,48 +292,12 @@ function areaOf({ box, hub }: Take, texts: readonly string[], near: boolean): [A
   return [{ ...WHOLE, width: near ? Math.max(PHONE_COLS, ...texts.map(cells)) : SHELL_COLS }, null]
 }
 
-const paceOf = (char: string, at: number) => STROKE * (char === ' ' ? 1.5 : 1) * (0.8 + ((at * 7) % 5) / 10)
-
-interface Step {
-  rows: number
-  typed: number | null
-  lasts: number
-}
-
-function* played(texts: readonly string[], { play, waits = WAIT }: Take): Generator<Step> {
-  if (!play) return
-  const from = rowOf(texts, play.from)
-  const to = play.to === undefined ? lastOf(texts) : rowOf(texts, play.to, from)
-
-  if (promptOf(play.from) === 0) yield { rows: from, typed: null, lasts: waits }
-
-  for (let row = from; row < to; row++) {
-    const text = texts[row] ?? ''
-    const prompt = promptOf(text)
-
-    if (prompt === 0) {
-      if (text !== '') yield { rows: row + 1, typed: null, lasts: ROW }
-      continue
-    }
-
-    if (prompt >= text.length) continue
-    yield { rows: row, typed: prompt, lasts: waits }
-
-    for (let typed = prompt + 1; typed <= text.length; typed++)
-      yield { rows: row, typed, lasts: paceOf(text[typed - 1] ?? '', typed) }
-
-    yield { rows: row, typed: text.length, lasts: ENTER }
-  }
-
-  yield { rows: to, typed: null, lasts: 0 }
-}
-
 export function filmOf(chapter: number, data: TourData, look: Look): Film {
   const shots: Shot[] = []
   let at = 0
 
   for (const take of storyOf(look.home)[chapter] ?? []) {
-    const { frame, worn = look.home, tab = look.home, turn, bare = false, away = false } = take
+    const { frame, worn = look.home, tab = look.home, upto, turn, bare = false, away = false } = take
     const texts = textsOf(frameOf(data, frame, look))
     const [area, spot] = areaOf(take, texts, look.near)
 
@@ -375,8 +308,7 @@ export function filmOf(chapter: number, data: TourData, look: Look): Film {
         worn,
         tab,
         away,
-        rows: lastOf(texts),
-        typed: null,
+        rows: upto === undefined ? lastOf(texts) : rowOf(texts, upto) + 1,
         turn: null,
         art: bare ? 0 : ART,
         shell: take.box === undefined && take.hub === undefined,
@@ -391,14 +323,11 @@ export function filmOf(chapter: number, data: TourData, look: Look): Film {
       const [from, to] = turn
 
       for (let step = from; step !== to; step += Math.sign(to - from)) shoot(NOTCH, { turn: step, art: step * TURN })
-      shoot(0, { turn: to, art: to * TURN })
-    } else if (take.play) for (const { lasts, ...step } of played(texts, take)) shoot(lasts, step)
-    else shoot(0)
-
-    at += take.rests
+      shoot(take.rests, { turn: to, art: to * TURN })
+    } else shoot(take.rests)
   }
 
-  return { shots: shots.filter((shot, nth) => shots[nth + 1]?.at !== shot.at), lasts: at }
+  return { shots, lasts: at }
 }
 
 export function momentAt({ shots, lasts }: Film, share: number, home: string): number {
@@ -423,17 +352,17 @@ function unpacked([text, t, g, flags, ink, ground]: Packed): Run {
   }
 }
 
-function typedLine(line: Line, cols: number): Line {
+function waitingLine(line: Line, cols: number): Line {
   let left = cols
-  const typed: Line = []
+  const prompt: Line = []
 
   for (const run of line) {
     if (left <= 0) break
-    typed.push({ ...run, text: run.text.slice(0, left) })
+    prompt.push({ ...run, text: run.text.slice(0, left) })
     left -= run.text.length
   }
 
-  return left > 0 ? [...typed, { text: ' '.repeat(left), t: 1, g: 0 }, CURSOR] : [...typed, CURSOR]
+  return left > 0 ? [...prompt, { text: ' '.repeat(left), t: 1, g: 0 }, CURSOR] : [...prompt, CURSOR]
 }
 
 export function linesOf(data: TourData, shot: Shot, look: Look): Line[] {
@@ -444,14 +373,10 @@ export function linesOf(data: TourData, shot: Shot, look: Look): Line[] {
   return Array.from({ length: TOUR_ROWS }, (_, row) => {
     const line = ((row === opacity ? turned : frame.lines[row]) ?? []).map(unpacked)
 
-    if (row === shot.rows && shot.typed !== null) return typedLine(line, shot.typed)
-
     if (row >= shot.rows) return []
-    const text = line.map((run) => run.text).join('')
-    const prompt = promptOf(`${text} `)
-    const waiting = row === shot.rows - 1 && shot.typed === null && prompt > text.length
+    const prompt = row === shot.rows - 1 ? promptOf(`${line.map((run) => run.text).join('')} `) : 0
 
-    return waiting ? typedLine(line, prompt) : line
+    return prompt > 0 ? waitingLine(line, prompt) : line
   })
 }
 

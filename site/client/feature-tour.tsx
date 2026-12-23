@@ -21,7 +21,7 @@ import {
   type TourData,
 } from '@/lib/tour'
 import { wearStyle } from '@/lib/wear'
-import { fill, morph, readJson, reducedMotion, whenIdle } from './dom'
+import { fadeFrom, fill, ghostOf, morph, readJson, reducedMotion, whenIdle } from './dom'
 import { mode } from './mode'
 
 const NEAR = 640
@@ -30,10 +30,6 @@ const IN_VIEW = 0.6
 
 const MIDDLE = '-55% 0px -45%'
 
-const LINGER_MS = 400
-
-const BREATH_MS = 700
-
 const MELT_MS = 400
 
 const EASE = 'cubic-bezier(0.3, 0.7, 0.2, 1)'
@@ -41,8 +37,6 @@ const EASE = 'cubic-bezier(0.3, 0.7, 0.2, 1)'
 const IDLE_MS = 1000
 
 const STAGE = matchMedia('(width >= 1180px)')
-
-const HOVERS = matchMedia('(hover: hover)')
 
 const TABS = '[data-tour-frame] input'
 
@@ -64,10 +58,10 @@ class FeatureTour extends HTMLElement {
   #holds = new Set(['away'])
   #timer = 0
   #frame = 0
-  #breath = 0
   #melting = 0
   #touring = false
   #written = new Map<string, string>()
+  #found = new Map<string, HTMLElement>()
   #size: ResizeObserver | null = null
   #views: IntersectionObserver[] = []
 
@@ -114,13 +108,7 @@ class FeatureTour extends HTMLElement {
     )
   }
 
-  #ended = () => {
-    this.#stop()
-    this.#paint()
-
-    if (this.#read) this.#timer = window.setTimeout(this.#ended, LINGER_MS)
-    else this.#cue((this.#chapter + 1) % this.#parts.length)
-  }
+  #ended = () => this.#cue((this.#chapter + 1) % this.#parts.length)
 
   connectedCallback() {
     this.#cast = new Map(readJson<Theme[]>(document.body, 'script[data-cast]').map((theme) => [theme.name, theme]))
@@ -162,7 +150,6 @@ class FeatureTour extends HTMLElement {
 
     for (const view of this.#views) view.disconnect()
     this.#stop()
-    window.clearTimeout(this.#breath)
     window.clearTimeout(this.#melting)
     this.#clock?.cancel()
   }
@@ -183,14 +170,12 @@ class FeatureTour extends HTMLElement {
     return Number(this.#clock?.currentTime ?? 0) / 1000
   }
 
-  get #read(): boolean {
-    const at = HOVERS.matches ? ':is(:hover, :has(:focus-visible))' : ':has(:focus-visible)'
-
-    return this.#parts[this.#chapter]?.matches(at) ?? false
-  }
-
   #one(selector: string): HTMLElement | null {
-    return this.querySelector<HTMLElement>(selector)
+    const found = this.#found.get(selector) ?? this.querySelector<HTMLElement>(selector)
+
+    if (found) this.#found.set(selector, found)
+
+    return found
   }
 
   #all(selector: string): HTMLElement[] {
@@ -236,25 +221,23 @@ class FeatureTour extends HTMLElement {
   }
 
   #turn(home: string) {
-    const data = this.#data
     const share = this.#film ? this.#now / this.#film.lasts : 0
 
     this.#home = home
 
-    if (!data) return
-    const film = filmOf(this.#chapter, data, this.#look)
+    if (!this.#data) return
+    const film = filmOf(this.#chapter, this.#data, this.#look)
     const at = momentAt(film, share, home)
 
-    window.clearTimeout(this.#breath)
-    this.#holds.add('turning')
     this.#cue(this.#chapter, at)
-    this.#breath = window.setTimeout(() => this.#hold('turning', false), BREATH_MS)
 
-    if (!reducedMotion())
-      this.#bar?.animate(
-        { translate: [this.#filled(share), this.#filled(at / film.lasts)] },
-        { duration: MELT_MS, easing: EASE },
-      )
+    if (reducedMotion() || Math.abs(at / film.lasts - share) < 0.01) return
+    const there = this.#holds.size > 0 ? at : Math.min(at + MELT_MS / 1000, film.lasts)
+
+    this.#bar?.animate(
+      { translate: [this.#filled(share), this.#filled(there / film.lasts)] },
+      { duration: MELT_MS, easing: EASE },
+    )
   }
 
   get #bar(): Element | null {
@@ -327,14 +310,27 @@ class FeatureTour extends HTMLElement {
 
     if (!shot || !data || !room) return
     const look = this.#look
+    const ghost = this.#leave(shot)
     const turned = this.#changed('tab', shot.tab)
 
     if (turned) this.#melt()
     this.#wear(shot)
     this.#front(shot.tab)
-    this.#print(linesOf(data, shot, look), turned)
+    this.#print(linesOf(data, shot, look), turned, ghost !== null)
     this.#picture(shot, thumbOf(data, shot, look))
     this.#aim(shot, room, look.near)
+    const camera = this.#one('[data-tour-camera]')
+
+    if (ghost && camera) fadeFrom(ghost, camera)
+  }
+
+  #leave({ shell }: Shot): HTMLElement | null {
+    const camera = this.#one('[data-tour-camera]')
+    const first = !this.#written.has('scene')
+
+    if (!this.#changed('scene', shell ? `shell ${this.#chapter}` : 'hub') || first || reducedMotion()) return null
+
+    return camera && ghostOf(camera)
   }
 
   #melt() {
@@ -342,7 +338,7 @@ class FeatureTour extends HTMLElement {
 
     frame?.toggleAttribute('data-turning', true)
     window.clearTimeout(this.#melting)
-    this.#melting = window.setTimeout(() => frame?.toggleAttribute('data-turning', false), BREATH_MS)
+    this.#melting = window.setTimeout(() => frame?.toggleAttribute('data-turning', false), MELT_MS + 100)
   }
 
   #wear({ worn, away }: Shot) {
@@ -369,19 +365,17 @@ class FeatureTour extends HTMLElement {
     if (tab && !tab.checked) tab.checked = true
   }
 
-  #print(lines: readonly Line[], turned: boolean) {
+  #print(lines: readonly Line[], turned: boolean, fading: boolean) {
     for (const [row, line] of lines.entries()) {
-      const [node, markup] = [this.#rows[row] ?? null, html(<TourLine line={line} />)]
+      const [node, markup] = [this.#rows[row], html(<TourLine line={line} />)]
 
-      if (!this.#changed(`row ${row}`, markup)) continue
+      if (!node || !this.#changed(`row ${row}`, markup)) continue
+      const blank = node.textContent.trim() === ''
 
-      if (!turned) fill(node, markup)
-      else if (node?.textContent?.trim()) morph(node, markup)
-      else {
-        fill(node, markup)
+      if (turned && !blank) morph(node, markup)
+      else fill(node, markup)
 
-        if (!reducedMotion()) node?.animate({ opacity: [0, 1] }, { duration: MELT_MS, easing: EASE })
-      }
+      if (blank && !fading && !reducedMotion()) node.animate({ opacity: [0, 1] }, { duration: MELT_MS, easing: EASE })
     }
   }
 

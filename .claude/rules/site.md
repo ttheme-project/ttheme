@@ -140,6 +140,7 @@ paths:
 - Blink keeps one invalidation set for every `:has()` on the site, read off the first part of each rule's last compound, so one rule widens them all: what follows a `:has()` names a rare attribute first, never `*`, a bare tag or `data-slot`.
 - `html`'s `scroll-padding-top` is `--clearance` written out in numbers: with a `var()` in it, Blink restyles the whole page each time the search takes or loses the focus. Change both together.
 - No `*` rule reads a variable, and neither does a `::selection` that always matches: either makes Blink restyle every element in full when an inherited value changes.
+- WebKit rounds the box it draws an SVG image into to whole pixels: a mask that is a strip of frames takes `preserveAspectRatio='none'`, or WebKit keeps its ratio, shrinks it and slides the first frame out of its box.
 - Setting `hidden` to what it already is restyles the element and asks every `:has()` about it again: what runs each frame uses `toggleAttribute('hidden', …)`.
 - A rule that follows a popover's or a fold's open state ends in an attribute or a class of its target alone (`data-dock-body`, `.fold-mark`): one that ends in `data-slot` or a bare tag restyles everything inside as it opens and closes.
 - An `aria-*` that must read `false` is written `String(value)`.

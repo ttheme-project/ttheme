@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+### ttheme now follows each terminal's current versions! Plus tall pictures in shape and no more notification spam in WezTerm (ง>ㅂ<)ง ✧
+
+Every terminal now has one oldest version ttheme works in, and `init` tells you when yours is behind it. In this release:
+
+- Each terminal needs a current version, and `init` and `ttheme info` say so when yours is older
+- WezTerm's stable release no longer stretches a tall picture sideways
+- WezTerm's stable release no longer posts a notification for each step of a command
+
+Plus the support page shows the oldest version under each terminal's name.
+
+> Before you update: Ghostty needs 1.4.0, iTerm2 3.7.7, kitty 0.43.0 and Konsole 26.08.3 or later. The rest are under All changes.
+
+#### New in this release
+
+- **Terminals:** `init` does not set up a terminal it can tell is too old, and names the version you need. One you already set up stays as it is, but may show only part of a palette until you update it.
+
+#### Bug fixes
+
+- **WezTerm:** In the stable release, 20240203, a tall picture keeps its shape behind the text, and a command that takes a while no longer posts notifications. No WezTerm shows the progress bar any more.
+
+#### All changes
+
 - ttheme now works in each terminal's current versions only: Ghostty 1.4.0, iTerm2 3.7.7, kitty 0.43.0, WezTerm 20240203, Alacritty 0.14.0, Warp 0.2026.04.29, Terminal.app 2.15 (macOS 26), Windows Terminal 1.23, Konsole 26.08.3, Rio 0.3.1, Contour 0.7.0, Rex 1.0.1, Orca 1.4.295, Tecolot 0.99.22 and foot 1.26, or later. `init` does not set up one it can tell is older and says which version you need, and `ttheme info` says so too. Windows Terminal never tells its version, so check that one yourself. Konsole before 26.08.3, which had a way of its own to change a tab, may show only part of a palette or none
 - WezTerm shows no progress bar while a command works: its stable release, 20240203, takes the bar for a notification and posted one for each step
 - In WezTerm's stable release, 20240203, a tall picture shown whole behind the text is no longer stretched sideways

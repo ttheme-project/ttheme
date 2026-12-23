@@ -473,6 +473,24 @@ function docsWritten(): string[] {
     .map((file) => `docs/${file}`)
 }
 
+function git(...args: string[]): string {
+  try {
+    const { stdout, success } = Bun.spawnSync(['git', ...args], {
+      cwd: join(SITE, '..'),
+      env: { ...process.env, TZ: 'UTC' },
+      stderr: 'ignore',
+    })
+
+    return success ? stdout.toString().trim() : ''
+  } catch {
+    return ''
+  }
+}
+
+function committedOn(file: string): string {
+  return git('log', '-1', '--format=%cd', '--date=format-local:%Y-%m-%dT%H:%M:%SZ', '--', file)
+}
+
 async function changedOn(file: string, token: string | undefined): Promise<string> {
   const query = new URLSearchParams({ path: file, per_page: '1' })
   const url = `https://api.github.com/repos/${REPO}/commits?${query}`
@@ -486,10 +504,12 @@ async function changedOn(file: string, token: string | undefined): Promise<strin
 }
 
 async function changedOf(token: string | undefined, say: (message: string) => void): Promise<Record<string, string>> {
+  const whole = git('rev-parse', '--is-shallow-repository') === 'false'
+
   const dated = await Promise.all(
     docsWritten().map(async (file) => {
       try {
-        return [[file, await changedOn(file, token)] as const]
+        return [[file, (whole && committedOn(file)) || (await changedOn(file, token))] as const]
       } catch (error) {
         say(`no date of ${file}, so its page carries none — ${messageOf(error)}`)
 

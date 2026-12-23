@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+import { cachedSource } from '@kecan0406/aninames'
 import {
   anilistCharacter,
   bangumiCharacter,
@@ -33,9 +35,13 @@ import { liveSource, nameIndex } from '../../src/store/names.ts'
 
 export const LIVE: Reach = { tries: 1, timeout: 3000, agent: AGENT }
 
-const BUILD: Reach = { tries: 3, timeout: 15000, agent: AGENT }
+const BUILD: Reach = { tries: 3, timeout: 5000, agent: AGENT }
+
+const INDEX_MS = 15_000
 
 const AT_ONCE = 6
+
+const KEPT = '../../node_modules/.cache/aninames'
 
 const MOST_UNSETTLED = 0.1
 
@@ -144,7 +150,7 @@ type Index = ReturnType<typeof nameIndex>
 let shared: Index | undefined
 
 function theIndex(): Index {
-  shared ??= nameIndex(liveSource())
+  shared ??= nameIndex(cachedSource(liveSource(), fileURLToPath(new URL(KEPT, import.meta.url)), { maxAge: 0 }))
 
   return shared
 }
@@ -164,16 +170,16 @@ async function eachOf<T>(items: readonly T[], run: (item: T) => Promise<void>): 
 async function membersIn(index: Index, work: Recorded): Promise<TaggedWork[]> {
   const slug = work.danbooru ? slugOfTag(work.danbooru) : undefined
 
-  if (slug) return membersOf(slug, await index.tagged(slug, AbortSignal.timeout(BUILD.timeout)))
-  const title = await index.title(work.native ?? work.name, AbortSignal.timeout(BUILD.timeout))
+  if (slug) return membersOf(slug, await index.tagged(slug, AbortSignal.timeout(INDEX_MS)))
+  const title = await index.title(work.native ?? work.name, AbortSignal.timeout(INDEX_MS))
 
   return title ? [title] : []
 }
 
 async function coverOfTag(index: Index, tag: string): Promise<string | null> {
   const slug = slugOfTag(tag)
-  const tagged = slug ? membersOf(slug, await index.tagged(slug, AbortSignal.timeout(BUILD.timeout))) : []
-  const title = await index.title(tag.replace(/_/g, ' '), AbortSignal.timeout(BUILD.timeout))
+  const tagged = slug ? membersOf(slug, await index.tagged(slug, AbortSignal.timeout(INDEX_MS))) : []
+  const title = await index.title(tag.replace(/_/g, ' '), AbortSignal.timeout(INDEX_MS))
   const subject = picksOf([...tagged, ...(title ? [title] : [])]).bangumi
 
   return subject ? (await liveCover(subject, BUILD, 'common')).value : null
@@ -192,7 +198,7 @@ async function slotOf(index: Index, character: RecordedCharacter, pictures: Read
   }
 
   if (!character.danbooru) return null
-  const member = await index.person(character.danbooru, AbortSignal.timeout(BUILD.timeout))
+  const member = await index.person(character.danbooru, AbortSignal.timeout(INDEX_MS))
 
   if (!member) return coverOfTag(index, character.danbooru)
   const bangumi = bangumiCharacter(member)
@@ -266,7 +272,7 @@ export async function fetchCasts(works: readonly CastWork[], warn: (message: str
 
     if (!slug) continue
 
-    const members = await index.cast(slug, AbortSignal.timeout(BUILD.timeout), MOST_CAST)
+    const members = await index.cast(slug, AbortSignal.timeout(INDEX_MS), MOST_CAST)
 
     found.set(work.id, untaken(castLeads(members), work.held))
   }
@@ -298,7 +304,7 @@ export async function fetchPlaces(
     const slug = work.danbooru ? slugOfTag(work.danbooru) : undefined
 
     if (!slug || placesOf(work.id, []).length > 0) continue
-    const members = membersOf(slug, await index.tagged(slug, AbortSignal.timeout(BUILD.timeout)))
+    const members = membersOf(slug, await index.tagged(slug, AbortSignal.timeout(INDEX_MS)))
     const places = placesFrom(standingFor(slug, members))
 
     if (places.length > 0) found[work.id] = places
@@ -314,8 +320,7 @@ export async function fetchLineages(
   const listed = listedOf(works)
   const found: Record<string, Lineage> = {}
 
-  const membersAt = async (slug: string) =>
-    membersOf(slug, await index.tagged(slug, AbortSignal.timeout(BUILD.timeout)))
+  const membersAt = async (slug: string) => membersOf(slug, await index.tagged(slug, AbortSignal.timeout(INDEX_MS)))
 
   for (const [slug, { id }] of listed) {
     const members = await membersAt(slug)
@@ -341,7 +346,7 @@ export async function fetchPeople(works: readonly Recorded[]): Promise<People> {
       if (character.person) {
         people[subject] = character.person
       } else if (character.danbooru) {
-        const member = await index.person(character.danbooru, AbortSignal.timeout(BUILD.timeout))
+        const member = await index.person(character.danbooru, AbortSignal.timeout(INDEX_MS))
         const name = member ? castFrom([member], new Map(), lang)[0]?.name : undefined
 
         if (name) people[subject] = name

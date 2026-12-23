@@ -1065,8 +1065,14 @@ nav-notch[data-live][data-rest] > [data-nav-tick] {
   }
 }
 
-@container find-hint (width < 200px) {
+@container find-hint (width < 214px) {
   [data-find-rest] {
+    display: none;
+  }
+}
+
+@container find-hint (width < 221px) {
+  :root:not([data-apple]) [data-find-rest] {
     display: none;
   }
 }

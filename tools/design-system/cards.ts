@@ -908,7 +908,7 @@ const cards: Card[] = [
 
       return `<div data-setting="system">${col(
         `
-        ${bleed('at the top of a page: no fill, no line, the palette’s tab on the row’s middle', rowOf(top).replace('data-site-header', 'data-site-header style="--barred:0"'))}
+        ${bleed('at the top of a page: no fill, no line, the palette’s tab ending above the foot', rowOf(top).replace('data-site-header', 'data-site-header style="--barred:0"'))}
         ${bleed('scrolled, or with a menu open: the line, the tab on it, the Browse menu docked', `<div style="margin-bottom:-32px">${rowOf(chevronOpen)}</div>${docked(menu, 802, 124)}`)}
         ${bleed('fixed (workspace, builder)', rowOf(fixed))}
         ${bleed('a row under 600px (a phone, 390px)', `<div class="overflow-hidden rounded-2xl border border-border" style="width:390px;margin:0 24px 24px">${rowOf(await parts.SiteHeader({ current: '/', facts }))}</div>`)}`,

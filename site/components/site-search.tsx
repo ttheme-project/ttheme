@@ -370,8 +370,8 @@ export function SiteSearch() {
             </span>
             <span data-tool="find">
               <i data-tool-paint />
-              <span data-find-hint class="flex items-center gap-1.5 header-wide:gap-2.5">
-                <Icon node={Search} class="size-4 flex-none" />
+              <span data-find-hint class="flex items-center gap-1.5">
+                <Icon node={Search} class="size-4 flex-none header-wide:mr-1" />
                 <span class="sr-only header-wide:not-sr-only header-wide:truncate header-wide:text-sm header-wide:text-muted-foreground">
                   Search<span data-find-rest> your favorite work!</span>
                 </span>

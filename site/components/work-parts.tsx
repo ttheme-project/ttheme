@@ -49,7 +49,7 @@ export function updatedAt(shelf: Shelf): string | null {
 
 export function Updated({ at }: { at: string | null }) {
   return at === null ? null : (
-    <span class="inline-flex h-7 items-center gap-1.5 px-1 text-xs text-muted-foreground">
+    <span class="inline-flex h-7 items-center gap-1.5 text-xs text-muted-foreground">
       <Icon node={Clock} class="size-3.5" />
       Updated
       <b class="font-mono font-normal text-soft-foreground" translate="no" safe>

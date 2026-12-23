@@ -84,7 +84,7 @@ function Sticker({ credit, src }: { credit: StickerCredit; src: string | undefin
   )
 }
 
-const SOURCE = 'grid content-start justify-items-start gap-2 border-b py-5'
+const SOURCE = 'grid content-start justify-items-start gap-2 border-t py-5'
 
 const SOURCE_NAME =
   'inline-flex items-center gap-2 rounded-sm font-display text-display-sm font-black transition-colors outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring'
@@ -130,7 +130,7 @@ export function Credits({ facts, stickers }: { facts: Facts; stickers: Record<st
           aria-labelledby="stickers"
           class="-mx-5 grid grid-cols-[minmax(0,1fr)] gap-4 overflow-x-clip px-5 sm:gap-1"
         >
-          <ul class="grid grid-cols-[minmax(0,1fr)] gap-x-5 max-sm:border-t sm:grid-cols-4 lg:grid-cols-7">
+          <ul class="grid grid-cols-[minmax(0,1fr)] gap-x-5 sm:grid-cols-4 lg:grid-cols-7">
             {STICKER_CREDITS.map((credit) => (
               <Sticker credit={credit} src={stickers[credit.name]} />
             ))}
@@ -143,7 +143,7 @@ export function Credits({ facts, stickers }: { facts: Facts; stickers: Record<st
           <h2 id="sources" class="font-display text-display-md font-black">
             Picture sources
           </h2>
-          <ul class="grid gap-x-10 border-t sm:grid-cols-2 lg:grid-cols-4">
+          <ul class="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-4">
             {PICTURE_SOURCES.map((source) => (
               <Source source={source} />
             ))}

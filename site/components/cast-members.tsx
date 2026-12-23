@@ -115,7 +115,7 @@ export function Request({ work }: { work: string }) {
 
 export function CastHead({ count }: { count: number }) {
   return (
-    <div class="flex items-center justify-between gap-4 side:grid side:grid-cols-[minmax(0,1fr)] side:gap-2.5 side:mr-3 side:border-t side:pt-4">
+    <div class="flex items-center justify-between gap-4 side:grid side:grid-cols-[minmax(0,1fr)] side:gap-2.5 side:pt-1">
       <h2
         id="characters"
         class="flex flex-none items-baseline gap-2 text-2xs font-bold tracking-caps text-muted-foreground uppercase side:px-2.5"

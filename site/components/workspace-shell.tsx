@@ -10,7 +10,7 @@ import { SiteHeader } from './site-header'
 
 type Props = PropsWithChildren<Omit<JSX.HtmlTag, 'class'> & { class?: string }>
 
-const INSET = 'px-5 app:px-6'
+const INSET = 'px-5 app:px-(--main-inset)'
 
 export function WorkspacePage({
   current,
@@ -33,12 +33,12 @@ export function WorkspaceSide({ head, class: className, children, ...props }: Pr
     <aside
       data-slot="workspace-side"
       class={cn(
-        'flex min-w-0 flex-col border-b border-border [grid-area:side] app:min-h-0 app:overflow-hidden app:border-r app:border-b-0',
+        'flex min-w-0 flex-col border-b border-border [grid-area:side] app:min-h-0 app:overflow-hidden app:border-b-0 app:pr-px',
         className,
       )}
       {...props}
     >
-      <div class="flex h-14 flex-none items-center border-b border-border px-5 app:pr-3">{head}</div>
+      <div class="flex h-14 flex-none items-center border-b border-border px-5 app:pr-(--rim)">{head}</div>
       {children}
     </aside>
   )
@@ -50,7 +50,7 @@ export function WorkspaceBar({ class: className, children, ...props }: Props) {
       aria-label="palette"
       data-slot="workspace-bar"
       class={cn(
-        'flex min-h-16 min-w-0 items-center justify-between gap-x-5 gap-y-3 pt-4 app:min-h-15 app:pt-3',
+        'flex min-h-16 min-w-0 items-center justify-between gap-x-5 gap-y-3 pt-4 app:min-h-14 app:items-start app:pt-3',
         INSET,
         className,
       )}

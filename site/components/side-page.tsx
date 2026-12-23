@@ -8,6 +8,8 @@ import { SiteHeader } from './site-header'
 export const SIDE_GRID =
   'mx-auto grid w-[min(1600px,calc(100%-40px))] flex-1 grid-cols-[minmax(0,1fr)] content-start side:grid-cols-[var(--rail)_minmax(0,1fr)] side:content-stretch'
 
+export const SIDE_SECTION = 'border-t pt-4 side:-mr-(--rim) side:-ml-(--bleed) side:pr-(--rim) side:pl-(--bleed)'
+
 export const COUNT = 'font-mono text-sm font-normal tracking-normal text-muted-foreground tabular-nums'
 
 export function SidePage({
@@ -32,21 +34,23 @@ export function Side({
   head,
   class: className,
   children,
-}: PropsWithChildren<{ label: string; head?: JSX.Element; class?: string }>) {
+}: PropsWithChildren<{ label: string; head: JSX.Element; class?: string }>) {
   return (
     <aside
       aria-label={label}
       data-slot="side"
       class={cn(
-        'flex min-w-0 flex-col gap-4 pt-5 side:sticky side:top-(--header) side:max-h-[calc(100dvh-var(--header))] side:self-start side:pt-7',
+        'flex min-w-0 flex-col gap-4 pt-5 side:sticky side:top-(--header) side:-ml-(--bleed) side:max-h-[calc(100dvh-var(--header))] side:gap-0 side:self-start side:pt-7',
         className,
       )}
     >
-      {head ? head : null}
+      <div class="grid grid-cols-[minmax(0,1fr)] gap-4 side:border-b side:pr-(--rim) side:pb-4 side:pl-(--bleed)">
+        {head}
+      </div>
       <ScrollArea corners="bottom" class="side:flex-1">
         <div
           data-slot="side-list"
-          class="grid grid-cols-[minmax(0,1fr)] content-start gap-4 side:min-h-0 side:flex-1 side:overflow-y-auto side:pr-3 side:pb-6"
+          class="grid grid-cols-[minmax(0,1fr)] content-start gap-4 side:min-h-0 side:flex-1 side:overflow-y-auto side:pt-4 side:pr-(--rim) side:pb-6 side:pl-(--bleed)"
         >
           {children}
         </div>
@@ -60,7 +64,7 @@ export function SideMain({ class: className, children }: PropsWithChildren<{ cla
     <main
       id="content"
       class={cn(
-        'grid min-w-0 grid-cols-[minmax(0,1fr)] content-start pt-4 pb-24 side:border-l side:pt-7 side:pl-8',
+        'grid min-w-0 grid-cols-[minmax(0,1fr)] content-start pt-4 pb-24 side:hairline-left side:pt-7 side:pl-[calc(var(--main-inset)+1px)]',
         className,
       )}
     >

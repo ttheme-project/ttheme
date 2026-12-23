@@ -51,7 +51,7 @@ import { capitalize, cn } from '@/lib/utils'
 import { byWork, facetStyle, focusOf, leadOf, tileLook, type WorkEntry } from '@/lib/works'
 import { requestUrl } from '../../src/core/names.ts'
 import { CommandRow } from './command-row'
-import { COUNT, Side, SIDE_GRID, SideMain, SidePage } from './side-page'
+import { COUNT, Side, SIDE_GRID, SIDE_SECTION, SideMain, SidePage } from './side-page'
 import { MarketBadge, RepoLine, THUMB_SIZES, Updated, updatedAt, WorkThumb } from './work-parts'
 
 type Lens = 'works' | 'marketplaces'
@@ -92,6 +92,8 @@ const STRIP =
   'relative flex gap-1 overflow-x-auto px-5 pb-3 side:grid side:grid-cols-[minmax(0,1fr)] side:gap-0.5 side:overflow-visible side:px-0 side:pb-0'
 
 const STRIP_ROW = 'w-auto flex-none side:w-full'
+
+const BAND = 'not-side:-mx-5 not-side:border-b not-side:px-5'
 
 const TILES =
   'grid grid-cols-[repeat(auto-fill,minmax(min(100%,13.25rem),1fr))] gap-4 max-sm:grid-cols-2 max-sm:gap-2.5'
@@ -244,7 +246,7 @@ function Places({
 
 function YourOwn({ class: className }: { class?: string }) {
   return (
-    <nav aria-label="your own" class={cn('grid grid-cols-[minmax(0,1fr)] gap-0.5 border-t pt-4', className)}>
+    <nav aria-label="your own" class={cn('grid grid-cols-[minmax(0,1fr)] gap-0.5', className)}>
       <RowLink href={requestUrl('')} target="_blank" rel="noopener" class="font-medium">
         <Icon node={Plus} class="size-4 flex-none text-muted-foreground" />
         <span>Request a character</span>
@@ -410,12 +412,11 @@ export function BrowseWorks({
       <browse-works data-category={category?.label} data-slug={category?.slug} class={SIDE_GRID}>
         <Side
           label="browse"
+          class={BAND}
           head={<Lenses lens="works" counts={{ works: entries.length, marketplaces: shelves.length }} />}
         >
-          <div class="side:border-t side:pt-4">
-            <Places entries={entries} categories={categories} current={category?.slug} />
-          </div>
-          <YourOwn class="hidden side:grid" />
+          <Places entries={entries} categories={categories} current={category?.slug} />
+          <YourOwn class={cn('hidden side:grid', SIDE_SECTION)} />
         </Side>
         <SideMain>
           <h1 class="sr-only" safe>
@@ -476,7 +477,7 @@ export function BrowseWorks({
               ))}
               <ul data-found-tiles hidden aria-label="works without palettes" class={TILES}></ul>
               <NoneFound everyWork={category !== undefined} />
-              <YourOwn class="side:hidden" />
+              <YourOwn class="border-t pt-4 side:hidden" />
             </Listing>
           </div>
         </SideMain>
@@ -554,7 +555,7 @@ function MarketShelf({ shelf, first }: { shelf: Shelf; first: boolean }) {
           <li data-every class="grid">
             <a
               href={marketplacePath(shelf.id)}
-              class="group/every grid aspect-[14/11] content-end justify-items-start gap-1 rounded-2xl bg-muted/65 p-4 font-display transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring max-sm:rounded-xl max-sm:p-3"
+              class="group/every grid aspect-[14/11] content-end justify-items-start gap-1 rounded-2xl bg-muted/65 p-4 font-display inset-ring inset-ring-foreground/13 transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring max-sm:rounded-xl max-sm:p-3"
             >
               <b class="text-display-lg font-black" safe>{`+${stacks.length - cut}`}</b>
               <span class="inline-flex items-center gap-1.5 text-base font-extrabold text-soft-foreground transition-colors group-hover/every:text-foreground max-sm:text-sm">
@@ -575,7 +576,7 @@ function MarketShelf({ shelf, first }: { shelf: Shelf; first: boolean }) {
 
 function Step({ at, name, text, children }: PropsWithChildren<{ at: number; name: string; text: string }>) {
   return (
-    <li class="grid grid-cols-[minmax(0,1fr)] content-start gap-2 border-t py-5 first:border-t-0 lg:border-t-0 lg:border-l lg:px-6 lg:first:border-l-0 lg:first:pl-0 lg:last:pr-0">
+    <li class="grid grid-cols-[minmax(0,1fr)] content-start gap-2 border-t py-5 lg:row-span-3 lg:grid-rows-subgrid">
       <h3 class="flex items-baseline gap-2.5 font-display text-display-sm font-black">
         <span class="font-mono text-xs font-normal tracking-normal text-muted-foreground">{at}</span>
         {escapeHtml(name)}
@@ -583,7 +584,7 @@ function Step({ at, name, text, children }: PropsWithChildren<{ at: number; name
       <p class="text-sm text-pretty text-soft-foreground" safe>
         {text}
       </p>
-      <div class="mt-1.5 grid grid-cols-[minmax(0,1fr)] self-end">{children}</div>
+      <div class="mt-1.5 grid grid-cols-[minmax(0,1fr)]">{children}</div>
     </li>
   )
 }
@@ -594,7 +595,7 @@ function Publish() {
       <h2 id="publish" class={HEADING}>
         Publish your own
       </h2>
-      <ol class="grid grid-cols-[minmax(0,1fr)] border-y lg:grid-cols-3">
+      <ol class="grid grid-cols-[minmax(0,1fr)] gap-x-8 lg:grid-cols-3">
         {PUBLISH.map((step, at) => (
           <Step at={at + 1} name={step.name} text={step.text}>
             <CommandRow command={step.command} />
@@ -616,9 +617,13 @@ export function BrowseMarketplaces({ shelves, works, facts }: { shelves: Shelf[]
   return (
     <SidePage facts={facts} current={BROWSE_PATH} foot={MARKETPLACES_PATH}>
       <browse-marketplaces class={SIDE_GRID}>
-        <Side label="browse" head={<Lenses lens="marketplaces" counts={{ works, marketplaces: shelves.length }} />}>
+        <Side
+          label="browse"
+          class={BAND}
+          head={<Lenses lens="marketplaces" counts={{ works, marketplaces: shelves.length }} />}
+        >
           <ScrollArea axis="x" class="-mx-5 side:mx-0">
-            <nav aria-label="marketplaces" data-shelf-list class={cn(STRIP, 'side:border-t side:pt-4')}>
+            <nav aria-label="marketplaces" data-shelf-list class={STRIP}>
               {shelves.map((shelf, at) => (
                 <RowLink
                   href={`#${shelfAnchor(shelf)}`}
@@ -639,7 +644,7 @@ export function BrowseMarketplaces({ shelves, works, facts }: { shelves: Shelf[]
               ))}
             </nav>
           </ScrollArea>
-          <nav aria-label="your own" class="hidden border-t pt-4 side:grid">
+          <nav aria-label="your own" class={cn('hidden side:grid', SIDE_SECTION)}>
             <RowLink href="#publish" class="font-medium">
               <Icon node={Upload} class="size-4 flex-none text-muted-foreground" />
               <span>Publish your own</span>

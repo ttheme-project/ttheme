@@ -44,7 +44,7 @@ function Installs({ shared }: { shared: Shared }) {
 
 export function LinkStrip({ shared }: { shared: Shared }) {
   return (
-    <ScrollArea axis="x" corners="inset" data-strip class="[grid-area:strip]">
+    <ScrollArea axis="x" corners="inset" data-strip class="border-b [grid-area:strip]">
       <nav
         aria-label="palettes in this link"
         class="flex h-full min-w-0 items-center gap-1.5 overflow-x-auto px-5 py-2 app:py-0"
@@ -98,7 +98,7 @@ export function LinkSection({ shared }: { shared: Shared }) {
   const { code, link } = shared
 
   return (
-    <div data-link-only class="grid gap-2.5 border-b border-border p-4">
+    <div data-link-only class="grid gap-2.5 border-b border-border px-pane py-4">
       <SectionLabel icon={<Icon node={Link} />}>Share link</SectionLabel>
       <p data-touched-note hidden class="text-xs text-warning">
         Your changes are not in this link — export makes one that carries them.

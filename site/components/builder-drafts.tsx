@@ -100,16 +100,16 @@ export function DraftsPanel({ list }: { list: DraftList }) {
       selected={false}
       class="pb-6"
     >
-      <div class="flex h-11 items-center justify-between gap-2 border-b border-border px-4">
+      <div class="flex h-11 items-center justify-between gap-2 border-b border-border px-pane">
         <span class="text-2xs font-bold tracking-caps text-muted-foreground uppercase">in this browser</span>
         <span data-drafts-room>
           <DraftRoom list={list} />
         </span>
       </div>
-      <search class="px-2 pt-2" data-drafts-search hidden={list.count === 0}>
+      <search class="px-pane pt-3" data-drafts-search hidden={list.count === 0}>
         <SearchField size="sm" data-draft-search aria-label="search the drafts" placeholder="Search the drafts" />
       </search>
-      <div data-drafts-list class="px-2">
+      <div data-drafts-list class="px-3 app:pr-(--rim)">
         <DraftEntries list={list} />
       </div>
     </TabsPanel>

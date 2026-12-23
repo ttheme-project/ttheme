@@ -14,7 +14,7 @@ export function WorkspaceDetails({ class: className, children }: PropsWithChildr
       aria-label="details"
       data-slot="workspace-details"
       class={cn(
-        'min-w-0 border-border [grid-area:details] app:hidden beside:flex beside:min-h-0 beside:flex-col beside:border-l',
+        'min-w-0 [grid-area:details] app:hidden beside:flex beside:min-h-0 beside:flex-col beside:pl-px',
         className,
       )}
     >
@@ -34,11 +34,11 @@ export function DetailSection({
   return (
     <section
       class={cn(
-        'grid grid-cols-[minmax(0,1fr)] gap-2.5 border-t px-5 py-3.5',
-        first && 'beside:border-t-0 beside:pt-4',
+        'grid grid-cols-[minmax(0,1fr)] gap-2 border-t px-5 pt-2.5 pb-3.5',
+        first && 'beside:border-t-0 beside:pt-4.5',
       )}
     >
-      <p class="flex items-baseline justify-between gap-3 text-2xs font-bold tracking-caps text-muted-foreground uppercase">
+      <p class="flex min-h-5 items-center justify-between gap-3 text-2xs font-bold tracking-caps text-muted-foreground uppercase">
         <span safe>{name}</span>
         {aside ? <span class="text-xs font-medium tracking-normal normal-case">{aside}</span> : null}
       </p>

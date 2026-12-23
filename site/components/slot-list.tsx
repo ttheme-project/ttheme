@@ -25,7 +25,7 @@ export function Verdict({ ok }: { ok: boolean | null }) {
 export function Group({ name, count, children }: PropsWithChildren<{ name: string; count: string }>) {
   return (
     <Collapsible open data-group={name} class="group/group border-b border-border">
-      <CollapsibleTrigger class="flex h-10 items-center gap-2 px-4 text-2xs font-bold tracking-caps text-muted-foreground uppercase outline-none select-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
+      <CollapsibleTrigger class="flex h-10 items-center gap-2 px-pane text-2xs font-bold tracking-caps text-muted-foreground uppercase outline-none select-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
         <span safe>{name}</span>
         <span
           class="inline-flex h-4.5 items-center rounded-sm border border-border px-1.5 font-mono font-medium tracking-normal normal-case"

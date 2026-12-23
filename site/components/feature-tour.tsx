@@ -1,4 +1,3 @@
-import { escapeHtml } from '@kitajs/html'
 import { Pause, Play } from 'lucide'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/lib/icons'
@@ -6,19 +5,10 @@ import { stickerSet } from '@/lib/lead-cast'
 import { json } from '@/lib/render'
 import type { Line } from '@/lib/terminal'
 import type { Theme } from '@/lib/themes'
-import {
-  type Chapter,
-  CHAPTERS,
-  filmOf,
-  linesOf,
-  type Look,
-  type Rect,
-  type Shot,
-  TOUR_TAB,
-  TOUR_TITLE,
-  type TourData,
-} from '@/lib/tour'
+import { filmOf, linesOf, type Look, type Rect, type Shot, TOUR_TAB, TOUR_TITLE, type TourData } from '@/lib/tour'
+import { type Chapter, CHAPTERS } from '@/lib/tour-chapters'
 import { wearStyle } from '@/lib/wear'
+import { CommandRow } from './command-row'
 import { LeadEdges } from './lead-stage'
 import { WindowTabs } from './tab-window'
 import { TerminalLines, TerminalScreen } from './terminal'
@@ -66,6 +56,18 @@ export function TourLine({ line }: { line: Line }) {
   return <TerminalLines lines={[line]} />
 }
 
+export function TourNote({ words }: { words: string }) {
+  return (
+    <>
+      {words.split('\n').map((line) => (
+        <span class="block" safe>
+          {line}
+        </span>
+      ))}
+    </>
+  )
+}
+
 function TourWindow({ cast, data }: { cast: Theme[]; data: TourData }) {
   const home = cast.find(({ name }) => name === TOUR_TAB) as Theme
   const lines = linesOf(data, filmOf(0, data, FIRST).shots[0] as Shot, FIRST)
@@ -81,16 +83,24 @@ function TourWindow({ cast, data }: { cast: Theme[]; data: TourData }) {
       >
         <span data-tour-art aria-hidden="true" />
         <div data-tour-body aria-hidden="true">
-          <div data-tour-camera>
-            <TerminalScreen>
-              {lines.map((line) => (
-                <span data-tour-row>
-                  <TourLine line={line} />
-                </span>
-              ))}
-            </TerminalScreen>
-            <span data-tour-pic />
-            <i data-tour-spot />
+          <div data-tour-view>
+            <div data-tour-camera>
+              <TerminalScreen>
+                {lines.map((line) => (
+                  <span data-tour-row>
+                    <TourLine line={line} />
+                  </span>
+                ))}
+              </TerminalScreen>
+              <span data-tour-pic />
+            </div>
+          </div>
+          <div data-tour-marks>
+            <i data-tour-shade>
+              <b />
+            </i>
+            <i data-tour-ring />
+            <p data-tour-note class="rounded-xl border px-3 py-2 text-sm shadow-lg" />
           </div>
         </div>
       </TerminalFrame>
@@ -98,23 +108,7 @@ function TourWindow({ cast, data }: { cast: Theme[]; data: TourData }) {
   )
 }
 
-function Told({ text }: { text: string }) {
-  return (
-    <>
-      {text.split('`').map((part, at) =>
-        at % 2 === 0 ? (
-          escapeHtml(part)
-        ) : (
-          <code translate="no" class="font-mono" safe>
-            {part}
-          </code>
-        ),
-      )}
-    </>
-  )
-}
-
-function Part({ chapter: { title, text }, at }: { chapter: Chapter; at: number }) {
+function Part({ chapter: { title, text, command }, at }: { chapter: Chapter; at: number }) {
   const id = `tour-${at + 1}`
 
   return (
@@ -127,9 +121,10 @@ function Part({ chapter: { title, text }, at }: { chapter: Chapter; at: number }
           <h3 class="font-display text-display-md font-black text-balance" safe>
             {title}
           </h3>
-          <p class="text-base text-pretty text-soft-foreground">
-            <Told text={text} />
+          <p class="text-base text-pretty text-soft-foreground" safe>
+            {text}
           </p>
+          {command ? <CommandRow command={command} class="max-w-full justify-self-start" /> : null}
         </div>
       </div>
       <i data-tour-bar aria-hidden="true">

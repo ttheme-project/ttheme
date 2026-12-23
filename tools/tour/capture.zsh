@@ -85,6 +85,8 @@ press() {
     '>'*) reach "${1#'>'}" ;;
     '$'*) tmux -L $SOCKET send-keys -l -- "${1#'$'}" && tmux -L $SOCKET send-keys Enter ;;
     <->x*) tmux -L $SOCKET send-keys -N ${1%%x*} -- "${1#*x}" ;;
+    '|'*) tmux -L $SOCKET resize-window -x ${1#'|'} ;;
+    S-Enter) tmux -L $SOCKET send-keys -- $'\e[13;2u' ;;
     *) tmux -L $SOCKET send-keys -- "$1" ;;
   esac
   settle
@@ -98,6 +100,7 @@ scene() {
   own+=(TTHEME_FORCE=1 TTHEME_GROUP=work TTHEME_SORT=cast TTHEME_ANNOUNCE=0 TTHEME_KEYS=text)
   while [[ $1 == -* ]]; do
     case $1 in
+      -g) as+=(-u TMUX TERM_PROGRAM=ghostty) ;;
       -p) as+=(-u TMUX KITTY_WINDOW_ID=1) ;;
       -r) as+=(NODE_OPTIONS=--import=$HERE/github.mjs TTHEME_TOUR_REPO=$HOME_DIR/pastel.tgz) ;;
     esac
@@ -134,11 +137,11 @@ set_in() {
     $HOME_DIR/.config/ttheme/$1config.zsh
 }
 
-pin_to() {
+pins_of() {
   local place name
-  for place name in '~/blog/**' $1 '~/work/**' $2 '~/work/api/**' $3 ssh:nas $4; do
+  for place name in "$@"; do
     print -r -- "$place  ttheme-project@ttheme/${(@M)CAST:#*/$name}"
-  done > $HOME_DIR/.config/ttheme/pins
+  done
 }
 
 make_home() {
@@ -155,7 +158,8 @@ make_home() {
   in_home bun $HERE/pastel.ts $HOME_DIR/ttheme-pastel
   tar czf $HOME_DIR/pastel.tgz -C $HOME_DIR ttheme-pastel
   ttheme_quiet sync
-  pin_to hakurei-reimu usanuko izumi-konata kochiya-sanae
+  pins_of '~/blog/**' hakurei-reimu '~/work/**' usanuko '~/work/api/**' izumi-konata ssh:nas kochiya-sanae \
+    > $HOME_DIR/.config/ttheme/pins
 }
 
 each() {
@@ -214,13 +218,31 @@ share_scene() {
   scene share $1 $reply
 }
 
-pins_scene() {
-  scene $2 $1 '$ttheme pins' '$cd blog' '$cd ~/work/api' '$cd' =$2
+pin_scene() {
+  local HOME_DIR=$HOME_DIR-pins-$1 name
+  local -a others
+  for name in ${CAST:t}; do
+    case $name in
+      hakurei-reimu | izumi-konata) others=(hatsune-miku kochiya-sanae usanuko) ;;
+      kochiya-sanae) others=(hakurei-reimu izumi-konata usanuko) ;;
+      *) others=(hakurei-reimu izumi-konata kochiya-sanae) ;;
+    esac
+    pins_of '~/blog/**' $others[1] '~/work/api/**' $others[2] ssh:nas $others[3] > $HOME_DIR/pins-$name
+  done
+  each "|$1" '$cp ~/pins-@ ~/.config/ttheme/pins' '$cd ~/work' '$ttheme use @' '$clear' '$ttheme pin' '~Preview (7/7)' \
+    S-Enter '~(PIN)' =pin-below-@ Left =pin-here-@ Right Enter '~Pinned' "|$2" '$cd' '$clear' '$ttheme pins' \
+    '$cd blog' '$cd ~/work/api' '$cd ~/work' =pins-@
+  scene pin $1 -p $reply
 }
 
-more_pins() {
-  pin_to hatsune-miku femme-soule kochiya-sanae souryuu-asuka-langley
-  together "pins_scene $SHELL_COLS pins-other" "pins_scene $PHONE_COLS pins-other"
+init_scene() {
+  local HOME_DIR=$HOME_DIR-new-$1
+  mkdir -p $HOME_DIR
+  {
+    cat $HERE/shell.zsh
+    print -r -- "npx() { shift; node $ROOT/bin/ttheme.js \"\$@\" --prompt }"
+  } > $HOME_DIR/.zshrc
+  scene init $1 -g '$npx ttheme init' '~Wire which' =init-1 Down Space =init-2 2xDown Space =init-3
 }
 
 preset_scenes() {
@@ -230,12 +252,13 @@ preset_scenes() {
   set_in presets/work/ TTHEME_MODE $away
   set_in presets/work/ TTHEME_BG off
   perl -ni -e 'print if m{^~/work}' $HOME_DIR/.config/ttheme/presets/work/pins
-  preset_scene $SHELL_COLS
-  preset_scene $PHONE_COLS
+  preset_scene $HUB_COLS Enter
+  preset_scene $PHONE_COLS Left C-c '$clear' '$ttheme preset work'
 }
 
 preset_scene() {
-  scene preset $1 '$ttheme preset work' '~no pictures' '$ttheme preset home' '~, 4 pins' =preset
+  scene preset $1 -p '$ttheme preset' '~‹ home ›' =config-home Right '~‹ work ›' =config-work ${@:2} \
+    '~2 pins' '$ttheme preset home' '~, 4 pins' =preset
 }
 
 market_scenes() {
@@ -259,9 +282,11 @@ record() {
     preset_scenes
     return
   fi
+  cp -R $HOME_DIR $HOME_DIR-pins-$HUB_COLS
+  cp -R $HOME_DIR $HOME_DIR-pins-$PHONE_COLS
   together "check_scene $SHELL_COLS" {tabs,share}_scene\ {$SHELL_COLS,$PHONE_COLS} \
-    pins_scene\ {$SHELL_COLS,$PHONE_COLS}\ pins {list,picture,dial}_scene\ {$HUB_COLS,$PHONE_COLS}
-  more_pins
+    {list,picture,dial}_scene\ {$HUB_COLS,$PHONE_COLS} init_scene\ {$SHELL_COLS,$PHONE_COLS} \
+    "pin_scene $HUB_COLS $SHELL_COLS" "pin_scene $PHONE_COLS $PHONE_COLS"
   preset_scenes
   market_scenes
 }

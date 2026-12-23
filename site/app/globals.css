@@ -1855,6 +1855,7 @@ body,
   }
 
   [data-slot='palette-mark'],
+  [data-slot='palette-face'],
   [data-slot='ansi-strip'],
   [data-slot='slot-swatch'],
   [data-slot='tab-mark'],
@@ -4006,19 +4007,6 @@ scroll-bar[data-orientation='horizontal'] > [data-slot='scroll-ticks'] {
   mask-image: linear-gradient(to bottom, #000 52%, rgb(0 0 0 / 82%) 64%, rgb(0 0 0 / 58%) 74%, rgb(0 0 0 / 33%) 83%, rgb(0 0 0 / 16%) 90%, rgb(0 0 0 / 5%) 96%, transparent);
 }
 
-[data-melt-side] {
-  mask-image: linear-gradient(to right, transparent, #000 58%);
-}
-
-[data-shelf]:not(:has([data-selected])) [data-shelf-use] {
-  display: none;
-}
-
-[data-shelf][data-folded] > [data-slot='melt-card'] {
-  content-visibility: hidden;
-  contain-intrinsic-height: calc(var(--tall) - var(--spacing) * 4);
-}
-
 [data-slot='stripes'] {
   overflow: hidden;
   forced-color-adjust: none;
@@ -4063,11 +4051,6 @@ scroll-bar[data-orientation='horizontal'] > [data-slot='scroll-ticks'] {
   [data-slot='popover'][data-variant='menu'] li:hover :is(img, svg) {
     scale: 1.08;
   }
-}
-
-/* A card that wears its own palette never trails the page's, so its colors keep moving while the page settles. */
-[data-search-list] [data-slot='melt-card']:is([data-settling], [data-settling] *, [data-settling-self]) {
-  transition-property: background-color, color !important;
 }
 
 [data-tour-bar] {
@@ -4209,56 +4192,528 @@ scroll-bar[data-orientation='horizontal'] > [data-slot='scroll-ticks'] {
   }
 }
 
-@supports (anchor-name: --search-row) {
-  [data-search-list] {
-    position: relative;
-    isolation: isolate;
-  }
+[data-search-body] {
+  --rim: calc(var(--spacing) * 5);
+  --row-low: calc(var(--spacing) * 13);
+  --row-high: calc(var(--spacing) * 26);
+  --unfold: 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: 2px;
+}
 
-  [data-search-list] [data-highlighted] {
-    anchor-name: --search-row;
+[data-whole] > [data-search-body] {
+  --rim: calc(var(--spacing) * 4);
+}
+
+[data-search-scroll],
+[data-search-none] {
+  transition: opacity 0.12s linear;
+}
+
+[data-search-body][data-wait='dim'] > :is([data-search-scroll], [data-search-none]) {
+  opacity: 0.42;
+  transition: opacity 0.2s linear 0.15s;
+}
+
+[data-search-body][data-wait='gone'] > [data-search-scroll] {
+  opacity: 0;
+  transition: opacity 0.2s linear;
+}
+
+[data-search-list] {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  scroll-padding-block: calc(var(--spacing) * 2) calc(var(--spacing) * 7);
+  mask-image: linear-gradient(#000 calc(100% - var(--spacing) * 4.5), transparent);
+}
+
+[data-search-scroll] > scroll-bar {
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+[data-search-scroll] > scroll-bar:is(:hover, [data-held], [data-scrolling]) {
+  opacity: 1;
+}
+
+[data-search-work] {
+  --indent: var(--rim);
+  position: relative;
+  isolation: isolate;
+  padding-bottom: 2px;
+}
+
+[data-search-work]:is([data-folds], [data-market]),
+[data-ghost-work][data-folds] {
+  --indent: calc(var(--rim) + var(--spacing) * 4);
+}
+
+[data-sliding] > [data-search-work] {
+  background: var(--bg);
+}
+
+[data-search-label] ~ [data-search-work] {
+  animation: search-grow 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+@keyframes search-grow {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+[data-search-label] {
+  padding: calc(var(--spacing) * 3) var(--rim) calc(var(--spacing) * 1.5);
+}
+
+[data-search-lost] {
+  padding: calc(var(--spacing) * 2.5) var(--rim);
+}
+
+[data-search-head] {
+  position: relative;
+  height: var(--row-low);
+}
+
+[data-big] > [data-search-head] {
+  height: var(--row-high);
+}
+
+[data-search-row],
+[data-ghost-work] {
+  --bite: 25.8%;
+  --slant: polygon(calc(var(--bite) + var(--row-low)) 0, 100% 0, 100% var(--row-low), var(--bite) var(--row-low));
+}
+
+[data-search-row][data-highlighted] {
+  --bite: 20.8%;
+}
+
+[data-big] [data-search-row],
+[data-ghost-work][data-big] {
+  --slant: polygon(var(--row-high) 0, 100% 0, 100% var(--row-high), 0 var(--row-high));
+}
+
+[data-search-row] {
+  position: absolute;
+  inset: 0 0 auto;
+  isolation: isolate;
+  height: var(--row-low);
+  cursor: pointer;
+  transition: height var(--unfold);
+}
+
+[data-big] [data-search-row] {
+  height: var(--row-high);
+}
+
+[data-search-row]::before,
+[data-search-row]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+[data-search-row]::before {
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--cu) 18%, var(--bg)) 45%);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+[data-search-row]::after {
+  bottom: auto;
+  left: auto;
+  width: 62%;
+  height: var(--row-high);
+  background: var(--cu);
+  clip-path: var(--slant);
+  translate: 2px 0;
+  transition:
+    translate 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+    clip-path var(--unfold);
+}
+
+[data-search-row][data-highlighted]::before {
+  opacity: 1;
+}
+
+[data-search-row][data-highlighted]::after {
+  translate: -7px 0;
+}
+
+[data-search-row][data-highlighted] [data-search-lead] {
+  color: var(--primary);
+}
+
+[data-search-list] [data-highlighted] mark {
+  color: inherit;
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
+}
+
+[data-search-row][data-highlighted] + [data-search-go] > a {
+  color: var(--foreground);
+}
+
+[data-search-link] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  padding: 0 46% 0 var(--indent);
+  outline: none;
+  transition: padding var(--unfold);
+}
+
+[data-big] [data-search-link] {
+  padding: 0 calc(62% - var(--spacing) * 9) calc(var(--spacing) * 6.5) var(--indent);
+}
+
+[data-search-lead] {
+  position: absolute;
+  top: calc(50% - var(--spacing) * 1.75);
+  left: calc(var(--rim) - var(--spacing) * 1.5);
+  display: none;
+  transition: rotate 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-search-work]:is([data-folds], [data-market]) [data-search-lead] {
+  display: block;
+}
+
+[data-search-work][data-folds][data-big] [data-search-lead] {
+  rotate: 90deg;
+}
+
+[data-search-name] {
+  display: flex;
+  flex: none;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  max-height: calc(var(--spacing) * 9.5);
+  overflow: hidden;
+  transition: max-height var(--unfold);
+}
+
+[data-search-title],
+[data-search-under] {
+  width: 100%;
+  transition: font-size var(--unfold);
+}
+
+[data-search-title] {
+  font-size: --theme(--text-base inline);
+  line-height: 1.25;
+}
+
+[data-search-under] {
+  width: calc(100% - var(--spacing) * 5);
+  font-size: --theme(--text-2xs inline);
+  line-height: 1.35;
+}
+
+[data-search-work][data-market] [data-search-title] {
+  font-size: --theme(--text-sm inline);
+}
+
+[data-big] [data-search-name] {
+  max-height: calc(var(--spacing) * 19);
+}
+
+[data-big] [data-search-title] {
+  font-size: --theme(--text-display-sm inline);
+  line-height: --theme(--text-display-sm--line-height inline);
+  text-wrap: balance;
+}
+
+[data-big] [data-search-under] {
+  width: calc(100% - var(--spacing) * 3);
+  font-size: --theme(--text-xs inline);
+}
+
+[data-search-go] {
+  position: absolute;
+  bottom: calc(var(--spacing) * 2);
+  left: var(--indent);
+  display: flex;
+  opacity: 0;
+  visibility: hidden;
+}
+
+[data-big] [data-search-go] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.18s ease 0.06s;
+}
+
+[data-search-art] {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 62%;
+  height: var(--row-high);
+  pointer-events: none;
+  clip-path: var(--slant);
+  transition: clip-path var(--unfold);
+}
+
+[data-search-picture] {
+  --scaled: calc(var(--zoom, 1) * 0.7925);
+  transform-origin: 0 0;
+  translate: calc(1% * (20.75 + var(--pan-x, 50) * (0.7925 - var(--scaled)))) calc(1% * var(--pan-y, 30) * (0.5 - var(--scaled)));
+  scale: var(--scaled);
+  transition:
+    translate var(--unfold),
+    scale var(--unfold);
+}
+
+[data-big] [data-search-picture] {
+  --scaled: var(--zoom, 1);
+  translate: calc(1% * var(--pan-x, 50) * (1 - var(--scaled))) calc(1% * var(--pan-y, 30) * (1 - var(--scaled)));
+}
+
+[data-search-picture] > img {
+  object-position: calc(1% * var(--pan-x, 50)) calc(1% * var(--pan-y, 30));
+}
+
+[data-still] :is([data-search-row], [data-search-link], [data-search-lead], [data-search-name]),
+[data-still] :is([data-search-title], [data-search-under], [data-search-art], [data-search-picture]),
+[data-still] [data-search-row]::after {
+  transition: none;
+}
+
+[data-search-row]:is([data-settling], [data-settling] *, [data-settling-self]) {
+  transition-property: height !important;
+}
+
+[data-search-row]:is([data-settling], [data-settling] *, [data-settling-self])::after {
+  transition-property: translate, clip-path !important;
+}
+
+[data-search-link]:is([data-settling], [data-settling] *, [data-settling-self]) {
+  transition-property: padding !important;
+}
+
+[data-search-name]:is([data-settling], [data-settling] *, [data-settling-self]) {
+  transition-property: max-height !important;
+}
+
+:is([data-search-title], [data-search-under]):is([data-settling], [data-settling] *, [data-settling-self]) {
+  transition-property: font-size !important;
+}
+
+[data-search-art]:is([data-settling], [data-settling] *, [data-settling-self]) {
+  transition-property: clip-path !important;
+}
+
+[data-search-cast] {
+  display: grid;
+  gap: 2px;
+  padding: calc(var(--spacing) * 2) calc(var(--rim) - var(--spacing)) calc(var(--spacing) * 3.5);
+}
+
+[data-leaving] {
+  position: absolute;
+  inset: var(--row-high) 0 auto;
+}
+
+[data-search-cast] > :first-child > [data-search-pill] {
+  scroll-margin-top: calc(var(--row-low) + var(--spacing) * 2);
+}
+
+[data-big] > [data-search-cast] > :first-child > [data-search-pill] {
+  scroll-margin-top: calc(var(--row-high) + var(--spacing) * 2);
+}
+
+[data-slot='palette-face'] {
+  position: relative;
+  display: block;
+  width: calc(var(--spacing) * 7.5);
+  height: calc(var(--spacing) * 7.5);
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--se) 0 30%, var(--cu) 0 70%, color-mix(in oklab, var(--fg) 30%, var(--bg)) 0);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fg) 24%, transparent);
+}
+
+[data-slot='palette-face'] > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+
+@supports (anchor-name: --search-pill) {
+  [data-search-list]:not([data-sliding]) [data-search-pill][data-highlighted] {
+    anchor-name: --search-pill;
     background: transparent;
   }
 
   [data-search-list]::before {
     content: '';
     position: absolute;
-    z-index: 1;
-    position-anchor: --search-row;
+    position-anchor: --search-pill;
     top: anchor(top);
     right: anchor(right);
     bottom: anchor(bottom);
     left: anchor(left);
-    border-radius: --theme(--radius-lg inline);
-    background: color-mix(in oklab, var(--foreground) 10%, transparent);
-    opacity: 0;
+    border-radius: calc(infinity * 1px);
+    background: var(--primary);
+    visibility: hidden;
     pointer-events: none;
-    transition-property: top, right, bottom, left, opacity;
+    transition-property: top, right, bottom, left;
     transition-duration: 0.18s;
     transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
-  [data-search-list]:has([data-highlighted])::before {
-    opacity: 1;
-  }
-
-  [data-slot='combobox']:not([data-pointed]):has([data-slot='combobox-input']:focus) [data-search-list] [data-highlighted] {
-    outline: none;
-  }
-
-  [data-slot='combobox']:not([data-pointed]):has([data-slot='combobox-input']:focus) [data-search-list]::before {
-    outline: 2px solid var(--ring);
-    outline-offset: -2px;
+  [data-search-list]:not([data-sliding]):has([data-search-pill][data-highlighted])::before {
+    visibility: visible;
   }
 
   [data-search-list]:is([data-settling], [data-settling] *, [data-settling-self])::before {
-    transition-property: top, right, bottom, left, opacity !important;
+    transition-property: top, right, bottom, left !important;
+  }
+}
+
+@media (forced-colors: none) {
+  [data-slot='combobox']:has([data-slot='combobox-input']:focus) [data-search-list] [data-highlighted][data-slot='combobox-item'] {
+    outline: none;
+  }
+}
+
+[data-search-ghost] {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: search-fade 0.3s linear 0.1s backwards;
+}
+
+[data-ghost-work] {
+  --indent: var(--rim);
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  height: var(--row-low);
+  margin-bottom: 2px;
+  padding-left: var(--indent);
+}
+
+[data-ghost-work][data-big] {
+  height: var(--row-high);
+  padding-bottom: calc(var(--spacing) * 6.5);
+}
+
+[data-search-ghost] i {
+  display: block;
+  flex: none;
+  background: color-mix(in oklab, var(--fg) 9%, var(--bg));
+  animation: search-breathe 1.4s ease-in-out infinite alternate;
+}
+
+[data-search-none] {
+  position: absolute;
+  inset: 0;
+  animation: search-fade 0.2s linear backwards;
+}
+
+@keyframes search-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes search-breathe {
+  to {
+    opacity: 0.45;
+  }
+}
+
+[data-search-run] {
+  position: absolute;
+  inset: 2px 0 auto;
+  z-index: 2;
+  height: var(--line);
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s linear;
+}
+
+[data-search-run]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 34%;
+  background: linear-gradient(90deg, transparent, var(--cu) 30%);
+  translate: -100% 0;
+}
+
+[data-seeking] > [data-search-run] {
+  opacity: 1;
+}
+
+[data-seeking] > [data-search-run]::before {
+  animation: search-run 1.05s cubic-bezier(0.45, 0.1, 0.4, 1) infinite;
+}
+
+@keyframes search-run {
+  to {
+    translate: 300% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-search-scroll],
+  [data-search-row],
+  [data-search-row]::before,
+  [data-search-row]::after,
+  [data-search-link],
+  [data-search-lead],
+  [data-search-name],
+  [data-search-title],
+  [data-search-under],
+  [data-big] [data-search-go],
+  [data-search-art],
+  [data-search-picture],
+  [data-search-list]::before {
+    transition: none;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    [data-search-list]::before {
-      transition: none;
-    }
+  [data-search-label] ~ [data-search-work],
+  [data-search-ghost],
+  [data-search-ghost] i,
+  [data-search-none] {
+    animation: none;
+  }
+
+  [data-seeking] > [data-search-run]::before {
+    width: 100%;
+    translate: 0 0;
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-search-run]::before {
+    forced-color-adjust: none;
+    background: CanvasText;
   }
 }
 

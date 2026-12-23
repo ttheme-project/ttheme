@@ -11,6 +11,20 @@ const MOVES = new Map<string, (at: number, last: number) => number>([
   ['PageUp', (at) => Math.max(at - PAGE, 0)],
 ])
 
+const ROWS = new Map([
+  ['ArrowDown', 1],
+  ['ArrowUp', -1],
+  ['PageDown', PAGE],
+  ['PageUp', -PAGE],
+])
+
+const CELLS = new Map([
+  ['ArrowRight', 1],
+  ['ArrowLeft', -1],
+])
+
+const ITEM = '[data-slot="combobox-item"]:not([hidden], [inert] *)'
+
 function rootOf(target: EventTarget | null): HTMLElement | null {
   return target instanceof Element ? target.closest<HTMLElement>('[data-slot="combobox"]') : null
 }
@@ -24,18 +38,53 @@ function itemsOf(root: HTMLElement): HTMLElement[] {
 }
 
 function shownIn(root: HTMLElement): HTMLElement[] {
-  return itemsOf(root).filter((item) => !item.hidden)
+  return [...root.querySelectorAll<HTMLElement>(ITEM)]
 }
 
 function chosenIn(root: HTMLElement): HTMLElement | undefined {
   return shownIn(root).find((item) => item.dataset.value === root.dataset.value)
 }
 
+function gridded(root: HTMLElement): boolean {
+  return root.hasAttribute('data-grid')
+}
+
+function rowsOf(root: HTMLElement): HTMLElement[][] {
+  return [...root.querySelectorAll('[data-slot="combobox-row"]')].flatMap((row) => {
+    const items = [...row.querySelectorAll<HTMLElement>(ITEM)]
+
+    return items.length > 0 ? [items] : []
+  })
+}
+
+function rowBy(root: HTMLElement, by: number, from: HTMLElement | undefined): HTMLElement | undefined {
+  const rows = rowsOf(root)
+  const at = rows.findIndex((row) => from !== undefined && row.includes(from))
+  const round = Math.abs(by) === 1 ? (at + by) % rows.length : Math.min(rows.length - 1, Math.max(0, at + by))
+  const next = rows.at(at < 0 ? Math.min(Math.sign(by), 0) : round)
+  const column = from ? (rows[at]?.indexOf(from) ?? 0) : 0
+
+  return next?.[Math.min(column, next.length - 1)]
+}
+
+function stepFrom(root: HTMLElement, key: string, from: HTMLElement | undefined): HTMLElement | undefined {
+  const shown = shownIn(root)
+  const row = gridded(root) ? ROWS.get(key) : undefined
+  const cell = gridded(root) && from ? CELLS.get(key) : undefined
+
+  if (row !== undefined) return rowBy(root, row, from)
+
+  if (cell !== undefined && from) return shown.at((shown.indexOf(from) + cell) % shown.length)
+  const move = MOVES.get(key)
+
+  return move ? shown[move(from ? shown.indexOf(from) : -1, shown.length - 1)] : undefined
+}
+
 function filtering(root: HTMLElement): boolean {
   return root.dataset.filter !== 'off'
 }
 
-function light(
+export function light(
   root: HTMLElement,
   item: HTMLElement | undefined,
   block?: ScrollLogicalPosition,
@@ -95,9 +144,13 @@ function shut(root: HTMLElement): boolean {
   return root.querySelector('[popover]:not(:popover-open)') !== null
 }
 
+function resting(root: HTMLElement): ScrollLogicalPosition {
+  return gridded(root) ? 'nearest' : 'center'
+}
+
 export function begin(root: HTMLElement) {
   mark(root)
-  narrow(root, 'center')
+  narrow(root, resting(root))
 }
 
 function pick(root: HTMLElement, item: HTMLElement) {
@@ -115,7 +168,7 @@ function typed(event: Event) {
   const root = rootOf(event.target)
 
   if (!root || event.target !== inputOf(root)) return
-  const count = narrow(root, 'nearest')
+  const count = narrow(root, 'nearest', !filtering(root))
 
   if (filtering(root)) tally(count)
 }
@@ -139,22 +192,29 @@ document.addEventListener('keydown', (event) => {
 
     if (!item) return
     event.preventDefault()
+    const link = item.querySelector<HTMLAnchorElement>('a[href]')
 
-    if (item instanceof HTMLAnchorElement) item.click()
+    if (link) link.click()
     else pick(root, item)
 
     return
   }
 
-  const move = MOVES.get(event.key)
+  const next = stepFrom(root, event.key, current)
 
-  if (!move || shown.length === 0) return
+  if (!next) return
   event.preventDefault()
-  light(root, shown[move(current ? shown.indexOf(current) : -1, shown.length - 1)], 'nearest', 'keyboard')
+  light(root, next, 'nearest', 'keyboard')
 })
 
+let rested = ''
+
 document.addEventListener('pointermove', (event) => {
-  if (event.pointerType !== 'mouse' || !(event.target instanceof Element)) return
+  const spot = `${event.screenX} ${event.screenY}`
+  const moved = spot !== rested
+  rested = spot
+
+  if (!moved || event.pointerType !== 'mouse' || !(event.target instanceof Element)) return
   const item = event.target.closest<HTMLElement>('[data-slot="combobox-item"]')
   const root = rootOf(item)
 
@@ -216,7 +276,7 @@ const lists = new MutationObserver((records) => {
   for (const root of roots) {
     if (shut(root)) continue
     mark(root)
-    narrow(root, 'center', true)
+    narrow(root, resting(root), true)
   }
 })
 

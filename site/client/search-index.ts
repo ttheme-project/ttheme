@@ -1,4 +1,6 @@
-import { SEARCH_PATH, type SearchIndex } from '@/lib/search'
+import { lookOf, SEARCH_PATH, type SearchIndex, type SearchWork } from '@/lib/search'
+import type { Theme } from '@/lib/themes'
+import { byWork, facetStyle, leadOf, workPath, type WorkShelf } from '@/lib/works'
 
 type Loaded =
   | { state: 'idle' | 'failed' }
@@ -35,4 +37,36 @@ export function heldIndex(): SearchIndex | null {
 
 export function indexFailed(): boolean {
   return loaded.state === 'failed'
+}
+
+function plainWork(shelf: WorkShelf): SearchWork[] {
+  if (!shelf.work) return []
+  const { id, name, native, lang } = shelf.work
+
+  const palettes = shelf.themes.map((theme) => ({
+    name: theme.id,
+    slug: theme.name,
+    native: theme.character?.native ?? [],
+    face: null,
+    look: lookOf(theme),
+  }))
+
+  return [
+    {
+      id,
+      name,
+      native,
+      lang,
+      path: workPath(id),
+      art: null,
+      frame: null,
+      facets: facetStyle(leadOf(shelf)),
+      search: [id, name, native ?? ''].join('\n').toLowerCase(),
+      palettes,
+    },
+  ]
+}
+
+export function plainIndex(themes: readonly Theme[]): SearchIndex {
+  return { works: byWork(themes).flatMap(plainWork), markets: [] }
 }

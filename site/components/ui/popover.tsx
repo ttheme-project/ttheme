@@ -14,7 +14,7 @@ const popoverVariants = cva('m-0 border border-border bg-popover text-popover-fo
       note: 'hidden w-max max-w-[min(280px,calc(100vw-32px))] rounded-xl px-3 py-2 text-sm text-pretty open:block',
       menu: 'hidden max-h-[calc(100dvh-96px)] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-3xl bg-glass-panel backdrop-blur-[24px] backdrop-saturate-130 open:flex',
       dock: 'hidden max-h-[calc(100dvh-62px)] flex-col shadow-none open:flex',
-      search: 'hidden max-h-[min(600px,calc(100dvh-62px))] flex-col shadow-none open:flex',
+      search: 'hidden h-[min(600px,calc(100dvh-62px))] flex-col shadow-none open:flex',
     },
   },
   defaultVariants: {

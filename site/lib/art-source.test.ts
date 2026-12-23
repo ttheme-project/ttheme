@@ -1,5 +1,5 @@
 import { afterEach, expect, mock, spyOn, test } from 'bun:test'
-import { fetchCasts, fetchPeople, recordedWorks } from '@/lib/art-source'
+import { fetchCasts, fetchPeople, recordedWorks, withPalettes } from '@/lib/art-source'
 
 const { preconnect } = fetch
 
@@ -67,4 +67,24 @@ test('a recorded work keeps its hand numbers and drops what does not read', () =
     },
   ])
   expect(recordedWorks(null)).toEqual([])
+})
+
+test('a work keeps the characters that have a palette, and the one it is led by', () => {
+  const works = [
+    {
+      id: 'moonlit-harbor',
+      lead: 'moonlit-harbor/nell',
+      characters: [{ id: 'nell' }, { id: 'quill' }, { id: 'mira', danbooru: 'harbor_mira' }],
+    },
+    { id: 'starfall-academy', characters: [{ id: 'mira' }] },
+  ]
+
+  expect(withPalettes(works, new Set(['moonlit-harbor/mira']))).toEqual([
+    {
+      id: 'moonlit-harbor',
+      lead: 'moonlit-harbor/nell',
+      characters: [{ id: 'nell' }, { id: 'mira', danbooru: 'harbor_mira' }],
+    },
+    { id: 'starfall-academy', characters: [] },
+  ])
 })

@@ -4681,7 +4681,11 @@ scroll-bar[data-orientation='horizontal'] > [data-slot='scroll-ticks'] {
   padding-bottom: calc(var(--spacing) * 6.5);
 }
 
-[data-search-ghost] i {
+work-opening {
+  animation: search-fade 0.3s linear 0.1s backwards;
+}
+
+:is([data-search-ghost], work-opening) i {
   display: block;
   flex: none;
   background: color-mix(in oklab, var(--fg) 9%, var(--bg));
@@ -4759,7 +4763,8 @@ scroll-bar[data-orientation='horizontal'] > [data-slot='scroll-ticks'] {
 
   [data-search-label] ~ [data-search-work],
   [data-search-ghost],
-  [data-search-ghost] i,
+  work-opening,
+  :is([data-search-ghost], work-opening) i,
   [data-search-none] {
     animation: none;
   }

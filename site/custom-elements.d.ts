@@ -31,6 +31,7 @@ declare namespace JSX {
     'site-menus': HtmlTag
     'site-search': HtmlTag
     'sparkle-burst': HtmlTag
+    'work-opening': HtmlTag
     'work-page': HtmlTag
   }
 }

@@ -77,10 +77,10 @@ export function Home({
             <LeadCredits />
             <LeadHero cast={cast} />
           </div>
-          <div data-lead-tour>
+          <section aria-labelledby="features" data-lead-tour>
             <LeadEdges sides={['right']} />
             <FeatureTour cast={cast} stickers={stickers} data={TOUR_DATA} />
-          </div>
+          </section>
           <div data-lead-terminals style={`--ink-left:${CAST[0]?.ink[0] ?? 1410}`}>
             <LeadEdges sides={['right']} />
             <div class="mx-auto grid w-[min(1280px,calc(100%-40px))] grid-cols-[minmax(0,1fr)]">

@@ -2,22 +2,17 @@ import { markColors } from '@/lib/marks'
 import type { Theme } from '@/lib/themes'
 import { TabMark } from './tab-mark'
 
-export interface WindowTab {
-  title: string
-  theme?: Theme | undefined
-}
-
-export function WindowTabs({ tabs, active, room }: { tabs: WindowTab[]; active: number; room?: number }) {
+export function WindowTabs({ themes, active }: { themes: readonly Theme[]; active: string }) {
   return (
-    <div data-slot="window-tabs" data-many={tabs.length > 1 ? '' : undefined} translate="no">
-      {Array.from({ length: room ?? tabs.length }, (_, at) => {
-        const tab = tabs[at]
+    <div data-slot="window-tabs" translate="no">
+      {themes.map((theme) => {
+        const on = theme.name === active
 
         return (
-          <span data-slot="window-tab" data-on={at === active ? '' : undefined} data-open={tab ? '' : undefined}>
-            <TabMark {...(tab?.theme ? { colors: markColors(tab.theme) } : {})} on={at === active} />
+          <span data-slot="window-tab" data-name={theme.name} data-on={on ? '' : undefined}>
+            <TabMark colors={markColors(theme)} on={on} />
             <span class="min-w-0 truncate" safe>
-              {tab?.title ?? ''}
+              {theme.name}
             </span>
           </span>
         )

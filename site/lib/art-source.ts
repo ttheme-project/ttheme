@@ -1,4 +1,3 @@
-import { fileURLToPath } from 'node:url'
 import { cachedSource } from '@kecan0406/aninames'
 import {
   anilistCharacter,
@@ -40,8 +39,6 @@ const BUILD: Reach = { tries: 3, timeout: 5000, agent: AGENT }
 const INDEX_MS = 15_000
 
 const AT_ONCE = 6
-
-const KEPT = '../../node_modules/.cache/aninames'
 
 const MOST_UNSETTLED = 0.1
 
@@ -149,8 +146,12 @@ type Index = ReturnType<typeof nameIndex>
 
 let shared: Index | undefined
 
+export function keepIndexIn(dir: string): void {
+  shared = nameIndex(cachedSource(liveSource(), dir, { maxAge: 0 }))
+}
+
 function theIndex(): Index {
-  shared ??= nameIndex(cachedSource(liveSource(), fileURLToPath(new URL(KEPT, import.meta.url)), { maxAge: 0 }))
+  shared ??= nameIndex(liveSource())
 
   return shared
 }

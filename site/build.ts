@@ -17,6 +17,7 @@ import {
   fetchLineages,
   fetchPeople,
   fetchPlaces,
+  keepIndexIn,
   type Recorded,
   recordedWorks,
 } from './lib/art-source'
@@ -71,6 +72,8 @@ const PLACES_FILE = join(SITE, 'places.json')
 const LINEAGES_FILE = join(SITE, 'lineages.json')
 
 const COMMANDS = join(SITE, 'commands.json')
+
+const KEPT_INDEX = join(SITE, '..', 'node_modules', '.cache', 'aninames')
 
 const SHAPING =
   'rvrn ccmp liga locl mark mkmk rlig frac numr dnom calt clig curs kern rclt valt vert vkrn vpal vrt2 ltra ltrm rtla rtlm rand jalt chws vchw halt vhal palt Harf HARF Buzz BUZZ init medi fina isol med2 fin2 fin3 cswh mset stch ljmo vjmo tjmo abvs blws abvm blwm nukt akhn rphf rkrf pref blwf half abvf pstf cfar vatu cjct pres psts haln dist'.split(
@@ -540,6 +543,7 @@ export async function snapshot(fresh: boolean): Promise<void> {
     ...(process.env.BANGUMI_TOKEN ? { bangumi: process.env.BANGUMI_TOKEN } : {}),
   }
 
+  keepIndexIn(KEPT_INDEX)
   await Promise.all([
     fetched(ART_FILE, 'key art', () => fetchArt(works, keys, say), {}, fresh),
     fetched(CAST_FILE, 'casts', () => fetchCasts(castWorks(works), say), {}, fresh),

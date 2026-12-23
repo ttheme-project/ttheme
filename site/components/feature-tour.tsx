@@ -113,14 +113,18 @@ function Part({ chapter: { title, text, command }, at }: { chapter: Chapter; at:
 
   return (
     <li data-tour-part data-now={at === 0 ? '' : undefined} style={`--at:${at}`}>
-      <button type="button" data-tour-go aria-expanded={String(at === 0)} aria-controls={id}>
-        <span safe>{title}</span>
-      </button>
+      <h3>
+        <button type="button" data-tour-go aria-expanded={String(at === 0)} aria-controls={id}>
+          <span class="font-display font-black" safe>
+            {title}
+          </span>
+        </button>
+      </h3>
       <div id={id} data-tour-say>
         <div>
-          <h3 class="font-display text-display-md font-black text-balance" safe>
+          <p data-tour-title aria-hidden="true" class="font-display text-display-md font-black text-balance" safe>
             {title}
-          </h3>
+          </p>
           <p class="text-base text-pretty text-soft-foreground" safe>
             {text}
           </p>

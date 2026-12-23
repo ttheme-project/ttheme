@@ -11,6 +11,7 @@ import { messageOf } from '../src/core/caught.ts'
 import { listAt, recordAt, textAt } from '../src/core/record.ts'
 import { reach } from '../src/store/available.ts'
 import {
+  BangumiPictures,
   castWorks,
   fetchArt,
   fetchCasts,
@@ -75,6 +76,8 @@ const LINEAGES_FILE = join(SITE, 'lineages.json')
 const COMMANDS = join(SITE, 'commands.json')
 
 const KEPT_INDEX = join(SITE, '..', 'node_modules', '.cache', 'aninames')
+
+const KEPT_PICTURES = join(SITE, '..', 'node_modules', '.cache', 'bangumi-pictures.json')
 
 const SHAPING =
   'rvrn ccmp liga locl mark mkmk rlig frac numr dnom calt clig curs kern rclt valt vert vkrn vpal vrt2 ltra ltrm rtla rtlm rand jalt chws vchw halt vhal palt Harf HARF Buzz BUZZ init medi fina isol med2 fin2 fin3 cswh mset stch ljmo vjmo tjmo abvs blws abvm blwm nukt akhn rphf rkrf pref blwf half abvf pstf cfar vatu cjct pres psts haln dist'.split(
@@ -525,6 +528,19 @@ async function worksWithPalettes(): Promise<{ works: unknown[] }> {
   return { works: withPalettes(works, new Set(palettes.flatMap(({ subject }) => subject ?? []))) }
 }
 
+async function keptArt<T>(load: (pictures: BangumiPictures) => Promise<T>): Promise<T> {
+  const pictures = new BangumiPictures(
+    existsSync(KEPT_PICTURES) ? JSON.parse(readFileSync(KEPT_PICTURES, 'utf8')) : undefined,
+  )
+
+  try {
+    return await load(pictures)
+  } finally {
+    mkdirSync(dirname(KEPT_PICTURES), { recursive: true })
+    writeFileSync(KEPT_PICTURES, JSON.stringify(pictures.kept()))
+  }
+}
+
 function worksOf(): Recorded[] {
   const recorded = recordedWorks(JSON.parse(readFileSync(COMMONS_FILE, 'utf8')))
   const known = new Set(recorded.map((work) => work.id))
@@ -554,7 +570,7 @@ export async function snapshot(fresh: boolean): Promise<void> {
 
   keepIndexIn(KEPT_INDEX)
   await Promise.all([
-    fetched(ART_FILE, 'key art', () => fetchArt(works, keys, say), {}, fresh),
+    fetched(ART_FILE, 'key art', () => keptArt((pictures) => fetchArt(works, keys, say, pictures)), {}, fresh),
     fetched(CAST_FILE, 'casts', () => fetchCasts(castWorks(works), say), {}, fresh),
     fetched(PEOPLE_FILE, 'people', () => fetchPeople(works), {}, fresh),
     fetched(PLACES_FILE, 'places', () => fetchPlaces(works), {}, fresh),

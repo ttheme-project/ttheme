@@ -48,6 +48,7 @@ paths:
 ## Client code
 
 - Interactivity is vanilla TypeScript in `client/`: a custom element per widget, reading its data from a `<script type="application/json">` the server wrote with `json()`.
+- Only a file in `client/` may do something just by being imported: `sideEffects` in `site/package.json` says so, and the bundler drops any other file whose exports go unused, so an effect put elsewhere is lost without an error.
 - A list of palettes is fetched, never inlined, and no widget waits on it to show what the page drew.
 - A widget re-renders a fragment with the same KitaJS component the server used.
 - The builder draws what is in sight as a color moves. A part inside something hidden or closed waits in `#unseen`, and `#show(true)` draws it in the task that opens the panel, the popover or the fold around it: a new way to open one calls it too.

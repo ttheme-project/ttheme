@@ -2,6 +2,9 @@
   "name": "ttheme-site",
   "private": true,
   "type": "module",
+  "sideEffects": [
+    "./client/**"
+  ],
   "dependencies": {
     "@kitajs/html": "5.0.0-next.4",
     "@resvg/resvg-wasm": "2.6.2",

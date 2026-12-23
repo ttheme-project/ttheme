@@ -18,7 +18,7 @@ const gallery = await imp('lib/gallery.ts')
 const works = await imp('lib/works.ts')
 const { artFor, placesFoundFor } = await imp('lib/key-art.ts')
 const { CATEGORIES, categoriesFrom } = await imp('lib/categories.ts')
-const { menuCovers, menuPlaces, menuWork, releaseUrl } = await imp('lib/menu.ts')
+const { menuPlaces, menuWork, releaseUrl } = await imp('lib/menu.ts')
 const { menuDocs } = await imp('lib/docs.ts')
 const { inMode } = await imp('lib/themes.ts')
 const { wearStyle } = await imp('lib/wear.ts')
@@ -87,7 +87,10 @@ const facts = {
   ...known,
   menu: {
     places: menuPlaces(entries, held),
-    markets: { ids: listings.map((shelf: Any) => shelf.id), covers: menuCovers(entries) },
+    markets: {
+      ids: listings.map((shelf: Any) => shelf.id),
+      covers: entries.slice(0, 4).map(({ facets }: Any) => ({ art: null, facets })),
+    },
     strips: works.leadsOf(themes).slice(0, 3).map(works.ansiStyle),
     inUse: fallbackWork ? menuWork(fallbackWork) : null,
     ...menuDocs(),
@@ -261,8 +264,6 @@ function fill(html: string, marker: string, inner: string): string {
   return html.replace(element, () => start + inner + close)
 }
 
-const unhidden = (html: string) => retag(html, (tag) => tag.replace(/ hidden(="")?(?=[ >])/, ''))
-
 const icon = (node: string, cls?: string) => Icon({ node: lucide[node], class: cls })
 const note = (text: string) => `<p class="mb-2 font-mono text-2xs text-muted-foreground">${text}</p>`
 const row = (inner: string, gap = 12) =>
@@ -320,12 +321,6 @@ const cards: Card[] = [
             ${await parts.MarketBadge({ builtin: true, variant: 'glass' })}
             ${await B({ variant: 'glass', class: 'px-2 py-0.75 font-mono text-2xs', children: 'Anime' })}
             ${await B({ variant: 'glass', children: 'Draft' })}`)}</div>`,
-        )}
-        ${cell(
-          'tag, destructive (defined, no current use)',
-          row(`
-            ${await B({ variant: 'tag', children: 'tag' })}
-            ${await B({ variant: 'destructive', children: 'destructive' })}`),
         )}`),
       )
     },
@@ -334,19 +329,8 @@ const cards: Card[] = [
     name: 'Button',
     group: PRIMITIVES,
     body: async () => {
-      const variants = [
-        'default',
-        'main',
-        'outline',
-        'muted',
-        'glass',
-        'ghost',
-        'secondary',
-        'forward',
-        'destructive',
-        'link',
-      ]
-      const sizes = ['xl', 'lg', 'md', 'default', 'sm', 'xs', 'chip']
+      const variants = ['default', 'main', 'outline', 'muted', 'glass', 'ghost', 'forward']
+      const sizes = ['xl', 'md', 'default', 'sm', 'xs', 'chip']
       const icons = ['icon-lg', 'icon-md', 'icon', 'icon-round', 'icon-sm']
       const windowed = await parts.TerminalFrame({
         style: wearStyle(asuka),
@@ -427,24 +411,6 @@ const cards: Card[] = [
     },
   },
   {
-    name: 'Combobox',
-    group: PRIMITIVES,
-    height: 720,
-    body: async () => {
-      const header = await parts.SiteHeader({ current: '/docs', facts, fixed: true })
-      const popup = cut(header, 'id="site-search"')
-      const rows = lit(await searchRows(searchView('kagamine', 'hatsune-miku')), 'kagamine-rin')
-      const foot = await parts.SearchFoot({
-        href: `${gallery.BROWSE_PATH}?q=kagamine`,
-        query: 'kagamine',
-        trying: null,
-      })
-      const filled = fill(popup, 'data-search-list', rows).replace('<div data-search-foot></div>', () => foot)
-
-      return page(`${searching(header, 'kagamine')}${docked(filled, 539, 93)}`)
-    },
-  },
-  {
     name: 'Dialog',
     group: PRIMITIVES,
     height: 760,
@@ -510,26 +476,33 @@ const cards: Card[] = [
     name: 'Popover',
     group: PRIMITIVES,
     body: async () => {
-      const gatePanel = opened(cut(pages.workspace, 'data-gate-panel'))
-      const slotsPanel = opened(cut(pages.workspace, 'data-slots-panel'))
+      const gatePanel = opened(cut(pages.workspace, 'id="workspace-gate"'), 'position:relative')
       const chips = await parts.PaletteFacts({ theme: miku, gate })
-      const [colors, contrast] = [
-        cut(chips, 'popovertarget="workspace-slots"'),
-        cut(chips, 'popovertarget="workspace-gate"'),
-      ]
-      const pressed = (html: string) => retag(html, (tag) => tag.replace(/^<button/, '<button data-popup-open'))
-      const supportTables = await parts.SupportTables({ icons: {} })
-      const partly = cut(supportTables, 'popovertarget="support-warp-systemMode"')
-      const partlyNote = cut(supportTables, 'id="support-warp-systemMode"')
+      const contrast = cut(chips, 'popovertarget="workspace-gate"').replace('<button', '<button data-popup-open')
+      const card = await imp('components/ui/popover.tsx').then(({ Popover }) =>
+        Popover({
+          id: 'sample-card',
+          variant: 'card',
+          label: 'add to ttheme',
+          children: `<p class="font-display text-display-sm font-black">Add to ttheme</p>${parts.CommandRow({ command: 'ttheme add ~/Downloads/original.toml' })}`,
+        }),
+      )
+      const table = cut(await parts.SupportTables({ icons: {} }), 'data-slot="support"')
+      const head = table.slice(0, table.indexOf('<tbody>') + 7)
+      const rows = [...table.matchAll(/<tr>[\s\S]*?<\/tr>/g)].slice(1).map(([one]) => one)
+      const shown = rows.filter((one) => /popovertarget="[^"]*"/.test(one)).slice(0, 3)
+      const noted = shown.join('')
+      const mark = /popovertarget="(support-[^"]+)"/.exec(noted)?.[1] as string
+      const tableOf = `${head}${noted}</tbody></table></div></div></section>`
 
       return page(`<div style="display:grid;grid-template-columns:repeat(2,max-content);gap:32px;align-items:start">
-        ${cell('variant="panel" inset="padded", align="start"', col(`${row(pressed(contrast))}${gatePanel}`, 8))}
-        ${cell('the same, for the colors', col(`${row(pressed(colors))}${slotsPanel}`, 8))}
+        ${cell('variant="panel" inset="padded", align="start"', col(`${row(contrast)}${gatePanel}`, 8))}
+        ${col(`
+          ${cell('variant="card"', opened(card, 'position:relative'))}
+          ${cell('variant="note": what a support mark opens on hover', opened(cut(noted, `id="${mark}"`), 'position:relative'))}
+        `)}
       </div>
-      <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:32px;margin-top:32px;width:736px">
-        ${cell('variant="note", openOnHover: a support table’s △ and its note', `<div data-slot="support">${col(`${row(pressed(partly))}${opened(partlyNote)}`, 8)}</div>`)}
-        ${cell('the table it sits in', `<div data-doc-body>${cut(supportTables, 'data-slot="support"')}</div>`)}
-      </div>`)
+      <div style="margin-top:32px;width:736px">${cell('a support table, its marks with an Info glyph open a note', `<div data-doc-body>${tableOf}</div>`)}</div>`)
     },
   },
   {
@@ -570,6 +543,39 @@ const cards: Card[] = [
           ${cell('dot (the landing’s “try a character”)', windowed(`<div style="display:flex;justify-content:center">${dot}</div>`))}
         </div>`),
       )
+    },
+  },
+  {
+    name: 'ScrollArea',
+    group: PRIMITIVES,
+    body: async () => {
+      const { ScrollArea } = await imp('components/ui/scroll-area.tsx')
+      const { RowLink } = await imp('components/ui/row.tsx')
+      const names = themes.slice(0, 12).map((theme: Any) => theme.name)
+      const rows = names.map((name: string, at: number) =>
+        RowLink({
+          href: '#',
+          size: 'sm',
+          'aria-current': at === 1 ? 'page' : undefined,
+          children: `<span translate="no">${name}</span>`,
+        }),
+      )
+      const area = (corners: string, state: string) =>
+        `<div class="flex flex-col overflow-hidden rounded-xl border border-border bg-card" style="height:240px">${(
+          ScrollArea({
+            corners,
+            class: 'flex-1',
+            children: `<div class="grid min-h-0 flex-1 content-start overflow-y-auto overscroll-contain p-2">${rows.join('')}</div>`,
+          }) as string
+        ).replace(
+          '<scroll-bar',
+          `<scroll-bar ${state} data-on style="display:block;--track:208px;--size:120px;--pos:24px;--lag:0px"`,
+        )}</div>`
+
+      return page(`<div style="display:grid;grid-template-columns:repeat(2,300px);gap:32px">
+        ${cell('at rest', area('round', ''))}
+        ${cell('while it scrolls: the cursor’s color and its trail', area('round', 'data-scrolling'))}
+      </div>`)
     },
   },
   {
@@ -618,7 +624,7 @@ const cards: Card[] = [
       return page(
         col(`
         <div style="display:grid;grid-template-columns:repeat(3,max-content);gap:32px">
-          ${cell('WindowMode, following a dark page', `<div data-mode="dark">${windowed(await parts.WindowMode({}))}</div>`)}
+          ${cell('WindowMode, following the page', windowed(await parts.WindowMode({})))}
           ${cell('WindowMode, its own mode (light)', windowed(await parts.WindowMode({}), 'data-window-mode="light"'))}
           ${cell('EditMode (builder)', windowed(await parts.EditMode({ made: 'dark', editing: 'dark' })))}
         </div>
@@ -746,25 +752,21 @@ const cards: Card[] = [
     group: TTHEME,
     body: async () => {
       const names = ['hatsune-miku', 'souryuu-asuka-langley', 'ayanami-rei', 'kita-ikuyo']
-      const marks = async (size: string) =>
-        row(
-          (
-            await Promise.all(
-              names.flatMap((name) =>
-                [false, true].map((on) => parts.TabMark({ colors: parts.markColors(named(name)), on, size })),
-              ),
-            )
-          ).join(''),
-          14,
-        )
+      const marks = row(
+        (
+          await Promise.all(
+            names.flatMap((name) =>
+              [false, true].map((on) => parts.TabMark({ colors: parts.markColors(named(name)), on })),
+            ),
+          )
+        ).join(''),
+        14,
+      )
       const tabs = await parts.WindowTabs({ tabs: names.map((name, id) => ({ id, theme: named(name) })), active: 1 })
       const ticks = await parts.TileTicks({ colors: names.map((name) => parts.markColors(named(name))[1]), at: 1 })
 
       return page(`<div style="display:grid;grid-template-columns:300px 1fr;gap:40px;align-items:start">
-        ${col(`
-          ${cell('TabMark colors={markColors(theme)}: off, then on', await marks('tab'))}
-          ${cell('size="pick": a character pill or card', await marks('pick'))}
-        `)}
+        ${cell('TabMark colors={markColors(theme)}: off, then on', marks)}
         ${col(`
           ${cell('WindowTabs: the tab in use smiles', `<div style="width:520px">${tabs}</div>`)}
           ${cell('TabMouth: a Browse tile’s ticks, one per palette', `<div class="flex w-40 items-end gap-1">${ticks}</div>`)}
@@ -788,7 +790,7 @@ const cards: Card[] = [
       return page(`<div style="display:grid;grid-template-columns:repeat(2,max-content);gap:32px;align-items:start">
         ${cell(`built-in: ${shown.name}, dark`, col(`${row(await parts.GateButton({ marks: gateMarks(shown, gate) }))}${await panel(shown, false)}`, 8))}
         ${cell(`community: ${other.id}, light`, col(`${row(await parts.GateButton({ marks: gateMarks(other, gate) }))}${await panel(other, true)}`, 8))}
-        ${cell('a draft that fails two checks', row(await parts.GateButton({ marks: gate.map((_: unknown, index: number) => index !== 1 && index !== 5) })))}
+        ${cell('GateButton for a draft that fails two checks', row(await parts.GateButton({ marks: gate.map((_: unknown, index: number) => index !== 1 && index !== 5) })))}
       </div>`)
     },
   },
@@ -815,7 +817,10 @@ const cards: Card[] = [
     name: 'MarketShelf',
     group: TTHEME,
     body: async () => {
-      const shelf = cut(pages.markets, `<section data-shelf="${listings[0].id}"`)
+      const whole = cut(pages.markets, `<section data-shelf="${listings[0].id}"`)
+      const rail = cut(whole, 'data-slot="rail"')
+      const tiles = Array.from({ length: 5 }, (_, at) => cut(rail, '<li', at)).join('')
+      const shelf = whole.replace(rail, () => fill(rail, 'data-slot="rail"', tiles))
       const covers = [1, 2].map((at) => cut(pages.markets, 'data-size="cover"', at))
 
       return `<div style="padding:24px 20px">${col(
@@ -830,32 +835,13 @@ const cards: Card[] = [
     name: 'MeltCard',
     group: TTHEME,
     body: async () => {
-      const vocaloid = entries.find((entry: Any) => entry.id === 'vocaloid')
-      const evangelion = entries.find((entry: Any) => entry.id === 'evangelion')
-      const tile = async (entry: Any) =>
-        parts.WorkThumb({
-          href: entry.path,
-          name: entry.name,
-          native: entry.native,
-          lang: entry.lang,
-          count: entry.palettes,
-          art: null,
-          facets: entry.facets,
-          look: entry.look,
-          focus: entry.focus,
-          sizes: '240px',
-        })
       const shelf = cut(await searchRows(searchView('evangelion', 'ayanami-rei', 1)), 'data-slot="melt-card"')
 
       return page(
         col(`
-        <div style="display:grid;grid-template-columns:300px 300px;gap:20px;align-items:stretch">
+        <div style="display:grid;grid-template-columns:228px 228px 392px;gap:20px;align-items:start">
           ${cell('feature: InUseCard', await parts.InUseCard({ work: facts.menu.inUse, href: '#' }))}
           ${cell('feature: BuilderCard (stripes)', await parts.BuilderCard({}))}
-        </div>
-        <div style="display:grid;grid-template-columns:240px 240px 392px;gap:20px;align-items:start">
-          ${cell('tile: WorkThumb', await tile(vocaloid))}
-          ${cell('tile: WorkThumb', await tile(evangelion))}
           ${cell('shelf: a work in the header’s search', shelf)}
         </div>`),
       )
@@ -887,7 +873,7 @@ const cards: Card[] = [
     body: async () =>
       page(
         col(`
-        ${cell('DocsNotice over a page’s head, inside the docs’ page card', `<div class="grid gap-6 rounded-3xl border border-border bg-card p-8 shadow-md">${await parts.DocsNotice({ path: '/docs/guide/use' })}${await parts.PageHead({ trail: [{ label: 'Guide', safeIcon: icon('Signpost', 'size-3.5') }], title: 'How to Use ttheme', safeLede: 'Try palettes on, give each tab, project and ssh host its own, keep presets, switch light and dark, and set a picture behind your text.' })}</div>`)}`),
+        ${cell('DocsNotice over a page’s head, inside the docs’ page card', `<div class="grid gap-6 rounded-3xl border border-border bg-card shadow-md" style="padding:32px">${await parts.DocsNotice({ path: '/docs/guide/use' })}${await parts.PageHead({ trail: [{ label: 'Guide', safeIcon: icon('Signpost', 'size-3.5') }], title: 'How to Use ttheme', safeLede: 'Try palettes on, give each tab, project and ssh host its own, keep presets, switch light and dark, and set a picture behind your text.' })}</div>`)}`),
       ),
   },
   {
@@ -900,26 +886,6 @@ const cards: Card[] = [
         ${cell('PageHead alone (Credits, the 404s)', await parts.PageHead({ title: 'Credits', safeLede: 'Where the pictures on this site come from.' }))}
         ${cell('Crumbs with links (a work’s page)', await parts.Crumbs({ trail: [{ label: 'Browse', href: '#' }, { label: 'Works' }] }))}`),
       ),
-  },
-  {
-    name: 'SectionLabel',
-    group: TTHEME,
-    body: async () => {
-      const about = unhidden(cut(pages.builder, 'data-panel-body="about"'))
-      const labels = [
-        ['FileCode', 'File'],
-        ['Sparkles', 'Mark'],
-        ['Blend', 'Modes'],
-        ['List', 'Sources'],
-        ['Image', 'Pictures'],
-        ['Link', 'Share link'],
-      ]
-
-      return page(`<div style="display:grid;grid-template-columns:200px 340px;gap:40px;align-items:start">
-        ${cell('SectionLabel', `<div class="grid">${(await Promise.all(labels.map(([node, text]) => parts.SectionLabel({ icon: icon(node as string), children: text })))).join('<br>')}</div>`)}
-        ${cell('over the builder’s About panel', `<div class="overflow-hidden rounded-2xl border border-border bg-glass-panel">${about}</div>`)}
-      </div>`)
-    },
   },
   {
     name: 'SiteFooter',
@@ -941,7 +907,8 @@ const cards: Card[] = [
 
       return `<div data-setting="system">${col(
         `
-        ${bleed('top of the page, current /browse, the Browse menu open', `<div style="margin-bottom:-32px">${rowOf(chevronOpen)}</div>${docked(menu, 802, 124)}`)}
+        ${bleed('at the top of a page: no fill, no line, the palette’s tab on the row’s middle', rowOf(top).replace('data-site-header', 'data-site-header style="--barred:0"'))}
+        ${bleed('scrolled, or with a menu open: the line, the tab on it, the Browse menu docked', `<div style="margin-bottom:-32px">${rowOf(chevronOpen)}</div>${docked(menu, 802, 124)}`)}
         ${bleed('fixed (workspace, builder)', rowOf(fixed))}
         ${bleed('a row under 600px (a phone, 390px)', `<div class="overflow-hidden rounded-2xl border border-border" style="width:390px;margin:0 24px 24px">${rowOf(await parts.SiteHeader({ current: '/', facts }))}</div>`)}`,
         8,
@@ -977,15 +944,17 @@ const cards: Card[] = [
     name: 'SwatchGrid',
     group: TTHEME,
     body: async () => {
-      const copied = (await parts.SwatchGrid({ theme: inMode(asuka, 'dark') })).replace(
+      const panel = lightView(await parts.SlotsPanel({ theme: inMode(miku, 'light') })).replace(
         'data-copy-hold="1200"',
         'data-copy-hold="1200" data-copied',
       )
 
-      return page(`<div style="display:grid;grid-template-columns:repeat(2,400px);gap:32px;align-items:start">
-        ${cell(`SwatchGrid: ${miku.name}, light`, `<div class="grid gap-3 rounded-xl border border-border bg-popover p-4 shadow-lg">${lightView(await parts.SlotsPanel({ theme: inMode(miku, 'light') }))}</div>`)}
-        ${cell(`${asuka.name}, dark, bg just copied`, copied)}
-      </div>`)
+      return page(
+        cell(
+          `SlotsPanel: ${miku.name}, light, bg just copied`,
+          `<div class="grid gap-3 rounded-xl border border-border bg-popover p-4 shadow-lg" style="width:400px">${panel}</div>`,
+        ),
+      )
     },
   },
   {
@@ -1003,7 +972,13 @@ const cards: Card[] = [
         )}
         ${cell(
           'tabs + mode; another palette (wearStyle)',
-          `<div data-mode="dark">${await parts.TerminalFrame({ style: wearStyle(asuka), tabs, mode: true, raised: true, children: await screen('git', asuka) })}</div>`,
+          await parts.TerminalFrame({
+            style: wearStyle(asuka),
+            tabs,
+            mode: true,
+            raised: true,
+            children: await screen('git', asuka),
+          }),
         )}
         ${cell(
           'roomy; the test scene',

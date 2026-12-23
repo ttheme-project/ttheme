@@ -6,13 +6,13 @@ export const COLOR_USAGE: Record<string, string> = {
   card: 'bg-card. The same color as background: a card, a field or a pressed toggle is told apart by its hairline and shadow, never by a lighter fill.',
   'card-foreground': 'text-card-foreground. Text on card.',
   popover:
-    "bg-popover. A popover's solid fill (the palette's background); the panels that lie over the page's ground use glass-panel instead.",
+    "bg-popover. A popover's solid fill, the header's docked menus and search included; a panel that floats over the page's ground uses glass-panel.",
   'popover-foreground': 'text-popover-foreground. Text on popover.',
   primary:
-    "The worn palette's cursor color (--cu), its one accent: the page's main button, links, focus, the current item, the applied card. Never decoration or a section heading. As small text it never carries a meaning alone.",
+    "The worn palette's cursor color (--cu), its one accent: the page's main button, links, focus, the current item, and the header's line, palette tab and docked panels' edge. Never decoration or a section heading. As small text it never carries a meaning alone.",
   'primary-foreground': "text-primary-foreground. Text and icons on primary: the palette's background.",
-  secondary: "bg-secondary. The palette's selection color (--se): a hover fill and selected text.",
-  'secondary-foreground': 'text-secondary-foreground. Text on secondary.',
+  secondary:
+    "bg-secondary. The palette's selection color (--se): an outline or muted button's hover and open fill, and selected text, under foreground.",
   muted:
     'bg-muted. foreground at 6% over background (OKLab): ghost hover, a row hover; bg-muted/65 for a track or a command row.',
   'muted-foreground':
@@ -21,16 +21,16 @@ export const COLOR_USAGE: Record<string, string> = {
     'text-soft-foreground. foreground at 82%: resting controls, body copy next to a name. 92% under prefers-contrast: more.',
   'faint-foreground':
     'foreground at 42%: placeholders and the search icon only; never text a person must read. 66% under prefers-contrast: more.',
-  accent: 'bg-accent. primary at 15% over background: the current row in a list or menu, a tinted icon tile in a menu.',
-  'accent-foreground': 'text-accent-foreground. Text on accent.',
+  accent:
+    'bg-accent. primary at 15% over background: the current row in a list, a tinted icon tile in a menu, the docs notice. Text on it is foreground, never muted-foreground.',
   destructive: "text-destructive. The palette's ansi1 (--a1): something stopped working. Always with a word.",
   success: "text-success. The palette's ansi2 (--a2): a contrast check that passes, always beside its number.",
   warning:
     "text-warning. The palette's ansi3 (--a3): a contrast check a marketplace palette fails, beside its number. Advisory, never refusal.",
   star: "GitHub's star, beside a star count: a fixed gold, one per mode.",
-  raised: "bg-raised. foreground at 9% in dark mode, the page's own background in light: the landing's credit tab.",
+  raised: "--raised. foreground at 9% in dark mode, the page's own background in light: the landing's credit tab only.",
   'raised-edge':
-    "border-raised-edge. foreground at 22%: the hairline of the landing's credit tab. 40% under prefers-contrast: more.",
+    "--raised-edge. foreground at 22%: the hairline of the landing's credit tab. 40% under prefers-contrast: more.",
   border:
     'border-border. foreground at 14%: every hairline. Never text, never a meaning on its own. 36% under prefers-contrast: more.',
   input: 'border-input. foreground at 26%: a hairline on hover. 50% under prefers-contrast: more.',
@@ -39,16 +39,17 @@ export const COLOR_USAGE: Record<string, string> = {
   glass:
     'bg-glass. background at 72%, under blur 14px: a glass Badge or Button on a picture. Solid under prefers-reduced-transparency.',
   'glass-panel':
-    "bg-glass-panel. foreground 5% over background, at 70%, under blur 22px: the docs menu, a work's list and the picker.",
-  sidebar: 'bg-sidebar. foreground at 3%: the workspace sidebar and page bands a hair above background.',
+    "bg-glass-panel. foreground 5% over background, at 70%, under blur 22px: the workspace's side, the docs' sidebar, a work page's list and the not-found page's menu.",
+  sidebar: 'bg-sidebar. foreground at 3%: the workspace and builder side where the page scrolls (under 900 × 600).',
 }
 
 export const SHADOW_USAGE: Record<string, string> = {
   'shadow-sm': 'shadow-sm: a resting card, a pressed toggle. Two layers of the shadow ink at strength × 4% and × 9%.',
   'shadow-md': 'shadow-md: a hovered card. Layers at strength × 3% and × 17%.',
-  'shadow-lg': 'shadow-lg: popovers, dialogs and raised terminal windows. Layers at strength × 4% and × 14%.',
+  'shadow-lg':
+    "shadow-lg: popovers, dialogs and raised terminal windows; the header's docked panels cast none. Layers at strength × 4% and × 14%.",
   'shadow-glow':
-    "shadow-glow: the page's one main button (Button main and lead, the phone header's Install). The worn primary itself at 70%; the one shadow that is not ink.",
+    "shadow-glow: the page's one main button (Button lead on the landing, Button main in the phone menu). The worn primary itself at 70%; the one shadow that is not ink.",
   'drop-shadow-md': "drop-shadow-md: a terminal's app icon. The ink at strength × 14%.",
 }
 
@@ -75,7 +76,7 @@ const DISPLAY: [string, string, number, string, string, string][] = [
     1.1,
     '-0.01em',
     'Browse',
-    "text-display-lg. Page titles, the Browse switch, the drawer's links; fluid clamp(28px, 3.2vw, 44px).",
+    "text-display-lg. Page titles, the Browse switch, the phone menu's links; fluid clamp(28px, 3.2vw, 44px).",
   ],
   [
     'display-md',
@@ -83,7 +84,7 @@ const DISPLAY: [string, string, number, string, string, string][] = [
     1.15,
     '-0.01em',
     'ttheme',
-    'text-display-md. The wordmark at the top of a page, section titles on a work page; fluid clamp(24px, 2.4vw, 30px).',
+    "text-display-md. Section titles on a work page, the footer's lockup; fluid clamp(24px, 2.4vw, 30px).",
   ],
   [
     'display-sm',
@@ -91,7 +92,7 @@ const DISPLAY: [string, string, number, string, string, string][] = [
     1.15,
     '-0.01em',
     'hatsune-miku',
-    "text-display-sm. A name on a card, a marketplace's id, the header's wordmark; fluid clamp(20px, 1.9vw, 24px).",
+    "text-display-sm. A name on a card, a marketplace's id, a docs h2, the header's lockup; fluid clamp(20px, 1.9vw, 24px).",
   ],
   [
     'mega',
@@ -168,7 +169,7 @@ const STEPS: [string, string][] = [
   ['6', 'A heading or a step from what comes before it.'],
   ['8', 'Section padding on wide screens.'],
   ['13', 'Large section gaps (pt-13); the height of a builder row (h-13).'],
-  ['15', "The height of a line in the phone menu and of the search's foot (h-15, 60px)."],
+  ['15', 'The height of a line in the phone menu (h-15, 60px).'],
   ['18', 'Section padding where the landing stacks (pt-18).'],
 ]
 
@@ -177,10 +178,17 @@ const RADII: [string, string, string][] = [
   ['radius-sm', '6px', 'rounded-sm: a Kbd, a small tile.'],
   ['radius-md', '8px', 'rounded-md: swatches, a terminal tab, the tip.'],
   ['radius-lg', '10px', 'rounded-lg: fields, command rows, tab tracks, list rows.'],
-  ['radius-xl', '14px', 'rounded-xl: every terminal window, popovers that hold no cards, a MeltCard inside a popover.'],
+  [
+    'radius-xl',
+    '14px',
+    'rounded-xl: every terminal window, a plain popover, the docs sidebar, a MeltCard inside a popover.',
+  ],
   ['radius-2xl', '18px', "rounded-2xl: a work's tile (WorkThumb), the credit tab."],
-  ['radius-3xl', '22px', 'rounded-3xl: cards, covers, and the popovers that hold cards (menus, search, picker).'],
-  ['radius-4xl', '26px', 'rounded-4xl: defined by the scale, unused so far.'],
+  [
+    'radius-3xl',
+    '22px',
+    'rounded-3xl: covers, dialogs, the docs page card, and the popovers that hold forms or cards.',
+  ],
   ['radius-full', '9999px', 'rounded-full: every button, toggle groups, badges, dots and the mode pill.'],
 ]
 
@@ -198,7 +206,7 @@ export function tokensJson(themes: readonly ThemeEntry[], resolved: Resolved, fo
 
   return {
     name: 'ttheme',
-    version: 6,
+    version: 7,
     meta: {
       source: 'github',
       repo: 'ttheme-project/ttheme',
@@ -273,7 +281,7 @@ export function tokensJson(themes: readonly ThemeEntry[], resolved: Resolved, fo
       ],
     },
     radius: {
-      note: 'One base, --radius: 10px; the rest are multiples (sm 0.6, md 0.8, lg 1, xl 1.4, 2xl 1.8, 3xl 2.2, 4xl 2.6). Things you type into are square-ish, things you press are pills, things you look at are soft.',
+      note: 'One base, --radius: 10px; the rest are multiples (sm 0.6, md 0.8, lg 1, xl 1.4, 2xl 1.8, 3xl 2.2). Things you type into are square-ish, things you press are pills, things you look at are soft.',
       tokens: RADII.map(([name, value, usage]) => ({ name, value, usage })),
     },
     shadow: {

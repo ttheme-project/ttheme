@@ -11,7 +11,6 @@ const searchFieldVariants = cva('', {
       sm: 'h-8 [&_input]:text-sm',
       md: 'h-9 [&_input]:text-sm',
       default: '',
-      lg: 'h-11',
     },
   },
   defaultVariants: {

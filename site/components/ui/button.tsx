@@ -12,8 +12,6 @@ const buttonVariants = cva(
         main: 'bg-primary text-primary-foreground shadow-glow hover:bg-[color-mix(in_oklab,var(--primary)_88%,var(--fg))]',
         outline:
           'border-border bg-card text-soft-foreground hover:border-input hover:bg-secondary hover:text-foreground aria-expanded:bg-secondary data-popup-open:bg-secondary data-pressed:border-primary data-pressed:text-foreground',
-        forward:
-          'border-border bg-card text-soft-foreground transition-[background-color,color,border-color,box-shadow,scale,translate] hover:border-primary hover:bg-primary hover:text-primary-foreground motion-safe:hover:translate-x-0.5',
         glass:
           'border-border bg-glass text-foreground backdrop-blur-[14px] backdrop-saturate-130 hover:border-input hover:bg-secondary',
         muted:

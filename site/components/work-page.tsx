@@ -15,7 +15,7 @@ import { makePath } from '@/lib/names'
 import { BUILTIN, type Theme } from '@/lib/themes'
 import { capitalize, cn, plural } from '@/lib/utils'
 import type { CastSlot, WorkMarket, WorkPage } from '@/lib/work-page'
-import { type Neighbor, workPath, WORN_FACETS } from '@/lib/works'
+import { type Neighbor, workPath } from '@/lib/works'
 import { requestUrl } from '../../src/core/names.ts'
 import { AnsiStrip } from './ansi-strip'
 import { CastRow, CastSearch, CIRCLE, Member } from './cast-members'
@@ -358,19 +358,26 @@ function WorkHead({
   lang,
   places,
   above,
+  pictured,
 }: {
   name: string
   native: string | null
   lang: string | null
   places: readonly Place[]
   above: readonly Upper[]
+  pictured: boolean
 }) {
   const links = placeLinks(places)
   const uppers = above.map((upper) => ({ label: upper.name, href: workPath(upper.id), named: true }))
   const trail = uppers.length > 0 ? [...uppers, { label: name, named: true }] : [{ label: 'Works' }]
 
   return (
-    <div class="relative mx-auto grid min-h-133 w-[min(1280px,calc(100%-40px))] grid-cols-[minmax(0,1fr)] content-end gap-1.5 pt-12.5 pb-8 max-sm:min-h-102">
+    <div
+      class={cn(
+        'relative mx-auto grid w-[min(1280px,calc(100%-40px))] grid-cols-[minmax(0,1fr)] content-end gap-1.5 pt-12.5 pb-8',
+        pictured && 'min-h-133 max-sm:min-h-102',
+      )}
+    >
       <Crumbs trail={[{ label: 'Browse', href: BROWSE_PATH }, ...trail]} />
       <h1 translate="no" class="font-display text-display-xl font-black text-balance [overflow-wrap:anywhere]" safe>
         {name}
@@ -545,10 +552,17 @@ export function FoundView({ page, facts, path }: { page: FoundPage; facts: Facts
 
   return (
     <div class="relative isolate flex min-h-dvh flex-col">
-      <WorkHero art={work.art} facets={WORN_FACETS} sizes={HERO_SIZES} />
+      {work.art ? <WorkHero art={work.art} sizes={HERO_SIZES} /> : null}
       <SiteHeader current={BROWSE_PATH} facts={facts} />
       <main id="content" data-work-main>
-        <WorkHead name={work.name} native={work.native} lang={work.lang} places={work.places} above={lineage.above} />
+        <WorkHead
+          name={work.name}
+          native={work.native}
+          lang={work.lang}
+          places={work.places}
+          above={lineage.above}
+          pictured={work.art !== null}
+        />
         <div class={MAIN}>
           <div class={SECTIONS}>
             {cast.length === 0 ? null : (
@@ -585,7 +599,7 @@ export function WorkView({ page, facts, path }: { page: WorkPage; facts: Facts; 
 
   return (
     <div class="relative isolate flex min-h-dvh flex-col">
-      <WorkHero art={page.art} facets={page.facets} sizes={HERO_SIZES} />
+      {page.art ? <WorkHero art={page.art} sizes={HERO_SIZES} /> : null}
       <SiteHeader current={BROWSE_PATH} facts={facts} />
       <main id="content" data-work-main>
         <WorkHead
@@ -594,6 +608,7 @@ export function WorkView({ page, facts, path }: { page: WorkPage; facts: Facts; 
           lang={work.lang}
           places={page.places}
           above={page.lineage.above}
+          pictured={page.art !== null}
         />
         <div class={MAIN}>
           <work-page class={SECTIONS}>

@@ -82,7 +82,7 @@ const PUBLISH = [
   { name: 'Check it', text: 'Reads it as an install would, before you share it.', command: 'ttheme marketplace check' },
 ] as const
 
-const SHOWN_STACKS = 7
+const SHOWN_STACKS = { usual: 7, three: 8, five: 9 }
 
 const EAGER = 8
 
@@ -489,9 +489,15 @@ export function BrowseWorks({
   )
 }
 
+function shownOf(count: number): Record<keyof typeof SHOWN_STACKS, number> {
+  const fit = (shown: number) => (count > shown + 1 ? shown : count)
+
+  return { usual: fit(SHOWN_STACKS.usual), three: fit(SHOWN_STACKS.three), five: fit(SHOWN_STACKS.five) }
+}
+
 function MarketShelf({ shelf, first }: { shelf: Shelf; first: boolean }) {
   const stacks = stacksIn(shelf)
-  const cut = stacks.length > SHOWN_STACKS + 1 ? SHOWN_STACKS : stacks.length
+  const shown = shownOf(stacks.length)
   const heading = shelfAnchor(shelf)
 
   return (
@@ -500,7 +506,7 @@ function MarketShelf({ shelf, first }: { shelf: Shelf; first: boolean }) {
       data-stars={shelf.stars ?? 0}
       data-pushed={shelf.pushedAt ?? ''}
       aria-labelledby={heading}
-      class="grid grid-cols-[minmax(0,1fr)] gap-4"
+      class="group/shelf grid grid-cols-[minmax(0,1fr)] gap-4"
     >
       <div class="grid grid-cols-[minmax(0,1fr)] gap-2">
         <span class="flex min-h-8.5 min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -528,11 +534,15 @@ function MarketShelf({ shelf, first }: { shelf: Shelf; first: boolean }) {
         {stacks.map((stack, index) => (
           <li
             data-stack
-            data-rest={index >= cut}
+            data-rest={index >= shown.five}
             data-work={stack.id ?? undefined}
             data-search={stack.themes.map(searchText).join('\n')}
-            hidden={index >= cut}
-            class="grid"
+            hidden={index >= shown.five}
+            class={cn(
+              'grid',
+              index >= shown.usual && 'hidden group-data-asked/shelf:grid tiles-five:grid',
+              index >= shown.usual && index < shown.three && 'tiles-three:grid',
+            )}
           >
             <WorkThumb
               href={palettePath(stack.lead)}
@@ -551,13 +561,24 @@ function MarketShelf({ shelf, first }: { shelf: Shelf; first: boolean }) {
             />
           </li>
         ))}
-        {stacks.length > cut ? (
-          <li data-every class="grid">
+        {stacks.length > shown.usual ? (
+          <li
+            data-every
+            class={cn(
+              'grid',
+              stacks.length === shown.three && 'tiles-three:hidden',
+              stacks.length === shown.five && 'tiles-five:hidden',
+            )}
+          >
             <a
               href={marketplacePath(shelf.id)}
               class="group/every grid aspect-[14/11] content-end justify-items-start gap-1 rounded-2xl bg-muted/65 p-4 font-display inset-ring inset-ring-foreground/13 transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring max-sm:rounded-xl max-sm:p-3"
             >
-              <b class="text-display-lg font-black" safe>{`+${stacks.length - cut}`}</b>
+              <b class="text-display-lg font-black">
+                <span class="tiles-five:hidden tiles-three:hidden" safe>{`+${stacks.length - shown.usual}`}</span>
+                <span class="hidden tiles-three:inline" safe>{`+${stacks.length - shown.three}`}</span>
+                <span class="hidden tiles-five:inline" safe>{`+${stacks.length - shown.five}`}</span>
+              </b>
               <span class="inline-flex items-center gap-1.5 text-base font-extrabold text-soft-foreground transition-colors group-hover/every:text-foreground max-sm:text-sm">
                 See Every Work
                 <Icon
@@ -658,7 +679,10 @@ export function BrowseMarketplaces({ shelves, works, facts }: { shelves: Shelf[]
             <Listing under>
               <Asked clear={MARKETPLACES_PATH} />
               <Hint href={BROWSE_PATH} label="See them as works" />
-              <div data-shelves class="grid grid-cols-[minmax(0,1fr)] gap-14 max-sm:gap-11">
+              <div
+                data-shelves
+                class="grid grid-cols-[minmax(0,1fr)] gap-14 [container:tiles/inline-size] max-sm:gap-11"
+              >
                 {shelves.map((shelf, index) => (
                   <MarketShelf shelf={shelf} first={index === 0} />
                 ))}

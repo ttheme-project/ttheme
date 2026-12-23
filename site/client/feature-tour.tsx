@@ -1,6 +1,7 @@
 import { TOUR_PAUSE, TOUR_PLAY, type TourArt, TourLine, TourPicture, TourThumb } from '@/components/feature-tour'
 import { MODE_EVENT, otherOf } from '@/lib/mode'
 import { html } from '@/lib/render'
+import type { Line } from '@/lib/terminal'
 import { paint, type Theme } from '@/lib/themes'
 import {
   cameraOf,
@@ -8,6 +9,7 @@ import {
   filmOf,
   linesOf,
   type Look,
+  momentAt,
   type Room,
   type Shot,
   thumbOf,
@@ -19,7 +21,7 @@ import {
   type TourData,
 } from '@/lib/tour'
 import { wearStyle } from '@/lib/wear'
-import { fill, readJson, reducedMotion } from './dom'
+import { fill, morph, readJson, reducedMotion, whenIdle } from './dom'
 import { mode } from './mode'
 
 const NEAR = 640
@@ -29,6 +31,14 @@ const IN_VIEW = 0.6
 const MIDDLE = '-55% 0px -45%'
 
 const LINGER_MS = 400
+
+const BREATH_MS = 700
+
+const MELT_MS = 400
+
+const EASE = 'cubic-bezier(0.3, 0.7, 0.2, 1)'
+
+const IDLE_MS = 1000
 
 const STAGE = matchMedia('(width >= 1180px)')
 
@@ -54,6 +64,8 @@ class FeatureTour extends HTMLElement {
   #holds = new Set(['away'])
   #timer = 0
   #frame = 0
+  #breath = 0
+  #melting = 0
   #touring = false
   #written = new Map<string, string>()
   #size: ResizeObserver | null = null
@@ -67,20 +79,13 @@ class FeatureTour extends HTMLElement {
     else if (pressed) this.#pick(this.#parts.findIndex((part) => part.contains(pressed)))
   }
 
-  #meet = () => {
-    for (const name of this.#cast.keys()) this.#pictureOf(name)
-  }
-
   #hidden = () => this.#hold('hidden', document.hidden)
 
   #recut = () => {
-    const at = this.#clock?.currentTime ?? 0
+    const at = this.#now
 
     this.#measure()
-    this.#cue(this.#chapter)
-
-    if (this.#clock) this.#clock.currentTime = at
-    this.#roll()
+    this.#cue(this.#chapter, at)
   }
 
   #resized = () => {
@@ -123,7 +128,6 @@ class FeatureTour extends HTMLElement {
     this.#parts = this.#all('[data-tour-part]')
     this.#rows = this.#all('[data-tour-row]')
     this.addEventListener('click', this.#click)
-    this.#one('[data-slot="window-tabs"]')?.addEventListener('pointerenter', this.#meet, { once: true })
     document.addEventListener('visibilitychange', this.#hidden)
     document.addEventListener(MODE_EVENT, this.#recut)
     STAGE.addEventListener('change', this.#recut)
@@ -151,7 +155,6 @@ class FeatureTour extends HTMLElement {
 
   disconnectedCallback() {
     this.removeEventListener('click', this.#click)
-    this.#one('[data-slot="window-tabs"]')?.removeEventListener('pointerenter', this.#meet)
     document.removeEventListener('visibilitychange', this.#hidden)
     document.removeEventListener(MODE_EVENT, this.#recut)
     STAGE.removeEventListener('change', this.#recut)
@@ -159,6 +162,8 @@ class FeatureTour extends HTMLElement {
 
     for (const view of this.#views) view.disconnect()
     this.#stop()
+    window.clearTimeout(this.#breath)
+    window.clearTimeout(this.#melting)
     this.#clock?.cancel()
   }
 
@@ -218,7 +223,8 @@ class FeatureTour extends HTMLElement {
     if (this.#holds.size > 0) this.#clock?.pause()
     else {
       if (this.#clock?.playState === 'paused') this.#clock.play()
-      this.#gather()
+
+      if (this.#changed('met', 'all')) whenIdle(() => this.#meet(), IDLE_MS)
     }
 
     this.#roll()
@@ -230,44 +236,64 @@ class FeatureTour extends HTMLElement {
   }
 
   #turn(home: string) {
-    this.#home = home
-    this.#pick(this.#chapter)
-    const shots = this.#film?.shots ?? []
-    const back = shots.findLastIndex(({ tab }) => tab !== home) + 1
+    const data = this.#data
+    const share = this.#film ? this.#now / this.#film.lasts : 0
 
-    if (!this.#clock || back === 0 || reducedMotion()) return
-    this.#clock.currentTime = (shots[back]?.at ?? 0) * 1000
-    this.#roll()
+    this.#home = home
+
+    if (!data) return
+    const film = filmOf(this.#chapter, data, this.#look)
+    const at = momentAt(film, share, home)
+
+    window.clearTimeout(this.#breath)
+    this.#holds.add('turning')
+    this.#cue(this.#chapter, at)
+    this.#breath = window.setTimeout(() => this.#hold('turning', false), BREATH_MS)
+
+    if (!reducedMotion())
+      this.#bar?.animate(
+        { translate: [this.#filled(share), this.#filled(at / film.lasts)] },
+        { duration: MELT_MS, easing: EASE },
+      )
   }
 
-  #cue(chapter: number) {
+  get #bar(): Element | null {
+    return this.#parts[this.#chapter]?.querySelector('[data-tour-bar] > *') ?? null
+  }
+
+  #filled(share: number): string {
+    const short = `${((share - 1) * 101).toFixed(2)}%`
+
+    return STAGE.matches ? `0 ${short}` : `${short} 0`
+  }
+
+  #cue(chapter: number, at = 0) {
     this.#chapter = chapter
 
-    for (const [at, part] of this.#parts.entries()) {
-      part.toggleAttribute('data-now', at === chapter)
-      part.toggleAttribute('data-past', at < chapter)
-      part.querySelector('[data-tour-go]')?.setAttribute('aria-expanded', String(at === chapter))
+    for (const [nth, part] of this.#parts.entries()) {
+      part.toggleAttribute('data-now', nth === chapter)
+      part.toggleAttribute('data-past', nth < chapter)
+      part.querySelector('[data-tour-go]')?.setAttribute('aria-expanded', String(nth === chapter))
     }
 
     this.#clock?.cancel()
 
     if (!this.#data) return
     this.#film = filmOf(chapter, this.#data, this.#look)
+    const duration = this.#film.lasts * 1000
 
-    const clock = this.#parts[chapter]
-      ?.querySelector('[data-tour-bar] > *')
-      ?.animate(
-        { translate: [STAGE.matches ? '0 -101%' : '-101% 0', '0 0'] },
-        { duration: this.#film.lasts * 1000, fill: 'both' },
-      )
+    const clock = this.#bar?.animate({ translate: [this.#filled(0), this.#filled(1)] }, { duration, fill: 'both' })
 
     if (!clock) return
     clock.onfinish = this.#ended
     clock.pause()
-
-    if (reducedMotion()) clock.currentTime = this.#film.lasts * 1000
+    clock.currentTime = reducedMotion() ? duration : Math.min(at * 1000, duration - 1)
     this.#clock = clock
     this.#run()
+  }
+
+  #meet() {
+    for (const name of this.#cast.keys()) this.#pictureOf(name)
   }
 
   #cross(middle: boolean) {
@@ -283,7 +309,7 @@ class FeatureTour extends HTMLElement {
 
     if (!camera || !body) return
     const { width, height } = getComputedStyle(camera)
-    const says = this.#all('[data-tour-say]').map((say) => say.scrollHeight)
+    const says = this.#all('[data-tour-say] > div').map((say) => say.offsetHeight)
 
     this.#one('[data-tour-list]')?.style.setProperty('--say', `${Math.max(...says)}px`)
     this.#room = {
@@ -301,13 +327,22 @@ class FeatureTour extends HTMLElement {
 
     if (!shot || !data || !room) return
     const look = this.#look
+    const turned = this.#changed('tab', shot.tab)
 
+    if (turned) this.#melt()
     this.#wear(shot)
     this.#front(shot.tab)
-    this.#print(shot, data, look)
+    this.#print(linesOf(data, shot, look), turned)
     this.#picture(shot, thumbOf(data, shot, look))
     this.#aim(shot, room, look.near)
-    this.#press(shot)
+  }
+
+  #melt() {
+    const frame = this.#one('[data-tour-frame]')
+
+    frame?.toggleAttribute('data-turning', true)
+    window.clearTimeout(this.#melting)
+    this.#melting = window.setTimeout(() => frame?.toggleAttribute('data-turning', false), BREATH_MS)
   }
 
   #wear({ worn, away }: Shot) {
@@ -334,11 +369,19 @@ class FeatureTour extends HTMLElement {
     if (tab && !tab.checked) tab.checked = true
   }
 
-  #print(shot: Shot, data: TourData, look: Look) {
-    for (const [row, line] of linesOf(data, shot, look).entries()) {
-      const markup = html(<TourLine line={line} />)
+  #print(lines: readonly Line[], turned: boolean) {
+    for (const [row, line] of lines.entries()) {
+      const [node, markup] = [this.#rows[row] ?? null, html(<TourLine line={line} />)]
 
-      if (this.#changed(`row ${row}`, markup)) fill(this.#rows[row] ?? null, markup)
+      if (!this.#changed(`row ${row}`, markup)) continue
+
+      if (!turned) fill(node, markup)
+      else if (node?.textContent?.trim()) morph(node, markup)
+      else {
+        fill(node, markup)
+
+        if (!reducedMotion()) node?.animate({ opacity: [0, 1] }, { duration: MELT_MS, easing: EASE })
+      }
     }
   }
 
@@ -386,15 +429,6 @@ class FeatureTour extends HTMLElement {
     return picture
   }
 
-  #gather() {
-    const data = this.#data
-
-    if (!data) return
-
-    for (const at of [this.#chapter, this.#chapter + 1])
-      for (const { art, worn } of filmOf(at, data, this.#look).shots) if (art > 0) this.#pictureOf(worn)
-  }
-
   #aim(shot: Shot, room: Room, near: boolean) {
     const { x, y, scale, cut } = cameraOf(shot, room, near)
     const move = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${scale.toFixed(4)})`
@@ -409,20 +443,6 @@ class FeatureTour extends HTMLElement {
 
     if (shot.spot && this.#changed('spot', JSON.stringify(shot.spot)))
       for (const [side, cells] of Object.entries(shot.spot)) spot?.style.setProperty(`--${side}`, String(cells))
-  }
-
-  #press({ key, at }: Shot) {
-    const holder = this.#one('[data-tour-cap]')
-    const cap = holder?.firstElementChild ?? null
-
-    holder?.toggleAttribute('data-on', key !== null)
-
-    if (key === null || !this.#changed('pressed', `${this.#chapter} ${at}`)) return
-
-    if (this.#changed('cap', key) && cap) cap.textContent = key
-
-    if (!reducedMotion())
-      cap?.animate({ scale: [0.88, 1] }, { duration: 180, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' })
   }
 }
 

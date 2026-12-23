@@ -461,8 +461,7 @@ const cards: Card[] = [
           `
         ${cell('ShortcutKbd letter="k" (ctrl k off Apple’s platforms)', await ui.ShortcutKbd({ letter: 'k' }))}
         ${cell('on Apple’s platforms', await ui.Kbd({ children: '<span>⌘</span>k' }))}
-        ${cell('variant="bare" (the header’s search cell)', await ui.ShortcutKbd({ letter: 'K', variant: 'bare' }))}
-        ${cell('variant="cap" (the key the landing’s tour presses)', await ui.Kbd({ variant: 'cap', children: 'enter' }))}`,
+        ${cell('variant="bare" (the header’s search cell)', await ui.ShortcutKbd({ letter: 'K', variant: 'bare' }))}`,
           40,
         ),
       ),

@@ -41,53 +41,42 @@ export interface Look {
 export interface Chapter {
   title: string
   text: string
-  command: string
 }
 
 export const CHAPTERS: readonly Chapter[] = [
   {
     title: 'Pick a palette just by looking',
     text: 'Run ttheme and every palette shows on your tab as you move. No manual needed.',
-    command: 'ttheme',
   },
   {
     title: 'Put your favorite art behind your text',
     text: 'Find art of your character, cut it out and set how strongly it shows.',
-    command: 'ttheme',
   },
   {
     title: 'Keep your text easy to read',
     text: 'Every palette is checked, so it stays cute and still easy on your eyes.',
-    command: 'ttheme check',
   },
   {
     title: 'Give every tab its own palette',
     text: 'Open a new tab and a different character greets you.',
-    command: 'ttheme use',
   },
   {
     title: 'Set a palette for each project',
-    text: 'Pin a palette to a folder, a repository or an ssh host, and always know where you are.',
-    command: 'ttheme pin',
+    text: 'Pin a palette to a folder, a repository or an ssh host with `ttheme pin`, and always know where you are.',
   },
   {
     title: 'Switch setups with presets!',
     text: 'Keep one setup for work and one for home, and switch every tab at once.',
-    command: 'ttheme preset work',
   },
   {
     title: 'Share your palette',
     text: 'Send your palette to a friend as a link, pictures included.',
-    command: 'ttheme share',
   },
   {
     title: 'Open your own marketplace',
     text: 'Publish your palettes on GitHub, and any fan can add them with one command.',
-    command: 'ttheme marketplace add alice/ttheme-pastel',
   },
 ]
-
-export type Cap = '↑' | '→' | '←' | 'enter' | 's' | 'ctrl tab'
 
 interface Take {
   frame: string
@@ -99,7 +88,6 @@ interface Take {
   turn?: readonly [from: number, to: number]
   box?: string
   hub?: string
-  key?: Cap
   bare?: boolean
   away?: boolean
 }
@@ -143,7 +131,6 @@ function after(names: readonly string[], name: string): string[] {
 const listed = (palette: string, rests: number): Take => ({
   frame: `pv-${palette}`,
   worn: palette,
-  key: '↑',
   hub: LIST,
   bare: true,
   rests,
@@ -153,7 +140,6 @@ const tabbed = (palette: string, rests: number): Take => ({
   frame: `use-${palette}`,
   worn: palette,
   tab: palette,
-  key: 'ctrl tab',
   rests,
 })
 
@@ -169,10 +155,10 @@ function storyOf(home: string): readonly (readonly Take[])[] {
       listed(home, 1.6),
     ],
     [
-      { ...picture, turn: [0, 0], key: 'enter', rests: 1 },
-      { ...picture, turn: [0, 20], key: '→', rests: 0.5 },
-      { ...picture, turn: [20, 10], key: '←', rests: 0.7 },
-      { ...picture, frame: `saved-${home}`, key: 's', rests: 1.8 },
+      { ...picture, turn: [0, 0], rests: 1 },
+      { ...picture, turn: [0, 20], rests: 0.5 },
+      { ...picture, turn: [20, 10], rests: 0.7 },
+      { ...picture, frame: `saved-${home}`, rests: 1.8 },
     ],
     [{ frame: `check-${home}`, play: { from: '~ ❯ ttheme check' }, rests: 2.6 }],
     [
@@ -201,7 +187,7 @@ function storyOf(home: string): readonly (readonly Take[])[] {
     ],
     [
       { frame: 'share-how', play: { from: '~ ❯ ttheme share' }, rests: 1.1 },
-      { frame: `share-out-${home}`, play: { from: '◇ Palettes' }, key: 'enter', rests: 2.4 },
+      { frame: `share-out-${home}`, play: { from: '◇ Palettes' }, waits: 0.3, rests: 2.4 },
     ],
     [
       { frame: 'market', play: { from: '~ ❯ ttheme marketplace' }, rests: 1.6 },
@@ -230,7 +216,6 @@ export interface Shot {
   shell: boolean
   area: Area
   spot: Area | null
-  key: Cap | null
 }
 
 export interface Film {
@@ -343,36 +328,35 @@ const paceOf = (char: string, at: number) => STROKE * (char === ' ' ? 1.5 : 1) *
 interface Step {
   rows: number
   typed: number | null
-  key: Cap | null
   lasts: number
 }
 
-function* played(texts: readonly string[], { play, waits, key }: Take): Generator<Step> {
+function* played(texts: readonly string[], { play, waits = WAIT }: Take): Generator<Step> {
   if (!play) return
   const from = rowOf(texts, play.from)
   const to = play.to === undefined ? lastOf(texts) : rowOf(texts, play.to, from)
 
-  if (key) yield { rows: from, typed: null, key, lasts: ENTER }
+  if (promptOf(play.from) === 0) yield { rows: from, typed: null, lasts: waits }
 
   for (let row = from; row < to; row++) {
     const text = texts[row] ?? ''
     const prompt = promptOf(text)
 
     if (prompt === 0) {
-      if (text !== '') yield { rows: row + 1, typed: null, key: null, lasts: ROW }
+      if (text !== '') yield { rows: row + 1, typed: null, lasts: ROW }
       continue
     }
 
     if (prompt >= text.length) continue
-    yield { rows: row, typed: prompt, key: null, lasts: waits ?? WAIT }
+    yield { rows: row, typed: prompt, lasts: waits }
 
     for (let typed = prompt + 1; typed <= text.length; typed++)
-      yield { rows: row, typed, key: null, lasts: paceOf(text[typed - 1] ?? '', typed) }
+      yield { rows: row, typed, lasts: paceOf(text[typed - 1] ?? '', typed) }
 
-    yield { rows: row, typed: text.length, key: 'enter', lasts: ENTER }
+    yield { rows: row, typed: text.length, lasts: ENTER }
   }
 
-  yield { rows: to, typed: null, key: null, lasts: 0 }
+  yield { rows: to, typed: null, lasts: 0 }
 }
 
 export function filmOf(chapter: number, data: TourData, look: Look): Film {
@@ -380,7 +364,7 @@ export function filmOf(chapter: number, data: TourData, look: Look): Film {
   let at = 0
 
   for (const take of storyOf(look.home)[chapter] ?? []) {
-    const { frame, worn = look.home, tab = look.home, key = null, turn, bare = false, away = false } = take
+    const { frame, worn = look.home, tab = look.home, turn, bare = false, away = false } = take
     const texts = textsOf(frameOf(data, frame, look))
     const [area, spot] = areaOf(take, texts, look.near)
 
@@ -398,7 +382,6 @@ export function filmOf(chapter: number, data: TourData, look: Look): Film {
         shell: take.box === undefined && take.hub === undefined,
         area,
         spot,
-        key,
         ...one,
       })
       at += lasts
@@ -416,6 +399,14 @@ export function filmOf(chapter: number, data: TourData, look: Look): Film {
   }
 
   return { shots: shots.filter((shot, nth) => shots[nth + 1]?.at !== shot.at), lasts: at }
+}
+
+export function momentAt({ shots, lasts }: Film, share: number, home: string): number {
+  const at = share * lasts
+  const nth = shots.findLastIndex((shot) => shot.at <= at)
+  const own = shots.findIndex((shot, one) => one >= nth && shot.worn === home && shot.tab === home)
+
+  return own === nth ? at : (shots[own]?.at ?? 0)
 }
 
 const CURSOR = runOf(' ', 'c')

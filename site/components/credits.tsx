@@ -24,7 +24,7 @@ function StickerLink({ href, children }: PropsWithChildren<{ href: string }>) {
 
 export function Credits({ facts }: { facts: Facts }) {
   return (
-    <div class="ground flex min-h-dvh flex-col">
+    <div class="flex min-h-dvh flex-col">
       <SiteHeader current="" facts={facts} />
       <main
         id="content"

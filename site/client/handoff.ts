@@ -3,10 +3,6 @@ import { reducedMotion } from './dom'
 import { depart, moveTo } from './page-move'
 import { arrive, worn } from './wear'
 
-const PRESS_MS = 1000
-
-let press: { x: number; y: number; at: number } | null = null
-
 function drop(at: number) {
   try {
     const kept: unknown = JSON.parse(sessionStorage.getItem(HANDOFF_KEY) ?? 'null')
@@ -48,7 +44,6 @@ function leave(event: NavigateEvent) {
     }
 
     const at = Date.now()
-    const point = press && performance.now() - press.at < PRESS_MS ? [press.x, press.y] : null
     const light = document.documentElement.dataset.mode === 'light'
     sessionStorage.setItem(
       HANDOFF_KEY,
@@ -58,7 +53,6 @@ function leave(event: NavigateEvent) {
         t: event.navigationType,
         v: vars,
         l: light,
-        p: point,
         x: gutter(),
         b: barred(),
         g: document.querySelector<HTMLElement>('nav-notch')?.dataset.at ?? null,
@@ -84,14 +78,6 @@ function swap(event: PageSwapEvent) {
   viewTransition.ready.catch(() => {})
   viewTransition.skipTransition()
 }
-
-window.addEventListener(
-  'pointerdown',
-  (event) => {
-    press = { x: event.clientX, y: event.clientY, at: performance.now() }
-  },
-  { capture: true, passive: true },
-)
 
 if ('navigation' in window) window.navigation.addEventListener('navigate', leave)
 

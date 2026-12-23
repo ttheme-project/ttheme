@@ -1,6 +1,5 @@
 import type { PropsWithChildren } from '@kitajs/html'
 import assets from '@/assets.json' with { type: 'json' }
-import { FacetGround } from '@/components/facet-ground'
 import { ScrollBar } from '@/components/ui/scroll-area'
 import { fallback } from '@/lib/builtin'
 import { CARD_HEIGHT, CARD_WIDTH } from '@/lib/card'
@@ -54,7 +53,6 @@ export interface Page {
   module?: string
   preload?: Preload
   wear?: Theme
-  flat?: boolean
 }
 
 export interface Preload {
@@ -79,7 +77,6 @@ function Document({
   module,
   preload,
   wear = fallback,
-  flat = false,
   children,
 }: PropsWithChildren<{
   title: string
@@ -93,7 +90,6 @@ function Document({
   module?: string
   preload?: Preload
   wear?: Theme
-  flat?: boolean
 }>) {
   return (
     <html lang="en" data-mode="dark" data-setting="system" style={rootStyle(wear)}>
@@ -182,7 +178,6 @@ function Document({
           Skip to content
         </a>
         <route-progress role="progressbar" aria-label="loading" />
-        {flat ? null : <FacetGround />}
         {children}
         <p data-announce role="status" class="sr-only" />
         <ScrollBar page />
@@ -193,22 +188,7 @@ function Document({
 }
 
 export function page(
-  {
-    title,
-    description,
-    path,
-    image,
-    imageAlt,
-    robots,
-    ld,
-    status = 200,
-    cache,
-    head,
-    module,
-    preload,
-    wear,
-    flat,
-  }: Page,
+  { title, description, path, image, imageAlt, robots, ld, status = 200, cache, head, module, preload, wear }: Page,
   body: JSX.Element,
 ): Response {
   const text = `<!doctype html>${html(
@@ -224,7 +204,6 @@ export function page(
       module={module}
       preload={preload}
       wear={wear}
-      flat={flat}
     >
       {body}
     </Document>,

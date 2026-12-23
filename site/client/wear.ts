@@ -1,4 +1,3 @@
-import type { Point } from '@/lib/facets'
 import { type Mode, MODE_EVENT, type Setting } from '@/lib/mode'
 import { inMode, type Shade, type Theme } from '@/lib/themes'
 import {
@@ -7,9 +6,7 @@ import {
   OWN,
   SHOW_EVENT,
   type Shown,
-  SIGNS,
   SLOTS,
-  TONES,
   type Vars,
   WEAR_EVENT,
   WEAR_KEY,
@@ -202,11 +199,11 @@ function fade(slots: Vars) {
   requestAnimationFrame(step)
 }
 
-function wear(vars: Vars, light: boolean, origin: Point | null) {
-  const slots = withMarks(vars).filter(([name]) => SLOTS.includes(name) || TONES.includes(name) || MARKS.includes(name))
+function wear(vars: Vars, light: boolean) {
+  const slots = withMarks(vars).filter(([name]) => SLOTS.includes(name) || MARKS.includes(name))
 
   const parts = changes(slots) ? partsInSight() : null
-  document.dispatchEvent(new CustomEvent<Shown>(SHOW_EVENT, { detail: { vars, origin, instant: false } }))
+  document.dispatchEvent(new CustomEvent<Shown>(SHOW_EVENT, { detail: { vars, instant: false } }))
 
   if (parts) settling(parts)
 
@@ -217,24 +214,21 @@ function wear(vars: Vars, light: boolean, origin: Point | null) {
   if (parts) fade(slots)
 }
 
-export function show(theme: Theme, origin: Point | null = null) {
+export function show(theme: Theme) {
   const worn = inMode(theme, mode())
 
-  wear([...wearVars(worn), ...wearOwn(worn)], worn.mode === 'light', origin)
+  wear([...wearVars(worn), ...wearOwn(worn)], worn.mode === 'light')
 }
 
 export function worn(): Vars {
-  return [...SLOTS, ...SIGNS, ...MARKS].map((name): [string, string] => [name, slot(name)])
+  return [...SLOTS, LABEL, ...MARKS].map((name): [string, string] => [name, slot(name)])
 }
 
-function handed(text: string): { vars: Vars; light: boolean; origin: Point | null } | null {
+function handed(text: string): { vars: Vars; light: boolean } | null {
   try {
-    const { v, l, p } = JSON.parse(text) as { v: Vars; l: boolean; p: unknown }
+    const { v, l } = JSON.parse(text) as { v: Vars; l: boolean }
 
-    const origin =
-      Array.isArray(p) && typeof p[0] === 'number' && typeof p[1] === 'number' ? { x: p[0], y: p[1] } : null
-
-    return { vars: v, light: l, origin }
+    return { vars: v, light: l }
   } catch {
     return null
   }
@@ -250,11 +244,10 @@ export function arrive() {
   delete root.dataset.handoff
   const bound = new Map(fading?.goal)
   settle()
-  document.dispatchEvent(new CustomEvent<Shown>(SHOW_EVENT, { detail: { vars: worn(), origin: null, instant: true } }))
+  document.dispatchEvent(new CustomEvent<Shown>(SHOW_EVENT, { detail: { vars: worn(), instant: true } }))
   wear(
     own.vars.map(([name, value]) => [name, bound.get(name) ?? value]),
     own.light,
-    own.origin,
   )
 
   if (!fading) land()

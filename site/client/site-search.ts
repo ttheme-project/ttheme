@@ -219,7 +219,7 @@ class SiteSearch extends HTMLElement {
     this.#lit = shelf
 
     if (shelf && theme) cardOf(shelf)?.setAttribute('style', tileLook(theme))
-    this.#tryLater(theme, lit)
+    this.#tryLater(theme)
   }
 
   #picked = (event: CustomEvent<ValueChange>) => {
@@ -362,7 +362,7 @@ class SiteSearch extends HTMLElement {
     this.#foot()
   }
 
-  #tryLater(theme: Theme | null, lit: HTMLElement | null) {
+  #tryLater(theme: Theme | null) {
     window.clearTimeout(this.#trying)
 
     if (!this.#isOpen()) return
@@ -373,14 +373,12 @@ class SiteSearch extends HTMLElement {
       return
     }
 
-    this.#trying = window.setTimeout(() => this.#tryOn(theme, lit), TRY_MS)
+    this.#trying = window.setTimeout(() => this.#tryOn(theme), TRY_MS)
   }
 
-  #tryOn(theme: Theme, lit: HTMLElement | null) {
+  #tryOn(theme: Theme) {
     if (!this.#isOpen() || current() === theme.name) return
-    const spot = lit?.getBoundingClientRect()
-
-    wearShow(theme, spot ? { x: spot.left + spot.width / 2, y: spot.top + spot.height / 2 } : null)
+    wearShow(theme)
     this.#foot()
   }
 
@@ -522,7 +520,7 @@ class SiteSearch extends HTMLElement {
     if (this.#lit && !next.has(this.#lit)) this.#lit = null
     const lit = list.querySelector<HTMLElement>('[data-highlighted]')
 
-    if (lit) this.#tryLater(this.#themed(lit.dataset.value), lit)
+    if (lit) this.#tryLater(this.#themed(lit.dataset.value))
   }
 
   #shelf(list: Element, shelf: WorkShelf, view: SearchView): HTMLElement {

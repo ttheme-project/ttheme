@@ -1,7 +1,6 @@
-import type { Point } from '@/lib/facets'
 import { type Mode, MODE_KEY } from '@/lib/mode'
 import { json } from '@/lib/render'
-import { faceOf, inMode, pair, type Shade, shades, type Theme } from '@/lib/themes'
+import { inMode, pair, type Shade, shades, type Theme } from '@/lib/themes'
 import { marksOf, tileSvg } from '../../src/core/mark.ts'
 
 export const WEAR_KEY = 'ttheme-site-wear'
@@ -83,17 +82,13 @@ export function leadScript(cast: readonly Theme[]): string {
 
 export const SLOTS = ['--bg', '--fg', '--cu', '--se', ...Array.from({ length: 16 }, (_, index) => `--a${index}`)]
 
-export const TONES = ['--sg0', '--sg1', '--sg2']
-
 export const LABEL = '--wear-name'
-
-export const SIGNS = [LABEL, ...TONES]
 
 export const OWN = ['--palette-name', '--palette-work', '--palette-em']
 
 export type Vars = [string, string][]
 
-export type Shown = { vars: Vars; origin: Point | null; instant: boolean }
+export type Shown = { vars: Vars; instant: boolean }
 
 function named(names: string[], values: string[]): Vars {
   return values.map((value, index): [string, string] => [names[index] as string, value])
@@ -107,12 +102,8 @@ function wearSlots(theme: Theme): Vars {
   return named(SLOTS, slotsOf(theme))
 }
 
-function wearSigns(theme: Theme): Vars {
-  return named(SIGNS, [JSON.stringify(theme.name), ...faceOf(theme)])
-}
-
 export function wearVars(theme: Theme): Vars {
-  return [...wearSlots(theme), ...wearSigns(theme)]
+  return [...wearSlots(theme), [LABEL, JSON.stringify(theme.name)]]
 }
 
 export function withMarks(vars: Vars): Vars {

@@ -1,10 +1,7 @@
 source "$TTHEME_CODE/adapters/_bg.zsh"
 
-zmodload -F zsh/files b:zf_rm b:zf_mkdir 2>/dev/null
-
-__tt_kept TTHEME_KONSOLE_PROFILE TTHEME_KONSOLE_SHOWN TTHEME_KONSOLE_NAME TTHEME_KONSOLE_OWN
-typeset -g TTHEME_KONSOLE_VIEW="" TTHEME_KONSOLE_VIEWED=""
-typeset -gi TTHEME_KONSOLE_VIEWS=0 TTHEME_KONSOLE_LINKS=-1 TTHEME_KONSOLE_BUS=0
+__tt_kept TTHEME_KONSOLE_PROFILE TTHEME_KONSOLE_SHOWN TTHEME_KONSOLE_NAME
+typeset -gi TTHEME_KONSOLE_LINKS=-1
 
 __tt_konsole_wired() { (( ${TTHEME_TERMINALS[(Ie)konsole]} )) }
 
@@ -20,17 +17,8 @@ __tt_konsole_colors() {
 }
 
 __tt_scheme() {
-  local -a p=(${=TTHEME_PALETTE[${1%:*}]})
-  if (( TTHEME_KONSOLE_BUS )); then
-    __tt_konsole_colors "${TTHEME_PALETTE[${1%:*}]}"
-    REPLY="Profile=ttheme: $1;$REPLY"
-    return 0
-  fi
-  local -A v=(${=TTHEME_KONSOLE_SCHEMES})
-  local stem=${${1//@/--}//\//--}
-  REPLY=ttheme-$stem
-  [[ -n $v[$stem] && -r ${XDG_DATA_HOME:-$HOME/.local/share}/konsole/$REPLY.$v[$stem].colorscheme ]] && REPLY+=.$v[$stem]
-  REPLY="ColorScheme=$REPLY;UseCustomCursorColor=true;customCursorColor=$p[3]"
+  __tt_konsole_colors "${TTHEME_PALETTE[${1%:*}]}"
+  REPLY="Profile=ttheme: $1;$REPLY"
 }
 
 __tt_konsole_ini() {
@@ -46,30 +34,6 @@ __tt_konsole_ini() {
     fi
   done
   return 1
-}
-
-__tt_konsole_own() {
-  local file scheme="" use="" cursor="" found dir REPLY
-  local -i depth=0
-  __tt_konsole_ini ${XDG_CONFIG_HOME:-$HOME/.config}/konsolerc 'Desktop Entry' DefaultProfile && file=$REPLY
-  while (( depth++ < 8 )) && [[ -n $file && $file != FALLBACK/ ]]; do
-    found=""
-    for dir in ${XDG_DATA_HOME:-$HOME/.local/share} ${(s.:.)${XDG_DATA_DIRS:-/usr/local/share:/usr/share}}; do
-      [[ -r $dir/konsole/${file%.profile}.profile ]] && { found=$dir/konsole/${file%.profile}.profile; break }
-    done
-    [[ -n $found ]] || break
-    [[ -z $scheme ]] && __tt_konsole_ini $found Appearance ColorScheme && scheme=$REPLY
-    [[ -z $use ]] && __tt_konsole_ini $found 'Cursor Options' UseCustomCursorColor && use=$REPLY
-    [[ -z $cursor ]] && __tt_konsole_ini $found 'Cursor Options' CustomCursorColor && cursor=$REPLY
-    file=""
-    __tt_konsole_ini $found General Parent && file=$REPLY
-  done
-  TTHEME_KONSOLE_OWN="ColorScheme=${scheme:-Breeze};UseCustomCursorColor=false"
-  if [[ $use == true && $cursor == <0-255>,<0-255>,<0-255>(|,*) ]]; then
-    local -a c=(${(s:,:)cursor})
-    printf -v REPLY '#%02x%02x%02x' $c[1] $c[2] $c[3]
-    TTHEME_KONSOLE_OWN="ColorScheme=${scheme:-Breeze};UseCustomCursorColor=true;customCursorColor=$REPLY"
-  fi
 }
 
 __tt_links() {
@@ -99,24 +63,17 @@ __tt_konsole_links() {
 
 __tt_konsole_new() {
   if ! __tt_konsole_wired; then
-    if (( TTHEME_KONSOLE_BUS )); then
-      REPLY=Profile=
-      return 0
-    fi
-    [[ -n $TTHEME_KONSOLE_OWN ]] || __tt_konsole_own
-    REPLY=$TTHEME_KONSOLE_OWN
+    REPLY=Profile=
   elif [[ -n $TTHEME_STARTUP && -n ${TTHEME_PALETTE[$TTHEME_STARTUP]} ]]; then
     __tt_scheme $TTHEME_STARTUP
-  elif (( TTHEME_KONSOLE_BUS )); then
-    REPLY='Profile=ttheme: own'
   else
-    REPLY=$TTHEME_KONSOLE_BASE
+    REPLY='Profile=ttheme: own'
   fi
 }
 
 __tt_konsole_profile() {
   local name=$1 out
-  (( TTHEME_KONSOLE_BUS && ! TTHEME_TMUX && $+commands[dbus-send] )) &&
+  (( ! TTHEME_TMUX && $+commands[dbus-send] )) &&
     [[ -n $KONSOLE_DBUS_SERVICE && $KONSOLE_DBUS_SESSION == /Sessions/<-> ]] || return 1
   local -a bus=(dbus-send --session --print-reply --reply-timeout=1000 --dest=$KONSOLE_DBUS_SERVICE $KONSOLE_DBUS_SESSION)
   if [[ -z $name ]]; then
@@ -132,70 +89,19 @@ __tt_konsole_profile() {
 
 __tt_konsole_show() {
   [[ $3 != force && $1 == "$TTHEME_KONSOLE_SHOWN" ]] && return 0
-  local REPLY=$1 out="" part shown=$1
-  if (( TTHEME_KONSOLE_BUS )); then
-    for part in "${(@s:;:)1}"; do
-      case $part in
-        Profile=*)
-          [[ $3 != force && ${part#*=} == "$TTHEME_KONSOLE_PROFILE" ]] || __tt_konsole_profile "${part#*=}" || shown=""
-          ;;
-        Background=\#??????) out+=$'\e]11;'${part#*=}$'\e\\' ;;
-        Foreground=\#??????) out+=$'\e]10;'${part#*=}$'\e\\' ;;
-        CustomCursorColor=\#??????) out+=$'\e]50;'$part$'\a' ;;
-      esac
-    done
-    [[ -z $out ]] || __tt_out "$out"
-  else
-    __tt_out $'\e]50;'$REPLY$'\a'
-  fi
-  TTHEME_KONSOLE_SHOWN=$shown TTHEME_KONSOLE_NAME=$2
-}
-
-__tt_konsole_rgb() { REPLY="$(( 16#${1:1:2} )),$(( 16#${1:3:2} )),$(( 16#${1:5:2} ))" }
-
-__tt_konsole_faint() {
-  REPLY="$(( (16#${1:1:2} + 16#${2:1:2} + 1) / 2 )),$(( (16#${1:3:2} + 16#${2:3:2} + 1) / 2 )),$(( (16#${1:5:2} + 16#${2:5:2} + 1) / 2 ))"
-}
-
-__tt_konsole_view() {
-  local -a p=(${=1}) lines
-  local dir=${XDG_DATA_HOME:-$HOME/.local/share}/konsole name=$2 REPLY
-  local -i i
-  (( ${#p} >= 20 )) && [[ $p[1] == \#?????? ]] || return 1
-  if (( TTHEME_KONSOLE_BUS )); then
-    __tt_konsole_colors "$1"
-    reply=("$REPLY")
-    return 0
-  fi
-  __tt_konsole_rgb $p[1]
-  lines=('[Background]' "Color=$REPLY" '' '[BackgroundFaint]' "Color=$REPLY" '' '[BackgroundIntense]' "Color=$REPLY" '')
-  for (( i = 0; i < 8; i++ )); do
-    __tt_konsole_rgb $p[i+5]
-    lines+=("[Color$i]" "Color=$REPLY" '')
-    __tt_konsole_faint $p[i+5] $p[1]
-    lines+=("[Color${i}Faint]" "Color=$REPLY" '')
-    __tt_konsole_rgb $p[i+13]
-    lines+=("[Color${i}Intense]" "Color=$REPLY" '')
+  local out="" part shown=$1
+  for part in "${(@s:;:)1}"; do
+    case $part in
+      Profile=*)
+        [[ $3 != force && ${part#*=} == "$TTHEME_KONSOLE_PROFILE" ]] || __tt_konsole_profile "${part#*=}" || shown=""
+        ;;
+      Background=\#??????) out+=$'\e]11;'${part#*=}$'\e\\' ;;
+      Foreground=\#??????) out+=$'\e]10;'${part#*=}$'\e\\' ;;
+      CustomCursorColor=\#??????) out+=$'\e]50;'$part$'\a' ;;
+    esac
   done
-  __tt_konsole_rgb $p[2]
-  lines+=('[Foreground]' "Color=$REPLY" '')
-  __tt_konsole_faint $p[2] $p[1]
-  lines+=('[ForegroundFaint]' "Color=$REPLY" '')
-  __tt_konsole_rgb $p[2]
-  lines+=('[ForegroundIntense]' "Color=$REPLY" '' '[General]' 'Blur=false' 'ColorRandomization=false' "Description=ttheme: $name" 'Opacity=1' 'Wallpaper=' '')
-  [[ -d $dir ]] || zf_mkdir -p $dir 2>/dev/null || return 1
-  name=ttheme-view.$$.$(( ++TTHEME_KONSOLE_VIEWS ))
-  __tt_put $dir/$name.colorscheme "${lines[@]}" || return 1
-  [[ -z $TTHEME_KONSOLE_VIEWED ]] || zf_rm -f -- $TTHEME_KONSOLE_VIEWED 2>/dev/null
-  TTHEME_KONSOLE_VIEWED=$TTHEME_KONSOLE_VIEW TTHEME_KONSOLE_VIEW=$dir/$name.colorscheme
-  reply=("ColorScheme=$name;UseCustomCursorColor=true;customCursorColor=$p[3]")
-}
-
-__tt_konsole_bye() {
-  emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
-  [[ -z $TTHEME_KONSOLE_VIEW ]] || zf_rm -f -- $TTHEME_KONSOLE_VIEW 2>/dev/null
-  [[ -z $TTHEME_KONSOLE_VIEWED ]] || zf_rm -f -- $TTHEME_KONSOLE_VIEWED 2>/dev/null
-  return 0
+  [[ -z $out ]] || __tt_out "$out"
+  TTHEME_KONSOLE_SHOWN=$shown TTHEME_KONSOLE_NAME=$2
 }
 
 __tt_cli_env() {
@@ -205,7 +111,7 @@ __tt_cli_env() {
 }
 
 __tt_osc_apply() {
-  local -a p=(${=1}) reply
+  local -a p=(${=1})
   (( ${#p} >= 20 )) || return 1
   local REPLY
   __tt_look_of "$1"
@@ -213,8 +119,9 @@ __tt_osc_apply() {
     local name=$REPLY
     __tt_scheme $name
     __tt_konsole_show "${REPLY#Profile=*;}" $name force
-  elif __tt_konsole_view "$1" "$REPLY"; then
-    __tt_konsole_show "$reply[1]" "" force
+  elif [[ $p[1] == \#?????? ]]; then
+    __tt_konsole_colors "$1"
+    __tt_konsole_show "$REPLY" "" force
   else
     if [[ $p[1] == - ]]; then
       __tt_out $'\e]10;'$p[2]$'\e\\'
@@ -257,7 +164,7 @@ __tt_reloaded() {
 }
 
 __tt_shown() {
-  (( TTHEME_KONSOLE_BUS )) && __tt_known "$1" && __tt_konsole_wired || return 1
+  __tt_known "$1" && __tt_konsole_wired || return 1
   [[ $TTHEME_KONSOLE_PROFILE == "ttheme: $1" ]] || __tt_konsole_profile "ttheme: $1"
   return 1
 }
@@ -292,15 +199,7 @@ __tt_bg_crop() {
 () {
   emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
   local REPLY
-  (( $+functions[__tt_since] )) && __tt_since konsole bus && TTHEME_KONSOLE_BUS=1
-  [[ -o interactive ]] || return 0
-  autoload -Uz add-zsh-hook
-  add-zsh-hook zshexit __tt_konsole_bye
-  [[ -t 1 && -z $TTHEME_PAINTED && -z $TMUX && -n $TTHEME_STARTUP && -n ${TTHEME_PALETTE[$TTHEME_STARTUP]} ]] && __tt_konsole_wired || return 0
+  [[ -o interactive && -t 1 && -z $TTHEME_PAINTED && -z $TMUX && -n $TTHEME_STARTUP && -n ${TTHEME_PALETTE[$TTHEME_STARTUP]} ]] && __tt_konsole_wired || return 0
   __tt_scheme $TTHEME_STARTUP
-  if (( TTHEME_KONSOLE_BUS )); then
-    TTHEME_KONSOLE_SHOWN=$REPLY TTHEME_KONSOLE_NAME=$TTHEME_STARTUP TTHEME_KONSOLE_PROFILE="ttheme: $TTHEME_STARTUP"
-  else
-    __tt_konsole_show "$REPLY" $TTHEME_STARTUP force
-  fi
+  TTHEME_KONSOLE_SHOWN=$REPLY TTHEME_KONSOLE_NAME=$TTHEME_STARTUP TTHEME_KONSOLE_PROFILE="ttheme: $TTHEME_STARTUP"
 }

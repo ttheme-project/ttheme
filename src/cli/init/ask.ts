@@ -42,15 +42,14 @@ export function offered(paths: InitPaths, host: Host): Wired[] {
 export async function askTerminals(
   detected: Terminal,
   preselected: Wired[],
-  paths: InitPaths,
-  host: Host,
+  choices: readonly Wired[],
 ): Promise<Wired[]> {
   const own = tabsOnlyName(detected)
 
   return accepted(
     await p.multiselect({
       message: msg.wireWhich(own),
-      options: offered(paths, host).map((t) => ({
+      options: choices.map((t) => ({
         value: t,
         label: terminalName(t),
         hint: t === detected ? msg.detectedHint() : undefined,

@@ -22,7 +22,7 @@ typeset -gA IDENTITY=(
   iterm2 'ITERM_SESSION_ID=w0t0p0:x TERM_PROGRAM=iTerm.app'
   alacritty 'ALACRITTY_WINDOW_ID=1'
   windows-terminal 'WT_SESSION=x'
-  konsole 'KONSOLE_VERSION=230805'
+  konsole 'KONSOLE_VERSION=260803'
   terminal-app 'TERM_PROGRAM=Apple_Terminal'
   warp 'TERM_PROGRAM=WarpTerminal'
   rio 'TERM_PROGRAM=rio'
@@ -56,7 +56,7 @@ home() {
     cp -R $src/ttheme.zsh $src/preview.zsh(N) $src/layer(N) $src/preview(N) $src/adapters $tt/
   fi
   cp $ROOT/dist/shell/palettes.zsh $ROOT/dist/shell/start.zsh $sh/
-  setting $h 'typeset -ga TTHEME_TERMINALS=(konsole warp)' "typeset -g TTHEME_KONSOLE_BASE='ColorScheme=Breeze;UseCustomCursorColor=false'" 'typeset -g TTHEME_STARTUP=ttheme-project@ttheme/lucky-star/izumi-konata'
+  setting $h 'typeset -ga TTHEME_TERMINALS=(konsole warp)' 'typeset -g TTHEME_STARTUP=ttheme-project@ttheme/lucky-star/izumi-konata'
   mkdir -p $h/.warp/themes $h/.config/warp-terminal $h/.local/share/warp-terminal/themes
   print -rl -- '[appearance.themes]' 'theme = "dark"' | tee $h/.warp/settings.toml > $h/.config/warp-terminal/settings.toml
   ( source $sh/palettes.zsh

@@ -1,12 +1,11 @@
 __tt_keep() {
-  local note was="$TTHEME_STARTUP ${TTHEME_PALETTE[$TTHEME_STARTUP]}" followed=""
+  local note was="$TTHEME_STARTUP ${TTHEME_PALETTE[$TTHEME_STARTUP]}"
   note=$(__tt_cli default "$1") || return 1
   [[ -r $TTHEME_HOME/shell/start.zsh ]] && __tt_palettes_load && __tt_reloaded
   __tt_hold "$was"
-  __tt_follow "$was" && followed=1 && [[ -n $TTHEME_PAINTED ]] && __tt_reloaded
+  __tt_follow "$was" && [[ -n $TTHEME_PAINTED ]] && __tt_reloaded
   __tt_worn_shown $2
   __tt_reload
-  [[ -z $followed ]] || __tt_followed
   if __tt_color; then
     printf "${TTHEME_SGR[dim]}%s${TTHEME_SGR[reset]}\n" "${(@f)note}"
   else
@@ -148,7 +147,7 @@ __tt_installs() {
 
 __tt_installs_done() {
   [[ -r $TTHEME_HOME/shell/start.zsh ]] || return 0
-  local was=$TTHEME_PALETTES_AT followed=""
+  local was=$TTHEME_PALETTES_AT
   local -a reply
   __tt_specs_named
   if __tt_palettes_load && [[ $TTHEME_PALETTES_AT != "$was" ]]; then
@@ -157,10 +156,9 @@ __tt_installs_done() {
   fi
   [[ "$TTHEME_STARTUP ${TTHEME_PALETTE[$TTHEME_STARTUP]}" == "$1" ]] && return 0
   __tt_hold "$1"
-  __tt_follow "$1" && followed=1 && [[ -n $TTHEME_PAINTED ]] && __tt_reloaded
+  __tt_follow "$1" && [[ -n $TTHEME_PAINTED ]] && __tt_reloaded
   __tt_worn_shown
   __tt_reload
-  [[ -z $followed ]] || __tt_followed
   return 0
 }
 

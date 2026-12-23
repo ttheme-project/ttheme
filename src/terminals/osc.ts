@@ -149,10 +149,6 @@ export function restoreOsc(
   return `${colors}${text}`
 }
 
-export function schemeOsc(scheme: string, cursor: string): string {
-  return `\x1b]50;ColorScheme=${scheme};UseCustomCursorColor=true;customCursorColor=${cursor}\x07`
-}
-
 export function colorQuery(codes: readonly string[] = SLOT_CODES, end = '\x1b[5n'): string {
   return `${codes.map((code) => `\x1b]${code};?\x1b\\`).join('')}${end}`
 }

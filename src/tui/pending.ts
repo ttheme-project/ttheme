@@ -1,6 +1,6 @@
 import type { SIGNALS } from '../core/cancelled.ts'
 import { colorless } from '../terminals/osc.ts'
-import { barFor } from '../terminals/progress.ts'
+import { progressBar } from '../terminals/progress.ts'
 import { fit } from './ansi.ts'
 import { BEAT } from './screen.ts'
 import { close, open, SPINNER } from './style.ts'
@@ -68,7 +68,7 @@ export async function pending(text = ''): Promise<Pending> {
   }
 
   const [dim, undim] = colorless() ? ['', ''] : [open('dim'), close('dim')]
-  const bar = await barFor()
+  const bar = progressBar()
   let beat = 0
   let shown = false
   let ticker: NodeJS.Timeout | undefined

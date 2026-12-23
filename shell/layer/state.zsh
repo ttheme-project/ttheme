@@ -19,23 +19,6 @@ __tt_behind() {
   [[ -n $REPLY && $REPLY != $TTHEME_LAYER ]]
 }
 
-__tt_at_least() {
-  emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
-  local part
-  local -a have want=(${(s:.:)2})
-  local -i at
-  for part in "${(@s:.:)${1//-/.}}"; do
-    [[ $part == <-> ]] || break
-    have+=($part)
-  done
-  (( $#have )) || return 1
-  for (( at = 1; at <= $#want; at++ )); do
-    (( ${have[at]:-0} == want[at] )) && continue
-    (( ${have[at]:-0} > want[at] ))
-    return
-  done
-}
-
 __tt_kept() {
   emulate -L zsh ${=${options[xtrace]:#off}:+-o xtrace}
   local flag="" n
@@ -244,7 +227,7 @@ __tt_fresh() {
   if [[ $at[1] != "$TTHEME_PALETTES_AT" ]]; then
     __tt_specs_named
     named=($reply)
-    __tt_palettes_load && { __tt_reconfig; __tt_respec $named; __tt_follow "$start" && { __tt_sync; __tt_followed }; __tt_reloaded ${${1:-behind}:#woke}; [[ -z $held ]] || __tt_hold "$start" }
+    __tt_palettes_load && { __tt_reconfig; __tt_respec $named; __tt_follow "$start" && __tt_sync; __tt_reloaded ${${1:-behind}:#woke}; [[ -z $held ]] || __tt_hold "$start" }
     [[ -n $was && -z $TTHEME_STARTUP && -n $TTHEME_SPEC ]] && __tt_active && __tt_off_here
     TTHEME_APPEARANCE_AT=
   fi
@@ -333,10 +316,10 @@ __tt_hold() {
 }
 
 __tt_gone() {
-  local bg=${TTHEME_SPEC%% *} hook
+  local hook
   TTHEME_SPEC=
   __tt_reload
-  __tt_reset_reloaded $bg
+  __tt_osc_reset
   __tt_bye
   for hook in $TTHEME_HOOKS; do
     add-zsh-hook -d ${hook%%:*} ${hook#*:}
@@ -347,11 +330,10 @@ __tt_gone() {
 }
 
 __tt_off_here() {
-  local bg=${TTHEME_SPEC%% *}
   TTHEME_SPEC=
   if __tt_shown "" $1 || [[ $1 == force ]]; then
     __tt_reload
   fi
   __tt_unshown force
-  __tt_reset_reloaded $bg
+  __tt_osc_reset
 }

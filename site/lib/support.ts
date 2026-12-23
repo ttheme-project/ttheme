@@ -63,17 +63,8 @@ export const SUPPORT_GROUPS: readonly SupportGroup[] = [
 
 export const SUPPORT_TOC: Heading[] = SUPPORT_GROUPS.map((group) => ({ depth: 2, id: group.id, text: group.title }))
 
-function sinceText(name: string, support: Support): string | undefined {
-  if (support.mark === '✗' || !support.from) return undefined
-
-  return support.mark === '✓' ? `Needs ${name} ${support.from} or later.` : `Limited since ${name} ${support.from}.`
-}
-
-export function noteOf(name: string, support: Support): string | undefined {
-  if (support.mark === '✗') return undefined
-  const note = [sinceText(name, support), support.note].filter((part) => part !== undefined).join(' ')
-
-  return note || undefined
+export function noteOf(support: Support): string | undefined {
+  return support.mark === '✗' ? undefined : support.note
 }
 
 export const SUPPORT_MARKS = (Object.keys(SUPPORT_LABELS) as Support['mark'][]).filter((mark) =>
@@ -82,19 +73,19 @@ export const SUPPORT_MARKS = (Object.keys(SUPPORT_LABELS) as Support['mark'][]).
   ),
 )
 
-function cellText(name: string, support: Support): string {
-  return [support.mark, noteOf(name, support)].filter((part) => part !== undefined).join(' ')
+function cellText(support: Support): string {
+  return [support.mark, noteOf(support)].filter((part) => part !== undefined).join(' ')
 }
 
 export function supportText(): string[] {
   return SUPPORT_GROUPS.flatMap((group) => [
     `## ${group.title}`,
     [
-      `| | ${group.features.map((feature) => feature.name).join(' | ')} |`,
-      `|---|${group.features.map(() => '---|').join('')}`,
+      `| | Needs | ${group.features.map((feature) => feature.name).join(' | ')} |`,
+      `|---|---|${group.features.map(() => '---|').join('')}`,
       ...group.terminals.map(
         (terminal) =>
-          `| ${terminal.name} | ${group.features.map((feature) => cellText(terminal.name, terminal.support[feature.id])).join(' | ')} |`,
+          `| ${terminal.name} | ${terminal.least} or later | ${group.features.map((feature) => cellText(terminal.support[feature.id])).join(' | ')} |`,
       ),
     ].join('\n'),
   ])

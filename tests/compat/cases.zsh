@@ -387,28 +387,7 @@ __cc_schemes() {
   print -rn -- iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4AWNwWOAAAAJEASFujDCPAAAAAElFTkSuQmCC | base64 -d > $green
   print -rn -- iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4AWNwcFgAAAHkASGcSLolAAAAAElFTkSuQmCC | base64 -d > $blue
   printf '\e[H\e[2J'
-  if (( TTHEME_KONSOLE_BUS )); then
-    __cc_profiled $dir $green $blue
-    return
-  fi
-  __cc_scheme $dir/ttheme-compat-a.colorscheme $green
-  printf '\e]50;ColorScheme=ttheme-compat-a\a'
-  __cc_seen scheme-picture '#40a040' '#a04040'
-  __cc_scheme $dir/ttheme-compat-a.colorscheme $blue
-  printf '\e]50;ColorScheme=ttheme-compat-a\a'
-  __cc_seen scheme-held '#40a040' '#4040a0'
-  __cc_scheme $dir/ttheme-compat-b.colorscheme $green
-  printf '\e]50;ColorScheme=ttheme-compat-b\a'
-  sleep 0.3
-  printf '\e]50;ColorScheme=ttheme-compat-a\a'
-  __cc_seen scheme-released '#4040a0' '#40a040'
-  __cc_scheme $dir/ttheme-compat-c.colorscheme $green
-  printf '\e]50;ColorScheme=ttheme-compat-c\a'
-  __cc_seen scheme-fresh '#40a040' '#4040a0'
-  (( $+functions[__tt_osc_reset] )) && __tt_osc_reset
-  sleep 0.3
-  rm -f $dir/ttheme-compat-*
-  printf '\e[H\e[2J'
+  __cc_profiled $dir $green $blue
 }
 
 __cc_profiles() {

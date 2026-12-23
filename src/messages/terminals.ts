@@ -1,3 +1,4 @@
+import { type Known, terminalName } from '../core/terminals.ts'
 import { row } from './row.ts'
 
 export interface Reload {
@@ -50,6 +51,12 @@ export function writeFile(file: string, what: string): string {
 
 export function leftAlone(file: string, why: string, fix?: string): string {
   return `${file} ${why}, ttheme left it alone${fix ? `; ${fix}` : ''}`
+}
+
+export function tooOld(terminal: Known, version: string, least: string): string {
+  const name = terminalName(terminal)
+
+  return `${name} ${version} is too old: ttheme needs ${name} ${least} or later`
 }
 
 export function ownColors(file: string, over: string): string {

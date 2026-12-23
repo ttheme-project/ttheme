@@ -175,6 +175,11 @@ export const alacritty: Wiring = {
   shelf: { from: 'themes', dir: themes },
   offered: () => true,
   present: (setup) => existsSync(join(setup.configHome, 'alacritty')),
+  version: (host) =>
+    ['alacritty', ...(host.platform === 'darwin' ? ['/Applications/Alacritty.app/Contents/MacOS/alacritty'] : [])]
+      .values()
+      .map((command) => /\d+\.\d+\.\d+/.exec(host.run(command, ['--version']) ?? '')?.[0])
+      .find((version) => version !== undefined),
   sync(ctx, out) {
     const theme = themeOf(ctx)
     const ahead = theme === undefined || existsSync(theme)

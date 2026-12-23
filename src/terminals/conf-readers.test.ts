@@ -145,3 +145,55 @@ test('the WezTerm view takes only a picture, whatever a program prints to the pa
   assert.equal(shell.status, 0, shell.stderr)
   assert.deepEqual(shell.stdout.trimEnd().split('\n'), ['taken', 'left', 'left'])
 })
+
+test(
+  'WezTerm is given the size of a tall contained picture, which its stable release stretches, and keeps its own for any other',
+  { skip: !LUA },
+  () => {
+    const dir = fixture()
+
+    const module = weztermModule({
+      path: join(dir, 'wezterm.lua'),
+      colors: dir,
+      backgrounds: dir,
+      mode: 'dark',
+      palettes: [],
+    })
+
+    const from = module.indexOf('local function px(')
+    const to = module.indexOf('local function layers(')
+
+    assert.ok(from >= 0 && to > from)
+
+    const png = (width: number, height: number) => {
+      const head = Buffer.alloc(24)
+      head.write('\x89PNG\r\n\x1a\n', 'latin1')
+      head.writeUInt32BE(width, 16)
+      head.writeUInt32BE(height, 20)
+
+      return head
+    }
+
+    writeFileSync(join(dir, 'tall.png'), png(400, 800))
+    writeFileSync(join(dir, 'wide.png'), png(800, 400))
+    writeFileSync(join(dir, 'other.jpg'), 'no size here')
+
+    const script = join(dir, 'contained.lua')
+
+    writeFileSync(
+      script,
+      `${module.slice(from, to)}\nfor _, path in ipairs(arg) do local w, h = contained(path, 1600, 1000) print(w and w .. '\\t' .. h or 'left') end\n`,
+    )
+
+    const shell = spawnSync(
+      'luajit',
+      [script, ...['tall.png', 'wide.png', 'other.jpg'].map((file) => join(dir, file))],
+      {
+        encoding: 'utf8',
+      },
+    )
+
+    assert.equal(shell.status, 0, shell.stderr)
+    assert.deepEqual(shell.stdout.trimEnd().split('\n'), ['500.00px\t1000.00px', 'left', 'left'])
+  },
+)

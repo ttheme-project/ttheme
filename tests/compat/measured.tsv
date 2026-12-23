@@ -11,14 +11,12 @@ expect	rio	0.5.32	2026-12-20	dcb398eeef+
 expect	tecolot	0.99.22	2026-12-20	e8e977d30b+
 expect	terminal-app	2.15	2026-12-20	dcb398eeef+
 expect	warp	0.2026.12.16.08.18.00	2026-12-20	745efd55bc+
-expect	wezterm	20261121-002403-ee6f3044	2026-12-20	745efd55bc+
-expect-konsole-old	konsole	konsole 22.12.3	2026-12-20	745efd55bc+
+expect	wezterm	20240203-110809-5046fc22	2026-12-23	4d4cf41134+
 expect-linux	alacritty	alacritty 0.17.0	2026-12-20	745efd55bc+
 expect-linux	contour	Contour Terminal Emulator 0.8.0.9335	2026-12-20	745efd55bc+
 expect-linux	foot	foot 1.28.0	2026-12-20	745efd55bc+
 expect-linux	ghostty	Ghostty 1.4.0-dev+0000000	2026-12-20	745efd55bc+
-expect-linux	ghostty-tip	Ghostty 1.4.1-HEAD+ac79985	2026-12-20	745efd55bc+
 expect-linux	kitty	kitty 0.51.1 created by Kovid Goyal	2026-12-20	745efd55bc+
 expect-linux	rio	rioterm 0.5.32	2026-12-20	745efd55bc+
 expect-linux	warp	0.2026.12.16.08.18.stable.00	2026-12-20	745efd55bc+
-expect-linux	wezterm	wezterm 20261218-131945-e832d45d	2026-12-20	745efd55bc+
+expect-linux	wezterm	wezterm 20240203-110809-5046fc22	2026-12-23	81d6bb5231+

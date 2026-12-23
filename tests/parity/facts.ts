@@ -247,16 +247,12 @@ export function readMeasured(file = MEASURES): Measured[] {
   })
 }
 
-const OWN_FILES = (term: string) => {
-  const id = term === 'ghostty-tip' ? 'ghostty' : term
-
-  return [
-    `shell/adapters/${id}.zsh`,
-    `src/terminals/${id}.ts`,
-    `src/terminals/${id}-*.ts`,
-    `src/terminals/emit/${id}.ts`,
-  ]
-}
+const OWN_FILES = (id: string) => [
+  `shell/adapters/${id}.zsh`,
+  `src/terminals/${id}.ts`,
+  `src/terminals/${id}-*.ts`,
+  `src/terminals/emit/${id}.ts`,
+]
 
 function git(...args: string[]) {
   try {

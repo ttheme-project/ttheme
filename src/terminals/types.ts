@@ -80,6 +80,7 @@ export interface Wiring {
   givesBack?(at: At): boolean
   offered(setup: Setup, host: Host): boolean
   present(setup: Setup): boolean
+  version?(host: Host): string | undefined
   installs?(setup: Setup): Partial<Installed>
   sync(ctx: Ctx, out: Out): void
   pictures?(ctx: Ctx, out: Out): void

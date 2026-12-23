@@ -21,6 +21,7 @@ import { WIRINGS } from '../terminals/index.ts'
 import { interactive } from '../tui/terminal.ts'
 import { InputError } from './answer.ts'
 import * as p from './ask.ts'
+import { outdatedTerminals } from './outdated.ts'
 import { launch } from './release.ts'
 import { commit, wiringNext, wiringNotes, wiringPlan } from './sync.ts'
 
@@ -51,6 +52,12 @@ export async function runWire(name: string): Promise<number> {
 
   if (!interactive()) {
     throw new Error(wireNeedsTerminal())
+  }
+
+  const old = (await outdatedTerminals(host)).get(id)
+
+  if (old) {
+    throw new Error(old)
   }
 
   const alone = { ...state, ...wiring.installs?.(setup), terminals: [id] }

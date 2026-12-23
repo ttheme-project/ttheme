@@ -4,7 +4,17 @@ import { arch, platform, release } from 'node:os'
 import pkg from '../../package.json' with { type: 'json' }
 import { SITES } from '../core/booru-sites.ts'
 import { undecided } from '../core/booru-terms.ts'
-import { asksVersion, detectTerminal, editorOf, isTerminal, type Terminal, versionOf } from '../core/terminals.ts'
+import {
+  asksVersion,
+  detectTerminal,
+  editorOf,
+  isKnown,
+  isTerminal,
+  leastOf,
+  outdated,
+  type Terminal,
+  versionOf,
+} from '../core/terminals.ts'
 import { selectIt } from '../messages/clip.ts'
 import {
   editorTerminal,
@@ -18,6 +28,7 @@ import {
   settingValue,
   terminalInHost,
   terminalLine,
+  terminalOutdated,
   terminalVersioned,
   unknownShell,
   unknownTerminal,
@@ -50,7 +61,13 @@ function named(terminal: Terminal, env: Env, reply?: string): string {
   const version = versionOf(terminal, env, reply)
   const host = hostOf(terminal, env)
 
-  return host ? terminalInHost(terminal, version, host) : terminalVersioned(terminal, version)
+  if (host) {
+    return terminalInHost(terminal, version, host)
+  }
+
+  const line = terminalVersioned(terminal, version)
+
+  return isKnown(terminal) && outdated(terminal, version) ? terminalOutdated(line, leastOf(terminal)) : line
 }
 
 function infoTerminal(env: Env): Terminal {

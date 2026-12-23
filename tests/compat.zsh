@@ -6,17 +6,15 @@ typeset -g ROOT=${${(%):-%x}:A:h:h}
 typeset -g SANDBOX=${${TMPDIR:-/tmp}%/}/ttheme-sandbox
 typeset -g OUT=${TTHEME_COMPAT_OUT:-${${TMPDIR:-/tmp}%/}/ttheme-compat}
 typeset -g EXPECT=$ROOT/tests/compat/expect.tsv
-[[ ${TTHEME_COMPAT_IMAGE-} == konsole-old ]] && EXPECT=$ROOT/tests/compat/expect-konsole-old.tsv
 typeset -g XVFB=${TTHEME_XVFB_DISPLAY:-:77}
 typeset -g SWAY_RUN=${TTHEME_SWAY_RUN:-${${TMPDIR:-/tmp}%/}/ttheme-sway}
-typeset -g TIP=${TTHEME_GHOSTTY_TIP:-/opt/ghostty-tip/bin}
 typeset -g REX_APP=${TTHEME_REX_APP:-/Applications/Rex.app}
 typeset -g REX_CLI="${commands[rex]:-$REX_APP/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex}"
-typeset -ga TERMINALS=(ghostty iterm2 wezterm kitty alacritty warp terminal-app konsole konsole-old rio contour rex orca tecolot)
-typeset -ga LINUX_TERMINALS=(ghostty ghostty-tip kitty alacritty wezterm warp rio contour foot)
-typeset -gA FLAG=(ghostty '' ghostty-tip '' iterm2 '--iterm --trust' wezterm --wezterm kitty --kitty alacritty --alacritty warp --warp terminal-app '--terminal-app --pictured' konsole --konsole rio --rio contour --contour rex --rex orca --orca tecolot --tecolot foot --foot)
-typeset -gA ADAPTER=(ghostty ghostty ghostty-tip ghostty iterm2 iterm2 wezterm wezterm kitty kitty alacritty alacritty warp warp terminal-app terminal-app konsole konsole rio rio contour contour rex rex orca orca tecolot tecolot foot foot)
-typeset -gA PATTERN=(ghostty "--config-file=$SANDBOX/" ghostty-tip "--config-file=$SANDBOX/" iterm2 "iTerm2 -suite ttheme-sandbox"
+typeset -ga TERMINALS=(ghostty iterm2 wezterm kitty alacritty warp terminal-app konsole rio contour rex orca tecolot)
+typeset -ga LINUX_TERMINALS=(ghostty kitty alacritty wezterm warp rio contour foot)
+typeset -gA FLAG=(ghostty '' iterm2 '--iterm --trust' wezterm --wezterm kitty --kitty alacritty --alacritty warp --warp terminal-app '--terminal-app --pictured' konsole --konsole rio --rio contour --contour rex --rex orca --orca tecolot --tecolot foot --foot)
+typeset -gA ADAPTER=(ghostty ghostty iterm2 iterm2 wezterm wezterm kitty kitty alacritty alacritty warp warp terminal-app terminal-app konsole konsole rio rio contour contour rex rex orca orca tecolot tecolot foot foot)
+typeset -gA PATTERN=(ghostty "--config-file=$SANDBOX/" iterm2 "iTerm2 -suite ttheme-sandbox"
   wezterm "wezterm-gui --config-file $SANDBOX/" kitty "kitty --config $SANDBOX/" alacritty "alacritty --config-file $SANDBOX/"
   warp /Applications/Warp.app/Contents/MacOS/ konsole "konsole --separate --workdir $SANDBOX" rio "rio --working-dir $SANDBOX" contour "contour working-directory $SANDBOX"
   rex $REX_APP/Contents/MacOS/Rex orca "user-data-dir=${TTHEME_ORCA_DATA:-$HOME/.cache/ttheme-compat-orca}" foot "foot --app-id=ttheme-sandbox"
@@ -45,7 +43,6 @@ installed() {
     (( $+commands[Xvfb] && $+commands[xdotool] && $+commands[import] )) || return 1
     case $1 in
       ghostty|kitty|alacritty|rio|contour) (( $+commands[$1] )) ;;
-      ghostty-tip) [[ -x $TIP/ghostty ]] ;;
       wezterm) (( $+commands[wezterm-gui] )) ;;
       warp) (( $+commands[warp-terminal] )) ;;
       konsole) (( $+commands[konsole] && $+commands[dbus-run-session] )) ;;
@@ -281,7 +278,6 @@ measure() {
     defaults write com.apple.Terminal 'Default Window Settings' Basic
     defaults write com.apple.Terminal 'Startup Window Settings' Basic
   fi
-  [[ $term == ghostty-tip ]] && env=(PATH=$TIP:$PATH)
   hook=$(mktemp "${TMPDIR:-/tmp}/ttheme-compat.XXXXXX")
   print -rl -- "typeset -g CC_ADAPTER=$ADAPTER[$term] CC_TITLE=$title" "source ${(q)ROOT}/tests/compat/cases.zsh" > $hook
   MEASURING=($term $was)
@@ -388,7 +384,6 @@ version_of() {
   if (( LINUX )); then
     case $1 in
       ghostty) REPLY=$(ghostty +version 2>/dev/null | head -1) ;;
-      ghostty-tip) REPLY=$($TIP/ghostty +version 2>/dev/null | head -1) ;;
       kitty) REPLY=$(kitty --version 2>/dev/null) ;;
       alacritty) REPLY=$(alacritty --version 2>/dev/null) ;;
       wezterm) REPLY=$(wezterm --version 2>/dev/null) ;;
@@ -491,7 +486,7 @@ newest_of() {
     rio) REPLY=$(gh api repos/raphamorim/rio/releases/latest --jq .tag_name 2>/dev/null) ;;
     tecolot) REPLY=$(gh api repos/migueldeicaza/tecolot/releases/latest --jq .tag_name 2>/dev/null) ;;
     ghostty) REPLY=$(gh api 'repos/ghostty-org/ghostty/tags?per_page=100' --jq '.[].name' 2>/dev/null | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1) ;;
-    wezterm) REPLY=$(gh api repos/wezterm/wezterm/releases/tags/nightly --jq '.assets[] | select(.name == "WezTerm-macos-nightly.zip") | .updated_at[:10]' 2>/dev/null) && REPLY=${REPLY//-/} ;;
+    wezterm) REPLY=$(gh api repos/wezterm/wezterm/releases/latest --jq .tag_name 2>/dev/null) ;;
     iterm2) feed=$(curl -fsSL --max-time 10 https://iterm2.com/appcasts/final_modern.xml 2>/dev/null) && REPLY=${${(M)${(f)feed}:#*<title>Version *}[1]} && REPLY=${${REPLY#*<title>Version }%%<*} ;;
     warp) REPLY=$(curl -fsSL --max-time 10 https://releases.warp.dev/linux/deb/dists/stable/main/binary-amd64/Packages 2>/dev/null |
       awk '$1 == "Package:" { name = $2 } $1 == "Version:" && name == "warp-terminal" { print $2 }' | sort -V | tail -1) && REPLY=${REPLY/.stable/} ;;
@@ -506,16 +501,9 @@ behind() {
   have=$REPLY
   newest_of $term || return 1
   newest=$REPLY
-  if [[ $term == wezterm ]]; then
-    local -i built uploaded
-    zmodload zsh/datetime
-    strftime -r -s built %Y%m%d ${have%%-*} 2>/dev/null && strftime -r -s uploaded %Y%m%d $newest 2>/dev/null || return 1
-    (( uploaded - built > 2 * 86400 )) || return 1
-    have=${have%%-*}
-  fi
   [[ $term == ghostty && $have != [0-9]##.[0-9]##.[0-9]## ]] && return 1
   [[ $have != '?' && $have != $newest && $(print -l -- $have $newest | sort -V | tail -1) == $newest ]] || return 1
-  REPLY="$term $have is installed, but ${${term:#wezterm}:+$newest}${${(M)term:#wezterm}:+the nightly of $newest} is out"
+  REPLY="$term $have is installed, but $newest is out"
 }
 
 drift() {
@@ -575,11 +563,6 @@ main() {
   if (( ! $#linux && $# && ${terms[(Ie)konsole]} )) && ! installed konsole && (( $+commands[docker] )); then
     terms=(${terms:#konsole})
     in_container konsole $upd konsole || contained=1
-    (( ${#terms} )) || return $contained
-  fi
-  if (( ! $#linux && $# && ${terms[(Ie)konsole-old]} )) && (( $+commands[docker] )); then
-    terms=(${terms:#konsole-old})
-    in_container konsole-old $upd konsole || contained=1
     (( ${#terms} )) || return $contained
   fi
   (( $#linux )) && versions $terms

@@ -15,19 +15,6 @@ RUN curl -fsSL --retry 5 --retry-all-errors -o /tmp/ghostty.tar.gz https://relea
   && tar -xzf /tmp/ghostty.tar.gz --strip-components=1 && rm /tmp/ghostty.tar.gz \
   && /opt/zig-$(uname -m)-linux-$ZIG/zig build -Doptimize=ReleaseFast -Dcpu=baseline --prefix /opt/ghostty
 
-FROM ghostty AS ghostty-tip
-ARG GHOSTTY_TIP
-ARG ZIG_TIP
-ARG BLUEPRINT=v0.20.4
-RUN git clone -q --depth 1 --branch $BLUEPRINT https://gitlab.gnome.org/GNOME/blueprint-compiler.git /tmp/blueprint \
-  && meson setup /tmp/blueprint/build /tmp/blueprint --prefix=/usr/local && meson install -C /tmp/blueprint/build
-RUN curl -fsSL --retry 5 --retry-all-errors -o /tmp/zig.tar.xz https://ziglang.org/download/$ZIG_TIP/zig-$(uname -m)-linux-$ZIG_TIP.tar.xz \
-  && tar -xJf /tmp/zig.tar.xz -C /opt && rm /tmp/zig.tar.xz
-WORKDIR /tip
-RUN git init -q && git remote add origin https://github.com/ghostty-org/ghostty.git \
-  && git fetch -q --depth 1 origin $GHOSTTY_TIP && git checkout -q FETCH_HEAD \
-  && /opt/zig-$(uname -m)-linux-$ZIG_TIP/zig build -Doptimize=ReleaseFast -Dcpu=baseline --prefix /opt/ghostty-tip
-
 FROM ubuntu:26.04 AS alacritty
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -66,9 +53,8 @@ RUN arch=$(dpkg --print-architecture | sed 's/amd64/x64/') \
   && ln -s /opt/node-$NODE-linux-$arch/bin/node /usr/local/bin/node
 RUN curl -fsSL --retry 5 --retry-all-errors -o /tmp/bun.sh https://bun.sh/install && bash /tmp/bun.sh "bun-v1.3.14" && rm /tmp/bun.sh
 COPY --from=ghostty /opt/ghostty /opt/ghostty
-COPY --from=ghostty-tip /opt/ghostty-tip /opt/ghostty-tip
 COPY --from=alacritty /opt/alacritty/bin/alacritty /usr/local/bin/alacritty
 RUN ln -s /opt/ghostty/bin/ghostty /usr/local/bin/ghostty \
-  && ! ldd /opt/ghostty/bin/ghostty /opt/ghostty-tip/bin/ghostty /usr/local/bin/alacritty | grep 'not found'
+  && ! ldd /opt/ghostty/bin/ghostty /usr/local/bin/alacritty | grep 'not found'
 ENV PATH=/root/.bun/bin:$PATH LANG=C.UTF-8 TMPDIR=/tmp TTHEME_COMPAT_IMAGE=linux
 WORKDIR /work

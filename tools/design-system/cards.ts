@@ -639,32 +639,37 @@ const cards: Card[] = [
     name: 'CastMembers',
     group: TTHEME,
     body: async () => {
-      const holding = ofWork('evangelion')
+      const held = ofWork('evangelion')
+        .slice(0, 3)
+        .map((theme: Any, at: number) =>
+          parts.PickRow({
+            pick: {
+              slot: {
+                id: theme.name,
+                native: theme.character?.native?.[0] ?? null,
+                lang: 'ja',
+                picture: null,
+                tones: works.swatchStyle(theme),
+                lead: at === 0,
+              },
+              theme,
+            },
+            market: false,
+            current: at === 0,
+          }),
+        )
+      const asked = ((castFile.evangelion ?? Object.values(castFile)[0] ?? []) as Any[])
         .slice(0, 2)
-        .map((theme: Any) => ({
-          name: theme.name,
-          native: theme.character?.native?.[0] ?? null,
-          picture: null,
-          palette: theme.name,
-        }))
-      const asked = ((castFile.evangelion ?? Object.values(castFile)[0] ?? []) as Any[]).map((member) => ({
-        ...member,
-        picture: null,
-        palette: null,
-      }))
-      const found = await parts.CastFound({
-        cast: [...holding, ...asked],
-        query: 'shinji',
-        work: 'Evangelion',
-        lang: 'ja',
+        .map((member) => parts.Member({ member: { ...member, picture: null }, lang: 'ja' }))
+      const list = await parts.CastList({
+        children: (await Promise.all([...held, ...asked, parts.Request({ work: 'Evangelion' })])).join(''),
       })
-      const none = await parts.CastFound({ cast: [], query: 'kaji', work: 'Evangelion', lang: 'ja' })
 
       return page(
-        col(`
-        ${cell('CastSearch', await parts.CastSearch({ id: 'evangelion', work: 'Evangelion', lang: 'ja' }))}
-        ${cell('CastFound: palettes held (pressable), then Member links', found)}
-        ${cell('CastFound, nothing found', none)}`),
+        `<div style="display:grid;grid-template-columns:264px 1fr;gap:40px;align-items:start">${col(`
+        ${cell('CastHead: the count and the field that narrows the list', await parts.CastHead({ count: 5 }))}
+        ${cell('CastList: palettes to pick, members without one, a request', list)}`)}
+        ${cell('CastNone', await parts.CastNone({ query: 'kaji', work: 'Evangelion' }))}</div>`,
       )
     },
   },

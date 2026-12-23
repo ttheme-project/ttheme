@@ -80,6 +80,20 @@ export interface WorkEntry {
   places: readonly Place[]
 }
 
+export interface CastSlot {
+  id: string
+  native: string | null
+  lang: string | null
+  picture: string | null
+  tones: string | null
+  lead: boolean
+}
+
+export interface CastPick {
+  slot: CastSlot
+  theme: Theme
+}
+
 export interface Neighbor {
   name: string
   lead: Theme

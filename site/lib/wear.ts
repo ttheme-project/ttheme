@@ -18,6 +18,8 @@ const ADVANCES = [
 
 const WIDEST = 902
 
+const CAPITAL = 780
+
 const TRACKING = -20
 
 export const MARKS = ['--mark0', '--mark1', '--mark2']
@@ -60,6 +62,16 @@ export function headlineEm(text: string): number {
   for (const char of text) em += (ADVANCES[GLYPHS.indexOf(char)] ?? WIDEST) + TRACKING
 
   return em / 1000
+}
+
+export function longestEm(text: string): number {
+  const words = text.split(/\s+|(?<=[a-z])(?=[A-Z])/)
+
+  const ems = words.map((word) =>
+    [...word].reduce((em, char) => em + (ADVANCES[GLYPHS.indexOf(char)] ?? CAPITAL) + TRACKING, 0),
+  )
+
+  return Math.max(1000, ...ems) / 1000
 }
 
 export function wearScript(fallback: Theme): string {

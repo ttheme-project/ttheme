@@ -91,8 +91,16 @@ function hitOf(v: unknown, query: string): NameHit | undefined {
   )
 
   const family = familyOf(v.family)
+  const lineage = strings(v.lineage, isTag)
 
-  return { id, label, names, tags: strings(v.danbooru, isTag), ...(family ? { family } : {}) }
+  return {
+    id,
+    label,
+    names,
+    tags: strings(v.danbooru, isTag),
+    ...(family ? { family } : {}),
+    ...(lineage.length > 0 ? { lineage } : {}),
+  }
 }
 
 function workNamesOf(value: unknown): WorkName[] {
@@ -140,6 +148,7 @@ function taggedOf(v: unknown): TaggedWork | undefined {
     genres: strings(v.genres, (genre) => WORD.test(genre)),
     nature: wordOf(v.nature),
     family: familyOf(v.family),
+    lineage: strings(v.lineage, isTag),
   }
 }
 

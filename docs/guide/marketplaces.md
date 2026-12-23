@@ -33,7 +33,9 @@ adding the marketplace.
 ## Find a Marketplace
 
 `⌕ Search marketplace` in Browse lists every public marketplace on GitHub.
-Type a work's title in any language to find the marketplaces that have it.
+Type a work's title in any language to find the marketplaces that have it. A
+game or a song inside a series finds the series: `동방홍마향` finds Touhou
+Project.
 
 ## Update
 

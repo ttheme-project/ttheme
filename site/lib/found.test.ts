@@ -29,6 +29,7 @@ function tagged(id: string, tags: string[], more: Partial<TaggedWork> = {}): Tag
     genres: [],
     nature: null,
     family: null,
+    lineage: [],
     ...more,
   }
 }

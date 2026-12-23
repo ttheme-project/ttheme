@@ -323,7 +323,7 @@ export class Search {
 
     const works = this.works()
     const index = shelvesOf(works)
-    const named = this.named?.query === query ? namedWorks(this.named.hits, works).works : []
+    const named = this.named?.query === query ? namedWorks(this.named.hits, works) : { works: [], above: [] }
     const local = works.filter((w) => containsText([w.name, w.native ?? ''], query)).map((w) => w.id)
 
     const palettes = [
@@ -339,7 +339,7 @@ export class Search {
         return about ? worksFor(about) : []
       })
 
-    return [...new Set([...exact, ...named, ...local])].flatMap((id) => {
+    return [...new Set([...exact, ...named.works, ...local, ...named.above])].flatMap((id) => {
       const work = index.byId.get(id)
       const offers = work ? this.offers(index, id) : []
 

@@ -17,6 +17,7 @@ export interface NameHit {
   names: string[]
   tags: string[]
   family?: string
+  lineage?: string[]
 }
 
 export interface WorkName {
@@ -38,6 +39,7 @@ export interface TaggedWork {
   genres: string[]
   nature: string | null
   family: string | null
+  lineage: string[]
 }
 
 export interface CastMember {
@@ -51,6 +53,7 @@ export interface CastMember {
 
 interface Named {
   works: string[]
+  above: string[]
   unknown: NameHit[]
 }
 
@@ -80,26 +83,30 @@ function keysOf(works: readonly Work[]): Keys {
 }
 
 function workFor(hit: NameHit, keys: Keys): string | undefined {
-  const tagged = hit.tags.flatMap((tag) => keys.works.get(tag) ?? [])[0]
+  const tagged = [...hit.tags, hit.family ?? ''].flatMap((tag) => keys.works.get(tag) ?? [])[0]
 
   return tagged ?? [hit.label, ...hit.names].flatMap((name) => keys.names.get(searchKey(name)) ?? [])[0]
 }
 
 export function namedWorks(hits: readonly NameHit[], works: readonly Work[]): Named {
   const keys = keysOf(works)
-  const named: Named = { works: [], unknown: [] }
+  const named: Named = { works: [], above: [], unknown: [] }
 
   for (const hit of hits) {
     const id = workFor(hit, keys)
 
     if (id === undefined) {
+      const up = hit.lineage?.flatMap((tag) => keys.works.get(tag) ?? [])[0]
+
       named.unknown.push(hit)
+
+      if (up !== undefined) named.above.push(up)
     } else if (!named.works.includes(id)) {
       named.works.push(id)
     }
   }
 
-  return named
+  return { ...named, above: [...new Set(named.above)].filter((id) => !named.works.includes(id)) }
 }
 
 function slugFrom(text: string): string | undefined {

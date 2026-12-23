@@ -25,12 +25,24 @@ test('a work is known by its danbooru tag first, then by its name or native titl
   assert.deepEqual(namedWorks([hit('tide-water')], works).works, ['tidewater'])
 })
 
+test("a work with no tag of its own is known by its family's", () => {
+  assert.deepEqual(namedWorks([{ ...hit('Night Class'), family: 'starfall_academy' }], works).works, ['starfall'])
+  assert.deepEqual(namedWorks([{ ...hit('Night Class'), family: 'bangumi-1' }], works).works, [])
+})
+
 test('a hit no work matches is kept apart, and a work found twice is listed once', () => {
   const lost = hit('Moonlit Harbor', ['moonlit_harbor'])
   const named = namedWorks([hit('Starfall Academy'), lost, hit('Other', ['starfall_academy'])], works)
 
   assert.deepEqual(named.works, ['starfall'])
   assert.deepEqual(named.unknown, [lost])
+})
+
+test('a hit no work matches names the nearest work it is under, unless a hit names that one itself', () => {
+  const inside = { ...hit('Moonlit Harbor', ['moonlit_harbor']), lineage: ['harbors', 'starfall_academy'] }
+
+  assert.deepEqual(namedWorks([inside, inside], works).above, ['starfall'])
+  assert.deepEqual(namedWorks([inside, hit('Starfall Academy')], works).above, [])
 })
 
 test('a request names what was asked for in the name index form', () => {

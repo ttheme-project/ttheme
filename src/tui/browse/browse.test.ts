@@ -29,6 +29,7 @@ const works: Work[] = [
   {
     id: 'starfall',
     name: 'Starfall',
+    danbooru: 'starfall_(series)',
     characters: [{ id: 'orla' }, { id: 'pip', danbooru: 'pip_(starfall)' }, { id: 'quill' }],
   },
 ]
@@ -611,6 +612,17 @@ test('where no browser can open, enter on the request shows the address instead'
   })
 
   assert.match(frames, /issues\/new\?template=character\.yml&character=moonlit/)
+})
+
+test("a game inside a series finds the series' palettes", async () => {
+  const harbor = { id: 'w/9', label: 'Moonlit Harbor', names: [], tags: ['moonlit_harbor'] }
+  const names = () => Promise.resolve([{ ...harbor, lineage: ['starfall_(series)'] }])
+
+  const { frames } = await drive([...SEARCH, 20, ...'moonlit'.split(''), 800, '\x1b', '\x1b', '\x1b'], {
+    io: io({ names }),
+  })
+
+  assert.match(frames.split(FRAME).findLast((frame) => frame.includes('moonlit')) ?? '', /Starfall/)
 })
 
 test('a search taken back while its longer name is asked keeps the works it found', async () => {

@@ -45,7 +45,7 @@
     "@anthropic-ai/sdk": "1.20.0",
     "@clack/prompts": "^1.9.0",
     "@jsquash/jpeg": "^1.6.0",
-    "@kecan0406/aninames": "^0.10.5",
+    "@kecan0406/aninames": "^0.11.0",
     "@material/material-color-utilities": "^0.4.0",
     "@resvg/resvg-wasm": "2.6.2",
     "@types/bun": "^1.5.0",

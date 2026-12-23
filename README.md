@@ -8,22 +8,18 @@
 <p align="center"><em>Your favorite anime and game characters' colors in your terminal, one tab at a time.</em></p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/ttheme"><img src="https://img.shields.io/npm/v/ttheme?style=flat-square" alt="npm version"></a>
-  <a href="https://github.com/ttheme-project/ttheme/releases"><img src="https://img.shields.io/npm/v/ttheme/canary?style=flat-square&label=canary" alt="npm canary version"></a>
-  <a href="https://github.com/ttheme-project/ttheme/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/ttheme-project/ttheme/ci.yml?branch=main&style=flat-square&label=ci" alt="CI status"></a>
-  <a href="https://ttheme.dev/"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fnpm%2Fttheme%2Fdist%2Fbuiltin.json&query=%24.palettes.length&label=palettes&style=flat-square&color=c796c8" alt="built-in palettes"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/npm/l/ttheme?style=flat-square" alt="MIT license"></a>
+  <a href="https://www.npmjs.com/package/ttheme"><img src="https://img.shields.io/npm/v/ttheme?style=flat-square&labelColor=2f3837&color=008079" alt="npm version"></a>
+  <a href="https://github.com/ttheme-project/ttheme/releases"><img src="https://img.shields.io/npm/v/ttheme/canary?style=flat-square&label=canary&labelColor=2f3837&color=008079" alt="npm canary version"></a>
+  <a href="https://github.com/ttheme-project/ttheme/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/ttheme-project/ttheme/ci.yml?branch=main&style=flat-square&label=ci&labelColor=2f3837" alt="CI status"></a>
+  <a href="https://ttheme.dev/"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fnpm%2Fttheme%2Fdist%2Fbuiltin.json&query=%24.palettes.length&label=palettes&style=flat-square&labelColor=2f3837&color=008079" alt="built-in palettes"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/npm/l/ttheme?style=flat-square&labelColor=2f3837&color=008079" alt="MIT license"></a>
   <a href="https://index.githits.dev/repositories/github.com/ttheme-project/ttheme/"><img src="https://index.githits.dev/badge/repositories/github.com/ttheme-project/ttheme/index-status.svg" alt="GitHits index status"></a>
 </p>
 
 <p align="center">
-  <a href="https://ttheme.dev/">Site</a> |
-  <a href="https://ttheme.dev/docs">Docs</a> |
-  <a href="https://ttheme.dev/browse">Browse</a> |
-  <a href="https://ttheme.dev/docs/reference/terminals">Terminals</a> |
-  <a href="CONTRIBUTING.md">Contributing</a> |
-  <a href="https://discord.gg/CAkvsW26TF">Discord</a> |
-  <a href="https://x.com/tthemedev">X (Twitter)</a>
+  <a href="https://ttheme.dev/"><picture><source media="(prefers-color-scheme: light)" srcset="https://index.ttheme.dev/readme/link-site-light.png"><img src="https://index.ttheme.dev/readme/link-site-dark.png" height="42" alt="ttheme.dev"></picture></a><a
+  href="https://discord.gg/CAkvsW26TF"><picture><source media="(prefers-color-scheme: light)" srcset="https://index.ttheme.dev/readme/link-discord-light.png"><img src="https://index.ttheme.dev/readme/link-discord-dark.png" height="42" alt="Discord"></picture></a><a
+  href="https://x.com/tthemedev"><picture><source media="(prefers-color-scheme: light)" srcset="https://index.ttheme.dev/readme/link-x-light.png"><img src="https://index.ttheme.dev/readme/link-x-dark.png" height="42" alt="X (Twitter)"></picture></a>
 </p>
 
 <p align="center">

@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+### ttheme share posts your palette with a screenshot! Plus Browse finds a series by any game inside it and an editor that fits narrow windows (ﾉ>ω<)ﾉ
+
+`ttheme share` opens a post on X, Bluesky, Threads or the fediverse with your link in it, and copies a picture of the palette in a terminal for you to paste. In this release:
+
+- `ttheme share` opens a post with your link and copies a screenshot of the palette
+- Browse's search finds a series by a game, a song or a spin-off inside it
+- The palette editor keeps every button in sight in a narrow window
+
+Plus buttons and choices that look alike everywhere, a `ttheme-palette` skill that always matches your ttheme, and a fix for pictures in Warp.
+
+#### New in this release
+
+- **Share:** A list under the link opens a post that carries it on X, Bluesky, Threads or the fediverse, or prints the post's address where no browser opens. A picture of the palette in a terminal, in your font and over your picture for it, is copied for you to paste, or saved in your Downloads folder where the clipboard cannot take one. The QR code is gone, and `c` copies the link.
+- **Browse:** The search finds a series by a work inside it: `동방홍마향` or `embodiment of scarlet devil` lists Touhou Project's palettes. `동방 프로젝트` and `보컬로이드`, which found nothing, list theirs.
+- **Buttons and choices:** They match across Preview, the palette editor and Browse, so Apply no longer looks selected and Reset no longer looks disabled.
+- **Skill:** The `ttheme-palette` skill comes with each release, so it always matches the ttheme on npm. If you added it with `npx skills add ttheme-project/ttheme`, add it again from the address under All changes.
+
+#### Bug fixes
+
+- **Palette editor:** In a narrow window the Scope choices wrap onto a second row instead of being cut off, and the buttons stay on one row.
+- **Warp:** A palette's picture no longer goes missing where its themes with and without the picture were written at the same instant.
+
+#### All changes
+
 - The `ttheme-palette` skill reaches the Claude Code plugin and `npx skills` with each release instead of with every change to main, so it always matches the ttheme on npm. If you added it with `npx skills add ttheme-project/ttheme`, add it again with `npx skills add https://github.com/ttheme-project/ttheme/releases/latest/download/ttheme-palette.tar.gz`, and from then on `npx skills update` brings each release's skill. On a canary ttheme, `npx ttheme@canary init` is the way to a matching skill
 - `ttheme share` no longer draws a QR code: it shows the link with a line on how to open and install it, and `c` copies the link
 - `ttheme share` posts its link: a list under it opens a post that carries it on X, Bluesky, Threads or the fediverse in your browser, or print that post's address where no browser opens; the palettes' names head the link

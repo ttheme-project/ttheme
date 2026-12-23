@@ -3,6 +3,7 @@ import { join, relative } from 'node:path'
 import { parseArgs } from 'node:util'
 import type { Theme } from '../../site/lib/themes.ts'
 import { dumpDom, screenshot } from './chrome.ts'
+import { type Face, pruneCss, pruneFonts, shownIn } from './prune.ts'
 import { COLOR_USAGE, SHADOW_USAGE, tokensJson } from './tokens.ts'
 
 Bun.plugin({
@@ -32,8 +33,6 @@ export const THEMES = [
   { id: 'asuka', name: 'asuka, dark (the landing)', theme: 'souryuu-asuka-langley', mode: 'dark' },
   { id: 'asuka-light', name: 'asuka, light', theme: 'souryuu-asuka-langley', mode: 'light' },
 ] as const
-
-type Face = { family: string; file: string; weight: string; style: string; unicodeRange?: string }
 
 function slotsOf(name: string, mode: 'dark' | 'light'): [string, string][] {
   const theme = themes.find((one) => one.name === name) as Theme
@@ -199,12 +198,18 @@ function shoot(faces: Face[]) {
   console.log(`shots in ${relative(process.cwd(), shots)}`)
 }
 
-const faces = writeBundle()
+if (only.length === 0) rmSync(PROJECT, { recursive: true, force: true })
+const every = writeBundle()
 const resolved = resolve()
-writeFileSync(join(PROJECT, 'tokens.json'), `${JSON.stringify(tokensJson(THEMES, resolved, faces), null, 2)}\n`)
-console.log(`bundle.css, ${faces.length} font files, tokens.json for ${THEMES.length} themes`)
 process.env.DS_OUT = OUT
 process.env.DS_CARDS = only.join(',')
 await import('./cards.ts')
+
+const shown = shownIn(join(PROJECT, 'components'))
+const [whole, pruned] = pruneCss(join(PROJECT, 'components/bundle.css'), shown)
+const faces = pruneFonts(PROJECT, every, shown)
+writeFileSync(join(PROJECT, 'tokens.json'), `${JSON.stringify(tokensJson(THEMES, resolved, faces), null, 2)}\n`)
+console.log(`bundle.css ${(whole / 1024).toFixed(0)} KB, pruned to ${(pruned / 1024).toFixed(0)} KB`)
+console.log(`${faces.length} of ${every.length} font files, tokens.json for ${THEMES.length} themes`)
 
 if (values.shots) shoot(faces)

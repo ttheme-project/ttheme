@@ -42,6 +42,7 @@ const FACES = new Map([
       '( ˘ω˘ ) → (・ω・)',
     ],
   ],
+  ["What's next", ['(・ω・)ノ', '(｀・ω・´)', '(＾▽＾)ノ', '(>ω<)ノ', '( ˘ω˘ )', '(｡•ᴗ•｡)']],
   ['All changes', ['φ(>ω<)', 'φ(・ω・ )', 'φ(..)', '_φ(￣ー￣ )', 'φ(｀・ω・´)', 'φ( ˘ω˘ )', 'φ(＾▽＾ )', 'φ(｡•ᴗ•｡)']],
 ])
 
@@ -168,19 +169,10 @@ const face = (heading: string, version: string): string => {
   return markdown(pool[Number(version.split('.').at(-1)) % pool.length] ?? '')
 }
 
-const notes = (version: string): string => {
-  const all = sections(readFileSync(CHANGELOG, 'utf8'))
-  const own = summary(all.get(version) ?? fail(`CHANGELOG.md has no ## ${version}`))
-
-  if ('problem' in own) {
-    return fail(`## ${version} in CHANGELOG.md has no release summary: ${own.problem}\n\n${GUIDE}`)
-  }
-
+const recent = (all: Map<string, string[]>, versions: string[]): string[] => {
   const repo = `${env('GITHUB_SERVER_URL')}/${env('GITHUB_REPOSITORY')}`
-  const versions = [...all.keys()]
 
-  const recent = versions
-    .slice(versions.indexOf(version) + 1)
+  return versions
     .flatMap((older) => {
       const found = summary(all.get(older) ?? [])
 
@@ -189,18 +181,33 @@ const notes = (version: string): string => {
         : [[`**[v${older}](${repo}/releases/tag/v${older})**`, ...found.preamble.filter(bullet)].join('\n')]
     })
     .slice(0, 2)
+}
 
+const render = (version: string, own: Summary, older: string[]): string => {
   const parts = own.parts.map(([name, part]) => `### ${name} ${face(name, version)}\n\n${block(part)}`)
 
-  if (recent.length > 0) {
+  if (older.length > 0) {
     parts.splice(
       own.parts[0]?.[0] === 'New in this release' ? 1 : 0,
       0,
-      `### Recent releases ${face('Recent releases', version)}\n\n${recent.join('\n\n')}`,
+      `### Recent releases ${face('Recent releases', version)}\n\n${older.join('\n\n')}`,
     )
   }
 
   return `${[block(own.preamble).replace(/^### /, '## '), ...parts].join('\n\n')}\n`
+}
+
+const notes = (version: string): string => {
+  const all = sections(readFileSync(CHANGELOG, 'utf8'))
+  const own = summary(all.get(version) ?? fail(`CHANGELOG.md has no ## ${version}`))
+
+  if ('problem' in own) {
+    return fail(`## ${version} in CHANGELOG.md has no release summary: ${own.problem}\n\n${GUIDE}`)
+  }
+
+  const versions = [...all.keys()]
+
+  return render(version, own, recent(all, versions.slice(versions.indexOf(version) + 1)))
 }
 
 const canary = (version: string): string => {
@@ -208,14 +215,23 @@ const canary = (version: string): string => {
   const lines = all.get('Unreleased') ?? []
 
   if (!lines.some(bullet)) return ''
-  const repo = `${env('GITHUB_SERVER_URL')}/${env('GITHUB_REPOSITORY')}`
-  const stable = [...all.keys()].find((key) => VERSION.test(key)) ?? fail('CHANGELOG.md has no released version')
+  const versions = [...all.keys()].filter((key) => VERSION.test(key))
+  const own = summary(lines)
+  const attempt = `Try it with \`npx ttheme@${version} init\`.`
 
-  return `${[
-    `What \`main\` holds on top of v${stable}, before its release. Try it with \`npx ttheme@${version} init\`.`,
-    block(lines),
-    `**Full Changelog**: ${repo}/compare/v${stable}...v${version}`,
-  ].join('\n\n')}\n`
+  if ('problem' in own) {
+    const headline = `### What's next after v${versions[0] ?? fail('CHANGELOG.md has no released version')} ${face("What's next", version)}`
+
+    return render(version, { preamble: [headline, '', attempt], parts: [['All changes', lines]] }, [])
+  }
+
+  const [headline = '', ...rest] = own.preamble
+
+  return render(
+    version,
+    { ...own, preamble: [`### ${markdown(headline.slice(4))}`, '', attempt, ...rest] },
+    recent(all, versions),
+  )
 }
 
 const check = (): void => {

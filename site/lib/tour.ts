@@ -1,3 +1,4 @@
+import { CAST } from '@/lib/lead-cast'
 import type { Mode } from '@/lib/mode'
 import { type Line, type Run, runOf } from '@/lib/terminal'
 import { cells } from '../../src/core/text.ts'
@@ -8,7 +9,7 @@ export const TOUR_EVENT = 'ttheme:tour'
 
 export const TOUR_TITLE = 'Everything you can do with ttheme'
 
-export const TOUR_TAB = 'hatsune-miku'
+export const TOUR_TAB = CAST[0]?.name ?? ''
 
 export const TOUR_COLS = 100
 
@@ -25,7 +26,6 @@ export type Rect = [number, number, number, number]
 export interface TourFrame {
   lines: Packed[][]
   thumb?: Rect
-  dial?: { row: number; rows: Packed[][] }
 }
 
 export interface TourData {
@@ -33,6 +33,7 @@ export interface TourData {
 }
 
 export interface Look {
+  home: string
   near: boolean
   mode: Mode
 }
@@ -103,6 +104,8 @@ interface Take {
   away?: boolean
 }
 
+const MIKU = 'hatsune-miku'
+
 const FEMME = 'femme-soule'
 
 const USANUKO = 'usanuko'
@@ -115,11 +118,27 @@ const REIMU = 'hakurei-reimu'
 
 const SANAE = 'kochiya-sanae'
 
+const TABS = CAST.map(({ name }) => name)
+
+const HUB_UP = [MIKU, SANAE, REIMU, USANUKO, KONATA, ASUKA, FEMME]
+
+const PINS = { frame: 'pins', blog: REIMU, api: KONATA }
+
+const OTHER_PINS = { frame: 'pins-other', blog: MIKU, api: SANAE }
+
 const LIST = '▾'
+
+const OPACITY = '▶ Opacity'
 
 const ART = 0.2
 
 const TURN = 0.02
+
+function after(names: readonly string[], name: string): string[] {
+  const at = names.indexOf(name)
+
+  return [...names.slice(at + 1), ...names.slice(0, at)]
+}
 
 const listed = (palette: string, rests: number): Take => ({
   frame: `pv-${palette}`,
@@ -138,55 +157,58 @@ const tabbed = (palette: string, rests: number): Take => ({
   rests,
 })
 
-const PICTURE = { frame: 'picture', box: ' Picture ' } as const
+function storyOf(home: string): readonly (readonly Take[])[] {
+  const picture = { frame: `picture-${home}`, box: ' Picture ' }
+  const { frame: pins, blog, api } = [REIMU, KONATA].includes(home) ? OTHER_PINS : PINS
 
-const STORY: readonly (readonly Take[])[] = [
-  [
-    { frame: 'shell', play: { from: '~ ❯ ttheme' }, bare: true, rests: 0 },
-    { frame: `pv-${TOUR_TAB}`, hub: LIST, bare: true, rests: 1 },
-    ...[SANAE, REIMU, USANUKO, KONATA, ASUKA, FEMME].map((palette) => listed(palette, 0.68)),
-    listed(TOUR_TAB, 1.6),
-  ],
-  [
-    { ...PICTURE, turn: [0, 0], key: 'enter', rests: 1 },
-    { ...PICTURE, turn: [0, 20], key: '→', rests: 0.5 },
-    { ...PICTURE, turn: [20, 10], key: '←', rests: 0.7 },
-    { ...PICTURE, frame: 'saved', key: 's', rests: 1.8 },
-  ],
-  [{ frame: 'check', play: { from: '~ ❯ ttheme check' }, rests: 2.6 }],
-  [
-    { frame: `use-${TOUR_TAB}`, rests: 1.1 },
-    ...[FEMME, USANUKO, ASUKA, KONATA, REIMU, SANAE].map((palette) => tabbed(palette, 0.8)),
-    tabbed(TOUR_TAB, 1.5),
-  ],
-  [
-    { frame: 'pins', play: { from: '~ ❯ cd blog', to: '~/blog ❯' }, rests: 0 },
-    { frame: 'pins', worn: REIMU, play: { from: '~/blog ❯', to: '~/work/api ❯' }, waits: 1, rests: 0 },
-    { frame: 'pins', worn: KONATA, play: { from: '~/work/api ❯ ttheme', to: '~/work/api ❯' }, waits: 0.9, rests: 0 },
-    { frame: 'pins', worn: KONATA, play: { from: '~/work/api ❯ cd', to: '~ ❯' }, waits: 1.6, rests: 0 },
-    { frame: 'pins', rests: 1.5 },
-  ],
-  [
-    { frame: 'preset', play: { from: '~ ❯ ttheme preset work', to: '~ ❯' }, rests: 0 },
-    {
-      frame: 'preset',
-      away: true,
-      bare: true,
-      play: { from: '~ ❯ ttheme preset home', to: '~ ❯' },
-      waits: 1.6,
-      rests: 0,
-    },
-    { frame: 'preset', rests: 1.8 },
-  ],
-  [
-    { frame: 'share-how', play: { from: '~ ❯ ttheme share' }, rests: 1.1 },
-    { frame: 'share-out', play: { from: '◇ Palettes' }, key: 'enter', rests: 2.4 },
-  ],
-  [
-    { frame: 'market', play: { from: '~ ❯ ttheme marketplace' }, rests: 1.6 },
-    { frame: 'browse', hub: ' alice@pastel ', rests: 2.6 },
-  ],
-]
+  return [
+    [
+      { frame: 'shell', play: { from: '~ ❯ ttheme' }, bare: true, rests: 0 },
+      { frame: `pv-${home}`, hub: LIST, bare: true, rests: 1 },
+      ...after(HUB_UP, home).map((palette) => listed(palette, 0.68)),
+      listed(home, 1.6),
+    ],
+    [
+      { ...picture, turn: [0, 0], key: 'enter', rests: 1 },
+      { ...picture, turn: [0, 20], key: '→', rests: 0.5 },
+      { ...picture, turn: [20, 10], key: '←', rests: 0.7 },
+      { ...picture, frame: `saved-${home}`, key: 's', rests: 1.8 },
+    ],
+    [{ frame: `check-${home}`, play: { from: '~ ❯ ttheme check' }, rests: 2.6 }],
+    [
+      { frame: `use-${home}`, rests: 1.1 },
+      ...after(TABS, home).map((palette) => tabbed(palette, 0.8)),
+      tabbed(home, 1.5),
+    ],
+    [
+      { frame: pins, play: { from: '~ ❯ cd blog', to: '~/blog ❯' }, rests: 0 },
+      { frame: pins, worn: blog, play: { from: '~/blog ❯', to: '~/work/api ❯' }, waits: 1, rests: 0 },
+      { frame: pins, worn: api, play: { from: '~/work/api ❯ ttheme', to: '~/work/api ❯' }, waits: 0.9, rests: 0 },
+      { frame: pins, worn: api, play: { from: '~/work/api ❯ cd', to: '~ ❯' }, waits: 1.6, rests: 0 },
+      { frame: pins, rests: 1.5 },
+    ],
+    [
+      { frame: 'preset', play: { from: '~ ❯ ttheme preset work', to: '~ ❯' }, rests: 0 },
+      {
+        frame: 'preset',
+        away: true,
+        bare: true,
+        play: { from: '~ ❯ ttheme preset home', to: '~ ❯' },
+        waits: 1.6,
+        rests: 0,
+      },
+      { frame: 'preset', rests: 1.8 },
+    ],
+    [
+      { frame: 'share-how', play: { from: '~ ❯ ttheme share' }, rests: 1.1 },
+      { frame: `share-out-${home}`, play: { from: '◇ Palettes' }, key: 'enter', rests: 2.4 },
+    ],
+    [
+      { frame: 'market', play: { from: '~ ❯ ttheme marketplace' }, rests: 1.6 },
+      { frame: 'browse', hub: ' alice@pastel ', rests: 2.6 },
+    ],
+  ]
+}
 
 interface Area {
   top: number
@@ -357,8 +379,8 @@ export function filmOf(chapter: number, data: TourData, look: Look): Film {
   const shots: Shot[] = []
   let at = 0
 
-  for (const take of STORY[chapter] ?? []) {
-    const { frame, worn = TOUR_TAB, tab = TOUR_TAB, key = null, turn, bare = false, away = false } = take
+  for (const take of storyOf(look.home)[chapter] ?? []) {
+    const { frame, worn = look.home, tab = look.home, key = null, turn, bare = false, away = false } = take
     const texts = textsOf(frameOf(data, frame, look))
     const [area, spot] = areaOf(take, texts, look.near)
 
@@ -424,11 +446,12 @@ function typedLine(line: Line, cols: number): Line {
 }
 
 export function linesOf(data: TourData, shot: Shot, look: Look): Line[] {
-  const { lines, dial } = frameOf(data, shot.frame, look)
+  const frame = frameOf(data, shot.frame, look)
+  const turned = shot.turn === null ? undefined : frameOf(data, 'dial', look).lines[shot.turn]
+  const opacity = turned ? textsOf(frame).findIndex((text) => text.includes(OPACITY)) : -1
 
   return Array.from({ length: TOUR_ROWS }, (_, row) => {
-    const turned = shot.turn !== null && row === dial?.row ? dial.rows[shot.turn] : undefined
-    const line = (turned ?? lines[row] ?? []).map(unpacked)
+    const line = ((row === opacity ? turned : frame.lines[row]) ?? []).map(unpacked)
 
     if (row === shot.rows && shot.typed !== null) return typedLine(line, shot.typed)
 

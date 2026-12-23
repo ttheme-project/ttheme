@@ -4176,59 +4176,45 @@ scroll-bar[data-orientation='horizontal'] > [data-slot='scroll-ticks'] {
   display: flex;
   flex: 1;
   min-width: 0;
-  height: calc(var(--spacing) * 8);
-  padding: calc(var(--spacing) * 0.5);
-  border-radius: calc(var(--radius) * 0.9);
-  background: color-mix(in oklab, var(--fg) 6%, transparent);
-  color: color-mix(in oklab, var(--fg) 70%, transparent);
-  font-size: var(--text-2xs);
-  font-weight: 500;
-  line-height: 1;
   container-type: inline-size;
 }
 
-[data-slot='window-tab'] {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  gap: calc(var(--spacing) * 1.5);
-  min-width: 0;
-  padding-inline: calc(var(--spacing) * 1);
-  border-radius: calc(var(--radius) * 0.7);
-  white-space: nowrap;
+.window-tab {
+  padding-inline: var(--spacing);
+  font-size: var(--text-2xs);
 }
 
-[data-slot='window-tab'][data-on] {
-  background: color-mix(in oklab, var(--fg) 15%, transparent);
-  color: var(--fg);
-}
-
-@container (width < 760px) {
-  [data-slot='window-tab'] {
+@container (width < 820px) {
+  .window-tab {
     flex-basis: auto;
   }
 
-  [data-slot='window-tab']:not([data-on]) > :first-child {
+  .window-tab:not(:has(> input:checked)) > [data-tab-mark] {
     display: none;
   }
 }
 
 @container (width < 620px) {
-  [data-slot='window-tab'] {
+  .window-tab {
     flex-basis: 0;
     padding-inline: calc(var(--spacing) * 0.5);
   }
 
-  [data-slot='window-tab'][data-on] {
+  .window-tab:has(> input:checked) {
     flex-grow: 5;
   }
 
-  [data-slot='window-tab']:not([data-on]) > :first-child {
+  .window-tab::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--spacing) * -2) 0;
+  }
+
+  .window-tab:not(:has(> input:checked)) > [data-tab-mark] {
     display: block;
   }
 
-  [data-slot='window-tab']:not([data-on]) > :last-child {
+  .window-tab:not(:has(> input:checked)) > [data-tab-name] {
     display: none;
   }
 }
@@ -4257,6 +4243,9 @@ feature-tour {
 
 [data-tour-window] {
   container-type: inline-size;
+}
+
+:is([data-tour-body], [data-tour-cap]) {
   pointer-events: none;
   user-select: none;
 }
@@ -4672,6 +4661,10 @@ feature-tour:not([data-playing]) [data-tour-icon='pause'] {
 @media (scripting: none) {
   [data-tour-play] {
     display: none;
+  }
+
+  [data-slot='window-tabs'] {
+    pointer-events: none;
   }
 
   [data-tour-player] {

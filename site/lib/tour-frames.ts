@@ -7,7 +7,6 @@ type Raw = readonly (string | number)[]
 interface Captured {
   lines: readonly (readonly Raw[])[]
   thumb?: readonly number[]
-  dial?: { row: number; rows: readonly (readonly Raw[])[] }
 }
 
 function runOf(raw: Raw): Packed {
@@ -27,26 +26,21 @@ function rectOf(raw: readonly number[] | undefined): Rect | undefined {
     : [row, col, rows, cols]
 }
 
-const linesOf = (lines: Captured['lines']) => lines.map((runs) => runs.map(runOf))
-
-function frameOf({ lines, thumb, dial }: Captured): TourFrame {
+function frameOf({ lines, thumb }: Captured): TourFrame {
   const rect = rectOf(thumb)
 
-  return {
-    lines: linesOf(lines),
-    ...(rect ? { thumb: rect } : {}),
-    ...(dial ? { dial: { row: dial.row, rows: linesOf(dial.rows) } } : {}),
-  }
+  return { lines: lines.map((runs) => runs.map(runOf)), ...(rect ? { thumb: rect } : {}) }
 }
 
 function told(data: TourData): TourData {
-  for (const near of [false, true])
-    for (const mode of ['dark', 'light'] as const)
-      for (const at of CHAPTERS.keys())
-        for (const { worn, tab } of filmOf(at, data, { near, mode }).shots)
-          for (const name of [worn, tab])
-            if (!CAST.some((member) => member.name === name))
-              throw new Error(`the landing's tour wears ${name}, which its cast no longer has`)
+  for (const { name: home } of CAST)
+    for (const near of [false, true])
+      for (const mode of ['dark', 'light'] as const)
+        for (const at of CHAPTERS.keys())
+          for (const { worn, tab } of filmOf(at, data, { home, near, mode }).shots)
+            for (const name of [worn, tab])
+              if (!CAST.some((member) => member.name === name))
+                throw new Error(`the landing's tour wears ${name}, which its cast no longer has`)
 
   return data
 }

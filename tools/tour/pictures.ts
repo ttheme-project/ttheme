@@ -30,13 +30,14 @@ function figure(): Rgba {
 
 function sourceOf(name: string, id: number): Original {
   const credit = STICKER_CREDITS.find((one) => one.name === name)
+  const artist = credit?.namedOnLanding ? (credit.artist ?? credit.handle.replace(/^@/, '')) : undefined
 
   return {
     site: 'local',
     id,
     ext: 'png',
     bytes: new Uint8Array([id]),
-    ...(credit?.artist ? { artist: [credit.artist], profiles: { [credit.artist]: [credit.profile] } } : {}),
+    ...(credit && artist ? { artist: [artist], profiles: { [artist]: [credit.profile] } } : {}),
     ...(credit?.post ? { source: credit.post } : {}),
   }
 }

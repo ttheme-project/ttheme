@@ -544,7 +544,7 @@ export function FoundView({ page, facts, path }: { page: FoundPage; facts: Facts
   const { work, cast, lineage, near } = page
 
   return (
-    <div class="ground relative isolate flex min-h-dvh flex-col">
+    <div class="relative isolate flex min-h-dvh flex-col">
       <WorkHero art={work.art} facets={WORN_FACETS} sizes={HERO_SIZES} />
       <SiteHeader current={BROWSE_PATH} facts={facts} />
       <main id="content" data-work-main>
@@ -584,7 +584,7 @@ export function WorkView({ page, facts, path }: { page: WorkPage; facts: Facts; 
   const room = Math.max(0, SHOWN_CAST - cast.length)
 
   return (
-    <div class="ground relative isolate flex min-h-dvh flex-col">
+    <div class="relative isolate flex min-h-dvh flex-col">
       <WorkHero art={page.art} facets={page.facets} sizes={HERO_SIZES} />
       <SiteHeader current={BROWSE_PATH} facts={facts} />
       <main id="content" data-work-main>

@@ -388,81 +388,6 @@ html:has([data-site-header] input:focus) {
   }
 }
 
-.ground {
-  background-image: radial-gradient(1100px 520px at 12% -10%, color-mix(in oklab, var(--primary) 10%, transparent), transparent 62%);
-  background-attachment: fixed;
-}
-
-facet-ground {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  display: block;
-  overflow: hidden;
-  pointer-events: none;
-  container-type: size;
-}
-
-facet-ground > * {
-  --unit: max(100cqw / var(--facet-width), 100cqh / var(--facet-height));
-  position: absolute;
-  left: calc(50cqw - var(--unit) * var(--facet-width) / 2);
-  top: calc(50cqh - var(--unit) * var(--facet-height) / 2);
-  width: calc(var(--unit) * var(--facet-width));
-  height: calc(var(--unit) * (var(--facet-height) + var(--facet-drift)));
-}
-
-facet-ground > canvas {
-  left: 0;
-  width: 100cqw;
-}
-
-facet-ground polygon {
-  --face: color-mix(in oklab, var(--tone) calc(var(--tint) * 1%), var(--bg));
-  fill: var(--face);
-  stroke: var(--face);
-  stroke-width: 0.9px;
-  stroke-linejoin: round;
-}
-
-@supports (color: oklab(from red l a b)) {
-  facet-ground polygon {
-    --face: oklab(from color-mix(in oklab, var(--tone) calc(var(--tint) * 1%), var(--bg)) calc(l + var(--lift)) a b);
-  }
-}
-
-facet-ground .t0 {
-  --tone: var(--sg0, var(--cu));
-}
-
-facet-ground .t1 {
-  --tone: var(--sg1, var(--cu));
-}
-
-facet-ground .t2 {
-  --tone: var(--sg2, var(--cu));
-}
-
-@supports (animation-timeline: scroll()) {
-  facet-ground > * {
-    animation: facet-drift linear both;
-    animation-timeline: scroll(root);
-    animation-range: 0px calc(var(--unit) * var(--facet-drift) * 5);
-  }
-}
-
-@keyframes facet-drift {
-  to {
-    transform: translateY(calc(var(--unit) * var(--facet-drift) * -1));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  facet-ground > * {
-    animation: none;
-  }
-}
-
 [data-github-tail] {
   transform-origin: 9.03px 20.13px;
 }
@@ -1882,7 +1807,6 @@ body,
     print-color-adjust: exact;
   }
 
-  facet-ground,
   route-progress,
   kaomoji-rain,
   scroll-bar,

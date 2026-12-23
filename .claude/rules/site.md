@@ -29,6 +29,7 @@ paths:
 - A relative color sits behind `@supports` over a `color-mix()` fallback, and a newer DOM API behind a check.
 - Read a CSS feature's floor from `web-features`, never from Playwright's WebKit.
 - There is no second theme: every token maps onto the slots `--bg`, `--fg`, `--cu`, `--se` and `--a0`–`--a15`.
+- Every page lies on `--bg` alone, with no pattern, wash or second tone behind it: color comes from the palette's tab, the landing's field, a work's picture and the footer. A part that stays in the page is told by its hairline and shadow, and glass is for what floats over the page or lies over a picture.
 - Text, radius and spacing come only from the design system's scale; arbitrary values are for layout tracks, breakpoints and blur.
 - A new `--text-*` size is also added to `cn`'s tailwind-merge config (`lib/utils.ts`).
 - A UI part in `components/ui/*` keeps its looks as `cva` variants, renders `data-slot` and carries no `dark:` variants; a feature component never passes it a long `class`.
@@ -77,7 +78,6 @@ paths:
 - Nothing works out a selection's colors until something is selected (`data-unselected`, `lib/selection.ts`), and a script calls `selecting()` before it selects text. Turning them on restyles the page once, and Blink fires `selectstart` on a plain click as well, so a press turns them on only as it moves.
 - During a palette change read layout first, write after, and scroll in the next frame.
 - A selector that an attribute set on `<html>` during a change reaches ends in a compound with an attribute, class, id or tag of its own.
-- The facet ground's colors all come from `shade`; never move per-facet work into DOM elements or CSS.
 - The route progress bar moves only `opacity` and `translate`; never drive it through a custom property animation.
 - The route record is written at `navigate`, never at `pagehide`.
 - A terminal's cursor blinks a cover by `opacity`, never the cell's `background-color`.

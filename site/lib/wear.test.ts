@@ -84,10 +84,7 @@ function arriving(html: Record<string, string>, body: Record<string, string>, le
   const dataset: Record<string, string> = {}
 
   const kept = new Map([
-    [
-      HANDOFF_KEY,
-      JSON.stringify({ to: PAGE, at: Date.now(), t: 'traverse', v: Object.entries(left), l: false, p: null }),
-    ],
+    [HANDOFF_KEY, JSON.stringify({ to: PAGE, at: Date.now(), t: 'traverse', v: Object.entries(left), l: false })],
   ])
 
   let reveal = (_: { viewTransition: { types: Set<string> } }) => {}

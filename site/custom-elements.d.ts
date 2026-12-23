@@ -14,7 +14,6 @@ declare namespace JSX {
     'browse-works': HtmlTag
     'cast-search': HtmlTag
     'docs-page': HtmlTag
-    'facet-ground': HtmlTag
     'feature-tour': HtmlTag
     'footer-edges': HtmlTag
     'in-view': HtmlTag

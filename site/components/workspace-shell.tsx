@@ -19,7 +19,7 @@ export function WorkspacePage({
   children,
 }: PropsWithChildren<{ current: string; facts: Facts; status: JSX.Element }>) {
   return (
-    <div class="ground flex min-h-dvh flex-col app:h-dvh app:overflow-hidden">
+    <div class="flex min-h-dvh flex-col app:h-dvh app:overflow-hidden">
       <SiteHeader current={current} facts={facts} fixed />
       {children}
       <AppBar facts={facts}>{status}</AppBar>

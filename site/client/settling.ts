@@ -1,4 +1,4 @@
-import { LABEL, MARKS, OWN, SLOTS, TONES } from '@/lib/wear'
+import { LABEL, MARKS, OWN, SLOTS } from '@/lib/wear'
 import { whenIdle } from './dom'
 import { deselected } from './selection'
 
@@ -8,7 +8,7 @@ const SELF = 'data-settling-self'
 
 const WAITING = 'data-waiting'
 
-const PINNED = [...SLOTS, ...TONES, ...MARKS, LABEL, ...OWN]
+const PINNED = [...SLOTS, ...MARKS, LABEL, ...OWN]
 
 const ROOM = 0.5
 

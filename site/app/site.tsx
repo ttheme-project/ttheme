@@ -431,7 +431,6 @@ export const site = new Elysia({ name: 'site' })
         ld: [siteGraph(facts)],
         cache: FIXED,
         wear: lead,
-        flat: true,
         head: `${leadScript(cast)};${LEAD_ENTRY_SCRIPT}`,
         preload: {
           src: stickers[lead.name] as string,

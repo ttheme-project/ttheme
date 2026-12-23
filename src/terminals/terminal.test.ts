@@ -51,10 +51,10 @@ const ENVS: Record<string, string>[] = [
   { TERM_PROGRAM: 'rex', GHOSTTY_RESOURCES_DIR: '/x', KITTY_WINDOW_ID: '1' },
   { TERM_PROGRAM: 'Orca', GHOSTTY_RESOURCES_DIR: '/x', KITTY_WINDOW_ID: '0' },
   { ITERM_SESSION_ID: 'w0', TERM_PROGRAM: 'tmux', TERM: 'foot' },
-  { KONSOLE_VERSION: '230805' },
-  { KONSOLE_VERSION: '230805', WT_SESSION: 'a-b' },
-  { KONSOLE_VERSION: '230805', ITERM_SESSION_ID: 'w0' },
-  { ALACRITTY_WINDOW_ID: '2', KONSOLE_VERSION: '230805' },
+  { KONSOLE_VERSION: '260803' },
+  { KONSOLE_VERSION: '260803', WT_SESSION: 'a-b' },
+  { KONSOLE_VERSION: '260803', ITERM_SESSION_ID: 'w0' },
+  { ALACRITTY_WINDOW_ID: '2', KONSOLE_VERSION: '260803' },
   { NVIM: '/tmp/nvim.sock', TERM_PROGRAM: 'ghostty', GHOSTTY_RESOURCES_DIR: '/x' },
   { VIM_TERMINAL: '901', KITTY_WINDOW_ID: '1' },
   { INSIDE_EMACS: 'vterm', ITERM_SESSION_ID: 'w0', TERM_PROGRAM: 'iTerm.app' },
@@ -85,7 +85,7 @@ test("a Tecolot tab declared as xterm-ghostty says it is Ghostty but keeps TECOL
   assert.equal(ambiguous({ TERM_PROGRAM: 'tecolot', TECOLOT_RESOURCES_DIR: '/x' }), false)
 })
 
-test('an Alacritty or Terminal.app started from a Ghostty tab, which never says its name, is told by answering only the question sent after its name, unless a terminal that says it only from some version is older', () => {
+test('an Alacritty or Terminal.app started from a Ghostty tab, which never says its name, is told by answering only the question sent after its name', () => {
   const alacritty = {
     TERM: 'alacritty',
     TERM_PROGRAM: 'ghostty',
@@ -94,7 +94,6 @@ test('an Alacritty or Terminal.app started from a Ghostty tab, which never says 
   }
 
   const apple = { TERM_PROGRAM: 'Apple_Terminal', GHOSTTY_RESOURCES_DIR: '/x' }
-  const konsole = (version: string) => ({ KONSOLE_VERSION: version, WT_SESSION: 'a-b' })
   const block = `source ${join(ROOT, 'shell/layer/state.zsh')}\n${cluesZsh().join('\n')}\n__tt_mute && print -rn -- $REPLY`
 
   for (const [env, row] of [
@@ -102,8 +101,7 @@ test('an Alacritty or Terminal.app started from a Ghostty tab, which never says 
     [apple, 'terminal-app'],
     [{ ...alacritty, TERM_PROGRAM: 'Apple_Terminal' }, undefined],
     [{ TERM: 'xterm-kitty', TERM_PROGRAM: 'ghostty', GHOSTTY_RESOURCES_DIR: '/x', KITTY_WINDOW_ID: '1' }, undefined],
-    [konsole('221203'), 'windows-terminal'],
-    [konsole('211203'), undefined],
+    [{ KONSOLE_VERSION: '260803', WT_SESSION: 'a-b' }, 'windows-terminal'],
   ] as const) {
     assert.equal(ambiguous(env), true)
     assert.equal(answering(env, ''), row)
@@ -162,11 +160,7 @@ test('the shell adapters open find and repaint in part exactly where the traits 
   )
   assert.deepEqual(
     adapters.filter((a) => /^__tt_pv_paint\(\)/m.test(code(a))).sort(),
-    having((t) => traitsOf(t).repaint !== undefined && !traitsOf(t).schemes),
-  )
-  assert.deepEqual(
-    adapters.filter((a) => code(a).includes(String.raw`$'\e]50;'$REPLY`)).sort(),
-    having((t) => traitsOf(t).schemes === true),
+    having((t) => traitsOf(t).repaint !== undefined && t !== 'konsole'),
   )
 })
 
@@ -207,7 +201,7 @@ test('the shared layer names no terminal, and an adapter names only itself', () 
 })
 
 test('Konsole is restored in #rrggbb, the only spelling its OSC 10 and 11 read', () => {
-  const live = livePaint({ KONSOLE_VERSION: '230805' }, true)
+  const live = livePaint({ KONSOLE_VERSION: '260803' }, true)
   assert.ok(live)
   assert.deepEqual(live.slots, [0, 1])
   assert.equal(
@@ -221,12 +215,12 @@ test('Konsole is restored in #rrggbb, the only spelling its OSC 10 and 11 read',
   )
 })
 
-test('a palette is worn whole by its color scheme in a wired Konsole, and not at all in an unwired one', () => {
-  const live = livePaint({ KONSOLE_VERSION: '230805' }, true)
+test('a palette is worn by its profile, with its colors, in a wired Konsole, and not at all in an unwired one', () => {
+  const live = livePaint({ KONSOLE_VERSION: '260803' }, true)
   assert.ok(live)
   assert.equal(
     live.wear(orla, ['konsole']),
-    '\x1b]50;ColorScheme=ttheme-orla;UseCustomCursorColor=true;customCursorColor=#39c5bb\x07',
+    '\x1b]11;#0e2124\x1b\\\x1b]10;#e0f4f2\x1b\\\x1b]50;CustomCursorColor=#39c5bb\x07',
   )
   assert.equal(live.wear(orla, ['ghostty']), undefined)
   assert.ok(livePaint({ GHOSTTY_RESOURCES_DIR: '/x' }, true)?.wear(orla, [])?.includes('\x1b]4;15;'))
@@ -418,7 +412,7 @@ test('Konsole opens links only where the default profile, or a profile it inheri
   const data = join(home, 'share')
 
   const env = {
-    KONSOLE_VERSION: '230805',
+    KONSOLE_VERSION: '260803',
     XDG_CONFIG_HOME: home,
     XDG_DATA_HOME: data,
     XDG_DATA_DIRS: join(home, 'none'),

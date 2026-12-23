@@ -43,7 +43,20 @@ test('inside tmux the version in TERM_PROGRAM_VERSION is tmux, not the terminal'
 })
 
 test('Konsole spells its version out of KONSOLE_VERSION', () => {
-  assert.match(describeTerminal({ KONSOLE_VERSION: '230805' }), /konsole 23\.08\.5.*tmux no.*ssh no/)
+  assert.match(describeTerminal({ KONSOLE_VERSION: '261200' }), /konsole 26\.12\.0.*tmux no.*ssh no/)
+})
+
+test('a terminal older than the oldest version ttheme supports says so, and one on it, newer or of unknown version does not', () => {
+  const old = (env: Record<string, string>) => describeTerminal(env).includes('older than')
+  const warp = (version: string) => old({ TERM_PROGRAM: 'WarpTerminal', TERM_PROGRAM_VERSION: version })
+  assert.equal(old({ KONSOLE_VERSION: '221203' }), true)
+  assert.equal(old({ KONSOLE_VERSION: '260803' }), false)
+  assert.equal(warp('v0.2025.12.16.08.18.stable_00'), true)
+  assert.equal(warp('v0.2026.12.16.08.18.stable_00'), false)
+  assert.equal(old({ TERM_PROGRAM: 'ghostty', TERM_PROGRAM_VERSION: '1.4.1-main+039bf5cdc' }), false)
+  assert.equal(old({ TERM_PROGRAM: 'Apple_Terminal', TERM_PROGRAM_VERSION: '455.1' }), true)
+  assert.equal(old({ TERM_PROGRAM: 'Apple_Terminal', TERM_PROGRAM_VERSION: '464' }), false)
+  assert.equal(old({ KITTY_WINDOW_ID: '1' }), false)
 })
 
 test('an unknown terminal names its TERM_PROGRAM and an ssh session says so', () => {

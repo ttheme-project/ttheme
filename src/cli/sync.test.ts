@@ -686,7 +686,10 @@ test('sync wires foot from the end of foot.ini, keeps the one foot read from XDG
   sync(oldHomes, manifest, state, oldHome, at('1.25.0'))
   assert.ok(!existsSync(join(old, 'foot', 'foot.ini')))
   assert.ok(!existsSync(join(ttTerminals(oldHomes.dataHome), 'foot.ini')))
-  assert.match(wiringNotes(oldHomes, state, oldHome, at('1.25.0')).join('\n'), /foot 1\.25 reads no \[colors-dark\]/)
+  assert.match(
+    wiringNotes(oldHomes, state, oldHome, at('1.25.0')).join('\n'),
+    /foot 1\.25\.0 is too old: ttheme needs foot 1\.26/,
+  )
   assert.deepEqual(
     wiringPlan(oldHomes, state, oldHome, at('1.25.0')).filter((line) => line.includes('foot')),
     [],

@@ -15,8 +15,6 @@ interface Abilities {
   profiles?: true
   switchResets?: true
   repaint?: readonly number[]
-  hex?: true
-  schemes?: true
   wipes?: true
   views?: true
   resetless?: true
@@ -24,31 +22,24 @@ interface Abilities {
   pads?: true
   tabs?: 'setcolors' | 'frame'
   progress?: Progress
-  bus?: true
 }
 
 interface Progress {
   percent?: true
 }
 
-type Tabled = 'links' | 'focus' | 'profiles' | 'switchResets' | 'holds' | 'fits'
-
-type Optional = { [K in keyof Abilities]-?: undefined extends Abilities[K] ? K : never }[keyof Abilities]
-
-export type Gated = Exclude<Optional, Tabled>
-
 interface Version {
   name: string
   when?: readonly [name: string, value: string]
   packed?: true
+  build?: string
 }
 
 type Appearance = { appears: 'reports'; listens: true } | { appears?: 'hooks' | 'os'; listens?: true }
 
 export type Traits = Abilities & Appearance
 
-export type Support =
-  { mark: '✓'; from?: string; note?: string } | { mark: '△'; from?: string; note: string } | { mark: '✗' }
+export type Support = { mark: '✓'; note?: string } | { mark: '△'; note: string } | { mark: '✗' }
 
 export type Feature = 'palette' | 'palettePerTab' | 'picture' | 'picturePerTab' | 'systemMode'
 
@@ -65,9 +56,8 @@ interface Row {
   clues: readonly (readonly Clue[])[]
   version?: Version
   engine?: string
-  answersFrom?: string
+  least: string
   traits: Traits
-  since?: readonly (readonly [trait: Gated, version: string])[]
   support: Record<Feature, Support>
 }
 
@@ -89,6 +79,7 @@ const ROWS = {
     clues: [[{ set: 'GHOSTTY_RESOURCES_DIR' }], [{ equals: ['TERM_PROGRAM', 'ghostty'] }]],
     version: { name: 'TERM_PROGRAM_VERSION', when: ['TERM_PROGRAM', 'ghostty'] },
     engine: 'ghostty',
+    least: '1.4.0',
     traits: {
       links: true,
       previews: true,
@@ -122,6 +113,7 @@ const ROWS = {
     clues: [[{ set: 'ITERM_SESSION_ID' }], [{ equals: ['TERM_PROGRAM', 'iTerm.app'] }]],
     version: { name: 'LC_TERMINAL_VERSION', when: ['LC_TERMINAL', 'iTerm2'] },
     engine: 'iTerm2',
+    least: '3.7.7',
     traits: {
       links: true,
       previews: true,
@@ -140,15 +132,11 @@ const ROWS = {
       tabs: 'setcolors',
       progress: {},
     },
-    since: [
-      ['progress', '3.6.6'],
-      ['crops', '3.7.7'],
-    ],
     support: {
       palette: { mark: '✓' },
       palettePerTab: { mark: '✓' },
-      picture: { mark: '✓', from: '3.7' },
-      picturePerTab: { mark: '✓', from: '3.7' },
+      picture: { mark: '✓' },
+      picturePerTab: { mark: '✓' },
       systemMode: { mark: '✓' },
     },
   },
@@ -158,6 +146,7 @@ const ROWS = {
     wired: true,
     clues: [[{ set: 'KITTY_WINDOW_ID' }]],
     engine: 'kitty',
+    least: '0.43.0',
     traits: {
       links: true,
       previews: true,
@@ -172,7 +161,6 @@ const ROWS = {
       fits: 'logo',
       progress: {},
     },
-    since: [['progress', '0.39.0']],
     support: {
       palette: { mark: '✓' },
       palettePerTab: { mark: '✓' },
@@ -188,6 +176,7 @@ const ROWS = {
     clues: [[{ set: 'WEZTERM_PANE' }]],
     version: { name: 'TERM_PROGRAM_VERSION', when: ['TERM_PROGRAM', 'WezTerm'] },
     engine: 'WezTerm',
+    least: '20240203',
     traits: {
       links: true,
       previews: true,
@@ -201,7 +190,6 @@ const ROWS = {
       appears: 'hooks',
       wipes: true,
       views: true,
-      progress: {},
     },
     support: {
       palette: { mark: '✓' },
@@ -216,6 +204,7 @@ const ROWS = {
     url: 'https://alacritty.org',
     wired: true,
     clues: [[{ set: 'ALACRITTY_WINDOW_ID' }]],
+    least: '0.14.0',
     traits: {
       links: true,
       previews: false,
@@ -242,6 +231,7 @@ const ROWS = {
     clues: [[{ equals: ['TERM_PROGRAM', 'WarpTerminal'] }]],
     version: { name: 'TERM_PROGRAM_VERSION', when: ['TERM_PROGRAM', 'WarpTerminal'] },
     engine: 'Warp',
+    least: '0.2026.04.29',
     traits: {
       links: true,
       previews: true,
@@ -272,7 +262,8 @@ const ROWS = {
     url: 'https://support.apple.com/guide/terminal/welcome/mac',
     wired: true,
     clues: [[{ equals: ['TERM_PROGRAM', 'Apple_Terminal'] }]],
-    version: { name: 'TERM_PROGRAM_VERSION', when: ['TERM_PROGRAM', 'Apple_Terminal'] },
+    version: { name: 'TERM_PROGRAM_VERSION', when: ['TERM_PROGRAM', 'Apple_Terminal'], build: '464' },
+    least: '2.15',
     traits: {
       links: false,
       previews: false,
@@ -302,6 +293,7 @@ const ROWS = {
     url: 'https://learn.microsoft.com/windows/terminal/',
     wired: true,
     clues: [[{ set: 'WT_SESSION' }, { unset: 'TERM_PROGRAM' }]],
+    least: '1.23',
     traits: {
       links: true,
       previews: false,
@@ -330,7 +322,7 @@ const ROWS = {
     clues: [[{ set: 'KONSOLE_VERSION' }]],
     version: { name: 'KONSOLE_VERSION', packed: true },
     engine: 'Konsole',
-    answersFrom: '22.12.0',
+    least: '26.08.3',
     traits: {
       links: false,
       previews: true,
@@ -343,29 +335,23 @@ const ROWS = {
       holds: true,
       profiles: true,
       repaint: [0, 1],
-      hex: true,
-      schemes: true,
       resetless: true,
       progress: { percent: true },
-      bus: true,
     },
-    since: [['bus', '26.8.3']],
     support: {
       palette: { mark: '✓' },
       palettePerTab: {
         mark: '△',
-        from: '26.08.3',
         note: 'Preview shows only the background, text and cursor. A palette you add gets its ANSI colors after a restart.',
       },
       picture: {
         mark: '△',
-        from: '26.08.3',
         note: 'A picture you change shows once no tab uses its palette, or after a restart.',
       },
       picturePerTab: { mark: '✓' },
       systemMode: {
         mark: '△',
-        note: 'On Linux, works if your desktop tells apps when it turns light or dark. Since Konsole 26.08.3, ANSI colors change after a restart.',
+        note: 'On Linux, works if your desktop tells apps when it turns light or dark. ANSI colors change after a restart.',
       },
     },
   },
@@ -376,6 +362,7 @@ const ROWS = {
     clues: [[{ equals: ['TERM_PROGRAM', 'rio'] }]],
     version: { name: 'TERM_PROGRAM_VERSION', when: ['TERM_PROGRAM', 'rio'] },
     engine: 'Rio',
+    least: '0.3.1',
     traits: {
       links: true,
       previews: false,
@@ -403,6 +390,7 @@ const ROWS = {
     clues: [[{ equals: ['TERM_PROGRAM', 'contour'] }]],
     version: { name: 'TERM_PROGRAM_VERSION', when: ['TERM_PROGRAM', 'contour'] },
     engine: 'contour',
+    least: '0.7.0',
     traits: {
       links: true,
       previews: false,
@@ -436,6 +424,7 @@ const ROWS = {
     clues: [[{ equals: ['TERM_PROGRAM', 'rex'] }]],
     version: { name: 'TERM_PROGRAM_VERSION', when: ['TERM_PROGRAM', 'rex'] },
     engine: 'rex',
+    least: '1.0.1',
     traits: {
       links: true,
       previews: false,
@@ -464,6 +453,7 @@ const ROWS = {
     clues: [[{ equals: ['TERM_PROGRAM', 'Orca'] }]],
     version: { name: 'TERM_PROGRAM_VERSION', when: ['TERM_PROGRAM', 'Orca'] },
     engine: 'xterm.js',
+    least: '1.4.295',
     traits: {
       links: true,
       previews: false,
@@ -479,10 +469,7 @@ const ROWS = {
     },
     support: {
       palette: { mark: '✓', note: 'Pick `ttheme` as the terminal theme once, under Settings › Terminal.' },
-      palettePerTab: {
-        mark: '✓',
-        from: '1.4.295',
-      },
+      palettePerTab: { mark: '✓' },
       picture: { mark: '✗' },
       picturePerTab: { mark: '✗' },
       systemMode: PORTAL_ONLY,
@@ -495,6 +482,7 @@ const ROWS = {
     clues: [[{ equals: ['TERM_PROGRAM', 'tecolot'] }], [{ set: 'TECOLOT_RESOURCES_DIR' }]],
     version: { name: 'TERM_PROGRAM_VERSION', when: ['TERM_PROGRAM', 'tecolot'] },
     engine: 'SwiftTerm',
+    least: '0.99.22',
     traits: {
       links: true,
       previews: false,
@@ -526,6 +514,7 @@ const ROWS = {
     wired: true,
     clues: [[{ starts: ['TERM', 'foot'] }]],
     engine: 'foot',
+    least: '1.26',
     traits: {
       links: true,
       previews: false,
@@ -542,7 +531,6 @@ const ROWS = {
     support: {
       palette: {
         mark: '✓',
-        from: '1.26',
         note: 'With `foot --server`, restart the server after you change the default palette.',
       },
       palettePerTab: { mark: '✓', note: 'foot has no tabs, so each window has its own palette.' },
@@ -614,7 +602,7 @@ export function traitsOf(terminal: Terminal): Traits {
 function numbers(version: string): number[] {
   const parts: number[] = []
 
-  for (const part of version.split(/[.-]/)) {
+  for (const part of version.replace(/^v/, '').split(/[.-]/)) {
     if (!/^\d+$/.test(part)) {
       break
     }
@@ -625,7 +613,7 @@ function numbers(version: string): number[] {
   return parts
 }
 
-export function atLeast(version: string, since: string): boolean {
+function atLeast(version: string, since: string): boolean {
   const have = numbers(version)
   const want = numbers(since)
 
@@ -646,26 +634,14 @@ export function atLeast(version: string, since: string): boolean {
 
 const ROW: Readonly<Record<Known, Row>> = ROWS
 
-export function versionSource(terminal: Known): Version | undefined {
-  return ROW[terminal].version
-}
+export function leastOf(terminal: Known): string {
+  const { least, version } = ROW[terminal]
 
-export function sinceOf(terminal: Known): readonly (readonly [trait: Gated, version: string])[] {
-  return ROW[terminal].since ?? []
-}
-
-export function packedVersion(version: string): string {
-  const [year = 0, month = 0, patch = 0] = numbers(version)
-
-  return String(year * 10000 + month * 100 + patch)
+  return version?.build === undefined ? least : `${least} (${version.build})`
 }
 
 export function asksVersion(terminal: Terminal): boolean {
   return isKnown(terminal) && ROW[terminal].engine !== undefined && ROW[terminal].version === undefined
-}
-
-export function asksFor(terminal: Terminal, trait: Gated): boolean {
-  return isKnown(terminal) && asksVersion(terminal) && sinceOf(terminal).some(([gated]) => gated === trait)
 }
 
 export function engineOf(terminal: Known): string | undefined {
@@ -708,27 +684,16 @@ export function versionOf(terminal: Terminal, env: Env, reply?: string): string 
   return isKnown(terminal) ? (told(terminal, env) ?? answered(terminal, reply)) : undefined
 }
 
-export function traitsIn(terminal: Terminal, env: Env, reply?: string): Traits {
-  const traits = traitsOf(terminal)
-
-  if (!isKnown(terminal)) {
-    return traits
-  }
-
-  const version = versionOf(terminal, env, reply) ?? ''
-  const kept: Traits = { ...traits }
-
-  for (const [trait, needs] of sinceOf(terminal)) {
-    if (!atLeast(version, needs)) {
-      delete kept[trait]
-    }
-  }
-
-  return kept
+export function outdated(terminal: Known, version: string | undefined): version is string {
+  return (
+    version !== undefined &&
+    numbers(version).length > 0 &&
+    !atLeast(version, ROW[terminal].version?.build ?? ROW[terminal].least)
+  )
 }
 
 export function traitsAt(env: Env): Traits {
-  return traitsIn(detectTerminal(env), env)
+  return traitsOf(detectTerminal(env))
 }
 
 export const EDITORS: readonly { name: string; clue: Clue }[] = [
@@ -812,21 +777,7 @@ export function ambiguous(env: Env): boolean {
   )
 }
 
-export function answersFromOf(terminal: Known): string | undefined {
-  return ROW[terminal].answersFrom
-}
-
-function silentHere(env: Env, terminal: Known): boolean {
-  const from = ROW[terminal].answersFrom
-
-  return from !== undefined && cluesHold(env, terminal) && !atLeast(told(terminal, env) ?? '', from)
-}
-
 function mute(env: Env): Known | undefined {
-  if (KNOWN.some((terminal) => silentHere(env, terminal))) {
-    return undefined
-  }
-
   const rows = KNOWN.filter((terminal) => ROW[terminal].engine === undefined && cluesHold(env, terminal))
 
   return rows.length === 1 ? rows[0] : undefined

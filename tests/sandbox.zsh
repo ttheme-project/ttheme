@@ -608,7 +608,7 @@ main() {
     return
   fi
   if (( $#konsole )); then
-    ( unset $FOREIGN; KONSOLE_VERSION=1 wire $label $palettes )
+    ( unset $FOREIGN; KONSOLE_VERSION=260803 wire $label $palettes )
     open_konsole "${behind:+1}" || { print -u2 "no Konsole to open — --konsole needs konsole and dbus-run-session, and --behind Xvfb and xdotool"; return 1 }
     print -r -- "opened a separate Konsole on it${behind:+ on the private display $XVFB}, on a D-Bus session of its own — closing it quits only that one; files stay until the next run"
     return

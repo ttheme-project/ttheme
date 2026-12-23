@@ -1,7 +1,6 @@
-import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { basename, isAbsolute, join } from 'node:path'
-import { type Hex, isHex, rgb } from '../core/color.ts'
+import { isAbsolute, join } from 'node:path'
+import { rgb } from '../core/color.ts'
 import type { Theme } from '../core/theme.ts'
 import { owned } from '../core/theme.ts'
 import { editFile, profileDefault, profileList, writeFile } from '../messages/terminals.ts'
@@ -9,7 +8,7 @@ import { editUserFile, spareBackup } from '../store/edits.ts'
 import type { Host } from '../store/host.ts'
 import { dataHome } from '../store/paths.ts'
 import { settingValue } from '../store/wiring.ts'
-import { ownedIn, pictured, pointingOf, readText, running, tilde } from './common.ts'
+import { ownedIn, pictured, pointingOf, readText, tilde } from './common.ts'
 import { konsole as emitter, konsoleScheme } from './emit/konsole.ts'
 import type { At, Ctx, Defaults, Moment, Out, Wiring } from './types.ts'
 
@@ -83,23 +82,6 @@ export function withDefaultProfile(content: string, file: string | undefined): s
   return lines.join('\n')
 }
 
-function hexOf(value: string | undefined): Hex | undefined {
-  if (value && isHex(value.toLowerCase())) {
-    return value.toLowerCase()
-  }
-
-  const parts = value?.split(',').map((part) => Number(part.trim()))
-
-  if (!parts || parts.length < 3 || parts.slice(0, 3).some((n) => !Number.isInteger(n) || n < 0 || n > 255)) {
-    return undefined
-  }
-
-  return `#${parts
-    .slice(0, 3)
-    .map((n) => n.toString(16).padStart(2, '0'))
-    .join('')}`
-}
-
 function profilePath(at: At, file: string): string | undefined {
   const named = file.endsWith('.profile') ? file : `${file}.profile`
 
@@ -115,40 +97,6 @@ function profilePath(at: At, file: string): string | undefined {
   ]
 
   return dirs.map((dir) => join(dir, inside)).find((path) => existsSync(path))
-}
-
-interface Look {
-  scheme?: string
-  use?: string
-  cursor?: string
-}
-
-function lookOf(at: At, file: string | undefined, depth = 0): Look {
-  const path = file && file !== 'FALLBACK/' && depth < 8 ? profilePath(at, file) : undefined
-
-  if (!path) {
-    return {}
-  }
-
-  const text = readText(path)
-  const parent = lookOf(at, iniValue(text, 'General', 'Parent'), depth + 1)
-
-  return {
-    scheme: iniValue(text, 'Appearance', 'ColorScheme') || parent.scheme,
-    use: iniValue(text, 'Cursor Options', 'UseCustomCursorColor') ?? parent.use,
-    cursor: iniValue(text, 'Cursor Options', 'CustomCursorColor') ?? parent.cursor,
-  }
-}
-
-export function baseLook(at: At, base: string | undefined): string {
-  const look = lookOf(at, base)
-  const cursor = look.use === 'true' ? hexOf(look.cursor) : undefined
-
-  return [
-    `ColorScheme=${look.scheme ?? 'Breeze'}`,
-    `UseCustomCursorColor=${cursor ? 'true' : 'false'}`,
-    ...(cursor ? [`customCursorColor=${cursor}`] : []),
-  ].join(';')
 }
 
 export function konsoleProfile(theme: Theme, parent: string, tabbed = true): string {
@@ -175,43 +123,21 @@ export function ownProfile(parent: string): string {
   return ['[General]', `Name=${profileName(OWN)}`, `Parent=${parent}`, ''].join('\n')
 }
 
-const VERSIONED = /^ttheme-(.+)\.([0-9a-f]{8})\.colorscheme$/
-const VIEWED = /^ttheme-view\.(\d+)\.\d+\.colorscheme$/
-
-function versionOf(text: string): string {
-  return createHash('sha1').update(text).digest('hex').slice(0, 8)
-}
-
 function schemes(ctx: Ctx, out: Out): void {
   const dir = konsoleData(ctx.home)
   const keep = new Set<string>()
 
   for (const theme of pictured(ctx)) {
-    const text = konsoleScheme(theme, ctx.backdrops.get(theme.name))
-    const versioned = join(dir, `${owned(theme.name)}.${versionOf(text)}.colorscheme`)
-    keep.add(versioned)
-    out.write(join(dir, `${owned(theme.name)}.colorscheme`), text)
-    out.write(versioned, text)
+    const file = join(dir, `${owned(theme.name)}.colorscheme`)
+    keep.add(file)
+    out.write(file, konsoleScheme(theme, ctx.backdrops.get(theme.name)))
   }
 
   for (const file of ownedIn(dir)) {
-    const [, maker] = VIEWED.exec(basename(file)) ?? []
-
-    if (maker === undefined ? VERSIONED.test(basename(file)) && !keep.has(file) : !running(Number(maker))) {
+    if (file.endsWith('.colorscheme') && !keep.has(file)) {
       out.remove(file)
     }
   }
-}
-
-function schemeVersions(dir: string): string {
-  return ownedIn(dir)
-    .flatMap((file) => {
-      const [, stem, version] = VERSIONED.exec(basename(file)) ?? []
-
-      return stem && version ? [`${stem} ${version}`] : []
-    })
-    .sort()
-    .join(' ')
 }
 
 const BUS = ['--session', '--print-reply', '--reply-timeout=2000']
@@ -324,10 +250,6 @@ export const konsole: Wiring = {
     }
   },
   pictures: schemes,
-  layer: (ctx) => ({
-    TTHEME_KONSOLE_BASE: baseLook(ctx, ctx.state.konsoleBase),
-    TTHEME_KONSOLE_SCHEMES: schemeVersions(konsoleData(ctx.home)),
-  }),
   plan(ctx) {
     return [
       writeFile(

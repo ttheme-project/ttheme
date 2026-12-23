@@ -1,5 +1,4 @@
-import { asksFor, detectTerminal, traitsIn } from '../core/terminals.ts'
-import { askTerminalName } from './osc.ts'
+import { traitsAt } from '../core/terminals.ts'
 
 type Env = Record<string, string | undefined>
 
@@ -13,16 +12,8 @@ function muxed(env: Env): boolean {
   return Boolean(env.TMUX || env.STY)
 }
 
-function asksForBar(env: Env = process.env): boolean {
-  return !muxed(env) && asksFor(detectTerminal(env), 'progress')
-}
-
-export async function barFor(env: Env = process.env): Promise<Bar | undefined> {
-  return progressBar(env, asksForBar(env) ? await askTerminalName() : undefined)
-}
-
-export function progressBar(env: Env = process.env, reply?: string): Bar | undefined {
-  const progress = traitsIn(detectTerminal(env), env, reply).progress
+export function progressBar(env: Env = process.env): Bar | undefined {
+  const progress = traitsAt(env).progress
 
   if (!progress || muxed(env)) {
     return undefined

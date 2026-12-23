@@ -754,9 +754,7 @@ function report(fresh: Table, old: Table): boolean {
     }
   }
 
-  const aged = (staleMeasures() ?? []).filter(({ row }) =>
-    terms.includes((row.term === 'ghostty-tip' ? 'ghostty' : row.term) as Term),
-  )
+  const aged = (staleMeasures() ?? []).filter(({ row }) => terms.includes(row.term as Term))
 
   if (aged.length > 0) {
     const width = Math.max(...aged.map(({ row }) => row.term.length)) + 2

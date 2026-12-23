@@ -40,6 +40,7 @@ import { InputError } from '../answer.ts'
 import * as p from '../ask.ts'
 import { build } from '../build.ts'
 import { pickPalettes } from '../installs.ts'
+import { outdatedTerminals } from '../outdated.ts'
 import { redrawPictures } from '../redraw.ts'
 import { AUTO_TIMEOUT } from '../refresh.ts'
 import { launch, noteUpdate } from '../release.ts'
@@ -229,8 +230,10 @@ async function upgrade(
   host: Host,
   interactive: boolean,
   renames?: Renames,
+  old: readonly string[] = [],
 ): Promise<void> {
   const plan = planUpgrade(state, paths, renames)
+  plan.notes.push(...old.filter((line) => !plan.notes.includes(line)))
   const pointed = applyInit(plan, host)
   verify(plan)
 
@@ -333,11 +336,18 @@ export async function runInit(flags: { yes?: boolean; prompt?: boolean } = {}): 
   }
 
   const detected = detectTerminal(process.env)
-  const preselected = offered(paths, host).filter((t) => t === detected)
+  const old = await outdatedTerminals(host)
   const held = installedState(homes)
   const found = held && renamesFor(held, paths)
   const moving = held && found && namesMoved(held, found) ? found : undefined
   const existing = held && (moving ? renamedState(held, moving) : held)
+
+  const choices = offered(paths, host).filter((t) => !old.has(t) || existing?.terminals.includes(t))
+  const preselected = choices.filter((t) => t === detected)
+
+  const told = [...old].flatMap(([terminal, line]) =>
+    terminal === detected || existing?.terminals.some((id) => id === terminal) ? [line] : [],
+  )
 
   const yes = flags.yes === true
   const agents = agentHomes(home, process.env)
@@ -351,23 +361,30 @@ export async function runInit(flags: { yes?: boolean; prompt?: boolean } = {}): 
   }
 
   if (existing && pending.length === 0) {
-    await upgrade(existing, paths, host, !yes, moving)
+    await upgrade(existing, paths, host, !yes, moving, told)
 
     return
   }
 
+  if (!yes) {
+    for (const line of asks('terminals') ? old.values() : told) {
+      p.log.warn(line)
+    }
+  }
+
   const terminals = await step(!asks('terminals'), existing?.terminals ?? preselected, (initial) =>
-    askTerminals(detected, initial, paths, host),
+    askTerminals(detected, initial, choices),
   )
 
   if (terminals.length === 0 && !tabsOnlyName(detected)) {
     throw new Error(
-      msg.noTerminal(
-        wirings(offered(paths, host))
-          .map((wiring) => terminalName(wiring.id).toLowerCase())
-          .join(', ')
-          .replace(/, ([^,]*)$/, ' or $1'),
-      ),
+      old.get(detected) ??
+        msg.noTerminal(
+          wirings(choices)
+            .map((wiring) => terminalName(wiring.id).toLowerCase())
+            .join(', ')
+            .replace(/, ([^,]*)$/, ' or $1'),
+        ),
     )
   }
 
@@ -458,6 +475,10 @@ export async function runInit(flags: { yes?: boolean; prompt?: boolean } = {}): 
       p.cancel(msg.nothingChanged())
       throw new Cancelled()
     }
+  }
+
+  if (yes) {
+    plan.notes.push(...told.filter((line) => !plan.notes.includes(line)))
   }
 
   const pointed = applyInit(plan, host)

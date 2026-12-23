@@ -8,6 +8,10 @@ export function terminalVersioned(terminal: string, version: string | undefined)
   return `${terminal} ${version ?? '(version unknown)'}`
 }
 
+export function terminalOutdated(line: string, least: string): string {
+  return `${line}, older than the ${least} ttheme supports`
+}
+
 export function unknownTerminal(program: string | undefined): string {
   return `unknown${program ? ` (TERM_PROGRAM=${program})` : ''}`
 }

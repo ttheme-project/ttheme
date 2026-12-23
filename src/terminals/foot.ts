@@ -1,8 +1,9 @@
 import { accessSync, constants, existsSync, realpathSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import type { Mode } from '../core/mode.ts'
+import { leastOf, outdated } from '../core/terminals.ts'
 import { row } from '../messages/row.ts'
-import { editBlock, leftAlone, writeFile } from '../messages/terminals.ts'
+import { editBlock, leftAlone, tooOld, writeFile } from '../messages/terminals.ts'
 import type { Host } from '../store/host.ts'
 import { ttTerminals } from '../store/paths.ts'
 import { BLOCK, fromHome, GENERATED, MANAGED, modeSetting, removeBlock, upsertBlock } from '../store/wiring.ts'
@@ -11,8 +12,6 @@ import { foot as emitter, footSection, footShades } from './emit/foot.ts'
 import type { At, Ctx, Moment, Wiring } from './types.ts'
 
 type Env = Record<string, string | undefined>
-
-const LEAST: readonly [number, number] = [1, 26]
 
 const OWN_FOREGROUND = '#ffffff'
 const OWN_BACKGROUND = '#242424'
@@ -90,16 +89,14 @@ export function footSystem(env: Env): string | undefined {
     .find((file) => existsSync(file))
 }
 
-export function footVersion(host: Host): readonly [number, number] | undefined {
-  const match = /(\d+)\.(\d+)\.\d+/.exec(host.run('foot', ['--version']) ?? '')
-
-  return match ? [Number(match[1]), Number(match[2])] : undefined
+function versionIn(host: Host): string | undefined {
+  return /\d+\.\d+\.\d+/.exec(host.run('foot', ['--version']) ?? '')?.[0]
 }
 
-function tooOld(host: Host): readonly [number, number] | undefined {
-  const version = footVersion(host)
+function oldVersion(host: Host): string | undefined {
+  const version = versionIn(host)
 
-  return version && (version[0] < LEAST[0] || (version[0] === LEAST[0] && version[1] < LEAST[1])) ? version : undefined
+  return outdated('foot', version) ? version : undefined
 }
 
 function editable(file: string): boolean {
@@ -268,11 +265,12 @@ function ownSpec(own: FootOwn): string {
 export const foot: Wiring = {
   id: 'foot',
   emitter,
-  shelf: { from: 'themes', dir: themes, when: (moment) => !tooOld(moment.host) },
+  shelf: { from: 'themes', dir: themes, when: (moment) => !oldVersion(moment.host) },
   offered: (_, host) => host.platform !== 'darwin' && host.platform !== 'win32',
   present: (setup) => existsSync(footDir(setup)),
+  version: versionIn,
   sync(ctx, out) {
-    if (tooOld(ctx.host)) {
+    if (oldVersion(ctx.host)) {
       return
     }
 
@@ -296,7 +294,7 @@ export const foot: Wiring = {
     }
   },
   plan(moment: Moment) {
-    return !tooOld(moment.host) && editable(footConfig(moment))
+    return !oldVersion(moment.host) && editable(footConfig(moment))
       ? [
           editBlock(tilde(footConfig(moment), moment.home), 'include', 'at its end'),
           writeFile(tilde(footOwnFile(moment), moment.home), 'the startup palette as [colors-dark] and [colors-light]'),
@@ -305,12 +303,10 @@ export const foot: Wiring = {
   },
   notes(moment: Moment) {
     const config = footConfig(moment)
-    const old = tooOld(moment.host)
+    const old = oldVersion(moment.host)
 
     if (old) {
-      return [
-        `foot ${old.join('.')} reads no [colors-dark] or [colors-light], which came in 1.26, so ttheme left ${tilde(config, moment.home)} alone and tabs still change through the shell`,
-      ]
+      return [tooOld('foot', old, leastOf('foot'))]
     }
 
     return editable(config)

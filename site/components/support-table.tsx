@@ -34,24 +34,17 @@ function namesKept(safeText: string): string {
     .join('')
 }
 
-function SupportMark({ mark, from }: { mark: Mark; from?: string | undefined }) {
+function SupportMark({ mark }: { mark: Mark }) {
   return (
-    <span data-mark={from ? 'from' : 'plain'} class={markVariants({ mark })}>
+    <span class={markVariants({ mark })}>
       <Icon node={ICONS[mark]} class="size-3.5 stroke-3" />
-      {from ? (
-        <span data-from class="font-mono text-2xs font-medium" translate="no" safe>
-          {`${from}+`}
-        </span>
-      ) : null}
     </span>
   )
 }
 
-function SupportCell({ id, name, support }: { id: string; name: string; support: Support }) {
+function SupportCell({ id, support }: { id: string; support: Support }) {
   const label = SUPPORT_LABELS[support.mark]
-  const note = noteOf(name, support)
-  const more = 'note' in support && support.note !== undefined
-  const from = 'from' in support ? support.from : undefined
+  const note = noteOf(support)
 
   if (!note)
     return (
@@ -77,11 +70,11 @@ function SupportCell({ id, name, support }: { id: string; name: string; support:
             type="button"
             class="relative inline-flex cursor-pointer items-center gap-1.25 rounded-lg align-middle outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
-            <SupportMark mark={support.mark} from={from} />
+            <SupportMark mark={support.mark} />
             <span class="sr-only" safe>
               {label}
             </span>
-            <span data-noted={from ? (more ? 'both' : 'version') : 'more'} class="text-muted-foreground">
+            <span data-noted class="text-muted-foreground">
               <Icon node={Info} class="size-3" />
             </span>
           </button>
@@ -135,14 +128,18 @@ function SupportTable({ group, icons }: { group: SupportGroup; icons: Readonly<R
                       url={terminal.url}
                       src={Object.hasOwn(icons, terminal.id) ? icons[terminal.id] : undefined}
                     />
+                    <span
+                      data-least
+                      class="block font-mono text-2xs font-medium text-muted-foreground"
+                      translate="no"
+                      safe
+                    >
+                      {`${terminal.least}+`}
+                    </span>
                   </th>
                   {group.features.map((feature) => (
                     <td>
-                      <SupportCell
-                        id={`support-${terminal.id}-${feature.id}`}
-                        name={terminal.name}
-                        support={terminal.support[feature.id]}
-                      />
+                      <SupportCell id={`support-${terminal.id}-${feature.id}`} support={terminal.support[feature.id]} />
                     </td>
                   ))}
                 </tr>
@@ -164,6 +161,12 @@ function SupportLegend() {
           <span safe>{SUPPORT_LABELS[mark]}</span>
         </span>
       ))}
+      <span>
+        <span class="font-mono" translate="no">
+          1.0+
+        </span>{' '}
+        Oldest version that works
+      </span>
     </div>
   )
 }

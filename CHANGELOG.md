@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- ttheme now works in each terminal's current versions only: Ghostty 1.4.0, iTerm2 3.7.7, kitty 0.43.0, WezTerm 20240203, Alacritty 0.14.0, Warp 0.2026.04.29, Terminal.app 2.15 (macOS 26), Windows Terminal 1.23, Konsole 26.08.3, Rio 0.3.1, Contour 0.7.0, Rex 1.0.1, Orca 1.4.295, Tecolot 0.99.22 and foot 1.26, or later. `init` does not set up one it can tell is older and says which version you need, and `ttheme info` says so too. Windows Terminal never tells its version, so check that one yourself. Konsole before 26.08.3, which had a way of its own to change a tab, may show only part of a palette or none
+- WezTerm shows no progress bar while a command works: its stable release, 20240203, takes the bar for a notification and posted one for each step
+- In WezTerm's stable release, 20240203, a tall picture shown whole behind the text is no longer stretched sideways
+
 ## 1.2.139
 
 ### ttheme share posts your palette with a screenshot! Plus Browse finds a series by any game inside it and an editor that fits narrow windows (ﾉ\>ω\<)ﾉ

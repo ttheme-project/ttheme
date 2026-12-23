@@ -1,10 +1,8 @@
 import { spawnSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { PaletteEntry } from '../core/manifest.ts'
 import { MODES, type Setting, SETTINGS } from '../core/mode.ts'
-import { need } from '../core/need.ts'
 import {
   ambiguous,
   answering,
@@ -16,19 +14,15 @@ import {
   terminalName,
   type Traits,
   traitsAt,
-  traitsIn,
   traitsOf,
   type Wired,
 } from '../core/terminals.ts'
-import { owned } from '../core/theme.ts'
 import { mark } from '../core/trace.ts'
 import type { Cell, Padding } from '../pictures/stage.ts'
 import { portalAppearance, portalStates } from '../store/appearance.ts'
-import { writeAtomic } from '../store/edits.ts'
 import type { Host } from '../store/host.ts'
 import { configHome, dataHome, homesOf } from '../store/paths.ts'
 import { settingValue } from '../store/wiring.ts'
-import { type SchemeColors, schemeLines } from './emit/konsole.ts'
 import { ghosttyPadding } from './ghostty.ts'
 import {
   askTerminalName,
@@ -36,7 +30,6 @@ import {
   paletteOsc,
   queryTerminalColors,
   restoreOsc,
-  schemeOsc,
   SLOT_CODES,
   specColors,
   type Texts,
@@ -97,12 +90,12 @@ function konsoleLinks(env: Env): boolean {
 export function linkable(env: Env): boolean {
   const terminal = detectTerminal(env)
 
-  return terminal === 'konsole' ? konsoleLinks(env) : traitsIn(terminal, env).links
+  return terminal === 'konsole' ? konsoleLinks(env) : traitsOf(terminal).links
 }
 
 export function previewsPictures(env: Env, wired: readonly string[]): boolean {
   const terminal = detectTerminal(env)
-  const traits = traitsIn(terminal, env)
+  const traits = traitsOf(terminal)
 
   return traits.previews && !env.TMUX && (!traits.views || wired.includes(terminal))
 }
@@ -184,7 +177,7 @@ function textsOf(env: Env, traits: Traits): Texts {
 }
 
 function itermLive(env: Env, write: (text: string) => void): Live {
-  const traits = traitsIn('iterm2', env)
+  const traits = traitsOf('iterm2')
   const texts = textsOf(env, traits)
   const slots = traits.repaint ?? []
   const rest = [...SLOT_CODES.keys()].filter((slot) => !slots.includes(slot))
@@ -240,13 +233,16 @@ function itermLive(env: Env, write: (text: string) => void): Live {
   }
 }
 
-const KONSOLE_VIEWS = 3
-
 function konsoleColors(background: string, foreground: string, cursor: string): string {
   return `${background === '-' ? '' : `\x1b]11;${background}\x1b\\`}\x1b]10;${foreground}\x1b\\\x1b]50;CustomCursorColor=${cursor}\x07`
 }
 
-function konsoleBusLive(env: Env, look: string): Live {
+function konsoleLive(env: Env, look: string | undefined): Live {
+  const traits = traitsOf('konsole')
+  const slots = look === undefined ? (traits.repaint ?? []) : []
+  const codes = SLOT_CODES.filter((_, slot) => slots.includes(slot))
+  const texts = textsOf(env, traits)
+
   const call = (method: string, ...args: string[]): string | undefined => {
     const service = env.KONSOLE_DBUS_SERVICE
     const session = env.KONSOLE_DBUS_SESSION
@@ -313,8 +309,11 @@ function konsoleBusLive(env: Env, look: string): Live {
   }
 
   return {
-    slots: [],
-    paint: (entry) => konsoleColors(entry.background, entry.foreground, entry.cursor),
+    slots,
+    paint: (entry) =>
+      look === undefined
+        ? paletteOsc(entry, slots, texts)
+        : konsoleColors(entry.background, entry.foreground, entry.cursor),
     wear: (entry, wired) => {
       if (!wired.includes('konsole')) {
         return undefined
@@ -324,79 +323,16 @@ function konsoleBusLive(env: Env, look: string): Live {
 
       return konsoleColors(entry.background, entry.foreground, entry.cursor)
     },
-    saved: async () => new Map(),
-    restore: () => shown(look),
+    saved: async (at) =>
+      look !== undefined ? new Map() : at !== undefined ? specColors(at) : queryTerminalColors(codes),
+    restore: (saved) => (look === undefined ? restoreOsc(saved, codes, true, texts) : shown(look)),
   }
 }
-
-const WALLPAPER = /^(Wallpaper|FillStyle|Anchor|WallpaperOpacity|WallpaperFlipType)=/
 
 function konsoleDirs(env: Env): string[] {
   return [dataHome(env), ...(env.XDG_DATA_DIRS || '/usr/local/share:/usr/share').split(':')].map((dir) =>
     join(dir, 'konsole'),
   )
-}
-
-function wallpaperOf(dirs: readonly string[], look: string): string[] {
-  const scheme = /(?:^|;)ColorScheme=([^;]+)/.exec(look)?.[1]
-  const file = scheme && dirs.map((dir) => join(dir, `${scheme}.colorscheme`)).find((path) => existsSync(path))
-
-  if (!file) {
-    return ['Wallpaper=']
-  }
-
-  const lines = readFileSync(file, 'utf8').split('\n')
-  const at = lines.findIndex((line) => line.trim() === '[General]')
-  const end = lines.findIndex((line, i) => i > at && line.trimStart().startsWith('['))
-  const general = at < 0 ? [] : lines.slice(at + 1, end < 0 ? undefined : end).filter((line) => WALLPAPER.test(line))
-
-  return general.length > 0 ? general : ['Wallpaper=']
-}
-
-function konsoleLive(env: Env, look: string): Live {
-  const dirs = konsoleDirs(env)
-  const dir = need(dirs[0], 'a Konsole color scheme folder')
-  const general = wallpaperOf(dirs, look)
-  const views: string[] = []
-
-  const show = (name: string, colors: SchemeColors, cursor: string) => {
-    const text = schemeLines(colors, `ttheme: ${name}`, general).join('\n')
-    const scheme = `${owned('view')}.${createHash('sha1').update(text).digest('hex').slice(0, 10)}`
-    const file = join(dir, `${scheme}.colorscheme`)
-
-    if (!existsSync(file)) {
-      writeAtomic(file, text)
-    }
-
-    if (!views.includes(file)) {
-      views.push(file)
-    }
-
-    for (const old of views.splice(0, Math.max(0, views.length - KONSOLE_VIEWS))) {
-      rmSync(old, { force: true })
-    }
-
-    return schemeOsc(scheme, cursor)
-  }
-
-  const sweep = () => {
-    for (const file of views.splice(0)) {
-      rmSync(file, { force: true })
-    }
-  }
-
-  return {
-    slots: [],
-    paint: (entry) => show(entry.name, entry, entry.cursor),
-    wear: (entry, wired) => (wired.includes('konsole') ? schemeOsc(owned(entry.name), entry.cursor) : undefined),
-    saved: async () => new Map(),
-    restore: () => {
-      sweep()
-
-      return `\x1b]50;${look}\x07`
-    },
-    stop: sweep,
-  }
 }
 
 export function sendColors(text: string): void {
@@ -409,7 +345,7 @@ export function sendColors(text: string): void {
 
 export function livePaint(env: Env, tty: boolean, write: (text: string) => void = sendColors): Live | undefined {
   const terminal = detectTerminal(env)
-  const traits = traitsIn(terminal, env)
+  const traits = traitsOf(terminal)
 
   if (!tty || colorless(env) || env.TMUX || !traits.paints) {
     return undefined
@@ -419,8 +355,8 @@ export function livePaint(env: Env, tty: boolean, write: (text: string) => void 
     return itermLive(env, write)
   }
 
-  if (terminal === 'konsole' && env.TTHEME_KONSOLE_LOOK) {
-    return traits.bus ? konsoleBusLive(env, env.TTHEME_KONSOLE_LOOK) : konsoleLive(env, env.TTHEME_KONSOLE_LOOK)
+  if (terminal === 'konsole') {
+    return konsoleLive(env, env.TTHEME_KONSOLE_LOOK || undefined)
   }
 
   const slots = traits.repaint ?? [...SLOT_CODES.keys()]
@@ -430,19 +366,14 @@ export function livePaint(env: Env, tty: boolean, write: (text: string) => void 
   return {
     slots,
     paint: (entry) => paletteOsc(entry, slots, texts),
-    wear: (entry, wired) =>
-      !traits.schemes
-        ? paletteOsc(entry, undefined, texts)
-        : wired.includes(terminal)
-          ? schemeOsc(owned(entry.name), entry.cursor)
-          : undefined,
+    wear: (entry) => paletteOsc(entry, undefined, texts),
     saved: async (look) =>
       look !== undefined
         ? specColors(look)
         : env.TTHEME_PAINTED || traits.resetless
           ? queryTerminalColors(codes)
           : new Map(),
-    restore: (saved) => restoreOsc(saved, codes, traits.hex === true, texts),
+    restore: (saved) => restoreOsc(saved, codes, false, texts),
   }
 }
 

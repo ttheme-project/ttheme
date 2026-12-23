@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -12,9 +11,9 @@ import { type Manifest, type PaletteEntry, toTheme } from '../core/manifest.ts'
 import { backupPath } from '../store/edits.ts'
 import type { Host } from '../store/host.ts'
 import { type Installed, readInstalled, writeInstalled } from '../store/installed.ts'
-import { homesOf, ttShell } from '../store/paths.ts'
+import { homesOf } from '../store/paths.ts'
 import { konsoleScheme } from './emit/konsole.ts'
-import { baseLook, iniValue, konsole, konsoleData, konsoleProfile, konsolerc, withDefaultProfile } from './konsole.ts'
+import { iniValue, konsole, konsoleData, konsoleProfile, konsolerc, withDefaultProfile } from './konsole.ts'
 
 function entry(name: string, partial: Partial<PaletteEntry> = {}): PaletteEntry {
   return {
@@ -142,36 +141,17 @@ test('sync gives every installed palette a profile on top of the user’s own, a
 
   sync(homes, manifest, state, home)
   const dir = konsoleData(home)
-  const versioned = (file: string) => /\.[0-9a-f]{8}\.colorscheme$/.test(file)
-  assert.deepEqual(
-    readdirSync(dir)
-      .filter((file) => !versioned(file))
-      .sort(),
-    [
-      'ttheme-juno.colorscheme',
-      'ttheme-juno.profile',
-      'ttheme-kai--dust--fern.colorscheme',
-      'ttheme-kai--dust--fern.profile',
-      'ttheme-neutral.colorscheme',
-      'ttheme-neutral.profile',
-      'ttheme-orla.colorscheme',
-      'ttheme-orla.profile',
-      'ttheme-own.profile',
-    ],
-  )
-
-  for (const stem of ['juno', 'kai--dust--fern', 'neutral', 'orla']) {
-    const [file, ...more] = readdirSync(dir).filter((f) => versioned(f) && f.startsWith(`ttheme-${stem}.`))
-    assert.ok(file && more.length === 0, stem)
-    assert.equal(readFileSync(join(dir, file), 'utf8'), readFileSync(join(dir, `ttheme-${stem}.colorscheme`), 'utf8'))
-    assert.match(
-      readFileSync(join(ttShell(homes.dataHome), 'palettes.zsh'), 'utf8'),
-      new RegExp(
-        `^typeset -g TTHEME_KONSOLE_SCHEMES='.*\\b${stem} ${file.slice(`ttheme-${stem}.`.length, -'.colorscheme'.length)}\\b`,
-        'm',
-      ),
-    )
-  }
+  assert.deepEqual(readdirSync(dir).sort(), [
+    'ttheme-juno.colorscheme',
+    'ttheme-juno.profile',
+    'ttheme-kai--dust--fern.colorscheme',
+    'ttheme-kai--dust--fern.profile',
+    'ttheme-neutral.colorscheme',
+    'ttheme-neutral.profile',
+    'ttheme-orla.colorscheme',
+    'ttheme-orla.profile',
+    'ttheme-own.profile',
+  ])
 
   const orla = readFileSync(join(dir, 'ttheme-orla.profile'), 'utf8')
   assert.equal(orla, konsoleProfile(toTheme(manifest.palettes[1] as PaletteEntry), 'Mine.profile'))
@@ -184,32 +164,10 @@ test('sync gives every installed palette a profile on top of the user’s own, a
   assert.ok(!existsSync(join(dir, 'ttheme-juno.profile')))
   assert.ok(!existsSync(join(dir, 'ttheme-neutral.profile')))
   assert.deepEqual(
-    readdirSync(dir)
-      .filter(versioned)
-      .map((file) => file.split('.')[0]),
-    ['ttheme-orla'],
+    readdirSync(dir).filter((file) => file.endsWith('.colorscheme')),
+    ['ttheme-orla.colorscheme'],
   )
   assert.equal(iniValue(readFileSync(join(dir, 'ttheme-orla.profile'), 'utf8'), 'General', 'Parent'), 'FALLBACK/')
-  assert.match(
-    readFileSync(join(ttShell(homes.dataHome), 'palettes.zsh'), 'utf8'),
-    /^typeset -g TTHEME_KONSOLE_BASE='ColorScheme=Breeze;UseCustomCursorColor=false'$/m,
-  )
-})
-
-test('sync drops the scheme a painted tab left behind once its shell is gone, and keeps one whose shell still runs', () => {
-  const { home, homes } = fixture()
-  const state: Installed = { terminals: ['konsole'], palettes: ['neutral'], konsoleBase: 'Mine.profile' }
-  const dir = konsoleData(home)
-  mkdirSync(dir, { recursive: true })
-  const gone = spawnSync(process.execPath, ['-e', '']).pid
-  writeFileSync(join(dir, `ttheme-view.${gone}.3.colorscheme`), '')
-  writeFileSync(join(dir, `ttheme-view.${gone}.4.colorscheme`), '')
-  writeFileSync(join(dir, `ttheme-view.${process.pid}.1.colorscheme`), '')
-  sync(homes, manifest, state, home)
-  assert.deepEqual(
-    readdirSync(dir).filter((file) => file.startsWith('ttheme-view.')),
-    [`ttheme-view.${process.pid}.1.colorscheme`],
-  )
 })
 
 test('Konsole opens new tabs on the default palette’s profile, follows ttheme default, and gets the user’s own back while off', () => {
@@ -284,24 +242,6 @@ test('every running Konsole takes the new default over D-Bus, and one that canno
     [...commit(homes, manifest, state, { ...state, startup: 'juno' }, true, stale.host, home)],
     [['konsole', { restart: true }]],
   )
-})
-
-test('a Konsole reset while off wears the user’s own profile, its scheme and cursor read through its parents', () => {
-  const { home } = fixture()
-  const dir = konsoleData(home)
-  put(join(dir, 'Base.profile'), '[Appearance]\nColorScheme=Solarized\n\n[General]\nName=Base\nParent=FALLBACK/\n')
-  put(
-    join(dir, 'Mine.profile'),
-    '[Cursor Options]\nCustomCursorColor=255,128,0\nUseCustomCursorColor=true\n\n[General]\nName=Mine\nParent=Base.profile\n',
-  )
-  const at = { ...homesOf({}, home), home }
-  assert.equal(
-    baseLook(at, 'Mine.profile'),
-    'ColorScheme=Solarized;UseCustomCursorColor=true;customCursorColor=#ff8000',
-  )
-  assert.equal(baseLook(at, 'Base.profile'), 'ColorScheme=Solarized;UseCustomCursorColor=false')
-  assert.equal(baseLook(at, undefined), 'ColorScheme=Breeze;UseCustomCursorColor=false')
-  assert.equal(baseLook(at, 'Gone.profile'), 'ColorScheme=Breeze;UseCustomCursorColor=false')
 })
 
 test('DefaultProfile is set, replaced and taken out of konsolerc without touching anything else', () => {

@@ -28,7 +28,7 @@ import { edgeBlocked } from '../messages/images.ts'
 import { LOOK_SEP, lookParts } from '../store/looks.ts'
 import { DEFAULT_PRESET } from '../store/presets.ts'
 import { configTemplate, PRESET_SETTINGS, presetTemplate, SETTING_NAMES, SHARED_SETTINGS } from '../store/wiring.ts'
-import { cluesZsh, detectZsh, sinceZsh } from '../terminals/emit/detect.ts'
+import { cluesZsh, detectZsh } from '../terminals/emit/detect.ts'
 import { WARP_AFTER, WARP_PICTURED, warpPictureLines } from '../terminals/emit/warp.ts'
 import { WIRINGS } from '../terminals/index.ts'
 import { HUB_CLOSED, HUB_PRESET, HUB_SWITCH, HUB_TABS, HUB_UPDATE } from '../tui/hub.ts'
@@ -238,8 +238,6 @@ export function shellTables(palettes: PaletteEntry[], works: readonly Work[], co
     '',
     '# which terminal a tab runs in (src/core/terminals.ts), in the order detectTerminal asks',
     ...detectZsh(),
-    "# whether a terminal's version reaches a trait it has from some version on, from each row's since (src/core/terminals.ts)",
-    ...sinceZsh(),
     '# which rows a tab has clues of and which XTVERSION name is which row, to tell an inherited clue from its own',
     ...cluesZsh(),
     '',

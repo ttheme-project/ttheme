@@ -516,7 +516,7 @@ fi
     if __tt_active; then
       local held=$TTHEME_PAINTED
       __tt_respec $TTHEME_SWAP_NAMED
-      __tt_follow "$TTHEME_SWAP_START" && { __tt_sync; __tt_followed }
+      __tt_follow "$TTHEME_SWAP_START" && __tt_sync
       __tt_reloaded behind
       [[ -z $held ]] || __tt_hold "$TTHEME_SWAP_START"
       [[ -n $TTHEME_SWAP_WAS && -z $TTHEME_STARTUP && -n $TTHEME_SPEC ]] && __tt_off_here

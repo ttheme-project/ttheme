@@ -1643,46 +1643,37 @@ done
   rm -rf $bgcut $bgd/tall.png $bgd/order.log
 ) || exit 1
 (
-  TTHEME_TERMINALS=(konsole) TTHEME_KONSOLE_BASE='ColorScheme=Breeze;UseCustomCursorColor=false' TTHEME_STARTUP=ttheme-project@ttheme/vocaloid/hatsune-miku TTHEME_TMUX=0
+  TTHEME_TERMINALS=(konsole) TTHEME_STARTUP=ttheme-project@ttheme/vocaloid/hatsune-miku TTHEME_TMUX=0
+  mkdir -p $bgd/bus
+  print -rl -- '#!/bin/sh' "echo \"\$*\" >> $bgd/bus.log" "echo '   string \"Mine\"'" > $bgd/bus/dbus-send
+  chmod +x $bgd/bus/dbus-send
+  path=($bgd/bus $path)
+  KONSOLE_DBUS_SERVICE=org.kde.konsole-1 KONSOLE_DBUS_SESSION=/Sessions/1
   source $TTHEME_CODE/adapters/konsole.zsh
-  cursor=${${=TTHEME_PALETTE[ttheme-project@ttheme/vocaloid/kaito]}[3]}
-  [[ "$(__tt_apply "$TTHEME_PALETTE[ttheme-project@ttheme/vocaloid/kaito]")" == $'\e]50;ColorScheme=ttheme-ttheme-project--ttheme--vocaloid--kaito;UseCustomCursorColor=true;customCursorColor='$cursor$'\a' ]] ||
-    { print -u2 "a Konsole paint did not switch the tab to the palette's color scheme: ${(V)$(__tt_apply "$TTHEME_PALETTE[ttheme-project@ttheme/vocaloid/kaito]")}"; exit 1 }
+  konsole_paint() { local -a p=(${=1}); REPLY=$'\e]11;'$p[1]$'\e\\\e]10;'$p[2]$'\e\\\e]50;CustomCursorColor='$p[3]$'\a' }
+  konsole_paint "$TTHEME_PALETTE[ttheme-project@ttheme/vocaloid/kaito]"
+  [[ "$(__tt_apply "$TTHEME_PALETTE[ttheme-project@ttheme/vocaloid/kaito]")" == "$REPLY" && ! -e $bgd/bus.log ]] ||
+    { print -u2 "a Konsole paint sent something else than the palette's background, text and cursor, or switched profiles: ${(V)$(__tt_apply "$TTHEME_PALETTE[ttheme-project@ttheme/vocaloid/kaito]")}"; exit 1 }
   forks_of __tt_apply "$TTHEME_PALETTE[ttheme-project@ttheme/vocaloid/kaito]"
   (( REPLY == 0 )) || { print -u2 "a Konsole paint forks again ($REPLY processes) — every preview hover pays it"; exit 1 }
-  export XDG_DATA_HOME=$HOME/.local/share
-  kd=$XDG_DATA_HOME/konsole
-  __tt_apply "#123456 ${TTHEME_PALETTE[ttheme-project@ttheme/vocaloid/kaito]#* }" > $bgd/view.out
-  view=${${$(<$bgd/view.out)#*ColorScheme=}%%;*}
-  [[ $view == ttheme-view.$$.<-> && -r $kd/$view.colorscheme ]] ||
-    { print -u2 "Konsole painted colors no palette's scheme holds with something else than a view scheme of its own: ${(V)$(<$bgd/view.out)}"; exit 1 }
-  [[ "$(<$kd/$view.colorscheme)" == *$'[Background]\nColor=18,52,86\n'* ]] || { print -u2 "a Konsole view scheme does not carry the background it was painted with"; exit 1 }
-  forks_of __tt_apply "#123457 ${TTHEME_PALETTE[ttheme-project@ttheme/vocaloid/kaito]#* }"
-  (( REPLY == 0 )) || { print -u2 "a Konsole view scheme forks again ($REPLY processes) — every tone edit pays it"; exit 1 }
-  __tt_apply "#123458 ${TTHEME_PALETTE[ttheme-project@ttheme/vocaloid/kaito]#* }" > /dev/null
-  __tt_apply "#123459 ${TTHEME_PALETTE[ttheme-project@ttheme/vocaloid/kaito]#* }" > /dev/null
-  [[ ! -e $kd/$view.colorscheme ]] || { print -u2 "a Konsole view scheme two paints old was left behind"; exit 1 }
-  views=($kd/ttheme-view.$$.*.colorscheme(N))
-  (( ${#views} == 2 )) || { print -u2 "Konsole keeps other than the two latest view schemes: $views"; exit 1 }
-  [[ "$(__tt_osc_reset)" == $'\e]50;ColorScheme=ttheme-ttheme-project--ttheme--vocaloid--hatsune-miku;UseCustomCursorColor=true;customCursorColor='${${=TTHEME_PALETTE[ttheme-project@ttheme/vocaloid/hatsune-miku]}[3]}$'\a' ]] ||
-    { print -u2 "a Konsole reset did not go back to the default palette's scheme, which new tabs open with"; exit 1 }
+  tuned="#123456 ${TTHEME_PALETTE[ttheme-project@ttheme/vocaloid/kaito]#* }"
+  konsole_paint "$tuned"
+  [[ "$(__tt_apply "$tuned")" == "$REPLY" ]] || { print -u2 "Konsole did not paint colors no palette holds as they were given: ${(V)$(__tt_apply "$tuned")}"; exit 1 }
+  forks_of __tt_apply "$tuned"
+  (( REPLY == 0 )) || { print -u2 "a Konsole tone edit forks again ($REPLY processes)"; exit 1 }
+  konsole_paint "$TTHEME_PALETTE[ttheme-project@ttheme/vocaloid/hatsune-miku]"
+  [[ "$(__tt_osc_reset)" == "$REPLY" && "$(<$bgd/bus.log)" == *'.setProfile string:ttheme: ttheme-project@ttheme/vocaloid/hatsune-miku' ]] ||
+    { print -u2 "a Konsole reset did not go back to the default palette's profile, which new tabs open with"; exit 1 }
   TTHEME_STARTUP=
-  [[ "$(__tt_osc_reset)" == $'\e]50;ColorScheme=Breeze;UseCustomCursorColor=false\a' ]] ||
-    { print -u2 "a Konsole reset while ttheme is off did not go back to the user's own scheme"; exit 1 }
+  [[ -z "$(__tt_osc_reset)" && "$(<$bgd/bus.log)" == *'.setProfile string:ttheme: own' ]] ||
+    { print -u2 "a Konsole reset while ttheme is off did not go back to the profile on top of the user's own"; exit 1 }
   __tt_keepable || { print -u2 "a wired Konsole did not offer to keep a palette as the default"; exit 1 }
   TTHEME_TERMINALS=() TTHEME_STARTUP=ttheme-project@ttheme/vocaloid/hatsune-miku
   ! __tt_keepable || { print -u2 "an unwired Konsole offered to keep a palette as the default its new tabs never open with"; exit 1 }
   ! __tt_takes_default || { print -u2 "an unwired Konsole tab that never painted took a default its profile never shows"; exit 1 }
-  print -l '[Desktop Entry]' 'DefaultProfile=Mine.profile' > $XDG_CONFIG_HOME/konsolerc
-  print -l '[Appearance]' 'ColorScheme=Solarized' '' '[Cursor Options]' 'CustomCursorColor=255,128,0' 'UseCustomCursorColor=true' > $kd/Mine.profile
-  [[ "$(__tt_osc_reset)" == $'\e]50;ColorScheme=Solarized;UseCustomCursorColor=true;customCursorColor=#ff8000\a' ]] ||
-    { print -u2 "a reset in an unwired Konsole did not go back to the scheme and cursor of the user's own profile: ${(V)$(__tt_osc_reset)}"; exit 1 }
-  rm -f $XDG_CONFIG_HOME/konsolerc $kd/Mine.profile
-  __tt_wear "$TTHEME_PALETTE[ttheme-project@ttheme/vocaloid/kaito]" ttheme-project@ttheme/vocaloid/kaito force > $bgd/use.out 2>&1
-  [[ $(<$bgd/use.out) == *$'\e]50;ColorScheme=ttheme-view.'* ]] || { print -u2 "a wear painted an unwired Konsole through something else than a view scheme: ${(V)$(<$bgd/use.out)}"; exit 1 }
-  __tt_konsole_bye
-  views=($kd/ttheme-view.$$.*.colorscheme(N))
-  (( ! ${#views} )) || { print -u2 "a Konsole shell left its view schemes behind when it exited: $views"; exit 1 }
+  [[ -z "$(__tt_osc_reset)" && "$(<$bgd/bus.log)" == *'.setProfile string:Mine' ]] ||
+    { print -u2 "a reset in an unwired Konsole did not go back to the profile the tab was on"; exit 1 }
+  rm -rf $bgd/bus $bgd/bus.log
 ) || exit 1
 (
   TTHEME_TERMINALS=(iterm2) TTHEME_STARTUP=ttheme-project@ttheme/vocaloid/hatsune-miku TTHEME_TMUX=0 TTHEME_ITERM_SWITCH=1 TTHEME_ITERM_SHOWN=default TTHEME_ITERM_DYED=0
@@ -2242,7 +2233,7 @@ out=$(PATH=$XDG_CONFIG_HOME/fakebin:$PATH HTTPS_PROXY=http://proxy.invalid:3128 
 ) || exit 1
 (
   source $TTHEME_CODE/adapters/ghostty.zsh
-  TTHEME_TERMINALS=(ghostty) TTHEME_STARTUP=ttheme-project@ttheme/vocaloid/hatsune-miku TTHEME_TMUX=0 TERM_PROGRAM_VERSION=1.3.2
+  TTHEME_TERMINALS=(ghostty) TTHEME_STARTUP=ttheme-project@ttheme/vocaloid/hatsune-miku TTHEME_TMUX=0 TERM_PROGRAM_VERSION=1.4.0
   reloads=0 asks=$XDG_CONFIG_HOME/asks
   __tt_reload_ghostty() { (( ++reloads )) }
   mkdir -p $TTHEME_GHOSTTY_TABS $XDG_CONFIG_HOME/ttys
@@ -2306,7 +2297,7 @@ out=$(PATH=$XDG_CONFIG_HOME/fakebin:$PATH HTTPS_PROXY=http://proxy.invalid:3128 
   osascript() { print >> $asks; print -r -- "$(<$XDG_CONFIG_HOME/answer)" }
   answer blind
   __tt_ghostty_check && { print -u2 "the follower kept going on a Ghostty that cannot name the terminal in front"; exit 1 }
-  [[ "$(<$TTHEME_GHOSTTY_TABS/.blind)" == 1.3.2 ]] || { print -u2 "a blind Ghostty was not remembered by its version"; exit 1 }
+  [[ "$(<$TTHEME_GHOSTTY_TABS/.blind)" == 1.4.0 ]] || { print -u2 "a blind Ghostty was not remembered by its version"; exit 1 }
   follows=$TTHEME_GHOSTTY_FOLLOWS TTHEME_GHOSTTY_FOLLOWS=1
   __tt_ghostty_follows && { print -u2 "a shell kept following a Ghostty marked blind"; exit 1 }
   rm -f $TTHEME_GHOSTTY_TABS/.blind
@@ -2389,7 +2380,7 @@ out=$(PATH=$XDG_CONFIG_HOME/fakebin:$PATH HTTPS_PROXY=http://proxy.invalid:3128 
 (
   source $TTHEME_CODE/adapters/ghostty.zsh
   __tt_ghostty_modules
-  TTHEME_TERMINALS=(ghostty) TTHEME_STARTUP=ttheme-project@ttheme/vocaloid/hatsune-miku TTHEME_TMUX=0 TTHEME_FRONT=1 TERM_PROGRAM_VERSION=1.3.2
+  TTHEME_TERMINALS=(ghostty) TTHEME_STARTUP=ttheme-project@ttheme/vocaloid/hatsune-miku TTHEME_TMUX=0 TTHEME_FRONT=1 TERM_PROGRAM_VERSION=1.4.0
   reloads=0 asks=$XDG_CONFIG_HOME/asks
   __tt_reload_ghostty() { (( ++reloads )) }
   mkdir -p $TTHEME_GHOSTTY_TABS $XDG_CONFIG_HOME/ttys

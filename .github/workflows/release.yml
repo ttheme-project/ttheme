@@ -109,10 +109,13 @@ jobs:
           done
 
       - name: github release
-        if: ${{ !contains(github.ref_name, '-canary.') }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          canary=
+          case "$GITHUB_REF_NAME" in
+            *-canary.*) canary=1; [ -s notes.md ] || exit 0 ;;
+          esac
           previous=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
           printf '\n' >> notes.md
           gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$GITHUB_REF_NAME" -f previous_tag_name="$previous" --jq .body | awk '
@@ -122,14 +125,7 @@ jobs:
             /^\* / && head != "" { print head; head = "" }
             { print }
           ' >> notes.md
-          gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --notes-file notes.md --verify-tag
-
-      - name: github pre-release
-        if: ${{ contains(github.ref_name, '-canary.') }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          [ ! -s notes.md ] || gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --notes-file notes.md --prerelease --verify-tag
+          gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --notes-file notes.md --verify-tag ${canary:+--prerelease}
 
       - name: move stable to the release
         if: ${{ !contains(github.ref_name, '-canary.') }}

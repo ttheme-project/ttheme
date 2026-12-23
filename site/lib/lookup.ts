@@ -25,6 +25,7 @@ import {
 import { type Above, aboveOf, type Branch, branchesOf, listedOf, trailOf, type Upper, upperOf } from '@/lib/lineage'
 import { listedWorks, marketplaces } from '@/lib/marketplaces'
 import type { NamesAnswer } from '@/lib/names'
+import { insideOf, nearOf } from '@/lib/near'
 import { mergeWorks, workOfListed } from '../../src/core/commons.ts'
 import { namedWorks, slugOfTag } from '../../src/core/names.ts'
 import { liveSource, nameIndex } from '../../src/store/names.ts'
@@ -53,10 +54,10 @@ const listed = listedOf(works)
 
 const castable = new Map(castWorks(works).map((work) => [work.id, work]))
 
+const every = [...themes, ...marketplaces.flatMap((marketplace) => marketplace.palettes)]
+
 const shelved = new Set(
-  [...themes, ...marketplaces.flatMap((marketplace) => marketplace.palettes)].flatMap((theme) =>
-    [theme.work, ...theme.also].flatMap((work) => (work ? [work.id] : [])),
-  ),
+  every.flatMap((theme) => [theme.work, ...theme.also].flatMap((work) => (work ? [work.id] : []))),
 )
 
 interface Kept<T> {
@@ -68,6 +69,7 @@ interface Resolved {
   work: FoundWork
   branches: Branch[]
   above: string[]
+  inside: string[]
   settled: boolean
 }
 
@@ -118,6 +120,7 @@ function resolve(slug: string): Promise<Resolved | null> {
         },
         branches: branchesOf(slug, members, listed),
         above: aboveOf(slug, members),
+        inside: insideOf(members, listed),
         settled: art.settled,
       }
     },
@@ -137,7 +140,14 @@ export async function lookUp(query: string, signal: AbortSignal): Promise<{ answ
   }
 
   return {
-    answer: answerOf(query, hits, works, shelved, found),
+    answer: answerOf(
+      query,
+      hits,
+      works,
+      shelved,
+      found,
+      looked.flatMap((each) => each?.inside ?? []),
+    ),
     settled: looked.every((each) => each !== undefined && (each === null || each.settled)),
   }
 }
@@ -182,7 +192,12 @@ export async function foundPage(slug: string): Promise<{ page: FoundPage; settle
   const [cast, above] = await Promise.all([castOf(slug, found.work.lang), trailTo(found.above)])
 
   return {
-    page: { work: found.work, cast: cast.value, lineage: { above: above.value, branches: found.branches } },
+    page: {
+      work: found.work,
+      cast: cast.value,
+      lineage: { above: above.value, branches: found.branches },
+      near: nearOf(every, [...found.inside, ...found.above.flatMap((up) => listed.get(up)?.id ?? [])]),
+    },
     settled: found.settled && cast.settled && above.settled,
   }
 }

@@ -344,7 +344,7 @@ async function foundWork(id: string): Promise<Response> {
 
   return page(
     {
-      ...foundMeta(work),
+      ...foundMeta(work, looked.page.near),
       path,
       ...CARD,
       robots: 'noindex',

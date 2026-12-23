@@ -14,8 +14,8 @@ import { markColors } from '@/lib/marks'
 import { makePath } from '@/lib/names'
 import { BUILTIN, type Theme } from '@/lib/themes'
 import { capitalize, cn, plural } from '@/lib/utils'
-import type { CastSlot, Neighbor, WorkMarket, WorkPage } from '@/lib/work-page'
-import { workPath, WORN_FACETS } from '@/lib/works'
+import type { CastSlot, WorkMarket, WorkPage } from '@/lib/work-page'
+import { type Neighbor, workPath, WORN_FACETS } from '@/lib/works'
 import { requestUrl } from '../../src/core/names.ts'
 import { AnsiStrip } from './ansi-strip'
 import { CastRow, CastSearch, CIRCLE, Member } from './cast-members'
@@ -31,6 +31,8 @@ import { LeadStar, MarketBadge, RepoLine, Updated, updatedAt } from './work-part
 const PUBLISH_PATH = '/docs/guide/make#publish-a-marketplace'
 
 const SHOWN_BRANCHES = 8
+
+const OPEN_NEAR = 2
 
 export const HERO_SIZES = '100vw'
 
@@ -213,10 +215,10 @@ function Size({ count }: { count: number }) {
   return <span class="flex-none font-mono text-xs font-normal text-muted-foreground tabular-nums">{count}</span>
 }
 
-function NeighborWork({ neighbor }: { neighbor: Neighbor }) {
+function NeighborWork({ neighbor, open }: { neighbor: Neighbor; open?: boolean }) {
   return (
     <li class="group/row relative">
-      <Collapsible class="group/work">
+      <Collapsible open={open} class="group/work">
         <CollapsibleTrigger
           row="md"
           class="pr-11 group-data-open/work:text-foreground group-has-[>a:hover]/row:bg-muted group-has-[>a:hover]/row:text-foreground"
@@ -494,6 +496,19 @@ function Works({ lineage }: { lineage: Lineage }) {
   )
 }
 
+function MakeOne({ work }: { work: FoundWork }) {
+  return (
+    <span class="flex flex-wrap gap-2">
+      <LinkButton size="sm" href={makePath(work.id)}>
+        Make one
+      </LinkButton>
+      <LinkButton variant="outline" size="sm" href={PUBLISH_PATH}>
+        Publish a marketplace
+      </LinkButton>
+    </span>
+  )
+}
+
 function NoPalettes({ work }: { work: FoundWork }) {
   return (
     <div class="grid justify-items-start gap-3.5">
@@ -504,20 +519,29 @@ function NoPalettes({ work }: { work: FoundWork }) {
         </span>{' '}
         yet — make one yourself, or publish a marketplace of your own.
       </p>
-      <span class="flex flex-wrap gap-2">
-        <LinkButton size="sm" href={makePath(work.id)}>
-          Make one
-        </LinkButton>
-        <LinkButton variant="outline" size="sm" href={PUBLISH_PATH}>
-          Publish a marketplace
-        </LinkButton>
-      </span>
+      <MakeOne work={work} />
     </div>
   )
 }
 
+function Near({ near, work }: { near: readonly Neighbor[]; work: FoundWork }) {
+  return (
+    <section aria-labelledby="palettes" class={SECTION}>
+      <h2 id="palettes" class={HEADING}>
+        Palettes <span class={COUNT}>{near.reduce((sum, { palettes }) => sum + palettes.length, 0)}</span>
+      </h2>
+      <ul class={cn(GLASS, 'grid min-w-0 rounded-2xl p-2')}>
+        {near.map((neighbor) => (
+          <NeighborWork neighbor={neighbor} open={near.length <= OPEN_NEAR} />
+        ))}
+      </ul>
+      <MakeOne work={work} />
+    </section>
+  )
+}
+
 export function FoundView({ page, facts, path }: { page: FoundPage; facts: Facts; path: string }) {
-  const { work, cast, lineage } = page
+  const { work, cast, lineage, near } = page
 
   return (
     <div class="ground relative isolate flex min-h-dvh flex-col">
@@ -536,13 +560,16 @@ export function FoundView({ page, facts, path }: { page: FoundPage; facts: Facts
                 <CastSearch id={work.id} work={work.name} lang={work.lang} />
               </section>
             )}
+            {near.length > 0 ? <Near near={near} work={work} /> : null}
             <Works lineage={lineage} />
-            <section aria-labelledby="marketplaces" class={SECTION}>
-              <h2 id="marketplaces" class={HEADING}>
-                Marketplaces <span class={COUNT}>0</span>
-              </h2>
-              <NoPalettes work={work} />
-            </section>
+            {near.length > 0 ? null : (
+              <section aria-labelledby="marketplaces" class={SECTION}>
+                <h2 id="marketplaces" class={HEADING}>
+                  Marketplaces <span class={COUNT}>0</span>
+                </h2>
+                <NoPalettes work={work} />
+              </section>
+            )}
           </div>
         </div>
       </main>

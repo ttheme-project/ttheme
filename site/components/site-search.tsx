@@ -209,7 +209,7 @@ function FoundRow({ work }: { work: FoundWork }) {
         </span>
         <Native native={work.native} lang={work.lang} />
       </span>
-      <span class="flex-none text-xs text-muted-foreground">No palettes yet</span>
+      <span class="flex-none text-xs text-muted-foreground">No palettes of its own</span>
     </ComboboxLink>
   )
 }

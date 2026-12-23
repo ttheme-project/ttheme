@@ -13,7 +13,7 @@ export const NAME_PAUSE = 300
 
 export interface NamesAnswer {
   works: string[]
-  above: string[]
+  beside: string[]
   found: FoundWork[]
   label: string
   request: string
@@ -24,8 +24,8 @@ export interface CastAnswer {
   cast: FoundMember[]
 }
 
-export function foundBeside({ above, found }: NamesAnswer, shown: readonly string[]): FoundWork[] {
-  return shown.every((id) => above.includes(id)) ? found : []
+export function foundBeside({ beside, found }: NamesAnswer, shown: readonly string[]): FoundWork[] {
+  return shown.every((id) => beside.includes(id)) ? found : []
 }
 
 function asked(query: string): URLSearchParams {

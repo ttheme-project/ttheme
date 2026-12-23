@@ -31,12 +31,25 @@ test('a work inside a series also gives the series, after the works it names its
 
   expect(answerOf('harbor song', [inside], works, all, [])).toMatchObject({
     works: ['moonlit-harbor'],
-    above: ['moonlit-harbor'],
+    beside: ['moonlit-harbor'],
   })
   expect(answerOf('song', [inside, hit('Tidewater', ['tidewater'])], works, all, []).works).toEqual([
     'tidewater',
     'moonlit-harbor',
   ])
+})
+
+test('a series with no palettes of its own gives those of the works inside it', () => {
+  const answer = answerOf(
+    'harbors',
+    [hit('Harbors', ['harbors'])],
+    works,
+    new Set(['tidewater']),
+    [],
+    ['tidewater', 'moonlit-harbor'],
+  )
+
+  expect(answer).toMatchObject({ works: ['tidewater'], beside: ['tidewater'] })
 })
 
 test('a page of its own shows beside the series a name is in, never beside a work it names', () => {

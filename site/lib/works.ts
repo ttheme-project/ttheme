@@ -80,6 +80,13 @@ export interface WorkEntry {
   places: readonly Place[]
 }
 
+export interface Neighbor {
+  name: string
+  lead: Theme
+  palettes: Theme[]
+  path: string
+}
+
 export const WORK_PATH = `${BROWSE_PATH}/works`
 
 function cmp(a: string, b: string): number {

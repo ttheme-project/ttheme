@@ -2,6 +2,7 @@ import { anilistCharacter, bangumiCharacter, characterPicture } from '@kecan0406
 import type { KeyArt } from '@/lib/art'
 import { GENRES, type Place } from '@/lib/categories'
 import type { Lineage } from '@/lib/lineage'
+import type { Neighbor } from '@/lib/works'
 import { type CastMember, type NameHit, slugOfTag, type TaggedWork, type WorkName } from '../../src/core/names.ts'
 import { containsText } from '../../src/core/text.ts'
 
@@ -77,6 +78,7 @@ export interface FoundPage {
   work: FoundWork
   cast: FoundCast[]
   lineage: Lineage
+  near: Neighbor[]
 }
 
 interface Title {

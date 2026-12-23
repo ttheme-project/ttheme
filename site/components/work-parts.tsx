@@ -183,7 +183,7 @@ export function WorkThumb({
           />
           <span class="ml-auto flex-none font-mono text-xs text-muted-foreground transition-colors duration-200 max-sm:text-2xs">
             {count === 0 ? (
-              'No palettes yet'
+              'No palettes of its own'
             ) : (
               <>
                 <span safe>{String(count)}</span>

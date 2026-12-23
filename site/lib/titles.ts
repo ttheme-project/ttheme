@@ -1,6 +1,7 @@
 import type { FoundWork } from '@/lib/found'
 import { addCommand, type Marketplace, type Theme, type WorkRef } from '@/lib/themes'
 import { capitalize } from '@/lib/utils'
+import type { Neighbor } from '@/lib/works'
 import { TERMINALS } from '../../src/core/terminals.ts'
 
 interface Meta {
@@ -93,10 +94,16 @@ export function workMeta(work: WorkRef, palettes: readonly Theme[], marketplaces
   }
 }
 
-export function foundMeta(work: FoundWork): Meta {
+export function foundMeta(work: FoundWork, near: readonly Neighbor[]): Meta {
+  const names = near.flatMap(({ palettes }) => palettes.map((theme) => theme.name))
+  const called = `${work.name}${work.native ? ` (${work.native})` : ''}`
+
   return {
     title: `${work.name} terminal themes | ttheme`,
-    description: `${work.name}${work.native ? ` (${work.native})` : ''} has no ttheme palettes yet: ask for one, or make it yourself.`,
+    description:
+      names.length > 0
+        ? `${called} color schemes for your terminal, from ${near.map(({ name }) => name).join(', ')}: ${some(names, 6)}.`
+        : `${called} has no ttheme palettes yet: ask for one, or make it yourself.`,
   }
 }
 

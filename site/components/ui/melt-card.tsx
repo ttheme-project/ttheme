@@ -9,7 +9,6 @@ const meltCardVariants = cva(
       size: {
         tile: 'aspect-[14/11] rounded-2xl shadow-sm',
         cover: 'h-125 rounded-3xl shadow-sm',
-        panel: 'rounded-3xl shadow-sm',
         feature: 'min-h-80 w-57 flex-none rounded-xl max-[880px]:hidden',
         shelf: 'rounded-xl px-1.5 pt-2.5 pb-1.5 transition-colors duration-200 motion-reduce:transition-none',
       },
@@ -17,27 +16,26 @@ const meltCardVariants = cva(
         true: 'transition-[translate,box-shadow,background-color] duration-200 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:hover:-translate-y-0.5',
       },
     },
-    defaultVariants: {
-      size: 'panel',
-    },
   },
 )
 
+type Looks = VariantProps<typeof meltCardVariants>
+
 type MeltCardProps = PropsWithChildren<
-  VariantProps<typeof meltCardVariants> & Omit<JSX.HtmlTag, 'class'> & { class?: string }
+  { size: NonNullable<Looks['size']>; lift?: Looks['lift'] } & Omit<JSX.HtmlTag, 'class'> & { class?: string }
 >
 
-function MeltCard({ class: className, size = 'panel', lift, ...props }: MeltCardProps) {
+function MeltCard({ class: className, size, lift, ...props }: MeltCardProps) {
   return (
     <div data-slot="melt-card" data-size={size} class={cn(meltCardVariants({ size, lift }), className)} {...props} />
   )
 }
 
 type MeltLinkProps = PropsWithChildren<
-  VariantProps<typeof meltCardVariants> & Omit<JSX.HtmlAnchorTag, 'class'> & { class?: string; href: string }
+  Pick<MeltCardProps, 'size' | 'lift'> & Omit<JSX.HtmlAnchorTag, 'class'> & { class?: string; href: string }
 >
 
-function MeltLink({ class: className, size = 'panel', lift = true, ...props }: MeltLinkProps) {
+function MeltLink({ class: className, size, lift = true, ...props }: MeltLinkProps) {
   // eslint-disable-next-line jsx-a11y/anchor-has-content -- its content comes in through the children in props
   return <a data-slot="melt-card" data-size={size} class={cn(meltCardVariants({ size, lift }), className)} {...props} />
 }

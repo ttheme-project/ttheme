@@ -12,7 +12,6 @@ const buttonVariants = cva(
         main: 'bg-primary text-primary-foreground shadow-glow hover:bg-[color-mix(in_oklab,var(--primary)_88%,var(--fg))]',
         outline:
           'border-border bg-card text-soft-foreground hover:border-input hover:bg-secondary hover:text-foreground aria-expanded:bg-secondary data-popup-open:bg-secondary data-pressed:border-primary data-pressed:text-foreground',
-        secondary: 'bg-secondary text-secondary-foreground hover:bg-muted',
         forward:
           'border-border bg-card text-soft-foreground transition-[background-color,color,border-color,box-shadow,scale,translate] hover:border-primary hover:bg-primary hover:text-primary-foreground motion-safe:hover:translate-x-0.5',
         glass:
@@ -22,14 +21,11 @@ const buttonVariants = cva(
         ghost:
           'text-soft-foreground hover:bg-muted hover:text-foreground aria-expanded:bg-muted data-popup-open:bg-muted data-pressed:bg-accent data-pressed:text-primary data-pressed:inset-ring data-pressed:inset-ring-primary/45 aria-[current=page]:bg-accent aria-[current=page]:text-primary aria-[current=page]:inset-ring aria-[current=page]:inset-ring-primary/45',
         scene: 'text-(--fg)/65 hover:bg-(--fg)/12 hover:text-(--fg)',
-        destructive: 'bg-destructive/16 text-destructive hover:bg-destructive/24',
-        link: 'font-medium text-primary underline-offset-4 hover:underline',
         lead: 'bg-primary text-primary-foreground shadow-glow transition-[translate,box-shadow] duration-150 hover:-translate-y-px active:translate-y-0 active:scale-100 active:shadow-sm lead-stacked:bg-background lead-stacked:text-foreground lead-stacked:shadow-md lead-stacked:hover:shadow-lg',
       },
       size: {
         default: 'h-9 px-4.5',
         md: 'h-10 px-4.5',
-        lg: 'h-11 px-6 text-base',
         xl: 'h-12.5 px-5.5 text-base',
         sm: 'h-7.5 px-3',
         xs: 'h-7 gap-1.5 px-2.5 text-xs',

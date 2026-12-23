@@ -9,6 +9,7 @@
 - Buttons and choices match across Preview, the palette editor and Browse: Preview's EDIT buttons and the editor's Apply and Reset sit on the same gray as other buttons, so Apply no longer looks selected and Reset no longer looks disabled, **← Back** in Browse's search is a button too, the editor's Color / Relations, Scope and Hex / OKLCH choices slide like the tabs, and `ttheme unpin` bolds its keys
 - The palette editor's Scope choices wrap onto a second row in a narrow window instead of being cut off, and below 140 columns its picture button reads **Picture**, or **▣** with the count, so the buttons stay on one row
 - Warp no longer drops a palette's picture where ttheme wrote its themes with and without the picture at the same instant, as a fast computer can
+- Browse's search finds a series by a game, a song or a spin-off inside it: `동방홍마향` or `embodiment of scarlet devil` lists Touhou Project's palettes, and `동방 프로젝트` and `보컬로이드`, which found nothing, list theirs
 
 ## 1.2.138
 

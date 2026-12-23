@@ -40,6 +40,10 @@ const MOST_MADE = 300
 
 const FOLDS = CSS.supports('overlay', 'auto')
 
+const NEAR = 640
+
+const EACH = 4
+
 type Loaded = { state: 'idle' | 'loading' | 'failed' } | { state: 'ready'; themes: Theme[]; shelves: WorkShelf[] }
 
 const LISTS = [BROWSE_PATH, ...CATEGORIES.map((category) => categoryPath(category.slug)), MARKETPLACES_PATH]
@@ -128,6 +132,7 @@ class SiteSearch extends HTMLElement {
   }
 
   #typed = () => {
+    this.#unfold()
     this.querySelector('[data-search-list]')?.scrollTo(0, 0)
     this.#names.later(this.#query())
     this.#render()
@@ -135,6 +140,8 @@ class SiteSearch extends HTMLElement {
 
   #key = (event: KeyboardEvent) => {
     if (composing(event)) return
+
+    if (event.key !== 'Escape') this.#unfold()
 
     if (event.key === 'Escape') {
       event.preventDefault()
@@ -302,9 +309,7 @@ class SiteSearch extends HTMLElement {
     this.#button?.setAttribute('aria-expanded', 'true')
     this.#render()
 
-    for (const shelf of this.#folded) shelf.removeAttribute('data-folded')
-
-    this.#folded = []
+    this.#unfoldNear()
 
     if (this.#popup) show(this.#popup, 'none')
 
@@ -564,7 +569,37 @@ class SiteSearch extends HTMLElement {
       shelf.setAttribute('data-folded', '')
     }
 
-    this.#folded = away.map(([shelf]) => shelf)
+    this.#folded = [...new Set([...this.#folded, ...away.map(([shelf]) => shelf)])]
+  }
+
+  #unfold(most = this.#folded.length) {
+    for (const shelf of this.#folded.splice(0, most)) shelf.removeAttribute('data-folded')
+  }
+
+  #unfoldNear() {
+    if (this.#folded.length === 0) return
+    const shelves = this.#shelves()
+    this.#folded.sort((one, two) => shelves.indexOf(one) - shelves.indexOf(two))
+    let reach = 0
+
+    for (const [at, shelf] of shelves.entries()) {
+      if (reach > NEAR) break
+      shelf.removeAttribute('data-folded')
+
+      if (at > 0) reach += Number.parseFloat(shelf.style.getPropertyValue('--tall')) || 0
+    }
+
+    this.#folded = this.#folded.filter((shelf) => shelf.hasAttribute('data-folded'))
+    requestAnimationFrame(() => this.#unfoldNext())
+  }
+
+  #unfoldNext() {
+    requestAnimationFrame(() => {
+      if (!this.#isOpen()) return
+      this.#unfold(EACH)
+
+      if (this.#folded.length > 0) this.#unfoldNext()
+    })
   }
 
   #say(view: SearchView) {

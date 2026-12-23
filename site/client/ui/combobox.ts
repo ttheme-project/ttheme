@@ -63,7 +63,8 @@ function light(
 function mark(root: HTMLElement) {
   for (const item of itemsOf(root)) {
     const on = item.dataset.value === root.dataset.value
-    item.setAttribute('aria-selected', String(on))
+
+    if (item.getAttribute('aria-selected') !== String(on)) item.setAttribute('aria-selected', String(on))
     item.toggleAttribute('data-selected', on)
   }
 }
@@ -73,10 +74,10 @@ function narrow(root: HTMLElement, block?: ScrollLogicalPosition, keep = false):
   const items = itemsOf(root)
 
   if (filtering(root))
-    for (const item of items) item.hidden = query !== '' && !(item.dataset.text ?? '').includes(query)
+    for (const item of items) item.toggleAttribute('hidden', query !== '' && !(item.dataset.text ?? '').includes(query))
 
   for (const group of root.querySelectorAll<HTMLElement>('[data-slot="combobox-group"]'))
-    group.hidden = group.querySelector('[data-slot="combobox-item"]:not([hidden])') === null
+    group.toggleAttribute('hidden', group.querySelector('[data-slot="combobox-item"]:not([hidden])') === null)
   const shown = shownIn(root)
   const empty = root.querySelector<HTMLElement>('[data-slot="combobox-empty"]')
 

@@ -1,12 +1,4 @@
-import {
-  TOUR_PAUSE,
-  TOUR_PLAY,
-  type TourArt,
-  TourLine,
-  TourNote,
-  TourPicture,
-  TourThumb,
-} from '@/components/feature-tour'
+import { TOUR_PAUSE, TOUR_PLAY, type TourArt, TourLine, TourPicture, TourThumb } from '@/components/feature-tour'
 import { MODE_EVENT, otherOf } from '@/lib/mode'
 import { html } from '@/lib/render'
 import type { Line } from '@/lib/terminal'
@@ -19,7 +11,6 @@ import {
   linesOf,
   type Look,
   momentAt,
-  noteAt,
   ringOf,
   type Room,
   type Shot,
@@ -42,8 +33,6 @@ const IN_VIEW = 0.6
 const MIDDLE = '-55% 0px -45%'
 
 const MELT_MS = 400
-
-const GLIDE_MS = 600
 
 const EASE = 'cubic-bezier(0.3, 0.7, 0.2, 1)'
 
@@ -458,7 +447,6 @@ class FeatureTour extends HTMLElement {
     if (screen && this.#changed('camera', move)) screen.style.transform = move
     this.#one('[data-tour-view]')?.toggleAttribute('data-cut', cut)
     this.#ring(ring, shot.spot !== null)
-    this.#tell(shot.note, ringOf(shot.under, camera, room), room)
   }
 
   #tabBox(): Box {
@@ -488,24 +476,6 @@ class FeatureTour extends HTMLElement {
     if (!this.#changed('ring', JSON.stringify(ring))) return
 
     for (const [side, size] of Object.entries(ring)) marks?.style.setProperty(`--${side}`, `${size.toFixed(1)}px`)
-  }
-
-  #tell(words: string, under: Box, room: Room) {
-    const note = this.#one('[data-tour-note]')
-
-    if (!note || !this.#changed('told', JSON.stringify([words, under, room]))) return
-    const [first, was] = [!this.#written.has('note'), note.style.translate]
-    const fresh = this.#changed('note', words)
-    const ghost = fresh && !first && !reducedMotion() ? ghostOf(note) : null
-
-    if (fresh) fill(note, html(<TourNote words={words} />))
-    const { x, y } = noteAt(under, { width: note.offsetWidth, height: note.offsetHeight }, room)
-
-    note.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`
-
-    if (ghost) fadeFrom(ghost, note)
-    else if (!fresh && !reducedMotion())
-      note.animate({ translate: [was, note.style.translate] }, { duration: GLIDE_MS, easing: EASE })
   }
 }
 

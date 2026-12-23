@@ -8,6 +8,11 @@ export interface Chapter {
 
 export const CHAPTERS: readonly Chapter[] = [
   {
+    title: 'Use the terminal you already love',
+    text: `Keep the terminal you already use. ttheme works in ${TERMINALS.length} of them.`,
+    command: 'npx ttheme init',
+  },
+  {
     title: 'Pick a palette just by looking',
     text: 'Run ttheme and every palette shows on your tab as you move. No manual needed.',
   },
@@ -41,10 +46,5 @@ export const CHAPTERS: readonly Chapter[] = [
     title: 'Open your own marketplace',
     text: 'Publish your palettes on GitHub, and any fan can add them with one command.',
     command: 'ttheme marketplace add alice/ttheme-pastel',
-  },
-  {
-    title: 'Use the terminal you already love',
-    text: `Keep the terminal you already use. ttheme works in ${TERMINALS.length} of them.`,
-    command: 'npx ttheme init',
   },
 ]

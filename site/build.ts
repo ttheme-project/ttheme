@@ -29,6 +29,7 @@ import type { Repo } from './lib/facts'
 import { REPO } from './lib/gallery'
 import { markMasks, springOf } from './lib/mark-masks'
 import { AGENT_SEARCH_PATH, pageLinks } from './lib/seo'
+import { checkTour } from './lib/tour-frames'
 import vercel from './vercel.json' with { type: 'json' }
 
 export const SITE = import.meta.dirname
@@ -717,6 +718,7 @@ if (import.meta.main) {
     process.exit(0)
   }
 
+  checkTour()
   await snapshot(true)
   commands()
 

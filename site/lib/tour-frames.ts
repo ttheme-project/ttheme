@@ -33,21 +33,19 @@ function frameOf({ lines, thumb }: Captured): TourFrame {
   return { lines: lines.map((runs) => runs.map(runOf)), ...(rect ? { thumb: rect } : {}) }
 }
 
-function told(data: TourData): TourData {
+export const TOUR_DATA: TourData = {
+  frames: Object.fromEntries(
+    Object.entries(captured.frames).map(([id, frame]): [string, TourFrame] => [id, frameOf(frame)]),
+  ),
+}
+
+export function checkTour(): void {
   for (const { name: home } of CAST)
     for (const near of [false, true])
       for (const mode of ['dark', 'light'] as const)
         for (const at of CHAPTERS.keys())
-          for (const { worn, tab } of filmOf(at, data, { home, near, mode }).shots)
+          for (const { worn, tab } of filmOf(at, TOUR_DATA, { home, near, mode }).shots)
             for (const name of [worn, tab])
               if (!CAST.some((member) => member.name === name))
                 throw new Error(`the landing's tour wears ${name}, which its cast no longer has`)
-
-  return data
 }
-
-export const TOUR_DATA: TourData = told({
-  frames: Object.fromEntries(
-    Object.entries(captured.frames).map(([id, frame]): [string, TourFrame] => [id, frameOf(frame)]),
-  ),
-})

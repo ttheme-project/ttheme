@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-### ttheme share posts your palette with a screenshot! Plus Browse finds a series by any game inside it and an editor that fits narrow windows (ﾉ>ω<)ﾉ
+## 1.2.139
+
+### ttheme share posts your palette with a screenshot! Plus Browse finds a series by any game inside it and an editor that fits narrow windows (ﾉ\>ω\<)ﾉ
 
 `ttheme share` opens a post on X, Bluesky, Threads or the fediverse with your link in it, and copies a picture of the palette in a terminal for you to paste. In this release:
 

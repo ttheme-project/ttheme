@@ -22,10 +22,8 @@ export function enter(popup: HTMLElement, first?: () => void) {
     popup,
     requestAnimationFrame(() => {
       first?.()
-      frames.set(
-        popup,
-        requestAnimationFrame(() => popup.removeAttribute('data-starting-style')),
-      )
+      popup.getBoundingClientRect()
+      popup.removeAttribute('data-starting-style')
     }),
   )
 }

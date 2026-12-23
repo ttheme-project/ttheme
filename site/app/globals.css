@@ -1127,7 +1127,7 @@ nav-notch[data-live][data-rest] > [data-nav-tick] {
     var(--turn) calc(var(--brim) + var(--turn)),
     0 var(--brim)
   );
-  transition: --grown 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: --grown 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 [data-slot='popover'][data-dock]::before {
@@ -1234,7 +1234,7 @@ nav-notch[data-live][data-rest] > [data-nav-tick] {
   --ink-soft: initial;
   --ink-faint: initial;
   --ink-star: initial;
-  transition: opacity 0.2s ease-out;
+  transition: opacity 0.12s ease-out;
 }
 
 [data-slot='popover'][data-dock][data-starting-style] {
@@ -1251,23 +1251,23 @@ nav-notch[data-live][data-rest] > [data-nav-tick] {
 @supports (transition-behavior: allow-discrete) {
   [data-slot='popover'][data-dock] {
     transition:
-      --grown 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
-      display 0.3s allow-discrete,
-      overlay 0.3s allow-discrete;
+      --grown 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+      display 0.2s allow-discrete,
+      overlay 0.2s allow-discrete;
   }
 
   [data-slot='popover'][data-dock]:not(:popover-open) {
-    transition-duration: 0.22s;
+    transition-duration: 0.15s;
     pointer-events: none;
   }
 
   :root[data-top] [data-site-header]:not([data-fixed]) [data-dock]:not(:popover-open, [data-swap]) {
     opacity: 0;
     transition:
-      --grown 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
-      opacity 0.12s ease-out 0.05s,
-      display 0.2s allow-discrete,
-      overlay 0.2s allow-discrete;
+      --grown 0.15s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.1s ease-out 0.04s,
+      display 0.15s allow-discrete,
+      overlay 0.15s allow-discrete;
   }
 }
 

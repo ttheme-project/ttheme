@@ -166,6 +166,8 @@ class SiteSearch extends HTMLElement {
   }
 
   #find = (event: KeyboardEvent) => {
+    if (event.key === 'Meta' || event.key === 'Control') this.#load()
+
     if (!letter(event, 'k') || event.metaKey === event.ctrlKey || event.altKey || event.shiftKey) return
 
     if (event.defaultPrevented || composing(event) || (typing(event.target) && event.target !== this.#input)) return

@@ -88,6 +88,7 @@ paths:
 - The page that arrives holds the bar where it was until it is parsed and on screen itself, two frames on, and only then runs it to its end (`data-arriving="done"`): WebKit sets an animation off before it shows a page's first frame, so on a heavy page the run was over unseen.
 - The route record is written at `navigate`, never at `pagehide`, and says when the bar started only once it has been drawn. The next page reads it at `pagereveal`, since a prerendered page ran its head before the click.
 - A link's page is opened ahead once the mouse has rested on it for 65ms (`data-ahead`, on two links at most), and as it is pressed: by `PRERENDER_RULES` in Chromium and by `PREFETCH_RULES` in the others, since a browser given both asks for the page twice.
+- A page that asks outside never keeps its visitor on the one before: past 0.1s `foundWork` answers a browser with `WorkOpening`, laid out as the page will be and kept by no cache, and `work-opening` fetches the same address and puts the whole page in between the header and the footer, which stay. A browser drops that fetch as its visitor leaves, so a failed one opens the page anew only while nobody has left: `navigate` says so on an iPhone, which has no `beforeunload`.
 - A terminal's cursor blinks a cover by `opacity`, never the cell's `background-color`.
 - The head's inline scripts share one global scope: keep each script's variables inside its functions.
 - A value the server writes into an inline script goes through `json()`, never a bare `JSON.stringify`.

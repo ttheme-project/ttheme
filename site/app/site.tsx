@@ -6,6 +6,7 @@ import { Credits } from '@/components/credits'
 import { DocsIndex, DocsPage } from '@/components/docs'
 import { Home } from '@/components/home'
 import { Missing } from '@/components/missing'
+import { WorkOpening } from '@/components/work-opening'
 import { FoundView, HERO_SIZES, WorkView } from '@/components/work-page'
 import { MarketplaceWorkspace } from '@/components/workspace'
 import listed from '@/contributors.json' with { type: 'json' }
@@ -57,6 +58,7 @@ import {
   foundMeta,
   marketplaceMeta,
   marketplacesMeta,
+  openingMeta,
   paletteMeta,
   sharedMeta,
   siteMeta,
@@ -83,6 +85,10 @@ const DAILY = 'public, max-age=0, s-maxage=86400, stale-while-revalidate=604800'
 const WEEKLY = 'public, max-age=600, s-maxage=604800, stale-while-revalidate=604800'
 
 const LOOKUP_MS = 8000
+
+const SOON_MS = 100
+
+const WHOLE = 'whole'
 
 const STORE = 'One ttheme marketplace: its repository, its palettes and how they do on the contrast checks'
 
@@ -326,11 +332,30 @@ function ahead(request: Request, response: Response): Response {
   return response
 }
 
-async function foundWork(id: string): Promise<Response> {
-  let looked: Awaited<ReturnType<typeof foundPage>>
+function opens({ headers, url }: Request): boolean {
+  return headers.get('sec-fetch-dest') === 'document' && !new URL(url).searchParams.has(WHOLE)
+}
+
+async function foundWork(id: string, request: Request): Promise<Response> {
+  const looking = foundPage(id)
+  let looked: Awaited<typeof looking>
+
+  const known = looking.then(
+    () => true,
+    () => true,
+  )
+
+  if (opens(request) && !(await Promise.race([known, Bun.sleep(SOON_MS).then(() => false)]))) {
+    const path = workPath(id)
+
+    return page(
+      { ...openingMeta(), robots: 'noindex', cache: 'private, no-cache' },
+      <WorkOpening facts={facts} path={path} whole={`${path}?${WHOLE}`} />,
+    )
+  }
 
   try {
-    looked = await foundPage(id)
+    looked = await looking
   } catch (error) {
     process.stderr.write(`site: works: ${error instanceof Error ? error.message : String(error)}\n`)
 
@@ -643,10 +668,10 @@ export const site = new Elysia({ name: 'site' })
         })
       }),
   )
-  .get(`${WORK_PATH}/:id`, ({ params }) => {
+  .get(`${WORK_PATH}/:id`, ({ params, request }) => {
     const found = works.get(params.id)
 
-    if (!found) return foundWork(params.id)
+    if (!found) return foundWork(params.id, request)
     const path = workPath(found.work.id)
 
     return page(

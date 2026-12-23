@@ -94,6 +94,13 @@ export function workMeta(work: WorkRef, palettes: readonly Theme[], marketplaces
   }
 }
 
+export function openingMeta(): Meta {
+  return {
+    title: 'Opening a work | ttheme',
+    description: 'Looking up a work no marketplace has a palette of yet.',
+  }
+}
+
 export function foundMeta(work: FoundWork, near: readonly Neighbor[]): Meta {
   const names = near.flatMap(({ palettes }) => palettes.map((theme) => theme.name))
   const called = `${work.name}${work.native ? ` (${work.native})` : ''}`

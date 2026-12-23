@@ -186,7 +186,7 @@ function Genres({ entries, slug, current }: { entries: WorkEntry[]; slug: Catego
         current ? (
           <Toggle variant="row" value={genre.slug} class={STRIP_ROW}>
             <span safe>{capitalize(genre.label)}</span>
-            <RowCount value={genre.count} data-genre-count />
+            <RowCount value={genre.count} data-count-of={genre.slug} />
           </Toggle>
         ) : (
           <RowLink
@@ -196,7 +196,7 @@ function Genres({ entries, slug, current }: { entries: WorkEntry[]; slug: Catego
             class={cn(STRIP_ROW, 'font-sans font-medium text-muted-foreground')}
           >
             <span safe>{capitalize(genre.label)}</span>
-            <RowCount value={genre.count} />
+            <RowCount value={genre.count} data-count-of={genre.slug} />
           </RowLink>
         ),
       )}
@@ -223,7 +223,7 @@ function Places({
           class={STRIP_ROW}
         >
           <span>All</span>
-          <RowCount value={entries.length} />
+          <RowCount value={entries.length} data-count-of="" />
         </RowLink>
         {categories.map((one) => (
           <>
@@ -234,7 +234,10 @@ function Places({
               class={STRIP_ROW}
             >
               <span safe>{capitalize(one.label)}</span>
-              <RowCount value={entries.filter((entry) => categoriesFrom(entry.places).includes(one.slug)).length} />
+              <RowCount
+                value={entries.filter((entry) => categoriesFrom(entry.places).includes(one.slug)).length}
+                data-count-of={one.slug}
+              />
             </RowLink>
             <Genres entries={entries} slug={one.slug} current={one.slug === current} />
           </>
@@ -429,7 +432,7 @@ export function BrowseWorks({
               <Hint href={MARKETPLACES_PATH} label="See marketplaces" />
               {groupsOf(entries, categories, category).map((group, at) => (
                 <section
-                  data-group
+                  data-group={group.id}
                   aria-labelledby={`group-${group.id}`}
                   class="grid grid-cols-[minmax(0,1fr)] gap-4 max-sm:gap-3.5"
                 >

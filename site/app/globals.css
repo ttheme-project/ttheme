@@ -15,6 +15,7 @@
 @custom-variant docs-toc (@container docs (width >= 1080px));
 @custom-variant docs-wide (@container docs (width >= 1360px));
 @custom-variant side (@media (width >= 900px));
+@custom-variant side-short (@media (width >= 900px) and (height < 600px));
 @custom-variant tiles-three (@container tiles (668px <= width < 896px));
 @custom-variant tiles-five (@container tiles (width >= 1124px));
 @custom-variant beside (@media (width >= 1200px) and (height >= 600px));

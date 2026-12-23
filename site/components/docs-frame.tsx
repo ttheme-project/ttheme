@@ -249,8 +249,8 @@ export function DocsFrame({
   return (
     <div class="flex min-h-dvh flex-col">
       <SiteHeader current={DOCS_PATH} facts={facts} wide />
-      <div data-docs class="mx-auto flex w-[min(1600px,calc(100%-40px))] flex-1 flex-col pt-5 side:pt-0">
-        <docs-page class="grid flex-1 grid-cols-[minmax(0,1fr)] content-start items-start gap-3 docs-side:content-stretch docs-side:gap-0 docs-side:grid-cols-[var(--rail)_minmax(0,1fr)] docs-toc:grid-cols-[var(--rail)_minmax(0,1fr)_14.25rem] docs-wide:grid-cols-[var(--rail)_minmax(0,1fr)_15.25rem]">
+      <div data-docs class="mx-auto flex w-[min(1600px,calc(100%-40px))] flex-1 flex-col">
+        <docs-page class="grid flex-1 grid-cols-[minmax(0,1fr)] content-start items-start gap-3 pt-5 docs-side:content-stretch docs-side:pt-0 docs-side:gap-0 docs-side:grid-cols-[var(--rail)_minmax(0,1fr)] docs-toc:grid-cols-[var(--rail)_minmax(0,1fr)_14.25rem] docs-wide:grid-cols-[var(--rail)_minmax(0,1fr)_15.25rem]">
           <PopoverTrigger
             popover="docs-menu"
             dialog={false}

@@ -9,7 +9,7 @@ What no check catches. Lint, typecheck, the tests and the commit hooks hold the 
 - Off CI `mise run parity` walks only what the reach map `mise run parity:record` writes says a change can reach, and CI walks everything. `IGNORED` in `tests/parity/affected.ts` names what no walk reads: a file a walk starts reading leaves it.
 - While a change goes back and forth with the person you work for, run no check unless a round asks to see something.
 - A test holds what a screen does, never its copy: no golden of a whole screen, no regex over a question's whole line, its badge or the spaces between its answers.
-- `mise run sandbox`, `compat` and `trace` open windows on the user's screen: run them only when the person asks. Never run ttheme end to end against the real `~/.config` or `~/.zshrc`.
+- `mise run sandbox`, `compat` and `trace` open windows on the user's screen: run them only when the person asks, save `compat --linux`, which runs in containers. Never run ttheme end to end against the real `~/.config` or `~/.zshrc`.
 
 ## Directory Structure
 

@@ -11,25 +11,27 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { SearchField } from '@/components/ui/search-field'
 import type { Facts, Repo } from '@/lib/facts'
 import { BROWSE_PATH, BUILTIN_URL, palettePath, REPO, repoUrl, searchText } from '@/lib/gallery'
-import { gateMarks, gatePassed } from '@/lib/gate'
+import { gateMarks, gatePassed, passes } from '@/lib/gate'
 import { Icon } from '@/lib/icons'
 import { markColors } from '@/lib/marks'
 import { json } from '@/lib/render'
 import { tick } from '@/lib/scroll'
 import { type Scene, sceneLines, SCENES, useOf } from '@/lib/sessions'
-import type { GateRule, Marketplace, Theme } from '@/lib/themes'
+import { type GateRule, type Marketplace, shortName, type Theme } from '@/lib/themes'
 import { capitalize, cn, plural } from '@/lib/utils'
 import { wearStyle } from '@/lib/wear'
 import { byWork, leadOf, leadsOf } from '@/lib/works'
 import type { Where, WorkspaceData } from '@/lib/workspace'
+import { misses } from '../../src/core/slots.ts'
 import { AnsiStrip } from './ansi-strip'
 import { ByMode } from './by-mode'
-import { CommandRow, InitRow } from './command-row'
+import { CommandRow, InitLine, InitRow } from './command-row'
 import { PaletteMark } from './palette-mark'
 import { ChecksHead, GateList, SwatchGrid } from './palette-parts'
 import { RepoLink } from './repo-link'
 import { TerminalScreen } from './terminal'
 import { TerminalFrame } from './terminal-frame'
+import { DetailChecks, DetailColors, DetailSection, passText, WorkspaceDetails } from './workspace-details'
 import {
   GateButton,
   TitleFacts,
@@ -44,6 +46,8 @@ import {
 type View = 'all' | Scene
 
 const VIEWS: View[] = ['all', ...SCENES]
+
+const COLS = 50
 
 const SHOWN: Record<Scene, string> = {
   shell: 'group-has-[input[value=shell]:checked]/preview:block',
@@ -94,12 +98,13 @@ function ScenePanes({ theme }: { theme: Theme }) {
   const use = useOf(theme)
 
   return (
-    <div class="split:grid split:min-h-full split:grid-cols-1 split:gap-px split:bg-[color-mix(in_oklab,var(--bg)_55%,black)] app:split:h-full app:split:grid-cols-2 app:split:grid-rows-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+    <div class="split:grid split:min-h-full split:grid-cols-1 split:gap-px split:bg-[color-mix(in_oklab,var(--bg)_55%,black)] split:@min-[46rem]:grid-cols-[minmax(26rem,1fr)_minmax(0,1fr)] app:split:@min-[46rem]:h-full app:split:@min-[46rem]:grid-rows-[minmax(0,1fr)_minmax(0,1fr)_auto]">
       {SCENES.map((scene) => (
         <TerminalScreen
           lines={sceneLines(scene, use)}
+          cols={COLS}
           class={cn(
-            'hidden overflow-hidden px-6 pt-5 pb-6 text-sm split:block split:min-h-0 split:bg-(--bg) split:px-5 split:pt-4 split:pb-3.5 split:text-code',
+            'hidden overflow-hidden px-6 pt-5 pb-6 split:block split:min-h-0 split:bg-(--bg) split:px-5 split:pt-4 split:pb-3.5 split:[--fit-max:var(--text-code)]',
             SHOWN[scene],
           )}
         />
@@ -180,13 +185,54 @@ export function SlotsPanel({ theme }: { theme: Theme }) {
   )
 }
 
+export function UseCommand({ theme }: { theme: Theme }) {
+  return <CommandRow command={`ttheme use ${shortName(theme.id)}`} />
+}
+
+export function PaletteDetails({ theme, gate, where }: { theme: Theme; gate: GateRule[]; where: Where }) {
+  return (
+    <ByMode
+      theme={theme}
+      render={(shown) => {
+        const colors = [shown.background, shown.foreground, shown.cursor, shown.selectionBackground, ...shown.ansi]
+
+        const lines = gate.map((rule, at) => {
+          const value = shown.gate[at] as number
+
+          return { rule, value, ok: passes({ value, min: rule.min, max: rule.max }), slots: [] }
+        })
+
+        return (
+          <>
+            <DetailSection name="colors" aside="Click to copy">
+              <DetailColors colors={colors} missed={misses(colors)} action="copy" />
+              {shown.from ? (
+                <p class="text-xs text-muted-foreground">
+                  From{' '}
+                  <span translate="no" safe>
+                    {shown.from}
+                  </span>
+                </p>
+              ) : null}
+            </DetailSection>
+            <DetailSection name="contrast" aside={<span safe>{passText(lines)}</span>}>
+              <DetailChecks lines={lines} />
+              {where ? <p class="text-xs text-muted-foreground">These checks only advise.</p> : null}
+            </DetailSection>
+          </>
+        )
+      }}
+    />
+  )
+}
+
 function Tree({ palettes, current }: { palettes: Theme[]; current: Theme }) {
   return (
     <ScrollArea ticks corners="bottom" class="max-h-80 app:max-h-none app:flex-1">
       <nav
         aria-label="works"
         data-tree
-        class="grid min-h-0 flex-1 content-start overflow-y-auto overscroll-contain scrollbar-gutter-stable px-3 pt-3 pb-2 bars:pr-6"
+        class="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start overflow-y-auto overscroll-contain scrollbar-gutter-stable px-3 pt-3 pb-2 bars:pr-6 app:pl-5"
       >
         {byWork(palettes).map((shelf) => {
           const { work, themes } = shelf
@@ -216,7 +262,7 @@ function Tree({ palettes, current }: { palettes: Theme[]; current: Theme }) {
                 </span>
               </CollapsibleTrigger>
               <CollapsiblePanel>
-                <ul class="grid pt-0.5 pb-2 pl-7.5">
+                <ul class="grid grid-cols-[minmax(0,1fr)] pt-0.5 pb-2 pl-7.5">
                   {work?.native ? (
                     <li
                       class="px-2.5 pb-1 text-xs text-muted-foreground"
@@ -332,68 +378,83 @@ export function MarketplaceWorkspace({
         >
           <Tree palettes={palettes} current={theme} />
         </WorkspaceSide>
-        <main id="content" data-mode-scope class="flex min-w-0 flex-col [grid-area:bar/bar/stage/stage] app:min-h-0">
-          <WorkspaceBar class="flex-wrap">
-            <WorkspaceTitle class="flex-[1_1_14rem]">
-              <div data-head class="contents">
-                <WorkspaceHead theme={theme} heading={heading} />
-              </div>
-              <TitleFacts data-facts>
-                <PaletteFacts theme={theme} gate={gate} />
-              </TitleFacts>
-            </WorkspaceTitle>
-            <div class="max-w-full min-w-0 flex-[0_1_auto]">
-              <InstallRow where={where} />
-            </div>
-          </WorkspaceBar>
-          <WorkspaceStage>
-            <TerminalFrame
-              role="region"
-              aria-label="preview"
-              data-palette-preview
-              style={wearStyle(theme)}
-              mode
-              raised
-              class="group/preview flex min-h-96 flex-col app:min-h-0 app:flex-1"
-              tabs={
-                <ScrollArea axis="x" class="flex-1">
-                  <RadioGroup variant="tab" label="view" class="max-[560px]:overflow-x-auto">
-                    {VIEWS.map((view) => (
-                      <RadioGroupItem
-                        variant="tab"
-                        name="scene"
-                        value={view}
-                        checked={view === 'all'}
-                        class="max-[560px]:flex-none"
-                      >
-                        <span data-mark aria-hidden="true">
-                          ❯
-                        </span>
-                        {escapeHtml(capitalize(view))}
-                      </RadioGroupItem>
-                    ))}
-                  </RadioGroup>
-                </ScrollArea>
-              }
-            >
-              <ScrollArea axis="both" class="flex-1">
-                <div data-scenes class="min-h-0 flex-1 overflow-auto">
-                  <ScenePanes theme={theme} />
+        <div data-mode-scope class="contents">
+          <main id="content" class="flex min-w-0 flex-col [grid-area:bar/bar/stage/stage] app:min-h-0">
+            <WorkspaceBar class="flex-wrap">
+              <WorkspaceTitle class="flex-[1_1_14rem]">
+                <div data-head class="contents">
+                  <WorkspaceHead theme={theme} heading={heading} />
                 </div>
-              </ScrollArea>
-            </TerminalFrame>
-          </WorkspaceStage>
-          <Popover id="workspace-gate" label="contrast checks" inset="padded" align="start">
-            <div data-gate-panel class="contents">
-              <GatePanel theme={theme} gate={gate} where={where} />
+                <TitleFacts data-facts class="hidden app:flex beside:hidden">
+                  <PaletteFacts theme={theme} gate={gate} />
+                </TitleFacts>
+              </WorkspaceTitle>
+              <div class="hidden max-w-full min-w-0 flex-[0_1_auto] app:block beside:hidden">
+                <InstallRow where={where} />
+              </div>
+            </WorkspaceBar>
+            <WorkspaceStage>
+              <TerminalFrame
+                role="region"
+                aria-label="preview"
+                data-palette-preview
+                style={wearStyle(theme)}
+                mode
+                raised
+                class="group/preview flex min-h-96 flex-col app:min-h-0 app:flex-1"
+                tabs={
+                  <ScrollArea axis="x" class="flex-1">
+                    <RadioGroup variant="tab" label="view" class="max-[560px]:overflow-x-auto">
+                      {VIEWS.map((view) => (
+                        <RadioGroupItem
+                          variant="tab"
+                          name="scene"
+                          value={view}
+                          checked={view === 'all'}
+                          class="max-[560px]:flex-none"
+                        >
+                          <span data-mark aria-hidden="true">
+                            ❯
+                          </span>
+                          {escapeHtml(capitalize(view))}
+                        </RadioGroupItem>
+                      ))}
+                    </RadioGroup>
+                  </ScrollArea>
+                }
+              >
+                <ScrollArea axis="both" class="flex-1">
+                  <div data-scenes class="@container min-h-0 flex-1 overflow-auto">
+                    <ScenePanes theme={theme} />
+                  </div>
+                </ScrollArea>
+              </TerminalFrame>
+            </WorkspaceStage>
+            <Popover id="workspace-gate" label="contrast checks" inset="padded" align="start">
+              <div data-gate-panel class="contents">
+                <GatePanel theme={theme} gate={gate} where={where} />
+              </div>
+            </Popover>
+            <Popover id="workspace-slots" label="colors" inset="padded" align="start">
+              <div data-slots-panel class="contents">
+                <SlotsPanel theme={theme} />
+              </div>
+            </Popover>
+          </main>
+          <WorkspaceDetails>
+            <DetailSection name="use it" first>
+              <div class="grid grid-cols-[minmax(0,1fr)] gap-2">
+                {where ? <CommandRow command={`ttheme marketplace add ${where.add}`} /> : <InitLine />}
+                <div data-use-command class="grid grid-cols-[minmax(0,1fr)]">
+                  <UseCommand theme={theme} />
+                </div>
+              </div>
+            </DetailSection>
+            <div data-palette-details class="grid grid-cols-[minmax(0,1fr)]">
+              <PaletteDetails theme={theme} gate={gate} where={where} />
             </div>
-          </Popover>
-          <Popover id="workspace-slots" label="colors" inset="padded" align="start">
-            <div data-slots-panel class="contents">
-              <SlotsPanel theme={theme} />
-            </div>
-          </Popover>
-        </main>
+          </WorkspaceDetails>
+        </div>
         <script type="application/json" data-workspace>
           {json(data)}
         </script>

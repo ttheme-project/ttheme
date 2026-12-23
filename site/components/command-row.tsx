@@ -153,3 +153,11 @@ export function ChoiceRow<V extends string>({
 export function InitRow({ class: className }: { class?: string }) {
   return <ChoiceRow tabs={RUNNER_TABS} commands={INITS} class={className} />
 }
+
+export function InitLine({ class: className }: { class?: string }) {
+  return (
+    <div data-slot="command-row" data-highlight class={cn(BOX, BAR, className)}>
+      <ChoiceLines tabs={RUNNER_TABS} commands={INITS} />
+    </div>
+  )
+}

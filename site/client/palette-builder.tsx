@@ -26,6 +26,7 @@ import { StartEntries } from '@/components/builder-start'
 import { PaneBody } from '@/components/mock-window'
 import { PaletteMark } from '@/components/palette-mark'
 import { Verdict } from '@/components/slot-list'
+import { CheckRow, ColorCell, ColorRow, passText } from '@/components/workspace-details'
 import {
   askedDraft,
   type BuilderData,
@@ -143,6 +144,8 @@ const REST_MS = 400
 
 const OUT_OF_SIGHT = '[hidden], [popover]:not(:popover-open), details:not([open])'
 
+const BESIDE = '(min-width: 1200px) and (min-height: 600px)'
+
 const LEAST = { cols: 40, rows: 10 }
 
 const at = (value: number) => `${(value * 100).toFixed(2)}%`
@@ -244,6 +247,7 @@ class PaletteBuilder extends HTMLElement {
   #rowsShown = new WeakMap<Element, string[]>()
   #unseen = new Map<string, (target: Element) => void>()
   #resting = 0
+  #beside = matchMedia(BESIDE)
   #queued: { frame: number; work: () => void } | null = null
   #grid = ''
   #panes = new Map<string, Pane>()
@@ -371,7 +375,7 @@ class PaletteBuilder extends HTMLElement {
     for (const [selector, draw] of this.#unseen) {
       const target = this.querySelector(selector)
 
-      if (!every && target?.closest(OUT_OF_SIGHT)) continue
+      if (!every && target && this.#hides(target)) continue
       this.#unseen.delete(selector)
 
       if (target) draw(target)
@@ -380,6 +384,13 @@ class PaletteBuilder extends HTMLElement {
     window.clearTimeout(this.#resting)
 
     if (this.#unseen.size > 0) this.#resting = window.setTimeout(() => this.#show(true), REST_MS)
+  }
+
+  #hides(target: Element): boolean {
+    return (
+      target.closest(OUT_OF_SIGHT) !== null ||
+      (!this.#beside.matches && target.closest('[data-slot="workspace-details"]') !== null)
+    )
   }
 
   #relink() {
@@ -585,6 +596,31 @@ class PaletteBuilder extends HTMLElement {
         ),
       )
       .set('[data-gate-checks]', (target) => this.#morph(target, html(<GateChecks gate={gate} names={names} />)))
+      .set('[data-detail-base]', (target) =>
+        this.#morphRows(
+          target,
+          list
+            .slice(0, 4)
+            .map((hex, slot) => html(<ColorRow slot={slot} hex={hex} miss={missed.has(slot)} action="edit" />)),
+        ),
+      )
+      .set('[data-detail-ansi]', (target) =>
+        this.#morphRows(
+          target,
+          list
+            .slice(4)
+            .map((hex, at) => html(<ColorCell slot={at + 4} hex={hex} miss={missed.has(at + 4)} action="edit" />)),
+        ),
+      )
+      .set('[data-detail-checks]', (target) =>
+        this.#morphRows(
+          target,
+          gate.lines.map((line) => html(<CheckRow line={line} />)),
+        ),
+      )
+      .set('[data-detail-pass]', (target) => {
+        target.textContent = passText(gate.lines)
+      })
     const empty = this.querySelector<HTMLElement>('[data-rows-empty]')
 
     if (empty) empty.toggleAttribute('hidden', !(this.#only && rows.empty))

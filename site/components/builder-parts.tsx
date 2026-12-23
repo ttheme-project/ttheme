@@ -169,7 +169,7 @@ export function BuilderBar({
               </Button>
             )}
           />
-          <span data-draft data-gate-summary class="flex flex-none">
+          <span data-draft data-gate-summary class="flex flex-none beside:hidden">
             <GateSummary gate={gate} />
           </span>
         </TitleFacts>
@@ -289,17 +289,14 @@ export function SeedsPanel({
 }) {
   return (
     <section data-panel-body="seeds" hidden={!open} class="grid content-start gap-4 pb-6">
-      <div class="flex h-13 items-center gap-2 border-b border-border px-4 text-sm font-semibold">
+      <div class="flex h-13 items-center gap-2 border-b border-border px-4 text-sm font-semibold beside:hidden">
         <span data-seed-verdict class="contents">
           <Verdict ok={gate.passed === gate.lines.length} />
         </span>
         <span data-seed-gate safe>{`${gate.passed} / ${gate.lines.length} pass`}</span>
         <span class="font-medium text-muted-foreground">at every seed</span>
-        <Badge data-seed-default class="ml-auto">
-          default
-        </Badge>
       </div>
-      <div data-seed-fields class="grid gap-4 px-4">
+      <div data-seed-fields class="grid gap-4 px-4 beside:pt-5">
         <SeedFields seeds={seeds} />
       </div>
       <div
@@ -316,6 +313,9 @@ export function SeedsPanel({
         <Button variant="ghost" size="sm" data-seeds-cancel hidden>
           Cancel
         </Button>
+        <Badge data-seed-default class="ml-auto self-center">
+          default
+        </Badge>
       </div>
     </section>
   )
@@ -351,7 +351,7 @@ export function GatePopover({ gate, names }: { gate: Gate; names: string[] }) {
   )
 }
 
-function Cell({ row }: { row: RowView }) {
+function Cell({ row, label }: { row: RowView; label: string }) {
   return (
     <button
       type="button"
@@ -360,13 +360,20 @@ function Cell({ row }: { row: RowView }) {
       data-open={row.open ? '' : undefined}
       aria-label={`${row.name} ${row.hex}${row.miss ? ', fails a contrast check' : ''}`}
       aria-expanded={String(row.open)}
-      class="flex h-8 min-w-0 items-center gap-1.5 rounded-md pr-1.5 pl-1 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-open:bg-accent data-open:inset-ring data-open:inset-ring-primary/45"
+      class="flex h-10 min-w-0 items-center gap-2 rounded-md px-1 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-open:bg-accent data-open:inset-ring data-open:inset-ring-primary/45"
     >
       <Swatch hex={row.hex} size="cell" miss={row.miss} />
-      <span class="min-w-0 truncate font-mono text-xs text-soft-foreground" safe>
-        {row.value}
+      <span class="grid min-w-0 flex-1 gap-px leading-tight">
+        <span class="flex min-w-0 items-center gap-1.5 text-xs text-soft-foreground">
+          <span class="truncate" safe>
+            {label}
+          </span>
+          <Changed on={row.changed} />
+        </span>
+        <span class="truncate font-mono text-xs text-muted-foreground" safe>
+          {row.value}
+        </span>
       </span>
-      <Changed on={row.changed} />
     </button>
   )
 }
@@ -418,13 +425,10 @@ function LinkButton({ pair }: { pair: PairView }) {
 
 export function PairRow({ pair }: { pair: PairView }) {
   return (
-    <div data-pair class="grid h-10 grid-cols-[56px_minmax(0,1fr)_24px_minmax(0,1fr)] items-center gap-1 px-4">
-      <span class="truncate text-sm text-soft-foreground" safe>
-        {pair.label}
-      </span>
-      <Cell row={pair.normal} />
+    <div data-pair class="grid h-11 grid-cols-[minmax(0,1fr)_24px_minmax(0,1fr)] items-center gap-1 px-3">
+      <Cell row={pair.normal} label={pair.label} />
       <LinkButton pair={pair} />
-      <Cell row={pair.bright} />
+      <Cell row={pair.bright} label="Bright" />
     </div>
   )
 }
@@ -452,9 +456,8 @@ export function ColorsPanel({ rows, format, hidden }: { rows: Rows; format: RowF
       <Group name="ansi" count="16">
         <div
           aria-hidden="true"
-          class="grid h-7 grid-cols-[56px_minmax(0,1fr)_24px_minmax(0,1fr)] items-end gap-1 px-4 pb-1.5 text-2xs font-semibold text-muted-foreground"
+          class="grid h-7 grid-cols-[minmax(0,1fr)_24px_minmax(0,1fr)] items-end gap-1 px-3 pb-1.5 text-2xs font-semibold text-muted-foreground"
         >
-          <span />
           <span class="pl-1">Normal 0–7</span>
           <span />
           <span class="pl-1">Bright 8–15</span>

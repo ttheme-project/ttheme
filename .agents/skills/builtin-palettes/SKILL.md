@@ -39,4 +39,4 @@ The build that ships ttheme (`TTHEME_BUILD_OFFICIAL=fetch mise run build`, `load
 
 ## Finishing
 
-Finish with a pull request to ttheme-project/marketplace, one palette per pull request (its `.github/pull_request_template.md`). Once merged it reaches everyone with the marketplace's daily update.
+Finish with a pull request to ttheme-project/marketplace. A single palette is a pull request of its own; a batch, or what a change in `src/core` writes again across the sets, is one pull request with a commit for each work. Once merged it reaches everyone with the marketplace's daily update.

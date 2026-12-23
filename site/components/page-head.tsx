@@ -55,7 +55,7 @@ export function PageHead({
   children,
 }: PropsWithChildren<{ trail?: Crumb[]; title: string; safeLede?: string; class?: string }>) {
   return (
-    <header class={cn('grid gap-3', className)}>
+    <header data-page-head class={cn('grid gap-3', className)}>
       {trail ? <Crumbs trail={trail} /> : null}
       <h1 class="font-display text-display-lg font-black text-balance" safe>
         {title}

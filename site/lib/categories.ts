@@ -17,6 +17,8 @@ export const GENRE_KEY = 'genre'
 
 const GENRES_IN = 'game'
 
+const FRANCHISE = 'franchise'
+
 const PRINT = ['manga', 'novel'] as const
 
 export type Category = (typeof CATEGORIES)[number]
@@ -124,9 +126,10 @@ function gamePlace(games: readonly WorkFacts[]): Place {
 }
 
 export function placesFrom(members: readonly WorkFacts[]): Place[] {
-  if (members.some((member) => member.nature !== null)) return []
+  if (members.some((member) => member.nature !== null && member.nature !== FRANCHISE)) return []
   const tagged = members.filter((member) => member.tags.length > 0)
-  const counted = tagged.length > 0 ? tagged : members
+  const franchise = members.some((member) => member.nature === FRANCHISE)
+  const counted = tagged.length > 0 && !franchise ? tagged : members
   const games = counted.filter((member) => member.medium === GENRES_IN)
 
   const screen: Place[] = [

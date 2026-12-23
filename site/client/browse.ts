@@ -318,7 +318,6 @@ class BrowseWorks extends Browse {
   protected render() {
     const items = this.#items()
     const query = this.query
-    const answer = this.answers.get(query)
     const within = this.dataset.category ?? ''
     const works = new Set<string>()
     const counts = new Map<string, number>()
@@ -379,7 +378,7 @@ class BrowseWorks extends Browse {
           : around(`${plural(markets.length, 'marketplace')} match “`, query, '”'),
     )
 
-    const found = shown === 0 ? (answer?.found ?? []).filter((work) => this.#fits(work)) : []
+    const found = this.names.found(query, [...works]).filter((work) => this.#fits(work))
 
     this.#place(found)
     this.empty(shown > 0, found.length > 0 ? '' : within)

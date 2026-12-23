@@ -14,6 +14,7 @@ import {
   castWorks,
   fetchArt,
   fetchCasts,
+  fetchLineages,
   fetchPeople,
   fetchPlaces,
   type Recorded,
@@ -66,6 +67,8 @@ const CAST_FILE = join(SITE, 'cast.json')
 const PEOPLE_FILE = join(SITE, 'people.json')
 
 const PLACES_FILE = join(SITE, 'places.json')
+
+const LINEAGES_FILE = join(SITE, 'lineages.json')
 
 const COMMANDS = join(SITE, 'commands.json')
 
@@ -541,6 +544,7 @@ export async function snapshot(fresh: boolean): Promise<void> {
   await fetched(CAST_FILE, 'casts', () => fetchCasts(castWorks(works), say), {}, fresh)
   await fetched(PEOPLE_FILE, 'people', () => fetchPeople(works), {}, fresh)
   await fetched(PLACES_FILE, 'places', () => fetchPlaces(works), {}, fresh)
+  await fetched(LINEAGES_FILE, 'lineages', () => fetchLineages(works), {}, fresh)
 }
 
 async function prerender(bundle: string): Promise<Record<string, { path: string; contentType: string }>> {

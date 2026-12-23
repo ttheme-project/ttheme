@@ -8,20 +8,21 @@ import {
   anilistIdsOf,
   castFrom,
   castLeads,
-  familyOf,
-  type FamilyWork,
   type FoundCast,
   type FoundMember,
   type FoundPage,
   foundSlugs,
   type FoundWork,
   heldNamed,
+  holdersOf,
   membersFound,
   membersOf,
   MOST_CAST,
   slugLike,
+  standingFor,
   titleOf,
 } from '@/lib/found'
+import { type Above, aboveOf, type Branch, branchesOf, listedOf, trailOf, type Upper, upperOf } from '@/lib/lineage'
 import { listedWorks, marketplaces } from '@/lib/marketplaces'
 import type { NamesAnswer } from '@/lib/names'
 import { mergeWorks, workOfListed } from '../../src/core/commons.ts'
@@ -48,6 +49,8 @@ const works = mergeWorks(commons.works, listedWorks.map(workOfListed))
 
 const taken = new Set(works.flatMap((work) => [work.id, slugOfTag(work.danbooru ?? '') ?? work.id]))
 
+const listed = listedOf(works)
+
 const castable = new Map(castWorks(works).map((work) => [work.id, work]))
 
 const shelved = new Set(
@@ -63,13 +66,16 @@ interface Kept<T> {
 
 interface Resolved {
   work: FoundWork
-  family: FamilyWork[]
+  branches: Branch[]
+  above: string[]
   settled: boolean
 }
 
 const resolved = new Map<string, Kept<Resolved | null>>()
 
 const casts = new Map<string, Kept<Live<FoundCast[]>>>()
+
+const uppers = new Map<string, Kept<Above>>()
 
 function kept<K, T>(store: Map<K, Kept<T>>, key: K, make: () => Promise<T>, settled: (value: T) => boolean) {
   const now = Date.now()
@@ -104,8 +110,14 @@ function resolve(slug: string): Promise<Resolved | null> {
       const art = await keyArtOf([picksOf(members)], KEYS, LIVE)
 
       return {
-        work: { id: slug, ...titleOf(slug, members), art: art.value, places: placesOf(slug, placesFrom(members)) },
-        family: familyOf(members),
+        work: {
+          id: slug,
+          ...titleOf(slug, holdersOf(slug, members), members),
+          art: art.value,
+          places: placesOf(slug, placesFrom(standingFor(slug, members))),
+        },
+        branches: branchesOf(slug, members, listed),
+        above: aboveOf(slug, members),
         settled: art.settled,
       }
     },
@@ -147,16 +159,31 @@ function castOf(slug: string, lang: string | null): Promise<Live<FoundCast[]>> {
   )
 }
 
+async function trailTo(slugs: readonly string[]): Promise<Live<Upper[]>> {
+  const found = await Promise.all(
+    slugs.map((slug) =>
+      kept(
+        uppers,
+        slug,
+        async () => upperOf(slug, membersOf(slug, await index.tagged(slug, AbortSignal.timeout(FOUND_MS))), listed),
+        () => true,
+      ).catch(() => undefined),
+    ),
+  )
+
+  return { value: trailOf(found.flatMap((upper) => upper ?? [])), settled: !found.includes(undefined) }
+}
+
 export async function foundPage(slug: string): Promise<{ page: FoundPage; settled: boolean } | null> {
   if (!slugLike(slug) || taken.has(slug)) return null
   const found = await resolve(slug)
 
   if (!found) return null
-  const cast = await castOf(slug, found.work.lang)
+  const [cast, above] = await Promise.all([castOf(slug, found.work.lang), trailTo(found.above)])
 
   return {
-    page: { work: found.work, cast: cast.value, family: found.family },
-    settled: found.settled && cast.settled,
+    page: { work: found.work, cast: cast.value, lineage: { above: above.value, branches: found.branches } },
+    settled: found.settled && cast.settled && above.settled,
   }
 }
 

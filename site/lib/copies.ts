@@ -5,6 +5,7 @@ import { DOC_PAGES, DOCS_HOME } from '@/lib/docs'
 import { BROWSE_PATH, marketplacePath, MARKETPLACES_PATH, palettePath, palettesPath, type Shelf } from '@/lib/gallery'
 import { gatePassed } from '@/lib/gate'
 import { STICKER_CREDITS, type StickerCredit } from '@/lib/lead-cast'
+import { factsOf, type Upper, worksIn } from '@/lib/lineage'
 import { homeMarkdown, llmsText, pageMarkdown, twin } from '@/lib/llms'
 import type { Heading } from '@/lib/markdown'
 import { FOOT_LOGO, PICTURE_SOURCES } from '@/lib/picture-sources'
@@ -103,7 +104,7 @@ function paletteCopy(theme: Theme, gate: GateRule[]): Copy {
   }
 }
 
-function workCopy({ work, cast, markets, places }: WorkPage): Copy {
+function workCopy({ work, cast, markets, places, lineage }: WorkPage, works: Pages['works']): Copy {
   const themes = markets.flatMap((market) => market.palettes)
   const persons = new Map(cast.map((slot) => [slot.id, slot.native]))
 
@@ -111,6 +112,16 @@ function workCopy({ work, cast, markets, places }: WorkPage): Copy {
     const person = theme.character && persons.get(theme.character.id)
 
     return `${link(theme.name, palettePath(theme))}: ${person ? `${person}, ` : ''}\`${addCommand(theme)}\``
+  })
+
+  const linked = ({ id, name }: Upper) =>
+    works.has(id) ? link(name, workPath(id)) : `[${name}](${ORIGIN}${workPath(id)})`
+
+  const branches = lineage.branches.map((branch) => {
+    const facts = factsOf(branch)
+    const name = branch.id === null ? branch.name : linked({ id: branch.id, name: branch.name })
+
+    return facts ? `${name}: ${facts}` : name
   })
 
   const names = themes.flatMap(({ name, character }) => [
@@ -125,10 +136,13 @@ function workCopy({ work, cast, markets, places }: WorkPage): Copy {
     description: workMeta(work, themes, markets.length).description,
     text: written(work.name, [
       capitalize([work.native, placesLabel(places)].filter(Boolean).join(', ')) || null,
+      lineage.above.length > 0 ? `Part of ${lineage.above.map(linked).join(' / ')}` : null,
       `${plural(themes.length, 'palette')} from ${markets.map(({ shelf }) => link(shelf.id, marketplacePath(shelf.id))).join(' and ')}:`,
       list(rows),
+      worksIn(lineage) > 1 ? `Works (${worksIn(lineage)}):` : null,
+      worksIn(lineage) > 1 ? list(branches) : null,
     ]),
-    words: ['terminal palettes', ...names].join('\n'),
+    words: ['terminal palettes', ...names, ...lineage.branches.map((branch) => branch.name)].join('\n'),
     toc: [],
   }
 }
@@ -307,7 +321,7 @@ export function copiesOf({ entries, works, shelves, categories, gate }: Pages): 
     builderCopy(),
     creditsCopy(),
     ...shelves.map(marketplaceCopy),
-    ...[...works.values()].map(workCopy),
+    ...[...works.values()].map((page) => workCopy(page, works)),
     ...shelves.flatMap((shelf) => shelf.palettes.map((theme) => paletteCopy(theme, gate))),
   ]
 }

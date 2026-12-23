@@ -4,7 +4,8 @@ import { castFor, personOf } from '@/lib/cast'
 import { type Place, placesOf } from '@/lib/categories'
 import type { FoundCast } from '@/lib/found'
 import { marketplacePath, type Shelf } from '@/lib/gallery'
-import { artFor, placesFoundFor } from '@/lib/key-art'
+import { artFor, lineageOf, placesFoundFor } from '@/lib/key-art'
+import type { Lineage } from '@/lib/lineage'
 import { listedWorks } from '@/lib/marketplaces'
 import { langOf } from '@/lib/theme-entry'
 import { BUILTIN, type Theme, type WorkRef } from '@/lib/themes'
@@ -55,6 +56,7 @@ export interface WorkPage {
   findable: boolean
   markets: WorkMarket[]
   places: readonly Place[]
+  lineage: Lineage
 }
 
 function cmp(a: string, b: string): number {
@@ -177,6 +179,7 @@ export function workPages(themes: readonly Theme[], shelves: readonly Shelf[]): 
       findable: works.some((work) => work.id === ref.id && Boolean(work.danbooru)),
       markets,
       places: placesOf(ref.id, placesFoundFor(ref.id)),
+      lineage: lineageOf(ref.id),
     })
   }
 

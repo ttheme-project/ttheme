@@ -6,15 +6,16 @@ import { RowLink } from '@/components/ui/row'
 import { personOf } from '@/lib/cast'
 import { type Place, placeLinks } from '@/lib/categories'
 import type { Facts } from '@/lib/facts'
-import { type FamilyWork, type FoundCast, type FoundPage, type FoundWork, SHOWN_CAST, SHOWN_FAMILY } from '@/lib/found'
+import { type FoundCast, type FoundPage, type FoundWork, SHOWN_CAST } from '@/lib/found'
 import { BROWSE_PATH, marketplacePath, palettePath, type Shelf } from '@/lib/gallery'
 import { Icon, NewTab } from '@/lib/icons'
+import { type Branch, factsOf, type Lineage, type Upper, worksIn } from '@/lib/lineage'
 import { markColors } from '@/lib/marks'
 import { makePath } from '@/lib/names'
 import { BUILTIN, type Theme } from '@/lib/themes'
 import { capitalize, cn, plural } from '@/lib/utils'
 import type { CastSlot, Neighbor, WorkMarket, WorkPage } from '@/lib/work-page'
-import { WORN_FACETS } from '@/lib/works'
+import { workPath, WORN_FACETS } from '@/lib/works'
 import { requestUrl } from '../../src/core/names.ts'
 import { AnsiStrip } from './ansi-strip'
 import { CastRow, CastSearch, CIRCLE, Member } from './cast-members'
@@ -28,6 +29,8 @@ import { SlotArt, WorkHero } from './work-art'
 import { LeadStar, MarketBadge, RepoLine, Updated, updatedAt } from './work-parts'
 
 const PUBLISH_PATH = '/docs/guide/make#publish-a-marketplace'
+
+const SHOWN_BRANCHES = 8
 
 export const HERO_SIZES = '100vw'
 
@@ -352,17 +355,21 @@ function WorkHead({
   native,
   lang,
   places,
+  above,
 }: {
   name: string
   native: string | null
   lang: string | null
   places: readonly Place[]
+  above: readonly Upper[]
 }) {
   const links = placeLinks(places)
+  const uppers = above.map((upper) => ({ label: upper.name, href: workPath(upper.id), named: true }))
+  const trail = uppers.length > 0 ? [...uppers, { label: name, named: true }] : [{ label: 'Works' }]
 
   return (
     <div class="relative mx-auto grid min-h-133 w-[min(1280px,calc(100%-40px))] grid-cols-[minmax(0,1fr)] content-end gap-1.5 pt-12.5 pb-8 max-sm:min-h-102">
-      <Crumbs trail={[{ label: 'Browse', href: BROWSE_PATH }, { label: 'Works' }]} />
+      <Crumbs trail={[{ label: 'Browse', href: BROWSE_PATH }, ...trail]} />
       <h1 translate="no" class="font-display text-display-xl font-black text-balance [overflow-wrap:anywhere]" safe>
         {name}
       </h1>
@@ -392,7 +399,7 @@ function WorkHead({
 const SHOW_ALL =
   'justify-self-start rounded-sm text-sm font-medium text-primary outline-none group-open/more:hidden hover:underline focus-visible:ring-2 focus-visible:ring-ring'
 
-const FAMILY = 'grid max-w-[68ch] gap-2'
+const BRANCHES = 'grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-0.5 md:grid-cols-2'
 
 function RestOfCast({ rest, total, lang }: { rest: FoundCast[]; total: number; lang: string | null }) {
   return rest.length === 0 ? null : (
@@ -422,42 +429,68 @@ function Members({ cast, lang }: { cast: FoundCast[]; lang: string | null }) {
   )
 }
 
-function FamilyRow({ work }: { work: FamilyWork }) {
+function BranchRow({ branch }: { branch: Branch }) {
+  const about = (
+    <span class="flex min-w-0 flex-wrap items-baseline gap-x-2.5">
+      <span
+        translate="no"
+        class="min-w-0 font-display text-base leading-snug font-extrabold text-foreground [overflow-wrap:anywhere]"
+        safe
+      >
+        {branch.name}
+      </span>
+      <span class="flex-none font-mono text-xs font-normal text-muted-foreground" safe>
+        {factsOf(branch)}
+      </span>
+    </span>
+  )
+
   return (
-    <li class="flex min-w-0 items-baseline gap-3">
-      <span translate="no" class="min-w-0 truncate font-display text-base font-extrabold" safe>
-        {work.name}
-      </span>
-      <span class="flex-none font-mono text-xs text-muted-foreground" safe>
-        {capitalize([work.medium, work.year].filter((part) => part !== null).join(', '))}
-      </span>
+    <li class="grid min-w-0">
+      {branch.id === null ? (
+        <span class="flex min-h-11 min-w-0 items-center px-2.5 py-1.5">{about}</span>
+      ) : (
+        <RowLink size="lg" href={workPath(branch.id)} class="h-auto min-h-11 py-1.5">
+          {about}
+          <Icon node={ChevronRight} class="ml-auto size-4 flex-none text-faint-foreground" />
+        </RowLink>
+      )}
     </li>
   )
 }
 
-function Family({ works }: { works: FamilyWork[] }) {
-  const rest = works.slice(SHOWN_FAMILY)
+function Works({ lineage }: { lineage: Lineage }) {
+  const { branches } = lineage
+  const works = worksIn(lineage)
+  const rest = branches.slice(SHOWN_BRANCHES)
 
-  return (
-    <div class="grid grid-cols-[minmax(0,1fr)] gap-2">
-      <ol class={FAMILY}>
-        {works.slice(0, SHOWN_FAMILY).map((work) => (
-          <FamilyRow work={work} />
-        ))}
-      </ol>
-      {rest.length === 0 ? null : (
-        <Collapsible class="group/more grid grid-cols-[minmax(0,1fr)]">
-          <CollapsibleTrigger class={cn(SHOW_ALL, 'mt-2.5')}>Show all {works.length}</CollapsibleTrigger>
-          <CollapsiblePanel>
-            <ol class={FAMILY}>
-              {rest.map((work) => (
-                <FamilyRow work={work} />
-              ))}
-            </ol>
-          </CollapsiblePanel>
-        </Collapsible>
-      )}
-    </div>
+  return works < 2 ? null : (
+    <section aria-labelledby="works" class={SECTION}>
+      <h2 id="works" class={HEADING}>
+        Works <span class={COUNT}>{works}</span>
+      </h2>
+      <div class={cn(GLASS, 'grid grid-cols-[minmax(0,1fr)] rounded-2xl p-2')}>
+        <ol class={BRANCHES}>
+          {branches.slice(0, SHOWN_BRANCHES).map((branch) => (
+            <BranchRow branch={branch} />
+          ))}
+        </ol>
+        {rest.length === 0 ? null : (
+          <Collapsible class="group/more grid grid-cols-[minmax(0,1fr)]">
+            <CollapsibleTrigger class={cn(SHOW_ALL, 'mx-2.5 mt-2.5 mb-1.5')}>
+              Show {rest.length} more
+            </CollapsibleTrigger>
+            <CollapsiblePanel>
+              <ol class={BRANCHES}>
+                {rest.map((branch) => (
+                  <BranchRow branch={branch} />
+                ))}
+              </ol>
+            </CollapsiblePanel>
+          </Collapsible>
+        )}
+      </div>
+    </section>
   )
 }
 
@@ -484,14 +517,14 @@ function NoPalettes({ work }: { work: FoundWork }) {
 }
 
 export function FoundView({ page, facts, path }: { page: FoundPage; facts: Facts; path: string }) {
-  const { work, cast, family } = page
+  const { work, cast, lineage } = page
 
   return (
     <div class="ground relative isolate flex min-h-dvh flex-col">
       <WorkHero art={work.art} facets={WORN_FACETS} sizes={HERO_SIZES} />
       <SiteHeader current={BROWSE_PATH} facts={facts} />
       <main id="content" data-work-main>
-        <WorkHead name={work.name} native={work.native} lang={work.lang} places={work.places} />
+        <WorkHead name={work.name} native={work.native} lang={work.lang} places={work.places} above={lineage.above} />
         <div class={MAIN}>
           <div class={SECTIONS}>
             {cast.length === 0 ? null : (
@@ -503,20 +536,13 @@ export function FoundView({ page, facts, path }: { page: FoundPage; facts: Facts
                 <CastSearch id={work.id} work={work.name} lang={work.lang} />
               </section>
             )}
+            <Works lineage={lineage} />
             <section aria-labelledby="marketplaces" class={SECTION}>
               <h2 id="marketplaces" class={HEADING}>
                 Marketplaces <span class={COUNT}>0</span>
               </h2>
               <NoPalettes work={work} />
             </section>
-            {family.length < 2 ? null : (
-              <section aria-labelledby="works" class={SECTION}>
-                <h2 id="works" class={HEADING}>
-                  Works <span class={COUNT}>{family.length}</span>
-                </h2>
-                <Family works={family} />
-              </section>
-            )}
           </div>
         </div>
       </main>
@@ -535,7 +561,13 @@ export function WorkView({ page, facts, path }: { page: WorkPage; facts: Facts; 
       <WorkHero art={page.art} facets={page.facets} sizes={HERO_SIZES} />
       <SiteHeader current={BROWSE_PATH} facts={facts} />
       <main id="content" data-work-main>
-        <WorkHead name={work.name} native={work.native} lang={work.lang} places={page.places} />
+        <WorkHead
+          name={work.name}
+          native={work.native}
+          lang={work.lang}
+          places={page.places}
+          above={page.lineage.above}
+        />
         <div class={MAIN}>
           <work-page class={SECTIONS}>
             <section aria-labelledby="characters" class={SECTION}>
@@ -574,6 +606,7 @@ export function WorkView({ page, facts, path }: { page: WorkPage; facts: Facts; 
                 ))}
               </div>
             </section>
+            <Works lineage={page.lineage} />
           </work-page>
         </div>
       </main>

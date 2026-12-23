@@ -21,8 +21,10 @@ import {
   membersOf,
   MOST_CAST,
   type People,
+  standingFor,
   untaken,
 } from '@/lib/found'
+import { aboveOf, branchesOf, type Lineage, listedOf, trailOf, upperOf, worksIn } from '@/lib/lineage'
 import { langOf } from '@/lib/theme-entry'
 import { AGENT } from '../../src/core/booru-terms.ts'
 import type { Character, Work } from '../../src/core/commons.ts'
@@ -296,9 +298,31 @@ export async function fetchPlaces(
     const slug = work.danbooru ? slugOfTag(work.danbooru) : undefined
 
     if (!slug || placesOf(work.id, []).length > 0) continue
-    const places = placesFrom(membersOf(slug, await index.tagged(slug, AbortSignal.timeout(BUILD.timeout))))
+    const members = membersOf(slug, await index.tagged(slug, AbortSignal.timeout(BUILD.timeout)))
+    const places = placesFrom(standingFor(slug, members))
 
     if (places.length > 0) found[work.id] = places
+  }
+
+  return found
+}
+
+export async function fetchLineages(
+  works: readonly Pick<Work, 'id' | 'name' | 'danbooru'>[],
+): Promise<Record<string, Lineage>> {
+  const index = theIndex()
+  const listed = listedOf(works)
+  const found: Record<string, Lineage> = {}
+
+  const membersAt = async (slug: string) =>
+    membersOf(slug, await index.tagged(slug, AbortSignal.timeout(BUILD.timeout)))
+
+  for (const [slug, { id }] of listed) {
+    const members = await membersAt(slug)
+    const above = aboveOf(slug, members).map(async (up) => upperOf(up, await membersAt(up), listed))
+    const lineage = { above: trailOf(await Promise.all(above)), branches: branchesOf(slug, members, listed) }
+
+    if (lineage.above.length > 0 || worksIn(lineage) > 1) found[id] = lineage
   }
 
   return found

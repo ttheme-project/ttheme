@@ -1,4 +1,5 @@
-import { NAME_PAUSE, NAMES_PATH, type NamesAnswer, namesPath } from '@/lib/names'
+import type { FoundWork } from '@/lib/found'
+import { foundBeside, NAME_PAUSE, NAMES_PATH, type NamesAnswer, namesPath } from '@/lib/names'
 
 const STALL_MS = 300
 
@@ -41,6 +42,12 @@ export class NameLookup {
 
   named(query: string): string[] {
     return this.answers.get(query.trim())?.works ?? []
+  }
+
+  found(query: string, shown: readonly string[]): FoundWork[] {
+    const answer = this.answers.get(query.trim())
+
+    return answer ? foundBeside(answer, shown) : []
   }
 
   later(query: string) {

@@ -5,9 +5,11 @@ import {
   familyOf,
   foundSlugs,
   heldNamed,
+  holdersOf,
   membersOf,
   MOST_FOUND,
   nativeLang,
+  standingFor,
   titleOf,
 } from '@/lib/found'
 import type { CastMember, NameHit, TaggedWork } from '../../src/core/names.ts'
@@ -60,14 +62,50 @@ test('a character with a palette is found in its work by a word of its name or b
   expect(heldNamed('quill', held)).toEqual([])
 })
 
-test('the members of a slug are the works one of whose tags makes it', () => {
+test('the members of a slug are the works one of whose tags makes it, and those under such a tag', () => {
   const works = [
     tagged('w/1', ['moonlit_harbor_(series)']),
     tagged('w/2', ['moonlit_harbor']),
     tagged('w/3', ['moonlit_harbor_2']),
+    tagged('w/4', ['moonlit_harbor_arcade'], { lineage: ['moonlit_harbor_(series)'] }),
   ]
 
-  expect(membersOf('moonlit-harbor', works).map((work) => work.id)).toEqual(['w/1', 'w/2'])
+  expect(membersOf('moonlit-harbor', works).map((work) => work.id)).toEqual(['w/1', 'w/2', 'w/4'])
+})
+
+test('a franchise is titled by what holds its tag, and placed by its tagged works and those called as it is', () => {
+  const franchise = tagged('w/1', ['moonlit_harbor'], {
+    nature: 'franchise',
+    year: 2016,
+    names: [{ text: 'Moonlit Harbor', lang: 'en', official: true }],
+  })
+
+  const game = tagged('w/2', [], {
+    lineage: ['moonlit_harbor'],
+    year: 2016,
+    medium: 'game',
+    origin: ['KR'],
+    names: [{ text: 'Moonlit Harbor', lang: 'en', official: true }],
+  })
+
+  const first = tagged('w/3', ['pier_one'], {
+    lineage: ['moonlit_harbor'],
+    year: 2010,
+    medium: 'manga',
+    names: [{ text: 'Pier', lang: 'en', official: true }],
+  })
+
+  const trailer = tagged('w/4', [], { lineage: ['moonlit_harbor'], medium: 'anime' })
+  const members = membersOf('moonlit-harbor', [first, franchise, game, trailer])
+
+  expect(holdersOf('moonlit-harbor', members)).toEqual([franchise])
+  expect(titleOf('moonlit-harbor', holdersOf('moonlit-harbor', members), members)).toEqual({
+    name: 'Moonlit Harbor',
+    native: null,
+    lang: 'ko',
+  })
+  expect(standingFor('moonlit-harbor', members)).toEqual([first, franchise, game])
+  expect(holdersOf('quay', [game])).toEqual([game])
 })
 
 test('a title comes from the eldest work and those with its native title, never a sibling with another', () => {
@@ -130,6 +168,36 @@ test("a tag a title holds names the whole family, spelled as that title spells i
   })
 })
 
+test('the work with the tag for a subtitle names its page, not an older one beside it', () => {
+  const novel = tagged('w/1', ['tide_runner'], {
+    label: '港の灯',
+    year: 1987,
+    names: [
+      { text: 'Moonlit Harbor High Water', lang: 'en', official: true },
+      { text: '港の灯', lang: 'ja', official: true, preferred: true },
+    ],
+  })
+
+  const film = tagged('w/2', ['tide_runner'], {
+    label: '港の走者',
+    year: 1988,
+    names: [
+      { text: 'Moonlit Harbor: Tide Runner', lang: 'en', official: true },
+      { text: '港の走者', lang: 'ja', official: true, preferred: true },
+    ],
+  })
+
+  expect(titleOf('tide-runner', [novel, film])).toEqual({
+    name: 'Moonlit Harbor: Tide Runner',
+    native: '港の走者',
+    lang: 'ja',
+  })
+
+  const same = { ...novel, names: [{ text: 'Tide Runner', lang: 'en', official: true }, ...novel.names.slice(1)] }
+
+  expect(titleOf('tide-runner', [film, same])).toMatchObject({ name: 'Tide Runner', native: '港の灯' })
+})
+
 test('a title the tag alone spells takes that spelling, and a native title spelling the same is dropped', () => {
   const spoken = tagged('w/1', [], {
     label: 'ハーバー',
@@ -141,6 +209,24 @@ test('a title the tag alone spells takes that spelling, and a native title spell
   })
 
   expect(titleOf('moonlit-harbor', [spoken])).toEqual({ name: 'Moonlit Harbor', native: null, lang: 'ja' })
+  expect(
+    titleOf('quill-s-harbor', [tagged('w/2', [], { names: [{ text: "quill's harbor", lang: null, official: true }] })])
+      .name,
+  ).toBe("Quill's Harbor")
+
+  const written = (tag: string, ...others: string[]) =>
+    titleOf(tag, [
+      tagged('w/5', [], {
+        names: [
+          { text: tag, lang: null, official: true },
+          ...others.map((text) => ({ text, lang: null, official: false })),
+        ],
+      }),
+    ]).name
+
+  expect(written('mlhb', 'MLHB(ゲーム)', 'MLHB')).toBe('MLHB')
+  expect(written('moonlit', 'MOONLIT', 'MOONlit')).toBe('MOONlit')
+  expect(written('moonlit', 'MOONLIT', 'Moon-lit')).toBe('Moonlit')
 
   const loud = tagged('w/3', [], {
     names: [
@@ -293,7 +379,7 @@ test("a cast member shows a Latin name and its name in the work's language, a Da
   ).toEqual([31])
 })
 
-test("a found work's family lists each work once by its English name, the oldest first and the undated last", () => {
+test("a found work's family lists each work once by its English name, the oldest first, the undated last and what is no work never", () => {
   const named = (text: string) => [{ text, lang: 'en', official: true }]
 
   expect(
@@ -302,6 +388,8 @@ test("a found work's family lists each work once by its English name, the oldest
       tagged('w/2', [], { names: named('Moonlit Harbor'), year: 2019, medium: 'anime' }),
       tagged('w/1', [], { names: named('Moonlit Harbor'), year: 2016, medium: 'manga' }),
       tagged('w/4', [], { names: named('Moonlit Harbor'), year: 2019, medium: 'anime' }),
+      tagged('w/5', ['moonlit_harbor'], { names: named('Moonlit Harbor'), year: 2016, nature: 'franchise' }),
+      tagged('w/6', ['harbor_song_(moonlit_harbor)'], { names: named('Harbor Song') }),
     ]),
   ).toEqual([
     { name: 'Moonlit Harbor', year: 2016, medium: 'manga' },

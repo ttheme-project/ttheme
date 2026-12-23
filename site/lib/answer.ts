@@ -10,8 +10,11 @@ export function answerOf(
   shelved: ReadonlySet<string>,
   found: FoundWork[],
 ): NamesAnswer {
+  const named = namedWorks(hits, works)
+
   return {
-    works: namedWorks(hits, works).works.filter((id) => shelved.has(id)),
+    works: [...named.works, ...named.above].filter((id) => shelved.has(id)),
+    above: named.above.filter((id) => shelved.has(id)),
     found,
     label: query,
     request: requestUrl(query),

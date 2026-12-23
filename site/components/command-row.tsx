@@ -83,9 +83,18 @@ function CopyButton({ command, class: className }: { command: string; class?: st
   )
 }
 
-export function CommandRow({ command, class: className }: { command: string; class?: string }) {
+export function CommandRow({
+  command,
+  icon,
+  class: className,
+}: {
+  command: string
+  icon?: JSX.Element
+  class?: string
+}) {
   return (
-    <div data-slot="command-row" data-highlight class={cn(BOX, BAR, className)}>
+    <div data-slot="command-row" data-highlight={icon === undefined} class={cn(BOX, BAR, icon && 'gap-2.5', className)}>
+      {icon ? icon : null}
       <Line command={command} />
       <CopyButton command={command} />
     </div>

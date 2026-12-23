@@ -9,14 +9,11 @@ import { said } from '@/lib/search'
 import { plural } from '@/lib/utils'
 import { workPath, WORN_FACETS } from '@/lib/works'
 import { paletteNameOf } from '../../src/core/names.ts'
-import { announce, fill, readJson, reducedMotion, say } from './dom'
+import { announce, fill, readJson, say } from './dom'
 import { NameLookup } from './names'
-import { afterPaint } from './palettes'
 import { tileScrub } from './tile-scrub'
 import type { PressedChange } from './ui/change'
 import { press } from './ui/pressed'
-
-const EDGE = 2
 
 interface Market {
   id: string
@@ -39,21 +36,31 @@ abstract class Browse extends HTMLElement {
   protected emptyTitle: Phrase | null = null
   protected names = new NameLookup((asked) => this.#answered(asked))
   #request = ''
+  #sorted = ''
   #unscrub = () => {}
 
   #change = (event: Event) => {
     const { name, value } = event.target as HTMLInputElement
 
-    if (name === 'sort') this.order(value)
+    if (name !== 'sort') return
+    this.#sorted = value
+    this.order(value)
+  }
+
+  #check = () => {
+    const input = this.querySelector<HTMLInputElement>(`input[name="sort"][value="${this.#sorted}"]`)
+
+    if (input) input.checked = true
   }
 
   connectedCallback() {
     this.addEventListener('change', this.#change)
     this.#unscrub = tileScrub(this)
     const query = (new URLSearchParams(location.search).get('q') ?? '').trim()
-    const order = this.querySelector<HTMLInputElement>('input[name="sort"]')
 
-    if (order) order.checked = true
+    this.#sorted = this.querySelector<HTMLInputElement>('input[name="sort"]')?.value ?? ''
+    this.#check()
+    window.addEventListener('pageshow', this.#check)
     this.filters = { ...START, query }
     this.#request = this.querySelector('[data-request]')?.getAttribute('href') ?? ''
 
@@ -65,6 +72,7 @@ abstract class Browse extends HTMLElement {
 
   disconnectedCallback() {
     this.removeEventListener('change', this.#change)
+    window.removeEventListener('pageshow', this.#check)
     this.#unscrub()
     this.names.stop()
   }
@@ -175,11 +183,11 @@ abstract class Browse extends HTMLElement {
   }
 
   #chip() {
-    const chip = this.querySelector<HTMLElement>('[data-clear]')
+    const line = this.querySelector<HTMLElement>('[data-asked-for]')
 
-    if (!chip) return
-    chip.hidden = this.query === ''
-    const text = chip.querySelector('[data-clear-text]')
+    if (!line) return
+    line.hidden = this.query === ''
+    const text = line.querySelector('[data-clear-text]')
 
     if (text) text.textContent = `“${this.query}”`
   }
@@ -363,9 +371,13 @@ class BrowseWorks extends Browse {
 
       if (count) count.textContent = String(shown)
 
-      say(text, around(`${shown === 1 ? 'work' : 'works'} for “`, query, '”'))
-      summary.querySelector('[data-pending]')?.toggleAttribute('hidden', !(this.stalled && this.naming === query))
+      if (text) text.textContent = `${shown === 1 ? 'work' : 'works'} for`
     }
+
+    this.querySelector('[data-pending]')?.toggleAttribute(
+      'hidden',
+      !(shown > 0 && this.stalled && this.naming === query),
+    )
 
     const lower = query.toLowerCase()
     const markets = lower.length > 1 ? this.#markets.filter((market) => market.text.includes(lower)) : []
@@ -406,64 +418,54 @@ class BrowseWorks extends Browse {
 class BrowseMarketplaces extends Browse {
   #shown = 0
 
-  #scroll = (event: MouseEvent) => {
-    const button = (event.target as Element).closest<HTMLButtonElement>('[data-scroll]')
-    const rail = button?.closest('[data-shelf]')?.querySelector<HTMLElement>('[data-rail]')
+  #seen = new Set<Element>()
 
-    if (!button || !rail) return
-    rail.scrollBy({
-      left: Number(button.dataset.scroll) * rail.clientWidth * 0.8,
-      behavior: reducedMotion() ? 'auto' : 'smooth',
-    })
-  }
-
-  #moved = (event: Event) => {
-    const rail = event.target
-
-    if (rail instanceof HTMLElement && rail.hasAttribute('data-rail')) this.#edges(rail)
-  }
-
-  #measure = () => {
-    const rails = [...this.querySelectorAll<HTMLElement>('[data-rail]')].map(
-      (rail) => [rail, this.#ends(rail)] as const,
-    )
-
-    for (const [rail, ends] of rails) this.#mark(rail, ends)
-  }
+  #spy: IntersectionObserver | null = null
 
   connectedCallback() {
     super.connectedCallback()
-    this.addEventListener('click', this.#scroll)
-    this.addEventListener('scroll', this.#moved, { capture: true, passive: true })
-    window.addEventListener('resize', this.#measure, { passive: true })
-    afterPaint(this.#measure)
+    const top = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
+
+    this.#spy = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries)
+          if (entry.isIntersecting) this.#seen.add(entry.target)
+          else this.#seen.delete(entry.target)
+        this.#mark()
+      },
+      { rootMargin: `-${Math.ceil(top) + 1}px 0px -60% 0px` },
+    )
+
+    for (const shelf of this.#shelves()) this.#spy.observe(shelf)
   }
 
   disconnectedCallback() {
     super.disconnectedCallback()
-    this.removeEventListener('click', this.#scroll)
-    this.removeEventListener('scroll', this.#moved, { capture: true })
-    window.removeEventListener('resize', this.#measure)
+    this.#spy?.disconnect()
+    this.#seen.clear()
   }
 
-  #edges(rail: HTMLElement) {
-    this.#mark(rail, this.#ends(rail))
+  #shelves(): HTMLElement[] {
+    return [...this.querySelectorAll<HTMLElement>('[data-shelves] > [data-shelf]')]
   }
 
-  #ends(rail: HTMLElement): [boolean, boolean] {
-    return [rail.scrollLeft <= EDGE, rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - EDGE]
+  #rows(): HTMLElement[] {
+    return [...this.querySelectorAll<HTMLElement>('[data-shelf-list] > [data-shelf]')]
   }
 
-  #mark(rail: HTMLElement, [start, end]: readonly [boolean, boolean]) {
-    rail.toggleAttribute('data-at-end', end)
+  #mark() {
+    const current = this.#shelves().find((shelf) => this.#seen.has(shelf))
 
-    for (const button of rail.closest('[data-shelf]')?.querySelectorAll<HTMLButtonElement>('[data-scroll]') ?? [])
-      button.disabled = button.dataset.scroll === '-1' ? start : end
+    if (!current) return
+
+    for (const row of this.#rows())
+      if (row.dataset.shelf === current.dataset.shelf) row.setAttribute('aria-current', 'location')
+      else row.removeAttribute('aria-current')
   }
 
   protected render() {
-    const shelves = [...this.querySelectorAll<HTMLElement>('[data-shelves] > [data-shelf]')]
-    const covers = [...this.querySelectorAll<HTMLElement>('[data-covers] > [data-shelf]')]
+    const shelves = this.#shelves()
+    const rows = this.#rows()
     const cards = shelves.map((shelf) => [...shelf.querySelectorAll<HTMLElement>('[data-stack]')])
     const members = cards.map((group) => group.map(palettesOf))
     const filtering = this.query !== ''
@@ -477,7 +479,7 @@ class BrowseMarketplaces extends Browse {
       for (const [at, card] of group.entries()) {
         const on = (members[index]?.[at] ?? []).some((palette) => matches(palette, this.filters))
 
-        card.hidden = !on
+        card.hidden = !on || (!filtering && card.hasAttribute('data-rest'))
 
         if (!on) continue
         visible += 1
@@ -486,12 +488,15 @@ class BrowseMarketplaces extends Browse {
       }
 
       const count = shelf.querySelector('[data-works-count]')
+      const every = shelf.querySelector<HTMLElement>('[data-every]')
+      const row = rows.find((one) => one.dataset.shelf === shelf.dataset.shelf)
 
       if (count) count.textContent = filtering ? `${visible} of ${group.length}` : String(group.length)
-      shelf.hidden = visible === 0
-      const cover = covers.find((one) => one.dataset.shelf === shelf.dataset.shelf)
 
-      if (cover) cover.hidden = visible === 0
+      if (every) every.hidden = filtering
+      shelf.hidden = visible === 0
+
+      if (row) row.hidden = visible === 0
 
       if (visible > 0) shown += 1
     }
@@ -503,16 +508,16 @@ class BrowseMarketplaces extends Browse {
         : null,
     )
     this.empty(shown > 0)
-    this.#measure()
   }
 
   protected order(sort: string) {
-    for (const list of this.querySelectorAll('[data-shelves], [data-covers]')) {
+    for (const list of this.querySelectorAll('[data-shelves], [data-shelf-list]')) {
       const cards = [...list.querySelectorAll<HTMLElement>(':scope > [data-shelf]')]
-      const rest = [...list.querySelectorAll<HTMLElement>(':scope > :not([data-shelf])')]
 
-      list.append(...cards.toSorted((a, b) => ORDERS[sort as Sort](rankOf(a), rankOf(b))), ...rest)
+      list.append(...cards.toSorted((a, b) => ORDERS[sort as Sort](rankOf(a), rankOf(b))))
     }
+
+    this.#mark()
   }
 
   protected summary(): Phrase {

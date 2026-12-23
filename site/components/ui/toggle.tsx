@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 const toggleVariants = cva('', {
   variants: {
     variant: {
-      chip: 'inline-flex h-8 cursor-pointer items-center gap-2 rounded-full px-3 text-sm font-medium whitespace-nowrap text-soft-foreground inset-ring inset-ring-border transition-colors duration-150 outline-none hover:text-foreground focus-visible:inset-ring-2 focus-visible:inset-ring-ring aria-pressed:bg-muted aria-pressed:text-foreground aria-pressed:inset-ring-primary',
+      row: "flex h-8 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-lg border-y border-transparent bg-clip-padding px-2.5 text-left text-sm font-medium text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:inset-ring-2 focus-visible:inset-ring-ring aria-pressed:bg-accent aria-pressed:text-foreground aria-pressed:after:ml-auto aria-pressed:after:size-1.5 aria-pressed:after:flex-none aria-pressed:after:rounded-full aria-pressed:after:bg-primary aria-pressed:after:content-['']",
     },
   },
 })

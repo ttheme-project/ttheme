@@ -35,7 +35,13 @@ export function SiteHeader({
   const home = !NAV.some((item) => item.href === current)
 
   return (
-    <header data-site-header data-mouth={home ? '' : undefined} data-fixed={fixed} class="sticky top-0 z-10">
+    <header
+      data-site-header
+      data-mouth={home ? '' : undefined}
+      data-fixed={fixed}
+      data-flush={wide}
+      class="sticky top-0 z-10"
+    >
       {HEADER_EDGES.map((edge) => (
         <div aria-hidden="true" data-header-edge={edge}>
           <i />

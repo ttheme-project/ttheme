@@ -6,7 +6,7 @@ import { reducedMotion } from './dom'
 
 type Page = 'works' | 'marketplaces' | 'credits' | 'work'
 
-type Move = 'open' | 'close' | 'lens' | 'page'
+type Move = 'open' | 'close' | 'page'
 
 interface Place {
   page: Page
@@ -20,8 +20,6 @@ const FRAME = 'data-move-frame'
 const FRAMED = 'data-framed'
 
 const TILE = 8 / 5
-
-const LENSES: Page[] = ['works', 'marketplaces']
 
 const WORKS_PATHS = [BROWSE_PATH, ...CATEGORIES.map((category) => categoryPath(category.slug))]
 
@@ -53,9 +51,7 @@ function moveOf(from: Place | null, to: Place | null): Move | null {
 
   if (from.page === 'works' && to.page === 'work') return 'open'
 
-  if (from.page === 'work' && to.page === 'works') return 'close'
-
-  return from.page !== to.page && LENSES.includes(from.page) && LENSES.includes(to.page) ? 'lens' : 'page'
+  return from.page === 'work' && to.page === 'works' ? 'close' : 'page'
 }
 
 function clear() {

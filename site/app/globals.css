@@ -14,6 +14,8 @@
 @custom-variant docs-side (@container docs (width >= 760px));
 @custom-variant docs-toc (@container docs (width >= 1080px));
 @custom-variant docs-wide (@container docs (width >= 1360px));
+@custom-variant side (@media (width >= 900px));
+@custom-variant beside (@media (width >= 1200px) and (height >= 600px));
 @custom-variant lines (@media (scripting: enabled) and (forced-colors: none));
 @custom-variant bars (@media (scripting: enabled) and (hover: hover) and (pointer: fine) and (forced-colors: none));
 @custom-variant split {
@@ -318,10 +320,24 @@ body,
 html {
   --header: 50px;
   --sink: 6px;
+  --rail: calc(var(--spacing) * 65);
+  --work-hero: calc(var(--spacing) * 92);
   --clearance: calc(var(--header) + var(--spacing) * 5);
   overflow-anchor: none;
   scroll-padding-top: calc(50px + 1.25rem);
   scrollbar-color: color-mix(in oklab, var(--fg) 42%, var(--bg)) transparent;
+}
+
+@media (width >= 900px) {
+  html {
+    --work-hero: calc(var(--spacing) * 128);
+  }
+}
+
+@media (width >= 1400px) {
+  html {
+    --rail: calc(var(--spacing) * 69);
+  }
 }
 
 body,
@@ -467,7 +483,7 @@ html:has([data-site-header] input:focus) {
   }
 }
 
-[data-site-header][data-fixed] {
+[data-site-header]:is([data-fixed], [data-flush]) {
   margin-bottom: 0;
 }
 
@@ -2939,10 +2955,6 @@ pill-train[data-away] i {
   view-transition-name: route-bar;
 }
 
-:root:active-view-transition-type(lens) [data-lens-bar] {
-  view-transition-name: lens-bar;
-}
-
 :root:active-view-transition-type(open, close) [data-move-art] {
   view-transition-name: work-art;
 }
@@ -2978,20 +2990,8 @@ pill-train[data-away] i {
 
 :root:active-view-transition-type(move)::view-transition-old(site-row),
 :root:active-view-transition-type(move)::view-transition-old(route-bar),
-:root:active-view-transition-type(lens)::view-transition-old(lens-bar),
 :root:active-view-transition-type(open)::view-transition-new(work-art):only-child {
   display: none;
-}
-
-:root:active-view-transition-type(lens)::view-transition-group(lens-bar) {
-  animation-duration: 0.3s;
-  animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
-}
-
-:root:active-view-transition-type(lens)::view-transition-new(lens-bar) {
-  width: 100%;
-  height: 100%;
-  animation: none;
 }
 
 :root:active-view-transition-type(open, close)::view-transition-group(work-art) {
@@ -3540,21 +3540,6 @@ label:has(> input:checked) [data-tab-mark],
   height: auto;
   border-radius: 0;
   box-shadow: inset 0 0 0 1px var(--bg);
-}
-
-[data-slot='rail'] {
-  --fade-end: calc(var(--spacing) * 16);
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 calc(var(--spacing) * 5),
-    #000 calc(100% - var(--fade-end)),
-    transparent
-  );
-}
-
-[data-slot='rail'][data-at-end] {
-  --fade-end: 0px;
 }
 
 @variant lines {

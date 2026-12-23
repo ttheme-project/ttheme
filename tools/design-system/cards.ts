@@ -513,7 +513,6 @@ const cards: Card[] = [
       const def = cut(pages.builder, 'data-slot="radio-group" data-variant="default"')
       const tab = cut(pages.workspace, 'data-slot="radio-group" data-variant="tab"')
       const sort = cut(pages.markets, 'aria-label="sort"')
-      const view = cut(pages.markets, 'aria-label="view"')
       const cast = ofWork('evangelion').slice(0, 3)
       const dot = await ui.RadioGroup({
         variant: 'dot',
@@ -538,7 +537,7 @@ const cards: Card[] = [
       return page(
         col(`
         ${cell('default (builder: values in the list)', def)}
-        ${cell('underline (browse: sort, view)', `<div style="display:flex;justify-content:flex-end;align-items:flex-end">${sort}${view.replace('class="', 'class="flex-none pl-6 ')}</div>`)}
+        ${cell('underline (browse: sort)', `<div style="display:flex;justify-content:flex-end">${sort}</div>`)}
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px">
           ${cell('tab (a window’s own palette: the workspace’s views)', windowed(`<div style="display:flex">${tab}</div>`))}
           ${cell('dot (the landing’s “try a character”)', windowed(`<div style="display:flex;justify-content:center">${dot}</div>`))}
@@ -615,7 +614,7 @@ const cards: Card[] = [
     name: 'ToggleGroup',
     group: PRIMITIVES,
     body: async () => {
-      const chips = cut(pages.game, 'data-genre-filter').replace(
+      const rows = cut(pages.game, 'data-genre-filter').replace(
         'aria-pressed="false"',
         'aria-pressed="true" data-pressed',
       )
@@ -630,7 +629,7 @@ const cards: Card[] = [
           ${cell('EditMode (builder)', windowed(await parts.EditMode({ made: 'dark', editing: 'dark' })))}
         </div>
         ${cell('a ChoiceRow’s tabs (runners)', `<div style="max-width:420px">${await parts.InitRow({})}</div>`)}
-        ${cell('Toggle variant="chip", one pressed (browse’s genre filter)', chips)}
+        ${cell('Toggle variant="row", one pressed (browse’s genre filter)', `<div style="width:264px">${rows}</div>`)}
 `),
       )
     },
@@ -819,17 +818,11 @@ const cards: Card[] = [
     group: TTHEME,
     body: async () => {
       const whole = cut(pages.markets, `<section data-shelf="${listings[0].id}"`)
-      const rail = cut(whole, 'data-slot="rail"')
-      const tiles = Array.from({ length: 5 }, (_, at) => cut(rail, '<li', at)).join('')
-      const shelf = whole.replace(rail, () => fill(rail, 'data-slot="rail"', tiles))
-      const covers = [1, 2].map((at) => cut(pages.markets, 'data-size="cover"', at))
+      const list = cut(whole, 'aria-label="works"')
+      const tiles = Array.from({ length: 7 }, (_, at) => cut(list, '<li', at)).join('')
+      const shelf = whole.replace(list, () => fill(list, 'aria-label="works"', `${tiles}${cut(list, 'data-every')}`))
 
-      return `<div style="padding:24px 20px">${col(
-        `
-        ${cell('MarketShelf (view: Shelves)', shelf)}
-        ${cell('MarketCover and PublishCover (view: Covers)', `<div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18.75rem),1fr))] gap-5">${covers.join('')}</div>`)}`,
-        28,
-      )}</div>`
+      return `<div style="padding:24px 20px">${cell('MarketShelf', shelf)}</div>`
     },
   },
   {

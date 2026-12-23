@@ -3,7 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const rowVariants = cva(
-  "flex w-full min-w-0 items-center gap-2.5 rounded-lg border-y border-transparent bg-clip-padding px-2.5 text-left text-sm text-soft-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:inset-ring-2 focus-visible:inset-ring-ring aria-[current=page]:bg-accent aria-[current=page]:text-foreground aria-[current=page]:after:ml-auto aria-[current=page]:after:size-1.5 aria-[current=page]:after:flex-none aria-[current=page]:after:rounded-full aria-[current=page]:after:bg-primary aria-[current=page]:after:content-['']",
+  "flex w-full min-w-0 items-center gap-2.5 rounded-lg border-y border-transparent bg-clip-padding px-2.5 text-left text-sm text-soft-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:inset-ring-2 focus-visible:inset-ring-ring [&[aria-current]]:bg-accent [&[aria-current]]:text-foreground [&[aria-current]]:after:ml-auto [&[aria-current]]:after:size-1.5 [&[aria-current]]:after:flex-none [&[aria-current]]:after:rounded-full [&[aria-current]]:after:bg-primary [&[aria-current]]:after:content-['']",
   {
     variants: {
       size: {

@@ -10,7 +10,7 @@ import { RepoLink } from './repo-link'
 import { TabMouth } from './tab-mark'
 import { WorkArt } from './work-art'
 
-export const THUMB_SIZES = '(min-width: 1320px) 240px, (min-width: 640px) 25vw, 50vw'
+export const THUMB_SIZES = '(min-width: 900px) 270px, (min-width: 640px) 33vw, 50vw'
 
 export function LeadStar() {
   return (

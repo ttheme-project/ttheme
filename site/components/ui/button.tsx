@@ -35,6 +35,7 @@ const buttonVariants = cva(
         'icon-round': 'size-8',
         'icon-md': 'size-10',
         'icon-lg': 'size-12',
+        face: 'size-18 sm:size-28 lg:size-36',
       },
     },
     defaultVariants: {

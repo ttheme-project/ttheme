@@ -298,7 +298,6 @@ function noMarketplace(id: string): Response {
       title="No such marketplace"
       text={`No repository with the ttheme-marketplace topic publishes ${id}. The list is refreshed from GitHub every hour.`}
       facts={facts}
-      face
       current={BROWSE_PATH}
       back={{ href: MARKETPLACES_PATH, label: 'Back to Every Marketplace' }}
     />,
@@ -308,7 +307,7 @@ function noMarketplace(id: string): Response {
 function noWork(): Response {
   return page(
     { title: 'ttheme — no such work', description: STORE, status: 404, cache: RETRY },
-    <Missing title="No such work" text="No marketplace has a palette of this work yet." facts={facts} face />,
+    <Missing title="No such work" text="No marketplace has a palette of this work yet." facts={facts} />,
   )
 }
 
@@ -334,6 +333,7 @@ async function foundWork(id: string): Promise<Response> {
         title="Something went wrong"
         text="The name index did not answer. Try again in a moment."
         facts={facts}
+        again
       />,
     )
   }
@@ -363,7 +363,6 @@ function noPalette(id: string, name: string): Response {
       title="No such palette"
       text={`${id} has no palette named ${name}. It may have been renamed or removed.`}
       facts={facts}
-      face
       current={BROWSE_PATH}
       back={{ href: marketplacePath(id), label: 'Back to Its Marketplace' }}
     />,
@@ -395,7 +394,7 @@ export const site = new Elysia({ name: 'site' })
   .onError('global', NotFound, () =>
     page(
       { title: 'ttheme — no such page', description: 'Nothing lives at this address.', status: 404, cache: RETRY },
-      <Missing title="No such page" text="Nothing lives at this address." facts={facts} face />,
+      <Missing title="No such page" text="Nothing lives at this address." facts={facts} />,
     ),
   )
   .onError('global', ({ error }) => {
@@ -403,7 +402,7 @@ export const site = new Elysia({ name: 'site' })
 
     return page(
       { title: 'ttheme — something went wrong', description: 'Try again in a moment.', status: 500, cache: 'no-store' },
-      <Missing title="Something went wrong" text="Try again in a moment." facts={facts} />,
+      <Missing title="Something went wrong" text="Try again in a moment." facts={facts} again />,
     )
   })
   .wrap(
@@ -493,7 +492,7 @@ export const site = new Elysia({ name: 'site' })
     if (!category)
       return page(
         { title: 'ttheme — no such page', description: STORE, status: 404, cache: RETRY },
-        <Missing title="No such page" text="Nothing lives at this address." facts={facts} face />,
+        <Missing title="No such page" text="Nothing lives at this address." facts={facts} />,
       )
 
     const path = categoryPath(category.slug)
@@ -551,7 +550,7 @@ export const site = new Elysia({ name: 'site' })
         ],
         cache: FIXED,
       },
-      <Credits facts={facts} />,
+      <Credits facts={facts} stickers={assets.stickers} />,
     ),
   )
   .get(DOCS_PATH, () =>
@@ -602,7 +601,6 @@ export const site = new Elysia({ name: 'site' })
           title="Broken share link"
           text={`This link does not open a palette — ${found.message}`}
           facts={facts}
-          face
         />,
       )
 

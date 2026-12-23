@@ -88,6 +88,7 @@ paths:
 ## Layout
 
 - Every page with something to pick stands on one line: what is picked is on its left (`Side`, the docs' pages, `WorkspaceSide`), what it shows is on its right, and the hairline between them runs from the header's foot to the footer, `--rail` from the page's own left edge. Such a page takes the `wide` header, so the mark stands over the list. Below 900px the list is a strip or a panel above what it shows.
+- Credits and the pages for what is missing have nothing to pick, so they are a stage instead: the title, the stickers or the face large and in the middle, the rest under it.
 - A character on a work's page is a link to its palette that `work-page` turns into a pick: it dresses the page's one terminal window, and a palette that did not load is followed as the link it is.
 - A work's picture starts at the line and melts into the page before anything but the terminal window lies on it, and its height is `--work-hero` for the picture and its edges alike.
 - A palette's colors and contrast checks stand beside its window from 1200px (`beside`, `WorkspaceDetails`), under it on a phone, and in the bar's popovers between the two.

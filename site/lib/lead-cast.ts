@@ -9,6 +9,8 @@ export interface CastMember {
   ink: readonly [number, number]
 }
 
+const SHEET = 1410
+
 export const CAST: readonly CastMember[] = [
   { name: 'hatsune-miku', face: 1061 / 756, scale: 1, ink: [426, 1388] },
   { name: 'femme-soule', face: 770 / 756, scale: 1, ink: [455, 1385] },
@@ -160,9 +162,16 @@ export const STICKER_CREDITS: readonly StickerCredit[] = [
   },
 ]
 
+export function inkStyle(name: string): string {
+  const [from, to] = CAST.find((member) => member.name === name)?.ink ?? [0, SHEET]
+  const scale = 100 / (to - from)
+
+  return `width:${(SHEET * scale).toFixed(2)}%;left:${(-from * scale).toFixed(2)}%`
+}
+
 export function stickerSizes(name: string): string {
   const left = CAST.find((member) => member.name === name)?.ink[0] ?? 0
-  const reach = (1410 / (1410 - left)).toFixed(4)
+  const reach = (SHEET / (SHEET - left)).toFixed(4)
 
   return `(min-width: 1180px) min(148.4vh, 104.4vw, calc((50vw + min(640px, 50vw - 20px) - 16.25rem) * ${reach})), 199vw`
 }

@@ -1,161 +1,120 @@
-import { spotStyle, type TourArt, TourArtLayer, TourCoach, TourHits, TourThumb } from '@/components/feature-tour'
-import { TerminalScreen } from '@/components/terminal'
+import { type TourArt, TourCap, TourLine, TourPicture, TourThumb } from '@/components/feature-tour'
+import { WindowTabs } from '@/components/tab-window'
 import { html } from '@/lib/render'
-import type { Theme } from '@/lib/themes'
+import { paint, type Theme } from '@/lib/themes'
 import {
-  type Guide,
-  guideOf,
-  hitsOf,
-  type Key,
-  linesOf,
-  moved,
-  opened,
-  stepped,
-  type Stop,
-  STOPS,
-  tabbed,
-  TOUR_COACH,
+  cameraOf,
+  frameAt,
+  type Room,
+  type Scene,
+  sceneAt,
+  shownLine,
+  STORY,
+  type Tab,
+  TOUR_COLS,
+  TOUR_EVENT,
   TOUR_PATH,
+  TOUR_ROWS,
+  TOUR_TABS,
   type TourData,
-  type TourState,
-  wornOf,
+  type TourFrame,
 } from '@/lib/tour'
 import { wearStyle } from '@/lib/wear'
-import { morph, readJson, reducedMotion } from './dom'
-import { bare, letter } from './keys'
+import { fill, morph, readJson, reducedMotion, whenIdle } from './dom'
 
-const KEYS = new Map<string, Key>([
-  ['ArrowUp', 'up'],
-  ['ArrowDown', 'down'],
-  ['ArrowLeft', 'left'],
-  ['ArrowRight', 'right'],
-  ['Enter', 'enter'],
-  ['Escape', 'esc'],
-  [' ', 'space'],
-])
+const PHONE = 560
 
-const TABS = ['1', '2', '3']
+const ARRIVED = 0.52
 
-const OVER_PAGE = '[data-dock]:popover-open, dialog[open]'
+const LEFT = 0.62
 
-function stopOf(value: string | undefined): Stop | undefined {
-  return STOPS.find((stop) => stop === value)
-}
+const IDLE_MS = 500
+
+const STAGE = matchMedia('(width >= 1180px)')
+
+const OWN = '[data-tour-field], [data-lead-edge]'
+
+const SHARED = '[data-lead-field], [data-lead-edge="right"]:not(feature-tour *)'
+
+const px = (value: string) => Number.parseFloat(value) || 0
 
 class FeatureTour extends HTMLElement {
-  #cast: Theme[] = []
-  #names: string[] = []
+  #cast = new Map<string, Theme>()
   #arts: Record<string, TourArt> = {}
   #data: TourData | null = null
-  #state: TourState | null = null
-  #closing = false
-  #said = ''
-  #settled = false
-  #seen = false
-  #turn = 0
+  #parts: HTMLElement[] = []
+  #rows: HTMLElement[] = []
+  #marks: [top: number, height: number][] = []
+  #room: Room | null = null
+  #reads = 0.5
+  #at: [chapter: number, along: number] = [0, 0]
+  #touring = false
+  #close = false
+  #tick = 0
+  #written = new Map<string, string>()
+  #drawn = new Map<string, string>()
   #view: IntersectionObserver | null = null
+  #size: ResizeObserver | null = null
 
-  #openChange = (event: CustomEvent<{ open: boolean }>) => {
-    const root = event.target
-
-    if (!(root instanceof HTMLDetailsElement) || !root.dataset.tourStop) return
-
-    if (!event.detail.open) {
-      if (!this.#closing) event.preventDefault()
-
-      return
-    }
-
-    const stop = stopOf(root.dataset.tourStop)
-
-    if (!stop || !this.#state) return
-    this.#closeOthers(root)
-    this.#paint(opened(this.#state, stop, this.#names), true)
+  #scrolled = () => {
+    if (this.#close) this.#follow()
   }
 
-  #change = (event: Event) => {
-    const input = event.target
-
-    if (!(input instanceof HTMLInputElement) || input.name !== 'terminal-tab' || !this.#state) return
-    this.#paint(tabbed(this.#state, Number(input.value), this.#names), false)
+  #resized = () => {
+    this.#measure()
+    this.#follow()
   }
 
-  #click = (event: MouseEvent) => {
-    const hit = (event.target as Element).closest<HTMLElement>('[data-tour-hit]')
+  #paint = () => {
+    this.#tick = 0
+    const [chapter, along] = this.#at
 
-    if (!hit || !this.#state || !this.#data) return
+    for (const [at, part] of this.#parts.entries()) part.toggleAttribute('data-now', at === chapter)
 
-    if (hit.dataset.key) this.#press(hit.dataset.key as Key)
-    else if (hit.dataset.to) this.#paint(moved(this.#state, hit.dataset.to, this.#data), false)
-  }
+    const [room, near] = [this.#room, this.#near]
+    const scene = this.#data && sceneAt(chapter, along, this.#data, near)
+    const frame = scene && this.#data && frameAt(this.#data, scene.frame, near)
 
-  #coach = () => {
-    const coach = this.querySelector<HTMLElement>(`#${TOUR_COACH}`)
+    if (!scene || !frame || !room) return
+    const palette = scene.tabs.at(-1)?.palette ?? null
 
-    if (!coach) return
-    const open = coach.matches(':popover-open')
-
-    if (!this.#seen && open) coach.hidePopover()
-    else if (this.#seen && this.#settled && !open && !document.querySelector(OVER_PAGE)) coach.showPopover()
-  }
-
-  #keydown = (event: KeyboardEvent) => {
-    if (!(event.target as Element).closest('[data-tour-body]') || !this.#state) return
-
-    if (event.altKey && !event.metaKey && !event.ctrlKey && letter(event, 'c')) {
-      if (this.#press('altc')) event.preventDefault()
-
-      return
-    }
-
-    if (!bare(event)) return
-    const tab = TABS.indexOf(event.key)
-
-    if (tab >= 0) {
-      event.preventDefault()
-      this.#pickTab(tab)
-
-      return
-    }
-
-    const key = KEYS.get(event.key)
-
-    if (key && this.#press(key)) event.preventDefault()
+    this.#wear(palette)
+    this.#tint(palette)
+    this.#title(scene.tabs)
+    this.#type(scene, frame)
+    this.#picture(scene, frame)
+    this.#look(scene, room, near)
+    this.#press(scene)
+    this.#prepare(chapter)
   }
 
   connectedCallback() {
-    this.#cast = readJson<Theme[]>(document.body, 'script[data-cast]')
-    this.#names = this.#cast.map((theme) => theme.name)
+    this.#cast = new Map(readJson<Theme[]>(document.body, 'script[data-cast]').map((theme) => [theme.name, theme]))
     this.#arts = readJson<Record<string, TourArt>>(this, 'script[data-tour-arts]')
-    const first = this.#names[0] ?? ''
-    this.#state = { stop: 'tab', tab: 0, frame: `use-${first}`, worn: first, applied: null }
-    this.addEventListener('openchange', this.#openChange)
-    this.addEventListener('change', this.#change)
-    this.addEventListener('click', this.#click)
-    this.addEventListener('keydown', this.#keydown)
-    document.addEventListener('toggle', this.#coach, true)
-    document.addEventListener('close', this.#coach, true)
+    this.#parts = this.#all('[data-tour-part]')
+    this.#rows = this.#all('[data-tour-row]')
+    this.dataset.live = ''
+    window.addEventListener('scroll', this.#scrolled, { capture: true, passive: true })
+    this.#size = new ResizeObserver(this.#resized)
+    this.#size.observe(this)
     this.#view = new IntersectionObserver(
       (entries) => {
-        this.#seen = (entries.at(-1)?.intersectionRatio ?? 0) >= 0.5
-        this.#coach()
+        this.#close = entries.at(-1)?.isIntersecting ?? false
+        this.#follow()
       },
-      { threshold: [0, 0.5, 1] },
+      { rootMargin: '50% 0px' },
     )
-    const frame = this.querySelector('[data-tour-window]')
-
-    if (frame) this.#view.observe(frame)
+    this.#view.observe(this)
+    void document.fonts.ready.then(this.#resized)
     void this.#load()
   }
 
   disconnectedCallback() {
-    this.removeEventListener('openchange', this.#openChange)
-    this.removeEventListener('change', this.#change)
-    this.removeEventListener('click', this.#click)
-    this.removeEventListener('keydown', this.#keydown)
-    document.removeEventListener('toggle', this.#coach, true)
-    document.removeEventListener('close', this.#coach, true)
+    window.removeEventListener('scroll', this.#scrolled, { capture: true })
+    this.#size?.disconnect()
     this.#view?.disconnect()
+    cancelAnimationFrame(this.#tick)
+    this.#tick = 0
   }
 
   async #load() {
@@ -163,95 +122,232 @@ class FeatureTour extends HTMLElement {
 
     if (!response.ok) return
     this.#data = (await response.json()) as TourData
-
-    if (this.#state) this.#paint(this.#state, false)
+    this.#follow()
+    this.#warm(Object.keys(this.#data.frames))
   }
 
-  #closeOthers(opened: HTMLDetailsElement) {
-    this.#closing = true
+  #warm([name, ...rest]: readonly string[]) {
+    if (name === undefined) return
 
-    for (const other of this.querySelectorAll<HTMLDetailsElement>('details[data-tour-stop][data-open]'))
-      if (other !== opened) other.querySelector<HTMLElement>(':scope > summary')?.click()
+    whenIdle(() => {
+      const frame = this.#data && frameAt(this.#data, name, this.#near)
 
-    this.#closing = false
+      if (!frame) return
+
+      for (let row = 0; row < TOUR_ROWS; row++)
+        this.#line({ frame: name, rows: TOUR_ROWS + 1, typed: null, turn: null }, frame, row)
+
+      this.#warm(rest)
+    }, IDLE_MS)
   }
 
-  #pickTab(tab: number) {
-    const input = this.querySelector<HTMLInputElement>(`input[name="terminal-tab"][value="${tab}"]`)
-
-    if (!input || !this.#state) return
-    input.checked = true
-    this.#paint(tabbed(this.#state, tab, this.#names), false)
+  get #near(): boolean {
+    return this.#room !== null && this.#room.width < PHONE
   }
 
-  #press(key: Key): boolean {
-    if (!this.#state || !this.#data) return false
-    const next = stepped(this.#state, key, this.#data)
+  #one(selector: string): HTMLElement | null {
+    return this.querySelector<HTMLElement>(selector)
+  }
 
-    if (!next) return false
-    this.#paint(next, false)
+  #all(selector: string): HTMLElement[] {
+    return [...this.querySelectorAll<HTMLElement>(selector)]
+  }
+
+  #changed(name: string, value: string): boolean {
+    if (this.#written.get(name) === value) return false
+    this.#written.set(name, value)
 
     return true
   }
 
-  #paint(state: TourState, moved: boolean) {
-    this.#state = state
+  #measure() {
+    const from = this.getBoundingClientRect().top
+    const camera = this.#one('[data-tour-camera]')
+    const body = this.#one('[data-tour-body]')
 
-    if (!this.#data) return
-    const data = this.#data
-    const worn = wornOf(state, data, this.#names)
-    const theme = this.#cast.find((one) => one.name === worn)
-    const art = this.#arts[worn] ?? this.#arts[this.#names[0] ?? '']
+    this.#reads = px(getComputedStyle(this).getPropertyValue('--reads')) || 0.5
+    this.#marks = this.#parts.map((part) => {
+      const { top, height } = part.getBoundingClientRect()
 
-    if (!art) return
+      return [top - from, height]
+    })
 
-    if (theme) this.querySelector('[data-tour-window]')?.setAttribute('style', wearStyle(theme))
-    const frame = data.frames[state.frame]
-    const guide = guideOf(state, data)
-    const screen = this.querySelector('[data-tour-screen]')
-    morph(this.querySelector('[data-tour-art]'), html(<TourArtLayer art={art} />))
-    this.querySelector('[data-tour-grid]')?.setAttribute('style', spotStyle(guide.spot))
-    morph(screen, html(<TerminalScreen lines={linesOf(frame)} decorative />))
-    morph(this.querySelector('[data-tour-pic]'), html(<TourThumb thumb={frame?.thumb} art={art} />))
-    morph(this.querySelector('[data-tour-hits]'), html(<TourHits hits={hitsOf(state, data)} />))
+    if (!camera || !body) return
+    const { width, height } = getComputedStyle(camera)
 
-    if (moved && !reducedMotion())
-      screen?.firstElementChild?.animate(
-        [
-          { opacity: 0, translate: '0 6px' },
-          { opacity: 1, translate: '0 0' },
-        ],
-        {
-          duration: 280,
-          easing: 'cubic-bezier(.3,.7,.2,1)',
-        },
-      )
-
-    this.#tell(guide)
+    this.#room = {
+      width: body.clientWidth,
+      height: body.clientHeight,
+      cell: px(width) / TOUR_COLS,
+      line: px(height) / TOUR_ROWS,
+    }
   }
 
-  #tell(guide: Guide) {
-    const said = JSON.stringify(guide)
+  #follow() {
+    const { top, bottom } = this.getBoundingClientRect()
+    const height = window.innerHeight
+    const at = height * this.#reads - top
 
-    if (said === this.#said) return
-    this.#said = said
-    this.#settled = false
-    const coach = this.querySelector<HTMLElement>(`#${TOUR_COACH}`)
-
-    if (coach?.matches(':popover-open')) coach.hidePopover()
-    morph(coach, html(<TourCoach guide={guide} />))
-    const turn = ++this.#turn
-
-    const moving = (this.querySelector('[data-tour-grid]')?.getAnimations({ subtree: true }) ?? []).flatMap(
-      (animation) =>
-        animation.effect?.getComputedTiming().iterations === Number.POSITIVE_INFINITY ? [] : [animation.finished],
+    const chapter = Math.max(
+      0,
+      this.#marks.findLastIndex(([from]) => from <= at),
     )
 
-    void Promise.allSettled(moving).then(() => {
-      if (turn !== this.#turn) return
-      this.#settled = true
-      this.#coach()
-    })
+    const [from, tall] = this.#marks[chapter] ?? [0, 1]
+
+    this.#at = [chapter, Math.min(0.9999, Math.max(0, (at - from) / tall))]
+    this.#touring = STAGE.matches && top < height * ARRIVED && bottom > height * LEFT
+    this.#tick ||= requestAnimationFrame(this.#paint)
+  }
+
+  #wear(palette: string | null) {
+    if (!this.#changed('wear', String(palette))) return
+    const theme = palette === null ? undefined : this.#cast.get(palette)
+    const frame = this.#one('[data-tour-frame]')
+
+    if (theme) frame?.setAttribute('style', wearStyle(theme))
+    else frame?.removeAttribute('style')
+  }
+
+  #tint(palette: string | null) {
+    const stage = this.closest('[data-lead-stage]')
+    const theme = palette === null ? undefined : this.#cast.get(palette)
+    const color = theme ? paint(theme, (shade) => shade.cursor) : ''
+    const shared = this.#touring ? color : ''
+
+    if (this.#changed('own', color)) for (const field of this.#all(OWN)) field.style.setProperty('--tour-field', color)
+
+    if (this.#changed('shared', shared))
+      for (const field of stage?.querySelectorAll<HTMLElement>(SHARED) ?? []) {
+        field.toggleAttribute('data-toured', true)
+        field.style.setProperty('--tour-field', shared)
+      }
+
+    if (!this.#changed('touring', String(this.#touring))) return
+    stage?.toggleAttribute('data-touring', this.#touring)
+    this.dispatchEvent(new CustomEvent(TOUR_EVENT, { bubbles: true, detail: this.#touring }))
+  }
+
+  #title(tabs: readonly Tab[]) {
+    if (!this.#changed('tabs', JSON.stringify(tabs))) return
+
+    morph(
+      this.#one('[data-tour-tabs]'),
+      html(
+        <WindowTabs
+          tabs={tabs.map(({ title, palette }) => ({ title, theme: this.#cast.get(palette ?? '') }))}
+          active={tabs.length - 1}
+          room={TOUR_TABS}
+        />,
+      ),
+    )
+  }
+
+  #line(scene: Pick<Scene, 'frame' | 'rows' | 'typed' | 'turn'>, frame: TourFrame, row: number): string {
+    const still = row < scene.rows - 1 && row !== frame.dial?.row
+    const name = `${scene.frame} ${row} ${this.#near}`
+    const drawn = still ? this.#drawn.get(name) : undefined
+
+    if (drawn !== undefined) return drawn
+    const markup = html(<TourLine line={shownLine(frame, scene, row)} />)
+
+    if (still) this.#drawn.set(name, markup)
+
+    return markup
+  }
+
+  #type(scene: Scene, frame: TourFrame) {
+    const { frame: name, rows, typed, turn } = scene
+
+    if (!this.#changed('screen', [name, rows, typed, turn, this.#near].join(' '))) return
+
+    for (const [row, node] of this.#rows.entries()) {
+      const markup = this.#line(scene, frame, row)
+
+      if (this.#changed(`row ${row}`, markup)) fill(node, markup)
+    }
+  }
+
+  #picture(scene: Scene, frame: TourFrame) {
+    const palette = scene.tabs.at(-1)?.palette ?? ''
+    const art = this.#arts[palette]
+    const layer = this.#one('[data-tour-art]')
+
+    if (layer && this.#changed('art', String(scene.art))) layer.style.opacity = String(scene.art)
+
+    if (scene.art > 0 && this.#changed('hung', palette)) void this.#hangUp(palette)
+
+    if (this.#changed('thumb', frame.thumb ? scene.frame : ''))
+      fill(this.#one('[data-tour-pic]'), frame.thumb && art ? html(<TourThumb thumb={frame.thumb} art={art} />) : '')
+  }
+
+  async #hangUp(palette: string) {
+    const picture = this.#pictureOf(palette)
+
+    await picture
+      ?.querySelector('img')
+      ?.decode()
+      .catch(() => {})
+
+    if (this.#written.get('hung') !== palette) return
+
+    for (const one of this.#all('[data-tour-art] > *')) one.toggleAttribute('data-on', one === picture)
+  }
+
+  #pictureOf(palette: string): HTMLElement | null {
+    const layer = this.#one('[data-tour-art]')
+    const kept = layer?.querySelector<HTMLElement>(`[data-name="${palette}"]`)
+    const [art, theme] = [this.#arts[palette], this.#cast.get(palette)]
+
+    if (kept || !layer || !art || !theme) return kept ?? null
+    const picture = document.createElement('span')
+
+    picture.dataset.name = palette
+    picture.style.setProperty(
+      '--cu',
+      paint(theme, (shade) => shade.cursor),
+    )
+    picture.innerHTML = html(<TourPicture art={art} />)
+    layer.append(picture)
+
+    return picture
+  }
+
+  #prepare(chapter: number) {
+    if (!this.#changed('fetched', String(chapter))) return
+
+    for (const { bare, tabs } of [chapter, chapter + 1].flatMap((at) => STORY[at] ?? []))
+      if (!bare) this.#pictureOf(tabs.at(-1)?.palette ?? '')
+  }
+
+  #look(scene: Scene, room: Room, near: boolean) {
+    const { x, y, scale, cut } = cameraOf(scene, room, near)
+    const move = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${scale.toFixed(4)})`
+    const camera = this.#one('[data-tour-camera]')
+    const spot = this.#one('[data-tour-spot]')
+
+    camera?.toggleAttribute('data-still', scene.still)
+
+    if (camera && this.#changed('camera', move)) camera.style.transform = move
+    this.#one('[data-tour-body]')?.toggleAttribute('data-cut', cut)
+    spot?.toggleAttribute('data-on', scene.spot !== null)
+
+    if (scene.spot && this.#changed('spot', JSON.stringify(scene.spot)))
+      for (const [side, cells] of Object.entries(scene.spot)) spot?.style.setProperty(`--${side}`, String(cells))
+  }
+
+  #press({ key, frame, turn }: Scene) {
+    const holder = this.#one('[data-tour-cap]')
+    const cap = holder?.firstElementChild ?? null
+
+    holder?.toggleAttribute('data-on', key !== null)
+
+    if (key === null) return
+
+    if (this.#changed('cap', key)) fill(cap, html(<TourCap cap={key} />))
+
+    if (this.#changed('pressed', `${frame} ${turn} ${key}`) && !reducedMotion())
+      cap?.animate({ scale: [0.88, 1] }, { duration: 180, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' })
   }
 }
 

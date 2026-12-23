@@ -291,7 +291,7 @@ hide = true
 run = "bun install --frozen-lockfile"
 
 [tasks."site:tour"]
-description = "capture the landing tour's frames from ttheme itself into site/tour.json: the landing's cast installed in a throwaway home over the official marketplace's palettes, each with a picture under its sticker artist's name, each scene's keys played in tmux with the network shut out and the hub's scenes run as kitty, so its Picture panel shows as in a terminal that draws pictures; the site finds each guide's spot and each click from the frames' own text, so a new capture keeps them on the right rows; it needs tmux, fetches the official palettes and Usanuko's from kecan0406@bemani once, and leaves dist/ built over them as site:dev does"
+description = "capture the screens the landing's tour plays from ttheme itself into site/tour.json: the landing's cast installed in a throwaway home over the official marketplace's palettes, each with a picture under its sticker artist's name, and the tour's story typed into a live zsh in tmux with the network shut out, once at the width a desktop shows and once as narrow as a phone; the hub's scenes run as kitty, so its Picture panel shows as in a terminal that draws pictures, and alice/ttheme-pastel, the marketplace the story adds, is answered by tools/tour/github.mjs; the capture fails when a screen does not show what its scene is about; it needs tmux, fetches the official palettes and Usanuko's from kecan0406@bemani once, and leaves dist/ built over them as site:dev does"
 depends = ["bin:build"]
 run = ["TTHEME_BUILD_OFFICIAL=fetch bun src/bin.ts build > /dev/null", "zsh tools/tour/capture.zsh"]
 

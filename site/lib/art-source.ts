@@ -142,6 +142,21 @@ export function recordedWorks(doc: unknown): Recorded[] {
   })
 }
 
+export function withPalettes(works: readonly unknown[], palettes: ReadonlySet<string>): unknown[] {
+  return works.map((value) => {
+    const work = table(value)
+    const cast = Array.isArray(work.characters) ? work.characters : []
+
+    const held = cast.filter((character) => {
+      const subject = `${String(work.id)}/${String(table(character).id)}`
+
+      return palettes.has(subject) || work.lead === subject
+    })
+
+    return { ...work, characters: held }
+  })
+}
+
 type Index = ReturnType<typeof nameIndex>
 
 let shared: Index | undefined

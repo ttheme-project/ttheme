@@ -20,8 +20,9 @@ import {
   keepIndexIn,
   type Recorded,
   recordedWorks,
+  withPalettes,
 } from './lib/art-source'
-import { themes } from './lib/builtin'
+import { entries, themes } from './lib/builtin'
 import type { Commands } from './lib/commands'
 import type { Repo } from './lib/facts'
 import { REPO } from './lib/gallery'
@@ -516,6 +517,14 @@ async function authority(): Promise<{ works: unknown[] }> {
   return JSON.parse(readFileSync(AUTHORITY_COPY, 'utf8')) as { works: unknown[] }
 }
 
+async function worksWithPalettes(): Promise<{ works: unknown[] }> {
+  const { works } = await authority()
+  const shown = JSON.parse(readFileSync(SNAPSHOT, 'utf8')) as { palettes: { subject?: string }[] }[]
+  const palettes = [...entries, ...shown.flatMap((one) => one.palettes)]
+
+  return { works: withPalettes(works, new Set(palettes.flatMap(({ subject }) => subject ?? []))) }
+}
+
 function worksOf(): Recorded[] {
   const recorded = recordedWorks(JSON.parse(readFileSync(COMMONS_FILE, 'utf8')))
   const known = new Set(recorded.map((work) => work.id))
@@ -529,8 +538,8 @@ export async function snapshot(fresh: boolean): Promise<void> {
   const token = process.env.GITHUB_TOKEN
   const say = (message: string) => process.stderr.write(`site: ${message}\n`)
 
-  await fetched(COMMONS_FILE, 'works', authority, { works: [] }, fresh)
   await fetched(SNAPSHOT, 'marketplaces', () => showcase(token), [], fresh)
+  await fetched(COMMONS_FILE, 'works', worksWithPalettes, { works: [] }, fresh)
   await fetched(REPO_FILE, `stars of ${REPO}`, () => repoOf(token, say), null, fresh)
   await fetched(CONTRIBUTORS_FILE, `contributors to ${REPO}`, () => contributorsOrNone(token, say), [], fresh)
   const works = worksOf()

@@ -14,7 +14,7 @@ paths:
 - Every HTML response goes through `page()` (`app/document.tsx`), and every Markdown one through `app/markdown.ts`.
 - Every page of the sitemap has a Markdown copy in `lib/copies.ts`, and the build fails on one without. The copy answers `<page>.md` and the page's own address under `Accept: text/markdown`, is what a docs page's copy button copies, and is all the search agents ask (`AGENT_SEARCH_PATH`) looks through: a fact a page gains goes into its copy too.
 - A prerendered page is a static file on Vercel, so a header `page()` sets for every page (`Vary`, `Link`) is also set in the routes `output()` writes (`build.ts`).
-- A docs page is dated by its Markdown file's last commit, never by the build, and one made from code (`made`) carries no date, since a commit to its source often changes nothing a reader sees.
+- A docs page is dated by its Markdown file's last commit, never by the build: git's where the clone is whole, and GitHub's on Vercel, whose clone is shallow, since GitHub takes 60 requests an hour from an address without a token, and one made from code (`made`) carries no date, since a commit to its source often changes nothing a reader sees.
 - A canonical link, `og:url` and a card's URL are on the production origin (`SHARE_URL`), never a preview URL.
 - A share link's page is `noindex`, and `robots.txt` never disallows `/builder/`.
 - Every page's title and description come from `lib/titles.ts`.

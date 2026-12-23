@@ -494,6 +494,7 @@ class BrowseMarketplaces extends Browse {
       if (count) count.textContent = filtering ? `${visible} of ${group.length}` : String(group.length)
 
       if (every) every.hidden = filtering
+      shelf.toggleAttribute('data-asked', filtering)
       shelf.hidden = visible === 0
 
       if (row) row.hidden = visible === 0

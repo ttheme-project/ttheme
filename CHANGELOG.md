@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-### ttheme now follows each terminal's current versions! Plus tall pictures in shape and no more notification spam in WezTerm (ง>ㅂ<)ง ✧
+## 1.2.140
+
+### ttheme now follows each terminal's current versions! Plus tall pictures in shape and no more notification spam in WezTerm (ง\>ㅂ\<)ง ✧
 
 Every terminal now has one oldest version ttheme works in, and `init` tells you when yours is behind it. In this release:
 

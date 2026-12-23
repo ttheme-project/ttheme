@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { inMode, type PaletteEntry } from '../../src/core/manifest.ts'
+import { type Mode, otherOf } from '../../src/core/mode.ts'
 import { cells } from '../../src/core/text.ts'
 import { find, readAvailable } from '../../src/store/available.ts'
 import { readInstalled } from '../../src/store/installed.ts'
@@ -23,24 +24,20 @@ interface Dial {
   rows: Packed[][]
 }
 
-interface Screen {
-  cols?: number
+interface Frame {
   lines: Packed[][]
   thumb?: Rect
   dial?: Dial
 }
 
-interface Frame extends Screen {
-  pal: string
-  near?: Screen
-}
-
 const BOLD = 1
 const FAINT = 2
-const COLS = 100
+const PHONE_COLS = 48
+const NEAR = '@near'
+const LIGHT = '@light'
 const TURN = 0.02
 const HINT = 'hatsune-miku | Vocaloid'
-const DEFAULT = 'hatsune-miku'
+const HOME = 'hatsune-miku'
 const ESC = String.fromCharCode(27)
 const BEL = String.fromCharCode(7)
 const SGR = new RegExp(`${ESC}\\[([0-9;:]*)m|([^${ESC}]+)`, 'g')
@@ -49,30 +46,13 @@ const EXAMPLE = /(Search… e\.g\. )(.*)$/
 const TURNED = /^(.+)-(\d+)$/
 const CAPTURED = /^(.+)@(\d+)\.ansi$/
 
-const WORN = new Map([
-  ['pin-here', 'usanuko'],
-  ['pin-below', 'usanuko'],
-  ['pins', 'izumi-konata'],
-  ['config-default', 'izumi-konata'],
-  ['config-stream', 'izumi-konata'],
-  ['config-work', 'izumi-konata'],
-  ['preset', 'souryuu-asuka-langley'],
-  ['share-how', 'souryuu-asuka-langley'],
-  ['share-out', 'souryuu-asuka-langley'],
-  ['market', 'souryuu-asuka-langley'],
-  ['browse', 'kochiya-sanae'],
-])
-
 const SHOWS = new Map([
   ['shell', '~ ❯ ttheme'],
+  ['picture', `◆ ${HOME} `],
+  ['saved', 'Saved'],
   ['check', 'Passes every contrast check'],
-  ['pin-here', '→ ~/work  this directory'],
-  ['pin-below', '→ ~/work  and below'],
   ['pins', 'api/ ← here'],
-  ['config-default', '● default'],
-  ['config-stream', '● stream'],
-  ['config-work', '● work'],
-  ['preset', 'work  dark, new tabs souryuu-asuka-langley'],
+  ['preset', 'no pictures, new tabs hatsune-miku, 2 pins'],
   ['share-how', '● A link'],
   ['share-out', 'https://ttheme.dev/builder/'],
   ['market', 'alice@pastel  github.com/alice/'],
@@ -88,39 +68,40 @@ function paletteOf(slug: string) {
   return find(palettes, slug, installed)
 }
 
-function shadesOf(palette: PaletteEntry): [light: string[], dark: string[]] {
-  const [light, dark] = (['light', 'dark'] as const).map((mode) => {
-    const { background, foreground, cursor, selection, ansi } = inMode(palette, mode)
+function shadesOf(palette: PaletteEntry, mode: Mode): string[] {
+  const { background, foreground, cursor, selection, ansi } = inMode(palette, mode)
 
-    return [background, foreground, cursor, selection, ...ansi].map((color) => color.toLowerCase())
-  })
-
-  return [light ?? [], dark ?? []]
+  return [background, foreground, cursor, selection, ...ansi].map((color) => color.toLowerCase())
 }
 
-function slotsOf(slug: string): Map<string, number> {
+function slotsOf(slug: string | undefined, mode: Mode): Map<string, number> {
   const slots = new Map<string, number>()
 
-  for (const colors of shadesOf(paletteOf(slug)).toReversed())
-    for (const [at, color] of colors.entries()) if (!slots.has(color)) slots.set(color, at)
+  if (slug === undefined) return slots
+
+  for (const one of [mode, otherOf(mode)])
+    for (const [at, color] of shadesOf(paletteOf(slug), one).entries()) if (!slots.has(color)) slots.set(color, at)
 
   return slots
 }
 
-function paired(entries: readonly PaletteEntry[]): Map<string, string> {
+function paired(entries: readonly PaletteEntry[], mode: Mode): Map<string, string> {
   const pairs = new Map<string, string>()
 
-  for (const [light, dark] of entries.map(shadesOf))
-    for (const [at, color] of dark.entries())
-      if (!pairs.has(color)) pairs.set(color, `light-dark(${light[at]},${color})`)
+  for (const entry of entries) {
+    const [light, dark] = [shadesOf(entry, 'light'), shadesOf(entry, 'dark')]
+
+    for (const [at, color] of (mode === 'light' ? light : dark).entries())
+      if (!pairs.has(color)) pairs.set(color, `light-dark(${light[at]},${dark[at]})`)
+  }
 
   return pairs
 }
 
-const pairs = paired([...installed.map((name) => paletteOf(name)), ...palettes])
+const everyone = [...installed.map((name) => paletteOf(name)), ...palettes]
 
-function palOf(frame: string): string {
-  return /^(use|pv|pic)-/.test(frame) ? frame.replace(/^[a-z]+-/, '') : (WORN.get(frame) ?? DEFAULT)
+function palOf(frame: string): string | undefined {
+  return frame === 'pins' ? undefined : /^(use|pv)-/.test(frame) ? frame.slice(frame.indexOf('-') + 1) : HOME
 }
 
 function hex(rgb: number[]): string {
@@ -167,7 +148,12 @@ interface Side {
   literal?: string
 }
 
-function side(color: Pen['fg'], slots: Map<string, number>, plain: number): Side {
+interface Inks {
+  slots: Map<string, number>
+  pairs: Map<string, string>
+}
+
+function side(color: Pen['fg'], { slots, pairs }: Inks, plain: number): Side {
   if (!color) return { slot: plain }
 
   if (color[0] === 'i') return color[1] < 16 ? { slot: 4 + color[1] } : { slot: plain }
@@ -176,9 +162,9 @@ function side(color: Pen['fg'], slots: Map<string, number>, plain: number): Side
   return slot === undefined ? { slot: plain, literal: pairs.get(color[1]) ?? color[1] } : { slot }
 }
 
-function packed(text: string, pen: Pen, slots: Map<string, number>): Packed {
-  let ink = side(pen.fg, slots, 1)
-  let ground = side(pen.bg, slots, 0)
+function packed(text: string, pen: Pen, inks: Inks): Packed {
+  let ink = side(pen.fg, inks, 1)
+  let ground = side(pen.bg, inks, 0)
 
   if (pen.reverse) [ink, ground] = [ground, ink]
   const flags = (pen.bold ? BOLD : 0) | (pen.faint ? FAINT : 0)
@@ -222,7 +208,7 @@ function plainRun(run: Packed): boolean {
   return run[1] === 1 && run[2] === 0 && run[3] === 0 && run.length === 4
 }
 
-function linesOf(text: string, slots: Map<string, number>): Packed[][] {
+function linesOf(text: string, inks: Inks): Packed[][] {
   let pen: Pen = {}
   const rows = text.replace(OSC, '').replace(/\n$/, '').split('\n')
 
@@ -236,7 +222,7 @@ function linesOf(text: string, slots: Map<string, number>): Packed[][] {
         continue
       }
 
-      const run = packed(scrub(part[2] ?? ''), pen, slots)
+      const run = packed(scrub(part[2] ?? ''), pen, inks)
       const last = runs.at(-1)
 
       if (last?.length === 4 && run.length === 4 && last[1] === run[1] && last[2] === run[2] && last[3] === run[3])
@@ -248,6 +234,10 @@ function linesOf(text: string, slots: Map<string, number>): Packed[][] {
 
     while (runs.length > 0 && (runs.at(-1) as Packed)[0].trim() === '' && (keyLine || plainRun(runs.at(-1) as Packed)))
       runs.pop()
+
+    const last = runs.at(-1)
+
+    if (last?.[2] === 0 && !last[5]) last[0] = last[0].trimEnd()
 
     return runs
   })
@@ -270,24 +260,29 @@ function textOf(line: Packed[]): string {
   return line.map((run) => run[0]).join('')
 }
 
+function solid(text: string): string {
+  return text.replaceAll(' ', '')
+}
+
 function missedOf(frame: string, lines: Packed[][]): string | undefined {
   const rows = lines.map(textOf)
   const slug = palOf(frame)
 
   const wanted = frame.startsWith('use-')
     ? `~ ❯ ttheme use ${slug}`
-    : /^(pv|pic)-/.test(frame)
+    : frame.startsWith('pv-')
       ? `◆ ${slug} `
       : SHOWS.get(frame)
 
   if (wanted === undefined) return 'is a scene no one described'
 
-  const shown = rows.some((row) => row.includes(wanted) || (row.startsWith('▌') && row.includes(` ${slug} `)))
+  const shown =
+    solid(rows.join('')).includes(solid(wanted)) || rows.some((row) => row.startsWith('▌') && row.includes(` ${slug} `))
 
   return shown ? undefined : `does not show "${wanted}"`
 }
 
-function dialOf({ lines, dial }: Screen, turned: Packed[][]): Dial {
+function dialOf({ lines, dial }: Frame, turned: Packed[][]): Dial {
   const row = dial?.row ?? lines.findIndex((line) => textOf(line).includes('▶ Opacity'))
   const rows = [...(dial?.rows ?? [lines[row] ?? []]), turned[row] ?? []]
   const value = ((rows.length - 1) * TURN).toFixed(2)
@@ -297,42 +292,62 @@ function dialOf({ lines, dial }: Screen, turned: Packed[][]): Dial {
   return { row, rows }
 }
 
-const frames: Record<string, Frame> = {}
 const missed: string[] = []
 
-const files = readdirSync(dir)
-  .flatMap((file) => {
-    const [, name = '', cols = ''] = CAPTURED.exec(file) ?? []
+function framesIn(mode: Mode): Map<string, Frame> {
+  const at = join(dir, mode, 'screens')
+  const pairs = paired(everyone, mode)
+  const frames = new Map<string, Frame>()
 
-    return name === '' ? [] : [{ file, name, cols: Number(cols) }]
-  })
-  .toSorted((one, other) => other.cols - one.cols || one.name.localeCompare(other.name, 'en', { numeric: true }))
+  const files = readdirSync(at)
+    .flatMap((file) => {
+      const [, name = '', cols = ''] = CAPTURED.exec(file) ?? []
 
-for (const { file, name, cols } of files) {
-  const [, turned] = TURNED.exec(name) ?? []
-  const frame = turned ?? name
-  const pal = palOf(frame)
-  const lines = linesOf(readFileSync(join(dir, file), 'utf8'), slotsOf(pal))
-  const miss = missedOf(frame, lines)
-  const wide = frames[frame]
-  const screen = (cols < COLS && wide?.near) || wide
+      return name === '' ? [] : [{ file, name, cols: Number(cols) }]
+    })
+    .toSorted((one, other) => other.cols - one.cols || one.name.localeCompare(other.name, 'en', { numeric: true }))
 
-  if (miss) missed.push(`${name} at ${cols} columns ${miss}`)
+  for (const { file, name, cols } of files) {
+    const [, turned] = TURNED.exec(name) ?? []
+    const frame = turned ?? name
+    const key = `${frame}${cols === PHONE_COLS ? NEAR : ''}`
+    const lines = linesOf(readFileSync(join(at, file), 'utf8'), { slots: slotsOf(palOf(frame), mode), pairs })
+    const miss = missedOf(frame, lines)
+    const screen = turned === undefined ? undefined : frames.get(key)
 
-  if (turned !== undefined && screen) screen.dial = dialOf(screen, lines)
-  else {
-    const thumb = thumbOf(lines)
-    const printed = { ...(cols === COLS ? {} : { cols }), lines, ...(thumb ? { thumb } : {}) }
+    if (miss) missed.push(`${name} at ${cols} columns, ${mode}, ${miss}`)
 
-    if (wide) wide.near = printed
-    else frames[frame] = { pal, ...printed }
+    if (screen) screen.dial = dialOf(screen, lines)
+    else {
+      const thumb = thumbOf(lines)
+
+      frames.set(key, { lines, ...(thumb ? { thumb } : {}) })
+    }
   }
+
+  return frames
 }
 
-for (const frame of SHOWS.keys()) if (!frames[frame]) missed.push(`${frame} was never captured`)
+function wordsOf(frame: Frame | undefined): string {
+  return JSON.stringify([frame?.lines.map(textOf), frame?.dial?.rows.map(textOf)])
+}
+
+const frames = new Map<string, Frame>()
+
+function keep(screens: Map<string, Frame>, mark: string): void {
+  for (const [key, frame] of screens)
+    if (wordsOf(frame) !== wordsOf(frames.get(key) ?? frames.get(key.replace(NEAR, ''))))
+      frames.set(`${key}${mark}`, frame)
+}
+
+keep(framesIn('dark'), '')
+
+keep(framesIn('light'), LIGHT)
+
+for (const frame of SHOWS.keys()) if (!frames.has(frame)) missed.push(`${frame} was never captured`)
 
 if (missed.length > 0) throw new Error(`the keys landed somewhere else:\n${missed.join('\n')}`)
 
-writeFileSync(out, `${JSON.stringify({ frames })}\n`)
+writeFileSync(out, `${JSON.stringify({ frames: Object.fromEntries(frames) })}\n`)
 
-console.log(`${Object.keys(frames).length} frames into ${out}`)
+console.log(`${frames.size} frames into ${out}`)

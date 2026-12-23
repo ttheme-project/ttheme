@@ -761,16 +761,13 @@ const cards: Card[] = [
         ).join(''),
         14,
       )
-      const tabs = await parts.WindowTabs({
-        tabs: names.map((name) => ({ title: name, theme: named(name) })),
-        active: 1,
-      })
+      const tabs = await parts.WindowTabs({ themes: names.map(named), active: 'souryuu-asuka-langley' })
       const ticks = await parts.TileTicks({ colors: names.map((name) => parts.markColors(named(name))[1]), at: 1 })
 
       return page(`<div style="display:grid;grid-template-columns:300px 1fr;gap:40px;align-items:start">
         ${cell('TabMark colors={markColors(theme)}: off, then on', marks)}
         ${col(`
-          ${cell('WindowTabs: the tab in use smiles', `<div style="width:520px">${tabs}</div>`)}
+          ${cell('WindowTabs: the tab in use smiles', `<div style="width:600px">${tabs}</div>`)}
           ${cell('TabMouth: a Browse tile’s ticks, one per palette', `<div class="flex w-40 items-end gap-1">${ticks}</div>`)}
         `)}
       </div>`)

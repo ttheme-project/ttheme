@@ -1,20 +1,24 @@
+import { Pause, Play } from 'lucide'
+import { Button } from '@/components/ui/button'
 import { Kbd } from '@/components/ui/kbd'
+import { Icon } from '@/lib/icons'
 import { stickerSet } from '@/lib/lead-cast'
 import { json } from '@/lib/render'
 import type { Line } from '@/lib/terminal'
 import type { Theme } from '@/lib/themes'
 import {
-  type Cap,
   type Chapter,
   CHAPTERS,
-  INTRO,
+  filmOf,
+  linesOf,
+  type Look,
   type Rect,
-  sceneAt,
-  shownLine,
-  TOUR_ROWS,
-  TOUR_TABS,
+  type Shot,
+  TOUR_TAB,
+  TOUR_TITLE,
   type TourData,
 } from '@/lib/tour'
+import { wearStyle } from '@/lib/wear'
 import { CommandRow } from './command-row'
 import { LeadEdges } from './lead-stage'
 import { WindowTabs } from './tab-window'
@@ -26,15 +30,27 @@ export interface TourArt {
   srcset: string
 }
 
+export const TOUR_PAUSE = 'Pause the tour'
+
+export const TOUR_PLAY = 'Play the tour'
+
 const ART_SIZES = '(min-width: 900px) 640px, 100vw'
 
 const THUMB_SIZES = '180px'
+
+const FIRST: Look = { near: false, mode: 'dark' }
 
 export function TourPicture({ art, thumb = false }: { art: TourArt; thumb?: boolean }) {
   return (
     <>
       <i data-tour-tint style={`mask-image:url(${art.src})`} />
-      <img src={art.src} srcset={art.srcset} sizes={thumb ? THUMB_SIZES : ART_SIZES} alt="" decoding="async" />
+      <img
+        src={art.src}
+        srcset={art.srcset}
+        sizes={thumb ? THUMB_SIZES : ART_SIZES}
+        alt=""
+        decoding={thumb ? 'sync' : 'async'}
+      />
     </>
   )
 }
@@ -51,39 +67,27 @@ export function TourLine({ line }: { line: Line }) {
   return <TerminalLines lines={[line]} />
 }
 
-export function TourCap({ cap }: { cap: Cap }) {
-  return cap === 'new tab' ? (
-    <>
-      <span data-key="apple">⌘T</span>
-      <span data-key="other">ctrl shift T</span>
-    </>
-  ) : (
-    <span>{cap}</span>
-  )
-}
-
-function TourWindow({ data }: { data: TourData }) {
-  const scene = sceneAt(0, 1 / 2, data)
-  const frame = scene && data.frames[scene.frame]
+function TourWindow({ cast, data }: { cast: Theme[]; data: TourData }) {
+  const home = cast.find(({ name }) => name === TOUR_TAB) as Theme
+  const lines = linesOf(data, filmOf(0, data, FIRST).shots[0] as Shot, FIRST)
 
   return (
-    <div data-tour-window>
+    <div data-tour-window aria-hidden="true">
       <TerminalFrame
         data-tour-frame
         raised
         roomy
-        tabs={
-          <div data-tour-tabs class="contents">
-            <WindowTabs tabs={[{ title: scene?.tabs[0]?.title ?? '' }]} active={0} room={TOUR_TABS} />
-          </div>
-        }
+        style={wearStyle(home)}
+        tabs={<WindowTabs themes={cast} active={TOUR_TAB} />}
       >
         <span data-tour-art />
         <div data-tour-body>
           <div data-tour-camera>
             <TerminalScreen>
-              {Array.from({ length: TOUR_ROWS }, (_, row) => (
-                <span data-tour-row>{scene && frame ? <TourLine line={shownLine(frame, scene, row)} /> : ''}</span>
+              {lines.map((line) => (
+                <span data-tour-row>
+                  <TourLine line={line} />
+                </span>
               ))}
             </TerminalScreen>
             <span data-tour-pic />
@@ -98,17 +102,27 @@ function TourWindow({ data }: { data: TourData }) {
   )
 }
 
-function Part({ chapter: { title, text, command } }: { chapter: Chapter }) {
+function Part({ chapter: { title, text, command }, at }: { chapter: Chapter; at: number }) {
+  const id = `tour-${at + 1}`
+
   return (
-    <div data-tour-part>
-      <h3 class="font-display text-display-lg font-black text-balance" safe>
-        {title}
-      </h3>
-      <p class="text-base text-pretty text-soft-foreground" safe>
-        {text}
-      </p>
-      <CommandRow command={command} class="max-w-full" />
-    </div>
+    <li data-tour-part data-now={at === 0 ? '' : undefined} style={`--at:${at}`}>
+      <button type="button" data-tour-go aria-expanded={String(at === 0)} aria-controls={id}>
+        <span safe>{title}</span>
+      </button>
+      <div id={id} data-tour-say>
+        <h3 class="font-display text-display-md font-black text-balance" safe>
+          {title}
+        </h3>
+        <p class="text-base text-pretty text-soft-foreground" safe>
+          {text}
+        </p>
+        <CommandRow command={command} class="max-w-full" />
+      </div>
+      <i data-tour-bar aria-hidden="true">
+        <b />
+      </i>
+    </li>
   )
 }
 
@@ -126,27 +140,30 @@ export function FeatureTour({
   )
 
   return (
-    <feature-tour>
-      <div data-tour-stage aria-hidden="true">
+    <feature-tour data-playing>
+      <div data-tour-ground aria-hidden="true">
         <LeadEdges />
         <i data-tour-field />
-        <TourWindow data={data} />
       </div>
-      <section aria-labelledby="features" data-tour-text>
-        <div data-tour-part data-now>
-          <div data-tour-intro>
-            <h2 id="features" class="font-display text-display-hero font-black text-balance" safe>
-              {INTRO.title}
-            </h2>
-            <p class="text-base text-soft-foreground" safe>
-              {INTRO.text}
-            </p>
-          </div>
-        </div>
-        {CHAPTERS.map((chapter) => (
-          <Part chapter={chapter} />
+      <h2 id="features" class="font-display text-display-lg font-black text-balance">
+        {TOUR_TITLE}
+      </h2>
+      <div data-tour-player>
+        <TourWindow cast={cast} data={data} />
+        <Button variant="outline" size="icon-md" data-tour-play aria-label={TOUR_PAUSE}>
+          <span data-tour-icon="pause">
+            <Icon node={Pause} />
+          </span>
+          <span data-tour-icon="play">
+            <Icon node={Play} />
+          </span>
+        </Button>
+      </div>
+      <ol data-tour-list>
+        {CHAPTERS.map((chapter, at) => (
+          <Part chapter={chapter} at={at} />
         ))}
-      </section>
+      </ol>
       <script type="application/json" data-tour-arts>
         {json(arts)}
       </script>

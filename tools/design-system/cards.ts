@@ -24,7 +24,7 @@ const { menuDocs } = await imp('lib/docs.ts')
 const { inMode } = await imp('lib/themes.ts')
 const { wearStyle } = await imp('lib/wear.ts')
 const { gateMarks, gatePassed } = await imp('lib/gate.ts')
-const { searchPalette } = await imp('lib/search-data.ts')
+const { searchPalette, searchPalettes } = await imp('lib/search-data.ts')
 const { sceneLines, useOf } = await imp('lib/sessions.ts')
 const { builderData } = await imp('lib/builder-page.ts')
 const { Icon } = await imp('lib/icons.tsx')
@@ -101,39 +101,38 @@ const facts = {
 
 const named = (name: string): Any => everyTheme.find((theme: Any) => theme.name === name)
 
-const searchView = (query: string, worn: string, only = 0): Any => {
-  const asked = query.toLowerCase()
+const searchRows: Any[] = works.byWork(themes).map((shelf: Any) => {
+  const palettes = searchPalettes(shelf)
 
-  let shelves = works
-    .byWork(themes)
-    .map((shelf: Any) => ({
-      ...shelf,
-      themes: shelf.themes.filter((theme: Any) => !asked || gallery.searchText(theme).includes(asked)),
-    }))
-    .filter((shelf: Any) => shelf.themes.length > 0)
-  const mine = shelves.findIndex((shelf: Any) => shelf.themes.some((theme: Any) => theme.name === worn))
-
-  if (!asked && mine > 0) shelves = [shelves[mine], ...shelves.slice(0, mine), ...shelves.slice(mine + 1)]
-
-  return {
-    query,
-    state: 'done',
-    shelves: only ? shelves.slice(0, only) : shelves,
-    worn,
-    arts: new Map(),
-    others: [],
-    found: [],
-    markets: [],
-    label: query,
-    make: '',
-    request: '',
+  const work = {
+    ...shelf.work,
+    path: works.workPath(shelf.work.id),
+    art: null,
+    frame: null,
+    facets: works.facetStyle(works.leadOf(shelf)),
+    search: '',
+    palettes,
   }
-}
 
-const searchRows = async (view: Any): Promise<string> => {
-  const shelves = view.shelves.map((shelf: Any) => parts.SearchShelf({ shelf, worn: view.worn, arts: view.arts }))
+  return { work, palettes, market: null }
+})
 
-  return [...(await Promise.all(shelves)), await parts.SearchRest({ view })].join('')
+const searched = async (popup: string, id: string, worn: string): Promise<string> => {
+  const at = searchRows.find((row) => row.work.id === id)
+  const rows = [at, ...searchRows.filter((row) => row !== at)].slice(0, 7)
+  const cast = await parts.SearchCast({ row: at, shown: at.palettes.slice(0, 12), columns: 3, query: '', worn })
+  const [open = '', ...shut] = await Promise.all(
+    rows.map((row) => parts.SearchWorkRow({ row, query: '', links: false })),
+  )
+
+  const list = [
+    open.replace('data-search-work', 'data-big data-search-work').replace(/<\/div>$/, `${cast}</div>`),
+    ...shut,
+  ]
+    .join('')
+    .replaceAll('data-search-work=', 'data-folds data-search-work=')
+
+  return fill(popup, 'data-search-list', list)
 }
 
 const lit = (html: string, value: string) =>
@@ -833,18 +832,14 @@ const cards: Card[] = [
   {
     name: 'MeltCard',
     group: TTHEME,
-    body: async () => {
-      const shelf = cut(await searchRows(searchView('evangelion', 'ayanami-rei', 1)), 'data-slot="melt-card"')
-
-      return page(
+    body: async () =>
+      page(
         col(`
-        <div style="display:grid;grid-template-columns:228px 228px 392px;gap:20px;align-items:start">
+        <div style="display:grid;grid-template-columns:228px 228px;gap:20px;align-items:start">
           ${cell('feature: InUseCard', await parts.InUseCard({ work: facts.menu.inUse, href: '#' }))}
           ${cell('feature: BuilderCard (stripes)', await parts.BuilderCard({}))}
-          ${cell('shelf: a work in the header’s search', shelf)}
         </div>`),
-      )
-    },
+      ),
   },
   {
     name: 'NavDrawer',
@@ -921,20 +916,28 @@ const cards: Card[] = [
     body: async () => {
       const header = await parts.SiteHeader({ current: '/docs', facts, fixed: true })
       const popup = cut(header, 'id="site-search"')
-      const view = searchView('', 'hatsune-miku', 2)
-      const rows = lit(await searchRows(view), 'kagamine-len')
-      const foot = await parts.SearchFoot({ href: gallery.BROWSE_PATH, query: '', trying: named('kagamine-len') })
-      const filled = fill(popup, 'data-search-list', rows).replace('<div data-search-foot></div>', () => foot)
-      const loading = await parts.SearchRest({ view: { ...view, state: 'loading' } })
+      const foot = (trying: Any) => parts.SearchFoot({ href: gallery.BROWSE_PATH, query: '', trying })
+      const footed = async (html: string, trying: Any) => {
+        const inner = await foot(trying)
 
-      return page(`<div data-setting="dark" style="display:grid;grid-template-columns:220px 640px;gap:32px;align-items:start">
-        ${cell('loading', `<div class="rounded-3xl border border-border bg-popover p-2 shadow-lg">${loading}</div>`)}
+        return html.replace('<div data-search-foot></div>', () => inner)
+      }
+
+      const rows = lit(await searched(popup, 'vocaloid', 'hatsune-miku'), 'kagamine-len')
+      const ghost = await parts.SearchGhost({ state: 'loading' })
+
+      const waiting = fill(popup, 'data-search-ghost', ghost)
+        .replace('data-search-ghost aria-hidden="true" hidden', 'data-search-ghost aria-hidden="true"')
+        .replace('data-search-scroll', 'hidden data-search-scroll')
+
+      return page(`<div data-setting="dark" style="display:grid;grid-template-columns:240px 640px;gap:32px;align-items:start">
+        ${cell('open before the palettes are in', `<div style="width:640px;zoom:0.375">${searching(header, '')}${docked(await footed(waiting, null), 539, 93)}</div>`)}
         <div>
           ${note('closed: the palette in use, the search and the mode')}
           ${toolsOf(header)}
           <div style="height:24px"></div>
           ${note('open, trying a palette on: the foot holds its ttheme use to copy')}
-          ${searching(header, '')}${docked(filled, 539, 93)}
+          ${searching(header, '')}${docked(await footed(rows, named('kagamine-len')), 539, 93)}
         </div>
       </div>`)
     },

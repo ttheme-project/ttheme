@@ -40,7 +40,7 @@ import { marketplaces } from '@/lib/marketplaces'
 import { menuCovers, menuPlaces, menuWork, releaseUrl } from '@/lib/menu'
 import { CAST_FILE, type CastAnswer, MOST_ASKED, NAMES_PATH, type NamesAnswer } from '@/lib/names'
 import { SEARCH_PATH, type SearchIndex } from '@/lib/search'
-import { searchPalette } from '@/lib/search-data'
+import { frameOf, searchPalettes } from '@/lib/search-data'
 import { AGENT_SEARCH_PATH, article, crumbs, LLMS_PATH, ROBOTS, siteGraph, sitemapXml } from '@/lib/seo'
 import { readShared, type Shared } from '@/lib/share'
 import { shotCard } from '@/lib/shot-card'
@@ -66,7 +66,7 @@ import { TOUR_PATH } from '@/lib/tour'
 import { TOUR_DATA } from '@/lib/tour-frames'
 import { LEAD_ENTRY_SCRIPT, leadScript } from '@/lib/wear'
 import { workPages } from '@/lib/work-page'
-import { ansiStyle, byWork, leadOf, leadsOf, WORK_PATH, workEntries, workPath } from '@/lib/works'
+import { ansiStyle, byWork, leadsOf, WORK_PATH, workEntries, workPath } from '@/lib/works'
 import repo from '@/repo.json' with { type: 'json' }
 import pkg from '../../package.json' with { type: 'json' }
 import { type Page, page } from './document'
@@ -193,7 +193,6 @@ const searchIndex: SearchIndex = {
     const entry = shelf.work && entries.find((one) => one.id === shelf.work?.id)
 
     if (!entry) return []
-    const lead = leadOf(shelf)
 
     return [
       {
@@ -203,14 +202,16 @@ const searchIndex: SearchIndex = {
         lang: entry.lang,
         path: entry.path,
         art: entry.art,
+        frame: frameOf(entry.art),
         facets: entry.facets,
         search: entry.search,
-        palettes: [lead, ...shelf.themes.filter((theme) => theme !== lead)].map(searchPalette),
+        palettes: searchPalettes(shelf),
       },
     ]
   }),
   markets: listings.map((shelf) => ({
     id: shelf.id,
+    about: shelf.about,
     text: [shelf.id, shelf.repo, shelf.about].join(' ').toLowerCase(),
   })),
 }

@@ -13,7 +13,7 @@ paths:
 - A group's `derive` answers a miss with `status(404, …)`, never a thrown error class.
 - Every HTML response goes through `page()` (`app/document.tsx`), and every Markdown one through `app/markdown.ts`.
 - Every page of the sitemap has a Markdown copy in `lib/copies.ts`, and the build fails on one without. The copy answers `<page>.md` and the page's own address under `Accept: text/markdown`, is what a docs page's copy button copies, and is all the search agents ask (`AGENT_SEARCH_PATH`) looks through: a fact a page gains goes into its copy too.
-- A prerendered page is a static file on Vercel, so a header `page()` sets for every page (`Vary`, `Link`) is also set in the routes `output()` writes (`build.ts`).
+- A prerendered page is a static file on Vercel, so a header `page()` sets for every page (`Vary`, `Link`) is also set in the routes `output()` writes (`build.ts`). A page fetched ahead (`Sec-Purpose`), written by either, goes without `Vary`: Safari asks for it as `*/*` and then opens it as `text/html`, so with `Vary: Accept` it drops what it has and asks again.
 - A docs page is dated by its Markdown file's last commit, never by the build: git's where the clone is whole, and GitHub's on Vercel, whose clone is shallow, since GitHub takes 60 requests an hour from an address without a token, and one made from code (`made`) carries no date, since a commit to its source often changes nothing a reader sees.
 - A canonical link, `og:url` and a card's URL are on the production origin (`SHARE_URL`), never a preview URL.
 - A share link's page is `noindex`, and `robots.txt` never disallows `/builder/`.
@@ -87,6 +87,7 @@ paths:
 - Nothing holds a link back for the bar. WebKit draws nothing more of a page once a link opens, and keeps only an animation moving that its layer already has, so there the bar starts as the mouse presses, unseen for its first 0.1s, and waits 0.1s after the release for the move, which WebKit tells of late. A page left by a key or a touch shows none there, and the next one draws the whole of it.
 - The page that arrives holds the bar where it was until it is parsed and on screen itself, two frames on, and only then runs it to its end (`data-arriving="done"`): WebKit sets an animation off before it shows a page's first frame, so on a heavy page the run was over unseen.
 - The route record is written at `navigate`, never at `pagehide`, and says when the bar started only once it has been drawn. The next page reads it at `pagereveal`, since a prerendered page ran its head before the click.
+- A link's page is opened ahead once the mouse has rested on it for 65ms (`data-ahead`, on two links at most), and as it is pressed: by `PRERENDER_RULES` in Chromium and by `PREFETCH_RULES` in the others, since a browser given both asks for the page twice.
 - A terminal's cursor blinks a cover by `opacity`, never the cell's `background-color`.
 - The head's inline scripts share one global scope: keep each script's variables inside its functions.
 - A value the server writes into an inline script goes through `json()`, never a bare `JSON.stringify`.

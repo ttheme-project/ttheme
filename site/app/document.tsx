@@ -12,7 +12,7 @@ import { ROUTE_SCRIPT } from '@/lib/route-progress'
 import { BAR_SCRIPT } from '@/lib/scroll'
 import { SELECTION_SCRIPT } from '@/lib/selection'
 import { AGENT_SEARCH, CARD_REV, markdownPath, ORIGIN, pageLinks } from '@/lib/seo'
-import { SPECULATION_RULES } from '@/lib/speculation'
+import { PREFETCH_RULES, PRERENDER_RULES } from '@/lib/speculation'
 import type { Theme } from '@/lib/themes'
 import { TOP_SCRIPT } from '@/lib/top'
 import { rootStyle, themeIcon, wearScript } from '@/lib/wear'
@@ -31,7 +31,8 @@ const INLINE = [
   TOP_SCRIPT,
   HANDOFF_SCRIPT,
   ROUTE_SCRIPT,
-  SPECULATION_RULES,
+  PRERENDER_RULES,
+  PREFETCH_RULES,
   BAR_SCRIPT,
 ].concat(assets.reload ? [RELOAD] : [])
 
@@ -162,7 +163,7 @@ function Document({
         <script>{TOP_SCRIPT}</script>
         <script>{HANDOFF_SCRIPT}</script>
         <script>{ROUTE_SCRIPT}</script>
-        <script type="speculationrules">{SPECULATION_RULES}</script>
+        <script type="speculationrules">{PRERENDER_RULES}</script>
         {ld.map((graph) => (
           <script type="application/ld+json">{json(graph)}</script>
         ))}

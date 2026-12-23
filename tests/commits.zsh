@@ -4,7 +4,7 @@ setopt err_return pipe_fail
 
 cd ${${(%):-%x}:A:h:h}
 
-local -a areas=(core store pictures terminals tui cli shell site docs builtin schemas skills tests ci agents)
+local -a areas=(core store pictures terminals tui cli shell site docs schemas skills tests ci agents)
 local -a bad
 local hash subject area line
 
@@ -34,5 +34,5 @@ else
 fi
 
 (( $#bad )) || return 0
-print -u2 -l -- $bad "A subject is <area>: <summary> in 72 characters at most, without a full stop, the area one of: ${(j:, :)areas} — where most of the change is: a folder under src/ by its name, shell/ site/ docs/ builtin/ schemas/ skills/ tests/ by theirs, ci for .github, .githooks and mise.toml, agents for the instruction files, docs for the other Markdown at the root"
+print -u2 -l -- $bad "A subject is <area>: <summary> in 72 characters at most, without a full stop, the area one of: ${(j:, :)areas} — where most of the change is: a folder under src/ by its name, shell/ site/ docs/ schemas/ skills/ tests/ by theirs, ci for .github, .githooks and mise.toml, agents for the instruction files, docs for the other Markdown at the root"
 return 1

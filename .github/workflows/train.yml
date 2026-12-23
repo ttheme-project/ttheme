@@ -1,6 +1,6 @@
 name: train
 
-# Tuesday 10:00 in Seoul. Releases go out weekly (AGENTS.md); this opens the
+# Tuesday 10:00 in Seoul. Releases go out weekly; this opens the
 # reminder when CHANGELOG.md has lines waiting and the last weekly release is
 # six days old, as `mise run release` asks, and release.yml closes it.
 on:

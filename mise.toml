@@ -432,7 +432,7 @@ description = "git log without the commits whose subject names the site or a rel
 run = "git log --invert-grep -E --grep='^(site|release): ' --grep='^Merge pull request #[0-9]+ from [^ ]+/dependabot/bun/site/' --grep='^build\\(deps(-dev)?\\): .* in /site( |$)'"
 
 [tasks.commits]
-description = "every commit origin/main lacks has a subject of `<area>: <summary>` in 72 characters at most, an area AGENTS.md (\"Commits\") lists and no full stop"
+description = "every commit origin/main lacks has a subject of `<area>: <summary>` in 72 characters at most, an area tests/commits.zsh lists and no full stop"
 run = "zsh tests/commits.zsh"
 
 [tasks."ci:build"]

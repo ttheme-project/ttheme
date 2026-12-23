@@ -1,4 +1,12 @@
-import { GatePanel, PaletteFacts, SlotsPanel, statusOf, WorkspaceHead } from '@/components/workspace'
+import {
+  GatePanel,
+  PaletteDetails,
+  PaletteFacts,
+  SlotsPanel,
+  statusOf,
+  UseCommand,
+  WorkspaceHead,
+} from '@/components/workspace'
 import { palettePath, palettesPath } from '@/lib/gallery'
 import { phrase } from '@/lib/phrase'
 import { html } from '@/lib/render'
@@ -7,7 +15,7 @@ import { BUILTIN, type Theme } from '@/lib/themes'
 import { paletteMeta } from '@/lib/titles'
 import { wearStyle } from '@/lib/wear'
 import { nameAt, neighbors, type WorkspaceData } from '@/lib/workspace'
-import { announce, fill, readJson, tally } from './dom'
+import { announce, fill, plainClick, readJson, tally } from './dom'
 import { bare, composing, letter, typing } from './keys'
 import { afterPaint, palettes } from './palettes'
 import { selecting } from './selection'
@@ -22,10 +30,6 @@ function owned(target: EventTarget | null): boolean {
   return typing(target) || (target instanceof Element && target.closest('[role="radiogroup"], [popover]') !== null)
 }
 
-function plain(event: MouseEvent): boolean {
-  return event.button === 0 && !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
-}
-
 class MarketplaceWorkspace extends HTMLElement {
   #data: WorkspaceData = { where: null, gate: [], start: '', current: '' }
   #palettes: Theme[] = []
@@ -38,7 +42,7 @@ class MarketplaceWorkspace extends HTMLElement {
     const target = event.target as Element
     const pick = target.closest<HTMLAnchorElement>('a[data-pick]')
 
-    if (pick && plain(event) && this.#palettes.length > 0) {
+    if (pick && plainClick(event) && this.#palettes.length > 0) {
       event.preventDefault()
       this.#select(this.#named(pick.dataset.pick ?? ''), true)
     }
@@ -216,6 +220,8 @@ class MarketplaceWorkspace extends HTMLElement {
     fill(this.querySelector('[data-gate-panel]'), html(<GatePanel theme={theme} gate={gate} where={where} />))
     fill(this.querySelector('[data-slots-panel]'), html(<SlotsPanel theme={theme} />))
     fill(this.querySelector('[data-head]'), html(<WorkspaceHead theme={theme} />))
+    fill(this.querySelector('[data-use-command]'), html(<UseCommand theme={theme} />))
+    fill(this.querySelector('[data-palette-details]'), html(<PaletteDetails theme={theme} gate={gate} where={where} />))
 
     for (const link of this.querySelectorAll('a[data-pick]')) {
       if (link.getAttribute('data-pick') === theme.name) link.setAttribute('aria-current', 'page')

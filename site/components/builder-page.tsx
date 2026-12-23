@@ -29,6 +29,7 @@ import { AddPopover, LinkSection, LinkStrip } from './builder-link'
 import { AboutPanel, BuilderBar, ColorsPanel, EditMode, GatePopover, SeedsPanel, StatusText } from './builder-parts'
 import { StartPopover } from './builder-start'
 import { MockWindow } from './mock-window'
+import { DetailChecks, DetailColors, DetailSection, passText, WorkspaceDetails } from './workspace-details'
 import { WorkspacePage, WorkspaceSide, WorkspaceStage } from './workspace-shell'
 
 export function BuilderPage({
@@ -106,7 +107,7 @@ export function BuilderPage({
           <ScrollArea corners="bottom" class="app:flex-1">
             <div
               data-side
-              class="app:min-h-0 app:flex-1 app:overflow-y-auto app:overscroll-contain app:scrollbar-gutter-stable"
+              class="app:pl-1 app:min-h-0 app:flex-1 app:overflow-y-auto app:overscroll-contain app:scrollbar-gutter-stable"
             >
               <TabsPanel id="builder-colors" aria-labelledby="builder-tab-colors" selected>
                 <SeedsPanel seeds={seedRowsOf(SEEDS)} list={seeded} gate={gateOf(seeded)} open={blank} />
@@ -140,6 +141,23 @@ export function BuilderPage({
             />
           </WorkspaceStage>
         </main>
+        <WorkspaceDetails class="hidden">
+          <div data-draft class="grid grid-cols-[minmax(0,1fr)]">
+            <DetailSection name="colors" aside="Click to edit" first>
+              <DetailColors colors={list} missed={missed} action="edit" />
+            </DetailSection>
+            <DetailSection
+              name="contrast"
+              aside={
+                <span data-detail-pass safe>
+                  {passText(gate.lines)}
+                </span>
+              }
+            >
+              <DetailChecks lines={gate.lines} />
+            </DetailSection>
+          </div>
+        </WorkspaceDetails>
         <StartPopover />
         <GatePopover gate={gate} names={list.map((_, slot) => slotLabel(slot).name)} />
         {shared ? <AddPopover shared={shared} /> : null}

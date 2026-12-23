@@ -4714,11 +4714,11 @@ scroll-bar[data-orientation='horizontal'] > [data-slot='scroll-ticks'] {
 
 @media not all and (min-width: 900px) and (min-height: 600px) {
   .workspace {
-    grid-template-areas: 'side' 'bar' 'stage';
+    grid-template-areas: 'side' 'bar' 'stage' 'details';
   }
 
   .workspace:has(> [data-strip]) {
-    grid-template-areas: 'strip' 'side' 'bar' 'stage';
+    grid-template-areas: 'strip' 'side' 'bar' 'stage' 'details';
   }
 
   .workspace[data-stack='window'] {
@@ -4779,7 +4779,7 @@ scroll-bar[data-orientation='horizontal'] > [data-slot='scroll-ticks'] {
   .workspace {
     flex: 1;
     min-height: 0;
-    grid-template-columns: 332px minmax(0, 1fr);
+    grid-template-columns: calc(var(--spacing) * 5 + var(--rail) + 1px) minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas: 'side bar' 'side stage';
     align-content: stretch;
@@ -4788,6 +4788,17 @@ scroll-bar[data-orientation='horizontal'] > [data-slot='scroll-ticks'] {
   .workspace:has(> [data-strip]) {
     grid-template-rows: 48px auto minmax(0, 1fr);
     grid-template-areas: 'strip strip' 'side bar' 'side stage';
+  }
+}
+
+@variant beside {
+  .workspace {
+    grid-template-columns: calc(var(--spacing) * 5 + var(--rail) + 1px) minmax(0, 1fr) calc(var(--spacing) * 80);
+    grid-template-areas: 'side bar details' 'side stage details';
+  }
+
+  .workspace:has(> [data-strip]) {
+    grid-template-areas: 'strip strip strip' 'side bar details' 'side stage details';
   }
 }
 

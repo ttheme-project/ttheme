@@ -1,7 +1,7 @@
-import { siGithub, type SimpleIcon, siNpm, siX } from 'simple-icons'
+import { siDiscord, siGithub, type SimpleIcon, siNpm, siX } from 'simple-icons'
 import { CREDITS_PATH } from '@/lib/art'
 import type { Facts } from '@/lib/facts'
-import { BROWSE_PATH, marketplacePath, MARKETPLACES_PATH, NPM_URL, REPO_URL, X_URL } from '@/lib/gallery'
+import { BROWSE_PATH, DISCORD_URL, marketplacePath, MARKETPLACES_PATH, NPM_URL, REPO_URL, X_URL } from '@/lib/gallery'
 import { BrandIcon, NewTab } from '@/lib/icons'
 import { BUILTIN } from '@/lib/themes'
 import { wordmarkTail } from '@/lib/wordmark'
@@ -22,6 +22,7 @@ export const PROJECT_LINKS: FooterLink[] = [
   { label: 'GitHub', href: REPO_URL, brand: siGithub },
   { label: 'npm', href: NPM_URL, brand: siNpm },
   { label: 'X (Twitter)', href: X_URL, brand: siX },
+  { label: 'Discord', href: DISCORD_URL, brand: siDiscord },
   { label: 'Report a Bug', href: `${REPO_URL}/issues/new/choose`, brand: siGithub },
 ]
 

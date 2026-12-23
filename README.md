@@ -22,6 +22,7 @@
   <a href="https://ttheme.dev/browse">Browse</a> |
   <a href="https://ttheme.dev/docs/reference/terminals">Terminals</a> |
   <a href="CONTRIBUTING.md">Contributing</a> |
+  <a href="https://discord.gg/CAkvsW26TF">Discord</a> |
   <a href="https://x.com/tthemedev">X (Twitter)</a>
 </p>
 

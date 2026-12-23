@@ -44,6 +44,8 @@ const NEAR = 640
 
 const EACH = 4
 
+const MOVES = ['wheel', 'pointerdown', 'touchstart'] as const
+
 type Loaded = { state: 'idle' | 'loading' | 'failed' } | { state: 'ready'; themes: Theme[]; shelves: WorkShelf[] }
 
 const LISTS = [BROWSE_PATH, ...CATEGORIES.map((category) => categoryPath(category.slug)), MARKETPLACES_PATH]
@@ -130,6 +132,8 @@ class SiteSearch extends HTMLElement {
       },
     )
   }
+
+  #whole = () => this.#unfold()
 
   #typed = () => {
     this.#unfold()
@@ -248,6 +252,8 @@ class SiteSearch extends HTMLElement {
     this.#box?.addEventListener('pointerenter', this.#load)
     this.#box?.addEventListener('focusin', this.#load)
     this.#popup?.addEventListener('openchange', this.#toggled)
+
+    for (const kind of MOVES) this.#popup?.addEventListener(kind, this.#whole, { passive: true })
     this.addEventListener('click', this.#press)
     this.addEventListener('mousedown', this.#keep)
     this.addEventListener('itemhighlighted', this.#lighted)
@@ -264,6 +270,8 @@ class SiteSearch extends HTMLElement {
     this.#box?.removeEventListener('pointerenter', this.#load)
     this.#box?.removeEventListener('focusin', this.#load)
     this.#popup?.removeEventListener('openchange', this.#toggled)
+
+    for (const kind of MOVES) this.#popup?.removeEventListener(kind, this.#whole)
     this.removeEventListener('click', this.#press)
     this.removeEventListener('mousedown', this.#keep)
     this.removeEventListener('itemhighlighted', this.#lighted)

@@ -81,7 +81,7 @@ function narrow(root: HTMLElement, block?: ScrollLogicalPosition, keep = false):
   const shown = shownIn(root)
   const empty = root.querySelector<HTMLElement>('[data-slot="combobox-empty"]')
 
-  if (empty) empty.hidden = shown.length > 0 || items.length === 0
+  empty?.toggleAttribute('hidden', shown.length > 0 || items.length === 0)
   const active = keep ? inputOf(root)?.getAttribute('aria-activedescendant') : null
   const kept = shown.find((item) => item.id === active)
 

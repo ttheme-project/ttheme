@@ -98,15 +98,12 @@ function hero(): HTMLElement | null {
 function frame(holder: HTMLElement): boolean {
   const art = artIn(holder)
 
-  if (!art) return false
+  if (!(art instanceof HTMLImageElement)) return false
   const { width, height } = holder.getBoundingClientRect()
-  const image = art instanceof HTMLImageElement
-  const view = image ? null : art.viewBox.baseVal
-  const across = image ? art.naturalWidth : (view?.width ?? 0)
-  const down = image ? art.naturalHeight : (view?.height ?? 0)
+  const { naturalWidth: across, naturalHeight: down } = art
 
-  if (!(across > 0 && down > 0 && width > 0 && height > 0)) return false
-  const rise = image ? Number.parseFloat(getComputedStyle(art).objectPosition.split(' ')[1] ?? '50') / 100 : 0.5
+  if (!(down > 0 && width > 0 && height > 0)) return false
+  const rise = Number.parseFloat(getComputedStyle(art).objectPosition.split(' ')[1] ?? '50') / 100
   const scale = Math.max(width / across, height / down)
 
   const crop =
@@ -114,7 +111,7 @@ function frame(holder: HTMLElement): boolean {
       ? { x: (across - down * TILE) / 2, y: 0, w: down * TILE, h: down }
       : { x: 0, y: (down - across / TILE) / 2, w: across, h: across / TILE }
 
-  const copy = art.cloneNode(true) as HTMLImageElement | SVGSVGElement
+  const copy = art.cloneNode(true) as HTMLImageElement
   copy.removeAttribute('class')
   copy.setAttribute(FRAME, '')
   copy.setAttribute(ART, '')
@@ -128,8 +125,7 @@ function frame(holder: HTMLElement): boolean {
     objectFit: 'cover',
   })
 
-  if (copy instanceof HTMLImageElement) copy.decoding = 'sync'
-  else copy.setAttribute('viewBox', `${crop.x + (view?.x ?? 0)} ${crop.y + (view?.y ?? 0)} ${crop.w} ${crop.h}`)
+  copy.decoding = 'sync'
   holder.prepend(copy)
   holder.setAttribute(FRAMED, '')
 
@@ -189,7 +185,6 @@ function reveal(event: PageRevealEvent) {
     tile.setAttribute(ART, '')
 
     if (art instanceof HTMLImageElement) art.decoding = 'sync'
-    else transition.types.add('facets')
   }
 
   transition.ready.catch(() => {})

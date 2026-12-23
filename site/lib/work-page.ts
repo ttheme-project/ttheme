@@ -9,7 +9,7 @@ import type { Lineage } from '@/lib/lineage'
 import { listedWorks } from '@/lib/marketplaces'
 import { langOf } from '@/lib/theme-entry'
 import { BUILTIN, type Theme, type WorkRef } from '@/lib/themes'
-import { byWork, facetStyle, leadOf, type Neighbor, swatchStyle, workPath, type WorkShelf } from '@/lib/works'
+import { byWork, leadOf, type Neighbor, swatchStyle, workPath, type WorkShelf } from '@/lib/works'
 import { mergeWorks, type Work, workOf, workOfListed } from '../../src/core/commons.ts'
 
 export interface CastSlot {
@@ -43,7 +43,6 @@ export interface WorkPage {
   work: WorkRef
   lead: Theme
   art: KeyArt | null
-  facets: string
   cast: CastSlot[]
   more: FoundCast[]
   findable: boolean
@@ -166,7 +165,6 @@ export function workPages(themes: readonly Theme[], shelves: readonly Shelf[]): 
       work: ref,
       lead,
       art: artFor(ref.id)?.art ?? null,
-      facets: facetStyle(lead),
       cast,
       more: castFor(ref.id),
       findable: works.some((work) => work.id === ref.id && Boolean(work.danbooru)),

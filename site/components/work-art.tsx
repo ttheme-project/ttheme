@@ -140,9 +140,7 @@ export function WorkArt({
   )
 }
 
-function HeroArt({ art, facets, sizes, eager }: { art: KeyArt | null; facets: string; sizes: string; eager: boolean }) {
-  if (!art) return <FacetArt style={facets} />
-
+function HeroArt({ art, sizes, eager }: { art: KeyArt; sizes: string; eager: boolean }) {
   if (!art.cover) return <ArtImage art={art} sizes={sizes} eager={eager} class="object-(--art-focus)" />
 
   return (
@@ -158,39 +156,27 @@ function HeroArt({ art, facets, sizes, eager }: { art: KeyArt | null; facets: st
   )
 }
 
-function HeroLayers({
-  art,
-  facets,
-  sizes,
-  eager,
-}: {
-  art: KeyArt | null
-  facets: string
-  sizes: string
-  eager: boolean
-}) {
+function HeroLayers({ art, sizes, eager }: { art: KeyArt; sizes: string; eager: boolean }) {
   return (
     <>
-      {art ? (
-        <div data-slot="work-glow" class="absolute inset-x-0 top-0 h-375 overflow-hidden max-sm:h-275">
-          <ArtImage art={art} sizes={sizes} eager={eager} />
-        </div>
-      ) : null}
+      <div data-slot="work-glow" class="absolute inset-x-0 top-0 h-375 overflow-hidden max-sm:h-275">
+        <ArtImage art={art} sizes={sizes} eager={eager} />
+      </div>
       <div data-slot="work-hero" class="absolute inset-x-0 top-0 h-175 overflow-hidden max-sm:h-135">
-        <HeroArt art={art} facets={facets} sizes={sizes} eager={eager} />
+        <HeroArt art={art} sizes={sizes} eager={eager} />
       </div>
     </>
   )
 }
 
-export function WorkHero({ art, facets, sizes }: { art: KeyArt | null; facets: string; sizes: string }) {
+export function WorkHero({ art, sizes }: { art: KeyArt; sizes: string }) {
   return (
     <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 -z-10">
-      <HeroLayers art={art} facets={facets} sizes={sizes} eager />
+      <HeroLayers art={art} sizes={sizes} eager />
       {WORK_EDGES.map((edge) => (
         <div data-work-edge={edge}>
           <div data-work-copy>
-            <HeroLayers art={art} facets={facets} sizes={sizes} eager={false} />
+            <HeroLayers art={art} sizes={sizes} eager={false} />
           </div>
         </div>
       ))}

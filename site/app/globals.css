@@ -2951,7 +2951,7 @@ pill-train[data-away] i {
   view-transition-name: work-main;
 }
 
-:root:active-view-transition-type(open) [data-slot='work-hero'][data-framed] > :is(img, svg):not([data-move-frame]),
+:root:active-view-transition-type(open) [data-slot='work-hero'][data-framed] > img:not([data-move-frame]),
 :root:active-view-transition-type(open) [data-slot='work-hero'][data-framed]::after {
   animation: hero-land 0.4s linear both;
 }
@@ -3010,10 +3010,6 @@ pill-train[data-away] i {
   height: 100%;
   object-fit: cover;
   object-position: var(--art-focus);
-}
-
-:root:active-view-transition-type(facets)::view-transition-new(work-art) {
-  object-position: 50% 50%;
 }
 
 :root:active-view-transition-type(open, close)::view-transition-old(work-art) {

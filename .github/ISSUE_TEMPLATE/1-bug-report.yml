@@ -33,12 +33,20 @@ body:
     id: expected
     attributes:
       label: What is the expected behavior?
-      description: Paste text as text. A screenshot helps when the bug is in colors or pictures.
+      description: Paste text as text.
   - type: textarea
     id: actual
     attributes:
       label: What do you see instead?
-      description: Paste text as text. A screenshot helps when the bug is in colors or pictures.
+      description: Paste text as text.
+  - type: upload
+    id: screenshots
+    attributes:
+      label: Screenshots or a recording
+      description: They help most when the bug is in colors or pictures. Drag files in, or click to choose them.
+    validations:
+      required: false
+      accept: ".png,.jpg,.jpeg,.gif,.webp,.mp4,.mov,.webm"
   - type: textarea
     id: more
     attributes:

@@ -87,6 +87,10 @@ export const NPM_URL = 'https://www.npmjs.com/package/ttheme'
 
 export const X_URL = 'https://x.com/tthemedev'
 
+export const DISCORD_URL = 'https://discord.gg/CAkvsW26TF'
+
+export const GRAVATAR_URL = 'https://gravatar.com/tthemedev'
+
 export function initOf(runner: Runner): string {
   return `${runner} ttheme init`
 }

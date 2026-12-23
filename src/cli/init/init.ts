@@ -45,7 +45,17 @@ import { redrawPictures } from '../redraw.ts'
 import { AUTO_TIMEOUT } from '../refresh.ts'
 import { launch, noteUpdate } from '../release.ts'
 import { commit, planUnwire, wiringPlan } from '../sync.ts'
-import { accepted, askMode, askSkills, askTerminals, offered, skillsOffered, startingMode, unanswered } from './ask.ts'
+import {
+  accepted,
+  answeredBefore,
+  askMode,
+  askSkills,
+  askTerminals,
+  offered,
+  skillsOffered,
+  startingMode,
+  unanswered,
+} from './ask.ts'
 import {
   againManifest,
   type InitOptions,
@@ -352,7 +362,7 @@ export async function runInit(flags: { yes?: boolean; prompt?: boolean } = {}): 
   const yes = flags.yes === true
   const agents = agentHomes(home, process.env)
   const offeredSkills = skillsOffered(agents, existing?.skills ?? [])
-  const known: Question[] = flags.prompt ? [] : (existing?.answered ?? [...QUESTIONS])
+  const known = flags.prompt ? [] : answeredBefore(existing)
   const pending = yes ? [] : unanswered(known, offeredSkills)
   const asks = (question: Question) => pending.includes(question)
 

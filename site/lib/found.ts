@@ -1,6 +1,7 @@
 import { anilistCharacter, bangumiCharacter, characterPicture } from '@kecan0406/aninames/pictures'
 import type { KeyArt } from '@/lib/art'
 import { GENRES, type Place } from '@/lib/categories'
+import type { Lineage } from '@/lib/lineage'
 import { type CastMember, type NameHit, slugOfTag, type TaggedWork, type WorkName } from '../../src/core/names.ts'
 import { containsText } from '../../src/core/text.ts'
 
@@ -8,11 +9,11 @@ export const MOST_FOUND = 4
 
 export const SHOWN_CAST = 24
 
-export const SHOWN_FAMILY = 5
-
 export const MOST_CAST = 400
 
 const FEW_CAST = 6
+
+const MOST_INITIALS = 5
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
@@ -75,7 +76,7 @@ export interface FamilyWork {
 export interface FoundPage {
   work: FoundWork
   cast: FoundCast[]
-  family: FamilyWork[]
+  lineage: Lineage
 }
 
 interface Title {
@@ -102,7 +103,24 @@ export function foundSlugs(unknown: readonly NameHit[], taken: ReadonlySet<strin
 }
 
 export function membersOf(slug: string, works: readonly TaggedWork[]): TaggedWork[] {
-  return works.filter((work) => [...work.tags, work.family ?? ''].some((key) => slugOfTag(key) === slug))
+  return works.filter((work) =>
+    [...work.tags, ...work.lineage, work.family ?? ''].some((key) => slugOfTag(key) === slug),
+  )
+}
+
+export function holdersOf(slug: string, members: readonly TaggedWork[]): TaggedWork[] {
+  const held = members.filter((work) => work.tags.some((tag) => slugOfTag(tag) === slug))
+
+  return held.length > 0 ? held : [...members]
+}
+
+export function standingFor(slug: string, members: readonly TaggedWork[]): TaggedWork[] {
+  const official = (work: TaggedWork) =>
+    work.names.flatMap((name) => (name.official ? [latinKey(name.text) || name.text] : []))
+
+  const called = new Set(holdersOf(slug, members).flatMap(official))
+
+  return members.filter((work) => work.tags.length > 0 || official(work).some((name) => called.has(name)))
 }
 
 function shortest(names: readonly WorkName[], keep: (name: WorkName) => boolean): WorkName | undefined {
@@ -164,16 +182,34 @@ function spellingIn(text: string, key: string): string | undefined {
   return undefined
 }
 
-export function titleOf(slug: string, members: readonly TaggedWork[]): Title {
+function casedAs(spoken: string, names: readonly WorkName[]): string | undefined {
+  return names.find(
+    ({ text }) =>
+      text.toLowerCase() === spoken.toLowerCase() &&
+      /[A-Z]/.test(text) &&
+      (/[a-z]/.test(text) || text.length <= MOST_INITIALS),
+  )?.text
+}
+
+function subtitleOf(text: string): string {
+  return text.includes(':') ? text.slice(text.indexOf(':') + 1) : ''
+}
+
+export function titleOf(slug: string, members: readonly TaggedWork[], family: readonly TaggedWork[] = members): Title {
   const key = latinKey(slug)
-  const eldest = eldestOf(members)
   const every = members.flatMap((member) => member.names)
-  const names = members.filter((member) => eldest && sameTitle(member, eldest)).flatMap((member) => member.names)
   const english = every.filter((each) => each.official && each.lang === 'en')
   const exact = english.find((each) => latinKey(each.text) === key)?.text
   const within = exact ? undefined : english.map((each) => spellingIn(each.text, key)).find(Boolean)
 
-  const langs = nativeLangs(members)
+  const subtitled = members.filter((member) =>
+    member.names.some((each) => each.official && each.lang === 'en' && latinKey(subtitleOf(each.text)) === key),
+  )
+
+  const eldest = eldestOf(!exact && subtitled.length > 0 ? subtitled : members)
+  const names = members.filter((member) => eldest && sameTitle(member, eldest)).flatMap((member) => member.names)
+
+  const langs = nativeLangs(family)
 
   if (within) return { name: within, native: null, lang: langs[0] ?? null }
 
@@ -183,7 +219,7 @@ export function titleOf(slug: string, members: readonly TaggedWork[]): Title {
     (exact && shown(exact)) ??
     shortest(names, (each) => each.official && each.lang === 'en')?.text ??
     shortest(every, (each) => each.official && each.lang === 'en')?.text ??
-    (spoken && shown(spoken)) ??
+    (spoken && (casedAs(spoken, every) ?? shown(spoken))) ??
     shown(eldest?.names.find((each) => each.official && each.lang === null)?.text ?? eldest?.label ?? '')
 
   const native = langs
@@ -223,6 +259,7 @@ export function familyOf(members: readonly TaggedWork[]): FamilyWork[] {
   const seen = new Set<string>()
 
   return members
+    .filter((member) => member.medium !== null)
     .flatMap((member) => {
       const name =
         (preferredOf(member.names, 'en') ?? shortest(member.names, (each) => each.official && each.lang === 'en'))
@@ -243,7 +280,7 @@ function shown(text: string): string {
   const base = text.replace(/\s*\([^)]*\)$/, '')
 
   return /^[\x20-\x7e]+$/.test(base) && base === base.toLowerCase()
-    ? base.replace(/\b[a-z]/g, (letter) => letter.toUpperCase())
+    ? base.replace(/(?<!['’])\b[a-z]/g, (letter) => letter.toUpperCase())
     : base
 }
 

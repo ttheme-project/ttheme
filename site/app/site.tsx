@@ -33,6 +33,7 @@ import {
 } from '@/lib/gallery'
 import { artFor, placesFoundFor } from '@/lib/key-art'
 import { castOf, stickerSet, stickerSizes } from '@/lib/lead-cast'
+import type { Lineage, Upper } from '@/lib/lineage'
 import { LLMS_FULL_PATH, llmsFullText, llmsText } from '@/lib/llms'
 import { castNamed, foundPage, lookUp, prime } from '@/lib/lookup'
 import { marketplaces } from '@/lib/marketplaces'
@@ -311,6 +312,14 @@ function noWork(): Response {
   )
 }
 
+function workTrail({ id, name }: Upper, { above }: Lineage) {
+  return [
+    { name: 'ttheme', path: '/' },
+    { name: 'browse', path: BROWSE_PATH },
+    ...[...above, { id, name }].map((work) => ({ name: work.name, path: workPath(work.id) })),
+  ]
+}
+
 async function foundWork(id: string): Promise<Response> {
   let looked: Awaited<ReturnType<typeof foundPage>>
 
@@ -340,13 +349,7 @@ async function foundWork(id: string): Promise<Response> {
       ...CARD,
       robots: 'noindex',
       ...(work.art ? { preload: { src: work.art.src, srcset: work.art.srcset, sizes: HERO_SIZES } } : {}),
-      ld: [
-        crumbs([
-          { name: 'ttheme', path: '/' },
-          { name: 'browse', path: BROWSE_PATH },
-          { name: work.name, path },
-        ]),
-      ],
+      ld: [crumbs(workTrail(work, looked.page.lineage))],
       cache: looked.settled ? WEEKLY : RETRY,
     },
     <FoundView page={looked.page} facts={facts} path={path} />,
@@ -652,13 +655,7 @@ export const site = new Elysia({ name: 'site' })
         path,
         ...cardOf(found.lead),
         ...(found.art ? { preload: { src: found.art.src, srcset: found.art.srcset, sizes: HERO_SIZES } } : {}),
-        ld: [
-          crumbs([
-            { name: 'ttheme', path: '/' },
-            { name: 'browse', path: BROWSE_PATH },
-            { name: found.work.name, path },
-          ]),
-        ],
+        ld: [crumbs(workTrail(found.work, found.lineage))],
         cache: FIXED,
       },
       <WorkView page={found} facts={facts} path={path} />,

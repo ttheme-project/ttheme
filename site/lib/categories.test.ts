@@ -36,6 +36,12 @@ test('what is no work takes no place, whatever else carries its name', () => {
   expect(placesFrom([facts(null, [], 'software')])).toEqual([])
 })
 
+test('a franchise takes the places of its works', () => {
+  expect(placesFrom([facts(null, [], 'franchise', ['harbor']), facts('game', [], null, ['harbor_2'])])).toEqual([
+    'game',
+  ])
+})
+
 test('the hand table wins over what the facts say, and a work it lacks takes them', () => {
   expect(placesOf('undertale', ['anime'])).toEqual(['game'])
   expect(placesOf('marvel', ['game'])).toEqual([])

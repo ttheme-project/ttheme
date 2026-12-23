@@ -436,10 +436,8 @@ class SiteSearch extends HTMLElement {
 
     const known = new Set([...builtin, ...(index?.works ?? []).map((work) => work.id)])
 
-    const found =
-      asked && shelves.length === 0 && others.length === 0
-        ? (answer?.found ?? []).filter((work) => !known.has(work.id))
-        : []
+    const shown = [...shelves.map((shelf) => shelf.work?.id ?? ''), ...others.map((other) => other.work.id)]
+    const found = asked ? this.#names.found(query, shown).filter((work) => !known.has(work.id)) : []
 
     const naming = this.#names.naming === query && query !== ''
 

@@ -38,9 +38,9 @@ export const COLOR_USAGE: Record<string, string> = {
   glass:
     'bg-glass. background at 72%, under blur 14px: a glass Badge or Button on a picture. Solid under prefers-reduced-transparency.',
   'glass-panel':
-    "bg-glass-panel. foreground 5% over background, at 70%, under blur 22px, for what floats over the page or lies over a picture: the docs' page menu on a phone, a work page's list and the not-found page's menu.",
+    "bg-glass-panel. foreground 5% over background, at 70%, under blur 22px, for what floats over the page: the docs' page menu on a phone and the not-found page's menu.",
   sidebar:
-    "bg-sidebar. foreground at 3%: the docs' shell and file blocks, tabs and open folds, and the workspace's and the builder's side.",
+    "bg-sidebar. foreground at 3%: the docs' shell and file blocks, tabs and open folds. A page's columns lie on background, with a hairline between them.",
 }
 
 export const SHADOW_USAGE: Record<string, string> = {
@@ -68,7 +68,7 @@ const DISPLAY: [string, string, number, string, string, string][] = [
     1.02,
     '-0.02em',
     'Neon Genesis Evangelion',
-    "text-display-xl. A work page's name; fluid clamp(40px, 6vw, 72px).",
+    "text-display-xl. Credits' title, what is missing, the landing's thanks and a work's name on a phone; fluid clamp(40px, 6vw, 72px).",
   ],
   [
     'display-lg',
@@ -76,7 +76,7 @@ const DISPLAY: [string, string, number, string, string, string][] = [
     1.1,
     '-0.01em',
     'Browse',
-    "text-display-lg. Page titles, the Browse switch, the phone menu's links; fluid clamp(28px, 3.2vw, 44px).",
+    "text-display-lg. A docs page's title, a work's name over its list, the landing's section titles, the phone menu's links; fluid clamp(28px, 3.2vw, 44px).",
   ],
   [
     'display-md',
@@ -84,7 +84,7 @@ const DISPLAY: [string, string, number, string, string, string][] = [
     1.15,
     '-0.01em',
     'ttheme',
-    "text-display-md. Section titles on a work page, the footer's lockup; fluid clamp(24px, 2.4vw, 30px).",
+    "text-display-md. Browse's two lists, its categories and a marketplace's id, the footer's lockup; fluid clamp(24px, 2.4vw, 30px).",
   ],
   [
     'display-sm',
@@ -92,7 +92,7 @@ const DISPLAY: [string, string, number, string, string, string][] = [
     1.15,
     '-0.01em',
     'hatsune-miku',
-    "text-display-sm. A name on a card, a marketplace's id, a docs h2, the header's lockup; fluid clamp(20px, 1.9vw, 24px).",
+    "text-display-sm. Section titles on a work page, a palette's name over its window, a docs h2, the header's lockup; fluid clamp(20px, 1.9vw, 24px).",
   ],
   [
     'mega',
@@ -181,14 +181,10 @@ const RADII: [string, string, string][] = [
   [
     'radius-xl',
     '14px',
-    'rounded-xl: every terminal window, a plain popover, the docs sidebar, a MeltCard inside a popover.',
+    "rounded-xl: every terminal window, a plain popover, the docs' page menu on a phone, a MeltCard inside a popover.",
   ],
   ['radius-2xl', '18px', "rounded-2xl: a work's tile (WorkThumb), the credit tab."],
-  [
-    'radius-3xl',
-    '22px',
-    'rounded-3xl: covers, dialogs, the docs page card, and the popovers that hold forms or cards.',
-  ],
+  ['radius-3xl', '22px', 'rounded-3xl: dialogs, and the popovers that hold forms or cards.'],
   ['radius-full', '9999px', 'rounded-full: every button, toggle groups, badges, dots and the mode pill.'],
 ]
 

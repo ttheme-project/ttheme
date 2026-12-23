@@ -40,14 +40,17 @@ export function Side({
       aria-label={label}
       data-slot="side"
       class={cn(
-        'flex min-w-0 flex-col gap-4 pt-5 side:sticky side:top-(--header) side:-ml-(--bleed) side:max-h-[calc(100dvh-var(--header))] side:gap-0 side:self-start side:pt-7',
+        'flex min-w-0 flex-col gap-4 pt-5 side:-ml-(--bleed) side:gap-0 side:pt-7 app:sticky app:top-(--header) app:max-h-[calc(100dvh-var(--header))] app:self-start',
         className,
       )}
     >
       <div class="grid grid-cols-[minmax(0,1fr)] gap-4 side:border-b side:pr-(--rim) side:pb-4 side:pl-(--bleed)">
         {head}
       </div>
-      <ScrollArea corners="bottom" class="side:flex-1">
+      <ScrollArea
+        corners="bottom"
+        class="side-short:sticky side-short:top-(--header) side-short:max-h-[calc(100dvh-var(--header))] app:flex-1"
+      >
         <div
           data-slot="side-list"
           class="grid grid-cols-[minmax(0,1fr)] content-start gap-4 side:min-h-0 side:flex-1 side:overflow-y-auto side:pt-4 side:pr-(--rim) side:pb-6 side:pl-(--bleed)"

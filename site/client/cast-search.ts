@@ -89,10 +89,10 @@ class CastSearch extends HTMLElement {
     const lang = this.dataset.lang || null
 
     for (const member of cast) {
-      const known = rows.filter((row) =>
-        member.palette === null
-          ? row.dataset.member === member.name
-          : row.querySelector<HTMLElement>('a[data-who]')?.dataset.who === member.palette,
+      const who = member.palette ?? member.name
+
+      const known = rows.filter(
+        (row) => (row.dataset.member ?? row.querySelector<HTMLElement>('a[data-who]')?.dataset.who) === who,
       )
 
       if (known.length === 0) request?.before(parsed(html(Member({ member, lang, found: true }))))

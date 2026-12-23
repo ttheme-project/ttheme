@@ -313,6 +313,23 @@ class BrowseWorks extends Browse {
     )
   }
 
+  #count(hits: readonly HTMLElement[]) {
+    const within = this.dataset.slug
+    const held = new Map<string, Set<string>>()
+
+    for (const item of hits)
+      for (const key of ['', item.closest<HTMLElement>('[data-group]')?.dataset.group ?? '', ...this.#genresOf(item)])
+        held.set(key, (held.get(key) ?? new Set()).add(item.dataset.work ?? ''))
+
+    for (const count of this.querySelectorAll<HTMLElement>('[data-count-of]')) {
+      const key = count.dataset.countOf ?? ''
+      const here = within === undefined || key === within || count.closest('[data-genre-filter]') !== null
+
+      count.dataset.whole ??= count.textContent
+      count.textContent = this.query === '' ? count.dataset.whole : here ? String(held.get(key)?.size ?? 0) : ''
+    }
+  }
+
   #said(item: HTMLElement): boolean {
     const query = this.query.toLowerCase()
 
@@ -328,7 +345,7 @@ class BrowseWorks extends Browse {
     const query = this.query
     const within = this.dataset.category ?? ''
     const works = new Set<string>()
-    const counts = new Map<string, number>()
+    const hits: HTMLElement[] = []
 
     for (const item of items) {
       const hit = this.#hit(item)
@@ -338,14 +355,10 @@ class BrowseWorks extends Browse {
 
       if (on) works.add(item.dataset.work ?? '')
 
-      if (hit) for (const genre of this.#genresOf(item)) counts.set(genre, (counts.get(genre) ?? 0) + 1)
+      if (hit) hits.push(item)
     }
 
-    for (const toggle of this.#genreToggles()) {
-      const count = toggle.querySelector('[data-genre-count]')
-
-      if (count) count.textContent = String(counts.get(toggle.dataset.value ?? '') ?? 0)
-    }
+    this.#count(hits)
 
     for (const group of this.querySelectorAll<HTMLElement>('[data-group]')) {
       const visible = [...group.querySelectorAll<HTMLElement>('[data-tiles] > [data-work]')].filter(

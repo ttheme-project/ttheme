@@ -20,7 +20,7 @@ const works = await imp('lib/works.ts')
 const { artFor, placesFoundFor } = await imp('lib/key-art.ts')
 const { CATEGORIES, categoriesFrom } = await imp('lib/categories.ts')
 const { menuPlaces, menuWork, releaseUrl } = await imp('lib/menu.ts')
-const { menuDocs } = await imp('lib/docs.ts')
+const { DOCS_HOME, menuDocs } = await imp('lib/docs.ts')
 const { inMode } = await imp('lib/themes.ts')
 const { wearStyle } = await imp('lib/wear.ts')
 const { gateMarks, gatePassed } = await imp('lib/gate.ts')
@@ -329,7 +329,7 @@ const cards: Card[] = [
     name: 'Button',
     group: PRIMITIVES,
     body: async () => {
-      const variants = ['default', 'main', 'outline', 'muted', 'glass', 'ghost', 'forward']
+      const variants = ['default', 'main', 'outline', 'muted', 'glass', 'ghost']
       const sizes = ['xl', 'md', 'default', 'sm', 'xs', 'chip']
       const icons = ['icon-lg', 'icon-md', 'icon', 'icon-round', 'icon-sm']
       const windowed = await parts.TerminalFrame({
@@ -362,7 +362,7 @@ const cards: Card[] = [
         )}
         <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px">
           ${cell(
-            'lead xl (the landing; 640 to 1180px wide it turns background)',
+            'lead xl (the landing; under 1180px wide it turns background)',
             await LBtn({ variant: 'lead', size: 'xl', href: '#', children: `Browse Palettes${icon('ArrowRight')}` }),
           )}
           ${cell(
@@ -372,13 +372,8 @@ const cards: Card[] = [
               ${await Btn({ variant: 'outline', size: 'icon-md', 'aria-label': 'close menu', children: icon('X', 'size-5') })}`),
           )}
           ${cell(
-            'outline icon-round (a shelf’s arrows)',
-            row(
-              `
-              ${await Btn({ variant: 'outline', size: 'icon-round', 'aria-label': 'back', children: icon('ChevronLeft') })}
-              ${await Btn({ variant: 'outline', size: 'icon-round', 'aria-label': 'forward', children: icon('ChevronRight') })}`,
-              8,
-            ),
+            'outline icon-round (a dialog’s close)',
+            await Btn({ variant: 'outline', size: 'icon-round', 'aria-label': 'close', children: icon('X') }),
           )}
           ${cell('muted chip (workspace)', row(await parts.PaletteFacts({ theme: miku, gate }), 8))}
           ${cell(
@@ -447,9 +442,8 @@ const cards: Card[] = [
       return page(`<div style="display:grid;grid-template-columns:360px 360px;gap:32px;align-items:start">
         ${col(`
           ${cell('size="sm" (the builder’s drafts)', await field('sm', 'Search the drafts'))}
-          ${cell('size="md" shortcut="k" (workspace sidebar)', await field('md', 'Search works or palettes', 'k'))}
+          ${cell('size="md": the workspace’s side, with ⌘K, and a work’s characters', col(`${await field('md', 'Search works or palettes', 'k')}${await field('md', 'Find a character')}`, 8))}
           ${cell('default, 40px, shortcut="k" (docs menu)', await field('default', 'Search docs', 'k'))}
-          ${cell('size="lg" (a work’s cast search)', await field('lg', 'Find another character'))}
         `)}
         ${col(`
           ${cell('InputGroup underneath: addon inline-start', await ui.InputGroup({ children: `${await ui.InputGroupAddon({ children: icon('Search') })}${await ui.InputGroupInput({ type: 'search', placeholder: 'Anything', 'aria-label': 'anything' })}` }))}
@@ -867,7 +861,7 @@ const cards: Card[] = [
     body: async () =>
       page(
         col(`
-        ${cell('DocsNotice over a page’s head, inside the docs’ page card', `<div class="grid gap-6 rounded-3xl border border-border bg-card shadow-md" style="padding:32px">${await parts.DocsNotice({ path: '/docs/guide/use' })}${await parts.PageHead({ trail: [{ label: 'Guide', safeIcon: icon('Signpost', 'size-3.5') }], title: 'How to Use ttheme', safeLede: 'Try palettes on, give each tab, project and ssh host its own, keep presets, switch light and dark, and set a picture behind your text.' })}</div>`)}`),
+        ${cell('DocsNotice over a page’s head', `<div class="grid gap-6">${await parts.DocsNotice({ path: '/docs/guide/use' })}${await parts.PageHead({ trail: [{ label: 'Guide', safeIcon: icon('Signpost', 'size-3.5') }], title: 'How to Use ttheme', safeLede: 'Try palettes on, give each tab, project and ssh host its own, keep presets, switch light and dark, and set a picture behind your text.' })}</div>`)}`),
       ),
   },
   {
@@ -877,7 +871,7 @@ const cards: Card[] = [
       page(
         col(`
         ${cell('PageHead with a trail (docs: the group, with its icon)', await parts.PageHead({ trail: [{ label: 'Reference', safeIcon: icon('Library', 'size-3.5') }], title: 'Terminal Support', safeLede: 'One <code>init</code> wires every terminal you pick. Here is what each one shows.' }))}
-        ${cell('PageHead alone (Credits, the 404s)', await parts.PageHead({ title: 'Credits', safeLede: 'Where the pictures on this site come from.' }))}
+        ${cell('PageHead alone (the docs’ first page)', await parts.PageHead({ title: DOCS_HOME.title, safeLede: DOCS_HOME.safeLede }))}
         ${cell('Crumbs with links (a work’s page)', await parts.Crumbs({ trail: [{ label: 'Browse', href: '#' }, { label: 'Works' }] }))}`),
       ),
   },
@@ -1033,7 +1027,7 @@ const cards: Card[] = [
         .replace(/(<span data-tile-palette[^>]*>)/, `$1${p5[1]?.name ?? ''}`)
         .replace(/(<span data-tile-native[^>]*?)class="/, '$1hidden class="')
       const grid =
-        'grid grid-cols-[repeat(auto-fill,minmax(min(100%,13.75rem),1fr))] gap-4 max-sm:grid-cols-2 max-sm:gap-2.5'
+        'grid grid-cols-[repeat(auto-fill,minmax(min(100%,13.25rem),1fr))] gap-4 max-sm:grid-cols-2 max-sm:gap-2.5'
 
       return page(
         col(`

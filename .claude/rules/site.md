@@ -87,6 +87,7 @@ paths:
 
 ## Layout
 
+- Every page with something to pick stands on one line: what is picked is on its left (`Side`, the docs' pages, `WorkspaceSide`), what it shows is on its right, and the hairline between them runs from the header's foot to the footer, `--rail` from the page's own left edge. Such a page takes the `wide` header, so the mark stands over the list. Below 900px the list is a strip or a panel above what it shows.
 - The header's breakpoints are its row's own, written only in the custom variants in `globals.css`; a part added to the row, or a label that grows, means measuring the row again at every width.
 - No header part that cannot shrink gets `min-w-0`.
 - Tailwind's `max-[Npx]` is exclusive and `min-[Npx]` inclusive, so a pair takes the same N.
@@ -125,3 +126,4 @@ paths:
 - An `aria-*` that must read `false` is written `String(value)`.
 - `kita-html check` takes `.map()` over an array from a JSON import for unescaped content: give the array a typed constant first.
 - `Bun.build` lowers no built-in.
+- `overscroll-contain` on a list beside a page that scrolls stops the page under the wheel in Chrome, even where the list has nothing to scroll: it is for a popover and for an app that does not scroll.

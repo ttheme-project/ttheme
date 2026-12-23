@@ -3,22 +3,21 @@ import {
   ArrowDownAZ,
   ArrowDownWideNarrow,
   ArrowRight,
-  ChevronLeft,
-  ChevronRight,
   Clock,
-  GalleryHorizontalEnd,
   type IconNode,
-  LayoutGrid,
+  Layers,
+  Paintbrush,
   Plus,
   Star,
+  Store,
+  Upload,
   X,
 } from 'lucide'
 import { siGithub } from 'simple-icons'
-import { Badge } from '@/components/ui/badge'
-import { Button, LinkButton } from '@/components/ui/button'
+import { LinkButton } from '@/components/ui/button'
 import { Empty, EmptyActions, EmptyFace, EmptyTitle } from '@/components/ui/empty'
-import { MeltCard } from '@/components/ui/melt-card'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { RowLink } from '@/components/ui/row'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Toggle } from '@/components/ui/toggle'
 import type { KeyArt } from '@/lib/art'
@@ -28,6 +27,7 @@ import {
   type Category,
   categoryPath,
   type CategorySlug,
+  GENRE_KEY,
   genresFrom,
   genresIn,
 } from '@/lib/categories'
@@ -35,7 +35,6 @@ import type { Facts } from '@/lib/facts'
 import {
   BROWSE_PATH,
   FIRST_SORT,
-  initOf,
   marketplacePath,
   MARKETPLACES_PATH,
   palettePath,
@@ -45,19 +44,15 @@ import {
 } from '@/lib/gallery'
 import { BrandIcon, Icon, NewTab } from '@/lib/icons'
 import { artFor } from '@/lib/key-art'
-import { markColors } from '@/lib/marks'
 import { makePath } from '@/lib/names'
 import { json } from '@/lib/render'
-import { tick } from '@/lib/scroll'
 import { BUILTIN, type Theme } from '@/lib/themes'
 import { capitalize, cn } from '@/lib/utils'
-import { wearStyle } from '@/lib/wear'
-import { byWork, facetStyle, focusOf, leadOf, tileLook, type WorkEntry, WORN_FACETS } from '@/lib/works'
+import { byWork, facetStyle, focusOf, leadOf, tileLook, type WorkEntry } from '@/lib/works'
 import { requestUrl } from '../../src/core/names.ts'
 import { CommandRow } from './command-row'
-import { MarketplaceFrame } from './marketplace-frame'
-import { WorkArt } from './work-art'
-import { MarketBadge, RepoLine, Stars, THUMB_SIZES, Updated, updatedAt, WorkThumb } from './work-parts'
+import { COUNT, Side, SIDE_GRID, SideMain, SidePage } from './side-page'
+import { MarketBadge, RepoLine, THUMB_SIZES, Updated, updatedAt, WorkThumb } from './work-parts'
 
 type Lens = 'works' | 'marketplaces'
 
@@ -82,14 +77,24 @@ const MARKET_SORTS = {
   name: { label: 'a–z', icon: ArrowDownAZ },
 } satisfies Record<Sort, Option>
 
-const VIEWS = {
-  shelves: { label: 'Shelves', icon: GalleryHorizontalEnd },
-  covers: { label: 'Covers', icon: LayoutGrid },
-} satisfies Record<string, Option>
+const PUBLISH = [
+  { name: 'Make it', text: 'A folder with a file for each work, ready to fill.', command: 'ttheme marketplace init' },
+  { name: 'Check it', text: 'Reads it as an install would, before you share it.', command: 'ttheme marketplace check' },
+] as const
 
-const PUBLISH = ['ttheme marketplace init', 'ttheme marketplace check']
+const SHOWN_STACKS = 7
 
-const RAIL_EAGER = 6
+const EAGER = 8
+
+const HEADING = 'flex items-baseline gap-2.5 font-display text-display-md font-black'
+
+const STRIP =
+  'relative flex gap-1 overflow-x-auto px-5 pb-3 side:grid side:grid-cols-[minmax(0,1fr)] side:gap-0.5 side:overflow-visible side:px-0 side:pb-0'
+
+const STRIP_ROW = 'w-auto flex-none side:w-full'
+
+const TILES =
+  'grid grid-cols-[repeat(auto-fill,minmax(min(100%,13.25rem),1fr))] gap-4 max-sm:grid-cols-2 max-sm:gap-2.5'
 
 interface Stack {
   id: string | null
@@ -126,77 +131,188 @@ function stacksIn(shelf: Shelf): Stack[] {
   })
 }
 
+function shelfAnchor(shelf: Shelf): string {
+  return `shelf-${shelf.id.replace(/[^\w-]/g, '-')}`
+}
+
 function Lenses({ lens, counts }: { lens: Lens; counts: Record<Lens, number> }) {
   return (
-    <nav aria-label="browse by" class="flex flex-wrap items-baseline gap-x-7.5 gap-y-1">
+    <nav
+      aria-label="browse by"
+      class="flex flex-wrap items-baseline gap-x-6 gap-y-1 side:grid side:justify-items-start side:gap-1.5 side:px-2.5"
+    >
       {LENSES.map((one) => (
         <a
           href={one.href}
           data-lens={one.lens}
           aria-current={one.lens === lens ? 'page' : undefined}
-          class="relative inline-flex items-baseline gap-2.5 pb-2 font-display text-display-lg font-black text-muted-foreground transition-colors hover:text-soft-foreground aria-[current=page]:text-foreground"
+          class="flex items-baseline gap-2.5 rounded-sm font-display text-display-md font-black text-muted-foreground underline-offset-4 transition-colors outline-none hover:text-soft-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:text-foreground forced-colors:aria-[current=page]:underline"
         >
           {escapeHtml(capitalize(one.lens))}
-          <span class="font-mono text-sm font-normal tracking-normal text-muted-foreground tabular-nums">
-            {counts[one.lens]}
-          </span>
-          {one.lens === lens ? (
-            <span data-lens-bar aria-hidden="true" class="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-primary" />
-          ) : null}
+          <span class={COUNT}>{counts[one.lens]}</span>
         </a>
       ))}
     </nav>
   )
 }
 
-function Head({
-  lens,
-  heading,
-  counts,
-  clear,
-  children,
-}: PropsWithChildren<{ lens: Lens; heading: string; counts: Record<Lens, number>; clear: string }>) {
+function RowCount({ value, ...props }: { value: number } & Omit<JSX.HtmlTag, 'class'>) {
   return (
-    <div class="grid grid-cols-[minmax(0,1fr)] gap-5">
-      <h1 class="sr-only" safe>
-        {heading}
-      </h1>
-      <div class="flex flex-wrap items-end justify-between gap-x-12 gap-y-5">
-        <Lenses lens={lens} counts={counts} />
-        <LinkButton variant="outline" size="sm" href={clear} data-clear hidden class="mb-2.5">
-          <span data-clear-text translate="no"></span>
-          <Icon node={X} />
-          <span class="sr-only">clear the search</span>
-        </LinkButton>
-      </div>
-      <div class="flex flex-wrap items-end gap-y-3">{children}</div>
+    <span
+      {...props}
+      class="font-mono text-xs font-normal text-muted-foreground tabular-nums in-aria-pressed:text-soft-foreground in-[[aria-current]]:text-soft-foreground"
+    >
+      {value}
+    </span>
+  )
+}
+
+function Genres({ entries, slug, current }: { entries: WorkEntry[]; slug: CategorySlug; current: boolean }) {
+  const genres = genresIn(slug).map((genre) => ({
+    ...genre,
+    count: entries.filter((entry) => genresFrom(entry.places).includes(genre.slug)).length,
+  }))
+
+  return genres.length === 0 ? null : (
+    <div
+      role="group"
+      aria-label="genre"
+      data-genre-filter={current}
+      class="contents side:grid side:grid-cols-[minmax(0,1fr)] side:gap-0.5 side:pl-3.5"
+    >
+      {genres.map((genre) =>
+        current ? (
+          <Toggle variant="row" value={genre.slug} class={STRIP_ROW}>
+            <span safe>{capitalize(genre.label)}</span>
+            <RowCount value={genre.count} data-genre-count />
+          </Toggle>
+        ) : (
+          <RowLink
+            size="sm"
+            href={`${categoryPath(slug)}?${new URLSearchParams({ [GENRE_KEY]: genre.slug })}`}
+            data-keep-query
+            class={cn(STRIP_ROW, 'font-sans font-medium text-muted-foreground')}
+          >
+            <span safe>{capitalize(genre.label)}</span>
+            <RowCount value={genre.count} />
+          </RowLink>
+        ),
+      )}
     </div>
   )
 }
 
-function Choice({
-  name,
-  options,
-  first,
-  class: className,
+function Places({
+  entries,
+  categories,
+  current,
 }: {
-  name: string
-  options: Record<string, Option>
-  first: string
-  class?: string
+  entries: WorkEntry[]
+  categories: readonly Category[]
+  current: CategorySlug | undefined
 }) {
   return (
-    <RadioGroup variant="underline" label={name} class={cn('w-auto flex-[1_1_auto] justify-end gap-5', className)}>
-      <span aria-hidden="true" class="pb-3 text-sm text-muted-foreground" safe>
-        {capitalize(name)}
+    <ScrollArea axis="x" class="-mx-5 side:mx-0">
+      <nav aria-label="category" class={STRIP}>
+        <RowLink
+          href={BROWSE_PATH}
+          data-keep-query
+          aria-current={current === undefined ? 'page' : undefined}
+          class={STRIP_ROW}
+        >
+          <span>All</span>
+          <RowCount value={entries.length} />
+        </RowLink>
+        {categories.map((one) => (
+          <>
+            <RowLink
+              href={categoryPath(one.slug)}
+              data-keep-query
+              aria-current={one.slug === current ? 'page' : undefined}
+              class={STRIP_ROW}
+            >
+              <span safe>{capitalize(one.label)}</span>
+              <RowCount value={entries.filter((entry) => categoriesFrom(entry.places).includes(one.slug)).length} />
+            </RowLink>
+            <Genres entries={entries} slug={one.slug} current={one.slug === current} />
+          </>
+        ))}
+      </nav>
+    </ScrollArea>
+  )
+}
+
+function YourOwn({ class: className }: { class?: string }) {
+  return (
+    <nav aria-label="your own" class={cn('grid grid-cols-[minmax(0,1fr)] gap-0.5 border-t pt-4', className)}>
+      <RowLink href={requestUrl('')} target="_blank" rel="noopener" class="font-medium">
+        <Icon node={Plus} class="size-4 flex-none text-muted-foreground" />
+        <span>Request a character</span>
+        <NewTab class="size-3 text-muted-foreground" />
+      </RowLink>
+      <RowLink href={makePath(null)} class="font-medium">
+        <Icon node={Paintbrush} class="size-4 flex-none text-muted-foreground" />
+        <span>Make a palette</span>
+      </RowLink>
+    </nav>
+  )
+}
+
+function SortBy({ options, first }: { options: Record<string, Option>; first: string }) {
+  return (
+    <RadioGroup
+      variant="underline"
+      label="sort"
+      class="z-1 col-start-1 row-start-1 min-h-8.5 items-end self-start justify-self-end max-sm:gap-4"
+    >
+      <span aria-hidden="true" class="pb-1.5 text-sm text-muted-foreground max-sm:hidden">
+        Sort
       </span>
       {Object.entries(options).map(([value, option]) => (
-        <RadioGroupItem variant="underline" name={name} value={value} checked={value === first}>
-          <Icon node={option.icon} />
+        <RadioGroupItem variant="underline" name="sort" value={value} checked={value === first}>
+          <Icon node={option.icon} class="max-sm:hidden" />
           {escapeHtml(option.label)}
         </RadioGroupItem>
       ))}
     </RadioGroup>
+  )
+}
+
+function Listing({ under = false, children }: PropsWithChildren<{ under?: boolean }>) {
+  return (
+    <div
+      class={cn(
+        'col-start-1 row-start-1 grid grid-cols-[minmax(0,1fr)] gap-10 max-sm:gap-8',
+        under && 'max-[1100px]:row-start-2 max-[1100px]:pt-3',
+      )}
+    >
+      {children}
+    </div>
+  )
+}
+
+function Asked({ clear, counted = false }: { clear: string; counted?: boolean }) {
+  return (
+    <div
+      data-asked-for
+      hidden
+      class="-mb-5 flex min-h-8.5 flex-wrap items-center gap-x-2.5 gap-y-2 pr-55 text-sm text-soft-foreground max-sm:pr-38"
+    >
+      {counted ? (
+        <p data-summary hidden>
+          <b data-summary-count class="font-mono font-normal text-foreground tabular-nums"></b>{' '}
+          <span data-summary-text></span>
+        </p>
+      ) : null}
+      <LinkButton variant="outline" size="sm" href={clear} data-clear>
+        <span data-clear-text translate="no"></span>
+        <Icon node={X} />
+        <span class="sr-only">clear the search</span>
+      </LinkButton>
+      <span data-pending hidden class="text-muted-foreground">
+        looking up names…
+      </span>
+    </div>
   )
 }
 
@@ -205,7 +321,7 @@ function Hint({ href, label }: { href: string; label: string }) {
     <p
       data-hint
       hidden
-      class="flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-lg bg-muted/65 px-3.5 py-2.5 text-sm text-soft-foreground"
+      class="-mb-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-lg bg-muted/65 px-3.5 py-2.5 text-sm text-soft-foreground"
     >
       <span data-hint-text></span>
       <a
@@ -247,13 +363,6 @@ function NoneFound({ everyWork = false }: { everyWork?: boolean }) {
   )
 }
 
-function Count({ value }: { value: number }) {
-  return <b class="font-mono font-normal text-soft-foreground tabular-nums">{value}</b>
-}
-
-const TILES =
-  'grid grid-cols-[repeat(auto-fill,minmax(min(100%,13.75rem),1fr))] gap-4 max-sm:grid-cols-2 max-sm:gap-2.5'
-
 interface WorkGroup {
   id: string
   slug: CategorySlug | null
@@ -278,44 +387,6 @@ function groupsOf(entries: WorkEntry[], categories: readonly Category[], categor
     : [...groups, { id: 'other', slug: null, label: 'other', href: null, entries: other }]
 }
 
-function Categories({ categories, current }: { categories: readonly Category[]; current: CategorySlug | undefined }) {
-  return (
-    <ScrollArea axis="x" class="flex-[1_1_auto] max-sm:basis-full">
-      <nav aria-label="category" class="flex items-center gap-6 border-b border-border max-sm:overflow-x-auto">
-        {categories.map((one) => (
-          <a
-            href={one.slug === current ? BROWSE_PATH : categoryPath(one.slug)}
-            data-keep-query
-            aria-current={one.slug === current ? 'page' : undefined}
-            class="relative -mb-px flex-none px-0.5 pb-3 text-sm font-medium whitespace-nowrap text-soft-foreground transition-colors duration-150 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary after:opacity-0 hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:after:opacity-100 max-sm:mb-0"
-          >
-            {escapeHtml(capitalize(one.label))}
-          </a>
-        ))}
-      </nav>
-    </ScrollArea>
-  )
-}
-
-function Genres({ category, entries }: { category: CategorySlug; entries: WorkEntry[] }) {
-  const genres = genresIn(category)
-
-  if (genres.length === 0) return null
-
-  return (
-    <fieldset aria-label="genre" data-genre-filter class="flex flex-wrap items-center gap-2">
-      {genres.map((genre) => (
-        <Toggle variant="chip" value={genre.slug}>
-          <span safe>{capitalize(genre.label)}</span>
-          <b data-genre-count class="font-mono text-xs font-normal text-muted-foreground tabular-nums">
-            {entries.filter((entry) => genresFrom(entry.places).includes(genre.slug)).length}
-          </b>
-        </Toggle>
-      ))}
-    </fieldset>
-  )
-}
-
 export function BrowseWorks({
   entries,
   categories,
@@ -335,94 +406,92 @@ export function BrowseWorks({
   }))
 
   return (
-    <MarketplaceFrame facts={facts} current={BROWSE_PATH}>
-      <browse-works
-        data-category={category?.label}
-        data-slug={category?.slug}
-        class="grid grid-cols-[minmax(0,1fr)] gap-5"
-      >
-        <Head
-          lens="works"
-          heading={category ? `Browse ${category.label} works` : 'Browse works'}
-          counts={{ works: entries.length, marketplaces: shelves.length }}
-          clear={category ? categoryPath(category.slug) : BROWSE_PATH}
+    <SidePage facts={facts} current={BROWSE_PATH} foot={BROWSE_PATH}>
+      <browse-works data-category={category?.label} data-slug={category?.slug} class={SIDE_GRID}>
+        <Side
+          label="browse"
+          head={<Lenses lens="works" counts={{ works: entries.length, marketplaces: shelves.length }} />}
         >
-          <Categories categories={categories} current={category?.slug} />
-          <Choice name="sort" options={WORK_SORTS} first="name" />
-        </Head>
-        {category ? <Genres category={category.slug} entries={entries} /> : null}
-        <Hint href={MARKETPLACES_PATH} label="See marketplaces" />
-        <p data-summary hidden class="text-sm text-soft-foreground">
-          <b data-summary-count class="font-mono font-normal text-foreground tabular-nums"></b>{' '}
-          <span data-summary-text></span>
-          <span data-pending hidden class="text-muted-foreground">
-            {' '}
-            — looking up names…
-          </span>
-        </p>
-        {groupsOf(entries, categories, category).map((group, at) => (
-          <section
-            data-group
-            aria-labelledby={`group-${group.id}`}
-            class="grid grid-cols-[minmax(0,1fr)] gap-3.5 not-first-of-type:pt-3.5"
-          >
-            <h2 id={`group-${group.id}`} class="flex items-baseline gap-2 font-display text-display-sm font-black">
-              {group.href ? (
-                <a href={group.href} data-keep-query class="transition-colors hover:text-primary" safe>
-                  {capitalize(group.label)}
-                </a>
-              ) : (
-                <span safe>{capitalize(group.label)}</span>
-              )}
-              <span
-                data-group-count
-                class="font-mono text-xs font-normal tracking-normal text-muted-foreground tabular-nums"
-              >
-                {group.entries.length}
-              </span>
-            </h2>
-            <ul data-tiles aria-label={group.label} class={TILES}>
-              {group.entries.map((entry, index) => (
-                <li
-                  data-work={entry.id}
-                  data-genres={genresFrom(entry.places).join(' ') || undefined}
-                  data-search={entry.search}
-                  data-names={entry.names}
-                  data-palettes={entry.palettes}
-                  data-order={index}
-                  class="grid"
+          <div class="side:border-t side:pt-4">
+            <Places entries={entries} categories={categories} current={category?.slug} />
+          </div>
+          <YourOwn class="hidden side:grid" />
+        </Side>
+        <SideMain>
+          <h1 class="sr-only" safe>
+            {category ? `Browse ${category.label} works` : 'Browse works'}
+          </h1>
+          <div class="grid grid-cols-[minmax(0,1fr)]">
+            <SortBy options={WORK_SORTS} first="name" />
+            <Listing>
+              <Asked clear={category ? categoryPath(category.slug) : BROWSE_PATH} counted />
+              <Hint href={MARKETPLACES_PATH} label="See marketplaces" />
+              {groupsOf(entries, categories, category).map((group, at) => (
+                <section
+                  data-group
+                  aria-labelledby={`group-${group.id}`}
+                  class="grid grid-cols-[minmax(0,1fr)] gap-4 max-sm:gap-3.5"
                 >
-                  <WorkThumb
-                    href={entry.path}
-                    name={entry.name}
-                    native={entry.native}
-                    lang={entry.lang}
-                    count={entry.palettes}
-                    art={entry.art}
-                    facets={entry.facets}
-                    look={entry.look}
-                    focus={entry.focus}
-                    sizes={THUMB_SIZES}
-                    eager={at === 0 && index < 5}
-                    also={alsoIn(entry.places, group.slug)}
-                  />
-                </li>
+                  <h2 id={`group-${group.id}`} class={HEADING}>
+                    {group.href ? (
+                      <a href={group.href} data-keep-query class="transition-colors hover:text-primary" safe>
+                        {capitalize(group.label)}
+                      </a>
+                    ) : (
+                      <span safe>{capitalize(group.label)}</span>
+                    )}
+                    <span data-group-count class={COUNT}>
+                      {group.entries.length}
+                    </span>
+                  </h2>
+                  <ul data-tiles aria-label={group.label} class={TILES}>
+                    {group.entries.map((entry, index) => (
+                      <li
+                        data-work={entry.id}
+                        data-genres={genresFrom(entry.places).join(' ') || undefined}
+                        data-search={entry.search}
+                        data-names={entry.names}
+                        data-palettes={entry.palettes}
+                        data-order={index}
+                        class="grid"
+                      >
+                        <WorkThumb
+                          href={entry.path}
+                          name={entry.name}
+                          native={entry.native}
+                          lang={entry.lang}
+                          count={entry.palettes}
+                          art={entry.art}
+                          facets={entry.facets}
+                          look={entry.look}
+                          focus={entry.focus}
+                          sizes={THUMB_SIZES}
+                          eager={at === 0 && index < EAGER}
+                          also={alsoIn(entry.places, group.slug)}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               ))}
-            </ul>
-          </section>
-        ))}
-        <ul data-found-tiles hidden aria-label="works without palettes" class={TILES}></ul>
-        <NoneFound everyWork={category !== undefined} />
+              <ul data-found-tiles hidden aria-label="works without palettes" class={TILES}></ul>
+              <NoneFound everyWork={category !== undefined} />
+              <YourOwn class="side:hidden" />
+            </Listing>
+          </div>
+        </SideMain>
         <script type="application/json" data-markets>
           {json(markets)}
         </script>
       </browse-works>
-    </MarketplaceFrame>
+    </SidePage>
   )
 }
 
-function MarketShelf({ shelf, stacks, first }: { shelf: Shelf; stacks: Stack[]; first: boolean }) {
-  const heading = `shelf-${shelf.id.replace(/[^\w-]/g, '-')}`
+function MarketShelf({ shelf, first }: { shelf: Shelf; first: boolean }) {
+  const stacks = stacksIn(shelf)
+  const cut = stacks.length > SHOWN_STACKS + 1 ? SHOWN_STACKS : stacks.length
+  const heading = shelfAnchor(shelf)
 
   return (
     <section
@@ -430,294 +499,171 @@ function MarketShelf({ shelf, stacks, first }: { shelf: Shelf; stacks: Stack[]; 
       data-stars={shelf.stars ?? 0}
       data-pushed={shelf.pushedAt ?? ''}
       aria-labelledby={heading}
-      class="grid grid-cols-[minmax(0,1fr)] gap-3.5"
+      class="grid grid-cols-[minmax(0,1fr)] gap-4"
     >
-      <div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-        <div class="grid min-w-0 flex-[1_1_28rem] gap-1.5 max-sm:basis-0">
-          <span class="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5">
-            <h2 id={heading} class="font-display text-display-sm font-black [overflow-wrap:anywhere]">
-              <a href={marketplacePath(shelf.id)} translate="no" class="transition-colors hover:text-primary" safe>
-                {shelf.id}
-              </a>
-            </h2>
-            <MarketBadge builtin={shelf.id === BUILTIN} />
+      <div class="grid grid-cols-[minmax(0,1fr)] gap-2">
+        <span class="flex min-h-8.5 min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
+          <h2 id={heading} class="font-display text-display-md font-black [overflow-wrap:anywhere]">
+            <a href={marketplacePath(shelf.id)} translate="no" class="transition-colors hover:text-primary" safe>
+              {shelf.id}
+            </a>
+          </h2>
+          <span data-works-count class={COUNT}>
+            {stacks.length}
           </span>
-          <p class="text-sm text-pretty text-soft-foreground" safe>
+          <MarketBadge builtin={shelf.id === BUILTIN} />
+        </span>
+        <span class="flex flex-wrap items-center justify-between gap-x-8 gap-y-1">
+          <p class="text-pretty text-soft-foreground" safe>
             {shelf.about}
           </p>
           <span class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
             <RepoLine shelf={shelf} />
             <Updated at={updatedAt(shelf)} />
-            <span class="text-xs text-muted-foreground">
-              <Count value={shelf.palettes.length} /> palettes,{' '}
-              <b data-works-count class="font-mono font-normal text-soft-foreground tabular-nums">
-                {stacks.length}
-              </b>{' '}
-              works
-            </span>
           </span>
-        </div>
-        <span class="flex flex-none items-center gap-1.5">
-          <Button variant="outline" size="icon-round" data-scroll="-1" class="max-sm:hidden">
-            <Icon node={ChevronLeft} />
-            <span class="sr-only">
-              scroll{' '}
-              <span translate="no" safe>
-                {shelf.id}
-              </span>{' '}
-              back
-            </span>
-          </Button>
-          <Button variant="outline" size="icon-round" data-scroll="1" class="max-sm:hidden">
-            <Icon node={ChevronRight} />
-            <span class="sr-only">
-              scroll{' '}
-              <span translate="no" safe>
-                {shelf.id}
-              </span>{' '}
-              on
-            </span>
-          </Button>
-          <LinkButton href={marketplacePath(shelf.id)} variant="forward" size="icon-round" class="ml-1.5 max-sm:ml-0">
-            <Icon node={ArrowRight} />
-            <span class="sr-only">
-              open{' '}
-              <span translate="no" safe>
-                {shelf.id}
-              </span>
-            </span>
-          </LinkButton>
         </span>
       </div>
-      <ScrollArea axis="x" corners="inset" ticks class="-mx-5">
-        <ul
-          data-rail
-          data-slot="rail"
-          aria-label="works"
-          class="grid snap-x snap-mandatory scroll-px-5 auto-cols-[14.75rem] grid-flow-col gap-4 overflow-x-auto px-5 pt-0.5 pb-7 max-sm:auto-cols-[12.5rem] max-sm:gap-3"
-        >
-          {stacks.map((stack, index) => (
-            <li
-              data-stack
-              data-work={stack.id ?? undefined}
-              data-search={stack.themes.map(searchText).join('\n')}
-              {...tick(stack.name, markColors(stack.lead))}
-              class="grid snap-start"
+      <ul aria-label="works" class={TILES}>
+        {stacks.map((stack, index) => (
+          <li
+            data-stack
+            data-rest={index >= cut}
+            data-work={stack.id ?? undefined}
+            data-search={stack.themes.map(searchText).join('\n')}
+            hidden={index >= cut}
+            class="grid"
+          >
+            <WorkThumb
+              href={palettePath(stack.lead)}
+              name={stack.name}
+              native={stack.native}
+              led={stack.led}
+              original={stack.id === null}
+              lang={stack.lang}
+              count={stack.themes.length}
+              art={stack.art}
+              facets={stack.facets}
+              look={stack.look}
+              focus={stack.focus}
+              sizes={THUMB_SIZES}
+              eager={first && index < EAGER}
+            />
+          </li>
+        ))}
+        {stacks.length > cut ? (
+          <li data-every class="grid">
+            <a
+              href={marketplacePath(shelf.id)}
+              class="group/every grid aspect-[14/11] content-end justify-items-start gap-1 rounded-2xl bg-muted/65 p-4 font-display transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring max-sm:rounded-xl max-sm:p-3"
             >
-              <WorkThumb
-                href={palettePath(stack.lead)}
-                name={stack.name}
-                native={stack.native}
-                led={stack.led}
-                original={stack.id === null}
-                lang={stack.lang}
-                count={stack.themes.length}
-                art={stack.art}
-                facets={stack.facets}
-                look={stack.look}
-                focus={stack.focus}
-                sizes="(min-width: 640px) 236px, 200px"
-                eager={first && index < RAIL_EAGER}
-              />
-            </li>
-          ))}
-        </ul>
-      </ScrollArea>
+              <b class="text-display-lg font-black" safe>{`+${stacks.length - cut}`}</b>
+              <span class="inline-flex items-center gap-1.5 text-base font-extrabold text-soft-foreground transition-colors group-hover/every:text-foreground max-sm:text-sm">
+                See Every Work
+                <Icon
+                  node={ArrowRight}
+                  class="size-4 flex-none transition-[translate] duration-200 motion-safe:group-hover/every:translate-x-0.5"
+                />
+              </span>
+            </a>
+          </li>
+        ) : null}
+      </ul>
+      {shelf.add ? <CommandRow command={`ttheme marketplace add ${shelf.add}`} class="max-w-140" /> : null}
     </section>
   )
 }
 
-function MarketCover({ shelf, stacks }: { shelf: Shelf; stacks: Stack[] }) {
-  const tiles = stacks.length >= 4 ? stacks.slice(0, 4) : stacks.slice(0, 1)
-  const lead = stacks[0]?.lead
-
+function Step({ at, name, text, children }: PropsWithChildren<{ at: number; name: string; text: string }>) {
   return (
-    <MeltCard
-      size="cover"
-      lift
-      data-shelf={shelf.id}
-      data-stars={shelf.stars ?? 0}
-      data-pushed={shelf.pushedAt ?? ''}
-      style={lead ? wearStyle(lead) : undefined}
-      class="group/cover"
-    >
-      <span
-        data-melt
-        aria-hidden="true"
-        class={cn(
-          'absolute inset-x-0 top-0 -z-10 grid h-[68%] gap-0.5',
-          tiles.length > 1 ? 'grid-cols-2 grid-rows-2' : null,
-        )}
-      >
-        {tiles.map((stack) => (
-          <WorkArt
-            art={stack.art}
-            facets={stack.facets}
-            focus={stack.focus}
-            sizes="(min-width: 640px) 200px, 50vw"
-            class="relative"
-          />
-        ))}
-      </span>
-      <a
-        href={marketplacePath(shelf.id)}
-        class="absolute inset-0 rounded-[inherit] outline-none focus-visible:inset-ring-2 focus-visible:inset-ring-ring"
-      >
-        <span class="sr-only" safe>
-          {`open ${shelf.id}`}
-        </span>
-      </a>
-      <MarketBadge builtin={shelf.id === BUILTIN} variant="glass" class="pointer-events-none absolute top-3 left-3" />
-      <div class="pointer-events-none relative grid min-w-0 gap-1.5 px-4 pb-4">
-        <h2
-          translate="no"
-          class="font-display text-display-sm font-black transition-colors [overflow-wrap:anywhere] group-hover/cover:text-primary"
-          safe
-        >
-          {shelf.id}
-        </h2>
-        <p class="text-sm text-pretty text-soft-foreground" safe>
-          {shelf.about}
-        </p>
-        <span class="flex flex-wrap items-center gap-x-4">
-          <span translate="no" class="inline-flex min-w-0 items-center gap-2 font-mono text-xs text-soft-foreground">
-            <BrandIcon icon={siGithub} class="size-3 flex-none" />
-            <span class="truncate" safe>
-              {shelf.repo}
-            </span>
-            <Stars stars={shelf.stars} />
-          </span>
-          <Updated at={updatedAt(shelf)} />
-        </span>
-        <span class="text-xs text-muted-foreground">
-          <Count value={shelf.palettes.length} /> palettes, <Count value={stacks.length} /> works
-        </span>
-        <CommandRow
-          command={shelf.add ? `ttheme marketplace add ${shelf.add}` : initOf('npx')}
-          class="mt-1.5 [&_pre]:text-2xs"
-        />
-      </div>
-    </MeltCard>
+    <li class="grid grid-cols-[minmax(0,1fr)] content-start gap-2 border-t py-5 first:border-t-0 lg:border-t-0 lg:border-l lg:px-6 lg:first:border-l-0 lg:first:pl-0 lg:last:pr-0">
+      <h3 class="flex items-baseline gap-2.5 font-display text-display-sm font-black">
+        <span class="font-mono text-xs font-normal tracking-normal text-muted-foreground">{at}</span>
+        {escapeHtml(name)}
+      </h3>
+      <p class="text-sm text-pretty text-soft-foreground" safe>
+        {text}
+      </p>
+      <div class="mt-1.5 grid grid-cols-[minmax(0,1fr)] self-end">{children}</div>
+    </li>
   )
 }
 
-function PublishCover() {
+function Publish() {
   return (
-    <MeltCard size="cover" lift>
-      <WorkArt
-        art={null}
-        facets={WORN_FACETS}
-        sizes="400px"
-        melt
-        class="absolute inset-x-0 top-0 -z-10 h-[68%] opacity-55"
-      />
-      <span
-        aria-hidden="true"
-        class="absolute top-30 left-1/2 grid size-14 -translate-x-1/2 place-items-center rounded-full border border-input bg-glass text-foreground backdrop-blur-[14px]"
-      >
-        <Icon node={Plus} class="size-6" />
-      </span>
-      <Badge variant="glass" class="absolute top-3 left-3">
-        Your marketplace here
-      </Badge>
-      <div class="relative grid min-w-0 gap-1.5 px-4 pb-4">
-        <h2 class="font-display text-display-sm font-black">Publish your own</h2>
-        <p class="text-sm text-pretty text-soft-foreground">
-          A GitHub repository of palettes, a file for each work. Give it the{' '}
-          <code translate="no" class="font-mono text-xs text-foreground">
-            ttheme-marketplace
-          </code>{' '}
-          topic and it shows up here within about an hour.
-        </p>
-        <CommandRow command={PUBLISH[0] as string} class="mt-1.5" />
-      </div>
-    </MeltCard>
-  )
-}
-
-function Publish({ class: className }: { class?: string }) {
-  return (
-    <section aria-labelledby="publish" class={cn('mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 border-t pt-9', className)}>
-      <h2 id="publish" class="font-display text-display-sm font-black">
+    <section aria-labelledby="publish" class="grid grid-cols-[minmax(0,1fr)] gap-4">
+      <h2 id="publish" class={HEADING}>
         Publish your own
       </h2>
-      <p class="max-w-[620px] text-sm text-pretty text-soft-foreground">
-        A marketplace is a GitHub repository of palettes, a file for each work:{' '}
-        <code translate="no" class="font-mono text-xs">
-          init
-        </code>{' '}
-        makes one,{' '}
-        <code translate="no" class="font-mono text-xs">
-          check
-        </code>{' '}
-        reads it as an install would, and once it carries the{' '}
-        <code translate="no" class="font-mono text-xs text-foreground">
-          ttheme-marketplace
-        </code>{' '}
-        topic it shows up here and in ttheme's own search within about an hour.
-      </p>
-      <ol class="grid max-w-[560px] gap-2">
-        {PUBLISH.map((command, index) => (
-          <li class="grid grid-cols-[1.25rem_minmax(0,1fr)] items-center gap-2.5">
-            <span class="font-mono text-xs text-muted-foreground">{index + 1}</span>
-            <CommandRow command={command} />
-          </li>
+      <ol class="grid grid-cols-[minmax(0,1fr)] border-y lg:grid-cols-3">
+        {PUBLISH.map((step, at) => (
+          <Step at={at + 1} name={step.name} text={step.text}>
+            <CommandRow command={step.command} />
+          </Step>
         ))}
-        <li class="grid grid-cols-[1.25rem_minmax(0,1fr)] items-center gap-2.5">
-          <span class="font-mono text-xs text-muted-foreground">{PUBLISH.length + 1}</span>
-          <span class="px-3 text-sm text-soft-foreground">
-            <BrandIcon icon={siGithub} class="mr-1 inline-block size-3.5 align-text-bottom" />
-            Push it to GitHub with the{' '}
-            <code translate="no" class="font-mono text-xs text-foreground">
-              ttheme-marketplace
-            </code>{' '}
-            topic
-          </span>
-        </li>
+        <Step
+          at={PUBLISH.length + 1}
+          name="Push it"
+          text="Give the GitHub repository this topic, and it shows up here within about an hour."
+        >
+          <CommandRow command="ttheme-marketplace" icon={<BrandIcon icon={siGithub} class="size-3.5 flex-none" />} />
+        </Step>
       </ol>
     </section>
   )
 }
 
 export function BrowseMarketplaces({ shelves, works, facts }: { shelves: Shelf[]; works: number; facts: Facts }) {
-  const stacks = shelves.map(stacksIn)
-
   return (
-    <MarketplaceFrame facts={facts} current={MARKETPLACES_PATH}>
-      <browse-marketplaces class="group/browse grid grid-cols-[minmax(0,1fr)] gap-5">
-        <Head
-          lens="marketplaces"
-          heading="Browse marketplaces"
-          counts={{ works, marketplaces: shelves.length }}
-          clear={MARKETPLACES_PATH}
-        >
-          <Choice name="sort" options={MARKET_SORTS} first={FIRST_SORT} />
-          <Choice name="view" options={VIEWS} first="shelves" class="flex-none pl-6" />
-        </Head>
-        <Hint href={BROWSE_PATH} label="See them as works" />
-        <div
-          data-shelves
-          class="grid grid-cols-[minmax(0,1fr)] gap-12 pt-3 group-has-[[value=covers]:checked]/browse:hidden"
-        >
-          {shelves.map((shelf, index) => (
-            <MarketShelf shelf={shelf} stacks={stacks[index] ?? []} first={index === 0} />
-          ))}
-        </div>
-        <div
-          data-covers
-          class={cn(
-            'hidden grid-cols-[repeat(auto-fill,minmax(min(100%,18.75rem),1fr))] gap-5 pt-3',
-            'group-has-[[value=covers]:checked]/browse:grid',
-          )}
-        >
-          {shelves.map((shelf, index) => (
-            <MarketCover shelf={shelf} stacks={stacks[index] ?? []} />
-          ))}
-          <PublishCover />
-        </div>
-        <NoneFound />
-        <Publish class="group-has-[[value=covers]:checked]/browse:hidden" />
+    <SidePage facts={facts} current={BROWSE_PATH} foot={MARKETPLACES_PATH}>
+      <browse-marketplaces class={SIDE_GRID}>
+        <Side label="browse" head={<Lenses lens="marketplaces" counts={{ works, marketplaces: shelves.length }} />}>
+          <ScrollArea axis="x" class="-mx-5 side:mx-0">
+            <nav aria-label="marketplaces" data-shelf-list class={cn(STRIP, 'side:border-t side:pt-4')}>
+              {shelves.map((shelf, at) => (
+                <RowLink
+                  href={`#${shelfAnchor(shelf)}`}
+                  data-shelf={shelf.id}
+                  data-stars={shelf.stars ?? 0}
+                  data-pushed={shelf.pushedAt ?? ''}
+                  aria-current={at === 0 ? 'location' : undefined}
+                  class={STRIP_ROW}
+                >
+                  <Icon
+                    node={shelf.id === BUILTIN ? Layers : Store}
+                    class="hidden size-4 flex-none text-muted-foreground side:block"
+                  />
+                  <span translate="no" class="min-w-0 truncate" safe>
+                    {shelf.id}
+                  </span>
+                </RowLink>
+              ))}
+            </nav>
+          </ScrollArea>
+          <nav aria-label="your own" class="hidden border-t pt-4 side:grid">
+            <RowLink href="#publish" class="font-medium">
+              <Icon node={Upload} class="size-4 flex-none text-muted-foreground" />
+              <span>Publish your own</span>
+            </RowLink>
+          </nav>
+        </Side>
+        <SideMain>
+          <h1 class="sr-only">Browse marketplaces</h1>
+          <div class="grid grid-cols-[minmax(0,1fr)]">
+            <SortBy options={MARKET_SORTS} first={FIRST_SORT} />
+            <Listing under>
+              <Asked clear={MARKETPLACES_PATH} />
+              <Hint href={BROWSE_PATH} label="See them as works" />
+              <div data-shelves class="grid grid-cols-[minmax(0,1fr)] gap-14 max-sm:gap-11">
+                {shelves.map((shelf, index) => (
+                  <MarketShelf shelf={shelf} first={index === 0} />
+                ))}
+              </div>
+              <NoneFound />
+              <Publish />
+            </Listing>
+          </div>
+        </SideMain>
       </browse-marketplaces>
-    </MarketplaceFrame>
+    </SidePage>
   )
 }

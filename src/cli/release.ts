@@ -8,7 +8,7 @@ import { freshnessOf } from '../core/freshness.ts'
 import { need } from '../core/need.ts'
 import { isRecord } from '../core/record.ts'
 import { type Runner, runnerOf } from '../core/runner.ts'
-import { CHANNEL, channelOf, isNewer, VERSION } from '../core/version.ts'
+import { CHANNEL, channelOf, isNewer, REPOSITORY, VERSION } from '../core/version.ts'
 import {
   cannotRunRunner,
   cannotRunTool,
@@ -314,7 +314,7 @@ export function noteUpdate(from: string): void {
   } catch {}
 }
 
-export const RELEASES = `${pkg.repository.url.replace(/^git\+/, '').replace(/\.git$/, '')}/releases`
+export const RELEASES = `${REPOSITORY}/releases`
 
 export function standingOf(seen: Seen, now: number, running: string = pkg.version): Standing {
   if (checkOf(seen, now) === 'trying') {

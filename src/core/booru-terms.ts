@@ -1,5 +1,6 @@
 import pkg from '../../package.json' with { type: 'json' }
 import { isRecord } from './record.ts'
+import { REPOSITORY } from './version.ts'
 
 export const PAGE = 100
 export const MAX_PIXELS = 25_000_000
@@ -31,7 +32,7 @@ export const KIND_TAGS: Record<Kind, Set<string>> = {
 export const FREE = /^(?:rating|score|width|height|filetype|dimension):/
 export const MOEBOORU: Record<Rating, string> = { safe: 's', questionable: 'q', explicit: 'e' }
 
-export const AGENT = `kecan0406/ttheme/${pkg.version} (+${pkg.homepage})`
+export const AGENT = `kecan0406/ttheme/${pkg.version} (+${REPOSITORY}#readme)`
 
 export function setting(key: string): string | undefined {
   return typeof process === 'undefined' ? undefined : process.env[key]

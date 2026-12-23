@@ -38,7 +38,7 @@ const ART_SIZES = '(min-width: 900px) 640px, 100vw'
 
 const THUMB_SIZES = '180px'
 
-const FIRST: Look = { near: false, mode: 'dark' }
+const FIRST: Look = { home: TOUR_TAB, near: false, mode: 'dark' }
 
 export function TourPicture({ art, thumb = false }: { art: TourArt; thumb?: boolean }) {
   return (
@@ -72,7 +72,7 @@ function TourWindow({ cast, data }: { cast: Theme[]; data: TourData }) {
   const lines = linesOf(data, filmOf(0, data, FIRST).shots[0] as Shot, FIRST)
 
   return (
-    <div data-tour-window aria-hidden="true">
+    <div data-tour-window>
       <TerminalFrame
         data-tour-frame
         raised
@@ -80,8 +80,8 @@ function TourWindow({ cast, data }: { cast: Theme[]; data: TourData }) {
         style={wearStyle(home)}
         tabs={<WindowTabs themes={cast} active={TOUR_TAB} />}
       >
-        <span data-tour-art />
-        <div data-tour-body>
+        <span data-tour-art aria-hidden="true" />
+        <div data-tour-body aria-hidden="true">
           <div data-tour-camera>
             <TerminalScreen>
               {lines.map((line) => (
@@ -95,7 +95,7 @@ function TourWindow({ cast, data }: { cast: Theme[]; data: TourData }) {
           </div>
         </div>
       </TerminalFrame>
-      <span data-tour-cap>
+      <span data-tour-cap aria-hidden="true">
         <Kbd variant="cap" />
       </span>
     </div>

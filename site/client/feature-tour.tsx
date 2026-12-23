@@ -15,6 +15,7 @@ import {
   TOUR_EVENT,
   TOUR_PATH,
   TOUR_ROWS,
+  TOUR_TAB,
   type TourData,
 } from '@/lib/tour'
 import { wearStyle } from '@/lib/wear'
@@ -33,6 +34,8 @@ const STAGE = matchMedia('(width >= 1180px)')
 
 const HOVERS = matchMedia('(hover: hover)')
 
+const TABS = '[data-tour-frame] input'
+
 const SHARED = '[data-lead-field], [data-lead-edge="right"]'
 
 const px = (value: string) => Number.parseFloat(value) || 0
@@ -44,6 +47,7 @@ class FeatureTour extends HTMLElement {
   #parts: HTMLElement[] = []
   #rows: HTMLElement[] = []
   #room: Room | null = null
+  #home = TOUR_TAB
   #chapter = 0
   #film: Film | null = null
   #clock: Animation | null = null
@@ -56,10 +60,15 @@ class FeatureTour extends HTMLElement {
   #views: IntersectionObserver[] = []
 
   #click = ({ target }: MouseEvent) => {
-    const button = (target as Element).closest('[data-tour-play], [data-tour-go]')
+    const pressed = (target as Element).closest(`[data-tour-play], [data-tour-go], ${TABS}`)
 
-    if (button?.hasAttribute('data-tour-play')) this.#hold('paused', !this.#holds.has('paused'))
-    else if (button) this.#pick(this.#parts.findIndex((part) => part.contains(button)))
+    if (pressed instanceof HTMLInputElement) this.#turn(pressed.value)
+    else if (pressed?.hasAttribute('data-tour-play')) this.#hold('paused', !this.#holds.has('paused'))
+    else if (pressed) this.#pick(this.#parts.findIndex((part) => part.contains(pressed)))
+  }
+
+  #meet = () => {
+    for (const name of this.#cast.keys()) this.#pictureOf(name)
   }
 
   #hidden = () => this.#hold('hidden', document.hidden)
@@ -114,6 +123,7 @@ class FeatureTour extends HTMLElement {
     this.#parts = this.#all('[data-tour-part]')
     this.#rows = this.#all('[data-tour-row]')
     this.addEventListener('click', this.#click)
+    this.#one('[data-slot="window-tabs"]')?.addEventListener('pointerenter', this.#meet, { once: true })
     document.addEventListener('visibilitychange', this.#hidden)
     document.addEventListener(MODE_EVENT, this.#recut)
     STAGE.addEventListener('change', this.#recut)
@@ -141,6 +151,7 @@ class FeatureTour extends HTMLElement {
 
   disconnectedCallback() {
     this.removeEventListener('click', this.#click)
+    this.#one('[data-slot="window-tabs"]')?.removeEventListener('pointerenter', this.#meet)
     document.removeEventListener('visibilitychange', this.#hidden)
     document.removeEventListener(MODE_EVENT, this.#recut)
     STAGE.removeEventListener('change', this.#recut)
@@ -160,7 +171,7 @@ class FeatureTour extends HTMLElement {
   }
 
   get #look(): Look {
-    return { near: this.#room !== null && this.#room.width < NEAR, mode: mode() }
+    return { home: this.#home, near: this.#room !== null && this.#room.width < NEAR, mode: mode() }
   }
 
   get #now(): number {
@@ -216,6 +227,17 @@ class FeatureTour extends HTMLElement {
   #pick(chapter: number) {
     if (!reducedMotion()) this.#hold('paused', false)
     this.#cue(chapter)
+  }
+
+  #turn(home: string) {
+    this.#home = home
+    this.#pick(this.#chapter)
+    const shots = this.#film?.shots ?? []
+    const back = shots.findLastIndex(({ tab }) => tab !== home) + 1
+
+    if (!this.#clock || back === 0 || reducedMotion()) return
+    this.#clock.currentTime = (shots[back]?.at ?? 0) * 1000
+    this.#roll()
   }
 
   #cue(chapter: number) {
@@ -307,11 +329,9 @@ class FeatureTour extends HTMLElement {
   }
 
   #front(name: string) {
-    if (!this.#changed('front', name)) return
+    const tab = this.querySelector<HTMLInputElement>(`${TABS}[value="${name}"]`)
 
-    for (const tab of this.#all('[data-slot="window-tab"]'))
-      for (const one of [tab, tab.querySelector('[data-tab-mark]')])
-        one?.toggleAttribute('data-on', tab.dataset.name === name)
+    if (tab && !tab.checked) tab.checked = true
   }
 
   #print(shot: Shot, data: TourData, look: Look) {

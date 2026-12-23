@@ -17,6 +17,8 @@ typeset -g GUEST_REPO=kecan0406/ttheme-bemani GUEST=kecan0406@bemani/pop-n-music
 typeset -ga CAST=(vocaloid/hatsune-miku pukey-goddess-shot-trick/femme-soule pop-n-music/usanuko
   evangelion/souryuu-asuka-langley lucky-star/izumi-konata touhou-project/hakurei-reimu touhou-project/kochiya-sanae)
 typeset -ga OPEN=(Enter 2xDown Enter 2xDown Enter 2xDown Enter 2xDown Enter 3xDown Enter Down)
+typeset -ga UP=(hatsune-miku 2xUp kochiya-sanae Up hakurei-reimu 2xUp usanuko 2xUp izumi-konata 2xUp
+  souryuu-asuka-langley 2xUp femme-soule)
 typeset -ga OFFLINE=(HTTPS_PROXY=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9)
 
 own_env() {
@@ -62,6 +64,17 @@ await() {
   return 1
 }
 
+reach() {
+  local i
+  for i in {1..20}; do
+    tmux -L $SOCKET capture-pane -p 2>/dev/null | grep -qF -- "$1" && return 0
+    tmux -L $SOCKET send-keys Down
+    sleep 0.15
+  done
+  print -u2 "  no $1 below"
+  return 1
+}
+
 press() {
   case $1 in
     '='*)
@@ -69,6 +82,7 @@ press() {
       return
       ;;
     '~'*) await "${1#'~'}" ;;
+    '>'*) reach "${1#'>'}" ;;
     '$'*) tmux -L $SOCKET send-keys -l -- "${1#'$'}" && tmux -L $SOCKET send-keys Enter ;;
     ':'*) tmux -L $SOCKET send-keys -l -- "${1#:}" ;;
     <->x*) tmux -L $SOCKET send-keys -N ${1%%x*} -- "${1#*x}" ;;
@@ -121,6 +135,13 @@ set_in() {
     $HOME_DIR/.config/ttheme/$1config.zsh
 }
 
+pin_to() {
+  local place name
+  for place name in '~/blog/**' $1 '~/work/**' $2 '~/work/api/**' $3 ssh:nas $4; do
+    print -r -- "$place  ttheme-project@ttheme/${(@M)CAST:#*/$name}"
+  done > $HOME_DIR/.config/ttheme/pins
+}
+
 make_home() {
   mkdir -p $HOME_DIR/.cache/ttheme $HOME_DIR/work/api/.git $HOME_DIR/blog $OUT_DIR
   ttheme_quiet init --yes
@@ -135,10 +156,28 @@ make_home() {
   in_home bun $HERE/pastel.ts $HOME_DIR/ttheme-pastel
   tar czf $HOME_DIR/pastel.tgz -C $HOME_DIR ttheme-pastel
   ttheme_quiet sync
-  print -l '~/blog/**  ttheme-project@ttheme/touhou-project/hakurei-reimu' \
-    '~/work/**  ttheme-project@ttheme/pop-n-music/usanuko' \
-    '~/work/api/**  ttheme-project@ttheme/lucky-star/izumi-konata' \
-    'ssh:nas  ttheme-project@ttheme/touhou-project/kochiya-sanae' > $HOME_DIR/.config/ttheme/pins
+  pin_to hakurei-reimu usanuko izumi-konata kochiya-sanae
+}
+
+each() {
+  local name key
+  reply=()
+  for name in ${CAST:t}; do
+    for key in "$@"; do
+      reply+=("${key//@/$name}")
+    done
+  done
+}
+
+each_up() {
+  local step key
+  reply=()
+  for step in $UP; do
+    [[ $step == *Up ]] && reply+=($step) && continue
+    for key in "$@"; do
+      reply+=("${key//@/$step}")
+    done
+  done
 }
 
 shell_scene() {
@@ -146,39 +185,47 @@ shell_scene() {
 }
 
 check_scene() {
-  scene check $1 '$ttheme check hatsune-miku' '~Passes every' =check
+  each '$ttheme check @' '~Passes every' =check-@ '$clear'
+  scene check $1 $reply
 }
 
 tabs_scene() {
-  local name
-  local -a keys=()
-  for name in ${CAST:t}; do
-    keys+=("\$ttheme use $name" '$git status -sb' '$ls -F' =use-$name '$clear')
-  done
-  scene tabs $1 $keys
+  each '$ttheme use @' '$git status -sb' '$ls -F' =use-@ '$clear'
+  scene tabs $1 $reply
 }
 
 list_scene() {
-  scene list $1 -p '$ttheme' $OPEN =pv-hatsune-miku 2xUp =pv-kochiya-sanae Up =pv-hakurei-reimu 2xUp =pv-usanuko \
-    2xUp =pv-izumi-konata 2xUp =pv-souryuu-asuka-langley 2xUp =pv-femme-soule
+  each_up =pv-@
+  scene list $1 -p '$ttheme' $OPEN $reply
 }
 
 picture_scene() {
-  local at
-  local -a dial=(=picture)
-  for at in {1..20}; do
-    dial+=(2xRight =picture-$at)
-  done
-  scene picture $1 -p '$ttheme' $OPEN Enter '~Opacity' 6xDown 24xLeft $dial 20xLeft s '~Saved' =saved
+  each_up Enter '~Opacity' '>▶ Opacity' 40xLeft =picture-@ 20xRight s '~Saved' =saved-@ Escape
+  scene picture $1 -p '$ttheme' $OPEN $reply
 }
 
-pins_scene() {
-  scene pins $1 '$cd blog' '$cd ~/work/api' '$ttheme pins' '$cd' =pins
+dial_scene() {
+  local at
+  local -a dial=(=dial-0)
+  for at in {1..20}; do
+    dial+=(2xRight =dial-$at)
+  done
+  scene dial $1 -p '$ttheme' $OPEN Enter '~Opacity' '>▶ Opacity' 40xLeft $dial
 }
 
 share_scene() {
-  scene share $1 '$ttheme use hatsune-miku' '$clear' '$ttheme share' '~Share how' =share-how Enter '~◆ Palettes' \
-    Enter '~Show it off' =share-out
+  each '$ttheme use @' '$clear' '$ttheme share' '~Share how' =share-how Enter '~◆ Palettes' Enter '~Show it off' \
+    =share-out-@ Escape '$clear'
+  scene share $1 $reply
+}
+
+pins_scene() {
+  scene $2 $1 '$cd blog' '$cd ~/work/api' '$ttheme pins' '$cd' =$2
+}
+
+more_pins() {
+  pin_to hatsune-miku femme-soule kochiya-sanae souryuu-asuka-langley
+  together "pins_scene $SHELL_COLS pins-other" "pins_scene $PHONE_COLS pins-other"
 }
 
 preset_scenes() {
@@ -205,21 +252,25 @@ browse_scene() {
   scene browse $1 -p '$ttheme' Tab Down ${@:2} =browse
 }
 
-live_in() {
+record() {
   MODE=$1 HOME_DIR=$TEMP/$1/home OUT_DIR=$TEMP/$1/screens
   make_home
+  if [[ $MODE == light ]]; then
+    check_scene $SHELL_COLS
+    preset_scenes
+    return
+  fi
+  together "check_scene $SHELL_COLS" {shell,tabs,share}_scene\ {$SHELL_COLS,$PHONE_COLS} \
+    pins_scene\ {$SHELL_COLS,$PHONE_COLS}\ pins {list,picture,dial}_scene\ {$HUB_COLS,$PHONE_COLS}
+  more_pins
+  preset_scenes
+  market_scenes
 }
 
 {
   TEMP=$(mktemp -d)
-  live_in light
-  check_scene $SHELL_COLS
-  preset_scenes
-  live_in dark
-  together "check_scene $SHELL_COLS" {shell,tabs,pins,share}_scene\ {$SHELL_COLS,$PHONE_COLS} \
-    {list,picture}_scene\ {$HUB_COLS,$PHONE_COLS}
-  preset_scenes
-  market_scenes
+  together 'record light' 'record dark'
+  MODE=dark HOME_DIR=$TEMP/dark/home
   in_home bun $HERE/frames.ts $TEMP $ROOT/site/tour.json
 } always {
   [[ -n $TEMP ]] && rm -rf $TEMP

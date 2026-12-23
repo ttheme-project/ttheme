@@ -5,7 +5,7 @@ import { PROJECT_LINKS } from './site-footer'
 
 export function AppBar({ facts, children }: PropsWithChildren<{ facts: Facts }>) {
   return (
-    <footer class="flex flex-none flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border bg-glass px-5 py-1.5 text-xs text-muted-foreground backdrop-blur-[14px] backdrop-saturate-130 app:h-7 app:py-0">
+    <footer class="flex flex-none flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border px-5 py-1.5 text-xs text-muted-foreground app:h-7 app:py-0">
       {children}
       <nav aria-label="project" class="hidden flex-wrap items-center gap-x-3.5 gap-y-1 app:flex">
         <span>MIT</span>

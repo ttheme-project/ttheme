@@ -33,7 +33,7 @@ export function WorkspaceSide({ head, class: className, children, ...props }: Pr
     <aside
       data-slot="workspace-side"
       class={cn(
-        'flex min-w-0 flex-col border-b border-border bg-sidebar [grid-area:side] app:m-3 app:mr-0 app:min-h-0 app:overflow-hidden app:rounded-2xl app:border app:bg-glass-panel app:shadow-md app:backdrop-blur-[22px] app:backdrop-saturate-170',
+        'flex min-w-0 flex-col border-b border-border bg-sidebar [grid-area:side] app:m-3 app:mr-0 app:min-h-0 app:overflow-hidden app:rounded-2xl app:border app:shadow-md',
         className,
       )}
       {...props}

@@ -605,8 +605,8 @@ const cards: Card[] = [
         col(`
         ${cell('plain list + underline triggers (the export dialog)', `<div style="max-width:560px">${exportTabs}</div>`)}
         <div style="display:grid;grid-template-columns:repeat(2,320px);gap:32px">
-          ${cell('track (the builder’s sidebar head)', `<div class="flex h-12 items-center rounded-2xl border border-border bg-glass-panel px-2">${track}</div>`)}
-          ${cell('track + TabsCount', `<div class="flex h-12 items-center rounded-2xl border border-border bg-glass-panel px-2">${counted}</div>`)}
+          ${cell('track (the builder’s sidebar head)', `<div class="flex h-12 items-center rounded-2xl border border-border bg-sidebar px-2">${track}</div>`)}
+          ${cell('track + TabsCount', `<div class="flex h-12 items-center rounded-2xl border border-border bg-sidebar px-2">${counted}</div>`)}
         </div>`),
       )
     },

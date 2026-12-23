@@ -25,7 +25,7 @@ import { renamedState } from '../../store/rename.ts'
 import { MANAGED, presetTemplate, withSetting } from '../../store/wiring.ts'
 import { sync } from '../sync.ts'
 import { applyUninstall, planUninstall } from '../uninstall.ts'
-import { startingMode } from './ask.ts'
+import { answeredBefore, startingMode, unanswered } from './ask.ts'
 import { applyInit, layerNode } from './init.ts'
 import {
   againManifest,
@@ -299,6 +299,13 @@ test('setting it up again starts the mode question on the mode it had, a first i
   assert.equal(startingMode(['light', 'dark'], 'system', true), undefined)
   assert.equal(startingMode(['system', 'light', 'dark'], 'dark', false, false), 'dark')
   assert.equal(startingMode(['system', 'light', 'dark'], 'system', true, false), 'system')
+})
+
+test('a first init has every question to ask, one run again only the ones left, and a setup from before answers were kept none', () => {
+  const setUp: Installed = { terminals: ['ghostty'], palettes: ['ttheme-project@ttheme/ember'] }
+  assert.deepEqual(unanswered(answeredBefore(undefined), ['claude']), ['terminals', 'mode', 'palettes', 'skills'])
+  assert.deepEqual(unanswered(answeredBefore({ ...setUp, answered: ['terminals', 'mode'] }), []), ['palettes'])
+  assert.deepEqual(unanswered(answeredBefore(setUp), ['claude']), [])
 })
 
 test('Ghostty opens new tabs through the launcher only while they rotate, and never over a command of the user', () => {

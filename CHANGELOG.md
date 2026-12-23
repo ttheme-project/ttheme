@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A first `init` asks its questions again: which terminals to set up, light, dark or system, which palettes to install, and whether your coding agents get the ttheme-palette skill. Since 1.2.129 it asked none of them on a new machine, set up only the terminal it ran in and installed no palette. If that was your first `init`, `ttheme init --prompt` asks them now.
+
 ## 1.2.140
 
 ### ttheme now follows each terminal's current versions! Plus tall pictures in shape and no more notification spam in WezTerm (ง\>ㅂ\<)ง ✧

@@ -15,7 +15,7 @@ import {
   type SkillTarget,
 } from '../../store/agent-skills.ts'
 import type { Host } from '../../store/host.ts'
-import { type Question, QUESTIONS } from '../../store/installed.ts'
+import { type Installed, type Question, QUESTIONS } from '../../store/installed.ts'
 import { homesOf } from '../../store/paths.ts'
 import { CONFIG_SETTINGS } from '../../store/wiring.ts'
 import { tilde } from '../../terminals/common.ts'
@@ -60,6 +60,10 @@ export async function askTerminals(
   )
 }
 
+export function answeredBefore(state: Installed | undefined): readonly Question[] {
+  return state ? (state.answered ?? QUESTIONS) : []
+}
+
 export function unanswered(known: readonly Question[], offeredSkills: readonly SkillTarget[]): Question[] {
   return QUESTIONS.filter(
     (question) => !known.includes(question) && (question !== 'skills' || offeredSkills.length > 0),
@@ -75,7 +79,7 @@ export function tellQuestions(): void {
 
   const agents = agentHomes(homedir(), process.env)
 
-  if (unanswered(state.answered ?? QUESTIONS, skillsOffered(agents, state.skills ?? [])).length > 0) {
+  if (unanswered(answeredBefore(state), skillsOffered(agents, state.skills ?? [])).length > 0) {
     advise([msg.newQuestions()])
   }
 }

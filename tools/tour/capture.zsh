@@ -240,7 +240,7 @@ init_scene() {
   mkdir -p $HOME_DIR
   {
     cat $HERE/shell.zsh
-    print -r -- "npx() { shift; node $ROOT/bin/ttheme.js \"\$@\" --prompt }"
+    print -r -- "npx() { shift; node $ROOT/bin/ttheme.js \"\$@\" }"
   } > $HOME_DIR/.zshrc
   scene init $1 -g '$npx ttheme init' '~Wire which' =init-1 Down Space =init-2 2xDown Space =init-3
 }

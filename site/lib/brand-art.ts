@@ -93,13 +93,26 @@ interface Notch {
   width: number
   height: number
   ground: number
-  mark: number
+  mark?: number
   word: number
   lines: readonly string[]
   line: number
   gap: number
   inset?: number
   radius?: number
+}
+
+function fieldOf(theme: Theme, width: number, height: number, ground: number): string {
+  const apex = ground + (SLOPE * height) / 2
+
+  return `<rect width="${width}" height="${height}" fill="${theme.cursor}"/><path d="M0 0H${ground}L${apex} ${height / 2}L${ground} ${height}H0Z" fill="${theme.background}"/>`
+}
+
+function markIn(theme: Theme, size: number, x: number, y: number): string {
+  const scale = size / GLYPH.height
+  const placed = `translate(${x - (GLYPH.width * scale) / 2} ${y - size / 2}) scale(${scale}) translate(${-GLYPH.x} ${-GLYPH.y})`
+
+  return glyphSvg(inksOf(theme), placed)
 }
 
 export function notchSvg(kit: Raster, theme: Theme, notch: Notch): string {
@@ -117,9 +130,9 @@ export function notchSvg(kit: Raster, theme: Theme, notch: Notch): string {
   const cap = (-WORD_TOP * word) / 1000
   const step = size * 1.4
   const baseline = height / 2 - (cap + gap + (lines.length - 1) * step + size / 4) / 2 + cap
-  const scale = mark / GLYPH.height
-  const markLeft = (ground + depth / 2) / 2 - (GLYPH.width * scale) / 2
   const quiet = mixOk(theme.cursor, theme.background, 0.75)
+
+  const glyph = mark === undefined ? '' : markIn(theme, mark, (ground + depth / 2) / 2, height / 2)
 
   const texts = lines.map((line, index) => {
     const x = left + word * 0.035 - kit.ink(line, kit.family.ui, size, 500, 0).x
@@ -127,7 +140,7 @@ export function notchSvg(kit: Raster, theme: Theme, notch: Notch): string {
     return `<text x="${x}" y="${baseline + gap + index * step}" font-family="${kit.family.ui}" font-size="${size}" font-weight="500" fill="${quiet}">${xml(line)}</text>`
   })
 
-  const body = `<rect width="${width}" height="${height}" fill="${theme.cursor}"/><path d="M0 0H${ground}L${apex} ${height / 2}L${ground} ${height}H0Z" fill="${theme.background}"/>${glyphSvg(inksOf(theme), `translate(${markLeft} ${(height - mark) / 2}) scale(${scale}) translate(${-GLYPH.x} ${-GLYPH.y})`)}${wordmarkSvg(left, baseline, word, theme.background)}${texts.join('')}`
+  const body = `${fieldOf(theme, width, height, ground)}${glyph}${wordmarkSvg(left, baseline, word, theme.background)}${texts.join('')}`
 
   const art = radius
     ? `<defs><clipPath id="edge"><rect width="${width}" height="${height}" rx="${radius}"/></clipPath></defs><g clip-path="url(#edge)">${body}</g>`
@@ -171,4 +184,31 @@ export function xBannerSvg(kit: Raster, theme: Theme): string {
   const line = `<text x="846" y="370" font-family="${kit.family.ui}" font-size="30" font-weight="500" fill="${mixOk(theme.cursor, theme.background, 0.75)}">in your terminal</text>`
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="500" viewBox="0 0 1500 500">${field}${mark}${word}${line}</svg>`
+}
+
+export function gravatarSvg(kit: Raster, theme: Theme): string {
+  return notchSvg(kit, theme, {
+    width: 1280,
+    height: 288,
+    ground: 440,
+    word: 116,
+    lines: [TAGLINE],
+    line: 24,
+    gap: 46,
+  })
+}
+
+export function linkSvg(kit: Raster, theme: Theme, name: string): string {
+  const width = 1280
+  const height = 720
+  const ground = 300
+  const apex = ground + (SLOPE * height) / 2
+  const room = width - apex
+  const size = kit.fit(name, kit.family.display, 900, room - 96, 150)
+  const ink = kit.ink(name, kit.family.display, size, 900, 0)
+  const x = apex + (room - ink.width) / 2 - ink.x - 16
+  const mark = markIn(theme, 210, (ground + (apex - ground) / 2) / 2, height / 2)
+  const text = `<text x="${x}" y="${height / 2 + size * 0.36}" font-family="${kit.family.display}" font-size="${size}" font-weight="900" fill="${theme.background}">${xml(name)}</text>`
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${fieldOf(theme, width, height, ground)}${mark}${text}</svg>`
 }

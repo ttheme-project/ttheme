@@ -10,12 +10,17 @@ metadata:
 The built-in palettes live in their own repository, ttheme-project/marketplace. Clone it beside the ttheme checkout (`gh repo clone ttheme-project/marketplace ../marketplace`) and make them with the steps in `skills/ttheme-palette/SKILL.md`, run from the ttheme checkout, with these changes:
 
 - Step 0: run the CLI from the ttheme checkout, `bun src/bin.ts palette measure`, `consensus` and `make --in ../marketplace`, never an installed ttheme.
-- Step 3: decide the picture yourself, as every other step, and report to the owner afterwards as step 8 says.
-- Step 7: name the work with `--work <work>`; `--work-name` and `--work-native` are refused for the built-in marketplace. A work or a character aninames' authority (`authority/works/<work>.toml` in aninames) lacks is not refused: `make` writes the palette, and its shelf shows the work's id until the authority holds it. Nothing is written to aninames from here; a record for the authority comes through an aninames issue. `make` notes a work or a character that neither the authority nor aninames' index holds: read the notes for a misspelled id before writing. A `replaces` on a shipped palette is expected when you change that palette.
+- Step 3: decide the picture yourself, as every other step, and report to the owner afterwards as step 8 says. Where the picture is lit, small or not from an official page, find a second official one and measure the same part in both: ship the color only where their hues agree within about 10 degrees, and take the flatter picture's where the lit one is off. A character with no such picture waits: add it to the marketplace's issue "Characters waiting for an official design" with what was looked at.
+- Step 7: name the work with `--work <work>`; `--work-name` and `--work-native` are refused for the built-in marketplace. The list ttheme reads (`names.ttheme.dev/authority.json`) holds what people wrote in aninames' authority and every other lead of those works, so a lead needs no record. A work it lacks is not refused: `make` writes the palette, and its shelf shows the work's id until the authority holds it. A character it lacks has no tag for find to search. Nothing is written to aninames from here; a record (`authority/works/<work>.toml`) comes through an aninames issue, for such a work or character, or for a tag another image site spells otherwise. `make` notes a work or a character that neither the authority nor aninames' index holds: read the notes for a misspelled id before writing. A `replaces` on a shipped palette is expected when you change that palette.
 
 ## The work and its cast
 
 A work and its cast exist wherever aninames' index holds them, not only in the authority. `bun tools/palette/cast.ts <work-slug>` lists its works and its cast with their danbooru tags and which are leads (`*`): take the work's slug and each character's id from it (the tag without a qualifier, hyphens for underscores). When danbooru turns requests away, the index's tags stand, as step 2 says.
+
+## Checking a batch
+
+- Look at each palette beside its picture, in both modes.
+- Green and yellow are the pair that comes out alike: where ansi2 and ansi3 read as one color, move a yellow anchor from `ansi3` to `ansi11` or drop it.
 
 ## What the build refuses
 

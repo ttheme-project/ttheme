@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-### A first init asks its questions again! It sets up the terminals you tick and installs the palettes you pick ヽ(>∀<☆)ノ
+## 1.2.141
+
+### A first init asks its questions again! It sets up the terminals you tick and installs the palettes you pick ヽ(\>∀\<☆)ノ
 
 On a new machine `init` had asked nothing since 1.2.130 and went straight to a plan without a palette in it. In this release:
 

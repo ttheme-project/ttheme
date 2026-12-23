@@ -2,6 +2,7 @@ import { cachedSource } from '@kecan0406/aninames'
 import {
   anilistCharacter,
   bangumiCharacter,
+  characterPicture,
   keyArtOf,
   type Keys,
   liveCharacterFile,
@@ -36,11 +37,22 @@ export const LIVE: Reach = { tries: 1, timeout: 3000, agent: AGENT }
 
 const BUILD: Reach = { tries: 3, timeout: 5000, agent: AGENT }
 
+const ONCE: Reach = { ...BUILD, tries: 1 }
+
+const MOST_UNANSWERED = 24
+
+const KEPT_MS = 30 * 24 * 60 * 60 * 1000
+
 const INDEX_MS = 15_000
 
 const AT_ONCE = 6
 
 const MOST_UNSETTLED = 0.1
+
+interface KeptPicture {
+  file: string
+  at: number
+}
 
 export interface RecordedCharacter extends Character {
   anilist?: number
@@ -201,14 +213,52 @@ async function coverOfTag(index: Index, tag: string): Promise<string | null> {
   return subject ? (await liveCover(subject, BUILD, 'common')).value : null
 }
 
-async function slotOf(index: Index, character: RecordedCharacter, pictures: ReadonlyMap<number, string>) {
+export class BangumiPictures {
+  readonly #kept: Map<number, KeptPicture>
+  readonly #ask: (id: number) => Promise<{ value: string | null; settled: boolean }>
+  #unanswered = 0
+
+  constructor(kept: Record<string, KeptPicture> = {}, ask = (id: number) => liveCharacterFile(id, ONCE)) {
+    this.#kept = new Map(Object.entries(kept).map(([id, picture]) => [Number(id), picture]))
+    this.#ask = ask
+  }
+
+  async of(id: number, now = Date.now()): Promise<string | null> {
+    const kept = this.#kept.get(id)
+
+    if (kept && now - kept.at < KEPT_MS) return kept.file
+
+    if (this.#unanswered < MOST_UNANSWERED) {
+      const { value, settled } = await this.#ask(id)
+
+      if (value) this.#kept.set(id, { file: value, at: now })
+      else if (settled) this.#kept.delete(id)
+      else this.#unanswered += 1
+
+      if (settled) return value
+    }
+
+    return kept?.file ?? characterPicture(id)
+  }
+
+  kept(): Record<string, KeptPicture> {
+    return Object.fromEntries(this.#kept)
+  }
+}
+
+async function slotOf(
+  index: Index,
+  character: RecordedCharacter,
+  pictures: ReadonlyMap<number, string>,
+  bangumiPictures: BangumiPictures,
+) {
   if (character.picture) return character.picture
   const held = character.anilist ? pictures.get(character.anilist) : undefined
 
   if (held) return held
 
   if (character.bangumi) {
-    const file = (await liveCharacterFile(character.bangumi, BUILD)).value
+    const file = await bangumiPictures.of(character.bangumi)
 
     if (file) return file
   }
@@ -218,7 +268,7 @@ async function slotOf(index: Index, character: RecordedCharacter, pictures: Read
 
   if (!member) return coverOfTag(index, character.danbooru)
   const bangumi = bangumiCharacter(member)
-  const file = bangumi ? (await liveCharacterFile(bangumi, BUILD)).value : null
+  const file = bangumi ? await bangumiPictures.of(bangumi) : null
 
   if (file) return file
   const anilist = anilistCharacter(member)
@@ -231,13 +281,14 @@ async function artOf(
   work: Recorded,
   keys: Keys,
   pictures: ReadonlyMap<number, string>,
+  bangumiPictures: BangumiPictures,
 ): Promise<{ art: WorkArt; settled: boolean }> {
   const members = await membersIn(index, work)
   const key = await keyArtOf([work.art ?? {}, picksOf(members)], keys, BUILD)
   const cast: WorkArt['cast'] = {}
 
   await eachOf(work.characters, async (character) => {
-    const picture = await slotOf(index, character, pictures)
+    const picture = await slotOf(index, character, pictures, bangumiPictures)
 
     if (picture) cast[character.id] = picture
   })
@@ -245,7 +296,12 @@ async function artOf(
   return { art: { art: key.value, cast }, settled: key.settled }
 }
 
-export async function fetchArt(works: readonly Recorded[], keys: Keys, warn: (message: string) => void): Promise<Art> {
+export async function fetchArt(
+  works: readonly Recorded[],
+  keys: Keys,
+  warn: (message: string) => void,
+  bangumiPictures = new BangumiPictures(),
+): Promise<Art> {
   const index = theIndex()
 
   if (!keys.tmdb) warn('no key art from TMDB — TMDB_TOKEN is not set')
@@ -263,7 +319,7 @@ export async function fetchArt(works: readonly Recorded[], keys: Keys, warn: (me
   const unsettled: string[] = []
 
   await eachOf(works, async (work) => {
-    const found = await artOf(index, work, keys, pictures)
+    const found = await artOf(index, work, keys, pictures, bangumiPictures)
 
     art[work.id] = found.art
 

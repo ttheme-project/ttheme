@@ -540,11 +540,13 @@ export async function snapshot(fresh: boolean): Promise<void> {
     ...(process.env.BANGUMI_TOKEN ? { bangumi: process.env.BANGUMI_TOKEN } : {}),
   }
 
-  await fetched(ART_FILE, 'key art', () => fetchArt(works, keys, say), {}, fresh)
-  await fetched(CAST_FILE, 'casts', () => fetchCasts(castWorks(works), say), {}, fresh)
-  await fetched(PEOPLE_FILE, 'people', () => fetchPeople(works), {}, fresh)
-  await fetched(PLACES_FILE, 'places', () => fetchPlaces(works), {}, fresh)
-  await fetched(LINEAGES_FILE, 'lineages', () => fetchLineages(works), {}, fresh)
+  await Promise.all([
+    fetched(ART_FILE, 'key art', () => fetchArt(works, keys, say), {}, fresh),
+    fetched(CAST_FILE, 'casts', () => fetchCasts(castWorks(works), say), {}, fresh),
+    fetched(PEOPLE_FILE, 'people', () => fetchPeople(works), {}, fresh),
+    fetched(PLACES_FILE, 'places', () => fetchPlaces(works), {}, fresh),
+    fetched(LINEAGES_FILE, 'lineages', () => fetchLineages(works), {}, fresh),
+  ])
 }
 
 async function prerender(bundle: string): Promise<Record<string, { path: string; contentType: string }>> {

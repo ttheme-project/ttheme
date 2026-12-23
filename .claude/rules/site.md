@@ -20,6 +20,7 @@ paths:
 - Every page's title and description come from `lib/titles.ts`.
 - The server bundle reads no file at run time: wasm and fonts go in through the macros in `lib/embed.ts`.
 - Only the name lookup (`NAMES_PATH`), a work's cast search (`castPath`) and the page of a work no marketplace has a palette of ask outside at run time through `lib/lookup.ts`; a share link's credits (`lib/credits.ts`) and its card's picture (`lib/shot-card.ts`) ask the boorus through `src/pictures/booru-net.ts`.
+- The build reads the name index through `theIndex()` (`lib/art-source.ts`) alone, which keeps what it reads in `node_modules/.cache`, a folder Vercel carries from one build to the next: GitHub Pages refuses an address (429) that asks for some thousands of files within minutes, and a refused build fails.
 - A share link's card is the screenshot `src/core/shot.ts` draws, the one `ttheme share` copies, with its picture drawn as `ttheme add` would and only when the post passes `add`'s rating and block filters; a card whose picture could not be fetched is cached for a minute.
 
 ## CSS and markup

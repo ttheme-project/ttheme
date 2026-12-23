@@ -672,10 +672,16 @@ async function output(): Promise<void> {
         { handle: 'filesystem' },
         { src: '/(.*)', dest: '/render' },
         { handle: 'hit' },
-        { src: '^/(?:index)?$', headers: { vary: 'Accept', link: pageLinks('/') }, continue: true },
+        { src: '^/(?:index)?$', headers: { link: pageLinks('/') }, continue: true },
         {
           src: '^/((?!assets/|index$|render$)(?!.*\\.json$).+)$',
-          headers: { vary: 'Accept', link: pageLinks('/$1') },
+          headers: { link: pageLinks('/$1') },
+          continue: true,
+        },
+        {
+          src: '^/(?!assets/|render$)(?!.*\\.json$).*$',
+          missing: [{ type: 'header', key: 'sec-purpose' }],
+          headers: { vary: 'Accept' },
           continue: true,
         },
       ],

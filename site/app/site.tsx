@@ -320,6 +320,12 @@ function workTrail({ id, name }: Upper, { above }: Lineage) {
   ]
 }
 
+function ahead(request: Request, response: Response): Response {
+  if (request.headers.has('sec-purpose')) response.headers.delete('vary')
+
+  return response
+}
+
 async function foundWork(id: string): Promise<Response> {
   let looked: Awaited<ReturnType<typeof foundPage>>
 
@@ -409,7 +415,7 @@ export const site = new Elysia({ name: 'site' })
   .wrap(
     (handle) =>
       async (request, ...rest) =>
-        copies.answer(request) ?? copies.orLost(request, await handle(request, ...rest)),
+        ahead(request, copies.answer(request) ?? copies.orLost(request, await handle(request, ...rest))),
   )
   .macro({
     fixed: {

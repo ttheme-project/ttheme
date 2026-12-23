@@ -1,8 +1,9 @@
 import { LABEL, SHOW_EVENT, type Shown } from '@/lib/wear'
+import { BRIM, STUB } from './dock'
 import { reducedMotion } from './dom'
 import { slot } from './settling'
 
-const STRETCH: KeyframeEffectOptions = { duration: 220, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }
+const STRETCH: KeyframeEffectOptions = { duration: 240, easing: 'cubic-bezier(0.4, 0.1, 0.2, 1)' }
 
 const SWEEP: KeyframeEffectOptions = { duration: 460, easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)' }
 
@@ -12,6 +13,7 @@ interface Widths {
   open: boolean
   all: number
   worn: number
+  lean: number
 }
 
 let was: Widths | null = null
@@ -30,14 +32,27 @@ function widthsOf(): Widths {
     open: part('[data-search-box][data-expanded]') !== null,
     all: tools?.width ?? 0,
     worn: worn ? worn.width - worn.height : 0,
+    lean: worn?.height ?? 0,
   }
 }
 
-function widen(element: Element | null, from: number, to: number, lean = '0px') {
+function widen(element: Element | null, from: number, to: number) {
   if (!element || Math.abs(from - to) < 0.5) return
-  const frame = (width: number) => ({ width: `calc(${width}px + ${lean})`, flexGrow: 0, flexShrink: 0 })
+  const frame = (width: number) => ({ width: `${width}px`, flexGrow: 0, flexShrink: 0 })
 
   moves.push(element.animate([frame(from), frame(to)], STRETCH))
+}
+
+function fill(from: number, to: number) {
+  const wedge = document.querySelector('[data-dock-wedge]')
+
+  const corner = (foot: number) => {
+    const reach = Math.max(0, foot - STUB + BRIM)
+
+    return `polygon(0 0, ${reach}px 0, 0 ${reach}px)`
+  }
+
+  if (wedge) moves.push(wedge.animate({ clipPath: [corner(from), corner(to)] }, STRETCH))
 }
 
 function settle(tools: HTMLElement | null) {
@@ -63,9 +78,13 @@ function move() {
   if (!from || reducedMotion()) return
   const to = widthsOf()
 
-  widen(part('[data-tool="worn"]'), from.worn, to.worn, 'var(--tab)')
+  widen(part('[data-tool="worn"]'), from.worn + to.lean, to.worn + to.lean)
 
-  if (from.open !== to.open) widen(tools, from.all, to.all)
+  if (from.open !== to.open) {
+    widen(tools, from.all, to.all)
+    fill(from.worn, to.worn)
+  }
+
   const field = to.open && !from.open ? part('[data-search-field]') : null
 
   const seen = Math.abs(from.all - to.all) < 1 ? 1 : 0

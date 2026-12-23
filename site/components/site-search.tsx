@@ -408,6 +408,7 @@ export function SiteSearch() {
           anchor={SEARCH_BOX}
           label="search works and palettes"
         >
+          <i aria-hidden="true" data-dock-wedge />
           <ScrollArea corners="top" data-dock-body class="flex-1">
             <ComboboxList
               id={SEARCH_LIST}

@@ -217,6 +217,7 @@
 @property --grown { syntax: '<number>'; inherits: true; initial-value: 1; }
 @property --lit { syntax: '<number>'; inherits: true; initial-value: 1; }
 @property --run { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --sole { syntax: '<length>'; inherits: true; initial-value: 0px; }
 @property --wipe { syntax: '<number>'; inherits: true; initial-value: 1; }
 
 :root {
@@ -881,12 +882,26 @@ nav-notch[data-live][data-rest] > [data-nav-tick] {
   clip-path: var(--tail);
 }
 
+[data-search-open] {
+  --sole: calc(var(--lift) * var(--barred));
+  transition: --sole var(--seat-time) cubic-bezier(0.4, 0.1, 0.2, 1);
+}
+
 [data-tool='worn'] {
   flex: 0 1 auto;
   align-self: flex-end;
-  min-width: calc(var(--stub) + var(--tab));
-  translate: calc(var(--lift) * (1 - var(--barred))) calc(var(--lift) * (var(--barred) - 1));
-  transition: translate var(--seat-time) cubic-bezier(0.2, 0.8, 0.2, 1);
+  height: calc(var(--tab) + var(--lift));
+  min-width: calc(var(--stub) + var(--tab) + var(--lift));
+}
+
+[data-tool='worn'],
+[data-tool='worn'] > [data-tool-paint] {
+  --lean: polygon(
+    calc(var(--lift) - var(--sole) + var(--far)) calc(var(--tab) + var(--sole) - var(--in)),
+    calc(var(--tab) + var(--lift) + var(--near)) var(--in),
+    calc(100% - var(--far)) var(--in),
+    calc(100% - var(--tab) - var(--sole) - var(--near)) calc(var(--tab) + var(--sole) - var(--in))
+  );
 }
 
 [data-tool='worn'] > [data-tool-paint] {
@@ -895,9 +910,10 @@ nav-notch[data-live][data-rest] > [data-nav-tick] {
 }
 
 [data-tool='find'] {
+  --sole: 0px;
   flex: 1 0 auto;
   width: calc(var(--find) + var(--tab));
-  margin-left: calc(var(--lap) - var(--tab) + var(--lift));
+  margin-left: calc(var(--lap) - var(--tab));
 }
 
 [data-tool='mode'] {
@@ -918,11 +934,14 @@ nav-notch[data-live][data-rest] > [data-nav-tick] {
   --mark0: var(--bg);
   --mark1: color-mix(in oklab, var(--bg) 52%, var(--cu));
   --mark2: var(--bg);
+  --sole: 0px;
+  --inset: 12px;
   display: flex;
   align-items: center;
   height: 100%;
   padding-right: calc(var(--tab) * 0.5 + 13px);
-  padding-left: calc(var(--tab) * 0.5 + 12px);
+  padding-bottom: var(--lift);
+  padding-left: calc(var(--tab) * 0.5 + var(--lift) + var(--inset));
   background: color-mix(in oklab, var(--cu), var(--fg) var(--hovered));
   color: var(--bg);
   transition: background-color 0.15s ease;
@@ -1002,7 +1021,7 @@ nav-notch[data-live][data-rest] > [data-nav-tick] {
 
 [data-face-name],
 [data-find-hint] {
-  transition: opacity 0.14s ease;
+  transition: opacity 0.09s ease;
 }
 
 [data-tools]:has([data-search-box][data-expanded]) {
@@ -1015,7 +1034,7 @@ nav-notch[data-live][data-rest] > [data-nav-tick] {
 
 [data-search-box][data-expanded] [data-tool='worn'] {
   flex: none;
-  width: calc(var(--stub) + var(--tab));
+  width: calc(var(--stub) + var(--tab) + var(--lift));
 }
 
 [data-search-box][data-expanded] :is([data-face-name], [data-find-hint]) {
@@ -1079,12 +1098,12 @@ nav-notch[data-live][data-rest] > [data-nav-tick] {
   }
 
   [data-face] {
+    --inset: 7px;
     padding-right: calc(var(--tab) * 0.5 + 7px);
-    padding-left: calc(var(--tab) * 0.5 + 7px);
   }
 
   [data-search-box][data-expanded] [data-face] {
-    padding-left: calc(var(--tab) * 0.5 + 11px);
+    --inset: 11px;
   }
 
   [data-search-box]:not([data-expanded]) [data-face] > [data-slot='mark'] {
@@ -1184,6 +1203,19 @@ nav-notch[data-live][data-rest] > [data-nav-tick] {
   [data-slot='popover'][data-dock='start'] {
     width: min(564px, 100vw - 16px);
   }
+}
+
+[data-dock-wedge] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--cu);
+  clip-path: polygon(0 0, 0 0, 0 0);
+  pointer-events: none;
+}
+
+[data-dock][data-whole] > [data-dock-wedge] {
+  display: none;
 }
 
 [data-slot='popover'][data-dock][data-whole] {
@@ -1303,8 +1335,8 @@ nav-notch:is([data-settling], [data-settling] *, [data-settling-self]) {
   transition-property: --filled, --run !important;
 }
 
-[data-tool='worn']:is([data-settling], [data-settling] *, [data-settling-self]) {
-  transition-property: translate !important;
+[data-search-open]:is([data-settling], [data-settling] *, [data-settling-self]) {
+  transition-property: --sole !important;
 }
 
 [data-slot='popover'][data-dock][data-swap][data-starting-style] {
@@ -1379,6 +1411,10 @@ nav-notch:is([data-settling], [data-settling] *, [data-settling-self]) {
   [data-nav-tick],
   [data-tool='mode']:focus-visible {
     background: Highlight;
+  }
+
+  [data-dock-wedge] {
+    display: none;
   }
 }
 
@@ -1914,12 +1950,12 @@ lead-showcase > [data-site-header] {
 
   lead-showcase > [data-site-header] [data-face] {
     --wipe: var(--barred);
-    --passed: calc(clamp(0, var(--wipe) * 100 - 28, 1) * 100%);
+    --passed: calc(clamp(0, var(--wipe) * 100 - 58, 1) * 100%);
     --mark0: color-mix(in oklab, var(--bg) var(--passed), var(--cu));
     --mark1: color-mix(in oklab, var(--mark0) 52%, color-mix(in oklab, var(--cu) var(--passed), var(--bg)));
     --mark2: var(--mark0);
     background: linear-gradient(
-      135deg,
+      to top,
       color-mix(in oklab, var(--cu), var(--fg) var(--hovered)) calc(var(--wipe) * 100%),
       color-mix(in oklab, var(--bg), var(--fg) var(--hovered)) 0
     );
@@ -1933,7 +1969,7 @@ lead-showcase > [data-site-header] {
   }
 
   lead-showcase > [data-site-header] [data-face-name] {
-    background-image: linear-gradient(135deg, var(--bg) calc(var(--wipe) * (100% + 73px) - 46px), var(--cu) 0);
+    background-image: linear-gradient(to top, var(--bg) calc(var(--wipe) * (var(--tab) + var(--lift)) - 15px), var(--cu) 0);
     background-clip: text;
     color: transparent;
   }

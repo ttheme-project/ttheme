@@ -2,15 +2,15 @@ import { NAV_ANCHOR } from '@/components/site-menus'
 
 const LINE = 2
 
-const BRIM = LINE + 2
+export const BRIM = LINE + 2
 
 const TURN = 12
 
 const LEAD = 10
 
-const STUB = 44
+export const STUB = 44
 
-const LEAN = 36
+const LEAN = 43
 
 const STRETCH = 48
 

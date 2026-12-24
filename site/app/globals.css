@@ -1926,6 +1926,7 @@ body,
   [data-slot='tab-mark'],
   [data-slot='tab-mouth'],
   [data-slot='picker-thumb'],
+  [data-slot='palette-dots'] > i,
   [data-slot='gate-cells'] {
     forced-color-adjust: none;
   }
@@ -4125,7 +4126,23 @@ scroll-bar[data-orientation='horizontal'] > [data-slot='scroll-ticks'] {
 }
 
 [data-melt] {
-  mask-image: linear-gradient(to bottom, #000 52%, rgb(0 0 0 / 82%) 64%, rgb(0 0 0 / 58%) 74%, rgb(0 0 0 / 33%) 83%, rgb(0 0 0 / 16%) 90%, rgb(0 0 0 / 5%) 96%, transparent);
+  mask-image: linear-gradient(to bottom, #000 72%, rgb(0 0 0 / 82%) 79%, rgb(0 0 0 / 58%) 85%, rgb(0 0 0 / 33%) 90%, rgb(0 0 0 / 16%) 94%, rgb(0 0 0 / 5%) 98%, transparent);
+}
+
+[data-size='feature'] > [data-melt] {
+  mask-image: linear-gradient(to bottom, #000 62%, rgb(0 0 0 / 82%) 71%, rgb(0 0 0 / 58%) 79%, rgb(0 0 0 / 33%) 86%, rgb(0 0 0 / 16%) 92%, rgb(0 0 0 / 5%) 97%, transparent);
+}
+
+[data-next] {
+  mask-image: linear-gradient(to bottom, #000 20%, rgb(0 0 0 / 40%) 60%, rgb(0 0 0 / 14%));
+  opacity: 0.55;
+  transition: opacity 0.2s ease;
+}
+
+@media (hover: hover) {
+  [data-every] > :hover > [data-next] {
+    opacity: 0.7;
+  }
 }
 
 [data-slot='stripes'] {
@@ -5126,6 +5143,25 @@ feature-tour:not([data-playing]) [data-tour-icon='pause'] {
   object-position: 50% 12%;
 }
 
+[data-slot='palette-face'][data-size='row'] {
+  flex: none;
+  width: calc(var(--spacing) * 5.5);
+  height: calc(var(--spacing) * 5.5);
+  margin: calc(var(--spacing) * 0.25);
+  background: linear-gradient(135deg, var(--mark1) 0 30%, var(--mark0) 0 70%, color-mix(in oklab, var(--mark2) 30%, var(--bg)) 0);
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 3.5px var(--mark0);
+}
+
+[data-slot='palette-dots'] > i {
+  flex: none;
+  width: calc(var(--spacing) * 1.75);
+  height: calc(var(--spacing) * 1.75);
+  border-radius: 50%;
+  background: var(--mark0);
+}
+
 @supports (anchor-name: --search-pill) {
   [data-search-list]:not([data-sliding]) [data-search-pill][data-highlighted] {
     anchor-name: --search-pill;
@@ -5323,8 +5359,8 @@ work-opening {
   [data-slot='work-hero'] {
     left: calc(max(20px, (100% - 1600px) / 2) + var(--rail));
     mask-image:
-      linear-gradient(to right, transparent, rgb(0 0 0 / 14%) 5%, rgb(0 0 0 / 72%) 16%, #000 24%),
-      linear-gradient(to bottom, #000 52%, rgb(0 0 0 / 60%) 72%, rgb(0 0 0 / 18%) 89%, transparent);
+      linear-gradient(to right, transparent, rgb(0 0 0 / 30%) 3%, rgb(0 0 0 / 84%) 9%, #000 14%),
+      linear-gradient(to bottom, #000 72%, rgb(0 0 0 / 55%) 84%, transparent 97%);
     mask-composite: intersect;
   }
 

@@ -41,7 +41,7 @@ import { marketplaces } from '@/lib/marketplaces'
 import { menuCovers, menuPlaces, menuWork, releaseUrl } from '@/lib/menu'
 import { CAST_FILE, type CastAnswer, MOST_ASKED, NAMES_PATH, type NamesAnswer } from '@/lib/names'
 import { SEARCH_PATH, type SearchIndex } from '@/lib/search'
-import { frameOf, searchPalettes } from '@/lib/search-data'
+import { dotsOf, frameOf, searchPalettes } from '@/lib/search-data'
 import { AGENT_SEARCH_PATH, article, crumbs, LLMS_PATH, ROBOTS, siteGraph, sitemapXml } from '@/lib/seo'
 import { readShared, type Shared } from '@/lib/share'
 import { shotCard } from '@/lib/shot-card'
@@ -174,7 +174,7 @@ const listings = shelvesOf(themes, marketplaces, known)
 
 const works = workPages(everyTheme, listings)
 
-const entries = workEntries(everyTheme, artFor, placesFoundFor)
+const entries = workEntries(everyTheme, artFor, placesFoundFor, dotsOf)
 
 const heldCategories = CATEGORIES.filter((category) =>
   entries.some((entry) => categoriesFrom(entry.places).includes(category.slug)),

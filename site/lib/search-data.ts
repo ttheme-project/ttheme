@@ -1,6 +1,7 @@
 import { avatarOf, type KeyArt, pictureOf } from '@/lib/art'
 import { commons } from '@/lib/builtin'
 import { artFor } from '@/lib/key-art'
+import { markColors } from '@/lib/marks'
 import { lookOf, type SearchPalette } from '@/lib/search'
 import type { Theme } from '@/lib/themes'
 import { leadOf, type WorkShelf } from '@/lib/works'
@@ -69,7 +70,7 @@ export function searchPalette(theme: Theme): SearchPalette {
   }
 }
 
-export function searchPalettes(shelf: WorkShelf): SearchPalette[] {
+function castOrder(shelf: WorkShelf): Theme[] {
   const cast = casts.get(shelf.work?.id ?? '') ?? []
   const lead = leadOf(shelf)
 
@@ -79,5 +80,13 @@ export function searchPalettes(shelf: WorkShelf): SearchPalette[] {
     return theme === lead ? -1 : at < 0 ? cast.length : at
   }
 
-  return shelf.themes.toSorted((a, b) => place(a) - place(b)).map(searchPalette)
+  return shelf.themes.toSorted((a, b) => place(a) - place(b))
+}
+
+export function searchPalettes(shelf: WorkShelf): SearchPalette[] {
+  return castOrder(shelf).map(searchPalette)
+}
+
+export function dotsOf(shelf: WorkShelf): string[] {
+  return castOrder(shelf).map((theme) => markColors(theme)[1] ?? '')
 }

@@ -197,19 +197,20 @@ const gaps = readGaps()
 const line = await pending()
 const journey: Journey = { id: 'walk', about: 'a random walk', run: async () => {} }
 
-function judged(term: Term, facts: Facts, at: number, off: boolean): Failure | undefined {
+function judged(term: Term, facts: Facts, at: number, off: readonly string[]): Failure | undefined {
   const fact = (key: string) => facts[`walk.s${at}.${key}`] ?? '-'
   const issue = fact('issue')
   const colors = fact('colors')
   const picture = fact('picture')
-  const lenient = off && explained(gaps, term, 'off.here.issue', []) !== undefined
+  const wears = fact('wears')
+  const lenient = wears === 'none' && off.some((id) => explained(gaps, term, id, []) !== undefined)
 
   if (issue.includes('echo')) {
     return { at, kind: 'echo', detail: 'an escape sequence reached the screen as text' }
   }
 
   if (issue.includes('wears') && !lenient) {
-    return { at, kind: 'wears', detail: `the tab shows ${colors}, the shell believes ${fact('wears')}` }
+    return { at, kind: 'wears', detail: `the tab shows ${colors}, the shell believes ${wears}` }
   }
 
   if (CAPABILITIES.pictures(term) && !colors.includes(':') && !lenient) {
@@ -246,21 +247,40 @@ async function walked(fixture: Fixture, steps: readonly Step[], seed: number): P
 
   const p: Probe = probe(app, fixture, journey, facts, extra, recorder)
   const tabs: Tab[] = []
+  const born = new Set<Tab>()
   let off = false
+
+  const excuses = () => (off ? ['off.here.issue', ...(born.has(app.front as Tab) ? ['off.new.issue'] : [])] : [])
 
   try {
     for (const [at, step] of steps.entries()) {
       try {
         switch (step.do) {
-          case 'open':
-            tabs.push(await p.open())
+          case 'open': {
+            const tab = await p.open()
+            tabs.push(tab)
+
+            if (off) {
+              born.add(tab)
+            }
+
             break
+          }
+
           case 'focus':
             await p.focus(tabs[step.tab] as Tab)
             break
           case 'type':
             await p.type(app.front as Tab, step.line)
-            off = step.line === 'ttheme off' ? true : step.line === 'ttheme on' ? false : off
+
+            if (step.line === 'ttheme off') {
+              off = true
+              born.delete(app.front as Tab)
+            } else if (/^ttheme (on$|default )/.test(step.line)) {
+              off = false
+              born.clear()
+            }
+
             break
           case 'pin':
             p.pin('work', step.palette)
@@ -290,12 +310,12 @@ async function walked(fixture: Fixture, steps: readonly Step[], seed: number): P
         return { at, kind: 'stopped', detail: `a job stopped on a tab's terminal: ${stopped.join(', ')}` }
       }
 
-      let failure = judged(fixture.term, facts, at, off)
+      let failure = judged(fixture.term, facts, at, excuses())
 
       if (failure?.kind === 'picture') {
         await Bun.sleep(PICTURE_LATE_MS)
         await p.look(`s${at}`, { want: '-' })
-        failure = judged(fixture.term, facts, at, off)
+        failure = judged(fixture.term, facts, at, excuses())
       }
 
       if (failure) {

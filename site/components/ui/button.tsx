@@ -18,14 +18,17 @@ const buttonVariants = cva(
           'bg-muted text-soft-foreground hover:bg-secondary hover:text-foreground aria-expanded:bg-secondary aria-expanded:text-foreground data-popup-open:bg-secondary data-popup-open:text-foreground',
         ghost:
           'text-soft-foreground hover:bg-muted hover:text-foreground aria-expanded:bg-muted data-popup-open:bg-muted data-pressed:bg-accent data-pressed:text-primary data-pressed:inset-ring data-pressed:inset-ring-primary/45 aria-[current=page]:bg-accent aria-[current=page]:text-primary aria-[current=page]:inset-ring aria-[current=page]:inset-ring-primary/45',
+        plain: 'text-soft-foreground hover:text-foreground',
         scene: 'text-(--fg)/65 hover:bg-(--fg)/12 hover:text-(--fg)',
         lead: 'bg-primary text-primary-foreground shadow-glow transition-[translate,box-shadow] duration-150 hover:-translate-y-px active:translate-y-0 active:scale-100 active:shadow-sm lead-stacked:bg-background lead-stacked:text-foreground lead-stacked:shadow-md lead-stacked:hover:shadow-lg',
       },
       size: {
         default: 'h-9 px-4.5',
         md: 'h-10 px-4.5',
+        lg: 'h-11 px-4.5',
         xl: 'h-12.5 px-5.5 text-base',
         sm: 'h-7.5 px-3',
+        bare: 'h-7.5',
         xs: 'h-7 gap-1.5 px-2.5 text-xs',
         chip: "h-6.5 gap-1.5 px-2.5 text-xs font-medium [&_svg:not([class*='size-'])]:size-3.5",
         icon: 'size-9',

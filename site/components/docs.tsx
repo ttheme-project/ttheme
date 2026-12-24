@@ -1,3 +1,4 @@
+import { escapeHtml } from '@kitajs/html'
 import { Copy, Link } from 'lucide'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { type Command, COMMANDS, sectionId, sectionTitle } from '@/lib/commands'
@@ -13,17 +14,19 @@ import { HeadingAnchor } from './heading-anchor'
 import { PageHead } from './page-head'
 import { SupportTables } from './support-table'
 
+const ARGUMENT = /(<[^>]+>|\[[^\]]+\])/
+
 function sectionsOf(page: DocPage): DocPage['toc'] {
   return page.toc.filter((heading) => heading.depth === 2)
 }
 
 function TakeAway({ path, markdown }: { path: string; markdown: string }) {
   return (
-    <div data-take-away class="flex flex-wrap gap-1.5">
-      <CopyButton text={markdown} icon={Copy}>
+    <div data-take-away class="flex flex-wrap gap-x-5">
+      <CopyButton look="plain" text={markdown} icon={Copy}>
         Copy Page as Markdown
       </CopyButton>
-      <CopyButton text={`${ORIGIN}${markdownPath(path)}`} icon={Link}>
+      <CopyButton look="plain" text={`${ORIGIN}${markdownPath(path)}`} icon={Link}>
         <span>
           Copy Link as <span translate="no">.md</span>
         </span>
@@ -66,6 +69,29 @@ function Rows({ rows }: { rows: [string, string][] }) {
   )
 }
 
+function Usage({ text }: { text: string }) {
+  const [verb = '', ...parts] = text.split(ARGUMENT)
+  const space = verb.indexOf(' ')
+
+  return (
+    <code>
+      <span data-t="cmd" safe>
+        {verb.slice(0, space)}
+      </span>
+      {escapeHtml(verb.slice(space))}
+      {parts.map((part, at) =>
+        at % 2 === 0 ? (
+          <span data-t="arg" safe>
+            {part}
+          </span>
+        ) : (
+          escapeHtml(part)
+        ),
+      )}
+    </code>
+  )
+}
+
 function CommandEntry({ command }: { command: Command }) {
   const safeAbout = renderInline(command.about)
   const guide = guideOf(command.name)
@@ -81,7 +107,7 @@ function CommandEntry({ command }: { command: Command }) {
       </h3>
       <ScrollArea axis="x">
         <pre data-slot="usage" tabindex="0" translate="no">
-          <code safe>{command.usage}</code>
+          <Usage text={command.usage} />
         </pre>
       </ScrollArea>
       <p>{safeAbout}</p>

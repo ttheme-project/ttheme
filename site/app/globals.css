@@ -6387,7 +6387,8 @@ work-opening {
   color: var(--a6);
 }
 
-:is([data-doc-body], [data-highlight]) [data-t='str'] {
+:is([data-doc-body], [data-highlight]) [data-t='str'],
+[data-slot='usage'] [data-t='arg'] {
   color: var(--a3);
 }
 
@@ -6790,6 +6791,15 @@ work-opening {
   color: var(--primary);
 }
 
+[data-slot='featured'] a > span:first-child {
+  justify-items: start;
+}
+
+[data-slot='featured'] a > span:first-child > svg {
+  width: calc(var(--spacing) * 6);
+  height: calc(var(--spacing) * 6);
+}
+
 [data-slot='featured'] a > span:last-child {
   display: grid;
   gap: calc(var(--spacing) * 0.5);
@@ -7027,7 +7037,7 @@ work-opening {
     grid-row: 1 / span 3;
     grid-column: 2;
     flex-direction: column;
-    align-items: stretch;
+    align-items: flex-end;
     align-self: end;
   }
 }

@@ -94,7 +94,7 @@ const HEADING = 'flex items-baseline gap-2.5 font-display text-display-md font-b
 const STRIP =
   'relative flex gap-1 overflow-x-auto px-5 pb-3 side:grid side:grid-cols-[minmax(0,1fr)] side:gap-0.5 side:overflow-visible side:px-0 side:pb-0'
 
-const STRIP_ROW = 'w-auto flex-none side:w-full'
+const STRIP_ROW = 'w-auto flex-none not-side:before:bg-accent not-side:before:bg-none side:w-full'
 
 const BAND = 'not-side:-mx-5 not-side:border-b not-side:px-5'
 

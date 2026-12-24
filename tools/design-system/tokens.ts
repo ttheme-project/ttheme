@@ -21,7 +21,9 @@ export const COLOR_USAGE: Record<string, string> = {
   'faint-foreground':
     'foreground at 42%: placeholders and the search icon only; never text a person must read. 66% under prefers-contrast: more.',
   accent:
-    'bg-accent. primary at 15% over background: the current row in a list, a tinted icon tile in a menu, the docs notice. Text on it is foreground, never muted-foreground.',
+    'bg-accent. primary at 15% over background: the current chip where a list is a strip, the docs notice. Text on it is foreground, never muted-foreground.',
+  highlight:
+    "--highlight. primary at 20% over background, faded in from a row's left (lit): the current row of a list, and a row of the header's menus under the pointer. Text on it is foreground or soft-foreground, never muted-foreground.",
   destructive: "text-destructive. The palette's ansi1 (--a1): something stopped working. Always with a word.",
   success: "text-success. The palette's ansi2 (--a2): a contrast check that passes, always beside its number.",
   warning:

@@ -54,7 +54,7 @@ export function frameOf(art: KeyArt | null): string | null {
 
 const casts = new Map(commons.works.map((work) => [work.id, work.characters.map((character) => character.id)]))
 
-function avatarFor({ work, character }: Theme): string | null {
+export function avatarFor({ work, character }: Theme): string | null {
   const picture = work && character ? pictureOf(artFor(work.id), character.id) : null
 
   return picture ? avatarOf(picture) : null

@@ -13,7 +13,7 @@ import type { Facts, Repo } from '@/lib/facts'
 import { BROWSE_PATH, BUILTIN_URL, palettePath, REPO, repoUrl, searchText } from '@/lib/gallery'
 import { gateMarks, gatePassed, passes } from '@/lib/gate'
 import { Icon } from '@/lib/icons'
-import { markColors } from '@/lib/marks'
+import { markColors, markStyle } from '@/lib/marks'
 import { json } from '@/lib/render'
 import { tick } from '@/lib/scroll'
 import { type Scene, sceneLines, SCENES, useOf } from '@/lib/sessions'
@@ -226,7 +226,25 @@ export function PaletteDetails({ theme, gate, where }: { theme: Theme; gate: Gat
   )
 }
 
-function Tree({ palettes, current }: { palettes: Theme[]; current: Theme }) {
+function Seat({ face }: { face: string | null }) {
+  return face ? (
+    <span data-slot="palette-face" data-size="row">
+      <img src={face} alt="" loading="lazy" decoding="async" />
+    </span>
+  ) : (
+    <PaletteMark />
+  )
+}
+
+function Tree({
+  palettes,
+  current,
+  faceFor,
+}: {
+  palettes: Theme[]
+  current: Theme
+  faceFor: (theme: Theme) => string | null
+}) {
   return (
     <ScrollArea ticks corners="bottom" class="max-h-80 app:max-h-none app:flex-1">
       <nav
@@ -277,17 +295,22 @@ function Tree({ palettes, current }: { palettes: Theme[]; current: Theme }) {
                     <li data-search={searchText(theme)}>
                       <RowLink
                         size="sm"
+                        look="person"
                         href={palettePath(theme)}
                         data-pick={theme.name}
                         aria-current={theme === current ? 'page' : undefined}
+                        style={markStyle(markColors(theme))}
                       >
-                        <PaletteMark colors={markColors(theme)} />
+                        <Seat face={faceFor(theme)} />
                         <span class="min-w-0 flex-1 truncate" translate="no" safe>
                           {theme.name}
                         </span>
                         {work && theme === lead ? (
                           <>
-                            <Icon node={Star} class="size-3 flex-none text-soft-foreground" />
+                            <Icon
+                              node={Star}
+                              class="size-3 flex-none text-soft-foreground in-[[aria-current]]:text-(--bg)"
+                            />
                             <span class="sr-only">, lead</span>
                           </>
                         ) : null}
@@ -343,6 +366,7 @@ export function MarketplaceWorkspace({
   theme,
   gate,
   facts,
+  faceFor,
   heading,
 }: {
   marketplace: Marketplace | null
@@ -350,6 +374,7 @@ export function MarketplaceWorkspace({
   theme: Theme
   gate: GateRule[]
   facts: Facts
+  faceFor: (theme: Theme) => string | null
   heading?: string
 }) {
   const where: Where = marketplace ? { id: marketplace.id, repo: marketplace.repo, add: marketplace.add } : null
@@ -376,7 +401,7 @@ export function MarketplaceWorkspace({
             </search>
           }
         >
-          <Tree palettes={palettes} current={theme} />
+          <Tree palettes={palettes} current={theme} faceFor={faceFor} />
         </WorkspaceSide>
         <div data-mode-scope class="contents">
           <main id="content" class="flex min-w-0 flex-col [grid-area:bar/bar/stage/stage] app:min-h-0">

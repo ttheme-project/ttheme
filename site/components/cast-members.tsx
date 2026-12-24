@@ -5,6 +5,7 @@ import { SearchField } from '@/components/ui/search-field'
 import { type FoundCast, nativeLang } from '@/lib/found'
 import { palettePath } from '@/lib/gallery'
 import { Icon, NewTab } from '@/lib/icons'
+import { markColors, markStyle } from '@/lib/marks'
 import { makePath } from '@/lib/names'
 import type { CastPick } from '@/lib/works'
 import { paletteNameOf, requestUrl } from '../../src/core/names.ts'
@@ -42,6 +43,8 @@ export function PickRow({
         data-from={theme.marketplace}
         data-who={slot.id}
         aria-current={current ? 'true' : undefined}
+        class="badge-check"
+        style={markStyle(markColors(theme))}
       >
         <span data-face>
           <SlotArt picture={slot.picture} tones={slot.tones} />

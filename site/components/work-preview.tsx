@@ -23,7 +23,7 @@ export function UseRow({ theme, add }: { theme: Theme; add: string | null }) {
         <CommandRow command={`ttheme marketplace add ${add}`} class="max-w-115 flex-[1_1_18rem]" />
       )}
       <CommandRow command={`ttheme use ${shortName(theme.id)}`} class="max-w-115 flex-[1_1_18rem]" />
-      <LinkButton href={palettePath(theme)} size="md">
+      <LinkButton href={palettePath(theme)} size="lg">
         Open This Palette
         <Icon node={ArrowRight} />
       </LinkButton>

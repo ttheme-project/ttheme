@@ -31,11 +31,11 @@ export const BUILDER_OPEN = '/builder#builder-open'
 export const BUILDER_DRAFTS = '/builder#builder-drafts'
 
 const ROW =
-  'flex min-w-0 items-center gap-3.5 rounded-2xl border-y-2 border-transparent bg-clip-padding p-2.5 outline-none transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:inset-ring-2 focus-visible:inset-ring-ring'
+  'group/row lit flex min-w-0 items-center gap-3.5 rounded-lg border-y-2 border-transparent p-2.5 outline-none hover:before:opacity-100 focus-visible:before:opacity-100 focus-visible:inset-ring-2 focus-visible:inset-ring-ring'
 
 const HEAD = 'px-2.5 pt-2 pb-1 text-2xs font-bold tracking-caps text-muted-foreground uppercase'
 
-const TILE = 'relative grid size-15 flex-none place-items-center overflow-hidden rounded-xl'
+const TILE = 'relative grid size-15 flex-none place-items-center overflow-hidden rounded-lg'
 
 const BODY = 'relative grid min-w-0 gap-1 px-4.5 pb-4'
 
@@ -75,7 +75,11 @@ function Text({ title, children }: { title: string; children?: Children }) {
       <span class="truncate text-base leading-snug font-semibold text-foreground" safe>
         {title}
       </span>
-      {children ? <span class="truncate text-sm text-muted-foreground">{children}</span> : null}
+      {children ? (
+        <span class="truncate text-sm text-muted-foreground transition-colors group-hover/row:text-soft-foreground group-focus-visible/row:text-soft-foreground">
+          {children}
+        </span>
+      ) : null}
     </span>
   )
 }
@@ -142,7 +146,7 @@ export function InUseCard({
 function PlaceRow({ place }: { place: MenuPlace }) {
   return (
     <li
-      class={`${ROW} has-[>a:focus-visible]:bg-muted has-[>a:focus-visible]:inset-ring-2 has-[>a:focus-visible]:inset-ring-ring`}
+      class={`${ROW} has-[>a:focus-visible]:before:opacity-100 has-[>a:focus-visible]:inset-ring-2 has-[>a:focus-visible]:inset-ring-ring`}
     >
       <a href={place.href} class="flex min-w-0 flex-1 items-center gap-3.5 outline-none">
         <Cover art={place.cover} />
@@ -279,7 +283,7 @@ function ToolRow({
 function Tinted({ icon, tone }: { icon: IconNode; tone: string }) {
   return (
     <span aria-hidden="true" class={`${TILE} ${tone}`}>
-      <Icon node={icon} class="size-5.5" />
+      <Icon node={icon} class="size-6.5" />
     </span>
   )
 }
@@ -308,17 +312,13 @@ export function BuilderMenu({ menu }: { menu: MenuFacts }) {
           <BuilderCard />
         </div>
         <ul class="grid min-w-0 flex-1 content-start">
-          <ToolRow
-            href={makePath(null)}
-            visual={<Tinted icon={Sprout} tone="bg-(--a2)/14 text-(--a2)" />}
-            title="Blank"
-          >
+          <ToolRow href={makePath(null)} visual={<Tinted icon={Sprout} tone="text-(--a2)" />} title="Blank">
             Twenty colors from a few seeds
           </ToolRow>
           <ToolRow
             href={BUILDER_START}
             visual={
-              <span aria-hidden="true" class={`${TILE} content-center gap-1.5 bg-background px-2.5`}>
+              <span aria-hidden="true" class={`${TILE} content-center gap-1.5 px-2.5`}>
                 {menu.strips.map((strip) => (
                   <AnsiStrip style={strip} size="menu" />
                 ))}
@@ -330,16 +330,12 @@ export function BuilderMenu({ menu }: { menu: MenuFacts }) {
           </ToolRow>
           <ToolRow
             href={BUILDER_OPEN}
-            visual={<Tinted icon={Link} tone="bg-accent text-primary" />}
+            visual={<Tinted icon={Link} tone="text-primary" />}
             title="Open a Link, Code or File"
           >
             A share link, a <span translate="no">tt8:</span> code or a <span translate="no">.toml</span>
           </ToolRow>
-          <ToolRow
-            href={BUILDER_DRAFTS}
-            visual={<Tinted icon={History} tone="bg-muted text-soft-foreground" />}
-            title="Drafts"
-          >
+          <ToolRow href={BUILDER_DRAFTS} visual={<Tinted icon={History} tone="text-soft-foreground" />} title="Drafts">
             <span data-drafts>Kept in this browser</span>
           </ToolRow>
         </ul>
@@ -406,7 +402,7 @@ export function DocsMenu({ menu }: { menu: MenuFacts }) {
           <div class="grid min-w-0 gap-1 px-4.5 pb-4">
             <a
               href={menu.quick.path}
-              class={`${NAME} outline-none after:absolute after:inset-0 after:rounded-xl hover:text-primary focus-visible:after:inset-ring-2 focus-visible:after:inset-ring-ring`}
+              class={`${NAME} outline-none after:absolute after:inset-0 after:rounded-lg hover:text-primary focus-visible:after:inset-ring-2 focus-visible:after:inset-ring-ring`}
               safe
             >
               {menu.quick.label}

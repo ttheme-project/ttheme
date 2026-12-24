@@ -230,16 +230,11 @@ depends = ["build", "bin:build"]
 run = "zsh tests/trace.zsh"
 
 [tasks.parity]
-description = "walk every journey in a model of each terminal, hold every terminal, Ghostty included, to the spec journeys.ts states, and the misses to tests/parity/facts.tsv and gaps.tsv; given none of its flags and off CI, it walks only the walks the reach map parity:record writes says a change can reach, takes the rest of their journeys' facts from facts.tsv, and walks everything where the map cannot tell; --shard k/N walks the kth of N shares of every walk, split on the walk times --balance names into shares of about the same time, each terminal's lanes of the --slots N lanes as many as its share of the time takes, and fails unless it walked exactly its share and the N shares hold every walk once, and --times writes the time each walk took — `mise run parity [--all] [--update] [--only <terminal,…>] [--journey <id,…>] [--show <journey.label>] [-v] [--slots N] [--shard k/N] [--balance <tsv>] [--times <tsv>]`"
+description = "walk every journey in a model of each terminal, hold every terminal, Ghostty included, to the spec journeys.ts states, and the misses to tests/parity/facts.tsv and gaps.tsv; --shard k/N walks the kth of N shares of every walk, split on the walk times --balance names into shares of about the same time, each terminal's lanes of the --slots N lanes as many as its share of the time takes, and fails unless it walked exactly its share and the N shares hold every walk once, and --times writes the time each walk took — `mise run parity [--update] [--only <terminal,…>] [--journey <id,…>] [--show <journey.label>] [-v] [--slots N] [--shard k/N] [--balance <tsv>] [--times <tsv>]`"
 depends = ["build", "bin:build"]
 wait_for = ["lint", "check", "test", "shell:check", "bin:check"]
 sources = ["**/*", "!tests/failures.tsv", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!AGENTS.md", "!CHANGELOG.md", "!CONTRIBUTING.md", "!README.md", "!SECURITY.md", "!.agents/**", "!.githooks/**", "!shell/check.zsh", "!tools/**", "!eslint.docs.config.ts"]
 run = "zsh tests/parity/one.zsh bun tests/parity/run.ts"
-
-[tasks."parity:record"]
-description = "walk every journey in every terminal as parity does, two lanes a terminal, and record what each walk ran — the zsh lines through a DEBUG trap, the CLI's TS through V8 coverage and what the harness itself ran through bun's — into .git/ttheme-parity-reach.json, which `bun tests/parity/affected.ts` reads to name the walks a change can reach; a walk whose facts moved while recorded is walked always — `mise run parity:record`"
-depends = ["build", "bin:build"]
-run = "zsh tests/parity/one.zsh zsh tests/parity/record.zsh"
 
 [tasks.costs]
 description = "the cost ratchet: what each action costs in the parity model of each terminal — the CLI runs it starts, the reload signals and profile switches it sends, the files it writes and the entries it makes in the folders the terminal watches — against tests/costs.tsv: more fails as a regression, fewer fails until --update locks it in — `mise run costs [--update] [--only <terminal,…>] [--show]`"

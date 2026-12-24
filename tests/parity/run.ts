@@ -5,7 +5,6 @@ import { parseArgs } from 'node:util'
 import { colorless } from '../../src/terminals/osc.ts'
 import { pending } from '../../src/tui/pending.ts'
 import { warn } from '../annotate.ts'
-import { affected, chosen } from './affected.ts'
 import {
   cellValue,
   type Column,
@@ -29,25 +28,10 @@ import {
   unmeasured,
   writeTable,
 } from './facts.ts'
-import { build, type Fixture, reap, restore, shims, tools, workDir } from './home.ts'
+import { build, type Fixture, reap, restore, shims, workDir } from './home.ts'
 import { type Journey, JOURNEYS } from './journeys.ts'
 import { App, SETTLES } from './model.ts'
 import { probe, type Recorder } from './probe.ts'
-import {
-  distHashes,
-  environment,
-  harvest,
-  type Index,
-  indexRepo,
-  type Lines,
-  linesOf,
-  reachDirs,
-  readMap,
-  snapshotTree,
-  spansOf,
-  type WalkReach,
-  writeMap,
-} from './reach.ts'
 import { fingerprint, nameOf, type Part, partition, readTimes, unsplit, weigh } from './shards.ts'
 import { CAPABILITIES, type Capability, REFERENCE, type Term, TERMS } from './terms.ts'
 
@@ -62,8 +46,6 @@ const { values } = parseArgs({
     keep: { type: 'boolean', default: false },
     verbose: { type: 'boolean', short: 'v', default: false },
     show: { type: 'string', multiple: true },
-    record: { type: 'boolean', default: false },
-    all: { type: 'boolean', default: false },
     shard: { type: 'string' },
     balance: { type: 'string' },
     times: { type: 'string' },
@@ -72,47 +54,6 @@ const { values } = parseArgs({
 })
 
 const split = (list: string[] | undefined) => list?.flatMap((item) => item.split(',')).filter(Boolean)
-
-const reach = (() => {
-  const asked = [values.update, values.record, values.all, values.only, values.journey, values.show, values.shard]
-
-  if (asked.some(Boolean) || process.env.CI) {
-    return undefined
-  }
-
-  const map = readMap()
-
-  if (!map) {
-    console.log('parity: every walk, since there is no reach map yet — mise run parity:record records one')
-
-    return undefined
-  }
-
-  const verdict = affected(map)
-
-  if ('full' in verdict) {
-    console.log(
-      `parity: every walk, since ${verdict.full}${verdict.every.length > 1 ? ` and ${verdict.every.length - 1} more` : ''} — once main moved on, mise run parity:record records the map anew`,
-    )
-
-    return undefined
-  }
-
-  const choice = chosen(verdict.walks)
-
-  if (choice.terms.length === 0) {
-    console.log(
-      `parity ok — no walk reaches what changed since the reach map was recorded; --all walks them all, bun tests/parity/affected.ts says why`,
-    )
-    process.exit(0)
-  }
-
-  console.log(
-    `parity: the ${verdict.walks.size} of ${Object.keys(map.walks).length} walks that reach what changed since the reach map was recorded, the rest of their journeys' facts taken from facts.tsv; --all walks them all, bun tests/parity/affected.ts says why`,
-  )
-
-  return choice
-})()
 
 const shard = (() => {
   if (values.shard === undefined) {
@@ -163,13 +104,12 @@ const shard = (() => {
   }
 })()
 
-const terms = (shard?.terms ?? split(values.only) ?? reach?.terms ?? [...TERMS]) as Term[]
+const terms = (shard?.terms ?? split(values.only) ?? [...TERMS]) as Term[]
 
-const picked = (term: Term, journey: Journey) =>
-  shard ? shard.pairs.has(`${term} ${journey.id}`) : !reach || reach.pairs.has(`${term} ${journey.id}`)
+const picked = (term: Term, journey: Journey) => !shard || shard.pairs.has(`${term} ${journey.id}`)
 
 const journeys = (() => {
-  const ids = shard?.journeys ?? split(values.journey) ?? reach?.journeys
+  const ids = shard?.journeys ?? split(values.journey)
 
   return ids ? JOURNEYS.filter((j) => ids.includes(j.id)) : JOURNEYS
 })()
@@ -188,45 +128,9 @@ if (journeys.length === 0) {
 
 journeyOrder(JOURNEYS.map((j) => j.id))
 
-if (values.record && values.update) {
-  console.error('--record records what each walk reached and takes no --update')
+if (shard && values.update) {
+  console.error('--shard walks a share of a whole run and takes no --update')
   process.exit(2)
-}
-
-if (shard && (values.record || values.update)) {
-  console.error('--shard walks a share of a whole run and takes no --record or --update')
-  process.exit(2)
-}
-
-interface Seen {
-  fixture: string
-  lines: Map<string, Set<number>>
-  incomplete: string[]
-}
-
-interface Recording {
-  index?: Index
-  tree: string
-  fixtures: Record<string, Map<string, Set<number>>>
-  walks: Map<string, Seen>
-}
-
-const recording: Recording = { tree: '', fixtures: {}, walks: new Map() }
-
-function union(into: Map<string, Set<number>>, from: Map<string, Set<number>>): void {
-  for (const [file, lines] of from) {
-    const all = into.get(file) ?? new Set<number>()
-
-    for (const line of lines) {
-      all.add(line)
-    }
-
-    into.set(file, all)
-  }
-}
-
-function fixtureKey(fixture: Fixture): string {
-  return fixture.place.root.endsWith('-bare') ? `${fixture.term} bare` : fixture.term
 }
 
 const screens = new Map<string, string>()
@@ -401,12 +305,6 @@ async function walk(fixture: Fixture, journey: Journey): Promise<Facts> {
   const from = performance.now()
   await restore(fixture)
   spent.restore += performance.now() - from
-  const reachDir = join(fixture.place.root, 'reach')
-
-  if (recording.index) {
-    Object.assign(fixture.place.env, reachDirs(reachDir))
-  }
-
   const facts: Facts = {}
   const app = new App(fixture.term, fixture.place)
   const extra: App[] = []
@@ -427,25 +325,6 @@ async function walk(fixture: Fixture, journey: Journey): Promise<Facts> {
     }
 
     journals.set(name, app.journal)
-
-    if (recording.index) {
-      const got = harvest(reachDir, recording.index)
-
-      const seen = recording.walks.get(name) ?? {
-        fixture: fixtureKey(fixture),
-        lines: new Map<string, Set<number>>(),
-        incomplete: [] as string[],
-      }
-
-      union(seen.lines, got.lines)
-      seen.incomplete.push(
-        ...got.incomplete,
-        ...Object.keys(facts)
-          .filter((id) => id.endsWith('.error'))
-          .map((id) => `${id}: ${facts[id]}`),
-      )
-      recording.walks.set(name, seen)
-    }
 
     running.delete(name)
     spent.walks++
@@ -831,37 +710,16 @@ async function main(): Promise<void> {
   const work = workDir()
 
   try {
-    const bin = shims(work, values.record)
+    const bin = shims(work)
     const started = performance.now()
 
-    if (values.record) {
-      recording.index = indexRepo()
-      recording.tree = snapshotTree()
-    }
-
-    const asked = process.argv.some((arg) => arg === '--slots' || arg.startsWith('--slots='))
     const widest = Math.max(...terms.map((term) => journeys.filter((journey) => picked(term, journey)).length))
-    const slots = Math.max(1, Math.min(values.record && !asked ? 2 : Number(values.slots), widest))
+    const slots = Math.max(1, Math.min(Number(values.slots), widest))
     const slotsOf = (term: Term) => shard?.mine.lanes.get(term) ?? slots
     const bare = (term: Term) => journeys.some((journey) => journey.unwired && picked(term, journey))
 
     const built = async (term: Term, slot: string, wiring: boolean) => {
-      const fixture = await build(
-        term,
-        work,
-        bin,
-        REPO,
-        slot,
-        wiring,
-        recording.index ? (place) => reachDirs(join(place.root, 'reach')) : undefined,
-      )
-
-      if (recording.index) {
-        const key = fixtureKey(fixture)
-        recording.fixtures[key] ??= new Map()
-        union(recording.fixtures[key], harvest(join(fixture.place.root, 'reach'), recording.index).lines)
-      }
-
+      const fixture = await build(term, work, bin, REPO, slot, wiring)
       step(term)
 
       return fixture
@@ -923,7 +781,7 @@ async function main(): Promise<void> {
 
     const old = readTable()
 
-    for (const term of reach || shard ? terms : []) {
+    for (const term of shard ? terms : []) {
       const facts = results.get(term) ?? {}
 
       for (const id of old.keys()) {
@@ -1021,72 +879,8 @@ async function main(): Promise<void> {
       }
     }
 
-    if (recording.index) {
-      for (const term of terms) {
-        for (const journey of journeys) {
-          const seen = recording.walks.get(`${term} ${journey.id}`)
-
-          if (seen && moves(term, journey).moved(results.get(term) ?? {})) {
-            seen.incomplete.push('its facts moved while it was recorded, so it may have taken another way')
-          }
-        }
-      }
-    }
-
     line.done()
     clearInterval(beat)
-
-    if (recording.index) {
-      const { node, zsh } = tools()
-
-      const fixtures: Record<string, Lines> = Object.fromEntries(
-        Object.entries(recording.fixtures).map(([key, lines]) => [key, linesOf(lines)]),
-      )
-
-      const walks: Record<string, WalkReach> = Object.fromEntries(
-        [...recording.walks].map(([name, seen]) => [
-          name,
-          {
-            fixture: seen.fixture,
-            lines: linesOf(seen.lines),
-            ...(seen.incomplete.length > 0 ? { incomplete: seen.incomplete.join('; ') } : {}),
-          },
-        ]),
-      )
-
-      const whole = journeys.length === JOURNEYS.length && terms.length === TERMS.length
-      const reached = (lines: Lines) => Object.values(lines).reduce((sum, list) => sum + list.length, 0)
-
-      if (!whole) {
-        for (const [name, walk] of Object.entries(walks)) {
-          console.log(
-            `${name}: ${Object.keys(walk.lines).length} files, ${reached(walk.lines)} line ranges${walk.incomplete ? ` (incomplete: ${walk.incomplete})` : ''}`,
-          )
-
-          for (const [file, list] of Object.entries(walk.lines)) {
-            console.log(`  ${file} ${list.length}`)
-          }
-        }
-      }
-
-      const path = !whole
-        ? 'nowhere, since only a whole walk is a map'
-        : writeMap({
-            version: 1,
-            tree: recording.tree,
-            env: environment(node, zsh),
-            dist: distHashes(),
-            spans: spansOf(recording.index),
-            bundled: recording.index.bundled,
-            fixtures,
-            walks,
-          })
-
-      const partial = Object.values(walks).filter((walk) => walk.incomplete).length
-      console.log(
-        `recorded what ${Object.keys(walks).length} walks reached into ${path}${partial > 0 ? `, ${partial} of them incomplete, so always walked` : ''}`,
-      )
-    }
 
     const fresh = tableOf(results, wanted, old)
     const scoped: Table = new Map(old.entries().filter(([id]) => journeys.some((j) => id.split('.')[0] === j.id)))
@@ -1120,7 +914,7 @@ async function main(): Promise<void> {
     timing(lanes.length)
     const ok = noneStopped() && met && whole()
     console.log(
-      `\n${ok ? tint(TINT.same, MARK.same) : tint(TINT.broken, MARK.broken)} parity ${ok ? 'ok' : 'failed'} — ${reach ? `${walks} walks of ` : ''}${journeys.length} journeys × ${terms.length} terminals in ${seconds(started)}`,
+      `\n${ok ? tint(TINT.same, MARK.same) : tint(TINT.broken, MARK.broken)} parity ${ok ? 'ok' : 'failed'} — ${journeys.length} journeys × ${terms.length} terminals in ${seconds(started)}`,
     )
 
     if (!ok) {

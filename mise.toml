@@ -269,12 +269,6 @@ depends = ["install"]
 dir = "{{config_root}}/site"
 run = "TTHEME_BUILD_OFFICIAL=fetch bun ../src/bin.ts build && bun build.ts && bun check -p . && bun check -p client && ./node_modules/.bin/kita-html check -p . -p client"
 
-[tasks."site:design-system"]
-description = "rebuild the Design System artifact's derived files from the site's own build into tools/design-system/out/project: the stylesheet, the fonts, tokens.json resolved in Chrome and every card's preview rendered by the site's components; `-- --shots` screenshots each card, card names rebuild those previews alone and keep the last build's others, and the stylesheet and the fonts are pruned only once every card has its preview"
-dir = "{{config_root}}/site"
-depends = ["site:build"]
-run = "bun ../tools/design-system/build.ts"
-
 [tasks.install]
 description = "install every package of the workspace, the cli's and the site's, from the one bun.lock, once for every task that needs them: bun test runs the site's tests too, so a test task beside site:check never races an install"
 hide = true

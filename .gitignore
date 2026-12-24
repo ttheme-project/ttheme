@@ -28,4 +28,3 @@ pages/
 !docs/demo.gif
 !site/app/terminals/*.png
 .amp/portals/*
-/tools/design-system/out/

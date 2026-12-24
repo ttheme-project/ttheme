@@ -984,7 +984,7 @@ files = ["tools/lint/**"]
 "typescript/no-unsafe-enum-comparison" = "off"
 
 [[lint.overrides]]
-files = ["tools/design-system/**", "tools/palette/**"]
+files = ["tools/palette/**"]
 
 [lint.overrides.rules]
 "oxc/no-accumulating-spread" = "off"

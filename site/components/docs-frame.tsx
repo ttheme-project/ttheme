@@ -30,7 +30,7 @@ function DocsNav({ path }: { path: string }) {
         <nav
           {...props}
           aria-label="docs"
-          class={`${GLASS} top-31.5 left-5 m-0 max-h-[calc(100dvh-10rem)] w-72 max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-xl text-foreground shadow-lg inset-auto open:flex docs-side:sticky docs-side:top-(--header) docs-side:left-auto docs-side:-ml-(--bleed) docs-side:flex docs-side:max-h-[min(100dvh_-_var(--header),var(--docs-room,100dvh))] docs-side:w-auto docs-side:max-w-none docs-side:pt-4 docs-side:self-start docs-side:rounded-none docs-side:border-0 docs-side:bg-transparent docs-side:shadow-none docs-side:backdrop-filter-none`}
+          class={`${GLASS} top-31.5 left-5 m-0 max-h-[calc(100dvh-10rem)] w-72 max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-lg text-foreground shadow-lg inset-auto open:flex docs-side:sticky docs-side:top-(--header) docs-side:left-auto docs-side:-ml-(--bleed) docs-side:flex docs-side:max-h-[min(100dvh_-_var(--header),var(--docs-room,100dvh))] docs-side:w-auto docs-side:max-w-none docs-side:pt-4 docs-side:self-start docs-side:rounded-none docs-side:border-0 docs-side:bg-transparent docs-side:shadow-none docs-side:backdrop-filter-none`}
         />
       )}
     >
@@ -139,7 +139,7 @@ function DocsToc({ toc }: { toc: Heading[] }) {
 
 export function TocDetails({ toc }: { toc: Heading[] }) {
   return toc.length === 0 ? null : (
-    <Collapsible class="group/toc rounded-xl border border-border bg-muted/65 docs-toc:hidden">
+    <Collapsible class="group/toc rounded-lg border border-border bg-muted/65 docs-toc:hidden">
       <CollapsibleTrigger class="flex items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-soft-foreground">
         <span class="flex items-center gap-1.5">
           <Icon node={TableOfContents} class="size-4 flex-none" />

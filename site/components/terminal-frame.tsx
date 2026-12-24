@@ -47,7 +47,7 @@ export function TerminalFrame({
       data-slot="terminal-frame"
       data-recolor={recolor ? '' : undefined}
       class={cn(
-        'overflow-hidden rounded-xl bg-(--bg) text-(--fg) ring-1 ring-border',
+        'overflow-hidden rounded-lg bg-(--bg) text-(--fg) ring-1 ring-border',
         raised && 'shadow-lg',
         className,
       )}

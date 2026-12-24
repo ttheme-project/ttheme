@@ -48,13 +48,13 @@ export function InspectorPopover({
   const level = ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : null
 
   return (
-    <div class="relative w-76 rounded-xl border border-ring/55 bg-popover font-sans text-sm leading-snug text-popover-foreground shadow-lg">
+    <div class="relative w-76 rounded-lg border-2 border-primary bg-popover font-sans text-sm leading-snug text-popover-foreground shadow-lg">
       <i
         data-arrow
         aria-hidden="true"
-        class="absolute left-(--arrow-x) size-2.5 -translate-x-1/2 rotate-45 border-ring/55"
+        class="absolute left-(--arrow-x) size-2.5 -translate-x-1/2 rotate-45 border-primary"
       />
-      <div class="overflow-hidden rounded-xl">
+      <div class="overflow-hidden rounded-md">
         <div class="flex items-center justify-between gap-3 border-b border-border bg-muted px-3 py-2">
           <span class="text-2xs font-bold tracking-caps text-muted-foreground uppercase">colors</span>
           <span class="truncate font-mono text-xs text-soft-foreground" translate="no" safe>

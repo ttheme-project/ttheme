@@ -18,7 +18,7 @@ const STEP = 'text-2xs font-bold tracking-caps text-muted-foreground uppercase'
 
 function Problem({ text }: { text: string }) {
   return (
-    <p class="rounded-xl border border-destructive/45 bg-destructive/8 px-3.5 py-2.5 text-sm text-destructive" safe>
+    <p class="rounded-lg border border-destructive/45 bg-destructive/8 px-3.5 py-2.5 text-sm text-destructive" safe>
       {capitalize(text)}
     </p>
   )
@@ -34,7 +34,7 @@ export function FilePanel({ view }: { view: FileView }) {
         <pre
           translate="no"
           data-highlight
-          class="max-h-64 overflow-auto rounded-xl border border-border bg-muted/65 px-3.5 py-3 font-mono text-xs leading-relaxed text-soft-foreground"
+          class="max-h-64 overflow-auto rounded-lg border border-border bg-muted/65 px-3.5 py-3 font-mono text-xs leading-relaxed text-soft-foreground"
         >
           {safeText}
         </pre>
@@ -97,7 +97,7 @@ export function LinkPanel({ view }: { view: LinkView }) {
         src={`/builder/${view.code}/card.png`}
         alt="the card chat apps show for this link"
         loading="lazy"
-        class="aspect-[40/21] w-full rounded-xl border border-border bg-muted"
+        class="aspect-[40/21] w-full rounded-lg border border-border bg-muted"
       />
       <code
         translate="no"

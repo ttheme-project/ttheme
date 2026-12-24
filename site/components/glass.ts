@@ -1,1 +1,1 @@
-export const GLASS = 'border border-border bg-glass-panel backdrop-blur-[22px] backdrop-saturate-170'
+export const GLASS = 'border-2 border-primary bg-glass-panel backdrop-blur-[22px] backdrop-saturate-170'

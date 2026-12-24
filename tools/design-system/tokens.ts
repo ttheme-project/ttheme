@@ -187,15 +187,19 @@ const RADII: [string, string, string][] = [
   ['radius', '10px', 'The base. Change only this.'],
   ['radius-sm', '6px', 'rounded-sm: a Kbd, a small tile.'],
   ['radius-md', '8px', 'rounded-md: swatches, a terminal tab, the tip.'],
-  ['radius-lg', '10px', 'rounded-lg: fields, command rows, tab tracks, list rows.'],
   [
-    'radius-xl',
-    '14px',
-    "rounded-xl: every terminal window, a plain popover, the docs' page menu on a phone, a MeltCard inside a popover.",
+    'radius-lg',
+    '10px',
+    "rounded-lg: every box, whatever it holds: a field, a list row, a work's tile, a terminal window, a popover, a dialog, a block in the docs.",
   ],
-  ['radius-2xl', '18px', "rounded-2xl: a work's tile (WorkThumb), the credit tab."],
-  ['radius-3xl', '22px', 'rounded-3xl: dialogs, and the popovers that hold forms or cards.'],
-  ['radius-full', '9999px', 'rounded-full: every button, toggle groups, badges, dots and the mode pill.'],
+  ['radius-xl', '14px', "rounded-xl: the docs notice, a terminal's icon on the landing."],
+  ['radius-2xl', '18px', "rounded-2xl: the landing's credit tab, a person in the credits."],
+  ['radius-3xl', '22px', "rounded-3xl: the landing's own panels."],
+  [
+    'radius-full',
+    '9999px',
+    'rounded-full: every button, toggle groups, badges, dots, the mode pill, and a character in a list.',
+  ],
 ]
 
 type ThemeEntry = { readonly id: string; readonly name: string }
@@ -287,7 +291,7 @@ export function tokensJson(themes: readonly ThemeEntry[], resolved: Resolved, fo
       ],
     },
     radius: {
-      note: 'One base, --radius: 10px; the rest are multiples (sm 0.6, md 0.8, lg 1, xl 1.4, 2xl 1.8, 3xl 2.2). Things you type into are square-ish, things you press are pills, things you look at are soft.',
+      note: 'One base, --radius: 10px; the rest are multiples (sm 0.6, md 0.8, lg 1, xl 1.4, 2xl 1.8, 3xl 2.2). A box has one corner, lg, and nothing inside it a rounder one; what you press and who you pick are pills.',
       tokens: RADII.map(([name, value, usage]) => ({ name, value, usage })),
     },
     shadow: {

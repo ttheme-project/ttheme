@@ -3274,7 +3274,7 @@ pill-train[data-away] i {
 
 @keyframes art-open {
   from {
-    border-radius: var(--radius-2xl);
+    border-radius: var(--radius-lg);
   }
   62% {
     opacity: 1;
@@ -6014,15 +6014,15 @@ work-opening {
 }
 
 [data-inspector] [data-arrow] {
-  top: -5px;
-  border-width: 1px 0 0 1px;
+  top: -7px;
+  border-width: 2px 0 0 2px;
   background: var(--muted);
 }
 
 [data-inspector][data-side='above'] [data-arrow] {
   top: auto;
-  bottom: -5px;
-  border-width: 0 1px 1px 0;
+  bottom: -7px;
+  border-width: 0 2px 2px 0;
   background: var(--popover);
 }
 
@@ -6096,7 +6096,8 @@ work-opening {
   }
 
   palette-builder [data-picker-card] {
-    border-radius: calc(var(--radius) * 2.2) calc(var(--radius) * 2.2) 0 0;
+    border-width: 2px 0 0;
+    border-radius: 0;
     padding-bottom: max(14px, env(safe-area-inset-bottom));
   }
 }
@@ -6367,7 +6368,7 @@ work-opening {
 [data-slot='shell'] {
   position: relative;
   border: 1px solid var(--border);
-  border-radius: --theme(--radius-xl inline);
+  border-radius: --theme(--radius-lg inline);
   background: var(--sidebar);
 }
 
@@ -6436,7 +6437,7 @@ work-opening {
   margin: 0;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: --theme(--radius-xl inline);
+  border-radius: --theme(--radius-lg inline);
   background: var(--sidebar);
 }
 
@@ -6462,7 +6463,7 @@ work-opening {
 
 [data-slot='output'] {
   border: 1px dashed var(--input);
-  border-radius: --theme(--radius-xl inline);
+  border-radius: --theme(--radius-lg inline);
   color: var(--soft-foreground);
 }
 
@@ -6710,7 +6711,7 @@ work-opening {
   display: grid;
   gap: calc(var(--spacing) * 1.5);
   border: 1px solid color-mix(in oklab, var(--tone) 38%, var(--bg));
-  border-radius: --theme(--radius-xl inline);
+  border-radius: --theme(--radius-lg inline);
   background: color-mix(in oklab, var(--tone) 10%, var(--bg));
   padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
 }
@@ -6741,7 +6742,7 @@ work-opening {
 }
 
 [data-doc-body] blockquote {
-  border-radius: --theme(--radius-xl inline);
+  border-radius: --theme(--radius-lg inline);
   background: var(--muted);
   padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
 }
@@ -6871,13 +6872,13 @@ work-opening {
 }
 
 [data-fold]:not([data-fold] + [data-fold]) {
-  border-top-left-radius: --theme(--radius-xl inline);
-  border-top-right-radius: --theme(--radius-xl inline);
+  border-top-left-radius: --theme(--radius-lg inline);
+  border-top-right-radius: --theme(--radius-lg inline);
 }
 
 [data-fold]:not(:has(+ [data-fold])) {
-  border-bottom-left-radius: --theme(--radius-xl inline);
-  border-bottom-right-radius: --theme(--radius-xl inline);
+  border-bottom-left-radius: --theme(--radius-lg inline);
+  border-bottom-right-radius: --theme(--radius-lg inline);
 }
 
 [data-fold] > summary {
@@ -6933,7 +6934,7 @@ work-opening {
   grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: --theme(--radius-xl inline);
+  border-radius: --theme(--radius-lg inline);
   background: var(--sidebar);
 }
 
@@ -7371,7 +7372,7 @@ work-opening {
     max-height: 88dvh;
     margin: auto 0 0;
     border-bottom-width: 0;
-    border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     transition:
       opacity 0.15s ease-out,
       translate 0.2s cubic-bezier(0, 0.5, 0, 1);

@@ -281,7 +281,7 @@ const bleed = (label: string, inner: string) =>
   `<div><div style="padding:16px 24px 0">${note(label)}</div>${inner}</div>`
 const cell = (label: string, inner: string) => `<div style="min-width:0">${note(label)}${inner}</div>`
 const windowed = (inner: string) =>
-  `<div class="rounded-xl bg-(--bg) p-2 text-(--fg)" style="${wearStyle(asuka)}">${inner}</div>`
+  `<div class="rounded-lg bg-(--bg) p-2 text-(--fg)" style="${wearStyle(asuka)}">${inner}</div>`
 
 type Card = { name: string; group: string; width?: number; height?: number; body: () => Promise<string> }
 
@@ -324,7 +324,7 @@ const cards: Card[] = [
         )}
         ${cell(
           'glass, over a picture',
-          `<div class="relative isolate overflow-hidden rounded-xl" style="width:420px;height:96px;padding:14px">${picture}${row(`
+          `<div class="relative isolate overflow-hidden rounded-lg" style="width:420px;height:96px;padding:14px">${picture}${row(`
             ${await B({ variant: 'glass', children: 'In use' })}
             ${await parts.MarketBadge({ builtin: false, variant: 'glass' })}
             ${await parts.MarketBadge({ builtin: true, variant: 'glass' })}
@@ -429,10 +429,10 @@ const cards: Card[] = [
     group: PRIMITIVES,
     body: async () =>
       page(`<div style="display:grid;grid-template-columns:300px 420px;gap:32px;align-items:start">
-        ${cell('size="row" (a list that filters to nothing)', `<div class="rounded-xl border border-border">${await ui.Empty({ children: `No page matches ${await ui.EmptyFace({})}` })}</div>`)}
+        ${cell('size="row" (a list that filters to nothing)', `<div class="rounded-lg border border-border">${await ui.Empty({ children: `No page matches ${await ui.EmptyFace({})}` })}</div>`)}
         ${cell(
           'size="block": EmptyTitle, a line, EmptyActions',
-          `<div class="rounded-xl border border-border">${await ui.Empty({
+          `<div class="rounded-lg border border-border">${await ui.Empty({
             size: 'block',
             children: `${await ui.EmptyTitle({ children: `No work matches “zzz” ${await ui.EmptyFace({})}` })}<span class="text-sm">Ask for one, or make it yourself.</span>${await ui.EmptyActions({ children: `${await LBtn({ variant: 'outline', size: 'sm', href: '#', children: 'Request a character' })}${await LBtn({ size: 'sm', href: '#', children: 'Make one' })}` })}`,
           })}</div>`,
@@ -561,7 +561,7 @@ const cards: Card[] = [
         }),
       )
       const area = (corners: string, state: string) =>
-        `<div class="flex flex-col overflow-hidden rounded-xl border border-border bg-card" style="height:240px">${(
+        `<div class="flex flex-col overflow-hidden rounded-lg border border-border bg-card" style="height:240px">${(
           ScrollArea({
             corners,
             class: 'flex-1',
@@ -604,8 +604,8 @@ const cards: Card[] = [
         col(`
         ${cell('plain list + underline triggers (the export dialog)', `<div style="max-width:560px">${exportTabs}</div>`)}
         <div style="display:grid;grid-template-columns:repeat(2,320px);gap:32px">
-          ${cell('track (the builder’s sidebar head)', `<div class="flex h-12 items-center rounded-2xl border border-border px-2">${track}</div>`)}
-          ${cell('track + TabsCount', `<div class="flex h-12 items-center rounded-2xl border border-border px-2">${counted}</div>`)}
+          ${cell('track (the builder’s sidebar head)', `<div class="flex h-12 items-center rounded-lg border border-border px-2">${track}</div>`)}
+          ${cell('track + TabsCount', `<div class="flex h-12 items-center rounded-lg border border-border px-2">${counted}</div>`)}
         </div>`),
       )
     },
@@ -619,7 +619,7 @@ const cards: Card[] = [
         'aria-pressed="true" data-pressed',
       )
       const windowed = (inner: string, attrs = '') =>
-        `<div ${attrs} class="inline-flex rounded-xl bg-(--bg) p-2 text-(--fg)" style="${wearStyle(asuka)}">${inner}</div>`
+        `<div ${attrs} class="inline-flex rounded-lg bg-(--bg) p-2 text-(--fg)" style="${wearStyle(asuka)}">${inner}</div>`
 
       return page(
         col(`
@@ -690,7 +690,7 @@ const cards: Card[] = [
           ${cell('CommandRow', await parts.CommandRow({ command: 'ttheme marketplace add alice/ttheme-pastel' }))}
           ${cell('after a copy: Check, and the tip', `<div style="position:relative;margin-top:30px">${copied}${tip}</div>`)}
           ${cell('InitRow (a ChoiceRow of runners)', await parts.InitRow({}))}
-          ${cell('class="bg-card" on a card', `<div class="rounded-2xl border bg-muted/65 p-4">${await parts.CommandRow({ command: 'npx ttheme init', class: 'bg-card' })}</div>`)}
+          ${cell('class="bg-card" on a card', `<div class="rounded-lg border bg-muted/65 p-4">${await parts.CommandRow({ command: 'npx ttheme init', class: 'bg-card' })}</div>`)}
         </div>`),
       )
     },
@@ -788,7 +788,7 @@ const cards: Card[] = [
       const community = marketplaces[0].palettes.map((theme: Any) => inMode(theme, 'light'))
       const other = community.find((theme: Any) => theme.gate.some(Number.isNaN)) ?? community[0]
       const panel = async (theme: Any, where: boolean) =>
-        `<div class="grid gap-3 rounded-xl border border-border bg-popover p-4 shadow-lg" style="width:400px">
+        `<div class="grid gap-3 rounded-lg border-2 border-primary bg-popover p-4 shadow-lg" style="width:400px">
           ${await parts.ChecksHead({ summary: `${theme.name} passes ${gatePassed(theme, gate)} of ${gate.length}${where ? ', which only advise' : ''}` })}
           ${await parts.GateList({ theme, gate })}
         </div>`
@@ -816,7 +816,7 @@ const cards: Card[] = [
           ${cell('text-display-sm (header), text-display-md (footer)', row(inHeader(lockup(header)) + lockup(footer), 24))}
           ${cell('Mark alone, at 64px', `<span style="display:inline-flex;font-size:64px">${await mark()}</span>`)}
         </div>
-        ${cell('the footer’s mega Wordmark (leading 0.85), in --bg on --cu', `<div class="overflow-hidden rounded-xl" style="background:var(--cu);color:var(--bg);height:150px">${cut(footer, 'data-footer-mega')}</div>`)}`),
+        ${cell('the footer’s mega Wordmark (leading 0.85), in --bg on --cu', `<div class="overflow-hidden rounded-lg" style="background:var(--cu);color:var(--bg);height:150px">${cut(footer, 'data-footer-mega')}</div>`)}`),
       )
     },
   },
@@ -907,7 +907,7 @@ const cards: Card[] = [
         ${bleed('at the top of a page: no fill, no line, the palette’s tab ending above the foot', rowOf(top).replace('data-site-header', 'data-site-header style="--barred:0"'))}
         ${bleed('scrolled, or with a menu open: the line, the tab on it, the Browse menu docked', `<div style="margin-bottom:-32px">${rowOf(chevronOpen)}</div>${docked(menu, 802, 124)}`)}
         ${bleed('fixed (workspace, builder)', rowOf(fixed))}
-        ${bleed('a row under 600px (a phone, 390px)', `<div class="overflow-hidden rounded-2xl border border-border" style="width:390px;margin:0 24px 24px">${rowOf(await parts.SiteHeader({ current: '/', facts }))}</div>`)}`,
+        ${bleed('a row under 600px (a phone, 390px)', `<div class="overflow-hidden rounded-lg border border-border" style="width:390px;margin:0 24px 24px">${rowOf(await parts.SiteHeader({ current: '/', facts }))}</div>`)}`,
         8,
       )}</div>`
     },
@@ -957,7 +957,7 @@ const cards: Card[] = [
       return page(
         cell(
           `SlotsPanel: ${miku.name}, light, bg just copied`,
-          `<div class="grid gap-3 rounded-xl border border-border bg-popover p-4 shadow-lg" style="width:400px">${panel}</div>`,
+          `<div class="grid gap-3 rounded-lg border-2 border-primary bg-popover p-4 shadow-lg" style="width:400px">${panel}</div>`,
         ),
       )
     },

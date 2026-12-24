@@ -12,7 +12,7 @@ unset TMUX TMUX_TMPDIR
 typeset -g ROOT=${${(%):-%x}:A:h:h:h}
 typeset -g HERE=$ROOT/tools/tour
 typeset -g TEMP MODE HOME_DIR OUT_DIR
-typeset -g SHELL_COLS=77 HUB_COLS=100 PHONE_COLS=48
+typeset -g WINDOW_COLS=100 PHONE_COLS=48
 typeset -g GUEST_REPO=kecan0406/ttheme-bemani GUEST=kecan0406@bemani/pop-n-music/usanuko
 typeset -ga CAST=(vocaloid/hatsune-miku pukey-goddess-shot-trick/femme-soule pop-n-music/usanuko
   evangelion/souryuu-asuka-langley lucky-star/izumi-konata touhou-project/hakurei-reimu touhou-project/kochiya-sanae)
@@ -85,7 +85,6 @@ press() {
     '>'*) reach "${1#'>'}" ;;
     '$'*) tmux -L $SOCKET send-keys -l -- "${1#'$'}" && tmux -L $SOCKET send-keys Enter ;;
     <->x*) tmux -L $SOCKET send-keys -N ${1%%x*} -- "${1#*x}" ;;
-    '|'*) tmux -L $SOCKET resize-window -x ${1#'|'} ;;
     S-Enter) tmux -L $SOCKET send-keys -- $'\e[13;2u' ;;
     *) tmux -L $SOCKET send-keys -- "$1" ;;
   esac
@@ -229,8 +228,8 @@ pin_scene() {
     esac
     pins_of '~/blog/**' $others[1] '~/work/api/**' $others[2] ssh:nas $others[3] > $HOME_DIR/pins-$name
   done
-  each "|$1" '$cp ~/pins-@ ~/.config/ttheme/pins' '$cd ~/work' '$ttheme use @' '$clear' '$ttheme pin' '~Preview (7/7)' \
-    S-Enter '~(PIN)' =pin-below-@ Left =pin-here-@ Right Enter '~Pinned' "|$2" '$cd' '$clear' '$ttheme pins' \
+  each '$cp ~/pins-@ ~/.config/ttheme/pins' '$cd ~/work' '$ttheme use @' '$clear' '$ttheme pin' '~Preview (7/7)' \
+    S-Enter '~(PIN)' =pin-below-@ Left =pin-here-@ Right Enter '~Pinned' '$cd' '$clear' '$ttheme pins' \
     '$cd blog' '$cd ~/work/api' '$cd ~/work' =pins-@
   scene pin $1 -p $reply
 }
@@ -248,11 +247,11 @@ init_scene() {
 preset_scenes() {
   local away=dark
   [[ $MODE == dark ]] && away=light
-  scene presets $SHELL_COLS '$ttheme preset work' y '~copy of default' '$ttheme preset home' y '~copy of work'
+  scene presets $WINDOW_COLS '$ttheme preset work' y '~copy of default' '$ttheme preset home' y '~copy of work'
   set_in presets/work/ TTHEME_MODE $away
   set_in presets/work/ TTHEME_BG off
   perl -ni -e 'print if m{^~/work}' $HOME_DIR/.config/ttheme/presets/work/pins
-  preset_scene $HUB_COLS Enter
+  preset_scene $WINDOW_COLS Enter
   preset_scene $PHONE_COLS Left C-c '$clear' '$ttheme preset work'
 }
 
@@ -263,11 +262,11 @@ preset_scene() {
 
 market_scenes() {
   local cols
-  for cols in $SHELL_COLS $PHONE_COLS; do
+  for cols in $WINDOW_COLS $PHONE_COLS; do
     ttheme_quiet marketplace remove alice@pastel
     scene market $cols -r '$ttheme marketplace add alice/ttheme-pastel' '~once a day' y '~Browse tab' =market
   done
-  together "browse_scene $HUB_COLS" "browse_scene $PHONE_COLS Right"
+  together "browse_scene $WINDOW_COLS" "browse_scene $PHONE_COLS Right"
 }
 
 browse_scene() {
@@ -278,15 +277,13 @@ record() {
   MODE=$1 HOME_DIR=$TEMP/$1/home OUT_DIR=$TEMP/$1/screens
   make_home
   if [[ $MODE == light ]]; then
-    check_scene $SHELL_COLS
+    check_scene $WINDOW_COLS
     preset_scenes
     return
   fi
-  cp -R $HOME_DIR $HOME_DIR-pins-$HUB_COLS
+  cp -R $HOME_DIR $HOME_DIR-pins-$WINDOW_COLS
   cp -R $HOME_DIR $HOME_DIR-pins-$PHONE_COLS
-  together "check_scene $SHELL_COLS" {tabs,share}_scene\ {$SHELL_COLS,$PHONE_COLS} \
-    {list,picture,dial}_scene\ {$HUB_COLS,$PHONE_COLS} init_scene\ {$SHELL_COLS,$PHONE_COLS} \
-    "pin_scene $HUB_COLS $SHELL_COLS" "pin_scene $PHONE_COLS $PHONE_COLS"
+  together "check_scene $WINDOW_COLS" {tabs,share,list,picture,dial,init,pin}_scene\ {$WINDOW_COLS,$PHONE_COLS}
   preset_scenes
   market_scenes
 }

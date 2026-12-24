@@ -46,5 +46,5 @@ for (const [at, name] of names.entries()) {
   const palette = find(palettes, name)
   const colors = colorsOf(palette)
   const tone = toneFor(colors, palette.backdrop?.slot ?? 'cursor')
-  installBackdrop(homes.dataHome, colors, tone, figure(), sourceOf(slugOf(name), at + 1), WINDOW, 0, 'tone', true)
+  installBackdrop(homes.dataHome, colors, tone, figure(), sourceOf(slugOf(name), at + 1), WINDOW, 0, 'original', true)
 }

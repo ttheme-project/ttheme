@@ -5,25 +5,14 @@ import { stickerSet } from '@/lib/lead-cast'
 import { json } from '@/lib/render'
 import type { Line } from '@/lib/terminal'
 import type { Theme } from '@/lib/themes'
-import {
-  cameraOf,
-  filmOf,
-  linesOf,
-  type Look,
-  type Rect,
-  type Room,
-  type Shot,
-  TOUR_TAB,
-  TOUR_TITLE,
-  type TourData,
-} from '@/lib/tour'
+import { filmOf, linesOf, type Look, type Rect, type Shot, TOUR_TAB, TOUR_TITLE, type TourData } from '@/lib/tour'
 import { type Chapter, CHAPTERS } from '@/lib/tour-chapters'
 import { wearStyle } from '@/lib/wear'
 import { CommandRow } from './command-row'
 import { LeadEdges } from './lead-stage'
 import { WindowTabs } from './tab-window'
 import { TerminalLines, TerminalScreen } from './terminal'
-import { TerminalFrame } from './terminal-frame'
+import { TerminalFrame, WINDOW_TITLE } from './terminal-frame'
 
 export interface TourArt {
   src: string
@@ -40,20 +29,15 @@ const THUMB_SIZES = '180px'
 
 const FIRST: Look = { home: TOUR_TAB, near: false, mode: 'dark' }
 
-const FIRST_ROOM: Room = { width: 60.6, height: 35.36, cell: 0.6, line: 1.36 }
-
 export function TourPicture({ art, thumb = false }: { art: TourArt; thumb?: boolean }) {
   return (
-    <>
-      <i data-tour-tint style={`mask-image:url(${art.src})`} />
-      <img
-        src={art.src}
-        srcset={art.srcset}
-        sizes={thumb ? THUMB_SIZES : ART_SIZES}
-        alt=""
-        decoding={thumb ? 'sync' : 'async'}
-      />
-    </>
+    <img
+      src={art.src}
+      srcset={art.srcset}
+      sizes={thumb ? THUMB_SIZES : ART_SIZES}
+      alt=""
+      decoding={thumb ? 'sync' : 'async'}
+    />
   )
 }
 
@@ -72,36 +56,41 @@ export function TourLine({ line }: { line: Line }) {
 function TourWindow({ cast, data }: { cast: Theme[]; data: TourData }) {
   const home = cast.find(({ name }) => name === TOUR_TAB) as Theme
   const first = filmOf(0, data, FIRST).shots[0] as Shot
-  const { scale } = cameraOf(first, FIRST_ROOM, false)
 
   return (
     <div data-tour-window>
       <TerminalFrame
         data-tour-frame
         raised
-        roomy
         style={wearStyle(home)}
+        heading={
+          <span data-tour-name aria-hidden="true" translate="no" class={WINDOW_TITLE} safe>
+            {first.title}
+          </span>
+        }
         tabs={<WindowTabs themes={cast} active={TOUR_TAB} />}
       >
-        <span data-tour-art aria-hidden="true" />
-        <div data-tour-body aria-hidden="true">
-          <div data-tour-view>
-            <div data-tour-camera style={`--first:${scale.toFixed(4)}`}>
-              <TerminalScreen>
-                {linesOf(data, first, FIRST).map((line) => (
-                  <span data-tour-row>
-                    <TourLine line={line} />
-                  </span>
-                ))}
-              </TerminalScreen>
-              <span data-tour-pic />
+        <div data-tour-screen aria-hidden="true">
+          <span data-tour-art />
+          <div data-tour-body>
+            <div data-tour-view>
+              <div data-tour-camera>
+                <TerminalScreen>
+                  {linesOf(data, first, FIRST).map((line) => (
+                    <span data-tour-row>
+                      <TourLine line={line} />
+                    </span>
+                  ))}
+                </TerminalScreen>
+                <span data-tour-pic />
+              </div>
             </div>
-          </div>
-          <div data-tour-marks>
-            <i data-tour-shade>
-              <b />
-            </i>
-            <i data-tour-ring />
+            <div data-tour-marks>
+              <i data-tour-shade>
+                <b />
+              </i>
+              <i data-tour-ring />
+            </div>
           </div>
         </div>
       </TerminalFrame>

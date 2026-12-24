@@ -10,6 +10,8 @@ const radioVariants = cva(
         default:
           'min-h-8 rounded-full px-3 py-1 text-sm text-soft-foreground hover:bg-muted hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm has-checked:ring-1 has-checked:ring-border',
         tab: 'relative min-w-0 flex-1 rounded-md px-3 text-xs text-(--fg)/70 before:absolute before:top-1/2 before:left-0 before:h-3.5 before:w-px before:-translate-y-1/2 before:bg-(--fg)/16 first:before:hidden hover:text-(--fg) has-checked:bg-(--fg)/16 has-checked:text-(--fg) has-checked:shadow-sm has-checked:before:hidden has-focus-visible:ring-0 has-focus-visible:ring-offset-0 has-focus-visible:inset-ring-2 has-focus-visible:inset-ring-ring [:has(:checked)+&]:before:hidden [&>[data-mark]]:text-(--fg)/30 has-checked:[&>[data-mark]]:text-(--a5)',
+        window:
+          'relative h-9 min-w-0 flex-auto justify-start rounded-t-lg border-x border-t border-transparent px-2 text-2xs text-(--fg)/70 before:absolute before:top-1/2 before:-left-px before:h-3.5 before:w-px before:-translate-y-1/2 before:bg-(--fg)/16 first:before:hidden hover:text-(--fg) has-checked:border-(--bar-line) has-checked:bg-(--bg) has-checked:text-(--fg) has-checked:before:hidden has-focus-visible:ring-0 has-focus-visible:ring-offset-0 has-focus-visible:inset-ring-2 has-focus-visible:inset-ring-ring [:has(:checked)+&]:before:hidden',
         dot: 'h-6 min-w-6 rounded-full px-1.5 before:block before:h-2 before:w-2 before:rounded-full before:bg-(--fg)/35 before:transition-[width] before:duration-150 hover:before:bg-(--fg)/60 has-checked:before:w-7 has-checked:before:bg-(--fg) has-focus-visible:ring-(--cu) has-focus-visible:ring-offset-0',
         underline:
           'relative px-0.5 pb-1.5 text-sm text-soft-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary after:opacity-0 hover:text-foreground has-checked:text-foreground has-checked:after:opacity-100',
@@ -26,6 +28,7 @@ type Variant = NonNullable<VariantProps<typeof radioVariants>['variant']>
 const GROUP: Record<Variant, string> = {
   default: 'rounded-full border border-border bg-muted/65',
   tab: 'h-7.5 w-auto min-w-0 flex-1 flex-nowrap items-stretch gap-0 rounded-lg bg-(--fg)/6 p-0.5',
+  window: 'w-auto min-w-0 flex-1 flex-nowrap items-end gap-0 p-0',
   dot: 'w-auto flex-nowrap gap-0 p-0',
   underline: 'gap-5 p-0',
 }

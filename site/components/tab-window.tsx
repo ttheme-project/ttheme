@@ -6,10 +6,10 @@ import { TabMark } from './tab-mark'
 export function WindowTabs({ themes, active }: { themes: readonly Theme[]; active: string }) {
   return (
     <div data-slot="window-tabs">
-      <RadioGroup variant="tab" label="terminal tabs">
+      <RadioGroup variant="window" label="terminal tabs">
         {themes.map((theme) => (
           <RadioGroupItem
-            variant="tab"
+            variant="window"
             class="window-tab"
             name="terminal-tab"
             value={theme.name}

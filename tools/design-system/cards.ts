@@ -767,7 +767,15 @@ const cards: Card[] = [
         ).join(''),
         14,
       )
-      const tabs = windowed(await parts.WindowTabs({ themes: names.map(named), active: 'souryuu-asuka-langley' }))
+      const tabs = await parts.TerminalFrame({
+        style: wearStyle(rei),
+        heading: `<span class="${parts.WINDOW_TITLE}">~ — zsh — 100×26</span>`,
+        tabs: await parts.WindowTabs({ themes: names.map(named), active: rei.name }),
+        children: await parts.TerminalScreen({
+          lines: sceneLines('shell', useOf(rei)),
+          class: 'px-4 py-3 text-code',
+        }),
+      })
       const ticks = await parts.TileTicks({ colors: names.map((name) => parts.markColors(named(name))[1]), at: 1 })
 
       return page(
@@ -776,8 +784,8 @@ const cards: Card[] = [
           ${cell('TabMark colors={markColors(theme)}: off, then on', marks)}
           ${cell('TabMouth: a Browse tile’s ticks, one per palette', `<div class="flex w-40 items-end gap-1">${ticks}</div>`)}
         </div>
-        ${cell('WindowTabs: the tab in use smiles', `<form>${tabs}</form>`)}
-        ${cell('WindowTabs on a phone: the others keep their marks alone', `<form style="max-width:366px">${tabs}</form>`)}`),
+        ${cell('WindowTabs under a window’s title: the tab in use smiles and joins the screen', `<form class="@container">${tabs}</form>`)}
+        ${cell('WindowTabs on a phone: one row, the others keep their marks alone', `<form class="@container" style="max-width:366px">${tabs}</form>`)}`),
       )
     },
   },

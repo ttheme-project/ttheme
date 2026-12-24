@@ -315,6 +315,279 @@
         ]
       ]
     },
+    "check-femme-soule": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" ttheme check femme-soule", 1, 0, 0]
+        ],
+        [["ttheme-project@ttheme/pukey-goddess-shot-trick/femme-soule  Drunken Goddess Reflux", 1, 0, 0]],
+        [],
+        [["  ✓ foreground on background               13.79 ≥ 7", 1, 0, 0]],
+        [["  ✓ weakest accent on background            5.99 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi0 luminance                         0.02 ≤ 0.15", 1, 0, 0]],
+        [["  ✓ ansi7 and ansi15 on background         11.99 ≥ 7", 1, 0, 0]],
+        [["  ✓ ansi8 on background                     3.98 ≥ 3", 1, 0, 0]],
+        [["  ✓ foreground on selection                 7.29 ≥ 7", 1, 0, 0]],
+        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
+        [["  ✓ widest normal to bright hue gap        17.36 ≤ 25", 1, 0, 0]],
+        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
+        [["  ✓ ansi0 on the weakest accent             5.24 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi7 on ansi8                          3.02 ≥ 3", 1, 0, 0]],
+        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
+        [["  ✓ cursor on background                    6.51 ≥ 4.5", 1, 0, 0]],
+        [],
+        [["Passes every contrast check", 1, 0, 0]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0]
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "check-hakurei-reimu": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" ttheme check hakurei-reimu", 1, 0, 0]
+        ],
+        [["ttheme-project@ttheme/touhou-project/hakurei-reimu  Touhou Project", 1, 0, 0]],
+        [],
+        [["  ✓ foreground on background               13.81 ≥ 7", 1, 0, 0]],
+        [["  ✓ weakest accent on background            6.02 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi0 luminance                         0.02 ≤ 0.15", 1, 0, 0]],
+        [["  ✓ ansi7 and ansi15 on background         12.10 ≥ 7", 1, 0, 0]],
+        [["  ✓ ansi8 on background                     3.98 ≥ 3", 1, 0, 0]],
+        [["  ✓ foreground on selection                 8.34 ≥ 7", 1, 0, 0]],
+        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
+        [["  ✓ widest normal to bright hue gap        21.82 ≤ 25", 1, 0, 0]],
+        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
+        [["  ✓ ansi0 on the weakest accent             5.24 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi7 on ansi8                          3.04 ≥ 3", 1, 0, 0]],
+        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
+        [["  ✓ cursor on background                    5.63 ≥ 4.5", 1, 0, 0]],
+        [],
+        [["Passes every contrast check", 1, 0, 0]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0]
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "check-hatsune-miku": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" ttheme check hatsune-miku", 1, 0, 0]
+        ],
+        [["ttheme-project@ttheme/vocaloid/hatsune-miku  Vocaloid", 1, 0, 0]],
+        [],
+        [["  ✓ foreground on background               13.79 ≥ 7", 1, 0, 0]],
+        [["  ✓ weakest accent on background            5.90 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi0 luminance                         0.02 ≤ 0.15", 1, 0, 0]],
+        [["  ✓ ansi7 and ansi15 on background         12.13 ≥ 7", 1, 0, 0]],
+        [["  ✓ ansi8 on background                     3.98 ≥ 3", 1, 0, 0]],
+        [["  ✓ foreground on selection                 8.35 ≥ 7", 1, 0, 0]],
+        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
+        [["  ✓ widest normal to bright hue gap        19.69 ≤ 25", 1, 0, 0]],
+        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
+        [["  ✓ ansi0 on the weakest accent             5.17 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi7 on ansi8                          3.04 ≥ 3", 1, 0, 0]],
+        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
+        [["  ✓ cursor on background                    8.41 ≥ 4.5", 1, 0, 0]],
+        [],
+        [["Passes every contrast check", 1, 0, 0]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0]
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "check-izumi-konata": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" ttheme check izumi-konata", 1, 0, 0]
+        ],
+        [["ttheme-project@ttheme/lucky-star/izumi-konata  Lucky☆Star", 1, 0, 0]],
+        [],
+        [["  ✓ foreground on background               13.80 ≥ 7", 1, 0, 0]],
+        [["  ✓ weakest accent on background            6.02 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi0 luminance                         0.02 ≤ 0.15", 1, 0, 0]],
+        [["  ✓ ansi7 and ansi15 on background         12.10 ≥ 7", 1, 0, 0]],
+        [["  ✓ ansi8 on background                     3.97 ≥ 3", 1, 0, 0]],
+        [["  ✓ foreground on selection                 8.31 ≥ 7", 1, 0, 0]],
+        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
+        [["  ✓ widest normal to bright hue gap        12.68 ≤ 25", 1, 0, 0]],
+        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
+        [["  ✓ ansi0 on the weakest accent             5.27 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi7 on ansi8                          3.05 ≥ 3", 1, 0, 0]],
+        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
+        [["  ✓ cursor on background                    5.22 ≥ 4.5", 1, 0, 0]],
+        [],
+        [["Passes every contrast check", 1, 0, 0]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0]
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "check-kochiya-sanae": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" ttheme check kochiya-sanae", 1, 0, 0]
+        ],
+        [["ttheme-project@ttheme/touhou-project/kochiya-sanae  Touhou Project", 1, 0, 0]],
+        [],
+        [["  ✓ foreground on background               13.81 ≥ 7", 1, 0, 0]],
+        [["  ✓ weakest accent on background            5.85 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi0 luminance                         0.02 ≤ 0.15", 1, 0, 0]],
+        [["  ✓ ansi7 and ansi15 on background         12.13 ≥ 7", 1, 0, 0]],
+        [["  ✓ ansi8 on background                     3.98 ≥ 3", 1, 0, 0]],
+        [["  ✓ foreground on selection                11.41 ≥ 7", 1, 0, 0]],
+        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
+        [["  ✓ widest normal to bright hue gap        19.48 ≤ 25", 1, 0, 0]],
+        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
+        [["  ✓ ansi0 on the weakest accent             5.12 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi7 on ansi8                          3.05 ≥ 3", 1, 0, 0]],
+        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
+        [["  ✓ cursor on background                    7.12 ≥ 4.5", 1, 0, 0]],
+        [],
+        [["Passes every contrast check", 1, 0, 0]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0]
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "check-souryuu-asuka-langley": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" ttheme check souryuu-asuka-langley", 1, 0, 0]
+        ],
+        [["ttheme-project@ttheme/evangelion/souryuu-asuka-langley  Evangelion", 1, 0, 0]],
+        [],
+        [["  ✓ foreground on background               13.77 ≥ 7", 1, 0, 0]],
+        [["  ✓ weakest accent on background            5.98 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi0 luminance                         0.02 ≤ 0.15", 1, 0, 0]],
+        [["  ✓ ansi7 and ansi15 on background         12.07 ≥ 7", 1, 0, 0]],
+        [["  ✓ ansi8 on background                     3.96 ≥ 3", 1, 0, 0]],
+        [["  ✓ foreground on selection                 8.38 ≥ 7", 1, 0, 0]],
+        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
+        [["  ✓ widest normal to bright hue gap        23.28 ≤ 25", 1, 0, 0]],
+        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
+        [["  ✓ ansi0 on the weakest accent             5.22 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi7 on ansi8                          3.04 ≥ 3", 1, 0, 0]],
+        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
+        [["  ✓ cursor on background                    5.60 ≥ 4.5", 1, 0, 0]],
+        [],
+        [["Passes every contrast check", 1, 0, 0]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0]
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "check-usanuko": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" ttheme check usanuko", 1, 0, 0]
+        ],
+        [["ttheme-project@ttheme/pop-n-music/usanuko  pop'n music", 1, 0, 0]],
+        [],
+        [["  ✓ foreground on background               13.82 ≥ 7", 1, 0, 0]],
+        [["  ✓ weakest accent on background            5.99 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi0 luminance                         0.02 ≤ 0.15", 1, 0, 0]],
+        [["  ✓ ansi7 and ansi15 on background         12.02 ≥ 7", 1, 0, 0]],
+        [["  ✓ ansi8 on background                     3.98 ≥ 3", 1, 0, 0]],
+        [["  ✓ foreground on selection                 8.39 ≥ 7", 1, 0, 0]],
+        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
+        [["  ✓ widest normal to bright hue gap        19.86 ≤ 25", 1, 0, 0]],
+        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
+        [["  ✓ ansi0 on the weakest accent             5.21 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi7 on ansi8                          3.02 ≥ 3", 1, 0, 0]],
+        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
+        [["  ✓ cursor on background                    4.56 ≥ 4.5", 1, 0, 0]],
+        [],
+        [["Passes every contrast check", 1, 0, 0]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0]
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
     "config-home": {
       "lines": [
         [
@@ -959,7 +1232,9 @@
           ["────────────────────", 1, 0, 2],
           ["    ", 1, 0, 0],
           ["0.14", 1, 0, 1],
-          ["   ", 1, 0, 0],
+          [" ", 1, 0, 0],
+          ["↺", 10, 0, 1],
+          [" ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
         [
@@ -1198,6 +1473,473 @@
         ]
       ]
     },
+    "init-1": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" npx ttheme init", 1, 0, 0]
+        ],
+        [],
+        [
+          ["  ", 1, 0, 0],
+          ["▀██▄", 1, 0, 1]
+        ],
+        [
+          ["    ", 1, 0, 0],
+          ["▀█▄", 1, 0, 1],
+          ["         ttheme", 1, 0, 0]
+        ],
+        [
+          ["    ", 1, 0, 0],
+          ["▄█▀", 1, 0, 1],
+          [" ", 1, 0, 0],
+          ["▄", 10, 0, 0],
+          ["   ", 1, 0, 0],
+          ["▄", 10, 0, 0],
+          ["   Installer", 1, 0, 0]
+        ],
+        [
+          ["  ", 1, 0, 0],
+          ["▄██▀", 1, 0, 1],
+          ["  ", 1, 0, 0],
+          ["▀▄▀▄▀", 10, 0, 0]
+        ],
+        [],
+        [
+          ["┌", 12, 0, 0],
+          ["  Setting up ttheme ", 1, 0, 0],
+          ["", 10, 0, 0]
+        ],
+        [["│", 12, 0, 0]],
+        [
+          ["◆", 10, 0, 0],
+          ["  Wire which terminals?", 1, 0, 0]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◼", 6, 0, 0],
+          [" Ghostty ", 1, 0, 0],
+          ["(detected)", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["iTerm2", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["kitty", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["WezTerm", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["Alacritty", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["Warp", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["Terminal.app", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["Rio", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["Contour", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["Orca", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["Tecolot", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["↑/↓", 1, 0, 2],
+          [" to navigate • ", 1, 0, 0],
+          ["Space:", 1, 0, 2],
+          [" select • ", 1, 0, 0],
+          ["Enter:", 1, 0, 2],
+          [" confirm", 1, 0, 0]
+        ],
+        [["└", 10, 0, 0]],
+        [],
+        [],
+        []
+      ]
+    },
+    "init-2": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" npx ttheme init", 1, 0, 0]
+        ],
+        [],
+        [
+          ["  ", 1, 0, 0],
+          ["▀██▄", 1, 0, 1]
+        ],
+        [
+          ["    ", 1, 0, 0],
+          ["▀█▄", 1, 0, 1],
+          ["         ttheme", 1, 0, 0]
+        ],
+        [
+          ["    ", 1, 0, 0],
+          ["▄█▀", 1, 0, 1],
+          [" ", 1, 0, 0],
+          ["▄", 10, 0, 0],
+          ["   ", 1, 0, 0],
+          ["▄", 10, 0, 0],
+          ["   Installer", 1, 0, 0]
+        ],
+        [
+          ["  ", 1, 0, 0],
+          ["▄██▀", 1, 0, 1],
+          ["  ", 1, 0, 0],
+          ["▀▄▀▄▀", 10, 0, 0]
+        ],
+        [],
+        [
+          ["┌", 12, 0, 0],
+          ["  Setting up ttheme ", 1, 0, 0],
+          ["", 10, 0, 0]
+        ],
+        [["│", 12, 0, 0]],
+        [
+          ["◆", 10, 0, 0],
+          ["  Wire which terminals?", 1, 0, 0]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◼", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["Ghostty", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["(detected)", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◼", 6, 0, 0],
+          [" iTerm2", 1, 0, 0]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["kitty", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["WezTerm", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["Alacritty", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["Warp", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["Terminal.app", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["Rio", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["Contour", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["Orca", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["Tecolot", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["↑/↓", 1, 0, 2],
+          [" to navigate • ", 1, 0, 0],
+          ["Space:", 1, 0, 2],
+          [" select • ", 1, 0, 0],
+          ["Enter:", 1, 0, 2],
+          [" confirm", 1, 0, 0]
+        ],
+        [["└", 10, 0, 0]],
+        [],
+        [],
+        []
+      ]
+    },
+    "init-3": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" npx ttheme init", 1, 0, 0]
+        ],
+        [],
+        [
+          ["  ", 1, 0, 0],
+          ["▀██▄", 1, 0, 1]
+        ],
+        [
+          ["    ", 1, 0, 0],
+          ["▀█▄", 1, 0, 1],
+          ["         ttheme", 1, 0, 0]
+        ],
+        [
+          ["    ", 1, 0, 0],
+          ["▄█▀", 1, 0, 1],
+          [" ", 1, 0, 0],
+          ["▄", 10, 0, 0],
+          ["   ", 1, 0, 0],
+          ["▄", 10, 0, 0],
+          ["   Installer", 1, 0, 0]
+        ],
+        [
+          ["  ", 1, 0, 0],
+          ["▄██▀", 1, 0, 1],
+          ["  ", 1, 0, 0],
+          ["▀▄▀▄▀", 10, 0, 0]
+        ],
+        [],
+        [
+          ["┌", 12, 0, 0],
+          ["  Setting up ttheme ", 1, 0, 0],
+          ["", 10, 0, 0]
+        ],
+        [["│", 12, 0, 0]],
+        [
+          ["◆", 10, 0, 0],
+          ["  Wire which terminals?", 1, 0, 0]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◼", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["Ghostty", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["(detected)", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◼", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["iTerm2", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["kitty", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◼", 6, 0, 0],
+          [" WezTerm", 1, 0, 0]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["Alacritty", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["Warp", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["Terminal.app", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["Rio", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["Contour", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["Orca", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["◻", 1, 0, 2],
+          [" ", 1, 0, 0],
+          ["Tecolot", 1, 0, 2]
+        ],
+        [
+          ["│", 10, 0, 0],
+          ["  ", 1, 0, 0],
+          ["↑/↓", 1, 0, 2],
+          [" to navigate • ", 1, 0, 0],
+          ["Space:", 1, 0, 2],
+          [" select • ", 1, 0, 0],
+          ["Enter:", 1, 0, 2],
+          [" confirm", 1, 0, 0]
+        ],
+        [["└", 10, 0, 0]],
+        [],
+        [],
+        []
+      ]
+    },
+    "market": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" ttheme marketplace add alice/ttheme-pastel", 1, 0, 0]
+        ],
+        [["│", 12, 0, 0]],
+        [
+          ["◇", 6, 0, 0],
+          [
+            "  Update alice@pastel on its own when its author changes it? ttheme checks once a day, when you run",
+            1,
+            0,
+            0
+          ]
+        ],
+        [
+          ["│", 12, 0, 0],
+          ["   it", 1, 0, 0]
+        ],
+        [
+          ["│", 12, 0, 0],
+          ["  ", 1, 0, 0],
+          ["Yes", 1, 0, 2]
+        ],
+        [["Added             alice@pastel  github.com/alice/ttheme-pastel, 12 palettes, updating on its own", 1, 0, 0]],
+        [],
+        [["The Browse tab of `ttheme` picks them, or `ttheme add alice@pastel/<palette>`", 1, 0, 0]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0]
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
     "picture-femme-soule": {
       "lines": [
         [
@@ -1404,8 +2146,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["                 ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -1781,8 +2523,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["                 ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -2160,8 +2902,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["                 ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -2545,8 +3287,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["                 ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -2922,8 +3664,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["                 ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -3311,8 +4053,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["                 ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -3694,8 +4436,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["                 ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -5941,8 +6683,9 @@
           [" ", 1, 0, 0],
           [" PREVIEW (PIN) ", 0, 10, 1],
           ["  hatsune-miku → ", 1, 0, 0],
-          [" This directory ", 0, 10, 1],
-          [" And below ", 1, 12, 2],
+          [" ", 1, 12, 2],
+          ["This directory  ", 0, 10, 1],
+          ["And below ", 1, 12, 2],
           ["   ", 1, 0, 0],
           ["←→", 1, 0, 1],
           [" choose", 1, 0, 2],
@@ -6860,7 +7603,7 @@
         ],
         [],
         [["Here  no pin, the tab's own palette", 1, 0, 0]],
-        [["ttheme pin picks one here, ttheme unpin drops one, pins live in ~/.config/tt…", 1, 0, 2]],
+        [["ttheme pin picks one here, ttheme unpin drops one, pins live in ~/.config/ttheme/pins", 1, 0, 2]],
         [
           ["~", 6, 0, 0],
           [" ", 1, 0, 0],
@@ -6975,7 +7718,7 @@
         ],
         [],
         [["Here  no pin, the tab's own palette", 1, 0, 0]],
-        [["ttheme pin picks one here, ttheme unpin drops one, pins live in ~/.config/tt…", 1, 0, 2]],
+        [["ttheme pin picks one here, ttheme unpin drops one, pins live in ~/.config/ttheme/pins", 1, 0, 2]],
         [
           ["~", 6, 0, 0],
           [" ", 1, 0, 0],
@@ -7090,7 +7833,7 @@
         ],
         [],
         [["Here  no pin, the tab's own palette", 1, 0, 0]],
-        [["ttheme pin picks one here, ttheme unpin drops one, pins live in ~/.config/tt…", 1, 0, 2]],
+        [["ttheme pin picks one here, ttheme unpin drops one, pins live in ~/.config/ttheme/pins", 1, 0, 2]],
         [
           ["~", 6, 0, 0],
           [" ", 1, 0, 0],
@@ -7205,7 +7948,7 @@
         ],
         [],
         [["Here  no pin, the tab's own palette", 1, 0, 0]],
-        [["ttheme pin picks one here, ttheme unpin drops one, pins live in ~/.config/tt…", 1, 0, 2]],
+        [["ttheme pin picks one here, ttheme unpin drops one, pins live in ~/.config/ttheme/pins", 1, 0, 2]],
         [
           ["~", 6, 0, 0],
           [" ", 1, 0, 0],
@@ -7320,7 +8063,7 @@
         ],
         [],
         [["Here  no pin, the tab's own palette", 1, 0, 0]],
-        [["ttheme pin picks one here, ttheme unpin drops one, pins live in ~/.config/tt…", 1, 0, 2]],
+        [["ttheme pin picks one here, ttheme unpin drops one, pins live in ~/.config/ttheme/pins", 1, 0, 2]],
         [
           ["~", 6, 0, 0],
           [" ", 1, 0, 0],
@@ -7435,7 +8178,7 @@
         ],
         [],
         [["Here  no pin, the tab's own palette", 1, 0, 0]],
-        [["ttheme pin picks one here, ttheme unpin drops one, pins live in ~/.config/tt…", 1, 0, 2]],
+        [["ttheme pin picks one here, ttheme unpin drops one, pins live in ~/.config/ttheme/pins", 1, 0, 2]],
         [
           ["~", 6, 0, 0],
           [" ", 1, 0, 0],
@@ -7550,7 +8293,7 @@
         ],
         [],
         [["Here  no pin, the tab's own palette", 1, 0, 0]],
-        [["ttheme pin picks one here, ttheme unpin drops one, pins live in ~/.config/tt…", 1, 0, 2]],
+        [["ttheme pin picks one here, ttheme unpin drops one, pins live in ~/.config/ttheme/pins", 1, 0, 2]],
         [
           ["~", 6, 0, 0],
           [" ", 1, 0, 0],
@@ -10109,8 +10852,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["                 ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -10486,8 +11229,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["                 ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -10865,8 +11608,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["                 ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -11250,8 +11993,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["                 ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -11627,8 +12370,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["                 ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -12016,8 +12759,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["                 ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -12399,8 +13142,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["                 ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -12580,741 +13323,6 @@
       ],
       "thumb": [7, 52, 3, 11]
     },
-    "check-femme-soule": {
-      "lines": [
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" ttheme check femme-soule", 1, 0, 0]
-        ],
-        [["ttheme-project@ttheme/pukey-goddess-shot-trick/femme-soule  Drunken Goddess R", 1, 0, 0]],
-        [["eflux", 1, 0, 0]],
-        [],
-        [["  ✓ foreground on background               13.79 ≥ 7", 1, 0, 0]],
-        [["  ✓ weakest accent on background            5.99 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi0 luminance                         0.02 ≤ 0.15", 1, 0, 0]],
-        [["  ✓ ansi7 and ansi15 on background         11.99 ≥ 7", 1, 0, 0]],
-        [["  ✓ ansi8 on background                     3.98 ≥ 3", 1, 0, 0]],
-        [["  ✓ foreground on selection                 7.29 ≥ 7", 1, 0, 0]],
-        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
-        [["  ✓ widest normal to bright hue gap        17.36 ≤ 25", 1, 0, 0]],
-        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
-        [["  ✓ ansi0 on the weakest accent             5.24 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi7 on ansi8                          3.02 ≥ 3", 1, 0, 0]],
-        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
-        [["  ✓ cursor on background                    6.51 ≥ 4.5", 1, 0, 0]],
-        [],
-        [["Passes every contrast check", 1, 0, 0]],
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0]
-        ],
-        [],
-        [],
-        [],
-        [],
-        [],
-        []
-      ]
-    },
-    "check-hakurei-reimu": {
-      "lines": [
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" ttheme check hakurei-reimu", 1, 0, 0]
-        ],
-        [["ttheme-project@ttheme/touhou-project/hakurei-reimu  Touhou Project", 1, 0, 0]],
-        [],
-        [["  ✓ foreground on background               13.81 ≥ 7", 1, 0, 0]],
-        [["  ✓ weakest accent on background            6.02 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi0 luminance                         0.02 ≤ 0.15", 1, 0, 0]],
-        [["  ✓ ansi7 and ansi15 on background         12.10 ≥ 7", 1, 0, 0]],
-        [["  ✓ ansi8 on background                     3.98 ≥ 3", 1, 0, 0]],
-        [["  ✓ foreground on selection                 8.34 ≥ 7", 1, 0, 0]],
-        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
-        [["  ✓ widest normal to bright hue gap        21.82 ≤ 25", 1, 0, 0]],
-        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
-        [["  ✓ ansi0 on the weakest accent             5.24 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi7 on ansi8                          3.04 ≥ 3", 1, 0, 0]],
-        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
-        [["  ✓ cursor on background                    5.63 ≥ 4.5", 1, 0, 0]],
-        [],
-        [["Passes every contrast check", 1, 0, 0]],
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0]
-        ],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        []
-      ]
-    },
-    "check-hatsune-miku": {
-      "lines": [
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" ttheme check hatsune-miku", 1, 0, 0]
-        ],
-        [["ttheme-project@ttheme/vocaloid/hatsune-miku  Vocaloid", 1, 0, 0]],
-        [],
-        [["  ✓ foreground on background               13.79 ≥ 7", 1, 0, 0]],
-        [["  ✓ weakest accent on background            5.90 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi0 luminance                         0.02 ≤ 0.15", 1, 0, 0]],
-        [["  ✓ ansi7 and ansi15 on background         12.13 ≥ 7", 1, 0, 0]],
-        [["  ✓ ansi8 on background                     3.98 ≥ 3", 1, 0, 0]],
-        [["  ✓ foreground on selection                 8.35 ≥ 7", 1, 0, 0]],
-        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
-        [["  ✓ widest normal to bright hue gap        19.69 ≤ 25", 1, 0, 0]],
-        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
-        [["  ✓ ansi0 on the weakest accent             5.17 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi7 on ansi8                          3.04 ≥ 3", 1, 0, 0]],
-        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
-        [["  ✓ cursor on background                    8.41 ≥ 4.5", 1, 0, 0]],
-        [],
-        [["Passes every contrast check", 1, 0, 0]],
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0]
-        ],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        []
-      ]
-    },
-    "check-izumi-konata": {
-      "lines": [
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" ttheme check izumi-konata", 1, 0, 0]
-        ],
-        [["ttheme-project@ttheme/lucky-star/izumi-konata  Lucky☆Star", 1, 0, 0]],
-        [],
-        [["  ✓ foreground on background               13.80 ≥ 7", 1, 0, 0]],
-        [["  ✓ weakest accent on background            6.02 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi0 luminance                         0.02 ≤ 0.15", 1, 0, 0]],
-        [["  ✓ ansi7 and ansi15 on background         12.10 ≥ 7", 1, 0, 0]],
-        [["  ✓ ansi8 on background                     3.97 ≥ 3", 1, 0, 0]],
-        [["  ✓ foreground on selection                 8.31 ≥ 7", 1, 0, 0]],
-        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
-        [["  ✓ widest normal to bright hue gap        12.68 ≤ 25", 1, 0, 0]],
-        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
-        [["  ✓ ansi0 on the weakest accent             5.27 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi7 on ansi8                          3.05 ≥ 3", 1, 0, 0]],
-        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
-        [["  ✓ cursor on background                    5.22 ≥ 4.5", 1, 0, 0]],
-        [],
-        [["Passes every contrast check", 1, 0, 0]],
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0]
-        ],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        []
-      ]
-    },
-    "check-kochiya-sanae": {
-      "lines": [
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" ttheme check kochiya-sanae", 1, 0, 0]
-        ],
-        [["ttheme-project@ttheme/touhou-project/kochiya-sanae  Touhou Project", 1, 0, 0]],
-        [],
-        [["  ✓ foreground on background               13.81 ≥ 7", 1, 0, 0]],
-        [["  ✓ weakest accent on background            5.85 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi0 luminance                         0.02 ≤ 0.15", 1, 0, 0]],
-        [["  ✓ ansi7 and ansi15 on background         12.13 ≥ 7", 1, 0, 0]],
-        [["  ✓ ansi8 on background                     3.98 ≥ 3", 1, 0, 0]],
-        [["  ✓ foreground on selection                11.41 ≥ 7", 1, 0, 0]],
-        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
-        [["  ✓ widest normal to bright hue gap        19.48 ≤ 25", 1, 0, 0]],
-        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
-        [["  ✓ ansi0 on the weakest accent             5.12 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi7 on ansi8                          3.05 ≥ 3", 1, 0, 0]],
-        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
-        [["  ✓ cursor on background                    7.12 ≥ 4.5", 1, 0, 0]],
-        [],
-        [["Passes every contrast check", 1, 0, 0]],
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0]
-        ],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        []
-      ]
-    },
-    "check-souryuu-asuka-langley": {
-      "lines": [
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" ttheme check souryuu-asuka-langley", 1, 0, 0]
-        ],
-        [["ttheme-project@ttheme/evangelion/souryuu-asuka-langley  Evangelion", 1, 0, 0]],
-        [],
-        [["  ✓ foreground on background               13.77 ≥ 7", 1, 0, 0]],
-        [["  ✓ weakest accent on background            5.98 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi0 luminance                         0.02 ≤ 0.15", 1, 0, 0]],
-        [["  ✓ ansi7 and ansi15 on background         12.07 ≥ 7", 1, 0, 0]],
-        [["  ✓ ansi8 on background                     3.96 ≥ 3", 1, 0, 0]],
-        [["  ✓ foreground on selection                 8.38 ≥ 7", 1, 0, 0]],
-        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
-        [["  ✓ widest normal to bright hue gap        23.28 ≤ 25", 1, 0, 0]],
-        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
-        [["  ✓ ansi0 on the weakest accent             5.22 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi7 on ansi8                          3.04 ≥ 3", 1, 0, 0]],
-        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
-        [["  ✓ cursor on background                    5.60 ≥ 4.5", 1, 0, 0]],
-        [],
-        [["Passes every contrast check", 1, 0, 0]],
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0]
-        ],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        []
-      ]
-    },
-    "check-usanuko": {
-      "lines": [
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" ttheme check usanuko", 1, 0, 0]
-        ],
-        [["ttheme-project@ttheme/pop-n-music/usanuko  pop'n music", 1, 0, 0]],
-        [],
-        [["  ✓ foreground on background               13.82 ≥ 7", 1, 0, 0]],
-        [["  ✓ weakest accent on background            5.99 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi0 luminance                         0.02 ≤ 0.15", 1, 0, 0]],
-        [["  ✓ ansi7 and ansi15 on background         12.02 ≥ 7", 1, 0, 0]],
-        [["  ✓ ansi8 on background                     3.98 ≥ 3", 1, 0, 0]],
-        [["  ✓ foreground on selection                 8.39 ≥ 7", 1, 0, 0]],
-        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
-        [["  ✓ widest normal to bright hue gap        19.86 ≤ 25", 1, 0, 0]],
-        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
-        [["  ✓ ansi0 on the weakest accent             5.21 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi7 on ansi8                          3.02 ≥ 3", 1, 0, 0]],
-        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
-        [["  ✓ cursor on background                    4.56 ≥ 4.5", 1, 0, 0]],
-        [],
-        [["Passes every contrast check", 1, 0, 0]],
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0]
-        ],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        []
-      ]
-    },
-    "init-1": {
-      "lines": [
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" npx ttheme init", 1, 0, 0]
-        ],
-        [],
-        [
-          ["  ", 1, 0, 0],
-          ["▀██▄", 1, 0, 1]
-        ],
-        [
-          ["    ", 1, 0, 0],
-          ["▀█▄", 1, 0, 1],
-          ["         ttheme", 1, 0, 0]
-        ],
-        [
-          ["    ", 1, 0, 0],
-          ["▄█▀", 1, 0, 1],
-          [" ", 1, 0, 0],
-          ["▄", 10, 0, 0],
-          ["   ", 1, 0, 0],
-          ["▄", 10, 0, 0],
-          ["   Installer", 1, 0, 0]
-        ],
-        [
-          ["  ", 1, 0, 0],
-          ["▄██▀", 1, 0, 1],
-          ["  ", 1, 0, 0],
-          ["▀▄▀▄▀", 10, 0, 0]
-        ],
-        [],
-        [
-          ["┌", 12, 0, 0],
-          ["  Setting up ttheme ", 1, 0, 0],
-          ["", 10, 0, 0]
-        ],
-        [["│", 12, 0, 0]],
-        [
-          ["◆", 10, 0, 0],
-          ["  Wire which terminals?", 1, 0, 0]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◼", 6, 0, 0],
-          [" Ghostty ", 1, 0, 0],
-          ["(detected)", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["iTerm2", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["kitty", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["WezTerm", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["Alacritty", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["Warp", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["Terminal.app", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["Rio", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["Contour", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["Orca", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["Tecolot", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["↑/↓", 1, 0, 2],
-          [" to navigate • ", 1, 0, 0],
-          ["Space:", 1, 0, 2],
-          [" select • ", 1, 0, 0],
-          ["Enter:", 1, 0, 2],
-          [" confirm", 1, 0, 0]
-        ],
-        [["└", 10, 0, 0]],
-        [],
-        [],
-        []
-      ]
-    },
-    "init-2": {
-      "lines": [
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" npx ttheme init", 1, 0, 0]
-        ],
-        [],
-        [
-          ["  ", 1, 0, 0],
-          ["▀██▄", 1, 0, 1]
-        ],
-        [
-          ["    ", 1, 0, 0],
-          ["▀█▄", 1, 0, 1],
-          ["         ttheme", 1, 0, 0]
-        ],
-        [
-          ["    ", 1, 0, 0],
-          ["▄█▀", 1, 0, 1],
-          [" ", 1, 0, 0],
-          ["▄", 10, 0, 0],
-          ["   ", 1, 0, 0],
-          ["▄", 10, 0, 0],
-          ["   Installer", 1, 0, 0]
-        ],
-        [
-          ["  ", 1, 0, 0],
-          ["▄██▀", 1, 0, 1],
-          ["  ", 1, 0, 0],
-          ["▀▄▀▄▀", 10, 0, 0]
-        ],
-        [],
-        [
-          ["┌", 12, 0, 0],
-          ["  Setting up ttheme ", 1, 0, 0],
-          ["", 10, 0, 0]
-        ],
-        [["│", 12, 0, 0]],
-        [
-          ["◆", 10, 0, 0],
-          ["  Wire which terminals?", 1, 0, 0]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◼", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["Ghostty", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["(detected)", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◼", 6, 0, 0],
-          [" iTerm2", 1, 0, 0]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["kitty", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["WezTerm", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["Alacritty", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["Warp", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["Terminal.app", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["Rio", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["Contour", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["Orca", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["Tecolot", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["↑/↓", 1, 0, 2],
-          [" to navigate • ", 1, 0, 0],
-          ["Space:", 1, 0, 2],
-          [" select • ", 1, 0, 0],
-          ["Enter:", 1, 0, 2],
-          [" confirm", 1, 0, 0]
-        ],
-        [["└", 10, 0, 0]],
-        [],
-        [],
-        []
-      ]
-    },
-    "init-3": {
-      "lines": [
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" npx ttheme init", 1, 0, 0]
-        ],
-        [],
-        [
-          ["  ", 1, 0, 0],
-          ["▀██▄", 1, 0, 1]
-        ],
-        [
-          ["    ", 1, 0, 0],
-          ["▀█▄", 1, 0, 1],
-          ["         ttheme", 1, 0, 0]
-        ],
-        [
-          ["    ", 1, 0, 0],
-          ["▄█▀", 1, 0, 1],
-          [" ", 1, 0, 0],
-          ["▄", 10, 0, 0],
-          ["   ", 1, 0, 0],
-          ["▄", 10, 0, 0],
-          ["   Installer", 1, 0, 0]
-        ],
-        [
-          ["  ", 1, 0, 0],
-          ["▄██▀", 1, 0, 1],
-          ["  ", 1, 0, 0],
-          ["▀▄▀▄▀", 10, 0, 0]
-        ],
-        [],
-        [
-          ["┌", 12, 0, 0],
-          ["  Setting up ttheme ", 1, 0, 0],
-          ["", 10, 0, 0]
-        ],
-        [["│", 12, 0, 0]],
-        [
-          ["◆", 10, 0, 0],
-          ["  Wire which terminals?", 1, 0, 0]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◼", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["Ghostty", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["(detected)", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◼", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["iTerm2", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["kitty", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◼", 6, 0, 0],
-          [" WezTerm", 1, 0, 0]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["Alacritty", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["Warp", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["Terminal.app", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["Rio", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["Contour", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["Orca", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["◻", 1, 0, 2],
-          [" ", 1, 0, 0],
-          ["Tecolot", 1, 0, 2]
-        ],
-        [
-          ["│", 10, 0, 0],
-          ["  ", 1, 0, 0],
-          ["↑/↓", 1, 0, 2],
-          [" to navigate • ", 1, 0, 0],
-          ["Space:", 1, 0, 2],
-          [" select • ", 1, 0, 0],
-          ["Enter:", 1, 0, 2],
-          [" confirm", 1, 0, 0]
-        ],
-        [["└", 10, 0, 0]],
-        [],
-        [],
-        []
-      ]
-    },
-    "market": {
-      "lines": [
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" ttheme marketplace add alice/ttheme-pastel", 1, 0, 0]
-        ],
-        [["│", 12, 0, 0]],
-        [
-          ["◇", 6, 0, 0],
-          ["  Update alice@pastel on its own when its author changes it? ttheme checks", 1, 0, 0]
-        ],
-        [
-          ["│", 12, 0, 0],
-          ["  once a day, when you run it", 1, 0, 0]
-        ],
-        [
-          ["│", 12, 0, 0],
-          ["  ", 1, 0, 0],
-          ["Yes", 1, 0, 2]
-        ],
-        [["Added             alice@pastel  github.com/alice/ttheme-pastel, 12 palettes,", 1, 0, 0]],
-        [["updating on its own", 1, 0, 0]],
-        [],
-        [["The Browse tab of `ttheme` picks them, or `ttheme add alice@pastel/<palette>`", 1, 0, 0]],
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0]
-        ],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        []
-      ]
-    },
     "share-femme-soule": {
       "lines": [
         [
@@ -13339,10 +13347,23 @@
           ["1 picked", 1, 0, 2]
         ],
         [["femme-soule", 1, 0, 1]],
-        [["https://ttheme.dev/builder/tt8:AWO0KinJSM1N1S0oys9KTS5xgHD1C0qzUyt10_NTUlKLi3", 1, 0, 0]],
-        [["WLM_JLdEuKMpOz9dNSc3NTdYvzS3NSFUTFf91-eKNltq-Lu46i8qWG8otHEv6uSO6ddPx__5LaDY-", 1, 0, 0]],
-        [["enL_cUlz2adG0V_c7_1_dunDF3f8Hbi869fX_izcqxFjAwMD4_8cPHWn59X65j65c___h00J3e8sI", 1, 0, 0]],
-        [["pemB7GGxi9eZxYmFNJhq6rQUl3XbGul5ShX56rgGTKp3SJBwzdSRlmcAAKId8Aw", 1, 0, 0]],
+        [
+          [
+            "https://ttheme.dev/builder/tt8:AWO0KinJSM1N1S0oys9KTS5xgHD1C0qzUyt10_NTUlKLi3WLM_JLdEuKMpOz9dNSc3NTd",
+            1,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            "YvzS3NSFUTFf91-eKNltq-Lu46i8qWG8otHEv6uSO6ddPx__5LaDY-enL_cUlz2adG0V_c7_1_dunDF3f8Hbi869fX_izcqxFjAw",
+            1,
+            0,
+            0
+          ]
+        ],
+        [["MD4_8cPHWn59X65j65c___h00J3e8sIpemB7GGxi9eZxYmFNJhq6rQUl3XbGul5ShX56rgGTKp3SJBwzdSRlmcAAKId8Aw", 1, 0, 0]],
         [["Anyone with the link can try it on, and `ttheme add <link>` keeps it", 1, 0, 2]],
         [
           ["◆", 10, 0, 0],
@@ -13393,6 +13414,7 @@
           [" ", 1, 0, 0],
           ["close", 1, 0, 2]
         ],
+        [],
         [],
         [],
         [],
@@ -13427,10 +13449,23 @@
           ["1 picked", 1, 0, 2]
         ],
         [["hakurei-reimu", 1, 0, 1]],
-        [["https://ttheme.dev/builder/tt8:AWM0KinJSM1N1S0oys9KTS5xgHD1S_JLM_JLYaL6GYnZpU", 1, 0, 0]],
-        [["WpmbpFqZm5pQqiwi8e3n-XGhZhbK2nKP8pO_vKYcf7W5OXd1z937O6dsPLZxfOtBYXfF4w79P96P9", 1, 0, 0]],
-        [["XN--d--L_gXMrTn_8__KZDD6DGRgY___4riQvd1RP9f-py_8_vNurZmQZqVQfJ1zuu3WjUbxwcJuZ", 1, 0, 0]],
-        [["pnprcUGPtY2-l3SRr1aG_YJ6p2AF1xRdaQkGAIO7IDc", 1, 0, 0]],
+        [
+          [
+            "https://ttheme.dev/builder/tt8:AWM0KinJSM1N1S0oys9KTS5xgHD1S_JLM_JLYaL6GYnZpUWpmbpFqZm5pQqiwi8e3n-XG",
+            1,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            "hZhbK2nKP8pO_vKYcf7W5OXd1z937O6dsPLZxfOtBYXfF4w79P96P9XN--d--L_gXMrTn_8__KZDD6DGRgY___4riQvd1RP9f-py",
+            1,
+            0,
+            0
+          ]
+        ],
+        [["_8_vNurZmQZqVQfJ1zuu3WjUbxwcJuZpnprcUGPtY2-l3SRr1aG_YJ6p2AF1xRdaQkGAIO7IDc", 1, 0, 0]],
         [["Anyone with the link can try it on, and `ttheme add <link>` keeps it", 1, 0, 2]],
         [
           ["◆", 10, 0, 0],
@@ -13481,6 +13516,7 @@
           [" ", 1, 0, 0],
           ["close", 1, 0, 2]
         ],
+        [],
         [],
         [],
         [],
@@ -13515,10 +13551,23 @@
           ["1 picked", 1, 0, 2]
         ],
         [["hatsune-miku", 1, 0, 1]],
-        [["https://ttheme.dev/builder/tt8:AWPULinJSM1N1S0oys9KTS5xgHD1y_KTE3PyM1P0MxJLik", 1, 0, 0]],
-        [["vzUnVzM7NLBSQlLj97bHl0t7KTm4yqysPiWb435m063FA89fyW5U-k9q87c_1KfmX553lbw39svfx", 1, 0, 0]],
-        [["k3sJlL66f-M9w99r9T-9FsZrIwMD48c9PISVFhobKPXcfvf72eYV1OkOMXU28nGPKrPTwpQxRYSp6", 1, 0, 0]],
-        [["uvmV5X1mIQw-RjkBgq4-C5M8Ohi8vUC6AFc1xB4", 1, 0, 0]],
+        [
+          [
+            "https://ttheme.dev/builder/tt8:AWPULinJSM1N1S0oys9KTS5xgHD1y_KTE3PyM1P0MxJLikvzUnVzM7NLBSQlLj97bHl0t",
+            1,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            "7KTm4yqysPiWb435m063FA89fyW5U-k9q87c_1KfmX553lbw39svfxk3sJlL66f-M9w99r9T-9FsZrIwMD48c9PISVFhobKPXcfv",
+            1,
+            0,
+            0
+          ]
+        ],
+        [["f72eYV1OkOMXU28nGPKrPTwpQxRYSp6uvmV5X1mIQw-RjkBgq4-C5M8Ohi8vUC6AFc1xB4", 1, 0, 0]],
         [["Anyone with the link can try it on, and `ttheme add <link>` keeps it", 1, 0, 2]],
         [
           ["◆", 10, 0, 0],
@@ -13569,6 +13618,7 @@
           [" ", 1, 0, 0],
           ["close", 1, 0, 2]
         ],
+        [],
         [],
         [],
         [],
@@ -13603,10 +13653,23 @@
           ["1 picked", 1, 0, 2]
         ],
         [["izumi-konata", 1, 0, 1]],
-        [["https://ttheme.dev/builder/tt8:AWPULSnJSM1N1S0oys9KTS5xgHD1c0qTsyt1i0sSi_Qzq0", 1, 0, 0]],
-        [["pzM3Wz8_MSSxKFJeRuPf4Y2X_E2s5JXkXrU-qsqqu9mw6nRsy6e2P6f-ftLy5cvVtcXv95we6SL7v", 1, 0, 0]],
-        [["OPPWt3PDi1sn_Pec_P3v_RxyHmQwMjD9-_hdX0DLImnv1-p0PX_5sV09niNVqjGMQSVvWb3qMIbxY", 1, 0, 0]],
-        [["Q9e4uLy-xzySwcc4P4BBJKI71quLwSNRQkGLAQCeMf3n", 1, 0, 0]],
+        [
+          [
+            "https://ttheme.dev/builder/tt8:AWPULSnJSM1N1S0oys9KTS5xgHD1c0qTsyt1i0sSi_Qzq0pzM3Wz8_MSSxKFJeRuPf4Y2",
+            1,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            "X_E2s5JXkXrU-qsqqu9mw6nRsy6e2P6f-ftLy5cvVtcXv95we6SL7vOPPWt3PDi1sn_Pec_P3v_RxyHmQwMjD9-_hdX0DLImnv1-",
+            1,
+            0,
+            0
+          ]
+        ],
+        [["p0PX_5sV09niNVqjGMQSVvWb3qMIbxYQ9e4uLy-xzySwcc4P4BBJKI71quLwSNRQkGLAQCeMf3n", 1, 0, 0]],
         [["Anyone with the link can try it on, and `ttheme add <link>` keeps it", 1, 0, 2]],
         [
           ["◆", 10, 0, 0],
@@ -13657,6 +13720,7 @@
           [" ", 1, 0, 0],
           ["close", 1, 0, 2]
         ],
+        [],
         [],
         [],
         [],
@@ -13691,10 +13755,23 @@
           ["1 picked", 1, 0, 2]
         ],
         [["kochiya-sanae", 1, 0, 1]],
-        [["https://ttheme.dev/builder/tt8:AWM0KinJSM1N1S0oys9KTS5xgHD1S_JLM_JLYaL62fnJGZ", 1, 0, 0]],
-        [["mVibrFiXmJqUKSwjeeXY_YVsovUienKv-wNLDt0vQbO3InTTz2fvqaoh1rz18_U1hZ-H9WRfvXzr8", 1, 0, 0]],
-        [["3W3pXPPl38FzT1ROPPz2SwWcwAwPjlz8fxZUkZZvcL1_58-7b6yXu6uyxejXxcjExCxc5xzNFBanr", 1, 0, 0]],
-        [["qRdWFk41FWDwE8kNYDMKnlTnHMTg7SKmJMkAAB7Oa2Y", 1, 0, 0]],
+        [
+          [
+            "https://ttheme.dev/builder/tt8:AWM0KinJSM1N1S0oys9KTS5xgHD1S_JLM_JLYaL62fnJGZmVibrFiXmJqUKSwjeeXY_YV",
+            1,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            "sovUienKv-wNLDt0vQbO3InTTz2fvqaoh1rz18_U1hZ-H9WRfvXzr83W3pXPPl38FzT1ROPPz2SwWcwAwPjlz8fxZUkZZvcL1_58",
+            1,
+            0,
+            0
+          ]
+        ],
+        [["-7b6yXu6uyxejXxcjExCxc5xzNFBanrqRdWFk41FWDwE8kNYDMKnlTnHMTg7SKmJMkAAB7Oa2Y", 1, 0, 0]],
         [["Anyone with the link can try it on, and `ttheme add <link>` keeps it", 1, 0, 2]],
         [
           ["◆", 10, 0, 0],
@@ -13745,6 +13822,7 @@
           [" ", 1, 0, 0],
           ["close", 1, 0, 2]
         ],
+        [],
         [],
         [],
         [],
@@ -13779,10 +13857,23 @@
           ["1 picked", 1, 0, 2]
         ],
         [["souryuu-asuka-langley", 1, 0, 1]],
-        [["https://ttheme.dev/builder/tt8:AWM0KynJSM1N1S0oys9KTS5xgHD1U8sS89JTczLz8_SL80", 1, 0, 0]],
-        [["uLKktLdROLS7MTdXMS89JzUisVRYX_3r76Ns0_2khPT1HueUnihSMu_5enJs-68L9vTdnugmcXzrQ", 1, 0, 0]],
-        [["WF3xcNO35g7b_16dOX_vi_8Fzs6-1_H_5VIGQ4QwMjP9_fNOVljhopvj_9NH_H95ttlCziFCc7ceg", 1, 0, 0]],
-        [["lT5rg0mcRIysuaZaa3FBl62xnpdUiS-LQdCsOqcgCV8uXWkJBgCzs9sT", 1, 0, 0]],
+        [
+          [
+            "https://ttheme.dev/builder/tt8:AWM0KynJSM1N1S0oys9KTS5xgHD1U8sS89JTczLz8_SL80uLKktLdROLS7MTdXMS89JzU",
+            1,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            "isVRYX_3r76Ns0_2khPT1HueUnihSMu_5enJs-68L9vTdnugmcXzrQWF3xcNO35g7b_16dOX_vi_8Fzs6-1_H_5VIGQ4QwMjP9_f",
+            1,
+            0,
+            0
+          ]
+        ],
+        [["NOVljhopvj_9NH_H95ttlCziFCc7ceglT5rg0mcRIysuaZaa3FBl62xnpdUiS-LQdCsOqcgCV8uXWkJBgCzs9sT", 1, 0, 0]],
         [["Anyone with the link can try it on, and `ttheme add <link>` keeps it", 1, 0, 2]],
         [
           ["◆", 10, 0, 0],
@@ -13833,6 +13924,7 @@
           [" ", 1, 0, 0],
           ["close", 1, 0, 2]
         ],
+        [],
         [],
         [],
         [],
@@ -13867,10 +13959,23 @@
           ["1 picked", 1, 0, 2]
         ],
         [["usanuko", 1, 0, 1]],
-        [["https://ttheme.dev/builder/tt8:AWPULCnJSM1N1S0oys9KTS5xgHD1C_ILdPN0c0uLM5P1S4", 1, 0, 0]],
-        [["sT80qz8xVEhf_evnYzzF3OMURPUf5Mc1XFtbQ368sW9Ry8tuBUz7bWZ-fPtBYXfFg05_KLmf-v1G9", 1, 0, 0]],
-        [["fdOPngbfLLs3___KZMBbzGBgY___4ristsd5CZ-edL_8_vJvj7cQQx9QRqVEYNrvTv8Ek0sBMU721", 1, 0, 0]],
-        [["uKDT1lLHSywvgCHRo7vavkTYR19XWoIBALm9weU", 1, 0, 0]],
+        [
+          [
+            "https://ttheme.dev/builder/tt8:AWPULCnJSM1N1S0oys9KTS5xgHD1C_ILdPN0c0uLM5P1S4sT80qz8xVEhf_evnYzzF3OM",
+            1,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            "URPUf5Mc1XFtbQ368sW9Ry8tuBUz7bWZ-fPtBYXfFg05_KLmf-v1G9fdOPngbfLLs3___KZMBbzGBgY___4ristsd5CZ-edL_8_v",
+            1,
+            0,
+            0
+          ]
+        ],
+        [["Jvj7cQQx9QRqVEYNrvTv8Ek0sBMU721uKDT1lLHSywvgCHRo7vavkTYR19XWoIBALm9weU", 1, 0, 0]],
         [["Anyone with the link can try it on, and `ttheme add <link>` keeps it", 1, 0, 2]],
         [
           ["◆", 10, 0, 0],
@@ -13921,6 +14026,7 @@
           [" ", 1, 0, 0],
           ["close", 1, 0, 2]
         ],
+        [],
         [],
         [],
         [],
@@ -15106,7 +15212,9 @@
           ["─────────────────", 1, 0, 2],
           ["    ", 1, 0, 0],
           ["0.14", 1, 0, 1],
-          ["   ", 1, 0, 0],
+          [" ", 1, 0, 0],
+          ["↺", 10, 0, 1],
+          [" ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
         [
@@ -15933,8 +16041,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["             ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -16178,8 +16286,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["             ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -16419,8 +16527,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["             ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -16660,8 +16768,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["             ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -16905,8 +17013,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["             ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -17150,8 +17258,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["             ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -17395,8 +17503,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["             ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -19061,8 +19169,9 @@
           [" ", 1, 0, 0],
           [" PREVIEW (PIN) ", 0, 10, 1],
           ["  ", 1, 0, 0],
-          [" This directory ", 0, 10, 1],
-          [" And below ", 1, 12, 2],
+          [" ", 1, 12, 2],
+          ["This directory  ", 0, 10, 1],
+          ["And below ", 1, 12, 2],
           [" …", 1, 0, 0]
         ]
       ]
@@ -21736,8 +21845,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["             ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -21981,8 +22090,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["             ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -22222,8 +22331,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["             ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -22463,8 +22572,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["             ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -22708,8 +22817,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["             ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -22953,8 +23062,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["             ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -23198,8 +23307,8 @@
           ["   ", 1, 0, 0],
           ["Colors", 1, 0, 2],
           ["    ", 1, 0, 0],
-          [" original ", 1, 12, 2],
-          [" tinted ", 1, 12, 1],
+          [" original ", 1, 12, 1],
+          [" tinted ", 1, 12, 2],
           ["             ", 1, 0, 0],
           ["│", 10, 0, 0]
         ],
@@ -23953,6 +24062,279 @@
         []
       ]
     },
+    "check-femme-soule@light": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" ttheme check femme-soule", 1, 0, 0]
+        ],
+        [["ttheme-project@ttheme/pukey-goddess-shot-trick/femme-soule  Drunken Goddess Reflux", 1, 0, 0]],
+        [],
+        [["  ✓ foreground on background               15.61 ≥ 7", 1, 0, 0]],
+        [["  ✓ weakest accent on background            5.73 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi0 luminance                            — ≤ 0.15", 1, 0, 0]],
+        [["  ✓ ansi7 and ansi15 on background         13.31 ≥ 7", 1, 0, 0]],
+        [["  ✓ ansi8 on background                     4.27 ≥ 3", 1, 0, 0]],
+        [["  ✓ foreground on selection                11.40 ≥ 7", 1, 0, 0]],
+        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
+        [["  ✓ widest normal to bright hue gap        14.41 ≤ 25", 1, 0, 0]],
+        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
+        [["  ✓ ansi0 on the weakest accent             5.43 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi7 on ansi8                          3.12 ≥ 3", 1, 0, 0]],
+        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
+        [["  ✓ cursor on background                    4.85 ≥ 4.5", 1, 0, 0]],
+        [],
+        [["Passes every contrast check", 1, 0, 0]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0]
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "check-hakurei-reimu@light": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" ttheme check hakurei-reimu", 1, 0, 0]
+        ],
+        [["ttheme-project@ttheme/touhou-project/hakurei-reimu  Touhou Project", 1, 0, 0]],
+        [],
+        [["  ✓ foreground on background               15.61 ≥ 7", 1, 0, 0]],
+        [["  ✓ weakest accent on background            5.70 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi0 luminance                            — ≤ 0.15", 1, 0, 0]],
+        [["  ✓ ansi7 and ansi15 on background         13.32 ≥ 7", 1, 0, 0]],
+        [["  ✓ ansi8 on background                     4.28 ≥ 3", 1, 0, 0]],
+        [["  ✓ foreground on selection                11.41 ≥ 7", 1, 0, 0]],
+        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
+        [["  ✓ widest normal to bright hue gap        19.64 ≤ 25", 1, 0, 0]],
+        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
+        [["  ✓ ansi0 on the weakest accent             5.39 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi7 on ansi8                          3.12 ≥ 3", 1, 0, 0]],
+        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
+        [["  ✓ cursor on background                    5.28 ≥ 4.5", 1, 0, 0]],
+        [],
+        [["Passes every contrast check", 1, 0, 0]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0]
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "check-hatsune-miku@light": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" ttheme check hatsune-miku", 1, 0, 0]
+        ],
+        [["ttheme-project@ttheme/vocaloid/hatsune-miku  Vocaloid", 1, 0, 0]],
+        [],
+        [["  ✓ foreground on background               15.69 ≥ 7", 1, 0, 0]],
+        [["  ✓ weakest accent on background            5.70 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi0 luminance                            — ≤ 0.15", 1, 0, 0]],
+        [["  ✓ ansi7 and ansi15 on background         13.32 ≥ 7", 1, 0, 0]],
+        [["  ✓ ansi8 on background                     4.28 ≥ 3", 1, 0, 0]],
+        [["  ✓ foreground on selection                11.42 ≥ 7", 1, 0, 0]],
+        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
+        [["  ✓ widest normal to bright hue gap        17.30 ≤ 25", 1, 0, 0]],
+        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
+        [["  ✓ ansi0 on the weakest accent             5.41 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi7 on ansi8                          3.11 ≥ 3", 1, 0, 0]],
+        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
+        [["  ✓ cursor on background                    4.59 ≥ 4.5", 1, 0, 0]],
+        [],
+        [["Passes every contrast check", 1, 0, 0]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0]
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "check-izumi-konata@light": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" ttheme check izumi-konata", 1, 0, 0]
+        ],
+        [["ttheme-project@ttheme/lucky-star/izumi-konata  Lucky☆Star", 1, 0, 0]],
+        [],
+        [["  ✓ foreground on background               15.66 ≥ 7", 1, 0, 0]],
+        [["  ✓ weakest accent on background            5.65 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi0 luminance                            — ≤ 0.15", 1, 0, 0]],
+        [["  ✓ ansi7 and ansi15 on background         13.21 ≥ 7", 1, 0, 0]],
+        [["  ✓ ansi8 on background                     4.28 ≥ 3", 1, 0, 0]],
+        [["  ✓ foreground on selection                11.42 ≥ 7", 1, 0, 0]],
+        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
+        [["  ✓ widest normal to bright hue gap        13.31 ≤ 25", 1, 0, 0]],
+        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
+        [["  ✓ ansi0 on the weakest accent             5.39 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi7 on ansi8                          3.09 ≥ 3", 1, 0, 0]],
+        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
+        [["  ✓ cursor on background                    5.44 ≥ 4.5", 1, 0, 0]],
+        [],
+        [["Passes every contrast check", 1, 0, 0]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0]
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "check-kochiya-sanae@light": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" ttheme check kochiya-sanae", 1, 0, 0]
+        ],
+        [["ttheme-project@ttheme/touhou-project/kochiya-sanae  Touhou Project", 1, 0, 0]],
+        [],
+        [["  ✓ foreground on background               15.67 ≥ 7", 1, 0, 0]],
+        [["  ✓ weakest accent on background            5.71 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi0 luminance                            — ≤ 0.15", 1, 0, 0]],
+        [["  ✓ ansi7 and ansi15 on background         13.30 ≥ 7", 1, 0, 0]],
+        [["  ✓ ansi8 on background                     4.29 ≥ 3", 1, 0, 0]],
+        [["  ✓ foreground on selection                11.41 ≥ 7", 1, 0, 0]],
+        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
+        [["  ✓ widest normal to bright hue gap        19.77 ≤ 25", 1, 0, 0]],
+        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
+        [["  ✓ ansi0 on the weakest accent             5.41 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi7 on ansi8                          3.10 ≥ 3", 1, 0, 0]],
+        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
+        [["  ✓ cursor on background                    4.62 ≥ 4.5", 1, 0, 0]],
+        [],
+        [["Passes every contrast check", 1, 0, 0]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0]
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "check-souryuu-asuka-langley@light": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" ttheme check souryuu-asuka-langley", 1, 0, 0]
+        ],
+        [["ttheme-project@ttheme/evangelion/souryuu-asuka-langley  Evangelion", 1, 0, 0]],
+        [],
+        [["  ✓ foreground on background               15.61 ≥ 7", 1, 0, 0]],
+        [["  ✓ weakest accent on background            5.70 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi0 luminance                            — ≤ 0.15", 1, 0, 0]],
+        [["  ✓ ansi7 and ansi15 on background         13.27 ≥ 7", 1, 0, 0]],
+        [["  ✓ ansi8 on background                     4.27 ≥ 3", 1, 0, 0]],
+        [["  ✓ foreground on selection                11.39 ≥ 7", 1, 0, 0]],
+        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
+        [["  ✓ widest normal to bright hue gap        19.96 ≤ 25", 1, 0, 0]],
+        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
+        [["  ✓ ansi0 on the weakest accent             5.40 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi7 on ansi8                          3.11 ≥ 3", 1, 0, 0]],
+        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
+        [["  ✓ cursor on background                    5.24 ≥ 4.5", 1, 0, 0]],
+        [],
+        [["Passes every contrast check", 1, 0, 0]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0]
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "check-usanuko@light": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" ttheme check usanuko", 1, 0, 0]
+        ],
+        [["ttheme-project@ttheme/pop-n-music/usanuko  pop'n music", 1, 0, 0]],
+        [],
+        [["  ✓ foreground on background               15.62 ≥ 7", 1, 0, 0]],
+        [["  ✓ weakest accent on background            5.71 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi0 luminance                            — ≤ 0.15", 1, 0, 0]],
+        [["  ✓ ansi7 and ansi15 on background         13.32 ≥ 7", 1, 0, 0]],
+        [["  ✓ ansi8 on background                     4.28 ≥ 3", 1, 0, 0]],
+        [["  ✓ foreground on selection                11.40 ≥ 7", 1, 0, 0]],
+        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
+        [["  ✓ widest normal to bright hue gap        19.23 ≤ 25", 1, 0, 0]],
+        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
+        [["  ✓ ansi0 on the weakest accent             5.40 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi7 on ansi8                          3.12 ≥ 3", 1, 0, 0]],
+        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
+        [["  ✓ cursor on background                    5.85 ≥ 4.5", 1, 0, 0]],
+        [],
+        [["Passes every contrast check", 1, 0, 0]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0]
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
     "config-home@light": {
       "lines": [
         [
@@ -24494,279 +24876,6 @@
         [],
         [],
         [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        []
-      ]
-    },
-    "check-femme-soule@light": {
-      "lines": [
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" ttheme check femme-soule", 1, 0, 0]
-        ],
-        [["ttheme-project@ttheme/pukey-goddess-shot-trick/femme-soule  Drunken Goddess R", 1, 0, 0]],
-        [["eflux", 1, 0, 0]],
-        [],
-        [["  ✓ foreground on background               15.61 ≥ 7", 1, 0, 0]],
-        [["  ✓ weakest accent on background            5.73 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi0 luminance                            — ≤ 0.15", 1, 0, 0]],
-        [["  ✓ ansi7 and ansi15 on background         13.31 ≥ 7", 1, 0, 0]],
-        [["  ✓ ansi8 on background                     4.27 ≥ 3", 1, 0, 0]],
-        [["  ✓ foreground on selection                11.40 ≥ 7", 1, 0, 0]],
-        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
-        [["  ✓ widest normal to bright hue gap        14.41 ≤ 25", 1, 0, 0]],
-        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
-        [["  ✓ ansi0 on the weakest accent             5.43 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi7 on ansi8                          3.12 ≥ 3", 1, 0, 0]],
-        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
-        [["  ✓ cursor on background                    4.85 ≥ 4.5", 1, 0, 0]],
-        [],
-        [["Passes every contrast check", 1, 0, 0]],
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0]
-        ],
-        [],
-        [],
-        [],
-        [],
-        [],
-        []
-      ]
-    },
-    "check-hakurei-reimu@light": {
-      "lines": [
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" ttheme check hakurei-reimu", 1, 0, 0]
-        ],
-        [["ttheme-project@ttheme/touhou-project/hakurei-reimu  Touhou Project", 1, 0, 0]],
-        [],
-        [["  ✓ foreground on background               15.61 ≥ 7", 1, 0, 0]],
-        [["  ✓ weakest accent on background            5.70 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi0 luminance                            — ≤ 0.15", 1, 0, 0]],
-        [["  ✓ ansi7 and ansi15 on background         13.32 ≥ 7", 1, 0, 0]],
-        [["  ✓ ansi8 on background                     4.28 ≥ 3", 1, 0, 0]],
-        [["  ✓ foreground on selection                11.41 ≥ 7", 1, 0, 0]],
-        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
-        [["  ✓ widest normal to bright hue gap        19.64 ≤ 25", 1, 0, 0]],
-        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
-        [["  ✓ ansi0 on the weakest accent             5.39 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi7 on ansi8                          3.12 ≥ 3", 1, 0, 0]],
-        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
-        [["  ✓ cursor on background                    5.28 ≥ 4.5", 1, 0, 0]],
-        [],
-        [["Passes every contrast check", 1, 0, 0]],
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0]
-        ],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        []
-      ]
-    },
-    "check-hatsune-miku@light": {
-      "lines": [
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" ttheme check hatsune-miku", 1, 0, 0]
-        ],
-        [["ttheme-project@ttheme/vocaloid/hatsune-miku  Vocaloid", 1, 0, 0]],
-        [],
-        [["  ✓ foreground on background               15.69 ≥ 7", 1, 0, 0]],
-        [["  ✓ weakest accent on background            5.70 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi0 luminance                            — ≤ 0.15", 1, 0, 0]],
-        [["  ✓ ansi7 and ansi15 on background         13.32 ≥ 7", 1, 0, 0]],
-        [["  ✓ ansi8 on background                     4.28 ≥ 3", 1, 0, 0]],
-        [["  ✓ foreground on selection                11.42 ≥ 7", 1, 0, 0]],
-        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
-        [["  ✓ widest normal to bright hue gap        17.30 ≤ 25", 1, 0, 0]],
-        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
-        [["  ✓ ansi0 on the weakest accent             5.41 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi7 on ansi8                          3.11 ≥ 3", 1, 0, 0]],
-        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
-        [["  ✓ cursor on background                    4.59 ≥ 4.5", 1, 0, 0]],
-        [],
-        [["Passes every contrast check", 1, 0, 0]],
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0]
-        ],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        []
-      ]
-    },
-    "check-izumi-konata@light": {
-      "lines": [
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" ttheme check izumi-konata", 1, 0, 0]
-        ],
-        [["ttheme-project@ttheme/lucky-star/izumi-konata  Lucky☆Star", 1, 0, 0]],
-        [],
-        [["  ✓ foreground on background               15.66 ≥ 7", 1, 0, 0]],
-        [["  ✓ weakest accent on background            5.65 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi0 luminance                            — ≤ 0.15", 1, 0, 0]],
-        [["  ✓ ansi7 and ansi15 on background         13.21 ≥ 7", 1, 0, 0]],
-        [["  ✓ ansi8 on background                     4.28 ≥ 3", 1, 0, 0]],
-        [["  ✓ foreground on selection                11.42 ≥ 7", 1, 0, 0]],
-        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
-        [["  ✓ widest normal to bright hue gap        13.31 ≤ 25", 1, 0, 0]],
-        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
-        [["  ✓ ansi0 on the weakest accent             5.39 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi7 on ansi8                          3.09 ≥ 3", 1, 0, 0]],
-        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
-        [["  ✓ cursor on background                    5.44 ≥ 4.5", 1, 0, 0]],
-        [],
-        [["Passes every contrast check", 1, 0, 0]],
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0]
-        ],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        []
-      ]
-    },
-    "check-kochiya-sanae@light": {
-      "lines": [
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" ttheme check kochiya-sanae", 1, 0, 0]
-        ],
-        [["ttheme-project@ttheme/touhou-project/kochiya-sanae  Touhou Project", 1, 0, 0]],
-        [],
-        [["  ✓ foreground on background               15.67 ≥ 7", 1, 0, 0]],
-        [["  ✓ weakest accent on background            5.71 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi0 luminance                            — ≤ 0.15", 1, 0, 0]],
-        [["  ✓ ansi7 and ansi15 on background         13.30 ≥ 7", 1, 0, 0]],
-        [["  ✓ ansi8 on background                     4.29 ≥ 3", 1, 0, 0]],
-        [["  ✓ foreground on selection                11.41 ≥ 7", 1, 0, 0]],
-        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
-        [["  ✓ widest normal to bright hue gap        19.77 ≤ 25", 1, 0, 0]],
-        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
-        [["  ✓ ansi0 on the weakest accent             5.41 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi7 on ansi8                          3.10 ≥ 3", 1, 0, 0]],
-        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
-        [["  ✓ cursor on background                    4.62 ≥ 4.5", 1, 0, 0]],
-        [],
-        [["Passes every contrast check", 1, 0, 0]],
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0]
-        ],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        []
-      ]
-    },
-    "check-souryuu-asuka-langley@light": {
-      "lines": [
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" ttheme check souryuu-asuka-langley", 1, 0, 0]
-        ],
-        [["ttheme-project@ttheme/evangelion/souryuu-asuka-langley  Evangelion", 1, 0, 0]],
-        [],
-        [["  ✓ foreground on background               15.61 ≥ 7", 1, 0, 0]],
-        [["  ✓ weakest accent on background            5.70 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi0 luminance                            — ≤ 0.15", 1, 0, 0]],
-        [["  ✓ ansi7 and ansi15 on background         13.27 ≥ 7", 1, 0, 0]],
-        [["  ✓ ansi8 on background                     4.27 ≥ 3", 1, 0, 0]],
-        [["  ✓ foreground on selection                11.39 ≥ 7", 1, 0, 0]],
-        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
-        [["  ✓ widest normal to bright hue gap        19.96 ≤ 25", 1, 0, 0]],
-        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
-        [["  ✓ ansi0 on the weakest accent             5.40 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi7 on ansi8                          3.11 ≥ 3", 1, 0, 0]],
-        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
-        [["  ✓ cursor on background                    5.24 ≥ 4.5", 1, 0, 0]],
-        [],
-        [["Passes every contrast check", 1, 0, 0]],
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0]
-        ],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        []
-      ]
-    },
-    "check-usanuko@light": {
-      "lines": [
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0],
-          [" ttheme check usanuko", 1, 0, 0]
-        ],
-        [["ttheme-project@ttheme/pop-n-music/usanuko  pop'n music", 1, 0, 0]],
-        [],
-        [["  ✓ foreground on background               15.62 ≥ 7", 1, 0, 0]],
-        [["  ✓ weakest accent on background            5.71 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi0 luminance                            — ≤ 0.15", 1, 0, 0]],
-        [["  ✓ ansi7 and ansi15 on background         13.32 ≥ 7", 1, 0, 0]],
-        [["  ✓ ansi8 on background                     4.28 ≥ 3", 1, 0, 0]],
-        [["  ✓ foreground on selection                11.40 ≥ 7", 1, 0, 0]],
-        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
-        [["  ✓ widest normal to bright hue gap        19.23 ≤ 25", 1, 0, 0]],
-        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
-        [["  ✓ ansi0 on the weakest accent             5.40 ≥ 4.5", 1, 0, 0]],
-        [["  ✓ ansi7 on ansi8                          3.12 ≥ 3", 1, 0, 0]],
-        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
-        [["  ✓ cursor on background                    5.85 ≥ 4.5", 1, 0, 0]],
-        [],
-        [["Passes every contrast check", 1, 0, 0]],
-        [
-          ["~", 6, 0, 0],
-          [" ", 1, 0, 0],
-          ["❯", 9, 0, 0]
-        ],
         [],
         [],
         [],

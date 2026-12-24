@@ -23,7 +23,6 @@ import { withSetting } from '../../src/store/wiring.ts'
 import { TERMINAL_DOMAIN } from '../../src/terminals/terminal-app.ts'
 import { installTestPicture } from '../picture.ts'
 import { COLS, footTerminfo, ITERM_SUITE, lingering, type Place, ROWS, warpPaths } from './model.ts'
-import { RECORDER, STARTED, zshShim } from './reach.ts'
 import { BEHAVIOR, OWN, type Term, WIRING, WT_PROFILE } from './terms.ts'
 
 export const PALETTES = [
@@ -169,21 +168,16 @@ const RUNNING = [
   '',
 ].join('\n')
 
-export function shims(work: string, record = false): string {
+export function shims(work: string): string {
   const bin = join(work, 'bin')
   mkdirSync(bin, { recursive: true })
 
   const node = nodePath()
   const running = join(bin, 'parity-node.cjs')
-  writeFileSync(running, record ? `${RUNNING}${STARTED}` : RUNNING)
-
-  if (record) {
-    writeFileSync(join(bin, 'parity-recorder.zsh'), RECORDER)
-  }
+  writeFileSync(running, RUNNING)
 
   const bodies = {
     ...SHIMS,
-    ...(record ? { zsh: zshShim(need('zsh')) } : {}),
     node: [
       `[ -d "$HOME/.parity" ] && printf '%s\\n' "$2" >> "$HOME/.parity/cli"`,
       `NODE_OPTIONS="--require=\\"${running}\\"\${NODE_OPTIONS:+ $NODE_OPTIONS}" exec '${node}' "$@"`,
@@ -218,10 +212,6 @@ function nodePath(): string {
       .trim() || need('node')
 
   return nodeReal
-}
-
-export function tools() {
-  return { node: nodePath(), zsh: need('zsh') }
 }
 
 function nodeDir(): string {
@@ -342,11 +332,8 @@ const OWN_FOOT = ['colors-dark', 'colors-light']
   )
   .join('\n')
 
-function prepare(place: Place, term: Term, recorder: string | undefined): void {
-  write(
-    join(place.home, '.zshenv'),
-    recorder ? `unsetopt global_rcs\n[[ -n $PT_REACH ]] && source '${recorder}'\n` : 'unsetopt global_rcs\n',
-  )
+function prepare(place: Place, term: Term): void {
+  write(join(place.home, '.zshenv'), 'unsetopt global_rcs\n')
   mkdirSync(join(place.home, '.parity'), { recursive: true })
   mkdirSync(join(place.root, 'tmp'), { recursive: true })
   write(join(place.home, '.parity', 'defaults', ITERM_SUITE, 'Default Bookmark Guid'), 'own\n')
@@ -468,18 +455,11 @@ export async function build(
   repo: string,
   slot: string,
   wiring: boolean,
-  reach?: (place: Place) => Record<string, string>,
 ): Promise<Fixture> {
   const place = placeFor(work, term, bin, slot)
   rmSync(place.root, { recursive: true, force: true })
   mkdirSync(place.home, { recursive: true })
-  const recorder = reach ? join(bin, 'parity-recorder.zsh') : undefined
-  prepare(place, term, recorder)
-
-  if (recorder && reach) {
-    Object.assign(place.env, { PT_RECORDER: recorder }, reach(place))
-  }
-
+  prepare(place, term)
   await run(place, ['node', join(repo, 'bin', 'ttheme.js'), 'init', '--yes'], {
     GHOSTTY_RESOURCES_DIR: '/nonexistent/ghostty',
   })

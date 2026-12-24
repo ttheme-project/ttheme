@@ -100,10 +100,7 @@ function Dock({ home }: { home: Theme }) {
   return (
     <div data-tour-dock style={wearStyle(home)}>
       <Button variant="scene" size="md" data-tour-play aria-label={TOUR_PAUSE}>
-        <PlayIcon />
-        <span data-tour-word>
-          <span>Play</span>
-        </span>
+        <PlayIcon words />
       </Button>
       <div data-tour-ticks aria-hidden="true">
         {CHAPTERS.map((_, at) => (

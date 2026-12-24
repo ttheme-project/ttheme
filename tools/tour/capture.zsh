@@ -12,7 +12,7 @@ unset TMUX TMUX_TMPDIR
 typeset -g ROOT=${${(%):-%x}:A:h:h:h}
 typeset -g HERE=$ROOT/tools/tour
 typeset -g TEMP MODE HOME_DIR OUT_DIR
-typeset -g WINDOW_COLS=100 PHONE_COLS=48
+typeset -g WINDOW_COLS=100 PHONE_COLS=48 CHECK_COLS=58
 typeset -g GUEST_REPO=kecan0406/ttheme-bemani GUEST=kecan0406@bemani/pop-n-music/usanuko
 typeset -ga CAST=(vocaloid/hatsune-miku pukey-goddess-shot-trick/femme-soule pop-n-music/usanuko
   evangelion/souryuu-asuka-langley lucky-star/izumi-konata touhou-project/hakurei-reimu touhou-project/kochiya-sanae)
@@ -277,13 +277,14 @@ record() {
   MODE=$1 HOME_DIR=$TEMP/$1/home OUT_DIR=$TEMP/$1/screens
   make_home
   if [[ $MODE == light ]]; then
-    check_scene $WINDOW_COLS
+    together check_scene\ {$WINDOW_COLS,$CHECK_COLS}
     preset_scenes
     return
   fi
   cp -R $HOME_DIR $HOME_DIR-pins-$WINDOW_COLS
   cp -R $HOME_DIR $HOME_DIR-pins-$PHONE_COLS
-  together "check_scene $WINDOW_COLS" {tabs,share,list,picture,dial,init,pin}_scene\ {$WINDOW_COLS,$PHONE_COLS}
+  together check_scene\ {$WINDOW_COLS,$CHECK_COLS} \
+    {tabs,share,list,picture,dial,init,pin}_scene\ {$WINDOW_COLS,$PHONE_COLS}
   preset_scenes
   market_scenes
 }

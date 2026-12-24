@@ -3893,16 +3893,13 @@ label:has(> input:checked) [data-tab-mark],
 
 [data-slot='ansi-strip'] {
   display: block;
-  height: calc(var(--spacing) * 3);
-  border-radius: var(--radius-sm);
+  border-radius: calc(infinity * 1px);
   background:
     repeating-linear-gradient(90deg, transparent 0 calc(12.5% - 1px), var(--bg) 0 12.5%),
     linear-gradient(var(--bg) 0 0) 0 50% / 100% 1px no-repeat,
     linear-gradient(90deg, var(--a0) 0 12.5%, var(--a1) 0 25%, var(--a2) 0 37.5%, var(--a3) 0 50%, var(--a4) 0 62.5%, var(--a5) 0 75%, var(--a6) 0 87.5%, var(--a7) 0) 0 0 / 100% 50% no-repeat,
     linear-gradient(90deg, var(--a8) 0 12.5%, var(--a9) 0 25%, var(--a10) 0 37.5%, var(--a11) 0 50%, var(--a12) 0 62.5%, var(--a13) 0 75%, var(--a14) 0 87.5%, var(--a15) 0) 0 100% / 100% 50% no-repeat;
-  box-shadow:
-    inset 0 0 0 1px var(--bg),
-    0 0 0 1px var(--border);
+  box-shadow: inset 0 0 0 1px var(--bg);
   transition-property: --bg, --a0, --a1, --a2, --a3, --a4, --a5, --a6, --a7, --a8, --a9, --a10, --a11, --a12, --a13, --a14, --a15;
   transition-duration: 0.2s;
   transition-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
@@ -3911,22 +3908,16 @@ label:has(> input:checked) [data-tab-mark],
 [data-slot='ansi-strip'][data-size='chip'] {
   width: calc(var(--spacing) * 11);
   height: calc(var(--spacing) * 1.75);
-  border-radius: calc(infinity * 1px);
-  box-shadow: inset 0 0 0 1px var(--bg);
 }
 
 [data-slot='ansi-strip'][data-size='menu'] {
   width: 100%;
   height: calc(var(--spacing) * 2);
-  border-radius: calc(infinity * 1px);
-  box-shadow: inset 0 0 0 1px var(--bg);
 }
 
 [data-slot='ansi-strip'][data-size='fill'] {
   flex: 1;
-  height: auto;
   border-radius: 0;
-  box-shadow: inset 0 0 0 1px var(--bg);
 }
 
 @variant lines {

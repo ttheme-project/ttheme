@@ -3,7 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-transparent bg-clip-padding text-sm font-semibold whitespace-nowrap transition-[background-color,color,border-color,box-shadow,scale] duration-150 outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:not-aria-[haspopup]:scale-98 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-transparent bg-clip-padding text-sm font-semibold whitespace-nowrap transition-[background-color,color,border-color,box-shadow,scale] duration-150 outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:not-aria-[haspopup]:scale-98 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -17,7 +17,7 @@ const buttonVariants = cva(
         muted:
           'bg-muted text-soft-foreground hover:bg-secondary hover:text-foreground aria-expanded:bg-secondary aria-expanded:text-foreground data-popup-open:bg-secondary data-popup-open:text-foreground',
         ghost:
-          'text-soft-foreground hover:bg-muted hover:text-foreground aria-expanded:bg-muted data-popup-open:bg-muted data-pressed:bg-accent data-pressed:text-primary data-pressed:inset-ring data-pressed:inset-ring-primary/45 aria-[current=page]:bg-accent aria-[current=page]:text-primary aria-[current=page]:inset-ring aria-[current=page]:inset-ring-primary/45',
+          'text-soft-foreground hover:bg-muted hover:text-foreground aria-expanded:bg-muted data-popup-open:bg-muted aria-[current=page]:bg-accent aria-[current=page]:text-primary aria-[current=page]:inset-ring aria-[current=page]:inset-ring-primary/45',
         plain: 'text-soft-foreground hover:text-foreground',
         scene: 'text-(--fg)/65 hover:bg-(--fg)/12 hover:text-(--fg)',
         lead: 'bg-primary text-primary-foreground shadow-glow transition-[translate,box-shadow] duration-150 hover:-translate-y-px active:translate-y-0 active:scale-100 active:shadow-sm lead-stacked:bg-background lead-stacked:text-foreground lead-stacked:shadow-md lead-stacked:hover:shadow-lg',

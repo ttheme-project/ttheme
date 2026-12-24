@@ -21,22 +21,14 @@ export function LeadStar() {
   )
 }
 
-export function MarketBadge({
-  builtin,
-  variant,
-  class: className,
-}: {
-  builtin: boolean
-  variant?: 'outline' | 'glass'
-  class?: string
-}) {
+export function MarketBadge({ builtin }: { builtin: boolean }) {
   return builtin ? (
-    <Badge variant={variant} class={className}>
+    <Badge>
       <Icon node={Layers} />
       Built-in
     </Badge>
   ) : (
-    <Badge variant={variant} class={className}>
+    <Badge>
       <Icon node={Store} />
       Community
     </Badge>

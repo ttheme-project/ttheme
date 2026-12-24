@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { argbFromHex, Hct } from '@material/material-color-utilities'
-import { CHROMA_LIFT, mirror, olive, OLIVE_EXIT } from './mirror.ts'
+import { oklch } from './color.ts'
+import { CHROMA_LIFT, CREAM, mirror, olive, OLIVE_EXIT } from './mirror.ts'
 
 const mami = {
   name: 'mami',
@@ -30,22 +30,22 @@ const mami = {
   ],
 }
 
-const hct = (hex: string) => Hct.fromInt(argbFromHex(hex))
+const ROUNDING = 0.002
 
 const light = mirror(mami)
 
 test('the light mirror carries an accent as its share of the sRGB edge, never past 1.3 times its own chroma', () => {
-  const made = hct(mami.ansi[5] as string)
-  const worn = hct(light.ansi[5] as string)
+  const made = oklch(mami.ansi[5] as string)
+  const worn = oklch(light.ansi[5] as string)
 
-  assert.ok(worn.chroma > made.chroma + 10)
-  assert.ok(worn.chroma <= made.chroma * CHROMA_LIFT + 0.5)
-  assert.ok(Math.abs(worn.hue - made.hue) < 1)
+  assert.ok(worn.c > made.c * 1.2)
+  assert.ok(worn.c <= made.c * CHROMA_LIFT + ROUNDING)
+  assert.ok(Math.abs(worn.h - made.h) < 1)
 
   for (const i of [1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14]) {
-    const own = hct(mami.ansi[i] as string).chroma
+    const own = oklch(mami.ansi[i] as string).c
 
-    assert.ok(hct(light.ansi[i] as string).chroma <= own * CHROMA_LIFT + 0.5, `ansi${i}`)
+    assert.ok(oklch(light.ansi[i] as string).c <= own * CHROMA_LIFT + ROUNDING, `ansi${i}`)
   }
 })
 
@@ -59,6 +59,14 @@ test('the light mirror turns a yellow or a green its tones leave olive to gold o
 
   for (const [i, exit] of exits) {
     assert.equal(olive(light.ansi[i] as string), false, `ansi${i}`)
-    assert.ok(Math.abs(hct(light.ansi[i] as string).hue - exit) < 1, `ansi${i}`)
+    assert.ok(Math.abs(oklch(light.ansi[i] as string).h - exit) < 1, `ansi${i}`)
+  }
+})
+
+test('the light surfaces of a lemon yellow are cream, not the green a pale lemon reads as', () => {
+  const lemon = mirror({ ...mami, cursor: '#ded81f' })
+
+  for (const surface of [lemon.background, lemon.ansi[0] as string]) {
+    assert.ok(Math.abs(oklch(surface).h - CREAM.min) < 5, surface)
   }
 })

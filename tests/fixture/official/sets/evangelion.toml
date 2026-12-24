@@ -30,27 +30,27 @@ ansi = [
 ]
 
 [palette.colors.light]
-background = "#fff8f6"
-foreground = "#2d1b18"
-cursor = "#c13621"
-selection_background = "#ffcbc5"
+background = "#fff7f6"
+foreground = "#311a16"
+cursor = "#be3a25"
+selection_background = "#fecbc5"
 ansi = [
-  "#fff0ee",
-  "#b33826",
-  "#385821",
-  "#9b4e00",
-  "#2a679a",
-  "#b0345e",
-  "#185c1d",
-  "#372926",
+  "#fff0ed",
+  "#af3c2b",
+  "#395921",
+  "#9a5000",
+  "#306799",
+  "#b7295e",
+  "#155c12",
+  "#372825",
 
-  "#857370",
-  "#8a3d33",
-  "#2e4a1a",
-  "#744d04",
-  "#30529a",
-  "#7e4252",
-  "#184d0a",
+  "#857470",
+  "#91372d",
+  "#2e491b",
+  "#714e00",
+  "#3b5096",
+  "#834051",
+  "#1d4c00",
   "#2d1b18",
 ]
 
@@ -84,26 +84,26 @@ ansi = [
 ]
 
 [palette.colors.light]
-background = "#f5faff"
-foreground = "#1e2020"
-cursor = "#437897"
-selection_background = "#c8d8f5"
+background = "#f4fbff"
+foreground = "#202020"
+cursor = "#447796"
+selection_background = "#c6d8f5"
 ansi = [
-  "#eef4fb",
-  "#b72862",
-  "#005c3e",
-  "#7f5e0c",
-  "#0067a5",
-  "#6d4bc9",
-  "#0f576f",
-  "#262d32",
+  "#edf5f9",
+  "#b72962",
+  "#005d3d",
+  "#805d00",
+  "#0067a6",
+  "#714dbf",
+  "#19566e",
+  "#272d30",
 
-  "#71787e",
-  "#8c3b3c",
-  "#004c33",
-  "#6c5113",
-  "#005a83",
-  "#564c8a",
-  "#00495a",
-  "#152129",
+  "#71787c",
+  "#933338",
+  "#004c32",
+  "#6e5000",
+  "#005986",
+  "#594c86",
+  "#00485c",
+  "#12212b",
 ]

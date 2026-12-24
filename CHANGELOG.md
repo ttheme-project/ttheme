@@ -5,6 +5,7 @@
 - `ttheme palette make` keeps the colors you measured on a character as they are wherever they read as text, and fills in the rest of the palette around them. Before, it gave every ANSI color a set lightness and softened the vivid ones. A dark color put in an ANSI color is lifted until it reads instead of being refused, and ttheme no longer downloads base color schemes to start from
 - The ttheme-palette skill is skill format 6, and an older copy asks to be updated before it starts. `ttheme palette measure` gives `chroma` in OKLCH, where 0.025 is about what 10 was, and `ttheme palette make --json` lists the colors a contrast check moved in `moved` instead of `turned`, sets `far` on any measured color that moved far, and has no `base`
 - **Make one**, which Browse's search offers when no marketplace has what you typed, opens the [builder](https://ttheme.dev/builder) instead of the guide. The builder starts from a picture now: drop one on it, and it makes a palette of its colors
+- The light side ttheme makes for a dark palette, and the dark side for a light one, keeps closer to the palette's own hues. The pale background of a blue or a purple character no longer leans pink, and a golden one's is cream. The built-in palettes get theirs from their marketplace, and one you installed keeps its colors until you take its update, `⇡` in Browse
 
 ## 1.2.141
 

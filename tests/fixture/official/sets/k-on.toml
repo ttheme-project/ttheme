@@ -30,26 +30,26 @@ ansi = [
 ]
 
 [palette.colors.light]
-background = "#f8f9ff"
-foreground = "#1b2025"
-cursor = "#4b74a5"
-selection_background = "#d1d8e3"
+background = "#f5faff"
+foreground = "#1d1f24"
+cursor = "#4373b0"
+selection_background = "#cfd8e4"
 ansi = [
-  "#f0f3fd",
+  "#eff4fa",
   "#b62868",
-  "#005c3d",
-  "#935319",
-  "#2061bc",
-  "#6e4bc8",
+  "#005d3d",
+  "#945213",
+  "#185dd2",
+  "#734bbe",
   "#005960",
-  "#282c33",
+  "#292d31",
 
-  "#73777f",
-  "#8c3759",
-  "#004c33",
-  "#724e00",
-  "#18588b",
-  "#5b4b89",
+  "#73787d",
+  "#923158",
+  "#004c32",
+  "#714e00",
+  "#24578a",
+  "#5e4b86",
   "#004a51",
-  "#18202b",
+  "#17212d",
 ]

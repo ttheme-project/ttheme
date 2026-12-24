@@ -1,6 +1,6 @@
 import type { Mode } from '../../src/core/mode.ts'
 import type { Tab } from './model.ts'
-import type { Capability } from './terms.ts'
+import { CAPABILITIES, type Capability, REFERENCE, type Term } from './terms.ts'
 
 export interface Want {
   want: string
@@ -53,6 +53,7 @@ export interface Journey {
   about: string
   unwired?: true
   patient?: true
+  where?(term: Term): boolean
   run(p: Probe): Promise<void>
 }
 
@@ -609,6 +610,7 @@ export const JOURNEYS: Journey[] = [
   {
     id: 'picture-drop',
     about: 'a picture dropped in one tab leaves every tab wearing that palette',
+    where: CAPABILITIES.pictures,
     async run(p) {
       const a = await p.open()
       await p.type(a, 'ttheme use kita-ikuyo')
@@ -626,6 +628,7 @@ export const JOURNEYS: Journey[] = [
   {
     id: 'picture-tune',
     about: 'a picture tuned in one tab reaches every tab wearing that palette',
+    where: CAPABILITIES.pictures,
     async run(p) {
       const a = await p.open()
       await p.type(a, 'ttheme use kita-ikuyo')
@@ -832,6 +835,7 @@ export const JOURNEYS: Journey[] = [
   {
     id: 'reach-picture',
     about: 'a picture tuned in this terminal reaches Ghostty when both are wired',
+    where: CAPABILITIES.pictures,
     async run(p) {
       const ghostty = await p.wire('ghostty')
       const a = await p.open()
@@ -966,6 +970,7 @@ export const JOURNEYS: Journey[] = [
     id: 'pictures-off',
     about:
       'with Pictures off every palette shows without its picture: a new tab on the default palette and a painted tab alike',
+    where: CAPABILITIES.pictures,
     async run(p) {
       p.config(': ${TTHEME_BG:=off}')
       await p.cli('sync')
@@ -978,6 +983,7 @@ export const JOURNEYS: Journey[] = [
   {
     id: 'pictures-config',
     about: 'Pictures off saved in the Config tab takes the picture off every open tab, painted or not',
+    where: CAPABILITIES.pictures,
     async run(p) {
       const a = await p.open()
       const b = await p.open()
@@ -997,6 +1003,7 @@ export const JOURNEYS: Journey[] = [
   {
     id: 'pictures-back',
     about: 'Pictures on again in the Config tab gives a tab the picture it had before Pictures went off',
+    where: CAPABILITIES.pictures,
     async run(p) {
       const a = await p.open()
       await p.type(a, 'ttheme use kita-ikuyo')
@@ -1105,6 +1112,7 @@ export const JOURNEYS: Journey[] = [
     id: 'system-behind',
     about:
       'a job a tab runs in the background leaves the terminal alone: hearing the appearance before it notices a new default, the tab still follows both, and a job that asks the terminal gets no answer',
+    where: (term) => term === REFERENCE,
     async run(p) {
       const ghostty = await p.wire('ghostty')
       p.config(': ${TTHEME_MODE:=system}')
@@ -1131,3 +1139,9 @@ export const JOURNEYS: Journey[] = [
     },
   },
 ]
+
+const BY_ID = new Map(JOURNEYS.map((journey) => [journey.id, journey]))
+
+export function walks(term: Term, fact: string): boolean {
+  return BY_ID.get(fact.split('.')[0] ?? '')?.where?.(term) ?? true
+}

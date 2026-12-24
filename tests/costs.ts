@@ -58,7 +58,7 @@ const { values } = parseArgs({
   },
 })
 
-const terms = (values.only?.flatMap((item) => item.split(',')).filter(Boolean) ?? [...TERMS]) as Term[]
+const terms = [...new Set(values.only?.flatMap((item) => item.split(',')).filter(Boolean) ?? TERMS)] as Term[]
 const line = await pending()
 const journey: Journey = { id: 'costs', about: 'what each action costs', run: async () => {} }
 

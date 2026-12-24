@@ -1,3 +1,4 @@
+import { dlopen, FFIType } from 'bun:ffi'
 import { Database } from 'bun:sqlite'
 import { execFileSync } from 'node:child_process'
 import {
@@ -11,6 +12,8 @@ import {
   realpathSync,
   renameSync,
   rmSync,
+  statSync,
+  utimesSync,
   writeFileSync,
 } from 'node:fs'
 import { rm } from 'node:fs/promises'
@@ -39,8 +42,15 @@ export const PICTURED = [
 
 export const STARTUP = 'ttheme-project@ttheme/lucky-star/izumi-konata'
 
+const clonefile =
+  process.platform === 'darwin'
+    ? dlopen('libSystem.B.dylib', {
+        clonefile: { args: [FFIType.cstring, FFIType.cstring, FFIType.u32], returns: FFIType.i32 },
+      }).symbols.clonefile
+    : undefined
+
 let removals = 0
-const COPY = process.platform === 'darwin' ? ['/bin/cp', '-c', '-a'] : ['cp', '-a']
+let commons: string | undefined
 
 const SHIMS = {
   ps: [
@@ -297,6 +307,12 @@ async function run(place: Place, argv: string[], extra: Record<string, string> =
   return out
 }
 
+async function copyTree(place: Place, from: string, to: string): Promise<void> {
+  if (clonefile?.(Buffer.from(`${from}\0`), Buffer.from(`${to}\0`), 0) !== 0) {
+    await run(place, ['cp', '-a', from, to])
+  }
+}
+
 export function cli(place: Place, ...args: string[]): Promise<string> {
   return run(place, ['node', join(ttData(place.dataHome), 'current', 'ttheme.js'), ...args])
 }
@@ -437,6 +453,7 @@ export interface Fixture {
   term: Term
   place: Place
   snapshot: string
+  wiring: boolean
 }
 
 const AGED_S = 60
@@ -478,7 +495,8 @@ export async function build(
     rmSync(join(place.configHome, 'ghostty'), { recursive: true, force: true })
   }
 
-  write(join(ttCache(place.cacheHome), 'commons.json'), JSON.stringify(loadCommons()))
+  commons ??= JSON.stringify(loadCommons())
+  write(join(ttCache(place.cacheHome), 'commons.json'), commons)
   await cli(place, 'add', ...PALETTES)
   const { palettes } = readPackaged(repo).builtin
   PICTURED.forEach((name, i) => {
@@ -497,26 +515,51 @@ export async function build(
 
   aged(place.home)
   const snapshot = join(place.root, 'snapshot')
-  await run(place, [...COPY, place.home, snapshot])
+  await copyTree(place, place.home, snapshot)
 
-  return { term, place, snapshot }
+  return { term, place, snapshot, wiring }
+}
+
+const naming = new WeakMap<Fixture, string[]>()
+
+function filesNaming({ place, snapshot }: Fixture): string[] {
+  return readdirSync(snapshot, { recursive: true, encoding: 'utf8' }).filter((file) => {
+    const path = join(snapshot, file)
+
+    return lstatSync(path).isFile() && readFileSync(path).includes(`${place.root}/`)
+  })
+}
+
+export async function twin(first: Fixture, work: string, bin: string, repo: string, slot: string): Promise<Fixture> {
+  const files = naming.get(first) ?? filesNaming(first)
+  naming.set(first, files)
+
+  if (files.some((file) => /\.[0-9a-f]{8}\.\w+$/.test(file))) {
+    return build(first.term, work, bin, repo, slot, first.wiring)
+  }
+
+  const place = placeFor(work, first.term, bin, slot)
+  const snapshot = join(place.root, 'snapshot')
+  rmSync(place.root, { recursive: true, force: true })
+  mkdirSync(join(place.root, 'tmp'), { recursive: true })
+  await copyTree(place, first.snapshot, snapshot)
+
+  for (const file of files) {
+    const path = join(snapshot, file)
+    const { mode, atimeMs, mtimeMs } = statSync(path)
+    const text = readFileSync(path, 'latin1').replaceAll(`${first.place.root}/`, `${place.root}/`)
+    chmodSync(path, 0o600)
+    writeFileSync(path, text, { encoding: 'latin1', flag: 'r+' })
+    chmodSync(path, mode)
+    utimesSync(path, atimeMs / 1000, mtimeMs / 1000)
+  }
+
+  return { ...first, place, snapshot }
 }
 
 export async function reap(dir: string): Promise<void> {
-  const proc = Bun.spawn(['ps', '-A', '-ww', '-o', 'pid=,args='], { stdout: 'pipe', stderr: 'ignore' })
-  const out = await new Response(proc.stdout).text()
-
-  const pids = out.split('\n').flatMap((line) => {
-    const match = /^\s*(\d+)\s+(.*)$/.exec(line)
-
-    return match?.[2]?.includes(dir) && !match[2].startsWith('ps ') ? [Number(match[1])] : []
-  })
-
-  for (const pid of pids) {
-    try {
-      process.kill(pid, 'SIGKILL')
-    } catch {}
-  }
+  const literal = dir.replace(/[.[\\(){*+?|^$]/g, '\\$&')
+  await Bun.spawn(['pkill', '-KILL', '-f', literal], { stdio: ['ignore', 'ignore', 'ignore'] }).exited
 }
 
 export async function restore(fixture: Fixture): Promise<void> {
@@ -528,7 +571,7 @@ export async function restore(fixture: Fixture): Promise<void> {
   } catch {}
 
   const removal = rm(gone, { recursive: true, force: true })
-  await run(fixture.place, [...COPY, fixture.snapshot, fixture.place.home])
+  await copyTree(fixture.place, fixture.snapshot, fixture.place.home)
   await removal
 }
 

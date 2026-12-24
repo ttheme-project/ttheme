@@ -3,15 +3,19 @@ import { grow, SEEDS } from '../../src/core/seeds.ts'
 import { listOf } from '../../src/core/slots.ts'
 import {
   blankEdit,
+  cancelable,
   dirty,
   draftsOn,
+  dropped,
   type Edit,
+  kept,
   reread,
   restored,
   type Shelf,
   startBlank,
   startPicture,
 } from './builder'
+import { MOST_DRAFTS } from './drafts'
 import { picksFrom } from './picks'
 
 const had = blankEdit(listOf(grow(SEEDS)), 'had', 0, 'orla')
@@ -29,19 +33,37 @@ test('a blank started over another blank still cancels back to the palette open 
   expect(second.seeding.before?.edit.id).toBe('had')
 })
 
-test('a picture cancels back to the seeds it began over, and another one keeps its draft and name', () => {
+function picked() {
   const picks = picksFrom(['#f08fb0', '#26304f'])
 
   if (!picks) throw new Error('no picks')
-  const blank = startBlank(null, null, 'blank', 1, 'luna')
-  const first = startPicture(blank.edit, blank.seeding, picks, 'first', 2)
-  const second = startPicture(first.edit, first.seeding, picks, 'second', 3)
 
-  expect(first.edit).toMatchObject({ id: 'first', name: 'luna' })
+  return picks
+}
+
+test('a picture cancels back to the seeds it began over, and another one keeps its draft, name and subject', () => {
+  const about = { name: 'luna', meta: { subject: 'orla/luna' } }
+  const blank = startBlank(null, null, 'blank', 1)
+  const seeds = { ...blank, edit: { ...blank.edit, ...about } }
+  const first = startPicture(seeds.edit, seeds.seeding, picked(), 'first', 2)
+  const second = startPicture(first.edit, first.seeding, picked(), 'second', 3)
+
+  expect(first.edit).toMatchObject({ id: 'first', ...about })
   expect(dirty(first.edit)).toBe(true)
-  expect(first.seeding.before).toEqual(blank)
-  expect(second.edit).toMatchObject({ id: 'first', name: 'luna' })
-  expect(second.seeding.before).toEqual(blank)
+  expect(first.seeding.before).toEqual(seeds)
+  expect(second.edit).toMatchObject({ id: 'first', ...about })
+  expect(second.seeding.before).toEqual(seeds)
+  expect(startPicture(first.edit, null, picked(), 'third', 4).edit.meta).toEqual({})
+})
+
+test('a start still open to Cancel pushes no draft out, and the oldest goes once it is kept', () => {
+  const full = { drafts: Array.from({ length: MOST_DRAFTS }, (_, i) => aged(`draft-${i}`, 100 - i)) }
+  const { edit, seeding } = startPicture(had, null, picked(), 'tried', 200)
+  const tried = kept(full, edit, cancelable(seeding))
+
+  expect(dropped(tried, edit.id)).toEqual(full)
+  expect(kept(tried, edit).drafts).toEqual([edit, ...full.drafts.slice(0, -1)])
+  expect(kept(full, edit, cancelable(startBlank(null, null, 'first', 1).seeding)).drafts).toHaveLength(MOST_DRAFTS)
 })
 
 test('a deleted draft comes back by its age, wherever the list moved under it', () => {

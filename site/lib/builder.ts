@@ -170,10 +170,10 @@ export function startBlank(open: Edit | null, seeding: Seeding | null, id: strin
 
 export function startPicture(open: Edit, seeding: Seeding | null, picks: Picks, id: string, at: number): Seeded {
   const again = seeding?.kind === 'picture'
-  const blank = blankEdit(listOf(grow(SEEDS)), again ? open.id : id, at, seeding ? open.name : undefined)
+  const blank = blankEdit(listOf(grow(SEEDS)), again ? open.id : id, at)
 
   return repicked(
-    blank,
+    seeding ? { ...blank, name: open.name, meta: open.meta } : blank,
     { kind: 'picture', picks, before: again ? seeding.before : { edit: open, seeding } },
     picks,
     at,
@@ -333,10 +333,18 @@ export function storedOf(text: string | null): Stored {
   return { drafts: [] }
 }
 
-export function kept(stored: Stored, edit: Edit): Stored {
+export function cancelable(seeding: Seeding | null): boolean {
+  return seeding !== null && seeding.before !== null
+}
+
+function shelved(drafts: Edit[], trying: boolean): Stored {
+  return { drafts: trying ? drafts : drafts.slice(0, MOST_DRAFTS) }
+}
+
+export function kept(stored: Stored, edit: Edit, trying = false): Stored {
   const others = stored.drafts.filter((draft) => draft.id !== edit.id)
 
-  if (dirty(edit)) return { drafts: [edit, ...others].slice(0, MOST_DRAFTS) }
+  if (dirty(edit)) return shelved([edit, ...others], trying)
 
   return others.length === stored.drafts.length ? stored : { drafts: others }
 }
@@ -347,11 +355,11 @@ export function dropped(stored: Stored, id: string): Stored {
   return drafts.length === stored.drafts.length ? stored : { drafts }
 }
 
-export function restored(stored: Stored, edit: Edit): Stored {
+export function restored(stored: Stored, edit: Edit, trying = false): Stored {
   const drafts = stored.drafts.filter((draft) => draft.id !== edit.id)
   const older = drafts.findIndex((draft) => draft.at < edit.at)
 
-  return { drafts: drafts.toSpliced(older < 0 ? drafts.length : older, 0, edit).slice(0, MOST_DRAFTS) }
+  return shelved(drafts.toSpliced(older < 0 ? drafts.length : older, 0, edit), trying)
 }
 
 export function reread(shelf: Shelf, stored: Stored | null): Shelf {

@@ -31,6 +31,7 @@ import { CheckRow, ColorCell, ColorRow, passText } from '@/components/workspace-
 import {
   askedDraft,
   type BuilderData,
+  cancelable,
   changedIn,
   changes,
   dirty,
@@ -92,7 +93,7 @@ import {
 import { DRAFT_KEY, STORE } from '@/lib/drafts'
 import type { Mode } from '@/lib/mode'
 import { phrase, plain } from '@/lib/phrase'
-import { type Picks, picksFrom, picksView, withMain, withOther, withSpot } from '@/lib/picks'
+import { leftOver, type Picks, picksFrom, picksView, withMain, withOther, withSpot } from '@/lib/picks'
 import { html } from '@/lib/render'
 import { scenePanes } from '@/lib/scene-panes'
 import { hueTrack } from '@/lib/slot-view'
@@ -122,7 +123,7 @@ import { Inspector } from './inspector'
 import { composing, letter, typing } from './keys'
 import { PictureStart } from './picture-start'
 import type { OpenChange, PressedChange, ValueChange } from './ui/change'
-import { press, pressIn } from './ui/pressed'
+import { press } from './ui/pressed'
 
 interface Snapshot {
   made: Hex[]
@@ -264,6 +265,7 @@ class PaletteBuilder extends HTMLElement {
   #picture = new PictureStart(this, {
     opened: (widest) => this.#startPicture(widest),
     seen: (here) => this.#seeSpot(here),
+    written: (file) => void this.#openFile(file),
     failed: () => {
       this.#closeStart()
       this.#select('colors')
@@ -475,7 +477,7 @@ class PaletteBuilder extends HTMLElement {
     window.clearTimeout(owed.timer)
     this.#owed = null
     this.#mark()
-    this.#shelf = shelve((stored) => kept(stored, this.#state))
+    this.#shelf = shelve((stored) => kept(stored, this.#state, cancelable(this.#seeding)))
     this.#renderStatus()
     this.#renderDrafts()
   }
@@ -530,7 +532,7 @@ class PaletteBuilder extends HTMLElement {
     const gone = this.#deleted
 
     if (!gone) return
-    this.#shelf = shelve((stored) => restored(stored, gone))
+    this.#shelf = shelve((stored) => restored(stored, gone, cancelable(this.#seeding)))
     const back = this.#shelf.state === 'kept'
 
     if (back) this.#deleted = null
@@ -802,9 +804,9 @@ class PaletteBuilder extends HTMLElement {
 
   #renderPicks(picks: Picks) {
     this.#morph(this.querySelector('[data-picture-colors]'), html(<PictureColors view={picksView(picks)} />))
-    const moods = this.querySelector('[data-picture-mood]')
 
-    if (moods) pressIn(moods, picks.mood)
+    for (const radio of this.querySelectorAll<HTMLInputElement>('[name="picture-mood"]'))
+      radio.checked = radio.value === picks.mood
   }
 
   #pickerView(slot: number): PickerView {
@@ -1012,14 +1014,19 @@ class PaletteBuilder extends HTMLElement {
 
     if (hash !== '#builder-start' && hash !== '#builder-open') return
     requestAnimationFrame(() => {
-      this.querySelector<HTMLElement>('#builder-start')?.showPopover()
+      this.#showStart(hash === '#builder-open')
 
-      if (hash !== '#builder-open') return
-      const box = this.querySelector<HTMLDetailsElement>('details[data-open-box]')
-
-      if (box) box.open = true
-      this.querySelector<HTMLElement>('[data-open-text]')?.focus({ preventScroll: true })
+      if (hash === '#builder-open') this.querySelector<HTMLElement>('[data-open-text]')?.focus({ preventScroll: true })
     })
+  }
+
+  #showStart(open: boolean) {
+    const start = this.querySelector<HTMLElement>('#builder-start')
+
+    if (start?.matches(':popover-open') === false) start.showPopover()
+    const box = this.querySelector<HTMLDetailsElement>('details[data-open-box]')
+
+    if (box && open) box.open = true
   }
 
   #hashed = () => {
@@ -1064,8 +1071,6 @@ class PaletteBuilder extends HTMLElement {
     }
 
     if (list.matches('[data-picture-main]')) return this.#repick((picks) => withMain(picks, value))
-
-    if (list.matches('[data-picture-mood]')) return this.#repick((picks) => ({ ...picks, mood: value as Mood }))
 
     if (list.matches('[data-panes]')) {
       this.#inspector.release()
@@ -1238,22 +1243,28 @@ class PaletteBuilder extends HTMLElement {
   }
 
   #seeSpot(here: Hex[]) {
-    const had = this.#seeding?.kind === 'picture' ? this.#seeding.picks.others : []
-    this.#repick((picks) => withSpot(picks, here))
-    const has = this.#seeding?.kind === 'picture' ? this.#seeding.picks.others : []
-
-    if (has.length > had.length) announce(phrase`added ${has.at(-1) ?? ''}`)
+    this.#repick((picks) => withSpot(picks, here), true)
   }
 
-  #repick(change: (picks: Picks) => Picks) {
+  #repick(change: (picks: Picks) => Picks, pressed = false) {
     const seeding = this.#seeding
 
     if (seeding?.kind !== 'picture') return
-    const next = repicked(this.#state, seeding, change(seeding.picks), Date.now())
+    const was = seeding.picks
+    const picks = change(was)
+
+    if (picks === was) return
+    const next = repicked(this.#state, seeding, picks, Date.now())
     this.#seeding = next.seeding
     this.#edit = next.edit
     this.#render()
     this.#save()
+    const left = leftOver(was)
+    const out = leftOver(picks).filter((hex) => !left.includes(hex))
+    const added = picks.others.find((hex) => !was.others.includes(hex))
+
+    if (out.length > 0) announce(phrase`no slot left for ${out.join(', ')}`)
+    else if (pressed && added) announce(phrase`added ${added}`)
   }
 
   #seed(key: string, value: number) {
@@ -1349,8 +1360,13 @@ class PaletteBuilder extends HTMLElement {
       const draft = textDraft(file ?? 'the text', text)
       this.#startFrom({ name: draft.name, draft }, true)
     } catch (failure) {
+      this.#showStart(true)
       say(`${file ?? (codeOf(text) ? 'The link' : 'The text')} does not open — ${(failure as Error).message}`)
     }
+  }
+
+  async #openFile(file: File) {
+    await this.#openText(await file.text(), file.name)
   }
 
   #url(key: string, blob: Blob): string {
@@ -1743,6 +1759,8 @@ class PaletteBuilder extends HTMLElement {
       return
     }
 
+    if (input.name === 'picture-mood') return this.#repick((picks) => ({ ...picks, mood: input.value as Mood }))
+
     if (input.name === 'row-format') {
       this.#rows = input.value === 'oklch' ? 'oklch' : 'hex'
       this.#render()
@@ -1768,7 +1786,7 @@ class PaletteBuilder extends HTMLElement {
     if (input.matches('[data-open-input]')) {
       const file = input.files?.[0]
 
-      if (file) void file.text().then((text) => this.#openText(text, file.name))
+      if (file) void this.#openFile(file)
       input.value = ''
     }
   }

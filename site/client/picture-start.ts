@@ -7,6 +7,7 @@ import { colorsAt, colorsIn, readPicture } from './picture-colors'
 interface Answers {
   opened(widest: Hex[]): boolean
   seen(here: Hex[]): void
+  written(file: File): void
   failed(): void
 }
 
@@ -26,6 +27,14 @@ const STEP = { fine: 0.01, coarse: 0.05 }
 const within = (share: number) => Math.min(1, Math.max(0, share))
 
 const carries = (event: DragEvent) => event.dataTransfer?.types.includes('Files') === true
+
+const pictured = (event: DragEvent) => {
+  const items = [...(event.dataTransfer?.items ?? [])]
+
+  return items.length === 0 || items.some(({ type }) => type.startsWith('image/'))
+}
+
+const written = ({ name, type }: File) => type.startsWith('text/') || name.toLowerCase().endsWith('.toml')
 
 export class PictureStart {
   #host: HTMLElement
@@ -165,6 +174,7 @@ export class PictureStart {
   #over = (event: DragEvent) => {
     if (!carries(event)) return
     event.preventDefault()
+    this.#host.dataset.carried = pictured(event) ? 'picture' : 'file'
     this.#drag(true)
   }
 
@@ -174,7 +184,10 @@ export class PictureStart {
     this.#drag(false)
     const file = event.dataTransfer?.files[0]
 
-    if (file) void this.open(file)
+    if (!file) return
+
+    if (written(file)) this.#answers.written(file)
+    else void this.open(file)
   }
 
   #paste = (event: ClipboardEvent) => {

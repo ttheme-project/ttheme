@@ -1,9 +1,10 @@
-import { Pause, Play, RotateCcw } from 'lucide'
+import { RotateCcw } from 'lucide'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/lib/icons'
 import type { Frame, ListRow, Role, Run as PinsRun, Swatch } from '@/lib/pins-play'
 import { json } from '@/lib/render'
 import { type Line, plain, type Run } from '@/lib/terminal'
+import { PlayIcon } from './play-icon'
 import { TabMark } from './tab-mark'
 import { TerminalLines, TerminalScreen } from './terminal'
 import { TerminalFrame } from './terminal-frame'
@@ -114,15 +115,6 @@ export function PinsCaption({ frame, swatches }: { frame: Frame; swatches: Recor
   )
 }
 
-export function PlayLabel({ playing }: { playing: boolean }) {
-  return (
-    <>
-      <Icon node={playing ? Pause : Play} />
-      <span>{playing ? 'Pause' : 'Play'}</span>
-    </>
-  )
-}
-
 export function PinsPlayer({ frames, swatches }: PinsData) {
   const first = frames[0]
 
@@ -132,20 +124,20 @@ export function PinsPlayer({ frames, swatches }: PinsData) {
     <pins-player data-slot="pins-player" class="block @container">
       <figure class="m-0 grid grid-cols-[minmax(0,1fr)] gap-3">
         <TerminalFrame data-pins-window title={titleOf(first)} style={swatchIn(swatches, first.tab).style}>
-          <div aria-hidden="true" class="h-0.5">
+          <div aria-hidden="true" class="relative -mt-px h-0.5">
             <i
               data-pins-progress
               class="block h-full w-0 bg-(--cu) transition-[width] duration-100 ease-linear motion-reduce:transition-none"
             />
           </div>
           <div class="grid h-56 grid-cols-[minmax(0,34ch)_2px_minmax(0,1fr)] font-mono text-code @max-[34rem]:h-auto @max-[34rem]:grid-cols-[minmax(0,1fr)] @max-[34rem]:grid-rows-[11rem_2px_auto]">
-            <div class="flex flex-col justify-end overflow-hidden px-3.5 pt-1 pb-3.5">
+            <div class="flex flex-col justify-end overflow-hidden px-3.5 pt-3 pb-3.5">
               <TerminalScreen data-pins-shell decorative lines={shellLines(first, '', swatches)} />
             </div>
             <div aria-hidden="true" class="bg-[color-mix(in_oklab,var(--bg)_55%,black)]" />
             <TerminalScreen
               data-pins-list
-              class="overflow-hidden bg-(--bg) px-2.5 pt-1 pb-3.5 text-xs text-(--fg)"
+              class="overflow-hidden bg-(--bg) px-2.5 pt-3 pb-3.5 text-xs text-(--fg)"
               style={swatchIn(swatches, first.local).style}
             >
               <PinsList frame={first} swatches={swatches} />
@@ -158,7 +150,7 @@ export function PinsPlayer({ frames, swatches }: PinsData) {
           </div>
           <div class="flex flex-none gap-0.5">
             <Button variant="ghost" size="sm" data-pins-toggle>
-              <PlayLabel playing={false} />
+              <PlayIcon words />
             </Button>
             <Button variant="ghost" size="sm" data-pins-restart>
               <Icon node={RotateCcw} />

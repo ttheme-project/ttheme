@@ -513,7 +513,11 @@ const cards: Card[] = [
     group: PRIMITIVES,
     body: async () => {
       const def = cut(pages.builder, 'data-slot="radio-group" data-variant="default"')
-      const tab = cut(pages.workspace, 'data-slot="radio-group" data-variant="tab"')
+      const views = await parts.TerminalFrame({
+        style: wearStyle(asuka),
+        tabs: cut(pages.workspace, 'data-slot="radio-group" data-variant="window"'),
+        children: '<div class="h-8"></div>',
+      })
       const sort = cut(pages.markets, 'aria-label="sort"')
       const cast = ofWork('evangelion').slice(0, 3)
       const dot = await ui.RadioGroup({
@@ -539,7 +543,7 @@ const cards: Card[] = [
         ${cell('default (builder: values in the list)', def)}
         ${cell('underline (browse: sort)', `<div style="display:flex;justify-content:flex-end">${sort}</div>`)}
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px">
-          ${cell('tab (a window’s own palette: the workspace’s views)', windowed(`<div style="display:flex">${tab}</div>`))}
+          ${cell('window (the tabs of a terminal window: the workspace’s views)', views)}
           ${cell('dot (the landing’s “try a character”)', windowed(`<div style="display:flex;justify-content:center">${dot}</div>`))}
         </div>`),
       )
@@ -583,6 +587,11 @@ const cards: Card[] = [
     group: PRIMITIVES,
     body: async () => {
       const track = cut(pages.builder, 'data-panels')
+      const panes = await parts.TerminalFrame({
+        style: wearStyle(asuka),
+        tabs: cut(pages.builder, 'data-panes'),
+        children: '<div class="h-8"></div>',
+      })
       const exportTabs = cut(pages.builder, 'aria-label="export as"')
       const counted = await ui.TabsList({
         label: 'sidebar',
@@ -606,6 +615,7 @@ const cards: Card[] = [
         <div style="display:grid;grid-template-columns:repeat(2,320px);gap:32px">
           ${cell('track (the builder’s sidebar head)', `<div class="flex h-12 items-center rounded-lg border border-border px-2">${track}</div>`)}
           ${cell('track + TabsCount', `<div class="flex h-12 items-center rounded-lg border border-border px-2">${counted}</div>`)}
+          ${cell('window (the tabs of the builder’s window)', panes)}
         </div>`),
       )
     },
@@ -769,7 +779,7 @@ const cards: Card[] = [
       )
       const tabs = await parts.TerminalFrame({
         style: wearStyle(rei),
-        heading: `<span class="${parts.WINDOW_TITLE}">~ — zsh — 100×26</span>`,
+        title: '~ — zsh — 100×26',
         tabs: await parts.WindowTabs({ themes: names.map(named), active: rei.name }),
         children: await parts.TerminalScreen({
           lines: sceneLines('shell', useOf(rei)),
@@ -784,8 +794,8 @@ const cards: Card[] = [
           ${cell('TabMark colors={markColors(theme)}: off, then on', marks)}
           ${cell('TabMouth: a Browse tile’s ticks, one per palette', `<div class="flex w-40 items-end gap-1">${ticks}</div>`)}
         </div>
-        ${cell('WindowTabs under a window’s title: the tab in use smiles and joins the screen', `<form class="@container">${tabs}</form>`)}
-        ${cell('WindowTabs on a phone: one row, the others keep their marks alone', `<form class="@container" style="max-width:366px">${tabs}</form>`)}`),
+        ${cell('WindowTabs under a window’s title: the tab in use smiles and joins the screen', `<form>${tabs}</form>`)}
+        ${cell('WindowTabs on a phone: one row, the others keep their marks alone', `<form style="max-width:366px">${tabs}</form>`)}`),
       )
     },
   },
@@ -976,7 +986,8 @@ const cards: Card[] = [
     body: async () => {
       const screen = (scene: string, theme: Any) =>
         parts.TerminalScreen({ lines: sceneLines(scene, useOf(theme)), class: 'px-5 pt-3 pb-4 text-code' })
-      const tabs = cut(pages.workspace, 'data-slot="radio-group" data-variant="tab"')
+      const tabs = cut(pages.workspace, 'data-slot="radio-group" data-variant="window"')
+      const cast = [rei, asuka, miku]
 
       return page(`<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start">
         ${cell(
@@ -994,13 +1005,13 @@ const cards: Card[] = [
           }),
         )}
         ${cell(
-          'roomy; the test scene',
-          await parts.TerminalFrame({
+          'title and tabs; one row under 672px of window',
+          `<form>${await parts.TerminalFrame({
             style: wearStyle(rei),
-            title: 'bun test',
-            roomy: true,
+            title: '~ — bun test — 100×26',
+            tabs: await parts.WindowTabs({ themes: cast, active: rei.name }),
             children: await screen('test', rei),
-          }),
+          })}</form>`,
         )}
         ${cell(
           'the colors scene; data-window-mode="light"',

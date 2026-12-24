@@ -12,7 +12,7 @@ import { ArtCallStage } from './art-call'
 import { InitRow } from './command-row'
 import { PlayIcon } from './play-icon'
 import { TerminalScreen } from './terminal'
-import { TerminalFrame, WINDOW_TITLE } from './terminal-frame'
+import { TerminalFrame } from './terminal-frame'
 
 const LEAD = 'use'
 
@@ -256,22 +256,22 @@ export function LeadHero({ cast }: { cast: Theme[] }) {
       <TerminalFrame
         data-lead-window
         raised
-        roomy
+        decorative
         heading={
-          <span data-lead-title aria-hidden="true" translate="no" class={WINDOW_TITLE}>
+          <>
             ttheme / <span data-text="name" /> / <span data-text="work" />
-          </span>
+          </>
         }
       >
         <TerminalScreen
           lines={WINDOW_LINES}
           decorative
-          class="overflow-hidden px-4.5 pt-3 pb-4 text-code [--term-leading:1.6] max-[640px]:hidden"
+          class="overflow-hidden px-4.5 pt-4 pb-5 text-code [--term-leading:1.6] max-[640px]:hidden"
         />
         <TerminalScreen
           lines={SHORT_LINES}
           decorative
-          class="hidden overflow-hidden px-3.5 pt-2 pb-3.5 text-xs [--term-leading:1.6] max-[640px]:block"
+          class="hidden overflow-hidden px-3.5 pt-3 pb-4.5 text-xs [--term-leading:1.6] max-[640px]:block"
         />
       </TerminalFrame>
       <LeadStepper cast={cast} />

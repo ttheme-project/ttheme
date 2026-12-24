@@ -11,7 +11,7 @@ import { LeadEdges } from './lead-stage'
 import { PlayIcon } from './play-icon'
 import { WindowTabs } from './tab-window'
 import { TerminalLines, TerminalScreen } from './terminal'
-import { TerminalFrame, WINDOW_TITLE } from './terminal-frame'
+import { TerminalFrame } from './terminal-frame'
 
 export interface TourArt {
   src: string
@@ -56,43 +56,38 @@ function TourWindow({ cast, home, data }: { cast: Theme[]; home: Theme; data: To
   const first = filmOf(0, data, FIRST).shots[0] as Shot
 
   return (
-    <div data-tour-window>
-      <TerminalFrame
-        data-tour-frame
-        raised
-        style={wearStyle(home)}
-        heading={
-          <span data-tour-name aria-hidden="true" translate="no" class={WINDOW_TITLE} safe>
-            {first.title}
-          </span>
-        }
-        tabs={<WindowTabs themes={cast} active={TOUR_TAB} />}
-      >
-        <div data-tour-screen aria-hidden="true">
-          <span data-tour-art />
-          <div data-tour-body>
-            <div data-tour-view>
-              <div data-tour-camera>
-                <TerminalScreen>
-                  {linesOf(data, first, FIRST).map((line) => (
-                    <span data-tour-row>
-                      <TourLine line={line} />
-                    </span>
-                  ))}
-                </TerminalScreen>
-                <span data-tour-pic />
-              </div>
-            </div>
-            <div data-tour-marks>
-              <i data-tour-shade>
-                <b />
-              </i>
-              <i data-tour-ring />
+    <TerminalFrame
+      data-tour-frame
+      raised
+      decorative
+      style={wearStyle(home)}
+      title={first.title}
+      tabs={<WindowTabs themes={cast} active={TOUR_TAB} />}
+    >
+      <div data-tour-screen aria-hidden="true">
+        <span data-tour-art />
+        <div data-tour-body>
+          <div data-tour-view>
+            <div data-tour-camera>
+              <TerminalScreen>
+                {linesOf(data, first, FIRST).map((line) => (
+                  <span data-tour-row>
+                    <TourLine line={line} />
+                  </span>
+                ))}
+              </TerminalScreen>
+              <span data-tour-pic />
             </div>
           </div>
+          <div data-tour-marks>
+            <i data-tour-shade>
+              <b />
+            </i>
+            <i data-tour-ring />
+          </div>
         </div>
-      </TerminalFrame>
-    </div>
+      </div>
+    </TerminalFrame>
   )
 }
 

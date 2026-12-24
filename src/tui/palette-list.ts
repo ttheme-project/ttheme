@@ -10,6 +10,7 @@ import {
   distinct,
   type Extra,
   firstPalette,
+  idled,
   matchesIn,
   passed,
   type PickerFocus,
@@ -350,7 +351,7 @@ export class PaletteList<X extends Extra = Extra> {
           )
         : Math.max(
             0,
-            this.rows.findIndex((r) => !passed(r) && !(r.kind === 'extra' && r.extra.idle)),
+            this.rows.findIndex((r) => !passed(r) && !idled(r)),
           )
 
     if (snap === 'first') {
@@ -359,7 +360,8 @@ export class PaletteList<X extends Extra = Extra> {
       const key = rowKey(focused)
       const kept = focused?.kind === 'palette' || snap === 'stay' ? this.rows.findIndex((r) => rowKey(r) === key) : -1
       const near = focused?.kind === 'extra' && snap === 'stay'
-      this.cursor = kept !== -1 ? kept : near ? Math.min(this.cursor, this.rows.length - 1) : start
+      const rests = idled(this.rows[kept]) && !idled(focused)
+      this.cursor = rests ? start : kept !== -1 ? kept : near ? Math.min(this.cursor, this.rows.length - 1) : start
     } else if (this.cursor >= this.rows.length) {
       this.cursor = Math.max(0, this.rows.length - 1)
     }

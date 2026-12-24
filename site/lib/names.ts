@@ -1,11 +1,10 @@
 import type { FoundMember, FoundWork } from '@/lib/found'
 import { workPath } from '@/lib/works'
+import { NEW_KEY } from '../../src/core/names.ts'
 
 export const NAMES_PATH = '/names.json'
 
 export const CAST_FILE = 'cast.json'
-
-export const NEW_KEY = 'new'
 
 export const MOST_ASKED = 100
 

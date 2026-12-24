@@ -87,7 +87,7 @@ export type Found =
   | { kind: 'work'; work: Work; offers: Offer[] }
   | { kind: 'offer'; offer: Offer }
   | { kind: 'request'; asked: string }
-  | { kind: 'make' }
+  | { kind: 'make'; asked: string }
 
 export type Action = 'update' | 'auto' | 'remove'
 

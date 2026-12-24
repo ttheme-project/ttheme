@@ -3,6 +3,8 @@ import { searchKey } from './text.ts'
 
 export const MAKE_URL = 'https://ttheme.dev/builder'
 
+export const NEW_KEY = 'new'
+
 const SLUG_MOST = 40
 
 const REQUEST_URL = 'https://github.com/ttheme-project/aninames/issues/new'
@@ -164,4 +166,8 @@ export function cutSlug(slug: string): boolean {
 
 export function paletteNameOf(query: string): string | undefined {
   return slugFrom(query)
+}
+
+export function makeUrl(asked: string): string {
+  return `${MAKE_URL}?${new URLSearchParams({ [NEW_KEY]: paletteNameOf(asked) ?? '' })}`
 }

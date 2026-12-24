@@ -824,7 +824,7 @@ class PaletteBuilder extends HTMLElement {
     this.#value('[data-hue]', Math.round(s.hue) % 360)
     this.#value('[data-contrast]', Math.round(p.partner.at * 1000))
     this.querySelector('[data-contrast]')?.setAttribute('aria-valuetext', `${p.partner.ratio.toFixed(2)} to 1`)
-    const value = this.querySelector<HTMLInputElement>('[data-value]')
+    const value = this.querySelector<HTMLInputElement>('input[data-value]')
     const text = s.formats[p.format]
 
     if (value && document.activeElement !== value) {

@@ -23,7 +23,7 @@ needed merging.
 
 - `index.ts`, `rules/`, `shared/` — the generic plugin, registered in
   `bunfig.toml`'s `[lint]` as `anti-slop`.
-- `effect/` — the opt-in Effect plugin. It is not registered, since ttheme does
+- Upstream's `effect/`, the opt-in Effect plugin, is left out, since ttheme does
   not depend on `effect`.
 - `vendor/eslint-stylistic/` — ESLint Stylistic's
   `padding-line-between-statements`, which `require-readable-spacing` runs on,

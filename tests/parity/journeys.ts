@@ -52,6 +52,7 @@ export interface Journey {
   id: string
   about: string
   unwired?: true
+  patient?: true
   run(p: Probe): Promise<void>
 }
 
@@ -428,6 +429,7 @@ export const JOURNEYS: Journey[] = [
     id: 'tmux-behind',
     about:
       'inside a real tmux, only the pane in front acts on a pin set in another tab, so a pane behind never repaints the terminal’s tab, and takes its pin once tmux brings it to the front',
+    patient: true,
     async run(p) {
       const a = await p.open()
       await p.launch(a, TMUX)

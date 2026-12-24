@@ -58,7 +58,16 @@ export const SET_PROFILE = 7171
 const KEY_ACK = 7172
 const KEY_WAIT_MS = 20000
 
-export const SETTLES = { count: 0, ms: 0, quiet: 0, broken: [] as number[] }
+export const SETTLES = { count: 0, ms: 0, quiet: 0, skipped: 0, broken: [] as number[] }
+
+let opening: Promise<void> = Promise.resolve()
+
+function turnToOpen(): Promise<void> {
+  const mine = opening
+  opening = mine.then(() => Bun.sleep(1))
+
+  return mine
+}
 
 export interface Place extends Homes {
   root: string
@@ -175,10 +184,12 @@ export class Tab {
   proc: ReturnType<typeof Bun.spawn> | undefined
   readonly n: number
   readonly session: string
+  private readonly stir: () => void
 
-  constructor(n: number, session: string, colors: Colors) {
+  constructor(n: number, session: string, colors: Colors, stir: () => void) {
     this.n = n
     this.session = session
+    this.stir = stir
 
     for (const [code, color] of colors) {
       this.slots.set(code, { base: color })
@@ -203,6 +214,7 @@ export class Tab {
       return
     }
 
+    this.stir()
     this.proc?.terminal?.write(data)
 
     if (this.tty && process.platform !== 'darwin') {
@@ -1179,8 +1191,12 @@ export class App {
   appearance: Mode = 'dark'
   jitter: (() => number) | undefined
   typing: (() => number) | undefined
-  activity = performance.now()
+  brisk = false
   away = false
+  readonly full: number
+  private readonly short: number
+  private activity = performance.now()
+  private still = 0
   private later = 0
   private stamps = new Map<string, string>()
   readonly term: Term
@@ -1190,6 +1206,8 @@ export class App {
     this.term = term
     this.place = place
     this.behavior = BEHAVIOR[term]
+    this.full = term === 'warp' ? 450 : 250
+    this.short = term === 'warp' ? 200 : 100
     this.kind = KINDS[term]()
     this.kind.launch(this)
     this.restamp()
@@ -1197,7 +1215,12 @@ export class App {
 
   log(line: string): void {
     this.journal.push(line)
+    this.stir()
+  }
+
+  private stir(): void {
     this.activity = performance.now()
+    this.still = 0
   }
 
   private restamp(): void {
@@ -1220,7 +1243,7 @@ export class App {
       return
     }
 
-    this.activity = performance.now()
+    this.stir()
     const written = Math.max(...moved.map((file) => Number(stamp(file).split(':')[0]) || Date.now()))
     const delay = (this.kind.delay ?? this.jitter?.() ?? 0) - Math.max(0, Date.now() - written)
 
@@ -1234,7 +1257,7 @@ export class App {
     setTimeout(() => {
       this.kind.changed?.(this)
       this.later--
-      this.activity = performance.now()
+      this.stir()
     }, delay)
   }
 
@@ -1708,16 +1731,17 @@ export class App {
     tab.pending++
     tab.xterm.write(chunk, () => {
       tab.pending--
-      this.activity = performance.now()
+      this.stir()
     })
   }
 
   async open(): Promise<Tab> {
+    await turnToOpen()
     this.poll()
     const n = this.tabs.length
     const session = randomUUID()
     const opening = this.kind.opening(this)
-    const tab = new Tab(n, session, opening.colors)
+    const tab = new Tab(n, session, opening.colors, () => this.stir())
     tab.profile = opening.profile ?? ''
     tab.bgs.push(this.shown(tab, '11'))
     tab.dark = darkOf(this.shown(tab, '11'))
@@ -1734,13 +1758,13 @@ export class App {
         data: (_, bytes) => {
           const text = tab.decoder.decode(bytes, { stream: true })
           tab.append(text)
-          this.activity = performance.now()
+          this.stir()
           this.feed(tab, text)
         },
       },
       onExit: () => {
         tab.exited = true
-        this.activity = performance.now()
+        this.stir()
       },
     })
 
@@ -1786,6 +1810,7 @@ export class App {
     }
 
     const was = this.away ? undefined : this.front
+    this.stir()
     this.front = tab
     this.away = false
     this.aim(tab)
@@ -1856,8 +1881,7 @@ export class App {
     const file = join(this.place.home, '.parity', `wears.${tab.n}`)
     rmSync(file, { force: true })
     tab.write(DUMP)
-    await this.until(() => existsSync(file), 5000, `the ${this.term} tab never answered what it wears`)
-    await Bun.sleep(20)
+    await this.until(() => read(file).endsWith('\n'), KEY_WAIT_MS, `the ${this.term} tab never answered what it wears`)
     const [spec = ''] = readFileSync(file, 'utf8').trim().split('|')
 
     return specName(spec, palettesOf(this.place.home))
@@ -1883,10 +1907,22 @@ export class App {
     return lingering(this.place)
   }
 
-  async settle(quiet = this.term === 'warp' ? 450 : 250): Promise<void> {
+  async settle(quiet = this.brisk ? this.short : this.full): Promise<void> {
+    this.poll()
+
+    if (this.still >= quiet) {
+      SETTLES.skipped++
+
+      return
+    }
+
     const start = performance.now()
     const end = start + 20000
-    this.activity = start
+
+    if (this.still === 0) {
+      this.activity = start
+    }
+
     let calm: number | undefined
 
     for (;;) {
@@ -1915,7 +1951,8 @@ export class App {
         if (!this.busy()) {
           SETTLES.count++
           SETTLES.ms += now - start
-          SETTLES.quiet += quiet
+          SETTLES.quiet += Math.min(quiet, now - start)
+          this.still = quiet
 
           return
         }

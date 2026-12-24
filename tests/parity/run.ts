@@ -29,7 +29,7 @@ import {
   writeTable,
 } from './facts.ts'
 import { build, type Fixture, reap, restore, shims, twin, workDir } from './home.ts'
-import { type Journey, JOURNEYS } from './journeys.ts'
+import { type Journey, JOURNEYS, walks } from './journeys.ts'
 import { App, SETTLES } from './model.ts'
 import { probe, type Recorder } from './probe.ts'
 import { fingerprint, nameOf, type Part, partition, readTimes, unsplit, type Walk, weigh } from './shards.ts'
@@ -77,19 +77,27 @@ if (unknown !== undefined) {
 }
 
 const named = split(values.journey)
-const asked = JOURNEYS.filter((journey) => !named || named.includes(journey.id))
+const lost = named?.find((id) => !JOURNEYS.some((journey) => journey.id === id))
 
-if (asked.length === 0) {
-  console.error(`no journey named ${String(values.journey)} — one of ${JOURNEYS.map((j) => j.id).join(', ')}`)
+if (lost !== undefined) {
+  console.error(`no journey named ${lost} — one of ${JOURNEYS.map((j) => j.id).join(', ')}`)
   process.exit(2)
 }
 
+const asked = JOURNEYS.filter((journey) => !named || named.includes(journey.id))
 const times = readTimes(values.balance)
 
 const all = weigh(
-  among.flatMap((term) => asked.map((journey) => ({ term, journey: journey.id }))),
+  among.flatMap((term) => asked.flatMap((journey) => (walks(term, journey.id) ? [{ term, journey: journey.id }] : []))),
   times,
 )
+
+if (all.length === 0) {
+  console.error(
+    `no walk of ${asked.map((j) => j.id).join(', ') || 'any journey'} in ${among.join(', ') || 'any terminal'}`,
+  )
+  process.exit(2)
+}
 
 const parts = partition(all, of, Number(values.slots))
 const wrong = unsplit(all, parts)
@@ -109,7 +117,7 @@ if (mine.walks.length === 0) {
 const pairs = new Set(mine.walks.map(nameOf))
 const terms = among.filter((term) => mine.lanes.has(term))
 const journeys = asked.filter((journey) => mine.walks.some((walk) => walk.journey === journey.id))
-const picked = (term: Term, journey: Journey) => pairs.has(`${term} ${journey.id}`)
+const picked = (term: Term, id: string) => pairs.has(`${term} ${id.split('.')[0]}`)
 
 journeyOrder(JOURNEYS.map((j) => j.id))
 
@@ -500,6 +508,7 @@ function report(fresh: Table, old: Table): boolean {
   }
 
   const meets = (term: Term, journey: Journey) => RANK.indexOf(status.get(`${journey.id} ${term}`) ?? 'same') <= 1
+  const walkedIn = (term: Term) => journeys.filter((journey) => walks(term, journey.id))
   const labels = [...Object.keys(CAPABILITIES).map((capability) => `@${capability}`), ...KINDS]
   const lead = Math.max(...journeys.map((j) => j.id.length), ...labels.map((label) => label.length)) + 2
   const room = live ? process.stdout.columns || Number.POSITIVE_INFINITY : Number.POSITIVE_INFINITY
@@ -527,7 +536,7 @@ function report(fresh: Table, old: Table): boolean {
         terms.map((term) => {
           const mark = status.get(`${journey.id} ${term}`) ?? 'same'
 
-          return [MARK[mark], TINT[mark]] as [string, string]
+          return walks(term, journey.id) ? [MARK[mark], TINT[mark]] : ['', '']
         }),
       ),
     )
@@ -538,9 +547,10 @@ function report(fresh: Table, old: Table): boolean {
     row(
       'meets',
       terms.map((term) => {
-        const n = journeys.filter((journey) => meets(term, journey)).length
+        const all = walkedIn(term)
+        const n = all.filter((journey) => meets(term, journey)).length
 
-        return [`${n}/${journeys.length}`, n === journeys.length ? TINT.same : ''] as [string, string]
+        return [`${n}/${all.length}`, n === all.length ? TINT.same : ''] as [string, string]
       }),
     ),
   )
@@ -751,21 +761,12 @@ async function main(): Promise<void> {
         .join(''),
     )
 
-    for (const term of terms) {
-      const facts = results.get(term) ?? {}
-
-      for (const id of old.keys()) {
-        const journey = journeys.find((j) => j.id === id.split('.')[0])
-        const cell = cellValue(old, id, term)
-
-        if (journey && !picked(term, journey) && cell !== '-') {
-          facts[id] = cell
-        }
-      }
-    }
-
     const moved = terms.flatMap((term) =>
       journeys.flatMap((journey) => {
+        if (!picked(term, journey.id)) {
+          return []
+        }
+
         const facts = results.get(term) ?? {}
         const first = strays(term, facts, `${journey.id}.`).map((id) => `${id}=${facts[id] ?? '-'}`)
 
@@ -829,7 +830,7 @@ async function main(): Promise<void> {
     line.done()
     clearInterval(beat)
 
-    const fresh = tableOf(results, wanted, old)
+    const fresh = tableOf(results, wanted, old, picked)
     const scoped: Table = new Map(old.entries().filter(([id]) => journeys.some((j) => id.split('.')[0] === j.id)))
 
     if (values.update) {
@@ -839,7 +840,6 @@ async function main(): Promise<void> {
         merged(
           old,
           kept,
-          terms,
           journeys.flatMap((j) => (broke.has(j.id) ? [] : [j.id])),
         ),
       )

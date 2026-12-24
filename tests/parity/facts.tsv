@@ -249,19 +249,19 @@ preview-config.back.colors	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=
 preview-config.back.picture	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none	none
 preview-config.back.wears	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	none	=	=	=
 preview-config.back.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-picture-drop.here.colors	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	own	=	=	=
-picture-drop.here.picture	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	none	=	none	=	=	=	none	none	none	none	none	none
-picture-drop.here.wears	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	none	=	=	=
-picture-drop.here.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-picture-drop.other.colors	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme-project@ttheme/lucky-star/izumi-konata fg:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo cursor:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo ansi:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=
-picture-drop.other.picture	none	=	=	=	=	=	=	=	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=
-picture-drop.other.wears	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-picture-drop.other.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-picture-tune.other.colors	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme-project@ttheme/lucky-star/izumi-konata fg:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo cursor:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo ansi:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=
-picture-tune.other.picture	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	none	none	none	none
-picture-tune.other.wears	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-picture-tune.other.opacity	0.22	=	=	=	-	=	-	=	0.19	=	-	-	-	-	-	-
-picture-tune.other.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+picture-drop.here.colors	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+picture-drop.here.picture	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+picture-drop.here.wears	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+picture-drop.here.issue	-	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+picture-drop.other.colors	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+picture-drop.other.picture	none	=	=	=	n/a	=	n/a	=	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	n/a	n/a	n/a	n/a	n/a	n/a
+picture-drop.other.wears	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+picture-drop.other.issue	-	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+picture-tune.other.colors	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+picture-tune.other.picture	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+picture-tune.other.wears	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+picture-tune.other.opacity	0.22	=	=	=	n/a	=	n/a	=	0.19	=	n/a	n/a	n/a	n/a	n/a	n/a
+picture-tune.other.issue	-	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
 pin.in.colors	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme-project@ttheme/lucky-star/izumi-konata fg:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo cursor:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo ansi:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=
 pin.in.picture	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	none	none	none	none
 pin.in.wears	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
@@ -353,10 +353,10 @@ unwired.used.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 reach.ghostty.colors	ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 reach.ghostty.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 reach.ghostty.wears	ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-reach-picture.ghostty.colors	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-reach-picture.ghostty.picture	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-reach-picture.ghostty.opacity	0.22	=	=	=	0.19	=	0.19	=	=	=	0.19	0.19	0.19	0.19	0.19	0.19
-reach-picture.ghostty.wears	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+reach-picture.ghostty.colors	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+reach-picture.ghostty.picture	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+reach-picture.ghostty.opacity	0.22	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+reach-picture.ghostty.wears	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
 off-beside.ghostty.colors	own	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 off-beside.ghostty.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 off-beside.ghostty.wears	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
@@ -405,26 +405,26 @@ preset-config.other.colors	ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=	=
 preset-config.other.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 preset-config.other.wears	ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=	=	=	=	=	=	=	=	none	=	ttheme-project@ttheme/lucky-star/izumi-konata	=
 preset-config.other.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-pictures-off.new.colors	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	own	=	=	=
-pictures-off.new.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-pictures-off.new.wears	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	none	=	=	=
-pictures-off.new.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-pictures-off.used.colors	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme-project@ttheme/lucky-star/izumi-konata fg:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo cursor:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo ansi:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=
-pictures-off.used.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-pictures-off.used.wears	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-pictures-off.used.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-pictures-config.painted.colors	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme-project@ttheme/lucky-star/izumi-konata fg:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo cursor:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo ansi:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=
-pictures-config.painted.picture	none	=	=	=	=	=	=	=	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=
-pictures-config.painted.wears	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-pictures-config.painted.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-pictures-config.unpainted.colors	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	own	=	=	=
-pictures-config.unpainted.picture	none	=	=	=	=	=	=	=	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=
-pictures-config.unpainted.wears	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=	=	=	=	=	none	=	=	=
-pictures-config.unpainted.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-pictures-back.back.colors	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	bg:ttheme-project@ttheme/lucky-star/izumi-konata fg:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo cursor:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo ansi:ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=
-pictures-back.back.picture	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	none	=	none	=	=	=	none	none	none	none	none	none
-pictures-back.back.wears	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-pictures-back.back.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+pictures-off.new.colors	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+pictures-off.new.picture	none	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+pictures-off.new.wears	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+pictures-off.new.issue	-	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+pictures-off.used.colors	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+pictures-off.used.picture	none	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+pictures-off.used.wears	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+pictures-off.used.issue	-	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+pictures-config.painted.colors	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+pictures-config.painted.picture	none	=	=	=	n/a	=	n/a	=	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	n/a	n/a	n/a	n/a	n/a	n/a
+pictures-config.painted.wears	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+pictures-config.painted.issue	-	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+pictures-config.unpainted.colors	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+pictures-config.unpainted.picture	none	=	=	=	n/a	=	n/a	=	ttheme-project@ttheme/lucky-star/izumi-konata	=	n/a	n/a	n/a	n/a	n/a	n/a
+pictures-config.unpainted.wears	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+pictures-config.unpainted.issue	-	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+pictures-back.back.colors	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+pictures-back.back.picture	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+pictures-back.back.wears	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
+pictures-back.back.issue	-	=	=	=	n/a	=	n/a	=	=	=	n/a	n/a	n/a	n/a	n/a	n/a
 mode.here.colors	ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=	=	=	=	bg:ttheme-project@ttheme/vocaloid/hatsune-miku fg:ttheme-project@ttheme/vocaloid/hatsune-miku cursor:ttheme-project@ttheme/vocaloid/hatsune-miku ansi:other	=	=	bg:other fg:ttheme-project@ttheme/vocaloid/hatsune-miku cursor:ttheme-project@ttheme/vocaloid/hatsune-miku ansi:ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=
 mode.here.picture	none	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 mode.here.wears	ttheme-project@ttheme/vocaloid/hatsune-miku	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
@@ -503,12 +503,12 @@ system-own.back.picture	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	n
 system-own.back.wears	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
 system-own.back.mode	dark	=	=	=	light	=	light	light	light	light	light	=	light	light	=	light
 system-own.back.issue	-	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-system-behind.heard.colors	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-system-behind.heard.picture	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-system-behind.heard.wears	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-system-behind.asked.colors	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-system-behind.asked.picture	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
-system-behind.asked.wears	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=
+system-behind.heard.colors	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a
+system-behind.heard.picture	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a
+system-behind.heard.wears	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a
+system-behind.asked.colors	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a
+system-behind.asked.picture	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a
+system-behind.asked.wears	ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo	=	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a
 palettes.added.colors	ttheme-project@ttheme/evangelion/souryuu-asuka-langley	=	=	=	=	=	=	=	bg:ttheme-project@ttheme/evangelion/souryuu-asuka-langley fg:ttheme-project@ttheme/evangelion/souryuu-asuka-langley cursor:ttheme-project@ttheme/evangelion/souryuu-asuka-langley ansi:ttheme-project@ttheme/lucky-star/izumi-konata	=	=	bg:ttheme-project@ttheme/lucky-star/izumi-konata fg:ttheme-project@ttheme/evangelion/souryuu-asuka-langley cursor:ttheme-project@ttheme/evangelion/souryuu-asuka-langley ansi:ttheme-project@ttheme/evangelion/souryuu-asuka-langley	=	=	=	=
 palettes.added.picture	none	=	=	=	=	=	=	=	ttheme-project@ttheme/lucky-star/izumi-konata	=	=	=	=	=	=	=
 palettes.added.wears	ttheme-project@ttheme/evangelion/souryuu-asuka-langley	=	=	=	=	=	=	=	=	=	=	=	=	=	=	=

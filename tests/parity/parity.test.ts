@@ -12,13 +12,15 @@ import {
   glob,
   KINDS,
   lacking,
+  merged,
   readCompat,
   readGaps,
   readTable,
   SPEC,
+  tableOf,
 } from './facts.ts'
-import { JOURNEYS } from './journeys.ts'
-import { BEHAVIOR, CAPABILITIES, type Capability, MEASURED, REFERENCE, TERMS, WIRING } from './terms.ts'
+import { JOURNEYS, walks } from './journeys.ts'
+import { BEHAVIOR, CAPABILITIES, type Capability, MEASURED, REFERENCE, type Term, TERMS, WIRING } from './terms.ts'
 
 const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 
@@ -151,6 +153,34 @@ test('facts.tsv holds every journey for every terminal against one spec, and not
     }
 
     assert.notEqual(row.get(SPEC), '=', `${id}: the spec holds values, never =`)
+  }
+})
+
+const limited = JOURNEYS.find((journey) => journey.where)?.id ?? ''
+const walkers = TERMS.filter((term) => walks(term, limited))
+const ranIn = (terms: readonly Term[]) => (term: Term, id: string) => terms.includes(term) && walks(term, id)
+
+const wornBy = (terms: readonly Term[], ids: readonly string[]) =>
+  new Map(terms.map((term) => [term, Object.fromEntries(ids.map((id) => [id, 'worn']))]))
+
+test('a look gone from a journey only some terminals walk leaves the facts once each of them walked it without', () => {
+  const [kept, gone] = [`${limited}.kept.colors`, `${limited}.gone.colors`] as const
+  const known = tableOf(wornBy(walkers, [kept, gone]), {}, new Map(), ranIn(walkers))
+  assert.deepEqual([...tableOf(wornBy(walkers, [kept]), {}, known, ranIn(walkers)).keys()], [kept])
+  const but = walkers.slice(1)
+  assert.deepEqual([...tableOf(wornBy(but, [kept]), {}, known, ranIn(but)).keys()], [kept, gone])
+})
+
+test('a journey recorded by itself is n/a in every terminal that never walks it, whatever the facts held there', () => {
+  const id = `${limited}.here.colors`
+  const everywhere = new Map([[id, new Map(COLUMNS.map((column) => [column, column === SPEC ? 'worn' : '=']))]])
+
+  for (const known of [new Map(), everywhere]) {
+    const row = merged(known, tableOf(wornBy(walkers, [id]), {}, known, ranIn(walkers)), [limited]).get(id)
+    assert.deepEqual(
+      TERMS.filter((term) => row?.get(term) !== 'n/a'),
+      walkers,
+    )
   }
 })
 

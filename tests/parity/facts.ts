@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
+import { walks } from './journeys.ts'
 import { CAPABILITIES, type Capability, MEASURED, REFERENCE, type Term, TERMS } from './terms.ts'
 
 const HERE = import.meta.dirname
@@ -20,22 +21,21 @@ export const COLUMNS: readonly Column[] = [SPEC, ...TERMS]
 export type Table = Map<string, Map<Column, string>>
 
 export const SAME = '='
+export const UNWALKED = 'n/a'
 
 const packed = (value: string, spec: string) => (value === spec ? SAME : value)
 
-export function tableOf(results: ReadonlyMap<Term, Facts>, wanted: Facts, known: Table = new Map()): Table {
-  const ids = new Set(results.values().flatMap((facts) => Object.keys(facts)))
+export function tableOf(
+  results: ReadonlyMap<Term, Facts>,
+  wanted: Facts,
+  known: Table,
+  walked: (term: Term, id: string) => boolean,
+): Table {
+  const left = (id: string) =>
+    TERMS.some((term) => walked(term, id)) &&
+    TERMS.some((term) => walks(term, id) && !walked(term, id) && known.get(id)?.get(term) !== '-')
 
-  if (TERMS.some((term) => !results.has(term))) {
-    const walked = new Set(ids.values().map((id) => id.split('.')[0]))
-
-    for (const id of known.keys()) {
-      if (walked.has(id.split('.')[0])) {
-        ids.add(id)
-      }
-    }
-  }
-
+  const ids = new Set([...results.values().flatMap((facts) => Object.keys(facts)), ...known.keys().filter(left)])
   const table: Table = new Map()
 
   for (const id of [...ids].sort(byJourney)) {
@@ -43,11 +43,8 @@ export function tableOf(results: ReadonlyMap<Term, Facts>, wanted: Facts, known:
     const row = new Map<Column, string>([[SPEC, spec]])
 
     for (const term of TERMS) {
-      const facts = results.get(term)
-
-      if (facts) {
-        row.set(term, packed(facts[id] ?? '-', spec))
-      }
+      const value = walked(term, id) ? (results.get(term)?.[id] ?? '-') : cellValue(known, id, term)
+      row.set(term, walks(term, id) ? packed(value, spec) : UNWALKED)
     }
 
     table.set(id, row)
@@ -98,32 +95,16 @@ export function writeTable(table: Table, file = FACTS): void {
   writeFileSync(file, `${lines.join('\n')}\n`)
 }
 
-export function merged(old: Table, fresh: Table, terms: readonly Term[], journeys: readonly string[]): Table {
-  const out: Table = new Map()
+export function merged(old: Table, fresh: Table, journeys: readonly string[]): Table {
   const ids = [...new Set([...old.keys(), ...fresh.keys()])].sort(byJourney)
 
-  for (const id of ids) {
-    const ran = journeys.includes(id.split('.')[0] ?? '')
+  return new Map(
+    ids.flatMap((id) => {
+      const row = (journeys.includes(id.split('.')[0] ?? '') ? fresh : old).get(id)
 
-    if (ran && !fresh.has(id)) {
-      continue
-    }
-
-    const spec = specOf(ran ? fresh : old, id)
-    const row = new Map<Column, string>([[SPEC, spec]])
-
-    for (const term of TERMS) {
-      const from = ran && terms.includes(term) ? fresh : old
-
-      if (from.get(id)?.has(term)) {
-        row.set(term, packed(cellValue(from, id, term), spec))
-      }
-    }
-
-    out.set(id, row)
-  }
-
-  return out
+      return row ? [[id, row] as const] : []
+    }),
+  )
 }
 
 export function specOf(table: Table, id: string): string {
@@ -137,7 +118,7 @@ export function cellValue(table: Table, id: string, term: Term): string {
 }
 
 export function owed(table: Table, id: string, term: Term): boolean {
-  return cellValue(table, id, term) !== specOf(table, id)
+  return walks(term, id) && cellValue(table, id, term) !== specOf(table, id)
 }
 
 export const KINDS = ['cannot', 'layer', 'deferred'] as const

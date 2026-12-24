@@ -27,7 +27,6 @@ import {
   workFiles,
 } from '../store/local.ts'
 import { type CacheHome, cacheHome, type Homes, homesOf } from '../store/paths.ts'
-import { fetchCorpus, hasCorpus } from '../store/schemes.ts'
 import {
   autoUpdates,
   cachePath,
@@ -679,12 +678,6 @@ export async function updateMarketplaces(asked: readonly string[]): Promise<numb
 
     return false
   })
-
-  if (hasCorpus(homes.cacheHome)) {
-    await fetchCorpus(homes.cacheHome).catch((failure: Error) => {
-      console.log(msg.schemesKept(failure.message))
-    })
-  }
 
   const remote = marketplaces.filter((source) => !isLocal(source))
   const waiting = new Set(remote)

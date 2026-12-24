@@ -24,7 +24,7 @@ export const SURFACE_TONE: Record<Mode, number> = { dark: 8, light: 98 }
 export const TEXT_TONE: Record<Mode, number> = { dark: 90, light: 12 }
 export const SELECTION_TONE: Record<Mode, number> = { dark: 26, light: 86 }
 
-export const CURSOR_TONE: Record<Mode, Band> = {
+const CURSOR_TONE: Record<Mode, Band> = {
   dark: { min: 54, max: 84 },
   light: { min: 36, max: 48 },
 }
@@ -39,10 +39,10 @@ export const CONTAINER_TONE: Record<Mode, Band> = {
   light: { min: 70, max: 90 },
 }
 
-export const SURFACE_CHROMA = 8
-export const TEXT_CHROMA = 12
-export const SELECTION_CHROMA = 24
-export const FOREGROUND_CHROMA = 24
+const SURFACE_CHROMA = 8
+const TEXT_CHROMA = 12
+const SELECTION_CHROMA = 24
+const FOREGROUND_CHROMA = 24
 
 export const CHROMA_LIFT = 1.3
 

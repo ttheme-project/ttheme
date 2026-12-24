@@ -155,7 +155,7 @@ function HeroLayer({ art, sizes, eager }: { art: KeyArt; sizes: string; eager: b
             src={art.src}
             alt=""
             decoding="async"
-            class="absolute top-16 right-[8%] h-56 w-auto max-w-[45%] rounded-xl object-contain shadow-lg side:top-18 side:h-74"
+            class="absolute top-16 right-[8%] h-56 w-auto max-w-[45%] rounded-lg object-contain shadow-lg side:top-18 side:h-74"
           />
         </>
       ) : (

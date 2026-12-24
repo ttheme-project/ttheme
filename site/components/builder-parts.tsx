@@ -602,7 +602,7 @@ export function Picker({ p, track, panes }: { p: PickerView; track: string; pane
       role="dialog"
       aria-label={`${s.name} ${s.hex}`}
       data-picker-card
-      class="grid gap-3 rounded-2xl border border-border bg-popover p-3.5 text-popover-foreground shadow-lg motion-safe:animate-enter"
+      class="grid gap-3 rounded-lg border-2 border-primary bg-popover p-3.25 text-popover-foreground shadow-lg motion-safe:animate-enter"
     >
       <div class="flex items-center gap-2.5">
         <div data-picker-head class="contents">
@@ -781,7 +781,7 @@ export function Picker({ p, track, panes }: { p: PickerView; track: string; pane
 export function MarkTile({ about }: { about: AboutView }) {
   return (
     <div
-      class="grid size-20 flex-none place-items-center rounded-2xl border forced-color-adjust-none [&_[data-slot=mark]]:h-9"
+      class="grid size-20 flex-none place-items-center rounded-lg border forced-color-adjust-none [&_[data-slot=mark]]:h-9"
       style={`background:${about.background};--mark0:${about.marks[0]};--mark1:${about.marks[1]};--mark2:${about.marks[2]}`}
     >
       <Mark />

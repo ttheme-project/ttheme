@@ -29,7 +29,9 @@ paths:
 - A relative color sits behind `@supports` over a `color-mix()` fallback, and a newer DOM API behind a check.
 - Read a CSS feature's floor from `web-features`, never from Playwright's WebKit.
 - There is no second theme: every token maps onto the slots `--bg`, `--fg`, `--cu`, `--se` and `--a0`–`--a15`.
-- Every page lies on `--bg` alone, with no pattern, wash or second tone behind it: color comes from the palette's tab, the landing's field, a work's picture and the footer. A part that stays in the page is told by its hairline and shadow, and glass is for what floats over the page or lies over a picture.
+- Every page lies on `--bg` alone, with no pattern, wash or second tone behind it: color comes from the palette's tab, the landing's field, a work's picture and the footer. A part that stays in the page is told by its hairline and shadow, what a press opens over it by a 2px `--primary` line, and glass is for what floats over the page or lies over a picture.
+- Every box has one corner, `rounded-lg`, but the docs notice and the landing's panels.
+- A picked place is lit from its left (`lit`, where `text-muted-foreground` fails 4.5:1 in any palette), and a picked character a pill in its own palette's cursor color (`look="person"`, `cast-row`).
 - Text, radius and spacing come only from the design system's scale; arbitrary values are for layout tracks, breakpoints and blur.
 - A new `--text-*` size is also added to `cn`'s tailwind-merge config (`lib/utils.ts`).
 - A UI part in `components/ui/*` keeps its looks as `cva` variants, renders `data-slot` and carries no `dark:` variants; a feature component never passes it a long `class`.

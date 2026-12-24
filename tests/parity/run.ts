@@ -168,6 +168,24 @@ const beat = setInterval(
 
 beat.unref()
 
+const old = readTable()
+const gaps = readGaps()
+
+function strays(term: Term, seen: Facts, within: string): string[] {
+  return [...new Set([...Object.keys(seen), ...old.keys()])].filter((id) => {
+    if (!id.startsWith(within)) {
+      return false
+    }
+
+    const value = seen[id] ?? '-'
+
+    return (
+      (old.has(id) && value !== cellValue(old, id, term)) ||
+      (wanted[id] !== undefined && value !== wanted[id] && explained(gaps, term, id, needs.get(id) ?? []) === undefined)
+    )
+  })
+}
+
 const recorder: Recorder = { wanted, needs, screens, shows, say: (text) => line.say(text) }
 
 const stopped: string[] = []
@@ -228,7 +246,7 @@ function timing(lanes: number): void {
   console.log(
     tint(
       '2',
-      `walks   ${spent.walks}, ${at(spent.ms / each)} each: restore ${ms(spent.restore / each)}, settling ${at(SETTLES.ms / each)} over ${(SETTLES.count / each).toFixed(1)} settles, ${at(SETTLES.quiet / each)} of it the quiet window`,
+      `walks   ${spent.walks}, ${at(spent.ms / each)} each: restore ${ms(spent.restore / each)}, settling ${at(SETTLES.ms / each)} over ${(SETTLES.count / each).toFixed(1)} settles, ${at(SETTLES.quiet / each)} of it the quiet window, ${SETTLES.skipped} skipped`,
     ),
   )
   console.log(
@@ -274,7 +292,7 @@ function noneStopped(): boolean {
   return stopped.length === 0
 }
 
-async function walk(fixture: Fixture, journey: Journey): Promise<Facts> {
+async function walk(fixture: Fixture, journey: Journey, brisk: boolean): Promise<Facts> {
   const name = `${fixture.term} ${journey.id}`
   running.add(name)
   const from = performance.now()
@@ -283,6 +301,7 @@ async function walk(fixture: Fixture, journey: Journey): Promise<Facts> {
   const facts: Facts = {}
   const app = new App(fixture.term, fixture.place)
   const extra: App[] = []
+  app.brisk = brisk && !journey.patient
 
   try {
     await journey.run(probe(app, fixture, journey, facts, extra, recorder))
@@ -383,7 +402,6 @@ function section(title: string, code: string, rows: string[][]): void {
 }
 
 function report(fresh: Table, old: Table): boolean {
-  const gaps = readGaps()
   const used = new Set<Gap>()
   const changed: Change[] = []
   const unexplained: Unexplained[] = []
@@ -715,7 +733,7 @@ async function main(): Promise<void> {
           const kind = kindOf(one.term, journey)
           const home = own.get(kind) ?? (await homeOf(one.term, journey))
           own.set(kind, home)
-          Object.assign(results.get(one.term) ?? {}, await walk(home, journey))
+          Object.assign(results.get(one.term) ?? {}, await walk(home, journey, true))
           step(nameOf(one))
         }
       }),
@@ -728,8 +746,6 @@ async function main(): Promise<void> {
         .map(([name, ms]) => `${name.replace(' ', '\t')}\t${Math.round(ms)}\n`)
         .join(''),
     )
-
-    const old = readTable()
 
     for (const term of terms) {
       const facts = results.get(term) ?? {}
@@ -744,37 +760,13 @@ async function main(): Promise<void> {
       }
     }
 
-    const gaps = readGaps()
-
-    const moves = (term: Term, journey: Journey) => {
-      const facts = results.get(term) ?? {}
-      const ids = [...new Set([...Object.keys(facts), ...old.keys()])].filter((id) => id.split('.')[0] === journey.id)
-
-      const astray = (seen: Facts, id: string) =>
-        wanted[id] !== undefined &&
-        (seen[id] ?? '-') !== wanted[id] &&
-        explained(gaps, term, id, needs.get(id) ?? []) === undefined
-
-      const off = (seen: Facts) =>
-        ids.filter((id) => (old.has(id) && (seen[id] ?? '-') !== cellValue(old, id, term)) || astray(seen, id))
-
-      return { ids, off, moved: (seen: Facts) => off(seen).length > 0 }
-    }
-
     const moved = terms.flatMap((term) =>
-      journeys
-        .filter((journey) => moves(term, journey).moved(results.get(term) ?? {}))
-        .map((journey) => {
-          const first = results.get(term) ?? {}
+      journeys.flatMap((journey) => {
+        const facts = results.get(term) ?? {}
+        const first = strays(term, facts, `${journey.id}.`).map((id) => `${id}=${facts[id] ?? '-'}`)
 
-          return {
-            term,
-            journey,
-            first: moves(term, journey)
-              .off(first)
-              .map((id) => `${id}=${first[id] ?? '-'}`),
-          }
-        }),
+        return first.length > 0 ? [{ term, journey, first }] : []
+      }),
     )
 
     if (moved.length > Math.max(3, Math.ceil(terms.length * journeys.length * 0.15))) {
@@ -790,18 +782,19 @@ async function main(): Promise<void> {
         for (const { term, journey } of group) {
           const home = await (homes.get(kindOf(term, journey))?.[0] as Promise<Fixture>)
           const facts = results.get(term) ?? {}
-          const { ids, moved: still } = moves(term, journey)
 
           for (let attempt = 0; attempt < 2; attempt++) {
-            const retry = await walk(home, journey)
+            const retry = await walk(home, journey, false)
 
-            for (const id of ids) {
-              delete facts[id]
+            for (const id of Object.keys(facts)) {
+              if (id.startsWith(`${journey.id}.`)) {
+                delete facts[id]
+              }
             }
 
             Object.assign(facts, retry)
 
-            if (!still(retry)) {
+            if (strays(term, retry, `${journey.id}.`).length === 0) {
               break
             }
           }

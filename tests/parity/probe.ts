@@ -206,6 +206,7 @@ export function probe(
         throw new Error(`look ${label}: no tab`)
       }
 
+      await app.settle(app.full)
       const seen = app.look(tab)
       const want = expected(options)
       const fresh: Capability[] = options.unpainted ? ['wired'] : []
@@ -262,6 +263,7 @@ export function probe(
       const other = fixture.term === terminal ? app : new App(terminal, fixture.place)
 
       if (other !== app) {
+        other.brisk = app.brisk
         extra.push(other)
       }
 
@@ -286,6 +288,7 @@ export function probe(
             throw new Error(`look ${label}: no ${terminal} tab`)
           }
 
+          await other.settle(other.full)
           const seen = other.look(tab)
           const want = expected(options)
           put(label, 'colors', seen.colors, want.colors)

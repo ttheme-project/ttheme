@@ -42,7 +42,7 @@
     "zsh"
   ],
   "devDependencies": {
-    "@anthropic-ai/sdk": "1.20.0",
+    "@anthropic-ai/sdk": "1.22.0",
     "@clack/prompts": "^1.9.0",
     "@jsquash/jpeg": "^1.6.0",
     "@kecan0406/aninames": "^0.11.0",
@@ -50,10 +50,10 @@
     "@resvg/resvg-wasm": "2.6.2",
     "@types/bun": "^1.5.0",
     "@types/pngjs": "6.0.5",
-    "@typescript-eslint/types": "8.75.0",
+    "@typescript-eslint/types": "8.76.0",
     "@xterm/headless": "6.0.0",
     "fast-string-width": "^3.0.2",
-    "oxc-parser": "0.162.0",
+    "oxc-parser": "0.163.0",
     "pngjs": "7.0.0",
     "smol-toml": "^1.9.1",
     "subset-font": "2.10.0",

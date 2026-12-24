@@ -1,6 +1,7 @@
 import './copy'
 import './choice'
 import './fields'
+import './drags'
 import './ui/collapsible'
 import './ui/combobox'
 import './ui/dialog'

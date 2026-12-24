@@ -44,7 +44,13 @@ const HOVERS = matchMedia('(hover: hover)')
 
 const TABS = '[data-tour-frame] input'
 
+const PRESSED = `[data-tour-play], [data-tour-go], [data-tour-tick], ${TABS}`
+
 const COPYING = ':has(:focus-visible, [data-copied])'
+
+const TEXTS = '[data-tour-body], [data-tour-say]'
+
+const RELEASES = ['pointerup', 'pointercancel', 'contextmenu'] as const
 
 const SHARED = '[data-lead-field], [data-lead-edge="right"]'
 
@@ -55,6 +61,7 @@ class FeatureTour extends HTMLElement {
   #arts: Record<string, TourArt> = {}
   #data: TourData | null = null
   #parts: HTMLElement[] = []
+  #ticks: HTMLElement[] = []
   #rows: HTMLElement[] = []
   #room: Room | null = null
   #home = TOUR_TAB
@@ -72,12 +79,37 @@ class FeatureTour extends HTMLElement {
   #size: ResizeObserver | null = null
   #views: IntersectionObserver[] = []
 
+  #press = ({ target, pointerType }: PointerEvent) => {
+    const touched = target instanceof Element ? target.closest('[data-tour-frame], label, button') : null
+
+    if (!touched?.hasAttribute('data-tour-frame')) return
+
+    if (pointerType === 'touch') this.#hold('touched', true)
+    else this.#catch()
+  }
+
+  #release = ({ type }: Event) => {
+    if (!this.#holds.has('touched')) return
+
+    if (type !== 'pointercancel') this.#catch()
+    this.#hold('touched', false)
+  }
+
+  #select = () => {
+    if (this.#selected) this.#catch()
+  }
+
   #click = ({ target }: MouseEvent) => {
-    const pressed = (target as Element).closest(`[data-tour-play], [data-tour-go], ${TABS}`)
+    const pressed = (target as Element).closest<HTMLElement>(PRESSED)
+
+    if (!pressed) return
+
+    if (this.#selected) getSelection()?.removeAllRanges()
 
     if (pressed instanceof HTMLInputElement) this.#turn(pressed.value)
-    else if (pressed?.hasAttribute('data-tour-play')) this.#hold('paused', !this.#holds.has('paused'))
-    else if (pressed) this.#pick(this.#parts.findIndex((part) => part.contains(pressed)))
+    else if (pressed.hasAttribute('data-tour-play')) this.#hold('paused', !this.#holds.has('paused'))
+    else if (pressed.hasAttribute('data-tour-tick')) this.#pick(this.#ticks.indexOf(pressed))
+    else this.#pick(this.#parts.findIndex((part) => part.contains(pressed)))
   }
 
   #hidden = () => this.#hold('hidden', document.hidden)
@@ -126,8 +158,13 @@ class FeatureTour extends HTMLElement {
     this.#cast = new Map(readJson<Theme[]>(document.body, 'script[data-cast]').map((theme) => [theme.name, theme]))
     this.#arts = readJson<Record<string, TourArt>>(this, 'script[data-tour-arts]')
     this.#parts = this.#all('[data-tour-part]')
+    this.#ticks = this.#all('[data-tour-tick]')
     this.#rows = this.#all('[data-tour-row]')
     this.addEventListener('click', this.#click)
+    this.addEventListener('pointerdown', this.#press)
+    document.addEventListener('selectionchange', this.#select)
+
+    for (const type of RELEASES) document.addEventListener(type, this.#release)
     document.addEventListener('visibilitychange', this.#hidden)
     document.addEventListener(MODE_EVENT, this.#recut)
     STAGE.addEventListener('change', this.#staged)
@@ -157,6 +194,10 @@ class FeatureTour extends HTMLElement {
 
   disconnectedCallback() {
     this.removeEventListener('click', this.#click)
+    this.removeEventListener('pointerdown', this.#press)
+    document.removeEventListener('selectionchange', this.#select)
+
+    for (const type of RELEASES) document.removeEventListener(type, this.#release)
     document.removeEventListener('visibilitychange', this.#hidden)
     document.removeEventListener(MODE_EVENT, this.#recut)
     STAGE.removeEventListener('change', this.#staged)
@@ -183,6 +224,13 @@ class FeatureTour extends HTMLElement {
 
   get #now(): number {
     return Number(this.#clock?.currentTime ?? 0) / 1000
+  }
+
+  get #selected(): boolean {
+    const { isCollapsed = true, anchorNode = null } = getSelection() ?? {}
+    const anchor = anchorNode instanceof Element ? anchorNode : anchorNode?.parentElement
+
+    return !isCollapsed && this.contains(anchorNode) && anchor?.closest(TEXTS) !== null
   }
 
   get #copying(): boolean {
@@ -225,6 +273,14 @@ class FeatureTour extends HTMLElement {
     this.#run()
   }
 
+  #catch() {
+    if (this.#holds.has('paused')) return
+    this.#hold('paused', true)
+
+    if (!reducedMotion())
+      this.#one('[data-tour-dock]')?.animate({ scale: [1, 1.06, 1] }, { duration: 360, easing: EASE })
+  }
+
   #run() {
     if (this.#holds.size > 0) this.#clock?.pause()
     else {
@@ -262,22 +318,23 @@ class FeatureTour extends HTMLElement {
   }
 
   get #bar(): Element | null {
-    return this.#parts[this.#chapter]?.querySelector('[data-tour-bar] > *') ?? null
+    return this.#ticks[this.#chapter]?.querySelector('[data-tour-bar] > *') ?? null
   }
 
   #filled(share: number): string {
-    const short = `${((share - 1) * 101).toFixed(2)}%`
-
-    return STAGE.matches ? `0 ${short}` : `${short} 0`
+    return `${((share - 1) * 101).toFixed(2)}% 0`
   }
 
   #cue(chapter: number, at = this.#holds.has('paused') && reducedMotion() ? Number.POSITIVE_INFINITY : 0) {
     this.#chapter = chapter
 
     for (const [nth, part] of this.#parts.entries()) {
+      const tick = this.#ticks[nth]
+
       part.toggleAttribute('data-now', nth === chapter)
-      part.toggleAttribute('data-past', nth < chapter)
       part.querySelector('[data-tour-go]')?.setAttribute('aria-expanded', String(nth === chapter))
+      tick?.toggleAttribute('data-now', nth === chapter)
+      tick?.toggleAttribute('data-past', nth < chapter)
     }
 
     this.#clock?.cancel()
@@ -364,11 +421,12 @@ class FeatureTour extends HTMLElement {
   }
 
   #wear({ worn, away }: Shot) {
-    const frame = this.#one('[data-tour-frame]')
+    const [frame, dock] = [this.#one('[data-tour-frame]'), this.#one('[data-tour-dock]')]
     const theme = this.#cast.get(worn)
     const field = theme && this.#touring && STAGE.matches ? paint(theme, (shade) => shade.cursor) : ''
 
-    if (theme && this.#changed('worn', worn)) frame?.setAttribute('style', wearStyle(theme))
+    if (theme && this.#changed('worn', worn))
+      for (const one of [frame, dock]) one?.setAttribute('style', wearStyle(theme))
 
     if (away) frame?.setAttribute('data-window-mode', otherOf(mode()))
     else frame?.removeAttribute('data-window-mode')

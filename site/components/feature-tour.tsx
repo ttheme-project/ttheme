@@ -1,6 +1,4 @@
-import { Pause, Play } from 'lucide'
 import { Button } from '@/components/ui/button'
-import { Icon } from '@/lib/icons'
 import { stickerSet } from '@/lib/lead-cast'
 import { json } from '@/lib/render'
 import type { Line } from '@/lib/terminal'
@@ -10,6 +8,7 @@ import { type Chapter, CHAPTERS } from '@/lib/tour-chapters'
 import { wearStyle } from '@/lib/wear'
 import { CommandRow } from './command-row'
 import { LeadEdges } from './lead-stage'
+import { PlayIcon } from './play-icon'
 import { WindowTabs } from './tab-window'
 import { TerminalLines, TerminalScreen } from './terminal'
 import { TerminalFrame, WINDOW_TITLE } from './terminal-frame'
@@ -53,8 +52,7 @@ export function TourLine({ line }: { line: Line }) {
   return <TerminalLines lines={[line]} />
 }
 
-function TourWindow({ cast, data }: { cast: Theme[]; data: TourData }) {
-  const home = cast.find(({ name }) => name === TOUR_TAB) as Theme
+function TourWindow({ cast, home, data }: { cast: Theme[]; home: Theme; data: TourData }) {
   const first = filmOf(0, data, FIRST).shots[0] as Shot
 
   return (
@@ -98,6 +96,28 @@ function TourWindow({ cast, data }: { cast: Theme[]; data: TourData }) {
   )
 }
 
+function Dock({ home }: { home: Theme }) {
+  return (
+    <div data-tour-dock style={wearStyle(home)}>
+      <Button variant="scene" size="md" data-tour-play aria-label={TOUR_PAUSE}>
+        <PlayIcon />
+        <span data-tour-word>
+          <span>Play</span>
+        </span>
+      </Button>
+      <div data-tour-ticks aria-hidden="true">
+        {CHAPTERS.map((_, at) => (
+          <span data-tour-tick data-now={at === 0 ? '' : undefined}>
+            <i data-tour-bar>
+              <b />
+            </i>
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function Part({ chapter: { title, text, command }, at }: { chapter: Chapter; at: number }) {
   const id = `tour-${at + 1}`
 
@@ -121,9 +141,6 @@ function Part({ chapter: { title, text, command }, at }: { chapter: Chapter; at:
           {command ? <CommandRow command={command} class="max-w-full justify-self-start" /> : null}
         </div>
       </div>
-      <i data-tour-bar aria-hidden="true">
-        <b />
-      </i>
     </li>
   )
 }
@@ -137,6 +154,8 @@ export function FeatureTour({
   stickers: Record<string, string>
   data: TourData
 }) {
+  const home = cast.find(({ name }) => name === TOUR_TAB) as Theme
+
   const arts: Record<string, TourArt> = Object.fromEntries(
     cast.map(({ name }) => [name, { src: stickers[name] ?? '', srcset: stickerSet(stickers, name) }]),
   )
@@ -151,15 +170,8 @@ export function FeatureTour({
         {TOUR_TITLE}
       </h2>
       <div data-tour-player>
-        <TourWindow cast={cast} data={data} />
-        <Button variant="outline" size="icon-md" data-tour-play aria-label={TOUR_PAUSE}>
-          <span data-tour-icon="pause">
-            <Icon node={Pause} />
-          </span>
-          <span data-tour-icon="play">
-            <Icon node={Play} />
-          </span>
-        </Button>
+        <TourWindow cast={cast} home={home} data={data} />
+        <Dock home={home} />
       </div>
       <ol data-tour-list>
         {CHAPTERS.map((chapter, at) => (

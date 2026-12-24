@@ -178,6 +178,14 @@ test('a ratio just under its floor misses the gate in the count as on the slots,
   assert.ok(e.misses().has(1))
 })
 
+test('a cursor lost in the background is counted among the checks a palette misses, and f lifts it', () => {
+  const e = editor({ colors: { ...start, cursor: start.selection } })
+  assert.equal(gateMisses(e), 1)
+  press(e, 'f')
+  assert.equal(gateMisses(e), 0)
+  assert.notEqual(e.colors().cursor, start.selection)
+})
+
 test('o takes another palette’s colors, filtered by what is typed', () => {
   const e = press(editor(), 'o', 'd', 'a', 'w')
   assert.match(screen(e), /Take colors from {2}daw▏/)

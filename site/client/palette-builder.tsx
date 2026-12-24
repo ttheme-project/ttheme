@@ -871,7 +871,13 @@ class PaletteBuilder extends HTMLElement {
     this.#pick(slot)
     this.#render()
     this.#placePicker()
-    box.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' })
+    const behavior = reducedMotion() ? 'auto' : 'smooth'
+    const stage = this.querySelector<HTMLElement>('[data-stage]')
+
+    if (stage && getComputedStyle(box).position === 'fixed') {
+      const stuck = Number.parseFloat(getComputedStyle(stage).top)
+      window.scrollBy({ top: stage.getBoundingClientRect().top - stuck, behavior })
+    } else box.scrollIntoView({ block: 'nearest', behavior })
   }
 
   #pick(slot: number) {

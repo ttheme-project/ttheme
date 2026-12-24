@@ -5807,6 +5807,8 @@ work-opening {
   }
 
   .workspace[data-stack='window'] {
+    --stage-top: calc(var(--spacing) * 15);
+    --stage-height: clamp(0px, 100dvh - var(--stage-top) - 280px, min(340px, 46dvh));
     grid-template-areas: 'bar' 'stage' 'side';
   }
 
@@ -5816,9 +5818,9 @@ work-opening {
 
   .workspace[data-stack='window'] [data-stage] {
     position: sticky;
-    top: calc(var(--spacing) * 15);
+    top: var(--stage-top);
     z-index: 5;
-    height: min(340px, 46dvh);
+    height: var(--stage-height);
     border-bottom: 1px solid var(--border);
     background: var(--glass);
     backdrop-filter: blur(14px) saturate(1.3);
@@ -5844,12 +5846,16 @@ work-opening {
     min-width: 100%;
   }
 
+  palette-builder [data-slot='workspace-side'] > [data-slot='scroll-area'] {
+    isolation: auto;
+  }
+
   palette-builder [data-picker] {
     position: fixed;
     inset: auto 0 0;
     top: auto !important;
     z-index: 40;
-    max-height: 72dvh;
+    max-height: calc(100dvh - var(--stage-top) - var(--stage-height));
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -5857,6 +5863,25 @@ work-opening {
   palette-builder [data-picker-card] {
     border-radius: calc(var(--radius) * 2.2) calc(var(--radius) * 2.2) 0 0;
     padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (width >= 560px) and (height < 600px) {
+  .workspace[data-stack='window'] {
+    --stage-height: min(340px, 46dvh);
+  }
+
+  palette-builder [data-picker] {
+    left: auto;
+    width: calc(var(--spacing) * 90);
+    height: calc(100dvh - var(--stage-top));
+    max-height: none;
+  }
+
+  palette-builder [data-picker-card] {
+    min-height: 100%;
+    border-width: 2px 0 0 2px;
+    padding-right: max(13px, env(safe-area-inset-right));
   }
 }
 

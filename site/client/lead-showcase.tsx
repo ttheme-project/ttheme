@@ -17,7 +17,7 @@ const CYCLE_MS = 5000
 
 const IN_VIEW = 0.25
 
-const FADED = ['[data-lead-title]', '[data-lead-use] code']
+const FADED = ['[data-lead-window] [data-window-title]', '[data-lead-use] code']
 
 const PICKS = 'input[name="lead-pick"]'
 

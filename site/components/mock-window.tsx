@@ -1,4 +1,3 @@
-import { escapeHtml } from '@kitajs/html'
 import { TabsList, TabsPanel, TabsTrigger } from '@/components/ui/tabs'
 import type { Pane } from '@/lib/view-types'
 import { TerminalScreen } from './terminal'
@@ -51,10 +50,10 @@ export function MockWindow({
       raised
       controls={controls}
       tabs={
-        <TabsList label="terminal tabs" variant="track" class="flex-1" data-panes>
+        <TabsList label="terminal tabs" variant="window" data-panes>
           {panes.map((pane, i) => (
             <TabsTrigger
-              variant="track"
+              variant="window"
               value={pane.name}
               selected={i === 0}
               id={`${prefix}-tab-${pane.name}`}
@@ -63,7 +62,7 @@ export function MockWindow({
               <span data-mark aria-hidden="true">
                 ❯
               </span>
-              {escapeHtml(pane.name)}
+              <span safe>{pane.name}</span>
             </TabsTrigger>
           ))}
         </TabsList>

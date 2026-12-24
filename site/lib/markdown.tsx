@@ -205,7 +205,7 @@ function screen(text: string, title: string | undefined): string {
   const drawn = html(
     <figure data-slot="screen">
       <TerminalFrame title={title} class="shadow-sm">
-        <div class="@container px-4.5 pt-1 pb-4">
+        <div class="@container px-4.5 pt-3 pb-4">
           <ScrollArea axis="x">
             <TerminalScreen lines={lines} cols={Math.max(1, ...lines.map(widthOf))} />
           </ScrollArea>

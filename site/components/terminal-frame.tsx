@@ -1,14 +1,12 @@
-import type { PropsWithChildren } from '@kitajs/html'
+import { escapeHtml, type PropsWithChildren } from '@kitajs/html'
 import { cn } from '@/lib/utils'
 import { WindowMode } from './window-mode'
 
 const LIGHTS = ['#ff5f57', '#febc2e', '#28c840']
 
-export const WINDOW_TITLE = 'min-w-0 flex-1 truncate text-center font-mono text-xs text-(--fg)/70'
-
-function Lights({ class: className }: { class?: string }) {
+function Lights() {
   return (
-    <span aria-hidden="true" class={cn('flex gap-2', className)}>
+    <span data-window-lights aria-hidden="true">
       {LIGHTS.map((color) => (
         <i class="size-3 rounded-full forced-color-adjust-none" style={`background:${color}`} />
       ))}
@@ -17,14 +15,14 @@ function Lights({ class: className }: { class?: string }) {
 }
 
 export function TerminalFrame({
-  title,
+  title = '',
   heading,
   tabs,
   controls,
   mode = false,
   raised = false,
   recolor = false,
-  roomy = false,
+  decorative = false,
   class: className,
   children,
   ...props
@@ -37,48 +35,38 @@ export function TerminalFrame({
     mode?: boolean
     raised?: boolean
     recolor?: boolean
-    roomy?: boolean
+    decorative?: boolean
     class?: string
   }
 >) {
+  const named = heading !== undefined || title !== ''
+
   return (
     <div
       {...props}
       data-slot="terminal-frame"
       data-recolor={recolor ? '' : undefined}
       class={cn(
-        'overflow-hidden rounded-lg bg-(--bg) text-(--fg) ring-1 ring-border',
+        '@container overflow-hidden rounded-lg bg-(--bg) text-(--fg) ring-1 ring-border',
         raised && 'shadow-lg',
         className,
       )}
     >
-      {tabs && heading ? (
-        <div data-window-bar class="select-none">
-          <Lights />
-          {heading}
-          {tabs}
-        </div>
-      ) : tabs ? (
-        <div class="flex h-10 flex-none items-center gap-3 pr-1.5 pl-3.5 select-none">
-          <Lights class="flex-none" />
-          {tabs}
-          {controls ? controls : null}
-          {mode ? <WindowMode /> : null}
-        </div>
-      ) : (
-        <div class={cn('relative flex min-h-9.5 flex-none items-center gap-2 py-1 pr-1 pl-3.5', roomy && 'min-h-11')}>
-          <Lights />
-          {heading ? (
-            heading
-          ) : (
-            <span data-window-title class={WINDOW_TITLE} translate="no" safe>
-              {title ?? ''}
-            </span>
-          )}
-          {controls ? controls : null}
-          {mode ? <WindowMode /> : null}
-        </div>
-      )}
+      <div data-window-bar={tabs ? (named ? 'both' : 'tabs') : 'title'}>
+        <Lights />
+        {named ? (
+          <span data-window-title aria-hidden={decorative ? 'true' : undefined} translate="no">
+            {heading ? heading : escapeHtml(title)}
+          </span>
+        ) : null}
+        {tabs ? <div data-window-tabs>{tabs}</div> : null}
+        {controls || mode ? (
+          <div data-window-controls>
+            {controls ? controls : null}
+            {mode ? <WindowMode /> : null}
+          </div>
+        ) : null}
+      </div>
       {children}
     </div>
   )

@@ -459,7 +459,7 @@ class FeatureTour extends HTMLElement {
   }
 
   #name(title: string) {
-    const name = this.#one('[data-tour-name]')
+    const name = this.#one('[data-window-title]')
 
     if (name && this.#changed('title', title)) name.textContent = title
   }

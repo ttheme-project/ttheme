@@ -428,20 +428,14 @@ export function MarketplaceWorkspace({
                 raised
                 class="group/preview flex min-h-96 flex-col app:min-h-0 app:flex-1"
                 tabs={
-                  <ScrollArea axis="x" class="flex-1">
-                    <RadioGroup variant="tab" label="view" class="max-[560px]:overflow-x-auto">
+                  <ScrollArea axis="x" class="grid">
+                    <RadioGroup variant="window" label="view" class="overflow-x-auto overflow-y-hidden">
                       {VIEWS.map((view) => (
-                        <RadioGroupItem
-                          variant="tab"
-                          name="scene"
-                          value={view}
-                          checked={view === 'all'}
-                          class="max-[560px]:flex-none"
-                        >
+                        <RadioGroupItem variant="window" name="scene" value={view} checked={view === 'all'}>
                           <span data-mark aria-hidden="true">
                             ❯
                           </span>
-                          {escapeHtml(capitalize(view))}
+                          <span safe>{capitalize(view)}</span>
                         </RadioGroupItem>
                       ))}
                     </RadioGroup>

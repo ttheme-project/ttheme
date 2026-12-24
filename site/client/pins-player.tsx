@@ -1,4 +1,4 @@
-import { PinsCaption, type PinsData, PinsList, PinsShell, PlayLabel, swatchIn, titleOf } from '@/components/pins-player'
+import { PinsCaption, type PinsData, PinsList, PinsShell, swatchIn, titleOf } from '@/components/pins-player'
 import { html } from '@/lib/render'
 import { fill, morph, readJson, reducedMotion } from './dom'
 
@@ -143,7 +143,7 @@ class PinsPlayer extends HTMLElement {
   }
 
   #label() {
-    fill(this.querySelector('[data-pins-toggle]'), html(<PlayLabel playing={this.#playing !== null} />))
+    this.toggleAttribute('data-playing', this.#playing !== null)
   }
 }
 

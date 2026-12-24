@@ -30,4 +30,5 @@ Three steps take you from nothing to a character's palette in your tab.
 
    The tab wears each palette as the cursor lands on it. `enter` picks one.
 
-Next, see [How to Use ttheme](use.md).
+Next, see [How to Use ttheme](use.md). Is your favorite not there yet?
+[Make a palette from a picture](make.md#start-from-a-picture) of them.

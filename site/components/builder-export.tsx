@@ -161,6 +161,9 @@ export function MarketSteps({ view }: { view: MarketView }) {
 function MarketPanel({ view, description }: { view: MarketView; description: string }) {
   return (
     <>
+      <p class={NOTE}>With ttheme set up, add the palette from Link, then share it as a marketplace on GitHub:</p>
+      <CommandRow command="ttheme share" class="bg-card" />
+      <p class={STEP}>or by hand</p>
       <div class="grid gap-3 min-[560px]:grid-cols-2">
         <label for="builder-market-owner" class="grid gap-1.5 text-sm">
           <span class="text-muted-foreground">Your GitHub handle</span>

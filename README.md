@@ -48,6 +48,10 @@ Open a new terminal to start using ttheme! Then try palettes on:
 ttheme     # the tab shows each palette the cursor lands on; enter keeps one
 ```
 
+Is your favorite not there yet? Drop a picture of them on
+[ttheme.dev/builder](https://ttheme.dev/builder), and it makes a palette of its
+colors.
+
 ttheme adds one block to each config it wires and sets colors only.
 `npx ttheme@latest uninstall` takes it all back out
 ([what changed](https://ttheme.dev/docs/cli/configuration#files)).
@@ -75,9 +79,9 @@ ttheme adds one block to each config it wires and sets colors only.
   and pictures.
 - [Marketplaces](https://ttheme.dev/docs/guide/marketplaces): add palettes from
   anyone and keep them up to date.
-- [Make a Palette](https://ttheme.dev/docs/guide/make): the editor, the contrast
-  checks every built-in palette passes, share links and publishing a
-  marketplace.
+- [Make a Palette](https://ttheme.dev/docs/guide/make): from a picture or in the
+  editor, the contrast checks every built-in palette passes, share links and
+  publishing a marketplace.
 - [Terminal Support](https://ttheme.dev/docs/reference/terminals): Ghostty,
   iTerm2, kitty, Alacritty, WezTerm, Windows Terminal, Warp, Konsole,
   Terminal.app, Rio, Contour, Rex, Orca, Tecolot and foot, and what each can
@@ -92,7 +96,7 @@ the docs are Markdown in [`docs/`](docs).
 
 ## Credits
 
-Base ANSI ramps come from
+The built-in palettes' ANSI ramps started from
 [mbadolato/iTerm2-Color-Schemes](https://github.com/mbadolato/iTerm2-Color-Schemes)
 (MIT), whose notice keeps each scheme's copyright with its own author. One
 palette starts from a theme of its own: `hatsune-miku` from

@@ -220,6 +220,10 @@ export function startUsing(): string {
   return 'Open a new terminal to start using ttheme!'
 }
 
+export function makeRow(url: string): string {
+  return row('Make a palette', `Drop a picture of a character on ${url}`)
+}
+
 export function agentRow(skill: string): string {
   return row('Skill', `Ask your coding agent to make a ttheme palette for a character: the ${skill} skill knows how`)
 }

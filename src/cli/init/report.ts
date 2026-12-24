@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
 import { aboutOf, worldOrder } from '../../core/commons.ts'
 import type { Manifest } from '../../core/manifest.ts'
+import { MAKE_URL } from '../../core/names.ts'
 import type { Terminal, Wired } from '../../core/terminals.ts'
 import { publisherOf } from '../../core/theme.ts'
 import * as msg from '../../messages/install.ts'
@@ -102,7 +103,12 @@ export function receipt(
     msg.installedTitle(opts.palettes.length),
   )
   p.note(
-    [msg.startUsing(), ...(plan.installed.skills ? [msg.agentRow(SKILL)] : []), ...nextLines(plan, pointed)].join('\n'),
+    [
+      msg.startUsing(),
+      ...nextLines(plan, pointed),
+      msg.makeRow(MAKE_URL),
+      ...(plan.installed.skills ? [msg.agentRow(SKILL)] : []),
+    ].join('\n'),
     msg.nextTitle(),
   )
   p.outro(msg.done())
@@ -135,6 +141,7 @@ export function report(plan: InitPlan, pointed: ReadonlyMap<Wired, Pointed>, det
     ...nextLines(plan, pointed),
     msg.startUsing(),
     msg.noPalettesYet(),
+    msg.makeRow(MAKE_URL),
   ]
 
   console.log(lines.join('\n'))

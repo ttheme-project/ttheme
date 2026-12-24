@@ -49,13 +49,13 @@ export function DraftEntries({ list }: { list: DraftList }) {
                   type="button"
                   data-draft-open={draft.id}
                   aria-current={draft.current ? 'true' : undefined}
-                  class={`${ITEM} aria-[current=true]:bg-accent`}
+                  class={`lit ${ITEM} aria-[current=true]:bg-transparent aria-[current=true]:before:opacity-100`}
                 >
                   <PaletteMark colors={draft.mark} />
                   <span class="min-w-0 flex-1 truncate font-display font-extrabold" translate="no" safe>
                     {draft.name}
                   </span>
-                  <span class="flex-none text-xs text-muted-foreground" safe>
+                  <span class="flex-none text-xs text-muted-foreground in-[[aria-current]]:text-soft-foreground" safe>
                     {draft.current ? 'Editing' : draft.when}
                   </span>
                 </button>

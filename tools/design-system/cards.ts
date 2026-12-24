@@ -184,7 +184,14 @@ const pages = {
     category: held.find((one: Any) => one.slug === 'game'),
   }),
   builder: await parts.BuilderPage({ ...builderData(null), facts, shared: null }),
-  workspace: await parts.MarketplaceWorkspace({ marketplace: null, palettes: themes, theme: miku, gate, facts }),
+  workspace: await parts.MarketplaceWorkspace({
+    marketplace: null,
+    palettes: themes,
+    theme: miku,
+    gate,
+    facts,
+    faceFor: () => null,
+  }),
 }
 
 const VOID = new Set(['input', 'img', 'br', 'hr', 'meta', 'link', 'source', 'col', 'wbr'])

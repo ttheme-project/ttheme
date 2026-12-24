@@ -1,5 +1,5 @@
 import type { Children } from '@kitajs/html'
-import { ArrowRight, History, type IconNode, Link, Sprout } from 'lucide'
+import { ArrowRight, History, type IconNode, Image, Link, Sprout } from 'lucide'
 import { Badge } from '@/components/ui/badge'
 import { LinkButton } from '@/components/ui/button'
 import { MeltCard, MeltLink } from '@/components/ui/melt-card'
@@ -23,6 +23,8 @@ export const NAV_ANCHOR = 'site-nav'
 export const MENUS = { browse: 'menu-browse', builder: 'menu-builder', docs: 'menu-docs' } as const
 
 export type MenuKey = keyof typeof MENUS
+
+export const BUILDER_PICTURE = '/builder#builder-picture'
 
 export const BUILDER_START = '/builder#builder-start'
 
@@ -314,6 +316,9 @@ export function BuilderMenu({ menu }: { menu: MenuFacts }) {
         <ul class="grid min-w-0 flex-1 content-start">
           <ToolRow href={makePath(null)} visual={<Tinted icon={Sprout} tone="text-(--a2)" />} title="Blank">
             Twenty colors from a few seeds
+          </ToolRow>
+          <ToolRow href={BUILDER_PICTURE} visual={<Tinted icon={Image} tone="text-(--a5)" />} title="From a Picture">
+            The colors of a character you like
           </ToolRow>
           <ToolRow
             href={BUILDER_START}

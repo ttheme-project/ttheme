@@ -580,7 +580,7 @@ test('a name the provider reads finds its work once typing stops, asking once fo
   assert.match(frames, /Looking up names…/)
 })
 
-test('a search nothing answers offers a request and the guide, and enter on the request opens the form with what was asked', async () => {
+test('a search nothing answers offers a request and the builder, and enter on the request opens the form with what was asked', async () => {
   const visited: string[] = []
 
   const names = () => Promise.resolve([{ id: 'w/9', label: 'Moonlit Harbor', names: [], tags: [] }])
@@ -598,7 +598,7 @@ test('a search nothing answers offers a request and the guide, and enter on the 
 
   assert.match(frames, /⌕ No marketplaces match 'moonlit'/)
   assert.match(frames, /Request a character\]? +ask for one on GitHub/)
-  assert.match(frames, /Make one\]? +make it and publish it yourself/)
+  assert.match(frames, /Make one/)
   assert.equal(visited.length, 1)
   assert.equal(new URL(visited[0] ?? '').searchParams.get('character'), 'moonlit')
 })

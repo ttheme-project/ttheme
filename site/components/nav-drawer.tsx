@@ -11,7 +11,7 @@ import { makePath } from '@/lib/names'
 import { capitalize } from '@/lib/utils'
 import { GitHubLink } from './github-link'
 import { Mark } from './mark'
-import { BUILDER_DRAFTS, BUILDER_OPEN, BUILDER_START, MenuGo } from './site-menus'
+import { BUILDER_DRAFTS, BUILDER_OPEN, BUILDER_PICTURE, BUILDER_START, MenuGo } from './site-menus'
 import { Wordmark } from './wordmark'
 
 export const NAV_DRAWER = 'nav-drawer'
@@ -112,6 +112,7 @@ export function NavDrawer({ menu, current, stars }: { menu: MenuFacts; current: 
               </Section>
               <Section label="Builder" href="/builder" current={current} go="Open Builder">
                 <SubLink href={makePath(null)}>Blank</SubLink>
+                <SubLink href={BUILDER_PICTURE}>From a Picture</SubLink>
                 <SubLink href={BUILDER_START}>From a Palette</SubLink>
                 <SubLink href={BUILDER_OPEN}>Open a Link, Code or File</SubLink>
                 <SubLink href={BUILDER_DRAFTS}>Drafts</SubLink>

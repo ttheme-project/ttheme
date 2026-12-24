@@ -1,4 +1,4 @@
-import { FolderOpen, Search, Sprout, Star } from 'lucide'
+import { FolderOpen, Image, Search, Sprout, Star } from 'lucide'
 import { PaletteMark } from '@/components/palette-mark'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@/components/ui/collapsible'
@@ -94,6 +94,10 @@ export function StartPopover() {
         <button type="button" data-start-blank class={ITEM}>
           <Icon node={Sprout} class="size-4 flex-none text-primary" />
           <b class="font-semibold">Blank</b>
+        </button>
+        <button type="button" data-picture-open class={ITEM}>
+          <Icon node={Image} class="size-4 flex-none text-primary" />
+          <b class="font-semibold">From a picture</b>
         </button>
         <Collapsible data-open-box>
           <CollapsibleTrigger class={ITEM}>

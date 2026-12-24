@@ -1,9 +1,26 @@
 # Make a Palette
 
-Tune twenty colors against the contrast checks, then send them as a link or
-publish a marketplace.
+Start from a picture or tune twenty colors yourself, against the contrast
+checks, then send them as a link or publish a marketplace.
 
-## Start a Palette
+## Start from a Picture
+
+Open [ttheme.dev/builder](https://ttheme.dev/builder) and drop a picture of a
+character on it, paste one or choose a file. It makes a palette of the colors
+the picture holds most of, and you change what it chose:
+
+- **Main color** colors the cursor and tints the background and the text.
+- **Other colors** each go where they fit, a dark one to the selection and a red
+  one to red. One with no slot left for it is marked.
+- A click on the picture adds the color there, such as that of the eyes.
+- **Mood** leaves the colors as they are, softens them or makes them vivid.
+
+**Keep these colors** opens every color of the palette for tuning, and
+**Export** gives the palette as a `.toml`, a share link or a marketplace. The
+picture is read in your browser: it is never sent, and your drafts keep only its
+colors.
+
+## Start in the Terminal
 
 ```sh
 ttheme new dusk                                    # from blank
@@ -72,11 +89,6 @@ skill of the latest release, and `npx skills update` brings the next one's:
 ```sh
 npx skills add https://github.com/ttheme-project/ttheme/releases/latest/download/ttheme-palette.tar.gz
 ```
-
-## On the Web
-
-[ttheme.dev/builder](https://ttheme.dev/builder) is the same builder in your
-browser. Export a palette as a `.toml`, a share link or a marketplace.
 
 ## Share a Link
 

@@ -24,7 +24,7 @@ export function builderMeta(): Meta {
   return {
     title: 'Builder — make a terminal palette of your own | ttheme',
     description:
-      'Tune twenty terminal colors against the contrast checks, in dark and light, then take the palette as a .toml file, a share link or a marketplace of your own.',
+      'Start from a picture of a character or from a few seeds, tune twenty terminal colors against the contrast checks, in dark and light, then take the palette as a .toml file, a share link or a marketplace of your own.',
   }
 }
 

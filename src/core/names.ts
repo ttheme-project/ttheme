@@ -1,7 +1,7 @@
 import type { Work } from './commons.ts'
 import { searchKey } from './text.ts'
 
-export const MAKE_URL = 'https://ttheme.dev/docs/guide/make'
+export const MAKE_URL = 'https://ttheme.dev/builder'
 
 const SLUG_MOST = 40
 

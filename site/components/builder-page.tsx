@@ -27,6 +27,7 @@ import { DraftsPanel } from './builder-drafts'
 import { ExportDialog } from './builder-export'
 import { AddPopover, LinkSection, LinkStrip } from './builder-link'
 import { AboutPanel, BuilderBar, ColorsPanel, EditMode, GatePopover, SeedsPanel, StatusText } from './builder-parts'
+import { PictureInput, PictureVeil } from './builder-picture'
 import { StartPopover } from './builder-start'
 import { MockWindow } from './mock-window'
 import { DetailChecks, DetailColors, DetailSection, passText, WorkspaceDetails } from './workspace-details'
@@ -110,6 +111,7 @@ export function BuilderPage({
               class="[--pane-end:--spacing(5)] [--pane-start:--spacing(5)] app:min-h-0 app:flex-1 app:overflow-y-auto app:overscroll-contain app:[--pane-end:var(--rim)]"
             >
               <TabsPanel id="builder-colors" aria-labelledby="builder-tab-colors" selected>
+                <PictureInput />
                 <SeedsPanel seeds={seedRowsOf(SEEDS)} list={seeded} gate={gateOf(seeded)} open={blank} />
                 <ColorsPanel rows={rows} format="hex" hidden={blank} />
               </TabsPanel>
@@ -159,6 +161,7 @@ export function BuilderPage({
           </div>
         </WorkspaceDetails>
         <StartPopover />
+        <PictureVeil />
         <GatePopover gate={gate} names={list.map((_, slot) => slotLabel(slot).name)} />
         {shared ? <AddPopover shared={shared} /> : null}
         <ExportDialog

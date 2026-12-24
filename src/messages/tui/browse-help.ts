@@ -47,7 +47,7 @@ export function addAndGo(): string {
 }
 
 export function askOrMake(): string {
-  return 'Ask for a palette or read how to make one'
+  return 'Ask for a palette or make one'
 }
 
 export function askOrMakeMore(): string {

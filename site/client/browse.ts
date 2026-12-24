@@ -285,7 +285,7 @@ class BrowseWorks extends Browse {
             name: work.name,
             native: work.native,
             lang: work.lang,
-            count: 0,
+            dots: [],
             art: work.art,
             facets: WORN_FACETS,
             sizes: THUMB_SIZES,

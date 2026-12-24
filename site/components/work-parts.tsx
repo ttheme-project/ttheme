@@ -92,12 +92,37 @@ export function TileTicks({ colors, at }: { colors: readonly string[]; at: numbe
   )
 }
 
+const DOTS = { wide: { most: 9, cut: 7 }, narrow: { most: 6, cut: 4 } }
+
+function PaletteDots({ colors }: { colors: readonly string[] }) {
+  const count = colors.length
+
+  const [wide, narrow] = [DOTS.wide, DOTS.narrow].map(({ most, cut }) => (count > most ? cut : count)) as [
+    number,
+    number,
+  ]
+
+  return (
+    <span
+      data-slot="palette-dots"
+      aria-hidden="true"
+      class="flex items-center gap-1 transition-opacity duration-150 sm:group-data-scrubbing/thumb:opacity-0"
+    >
+      {colors.slice(0, wide).map((color, at) => (
+        <i class={at < narrow ? undefined : 'max-sm:hidden'} style={`--mark0:${color}`} />
+      ))}
+      {count > wide ? <span class="max-sm:hidden">+{count - wide}</span> : null}
+      {count > narrow ? <span class="sm:hidden">+{count - narrow}</span> : null}
+    </span>
+  )
+}
+
 export function WorkThumb({
   href,
   name,
   native,
   lang,
-  count,
+  dots,
   art,
   facets,
   look,
@@ -114,7 +139,7 @@ export function WorkThumb({
   led?: string | null
   original?: boolean
   lang: string | null | undefined
-  count: number
+  dots: readonly string[]
   art: KeyArt | null
   facets: string
   look?: string
@@ -124,7 +149,7 @@ export function WorkThumb({
   also?: string | null
 }) {
   return (
-    <MeltLink size="tile" href={href} data-tile style={look} class="group/thumb max-sm:rounded-xl">
+    <MeltLink size="tile" href={href} data-tile style={look} class="group/thumb">
       <WorkArt
         art={art}
         facets={facets}
@@ -181,13 +206,18 @@ export function WorkThumb({
             translate="no"
             class="min-w-0 flex-1 truncate font-display text-xs font-extrabold text-soft-foreground transition-colors duration-200"
           />
-          <span class="ml-auto flex-none font-mono text-xs text-muted-foreground transition-colors duration-200 max-sm:text-2xs">
-            {count === 0 ? (
-              'No palettes of its own'
+          <span class="ml-auto grid flex-none items-center justify-items-end font-mono text-xs text-muted-foreground transition-colors duration-200 *:col-start-1 *:row-start-1 max-sm:text-2xs">
+            {dots.length === 0 ? (
+              <span>No palettes of its own</span>
             ) : (
               <>
-                <span safe>{String(count)}</span>
-                <span class="max-sm:sr-only">{count === 1 ? ' palette' : ' palettes'}</span>
+                <span
+                  class="opacity-0 transition-opacity duration-150 group-data-scrubbing/thumb:opacity-100 max-sm:sr-only"
+                  safe
+                >
+                  {plural(dots.length, 'palette')}
+                </span>
+                <PaletteDots colors={dots} />
               </>
             )}
           </span>

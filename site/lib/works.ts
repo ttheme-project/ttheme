@@ -40,6 +40,7 @@ export interface WorkEntry {
   look: string
   focus: string | null
   palettes: number
+  dots: readonly string[]
   search: string
   names: string
   places: readonly Place[]
@@ -158,6 +159,7 @@ export function workEntries(
   themes: readonly Theme[],
   artOf: (work: string) => WorkArt | undefined,
   foundPlaces: (work: string) => readonly Place[] | undefined,
+  dotsOf: (shelf: WorkShelf) => readonly string[],
 ): WorkEntry[] {
   return byWork(themes).flatMap((shelf) => {
     if (!shelf.work) return []
@@ -175,6 +177,7 @@ export function workEntries(
         look: tileLook(leadOf(shelf)),
         focus: focusOf(id),
         palettes: shelf.themes.length,
+        dots: dotsOf(shelf),
         search: [id, name, native ?? ''].join('\n').toLowerCase(),
         names: shelf.themes.flatMap((theme) => [theme.id, slugOf(theme.id)]).join('\n'),
         places: placesOf(id, foundPlaces(id)),

@@ -24,7 +24,7 @@ const { DOCS_HOME, menuDocs } = await imp('lib/docs.ts')
 const { inMode } = await imp('lib/themes.ts')
 const { wearStyle } = await imp('lib/wear.ts')
 const { gateMarks, gatePassed } = await imp('lib/gate.ts')
-const { searchPalette, searchPalettes } = await imp('lib/search-data.ts')
+const { dotsOf, searchPalette, searchPalettes } = await imp('lib/search-data.ts')
 const { sceneLines, useOf } = await imp('lib/sessions.ts')
 const { builderData } = await imp('lib/builder-page.ts')
 const { Icon } = await imp('lib/icons.tsx')
@@ -79,7 +79,7 @@ const parts = {
 const known = { version: pkg.version as string, repo }
 const everyTheme = [...themes, ...marketplaces.flatMap((one: Any) => one.palettes)]
 const listings = gallery.shelvesOf(themes, marketplaces, known)
-const entries = works.workEntries(everyTheme, artFor, placesFoundFor)
+const entries = works.workEntries(everyTheme, artFor, placesFoundFor, dotsOf)
 const held = CATEGORIES.filter((category: Any) =>
   entries.some((entry: Any) => categoriesFrom(entry.places).includes(category.slug)),
 )
@@ -1007,7 +1007,7 @@ const cards: Card[] = [
           name: entry.name,
           native: entry.native,
           lang: entry.lang,
-          count: entry.palettes,
+          dots: entry.dots,
           art: null,
           facets: entry.facets,
           look: entry.look,

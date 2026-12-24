@@ -16,6 +16,7 @@ import {
 import { siGithub } from 'simple-icons'
 import { LinkButton } from '@/components/ui/button'
 import { Empty, EmptyActions, EmptyFace, EmptyTitle } from '@/components/ui/empty'
+import { MeltLink } from '@/components/ui/melt-card'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { RowLink } from '@/components/ui/row'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -46,12 +47,14 @@ import { BrandIcon, Icon, NewTab } from '@/lib/icons'
 import { artFor } from '@/lib/key-art'
 import { makePath } from '@/lib/names'
 import { json } from '@/lib/render'
+import { dotsOf } from '@/lib/search-data'
 import { BUILTIN, type Theme } from '@/lib/themes'
 import { capitalize, cn } from '@/lib/utils'
-import { byWork, facetStyle, focusOf, leadOf, tileLook, type WorkEntry } from '@/lib/works'
+import { byWork, facetStyle, focusOf, leadOf, tileLook, type WorkEntry, WORN_FACETS } from '@/lib/works'
 import { requestUrl } from '../../src/core/names.ts'
 import { CommandRow } from './command-row'
 import { COUNT, Side, SIDE_GRID, SIDE_SECTION, SideMain, SidePage } from './side-page'
+import { WorkArt } from './work-art'
 import { MarketBadge, RepoLine, THUMB_SIZES, Updated, updatedAt, WorkThumb } from './work-parts'
 
 type Lens = 'works' | 'marketplaces'
@@ -110,6 +113,7 @@ interface Stack {
   facets: string
   look: string
   focus: string | null
+  dots: readonly string[]
 }
 
 function stacksIn(shelf: Shelf): Stack[] {
@@ -129,6 +133,7 @@ function stacksIn(shelf: Shelf): Stack[] {
       facets: facetStyle(lead),
       look: tileLook(lead),
       focus: work ? focusOf(work.id) : null,
+      dots: dotsOf(group),
     }
   })
 }
@@ -464,7 +469,7 @@ export function BrowseWorks({
                           name={entry.name}
                           native={entry.native}
                           lang={entry.lang}
-                          count={entry.palettes}
+                          dots={entry.dots}
                           art={entry.art}
                           facets={entry.facets}
                           look={entry.look}
@@ -501,6 +506,7 @@ function shownOf(count: number): Record<keyof typeof SHOWN_STACKS, number> {
 function MarketShelf({ shelf, first }: { shelf: Shelf; first: boolean }) {
   const stacks = stacksIn(shelf)
   const shown = shownOf(stacks.length)
+  const next = stacks[Math.min(shown.five, stacks.length - 1)]
   const heading = shelfAnchor(shelf)
 
   return (
@@ -554,7 +560,7 @@ function MarketShelf({ shelf, first }: { shelf: Shelf; first: boolean }) {
               led={stack.led}
               original={stack.id === null}
               lang={stack.lang}
-              count={stack.themes.length}
+              dots={stack.dots}
               art={stack.art}
               facets={stack.facets}
               look={stack.look}
@@ -573,10 +579,19 @@ function MarketShelf({ shelf, first }: { shelf: Shelf; first: boolean }) {
               stacks.length === shown.five && 'tiles-five:hidden',
             )}
           >
-            <a
+            <MeltLink
+              size="tile"
               href={marketplacePath(shelf.id)}
-              class="group/every grid aspect-[14/11] content-end justify-items-start gap-1 rounded-2xl bg-muted/65 p-4 font-display inset-ring inset-ring-foreground/13 transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring max-sm:rounded-xl max-sm:p-3"
+              class="group/every gap-1 bg-muted/65 p-4 font-display max-sm:p-3"
             >
+              <WorkArt
+                art={next?.art ?? null}
+                facets={next?.facets ?? WORN_FACETS}
+                focus={next?.focus}
+                sizes={THUMB_SIZES}
+                data-next
+                class="absolute inset-0 -z-10"
+              />
               <b class="text-display-lg font-black">
                 <span class="tiles-five:hidden tiles-three:hidden" safe>{`+${stacks.length - shown.usual}`}</span>
                 <span class="hidden tiles-three:inline" safe>{`+${stacks.length - shown.three}`}</span>
@@ -589,7 +604,7 @@ function MarketShelf({ shelf, first }: { shelf: Shelf; first: boolean }) {
                   class="size-4 flex-none transition-[translate] duration-200 motion-safe:group-hover/every:translate-x-0.5"
                 />
               </span>
-            </a>
+            </MeltLink>
           </li>
         ) : null}
       </ul>

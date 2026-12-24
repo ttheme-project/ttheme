@@ -39,6 +39,7 @@ paths:
 - A link off the site opens in a new tab with `rel="noopener"` and ends in `NewTab`.
 - A stylesheet that turns on an OpenType feature adds it to `FEATURES` in `build.ts`.
 - `translate="no"` goes on the element that holds a name or a command, never on one that also holds prose: a sentence with a name in it wraps just the name, and a client writes such a sentence as a `Phrase` (`say()`, `announce()`).
+- A picture with `alt=""` is never dragged (`client/drags.ts`, for Firefox), and one behind text takes `pointer-events: none`.
 - Every `code`, `kbd`, kaomoji and `pre` but a `TerminalScreen` of prose is `translate="no"`, and so is every work's native name beside its `lang`.
 - A label with a name and words in it is page text, a control's own `sr-only` span or an `aria-labelledby`, never `aria-label`, `title` or `alt`, which a browser translates whole; a label that is the name alone sits on a `translate="no"` element.
 - A translated page rewrites `<html lang>`: a rule that picks a typeface by language reads it from there.
@@ -128,7 +129,8 @@ paths:
 - The landing's tour is one terminal that plays by itself while in view, in one tab of the hero's cast, `TOUR_TAB` until a visitor presses another, where every chapter starts and ends in the palette it had. A pressed tab keeps the moment (`momentAt()`), so a screen that names its palette is captured for each of the cast.
 - The tour's window is a terminal's own: a title and tabs on a bar (`data-window-bar`), the picture under it in its own colors, and every scene captured and shown at the size in the title. Below 672px of window the title goes and a camera brings the moment close.
 - The tour's story (`lib/tour.ts`) names rows and boxes by their words, never by number, and follows `lib/tour-chapters.ts`, the order a visitor meets ttheme in.
-- Each chapter opens on the screen that makes its point, whole: nothing is typed out, and only the pause button, the window out of sight and reduced motion hold the story. Every moment rings its part in the window's cursor color and dims the rest, with no words over the window; the chapter about tabs dims nothing.
+- Each chapter opens on the screen that makes its point, whole, with nothing typed out. Every moment rings its part in the window's cursor color and dims the rest, with no words over the window; the chapter about tabs dims nothing.
+- A press on the tour's window (not a tab, nor a scroll), text selected in the tour, its button and reduced motion pause it where it is, and only the button or a chapter plays it again. The button and the chapters' progress stand under the window (`data-tour-dock`), from 1180px up on the window's background: the cursor color alone is lost on the color field.
 - Nothing beside the tour moves as it plays: the titles change only color, and the text stands in one slot under them. Only a command a visitor would run next is offered there, and its chapter repeats while the pointer, the focus or a fresh copy is on it.
 - Every screen of the tour is captured from ttheme (`mise run site:tour`) in a home of its own, so nothing of whoever runs it shows, with Usanuko among the official palettes (`tools/tour/guest.ts`). Only what `git` and `ls` print is staged, and `tour.json` is never edited.
 - From 1180px up the hero's color field runs on behind the tour in its window's cursor color (`--tour-field`), with the characters put away (`data-touring`); below that the tour stands on the page's color.

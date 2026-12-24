@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide'
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide'
 import { Button, LinkButton } from '@/components/ui/button'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { marketplacePath } from '@/lib/gallery'
@@ -10,6 +10,7 @@ import { BUILTIN, type Theme } from '@/lib/themes'
 import { headlineEm } from '@/lib/wear'
 import { ArtCallStage } from './art-call'
 import { InitRow } from './command-row'
+import { PlayIcon } from './play-icon'
 import { TerminalScreen } from './terminal'
 import { TerminalFrame, WINDOW_TITLE } from './terminal-frame'
 
@@ -213,12 +214,7 @@ function LeadStepper({ cast }: { cast: Theme[] }) {
               class="stroke-(--fg)"
             />
           </svg>
-          <span data-lead-icon="pause">
-            <Icon node={Pause} class="size-3.5" />
-          </span>
-          <span data-lead-icon="play">
-            <Icon node={Play} class="size-3.5" />
-          </span>
+          <PlayIcon />
         </button>
         <i aria-hidden="true" class="mr-1.5 ml-2.5 block h-5 w-px flex-none bg-(--fg)/16" />
         <ArtCallStage />

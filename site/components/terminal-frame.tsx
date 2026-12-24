@@ -53,13 +53,13 @@ export function TerminalFrame({
       )}
     >
       {tabs && heading ? (
-        <div data-window-bar>
+        <div data-window-bar class="select-none">
           <Lights />
           {heading}
           {tabs}
         </div>
       ) : tabs ? (
-        <div class="flex h-10 flex-none items-center gap-3 pr-1.5 pl-3.5">
+        <div class="flex h-10 flex-none items-center gap-3 pr-1.5 pl-3.5 select-none">
           <Lights class="flex-none" />
           {tabs}
           {controls ? controls : null}

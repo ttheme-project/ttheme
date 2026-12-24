@@ -1,6 +1,7 @@
 [test]
 preload = ["./tests/reset.ts"]
 randomize = true
+concurrentTestGlob = "**/src/terminals/warp-live.test.ts"
 
 [fmt]
 printWidth = 120

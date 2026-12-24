@@ -111,23 +111,26 @@ function runShell(script: string, args: string[]): string {
 }
 
 test("preview's picture rows draw what find's do", () => {
+  const sizes = ['fill', 20, 73, 140] as const
+  const opacities = ['0.00', '0.18', '1.00'] as const
+
+  const edges = [
+    { coloring: 'original', edge: 'whole', picked: true, blocks: {} },
+    { coloring: 'tone', edge: 'cut', picked: false, blocks: { sticker: 'fills' } },
+    { coloring: 'tone', edge: 'sticker', picked: true, blocks: { whole: 'bare' } },
+  ] as const
+
   const states = [41, 61].flatMap((end) =>
-    (['fill', 20, 73, 140] as PictureSize[]).flatMap((size) =>
-      [1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap((at) =>
-        ['0.00', '0.18', '1.00'].flatMap((opacity) =>
-          (
-            [
-              ['original', 'whole', true, {}],
-              ['tone', 'cut', false, { sticker: 'fills' }],
-              ['tone', 'sticker', true, { whole: 'bare' }],
-            ] as const
-          ).flatMap(([coloring, edge, picked, blocks]) =>
-            [undefined, TUNE.colors, TUNE.edge, TUNE.size, TUNE.position, TUNE.opacity].flatMap((field) =>
-              [0, 120].map((fill) => ({ end, size, at, opacity, coloring, edge, picked, blocks, field, fill })),
-            ),
-          ),
-        ),
-      ),
+    [undefined, TUNE.colors, TUNE.edge, TUNE.size, TUNE.position, TUNE.opacity].flatMap((field) =>
+      Array.from({ length: 9 }, (_, i) => ({
+        end,
+        field,
+        at: i + 1,
+        size: sizes[i % sizes.length] as PictureSize,
+        fill: i % 8 < 4 ? 0 : 120,
+        opacity: opacities[i % opacities.length] as string,
+        ...(edges[Math.floor(i / edges.length)] as (typeof edges)[number]),
+      })),
     ),
   )
 

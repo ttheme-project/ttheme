@@ -1,3 +1,4 @@
+import { jest } from 'bun:test'
 import assert from 'node:assert/strict'
 import { PassThrough } from 'node:stream'
 import { test } from 'node:test'
@@ -191,6 +192,8 @@ function io(overrides: Partial<BrowseIo> = {}): BrowseIo {
 
 const waits = (key: string | number): key is number => Number.isInteger(key)
 
+jest.useFakeTimers()
+
 async function drive(
   keys: (string | number)[],
   opts: {
@@ -232,16 +235,17 @@ async function drive(
 
   for (const key of keys) {
     if (waits(key)) {
-      await new Promise((resolve) => setTimeout(resolve, key))
+      await jest.advanceTimersByTimeAsync(key)
       continue
     }
 
-    await new Promise((resolve) => setTimeout(resolve, previous === '\x1b' ? 80 : 5))
+    await jest.advanceTimersByTimeAsync(previous === '\x1b' ? 80 : 5)
     input.write(key)
     previous = key
   }
 
-  const result = await pending
+  jest.setTimerTickMode({ mode: 'nextAsync' })
+  const result = await pending.finally(() => jest.setTimerTickMode({ mode: 'manual' }))
 
   return {
     result,

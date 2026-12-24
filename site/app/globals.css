@@ -233,8 +233,11 @@
   --shadow-sm: var(--elevation-sm);
   --shadow-md: var(--elevation-md);
   --shadow-lg: var(--elevation-lg);
-  --shadow-glow: 0 8px 22px -8px color-mix(in oklab, var(--primary) 70%, transparent);
-  --drop-shadow-md: var(--elevation-drop);
+  --shadow-glow:
+    0 1px 2px color-mix(in oklab, var(--primary) 24%, transparent),
+    0 4px 8px color-mix(in oklab, var(--primary) 24%, transparent),
+    0 16px 32px color-mix(in oklab, var(--primary) 24%, transparent);
+  --drop-shadow-md: var(--fall-1), var(--fall-2);
 }
 
 @theme {
@@ -375,23 +378,14 @@ body,
 [data-lead-world],
 [data-lead-credits],
 [data-lead-actions] {
-  --elevation-sm:
-    0 1px 3px color-mix(in oklab, var(--shadow-ink) calc(var(--shadow-strength) * 4%), transparent),
-    0 4px 12px -4px color-mix(in oklab, var(--shadow-ink) calc(var(--shadow-strength) * 9%), transparent);
-}
-
-body,
-:where([data-waiting]),
-[data-lead-world],
-[data-lead-credits],
-[data-lead-actions] {
-  --elevation-md:
-    0 2px 8px color-mix(in oklab, var(--shadow-ink) calc(var(--shadow-strength) * 3%), transparent),
-    0 12px 28px -12px color-mix(in oklab, var(--shadow-ink) calc(var(--shadow-strength) * 17%), transparent);
-  --elevation-lg:
-    0 8px 32px color-mix(in oklab, var(--shadow-ink) calc(var(--shadow-strength) * 4%), transparent),
-    0 24px 48px -20px color-mix(in oklab, var(--shadow-ink) calc(var(--shadow-strength) * 14%), transparent);
-  --elevation-drop: 0 4px 6px color-mix(in oklab, var(--shadow-ink) calc(var(--shadow-strength) * 14%), transparent);
+  --shade: color-mix(in oklab, var(--shadow-ink) calc(var(--shadow-strength) * 6%), transparent);
+  --fall-1: 0 1px 2px var(--shade);
+  --fall-2: 0 4px 8px var(--shade);
+  --fall-3: 0 16px 32px var(--shade);
+  --fall-4: 0 32px 64px var(--shade);
+  --elevation-sm: var(--fall-1), var(--fall-2);
+  --elevation-md: var(--elevation-sm), var(--fall-3);
+  --elevation-lg: var(--elevation-md), var(--fall-4);
 }
 
 [data-lead-world],

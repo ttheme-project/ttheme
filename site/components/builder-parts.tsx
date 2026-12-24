@@ -26,6 +26,7 @@ import { Empty, EmptyFace } from '@/components/ui/empty'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverTrigger } from '@/components/ui/popover'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Slider } from '@/components/ui/slider'
 import { TabsPanel } from '@/components/ui/tabs'
 import { Toggle } from '@/components/ui/toggle'
 import { ToggleGroup } from '@/components/ui/toggle-group'
@@ -250,14 +251,13 @@ function SeedFields({ seeds }: { seeds: SeedRow[] }) {
               {seed.shown}
             </b>
           </span>
-          <input
-            type="range"
+          <Slider
+            track={seed.track}
             data-seed={seed.key}
             min={String(seed.min)}
             max={String(seed.max)}
             step={String(seed.step)}
             value={String(seed.value)}
-            class="w-full accent-primary"
           />
         </label>
       ))}
@@ -356,17 +356,18 @@ function Cell({ row, label }: { row: RowView; label: string }) {
       data-open={row.open ? '' : undefined}
       aria-label={`${row.name} ${row.hex}${row.miss ? ', fails a contrast check' : ''}`}
       aria-expanded={String(row.open)}
-      class="flex h-10 min-w-0 items-center gap-2 rounded-md px-1 text-left outline-none first:-ml-1 last:-mr-1 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-open:bg-accent data-open:inset-ring data-open:inset-ring-primary/45"
+      class="lit group/cell flex h-10 min-w-0 items-center gap-2 rounded-md px-1 text-left outline-none first:-ml-1 last:-mr-1 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-open:bg-transparent data-open:before:opacity-100"
+      style={row.tint}
     >
       <Swatch hex={row.hex} size="cell" miss={row.miss} />
       <span class="grid min-w-0 flex-1 gap-px leading-tight">
-        <span class="flex min-w-0 items-center gap-1.5 text-xs text-soft-foreground">
+        <span class="flex min-w-0 items-center gap-1.5 text-xs text-soft-foreground group-data-open/cell:text-foreground">
           <span class="truncate" safe>
             {label}
           </span>
           <Changed on={row.changed} />
         </span>
-        <span class="truncate font-mono text-xs text-muted-foreground" safe>
+        <span class="truncate font-mono text-xs text-muted-foreground group-data-open/cell:text-foreground" safe>
           {row.value}
         </span>
       </span>
@@ -379,7 +380,7 @@ export function BaseRow({ row }: { row: RowView }) {
     <div
       data-row={String(row.slot)}
       data-open={row.open ? '' : undefined}
-      class="grid h-13 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-pane hover:bg-muted data-open:bg-accent"
+      class="lit grid h-13 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-pane hover:bg-muted data-open:bg-transparent data-open:before:opacity-100"
     >
       <button
         type="button"

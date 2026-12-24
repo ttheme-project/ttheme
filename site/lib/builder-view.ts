@@ -16,13 +16,14 @@ import { around, type Phrase, phrase, plain } from '@/lib/phrase'
 import { pictureOf } from '@/lib/pictures'
 import { gateLinesOf, slotViewOf } from '@/lib/slot-view'
 import type { GateLine, Picture, SlotFormat, SlotView } from '@/lib/view-types'
-import { contrast, type Hex, mix } from '../../src/core/color.ts'
+import { contrast, type Hex, mix, oklch } from '../../src/core/color.ts'
+import { ROLE_HUES, ROLES } from '../../src/core/contrast.ts'
 import { type Draft, paletteToml, shareLink } from '../../src/core/draft.ts'
 import { marksOf } from '../../src/core/mark.ts'
 import { otherOf } from '../../src/core/mode.ts'
 import { PLANE_BOTTOM, PLANE_TOP, shareOf } from '../../src/core/plane.ts'
 import { repoFor } from '../../src/core/scaffold.ts'
-import { SEED_FIELDS, SEEDS, type Seeds } from '../../src/core/seeds.ts'
+import { type Colors, grow, SEED_FIELDS, SEEDS, type Seeds } from '../../src/core/seeds.ts'
 import { readSet, setNameOf, setText } from '../../src/core/sets.ts'
 import { lchIn, lchText, PAIRS, SLOT_NAMES, slotLabel } from '../../src/core/slots.ts'
 import { ago } from '../../src/core/text.ts'
@@ -41,6 +42,7 @@ export interface RowView {
   miss: boolean
   changed: boolean
   open: boolean
+  tint: string
 }
 
 export interface PairView {
@@ -101,6 +103,13 @@ const atRatio = (ratio: number) => Math.log(Math.max(1, ratio)) / Math.log(MOST_
 
 const round = (value: number) => Math.round(value * 10_000) / 10_000
 
+function tintOf(hex: Hex): string {
+  const { c, h } = oklch(hex)
+  const turn = (h * Math.PI) / 180
+
+  return `--tint-a:${(c * Math.cos(turn)).toFixed(3)};--tint-b:${(c * Math.sin(turn)).toFixed(3)}`
+}
+
 function rowOf(
   list: Hex[],
   slot: number,
@@ -119,6 +128,7 @@ function rowOf(
     miss: missed.has(slot),
     changed: changed.has(slot),
     open: open === slot,
+    tint: tintOf(hex),
   }
 }
 
@@ -206,6 +216,7 @@ export interface SeedRow {
   step: number
   value: number
   shown: string
+  track: string
 }
 
 export interface AboutView {
@@ -345,6 +356,43 @@ export function marksIn(list: Hex[]): Hex[] {
   return markOf(at('background'), at('foreground'), at('cursor'), at('selection'))
 }
 
+const TRACKS: Record<keyof Seeds, { stops: number; pick: (made: Colors, role: number) => Hex | undefined }> = {
+  background: { stops: 5, pick: (made) => made.background },
+  foreground: { stops: 5, pick: (made) => made.foreground },
+  hue: { stops: 13, pick: (made) => made.cursor },
+  tint: { stops: 5, pick: (made) => made.ansi[8] },
+  lightness: { stops: 7, pick: (made, role) => made.ansi[role] },
+  chroma: { stops: 6, pick: (made, role) => made.ansi[role] },
+  brights: { stops: 6, pick: (made, role) => made.ansi[role + 8] },
+}
+
+function nearestRole(hue: number): number {
+  const apart = (role: number) => {
+    const gap = Math.abs((ROLE_HUES.get(role)?.center ?? 0) - hue) % 360
+
+    return Math.min(gap, 360 - gap)
+  }
+
+  return ROLES.toSorted((a, b) => apart(a) - apart(b))[0] ?? 0
+}
+
+function trackOf({ key, min, max }: (typeof SEED_FIELDS)[number], seeds: Seeds): string {
+  const { stops, pick } = TRACKS[key]
+  const role = nearestRole(seeds.hue)
+
+  const colors = Array.from({ length: stops }, (_, at) =>
+    pick(grow({ ...seeds, [key]: min + ((max - min) * at) / (stops - 1) }), role),
+  )
+
+  const placed = colors.map((color, at) => {
+    const share = at / (stops - 1)
+
+    return `${color} calc(${(share * 100).toFixed(1)}% + ${(0.5 - share).toFixed(3)} * var(--thumb))`
+  })
+
+  return `linear-gradient(to right, ${placed.join(', ')})`
+}
+
 export function seedRowsOf(seeds: Seeds): SeedRow[] {
   return SEED_FIELDS.map((field) => ({
     key: field.key,
@@ -354,6 +402,7 @@ export function seedRowsOf(seeds: Seeds): SeedRow[] {
     step: field.step,
     value: seeds[field.key],
     shown: seeds[field.key].toFixed(field.digits),
+    track: trackOf(field, seeds),
   }))
 }
 

@@ -337,6 +337,7 @@ class FeatureTour extends HTMLElement {
     if (turned) this.#melt()
     this.#wear(shot)
     this.#front(shot.tab)
+    this.#name(shot.title)
     this.#print(linesOf(data, shot, look), turned, ghost !== null)
     this.#picture(shot, thumbOf(data, shot, look))
     this.#aim(shot, room, look.near)
@@ -394,6 +395,12 @@ class FeatureTour extends HTMLElement {
     if (tab && !tab.checked) tab.checked = true
   }
 
+  #name(title: string) {
+    const name = this.#one('[data-tour-name]')
+
+    if (name && this.#changed('title', title)) name.textContent = title
+  }
+
   #print(lines: readonly Line[], turned: boolean, fading: boolean) {
     for (const [row, line] of lines.entries()) {
       const [node, markup] = [this.#rows[row], html(<TourLine line={line} />)]
@@ -436,16 +443,12 @@ class FeatureTour extends HTMLElement {
   #pictureOf(name: string): HTMLElement | null {
     const layer = this.#one('[data-tour-art]')
     const kept = layer?.querySelector<HTMLElement>(`[data-name="${name}"]`)
-    const [art, theme] = [this.#arts[name], this.#cast.get(name)]
+    const art = this.#arts[name]
 
-    if (kept || !layer || !art || !theme) return kept ?? null
+    if (kept || !layer || !art) return kept ?? null
     const picture = document.createElement('span')
 
     picture.dataset.name = name
-    picture.style.setProperty(
-      '--cu',
-      paint(theme, (shade) => shade.cursor),
-    )
     picture.innerHTML = html(<TourPicture art={art} />)
     layer.append(picture)
 
@@ -454,8 +457,8 @@ class FeatureTour extends HTMLElement {
 
   #aim(shot: Shot, room: Room, near: boolean) {
     const camera = cameraOf(shot, room, near)
-    const { x, y, scale, cut } = camera
-    const move = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${scale.toFixed(4)})`
+    const { y, scale, cut } = camera
+    const move = `translateY(${y.toFixed(1)}px) scale(${scale.toFixed(4)})`
     const screen = this.#one('[data-tour-camera]')
     const ring = shot.spot ? ringOf(shot.spot, camera, room) : this.#tabBox()
 
@@ -478,7 +481,11 @@ class FeatureTour extends HTMLElement {
 
     if (grows === 0) return { x: left - from.left, y, width, height }
     const [start, end] = [tabs[0]?.getBoundingClientRect().left ?? 0, tabs.at(-1)?.getBoundingClientRect().right ?? 0]
-    const least = px(style.paddingLeft) + px(style.paddingRight)
+
+    const least = [style.paddingLeft, style.paddingRight, style.borderLeftWidth, style.borderRightWidth]
+      .map(px)
+      .reduce((sum, side) => sum + side)
+
     const share = (end - start - least * tabs.length) / (tabs.length - 1 + grows)
 
     return { x: start + at * (least + share) - from.left, y, width: least + share * grows, height }

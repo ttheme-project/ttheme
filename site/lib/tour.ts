@@ -15,8 +15,6 @@ export const TOUR_COLS = 100
 
 export const TOUR_ROWS = 26
 
-const SHELL_COLS = 77
-
 const PHONE_COLS = 48
 
 export type Packed = [string, number, number, number, string?, string?]
@@ -44,6 +42,8 @@ interface Marked {
   to?: string
 }
 
+type Ran = readonly [folder: string, command: string]
+
 interface Take {
   frame: string
   rests: number
@@ -53,7 +53,7 @@ interface Take {
   tab?: string
   upto?: string
   turn?: readonly [from: number, to: number]
-  hub?: boolean
+  hub?: Ran
   bare?: boolean
   away?: boolean
 }
@@ -80,6 +80,14 @@ const PINNED = { blog: REIMU, api: KONATA }
 
 const OTHERS_PINNED = { blog: MIKU, api: SANAE }
 
+const HUB: Ran = ['~', 'ttheme']
+
+const PIN: Ran = ['~/work', 'ttheme pin']
+
+const PRESET: Ran = ['~', 'ttheme preset']
+
+const SHELL = 'zsh'
+
 const OPACITY = '▶ Opacity'
 
 const ART = 0.2
@@ -95,7 +103,7 @@ function after(names: readonly string[], name: string): string[] {
 const listed = (palette: string, rests: number): Take => ({
   frame: `pv-${palette}`,
   worn: palette,
-  hub: true,
+  hub: HUB,
   bare: true,
   spot: { from: '▾', to: MIKU },
   rests,
@@ -111,7 +119,7 @@ const tabbed = (palette: string, rests: number): Take => ({
 
 function pinnedOf(home: string): Take[] {
   const { blog, api } = [REIMU, KONATA].includes(home) ? OTHERS_PINNED : PINNED
-  const reach = { hub: true, spot: { box: ` ${home} ` }, near: { from: '→ ~/work', to: 'pinned to' } }
+  const reach = { hub: PIN, spot: { box: ` ${home} ` }, near: { from: '→ ~/work', to: 'pinned to' } }
   const map = { frame: `pins-${home}`, rests: 1.3 }
 
   return [
@@ -124,8 +132,8 @@ function pinnedOf(home: string): Take[] {
 }
 
 function storyOf(home: string): readonly (readonly Take[])[] {
-  const picture = { frame: `picture-${home}`, hub: true, spot: { box: ' Picture ' } }
-  const preset = { hub: true, spot: { box: ' Preset ' }, near: { from: '▌ Preset' }, rests: 1.3 }
+  const picture = { frame: `picture-${home}`, hub: HUB, spot: { box: ' Picture ' } }
+  const preset = { hub: PRESET, spot: { box: ' Preset ' }, near: { from: '▌ Preset' }, rests: 1.3 }
   const share = `share-${home}`
 
   return [
@@ -168,7 +176,7 @@ function storyOf(home: string): readonly (readonly Take[])[] {
       },
     ],
     [
-      { frame: 'browse', hub: true, spot: { box: ' alice@pastel ' }, rests: 2.6 },
+      { frame: 'browse', hub: HUB, spot: { box: ' alice@pastel ' }, rests: 2.6 },
       { frame: 'market', spot: { from: 'marketplace add', to: 'updating on its own' }, rests: 2.4 },
     ],
   ]
@@ -186,6 +194,7 @@ export interface Shot {
   frame: string
   worn: string
   tab: string
+  title: string
   away: boolean
   rows: number
   turn: number | null
@@ -316,9 +325,19 @@ function markedOf(texts: readonly string[], { box, from, to }: Marked, hub: bool
 }
 
 function framedOf(texts: readonly string[], spot: Area | null, hub: boolean, near: boolean): Area {
-  if (!hub) return { ...WHOLE, width: near ? Math.max(PHONE_COLS, ...texts.map(cells)) : SHELL_COLS }
+  if (!near) return WHOLE
 
-  return near && spot ? { ...spot, left: 0, width: PHONE_COLS } : WHOLE
+  if (!hub) return { ...WHOLE, width: Math.max(PHONE_COLS, ...texts.map(cells)) }
+
+  return spot ? { ...spot, left: 0, width: PHONE_COLS } : WHOLE
+}
+
+function ranOf(texts: readonly string[], rows: number): Ran {
+  const at = texts.findLastIndex((text, row) => row < rows && promptOf(`${text} `) > 0)
+  const [folder = '~', typed = ''] = (texts[at] ?? '').split(' ❯')
+  const command = typed.trim()
+
+  return [folder, at === rows - 1 || command === '' ? SHELL : command]
 }
 
 export function filmOf(chapter: number, data: TourData, look: Look): Film {
@@ -330,11 +349,13 @@ export function filmOf(chapter: number, data: TourData, look: Look): Film {
 
   for (const take of takes) {
     const { frame, worn = look.home, tab = look.home, upto, turn } = take
-    const { hub = false, bare = false, away = false } = take
+    const { bare = false, away = false } = take
+    const hub = take.hub !== undefined
     const texts = textsOf(frameOf(data, frame, look))
     const mark = (look.near && take.near) || take.spot
     const spot = mark === 'tab' ? null : markedOf(texts, mark, hub)
     const rows = upto === undefined ? lastOf(texts) : rowOf(texts, upto) + 1
+    const title = [...(take.hub ?? ranOf(texts, rows)), `${TOUR_COLS}×${TOUR_ROWS}`].join(' — ')
 
     const shoot = (lasts: number, one: Partial<Shot> = {}) => {
       shots.push({
@@ -342,6 +363,7 @@ export function filmOf(chapter: number, data: TourData, look: Look): Film {
         frame,
         worn,
         tab,
+        title,
         away,
         rows,
         turn: null,
@@ -427,11 +449,12 @@ export interface Room {
 }
 
 export interface Camera {
-  x: number
   y: number
   scale: number
   cut: boolean
 }
+
+const STILL: Camera = { y: 0, scale: 1, cut: false }
 
 const SPARE_ROWS = 0.6
 
@@ -442,22 +465,22 @@ export function cameraOf(
   { width, height, cell, line }: Room,
   near: boolean,
 ): Camera {
+  if (!near) return STILL
   const across = width / ((area.width + 2) * cell)
 
   if (shell) {
-    const scale = near ? across : Math.min(across, Math.max(1, height / ((rows + SPARE_ROWS) * line)))
-    const up = near ? Math.max(0, Math.ceil(rows + SPARE_ROWS - height / (line * scale))) : 0
+    const up = Math.max(0, Math.ceil(rows + SPARE_ROWS - height / (line * across)))
 
-    return { x: 0, y: -up * line * scale, scale, cut: false }
+    return { y: -up * line * across, scale: across, cut: false }
   }
 
-  const scale = Math.min(across, near ? (height - FADE) / (area.height * line) : 1)
+  const scale = Math.min(across, (height - FADE) / (area.height * line))
   const seen = height / (line * scale)
   const around = seen - area.height
   const middle = Math.min(Math.floor(area.top - around / 2), Math.floor(TOUR_ROWS - seen))
-  const up = near ? Math.max(0, around < 3 ? area.top : middle) : 0
+  const up = Math.max(0, around < 3 ? area.top : middle)
 
-  return { x: 0, y: -up * line * scale, scale, cut: TOUR_ROWS > seen + 0.2 }
+  return { y: -up * line * scale, scale, cut: TOUR_ROWS > seen + 0.2 }
 }
 
 export interface Box {
@@ -471,10 +494,10 @@ const RIM = { x: 8, y: 3 }
 
 const SPILL = { x: 10, y: 6 }
 
-export function ringOf({ top, left, width, height }: Area, { x, y, scale }: Camera, room: Room): Box {
+export function ringOf({ top, left, width, height }: Area, { y, scale }: Camera, room: Room): Box {
   const [wide, tall] = [room.cell * scale, room.line * scale]
-  const from = { x: Math.max(-SPILL.x, x + left * wide - RIM.x), y: Math.max(-RIM.y, y + top * tall - RIM.y) }
-  const right = Math.min(room.width + SPILL.x, x + (left + width) * wide + RIM.x)
+  const from = { x: Math.max(-SPILL.x, left * wide - RIM.x), y: Math.max(-RIM.y, y + top * tall - RIM.y) }
+  const right = Math.min(room.width + SPILL.x, (left + width) * wide + RIM.x)
   const bottom = Math.min(room.height + SPILL.y, y + (top + height) * tall + RIM.y)
 
   return { ...from, width: right - from.x, height: bottom - from.y }

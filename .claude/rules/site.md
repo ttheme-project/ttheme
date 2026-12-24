@@ -70,7 +70,7 @@ paths:
 ## The worn palette and motion
 
 - A palette's address shows that palette in the workspace's preview pane only.
-- A window that shows another palette sets the slots on its own `TerminalFrame` only. The landing's tour alone colors what is behind its window too, from 1180px up: `--tour-field`, the cursor color of the palette its window wears, on the hero's color field and the strip at the page's side.
+- A window that shows another palette sets the slots on its own `TerminalFrame` only, but for the landing's tour.
 - Another palette's color is written as `light-dark(<light>,<dark>)`, and a text that depends on the mode goes inside `ByMode`.
 - A text that names the worn palette is drawn from the page's vars, never written into the markup.
 - The mark `>ω` has one source, `src/core/mark.ts`, and `--mark0`–`--mark2` are derived, never stored.
@@ -121,17 +121,17 @@ paths:
 - From 980px of row the tools are as wide closed as the open search makes them, and `data-find-hint` has its glass and words where the field will: an open only folds the palette's name away. Move one with the other.
 - The mark and the name in the palette's tab stay on the row's middle with everything else: only the tab's lower edge moves, to stand on the header's foot.
 - As the search opens, the tab's slant runs on into the panel's corner and `data-dock-wedge` fills what lies under it, in step with the tab's width (`client/tools.ts`), until the name is folded away. `--sole` sits on the button around the tab, since WebKit drops an element's width animation while a variable of its own moves.
-- Every terminal window the site draws goes through `TerminalFrame` (the builder's `MockWindow`), and nested corners share a center.
+- Every terminal window the site draws goes through `TerminalFrame` (the builder's `MockWindow`), and nested corners share a center. Its lights are always macOS's.
 - One stylesheet colors every terminal screen: never color a run with a class or an inline style.
 - A kaomoji is always `aria-hidden`.
 - The landing's hero never moves under its visitor.
-- The landing's tour is one terminal that plays by itself while it is in view, in one tab of the hero's cast, `TOUR_TAB` until a visitor presses another. A scene may leave that tab or change its palette, and every chapter starts in it and ends on it as it was. A pressed tab keeps the moment (`momentAt()`), never the chapter's start, so a screen that names its palette is captured for each of the cast.
-- `filmOf()` (`lib/tour.ts`) turns the story into timed shots, with one animation on the chapter's bar as the clock. The story names rows and boxes by their words, never by number, and `site:check` and the build fail on words a frame no longer holds (`checkTour()`).
-- Each chapter opens on the screen that makes its point, whole: nothing is typed out, and only the pause button, the window out of sight and reduced motion hold the story. Every moment rings the part it is about in the window's cursor color and dims the rest, with no words over the window; the chapter about tabs rings the tab and dims nothing.
-- The chapters run in the order a visitor meets them, the same in `lib/tour-chapters.ts` and the story: ttheme set up, a palette picked, dressed and read, given to every tab, project and setup, then shared.
-- Nothing beside the tour moves as it plays: the titles keep one size and place, only their color changes, and the text stands in one slot under them. Only a command a visitor would run next is offered there, and its chapter plays again while the pointer, the focus or a fresh copy is on it.
-- Every screen of the tour is captured from ttheme (`mise run site:tour`) in a home and an environment of its own, so nothing of whoever runs it shows and Usanuko is listed among the official palettes (`tools/tour/guest.ts`). Only what `git` and `ls` print is staged, and a change to what a scene shows captures it again, never edits `tour.json`.
-- From 1180px up the hero's color field runs on behind the tour and `data-touring` on the stage puts the characters away meanwhile; below that the tour stands on a field of its own in the page's color.
+- The landing's tour is one terminal that plays by itself while in view, in one tab of the hero's cast, `TOUR_TAB` until a visitor presses another, where every chapter starts and ends in the palette it had. A pressed tab keeps the moment (`momentAt()`), so a screen that names its palette is captured for each of the cast.
+- The tour's window is a terminal's own: a title and tabs on a bar (`data-window-bar`), the picture under it in its own colors, and every scene captured and shown at the size in the title. Below 672px of window the title goes and a camera brings the moment close.
+- The tour's story (`lib/tour.ts`) names rows and boxes by their words, never by number, and follows `lib/tour-chapters.ts`, the order a visitor meets ttheme in.
+- Each chapter opens on the screen that makes its point, whole: nothing is typed out, and only the pause button, the window out of sight and reduced motion hold the story. Every moment rings its part in the window's cursor color and dims the rest, with no words over the window; the chapter about tabs dims nothing.
+- Nothing beside the tour moves as it plays: the titles change only color, and the text stands in one slot under them. Only a command a visitor would run next is offered there, and its chapter repeats while the pointer, the focus or a fresh copy is on it.
+- Every screen of the tour is captured from ttheme (`mise run site:tour`) in a home of its own, so nothing of whoever runs it shows, with Usanuko among the official palettes (`tools/tour/guest.ts`). Only what `git` and `ls` print is staged, and `tour.json` is never edited.
+- From 1180px up the hero's color field runs on behind the tour in its window's cursor color (`--tour-field`), with the characters put away (`data-touring`); below that the tour stands on the page's color.
 - The CLI's scenes are computed inside the render, so the browser bundle holds none of them.
 - A button that looks pressable always goes somewhere.
 - The builder's text is labels, values, commands, warnings and problems, with no sentence that repeats what a control's label says.

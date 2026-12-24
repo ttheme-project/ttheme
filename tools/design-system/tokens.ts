@@ -190,11 +190,19 @@ const RADII: [string, string, string][] = [
   [
     'radius-lg',
     '10px',
-    "rounded-lg: every box, whatever it holds: a field, a list row, a work's tile, a terminal window, a popover, a dialog, a block in the docs.",
+    "rounded-lg: every box that holds no other: a field, a list row, a work's tile, a terminal window, a note, a block in the docs.",
   ],
   ['radius-xl', '14px', "rounded-xl: the docs notice, a terminal's icon on the landing."],
-  ['radius-2xl', '18px', "rounded-2xl: the landing's credit tab, a person in the credits."],
-  ['radius-3xl', '22px', "rounded-3xl: the landing's own panels."],
+  [
+    'radius-2xl',
+    '18px',
+    "rounded-2xl: a panel around boxes at p-2 (Popover sheet and menu), the landing's credit tab, a person in the credits.",
+  ],
+  [
+    'radius-3xl',
+    '22px',
+    "rounded-3xl: a panel around boxes from p-3 up (Popover panel and card, a dialog, the docs' page menu, the color picker, a header menu's card), the landing's own panels.",
+  ],
   [
     'radius-full',
     '9999px',
@@ -291,7 +299,7 @@ export function tokensJson(themes: readonly ThemeEntry[], resolved: Resolved, fo
       ],
     },
     radius: {
-      note: 'One base, --radius: 10px; the rest are multiples (sm 0.6, md 0.8, lg 1, xl 1.4, 2xl 1.8, 3xl 2.2). A box has one corner, lg, and nothing inside it a rounder one; what you press and who you pick are pills.',
+      note: 'One base, --radius: 10px; the rest are multiples (sm 0.6, md 0.8, lg 1, xl 1.4, 2xl 1.8, 3xl 2.2). A box has one corner, lg, and one that holds boxes adds the gap between them to it, so both corners turn around one center: 2xl at p-2, 3xl from p-3 up. What you press and who you pick are pills.',
       tokens: RADII.map(([name, value, usage]) => ({ name, value, usage })),
     },
     shadow: {

@@ -20,7 +20,7 @@ const dialogVariants = cva('max-w-none overflow-hidden p-0 text-popover-foregrou
   variants: {
     size: {
       default:
-        'm-auto max-h-[calc(100dvh-48px)] w-[min(1100px,calc(100%-24px))] rounded-lg border-2 border-primary bg-popover shadow-lg backdrop:bg-overlay backdrop:backdrop-blur-[7px]',
+        'm-auto max-h-[calc(100dvh-48px)] w-[min(1100px,calc(100%-24px))] rounded-3xl border-2 border-primary bg-popover shadow-lg backdrop:bg-overlay backdrop:backdrop-blur-[7px]',
       screen: 'm-0 h-dvh max-h-none w-full bg-background open:flex open:flex-col backdrop:bg-transparent',
     },
   },

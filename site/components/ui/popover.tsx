@@ -7,12 +7,12 @@ const popoverVariants = cva('m-0 border border-border bg-popover text-popover-fo
   variants: {
     variant: {
       panel:
-        'hidden max-h-[min(640px,calc(100dvh-120px))] w-[min(400px,calc(100vw-32px))] flex-col overflow-hidden rounded-lg border-2 border-primary open:flex',
+        'hidden max-h-[min(640px,calc(100dvh-120px))] w-[min(400px,calc(100vw-32px))] flex-col overflow-hidden rounded-3xl border-2 border-primary open:flex',
       sheet:
-        'hidden max-h-[min(640px,calc(100dvh-120px))] w-[min(400px,calc(100vw-32px))] flex-col overflow-hidden rounded-lg border-2 border-primary open:flex',
-      card: 'hidden w-[min(440px,calc(100vw-32px))] gap-2.5 rounded-lg border-2 border-primary p-4 open:grid',
+        'hidden max-h-[min(640px,calc(100dvh-120px))] w-[min(400px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl border-2 border-primary open:flex',
+      card: 'hidden w-[min(440px,calc(100vw-32px))] gap-2.5 rounded-3xl border-2 border-primary p-4 open:grid',
       note: 'hidden w-max max-w-[min(280px,calc(100vw-32px))] rounded-lg px-3 py-2 text-sm text-pretty open:block',
-      menu: 'hidden max-h-[calc(100dvh-96px)] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-lg border-2 border-primary bg-glass-panel backdrop-blur-[24px] backdrop-saturate-130 open:flex',
+      menu: 'hidden max-h-[calc(100dvh-96px)] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-2xl border-2 border-primary bg-glass-panel backdrop-blur-[24px] backdrop-saturate-130 open:flex',
       dock: 'hidden max-h-[calc(100dvh-62px)] flex-col shadow-none open:flex',
       search: 'hidden h-[min(600px,calc(100dvh-62px))] flex-col shadow-none open:flex',
     },

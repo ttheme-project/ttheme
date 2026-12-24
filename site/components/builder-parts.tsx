@@ -50,6 +50,7 @@ import { capitalize, cn } from '@/lib/utils'
 import { FORMATS, planeRows, type SlotView } from '@/lib/view-types'
 import { PLANE_BOTTOM, PLANE_TOP } from '../../src/core/plane.ts'
 import { AnsiStrip } from './ansi-strip'
+import { PictureDrop, PicturePanel } from './builder-picture'
 import { Mark } from './mark'
 import { PaletteMark } from './palette-mark'
 import { ChecksHead, SectionLabel } from './palette-parts'
@@ -289,16 +290,21 @@ export function SeedsPanel({
 }) {
   return (
     <section data-panel-body="seeds" hidden={!open} class="grid content-start gap-4 pb-6">
-      <div class="flex h-13 items-center gap-2 border-b border-border px-pane text-sm font-semibold beside:hidden">
+      <div
+        data-start-part="seeds"
+        class="flex h-13 items-center gap-2 border-b border-border px-pane text-sm font-semibold beside:hidden"
+      >
         <span data-seed-verdict class="contents">
           <Verdict ok={gate.passed === gate.lines.length} />
         </span>
         <span data-seed-gate safe>{`${gate.passed} / ${gate.lines.length} pass`}</span>
         <span class="font-medium text-muted-foreground">at every seed</span>
       </div>
-      <div data-seed-fields class="grid gap-4 px-pane beside:pt-5">
+      <div data-start-part="seeds" data-seed-fields class="grid gap-4 px-pane beside:pt-5">
+        <PictureDrop />
         <SeedFields seeds={seeds} />
       </div>
+      <PicturePanel />
       <div data-seed-strip aria-hidden="true" class="mx-pane flex h-6 overflow-hidden rounded-md border">
         <SeedStrip list={list} />
       </div>

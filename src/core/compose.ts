@@ -6,7 +6,7 @@ import { need } from './need.ts'
 import type { Shade } from './theme.ts'
 import { atTone, lookOf } from './tone.ts'
 
-type Mood = 'faithful' | 'soft' | 'vivid'
+export type Mood = 'faithful' | 'soft' | 'vivid'
 
 type Measured = ReadonlyMap<string, Hex>
 

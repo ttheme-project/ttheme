@@ -1,5 +1,6 @@
 import { DRAFT_KEY, MOST_DRAFTS, STORE } from '@/lib/drafts'
 import { NEW_KEY } from '@/lib/names'
+import { listFrom, type Picks } from '@/lib/picks'
 import type { WorkRef } from '@/lib/themes'
 import type { Hex } from '../../src/core/color.ts'
 import type { Draft } from '../../src/core/draft.ts'
@@ -58,13 +59,26 @@ export interface Stored {
   drafts: Edit[]
 }
 
-export interface Seeding {
-  seeds: Seeds
-  before: Edit | null
+export interface Held {
+  edit: Edit
+  seeding: Seeding | null
 }
 
-interface Seeded {
-  edit: Edit
+interface SeedsStart {
+  kind: 'seeds'
+  seeds: Seeds
+  before: Held | null
+}
+
+export interface PictureStart {
+  kind: 'picture'
+  picks: Picks
+  before: Held | null
+}
+
+export type Seeding = SeedsStart | PictureStart
+
+interface Seeded extends Held {
   seeding: Seeding
 }
 
@@ -150,14 +164,35 @@ export function startBlank(open: Edit | null, seeding: Seeding | null, id: strin
 
   return {
     edit: blankEdit(listOf(grow(seeds)), id, at, name),
-    seeding: { seeds, before: seeding ? seeding.before : open },
+    seeding: { kind: 'seeds', seeds, before: seeding ? seeding.before : open && { edit: open, seeding: null } },
+  }
+}
+
+export function startPicture(open: Edit, seeding: Seeding | null, picks: Picks, id: string, at: number): Seeded {
+  const again = seeding?.kind === 'picture'
+  const blank = blankEdit(listOf(grow(SEEDS)), again ? open.id : id, at, seeding ? open.name : undefined)
+
+  return repicked(
+    blank,
+    { kind: 'picture', picks, before: again ? seeding.before : { edit: open, seeding } },
+    picks,
+    at,
+  )
+}
+
+export function repicked(edit: Edit, seeding: PictureStart, picks: Picks, at: number): Seeded {
+  const made = listFrom(edit.name, picks)
+
+  return {
+    edit: { ...edit, made, origin: { made: [...made], other: edit.origin.other }, at },
+    seeding: { ...seeding, picks },
   }
 }
 
 export function reseeded(edit: Edit, seeding: Seeding, key: string, value: number, at: number): Seeded | null {
   const field = SEED_FIELDS.find((one) => one.key === key)
 
-  if (!field || Number.isNaN(value)) return null
+  if (seeding.kind !== 'seeds' || !field || Number.isNaN(value)) return null
   const seeds = { ...seeding.seeds, [field.key]: Math.min(field.max, Math.max(field.min, value)) }
   const made = listOf(grow(seeds))
 

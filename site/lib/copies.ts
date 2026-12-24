@@ -240,7 +240,8 @@ function builderCopy(): Copy {
     description,
     text: written('Builder', [
       description,
-      `The builder runs in a browser, at ${ORIGIN}/builder. ${link('Make a Palette', '/docs/guide/make')} does the same from a terminal.`,
+      `The builder runs in a browser, at ${ORIGIN}/builder. A picture dropped on it, pasted or chosen becomes a palette of its colors: a main color, the others beside it and a mood. The picture is read in the browser, never sent.`,
+      `${link('Make a Palette', '/docs/guide/make')} says how, and how to do it from a terminal.`,
     ]),
     words: description,
     toc: [],

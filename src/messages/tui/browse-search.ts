@@ -55,15 +55,15 @@ export function requestHint(): string {
 }
 
 export function makeCard(): [label: string, note: string] {
-  return ['Make one', 'make it and publish it yourself']
+  return ['Make one', 'make it yourself from a picture']
 }
 
 export function makeAbout(): string {
-  return 'How to make a palette from official art and publish it in a marketplace of your own'
+  return 'Makes a palette of a picture’s colors, in the builder your browser opens'
 }
 
 export function makeHint(): string {
-  return 'enter opens the guide'
+  return 'enter opens the builder'
 }
 
 export function added(): string {

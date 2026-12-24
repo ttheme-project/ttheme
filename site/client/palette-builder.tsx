@@ -22,6 +22,7 @@ import {
   StatusText,
   Use,
 } from '@/components/builder-parts'
+import { PictureColors } from '@/components/builder-picture'
 import { StartEntries } from '@/components/builder-start'
 import { PaneBody } from '@/components/mock-window'
 import { PaletteMark } from '@/components/palette-mark'
@@ -45,6 +46,7 @@ import {
   nameTrouble,
   newName,
   originIn,
+  repicked,
   reread,
   reseeded,
   resetAll,
@@ -54,6 +56,7 @@ import {
   type Shelf,
   type Start,
   startBlank,
+  startPicture,
   type Stored,
   storedOf,
   TAB_KEY,
@@ -89,6 +92,7 @@ import {
 import { DRAFT_KEY, STORE } from '@/lib/drafts'
 import type { Mode } from '@/lib/mode'
 import { phrase, plain } from '@/lib/phrase'
+import { type Picks, picksFrom, picksView, withMain, withOther, withSpot } from '@/lib/picks'
 import { html } from '@/lib/render'
 import { scenePanes } from '@/lib/scene-panes'
 import { hueTrack } from '@/lib/slot-view'
@@ -96,9 +100,11 @@ import { BUILTIN } from '@/lib/themes'
 import { FORMATS, type Pane, type Picture, type PictureCredit, type SlotFormat } from '@/lib/view-types'
 import { textDraft, webCheck, webCode } from '@/lib/web-code'
 import { type Hex, mix, type Oklch } from '../../src/core/color.ts'
+import type { Mood } from '../../src/core/compose.ts'
 import { codeOf, type Draft } from '../../src/core/draft.ts'
 import { PLANE_BOTTOM, PLANE_TOP, reach } from '../../src/core/plane.ts'
 import { marketplaceToml, readmeOf, repoFor } from '../../src/core/scaffold.ts'
+import type { Seeds } from '../../src/core/seeds.ts'
 import { lchIn, misses, SLOT_NAMES, slotLabel } from '../../src/core/slots.ts'
 import {
   brightLinks,
@@ -114,8 +120,9 @@ import { zip } from '../../src/core/zip.ts'
 import { announce, fill, morph, morphRows, readJson, reducedMotion } from './dom'
 import { Inspector } from './inspector'
 import { composing, letter, typing } from './keys'
+import { PictureStart } from './picture-start'
 import type { OpenChange, PressedChange, ValueChange } from './ui/change'
-import { press } from './ui/pressed'
+import { press, pressIn } from './ui/pressed'
 
 interface Snapshot {
   made: Hex[]
@@ -254,6 +261,14 @@ class PaletteBuilder extends HTMLElement {
   #sizer: ResizeObserver | undefined
   #sizing = 0
   #follow = new ResizeObserver(() => this.#placePicker())
+  #picture = new PictureStart(this, {
+    opened: (widest) => this.#startPicture(widest),
+    seen: (here) => this.#seeSpot(here),
+    failed: () => {
+      this.#closeStart()
+      this.#select('colors')
+    },
+  })
   #inspector = new Inspector(
     this,
     () => this.#named(),
@@ -293,6 +308,8 @@ class PaletteBuilder extends HTMLElement {
     this.addEventListener('pressedchange', this.#pressed)
     addEventListener('pagehide', this.#flush)
     addEventListener('storage', this.#synced)
+    addEventListener('hashchange', this.#hashed)
+    this.#picture.connect()
     const term = this.querySelector<HTMLElement>('[data-term]')
     term?.addEventListener('pointerover', this.#inspector.over)
     term?.addEventListener('pointerleave', this.#inspector.leave)
@@ -329,6 +346,8 @@ class PaletteBuilder extends HTMLElement {
     this.removeEventListener('pressedchange', this.#pressed)
     removeEventListener('pagehide', this.#flush)
     removeEventListener('storage', this.#synced)
+    removeEventListener('hashchange', this.#hashed)
+    this.#picture.disconnect()
     this.#sizer?.disconnect()
     this.#follow.disconnect()
     cancelAnimationFrame(this.#sizing)
@@ -732,25 +751,36 @@ class PaletteBuilder extends HTMLElement {
   }
 
   #renderSeeds() {
-    const seeds = this.#seeding?.seeds ?? null
+    const seeding = this.#seeding
     const colors = this.querySelector<HTMLElement>('[data-panel-body="colors"]')
     const body = this.querySelector<HTMLElement>('[data-panel-body="seeds"]')
     const first = this.querySelector('[data-first-tab]')
 
-    if (first) first.textContent = seeds ? 'Seeds' : 'Colors'
+    if (first) first.textContent = !seeding ? 'Colors' : seeding.kind === 'seeds' ? 'Seeds' : 'Picture'
 
-    if (body) body.toggleAttribute('hidden', !seeds)
+    if (body) body.toggleAttribute('hidden', !seeding)
 
-    if (colors) colors.toggleAttribute('hidden', seeds !== null)
+    if (colors) colors.toggleAttribute('hidden', seeding !== null)
 
-    if (!seeds) return
+    if (seeding?.kind !== 'picture') this.#picture.release()
+
+    if (!seeding) return
+
+    for (const part of this.querySelectorAll<HTMLElement>('[data-start-part]'))
+      part.toggleAttribute('hidden', part.dataset.startPart !== seeding.kind)
     const fresh = this.querySelector<HTMLElement>('[data-seed-default]')
 
-    if (fresh) fresh.toggleAttribute('hidden', !seedsAtDefault(seeds))
+    if (fresh) fresh.toggleAttribute('hidden', seeding.kind !== 'seeds' || !seedsAtDefault(seeding.seeds))
     const cancel = this.querySelector<HTMLElement>('[data-seeds-cancel]')
 
-    if (cancel) cancel.toggleAttribute('hidden', !this.#seeding?.before)
+    if (cancel) cancel.toggleAttribute('hidden', !seeding.before)
+    this.#morph(this.querySelector('[data-seed-strip]'), html(<SeedStrip list={this.#state.made} />))
 
+    if (seeding.kind === 'seeds') this.#renderSeedRows(seeding.seeds)
+    else this.#renderPicks(seeding.picks)
+  }
+
+  #renderSeedRows(seeds: Seeds) {
     for (const row of seedRowsOf(seeds)) {
       const shown = this.querySelector(`[data-seed-value="${row.key}"]`)
 
@@ -763,12 +793,18 @@ class PaletteBuilder extends HTMLElement {
         input.value = String(row.value)
     }
 
-    this.#morph(this.querySelector('[data-seed-strip]'), html(<SeedStrip list={this.#state.made} />))
     const gate = gateOf(this.#state.made)
     this.#morph(this.querySelector('[data-seed-verdict]'), html(<Verdict ok={gate.passed === gate.lines.length} />))
     const passed = this.querySelector('[data-seed-gate]')
 
     if (passed) passed.textContent = `${gate.passed} / ${gate.lines.length} pass`
+  }
+
+  #renderPicks(picks: Picks) {
+    this.#morph(this.querySelector('[data-picture-colors]'), html(<PictureColors view={picksView(picks)} />))
+    const moods = this.querySelector('[data-picture-mood]')
+
+    if (moods) pressIn(moods, picks.mood)
   }
 
   #pickerView(slot: number): PickerView {
@@ -967,6 +1003,13 @@ class PaletteBuilder extends HTMLElement {
 
     if (hash === '#builder-drafts') return this.#select('drafts')
 
+    if (hash === '#builder-picture') {
+      if (navigator.userActivation?.isActive) this.#choosePicture()
+      else this.querySelector<HTMLElement>('[data-start-part="seeds"] [data-picture-open]')?.focus()
+
+      return
+    }
+
     if (hash !== '#builder-start' && hash !== '#builder-open') return
     requestAnimationFrame(() => {
       this.querySelector<HTMLElement>('#builder-start')?.showPopover()
@@ -979,8 +1022,17 @@ class PaletteBuilder extends HTMLElement {
     })
   }
 
+  #hashed = () => {
+    document.querySelector<HTMLElement>('[data-slot="popover"]:popover-open')?.hidePopover()
+    this.#arrive(false)
+  }
+
   #select(panel: string) {
     this.querySelector<HTMLElement>(`[data-panels] [data-value="${panel}"]`)?.click()
+  }
+
+  #choosePicture() {
+    this.querySelector<HTMLInputElement>('[data-picture-input]')?.click()
   }
 
   #drawPane(name: string) {
@@ -1011,6 +1063,10 @@ class PaletteBuilder extends HTMLElement {
       return
     }
 
+    if (list.matches('[data-picture-main]')) return this.#repick((picks) => withMain(picks, value))
+
+    if (list.matches('[data-picture-mood]')) return this.#repick((picks) => ({ ...picks, mood: value as Mood }))
+
     if (list.matches('[data-panes]')) {
       this.#inspector.release()
       this.#drawPane(value)
@@ -1040,6 +1096,9 @@ class PaletteBuilder extends HTMLElement {
 
       return this.#toggleLink(slot >= 12 ? slot : slot + 8)
     }
+
+    if (toggle.matches('[data-picture-other]'))
+      return this.#repick((picks) => withOther(picks, toggle.dataset.value ?? '', event.detail.pressed))
 
     if (toggle.matches('[data-changed]')) this.#only = event.detail.pressed
     else return
@@ -1130,6 +1189,7 @@ class PaletteBuilder extends HTMLElement {
     this.#settle()
     this.#relink()
     this.#close(false)
+    this.#picture.hush()
     this.#mark()
     this.#select(panel)
     this.#render()
@@ -1159,6 +1219,43 @@ class PaletteBuilder extends HTMLElement {
     this.querySelector<HTMLElement>('[data-seed]')?.focus()
   }
 
+  #startPicture(widest: Hex[]): boolean {
+    const was = this.#seeding
+    const picks = picksFrom(widest, was?.kind === 'picture' ? was.picks.mood : undefined)
+    this.#closeStart()
+
+    if (!picks) return false
+    this.#flush()
+    const next = startPicture(this.#state, was, picks, freshId(), Date.now())
+    this.#seeding = next.seeding
+    this.#edit = next.edit
+    this.#reset()
+    this.#save()
+    this.querySelector<HTMLElement>('[data-picture-main] [aria-pressed="true"]')?.focus({ preventScroll: true })
+    announce(plain('colors from the picture'))
+
+    return true
+  }
+
+  #seeSpot(here: Hex[]) {
+    const had = this.#seeding?.kind === 'picture' ? this.#seeding.picks.others : []
+    this.#repick((picks) => withSpot(picks, here))
+    const has = this.#seeding?.kind === 'picture' ? this.#seeding.picks.others : []
+
+    if (has.length > had.length) announce(phrase`added ${has.at(-1) ?? ''}`)
+  }
+
+  #repick(change: (picks: Picks) => Picks) {
+    const seeding = this.#seeding
+
+    if (seeding?.kind !== 'picture') return
+    const next = repicked(this.#state, seeding, change(seeding.picks), Date.now())
+    this.#seeding = next.seeding
+    this.#edit = next.edit
+    this.#render()
+    this.#save()
+  }
+
   #seed(key: string, value: number) {
     const seeding = this.#seeding
     const next = seeding ? reseeded(this.#state, seeding, key, value, Date.now()) : null
@@ -1179,15 +1276,15 @@ class PaletteBuilder extends HTMLElement {
   }
 
   #cancelSeeds() {
-    const seeding = this.#seeding
+    const before = this.#seeding?.before
 
-    if (!seeding?.before) return
-    const blank = this.#state.id
+    if (!before) return
+    const started = this.#state.id
     window.clearTimeout(this.#owed?.timer)
     this.#owed = null
-    this.#seeding = null
-    this.#edit = seeding.before
-    this.#shelf = shelve((stored) => dropped(stored, blank))
+    this.#seeding = before.seeding
+    this.#edit = before.edit
+    this.#shelf = shelve((stored) => dropped(stored, started))
     this.#reset()
   }
 
@@ -1552,6 +1649,10 @@ class PaletteBuilder extends HTMLElement {
     if (target.closest('[data-seeds-cancel]')) return this.#cancelSeeds()
 
     if (target.closest('[data-start-blank]')) return this.#startBlank()
+
+    if (target.closest('[data-picture-open]')) return this.#choosePicture()
+
+    if (target.closest('[data-picture-spot]')) return this.#picture.press(event)
     const gone = target.closest<HTMLElement>('[data-draft-delete]')?.dataset.draftDelete
 
     if (gone) return this.#deleteDraft(gone)
@@ -1655,6 +1756,15 @@ class PaletteBuilder extends HTMLElement {
       return
     }
 
+    if (input.matches('[data-picture-input]')) {
+      const file = input.files?.[0]
+
+      if (file) void this.#picture.open(file)
+      input.value = ''
+
+      return
+    }
+
     if (input.matches('[data-open-input]')) {
       const file = input.files?.[0]
 
@@ -1665,6 +1775,12 @@ class PaletteBuilder extends HTMLElement {
 
   #key = (event: KeyboardEvent) => {
     if (composing(event)) return
+
+    if ((event.target as Element | null)?.matches('[data-picture-spot]') && this.#picture.move(event)) {
+      event.preventDefault()
+
+      return
+    }
 
     if (event.key === 'Escape' && this.#picker && !(event.target as Element | null)?.closest('dialog, [popover]')) {
       event.preventDefault()

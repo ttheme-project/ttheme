@@ -1,7 +1,18 @@
 import { expect, test } from 'bun:test'
 import { grow, SEEDS } from '../../src/core/seeds.ts'
 import { listOf } from '../../src/core/slots.ts'
-import { blankEdit, draftsOn, type Edit, reread, restored, type Shelf, startBlank } from './builder'
+import {
+  blankEdit,
+  dirty,
+  draftsOn,
+  type Edit,
+  reread,
+  restored,
+  type Shelf,
+  startBlank,
+  startPicture,
+} from './builder'
+import { picksFrom } from './picks'
 
 const had = blankEdit(listOf(grow(SEEDS)), 'had', 0, 'orla')
 
@@ -13,9 +24,24 @@ test('a blank started over another blank still cancels back to the palette open 
   const first = startBlank(had, null, 'first', 1)
   const second = startBlank(first.edit, first.seeding, 'second', 2)
 
-  expect(first.seeding.before?.id).toBe('had')
+  expect(first.seeding.before?.edit.id).toBe('had')
   expect(second.edit.id).toBe('second')
-  expect(second.seeding.before?.id).toBe('had')
+  expect(second.seeding.before?.edit.id).toBe('had')
+})
+
+test('a picture cancels back to the seeds it began over, and another one keeps its draft and name', () => {
+  const picks = picksFrom(['#f08fb0', '#26304f'])
+
+  if (!picks) throw new Error('no picks')
+  const blank = startBlank(null, null, 'blank', 1, 'luna')
+  const first = startPicture(blank.edit, blank.seeding, picks, 'first', 2)
+  const second = startPicture(first.edit, first.seeding, picks, 'second', 3)
+
+  expect(first.edit).toMatchObject({ id: 'first', name: 'luna' })
+  expect(dirty(first.edit)).toBe(true)
+  expect(first.seeding.before).toEqual(blank)
+  expect(second.edit).toMatchObject({ id: 'first', name: 'luna' })
+  expect(second.seeding.before).toEqual(blank)
 })
 
 test('a deleted draft comes back by its age, wherever the list moved under it', () => {

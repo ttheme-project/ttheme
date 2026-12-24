@@ -630,6 +630,10 @@ class LeadShowcase extends HTMLElement {
 
       if (!node) return []
       const ghost = ghostOf(node)
+      const { left = 0 } = node.offsetParent?.getBoundingClientRect() ?? {}
+
+      ghost.style.left = `${node.getBoundingClientRect().left - left}px`
+      ghost.style.width = getComputedStyle(node).width
 
       for (const [name, value] of wearOwn(theme)) ghost.style.setProperty(name, value)
 

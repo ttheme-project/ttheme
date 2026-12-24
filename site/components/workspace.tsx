@@ -435,7 +435,9 @@ export function MarketplaceWorkspace({
                           <span data-mark aria-hidden="true">
                             ❯
                           </span>
-                          <span safe>{capitalize(view)}</span>
+                          <span data-tab-name safe>
+                            {capitalize(view)}
+                          </span>
                         </RadioGroupItem>
                       ))}
                     </RadioGroup>

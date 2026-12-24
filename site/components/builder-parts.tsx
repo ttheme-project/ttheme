@@ -57,6 +57,7 @@ import { ChecksHead, SectionLabel } from './palette-parts'
 import { PhraseText } from './phrase'
 import { PictureList } from './picture-list'
 import { GateRows, Group, Swatch, Verdict } from './slot-list'
+import { MODE_CELL } from './window-mode'
 import { GateButton, TitleFacts, TitleLine, WorkspaceBar, WorkspaceTitle } from './workspace-shell'
 
 const at = (value: number) => `${(value * 100).toFixed(2)}%`
@@ -933,7 +934,10 @@ export function EditMode({ made, editing }: { made: Mode; editing: Mode }) {
           pressed={mode === editing}
           aria-label={`edit the ${mode} colors${mode === made ? ', the mode it was made in' : ''}`}
           title={capitalize(mode === made ? `${mode}, the mode it was made in` : mode)}
-          class="relative flex h-full w-8 items-center justify-center rounded-full text-(--fg)/70 transition-colors duration-150 outline-none hover:text-(--fg) focus-visible:inset-ring-2 focus-visible:inset-ring-ring data-pressed:bg-(--cu) data-pressed:text-(--bg)"
+          class={cn(
+            MODE_CELL,
+            'relative flex data-pressed:bg-(--cu) data-pressed:text-(--bg) data-pressed:opacity-100',
+          )}
         >
           <Icon node={mode === 'dark' ? Moon : Sun} class="size-3.5" />
           <i data-made-dot data-on={mode === made ? '' : undefined} class="absolute top-0.5 right-1 h-1.5 w-0.75" />

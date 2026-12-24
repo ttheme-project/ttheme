@@ -9,17 +9,17 @@ const CELLS = [
   {
     mode: 'dark',
     icon: Moon,
-    on: 'not-in-data-[window-mode]:in-data-[mode=dark]:bg-(--fg)/16 not-in-data-[window-mode]:in-data-[mode=dark]:text-(--fg) in-data-[window-mode=dark]:bg-(--cu) in-data-[window-mode=dark]:text-(--bg)',
+    on: 'not-in-data-[window-mode]:in-data-[mode=dark]:bg-(--fg)/16 not-in-data-[window-mode]:in-data-[mode=dark]:opacity-100 in-data-[window-mode=dark]:bg-(--cu) in-data-[window-mode=dark]:text-(--bg) in-data-[window-mode=dark]:opacity-100',
   },
   {
     mode: 'light',
     icon: Sun,
-    on: 'not-in-data-[window-mode]:in-data-[mode=light]:bg-(--fg)/16 not-in-data-[window-mode]:in-data-[mode=light]:text-(--fg) in-data-[window-mode=light]:bg-(--cu) in-data-[window-mode=light]:text-(--bg)',
+    on: 'not-in-data-[window-mode]:in-data-[mode=light]:bg-(--fg)/16 not-in-data-[window-mode]:in-data-[mode=light]:opacity-100 in-data-[window-mode=light]:bg-(--cu) in-data-[window-mode=light]:text-(--bg) in-data-[window-mode=light]:opacity-100',
   },
 ] as const satisfies readonly { mode: Mode; icon: typeof Moon; on: string }[]
 
-const CELL =
-  'h-full w-8 items-center justify-center rounded-full text-(--fg)/70 transition-colors duration-150 outline-none hover:text-(--fg) focus-visible:inset-ring-2 focus-visible:inset-ring-ring'
+export const MODE_CELL =
+  'h-full w-8 items-center justify-center rounded-full text-(--fg) opacity-70 transition-opacity duration-150 outline-none hover:opacity-100 focus-visible:opacity-100 focus-visible:inset-ring-2 focus-visible:inset-ring-ring forced-colors:opacity-100'
 
 export function WindowMode({ class: className }: { class?: string }) {
   return (
@@ -33,7 +33,7 @@ export function WindowMode({ class: className }: { class?: string }) {
         data-mode-reset
         aria-label="follow the page"
         title="Follow the page"
-        class={cn(CELL, 'hidden in-data-[window-mode]:flex')}
+        class={cn(MODE_CELL, 'hidden in-data-[window-mode]:flex')}
       >
         <Icon node={RotateCcw} class="size-3.5" />
       </button>
@@ -42,7 +42,7 @@ export function WindowMode({ class: className }: { class?: string }) {
           value={cell.mode}
           aria-label={cell.mode}
           title={capitalize(cell.mode)}
-          class={cn(CELL, 'flex', cell.on)}
+          class={cn(MODE_CELL, 'flex', cell.on)}
         >
           <Icon node={cell.icon} class="size-3.5" />
         </Toggle>

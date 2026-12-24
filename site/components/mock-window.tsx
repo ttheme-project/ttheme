@@ -62,7 +62,9 @@ export function MockWindow({
               <span data-mark aria-hidden="true">
                 ❯
               </span>
-              <span safe>{pane.name}</span>
+              <span data-tab-name safe>
+                {pane.name}
+              </span>
             </TabsTrigger>
           ))}
         </TabsList>

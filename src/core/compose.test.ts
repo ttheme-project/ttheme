@@ -11,14 +11,40 @@ test('a picked color that reads stays as it was picked', () => {
   const picks = new Map([
     ['cursor', '#e8b04a'],
     ['selection', '#3b2a4c'],
+    ['foreground', '#ffffff'],
+    ['ansi1', '#e14d6c'],
     ['ansi4', '#7f9be0'],
     ['ansi6', '#55b7b0'],
-    ['ansi9', '#f2a3b1'],
+    ['ansi9', '#e0696d'],
   ])
 
   const { shade } = compose('wren', picks)
 
   for (const [slot, hex] of picks) assert.equal(slotOf(shade, slot), hex, slot)
+})
+
+test('a mood calms or strengthens the picked colors too, each at its own hue and lightness', () => {
+  const picks = new Map([
+    ['cursor', '#e8b04a'],
+    ['selection', '#3b2a4c'],
+    ['ansi4', '#7f9be0'],
+  ])
+
+  const [soft, vivid] = (['soft', 'vivid'] as const).map((mood) => compose('wren', picks, mood).shade)
+
+  assert.ok(soft && vivid)
+
+  for (const [slot, hex] of picks) {
+    const own = lookOf(hex)
+    const calm = lookOf(slotOf(soft, slot))
+    const strong = lookOf(slotOf(vivid, slot))
+
+    assert.ok(calm.chroma < own.chroma * 0.8 && strong.chroma > own.chroma * 1.05, slot)
+
+    for (const { hue, tone } of [calm, strong]) {
+      assert.ok(hueGap(hue, own.hue) < 2 && Math.abs(tone - own.tone) < 0.5, slot)
+    }
+  }
 })
 
 test('a picked color too dark to read rises at its own hue, and the bright color beside it stays the lighter', () => {

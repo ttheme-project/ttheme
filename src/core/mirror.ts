@@ -8,7 +8,7 @@ import type { Shade, Theme } from './theme.ts'
 
 type Mirrored = Shade & Pick<Theme, 'name'>
 
-type Band = { min: number; max: number }
+export type Band = { min: number; max: number }
 
 interface Mirroring {
   shade: Shade

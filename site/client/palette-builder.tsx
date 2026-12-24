@@ -757,6 +757,8 @@ class PaletteBuilder extends HTMLElement {
       if (shown) shown.textContent = row.shown
       const input = this.querySelector<HTMLInputElement>(`[data-seed="${row.key}"]`)
 
+      input?.style.setProperty('--track', row.track)
+
       if (input && document.activeElement !== input && Number(input.value) !== row.value)
         input.value = String(row.value)
     }

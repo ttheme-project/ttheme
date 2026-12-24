@@ -66,7 +66,7 @@ export function ColorRow({ slot, hex, miss, action }: { slot: number; hex: strin
         data-slot="slot-swatch"
         data-size="cell"
         data-verdict={miss ? 'warn' : undefined}
-        class="block size-6 rounded-md"
+        class="block size-6 rounded-full"
         style={`--swatch:${hex}`}
       >
         {miss ? <Judged /> : null}
@@ -86,19 +86,12 @@ export function ColorRow({ slot, hex, miss, action }: { slot: number; hex: strin
 
 export function ColorCell({ slot, hex, miss, action }: { slot: number; hex: string; miss: boolean; action: Action }) {
   return (
-    <button
-      type="button"
-      {...pressing(action, slot, hex)}
-      class="group/copy rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:transition-[translate] motion-safe:hover:-translate-y-px"
-    >
+    <button type="button" {...pressing(action, slot, hex)} class="group/copy relative outline-none">
       <i
         data-slot="slot-swatch"
-        data-size="cell"
+        data-size="block"
         data-verdict={miss ? 'warn' : undefined}
-        class={cn(
-          'grid h-7 w-full place-items-center rounded-md',
-          luminance(hex) > 0.3 ? 'text-[#0b0d12]' : 'text-[#f1f2f4]',
-        )}
+        class={cn('grid h-7.5 w-full place-items-center', luminance(hex) > 0.3 ? 'text-[#0b0d12]' : 'text-[#f1f2f4]')}
         style={`--swatch:${hex}`}
       >
         {miss ? <Judged /> : null}
@@ -131,7 +124,7 @@ export function DetailColors({
           <ColorRow slot={slot} hex={hex} miss={missed.has(slot)} action={action} />
         ))}
       </div>
-      <div data-detail-ansi class="grid grid-cols-8 gap-1">
+      <div data-detail-ansi class="grid grid-cols-8 overflow-hidden rounded-md border">
         {colors.slice(4).map((hex, at) => (
           <ColorCell slot={at + 4} hex={hex} miss={missed.has(at + 4)} action={action} />
         ))}

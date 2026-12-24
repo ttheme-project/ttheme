@@ -70,7 +70,7 @@ Measure castmates each on their own design and do not push them apart.
 
 ## 6. Anchors
 
-The anchors file's `slots` puts each part you measured into one of the palette's colors. `make` keeps each color as you measured it wherever it reads, and fills in the others around them:
+The anchors file's `slots` puts each part you measured into one of the palette's colors. `make` keeps each color as you measured it wherever it reads, sets apart two that read as one, and fills in the others around them:
 
 - `cursor`, which every character needs, holds the character's main color: the hair, or the eyes when consensus picked them.
 - A dark identity color goes into `selection`: the ANSI colors are for text, so `make` lifts a dark one there until it reads.
@@ -104,7 +104,7 @@ A title goes to the shell in single quotes, an apostrophe in it written `'\''`: 
 shows the result without writing. Read each palette in it:
 
 - `subject`, the work and character it is of: check that it names the character you meant. When it is missing, the list of works does not hold the character: read `references/new-work.md`.
-- `signature`, each anchor's part, `measured` and `final` color, `delta` (the ΔE2000 between them) and `shift` (its hue move in degrees). `far` marks a color that moved far from its anchor and `turned` a hue that turned: either usually means the anchor or its slot is wrong, so go back to step 6.
+- `signature`, each anchor's part, `measured` and `final` color, `delta` (the ΔE2000 between them, 0 when it was kept) and `shift` (its hue move in degrees). `far` marks a color that moved far from its anchor and `turned` a hue that turned: either usually means the anchor or its slot is wrong, so go back to step 6.
 - `moved`, the colors a contrast check moved, and which check; `lookalikes`, anchors that read as one at text size; `gate`, contrast checks it still fails, normally none.
 - `nativeNames`, the names ttheme filled in: set `native_names` in the anchors yourself when they hold a series title or a nickname.
 - `replaces`, set when the marketplace already holds a palette of that name, which `make` writes over: when you did not make it in this task, pick another name or ask the user.

@@ -84,8 +84,8 @@ class FeatureTour extends HTMLElement {
 
     if (!touched?.hasAttribute('data-tour-frame')) return
 
-    if (pointerType === 'touch') this.#hold('touched', true)
-    else this.#catch()
+    if (pointerType === 'mouse') this.#catch()
+    else this.#hold('touched', true)
   }
 
   #release = ({ type }: Event) => {
@@ -227,10 +227,12 @@ class FeatureTour extends HTMLElement {
   }
 
   get #selected(): boolean {
-    const { isCollapsed = true, anchorNode = null } = getSelection() ?? {}
-    const anchor = anchorNode instanceof Element ? anchorNode : anchorNode?.parentElement
+    const selection = getSelection()
 
-    return !isCollapsed && this.contains(anchorNode) && anchor?.closest(TEXTS) !== null
+    if (!selection || selection.isCollapsed) return false
+    const range = selection.getRangeAt(0)
+
+    return this.#all(TEXTS).some((text) => range.intersectsNode(text))
   }
 
   get #copying(): boolean {
@@ -277,8 +279,10 @@ class FeatureTour extends HTMLElement {
     if (this.#holds.has('paused')) return
     this.#hold('paused', true)
 
-    if (!reducedMotion())
-      this.#one('[data-tour-dock]')?.animate({ scale: [1, 1.06, 1] }, { duration: 360, easing: EASE })
+    if (reducedMotion()) return
+    const moved = STAGE.matches ? '[data-tour-dock]' : '[data-tour-play]'
+
+    this.#one(moved)?.animate({ scale: [1, 1.06, 1] }, { duration: 360, easing: EASE })
   }
 
   #run() {
@@ -428,8 +432,9 @@ class FeatureTour extends HTMLElement {
     if (theme && this.#changed('worn', worn))
       for (const one of [frame, dock]) one?.setAttribute('style', wearStyle(theme))
 
-    if (away) frame?.setAttribute('data-window-mode', otherOf(mode()))
-    else frame?.removeAttribute('data-window-mode')
+    for (const one of [frame, dock])
+      if (away && (one === frame || STAGE.matches)) one?.setAttribute('data-window-mode', otherOf(mode()))
+      else one?.removeAttribute('data-window-mode')
 
     if (!this.#changed('field', field)) return
     const shared = [...(this.closest('[data-lead-stage]')?.querySelectorAll<HTMLElement>(SHARED) ?? [])]

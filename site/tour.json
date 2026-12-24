@@ -6683,9 +6683,8 @@
           [" ", 1, 0, 0],
           [" PREVIEW (PIN) ", 0, 10, 1],
           ["  hatsune-miku → ", 1, 0, 0],
-          [" ", 1, 12, 2],
-          ["This directory  ", 0, 10, 1],
-          ["And below ", 1, 12, 2],
+          [" This directory ", 0, 10, 1],
+          [" And below ", 1, 12, 2],
           ["   ", 1, 0, 0],
           ["←→", 1, 0, 1],
           [" choose", 1, 0, 2],
@@ -14506,6 +14505,162 @@
         []
       ]
     },
+    "check-femme-soule@near": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" ttheme check femme-soule", 1, 0, 0]
+        ],
+        [["ttheme-project@ttheme/pukey-goddess-shot-trick/femme-soule", 1, 0, 0]],
+        [["  Drunken Goddess Reflux", 1, 0, 0]],
+        [],
+        [["  ✓ foreground on background               13.79 ≥ 7", 1, 0, 0]],
+        [["  ✓ weakest accent on background            5.99 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi0 luminance                         0.02 ≤ 0.15", 1, 0, 0]],
+        [["  ✓ ansi7 and ansi15 on background         11.99 ≥ 7", 1, 0, 0]],
+        [["  ✓ ansi8 on background                     3.98 ≥ 3", 1, 0, 0]],
+        [["  ✓ foreground on selection                 7.29 ≥ 7", 1, 0, 0]],
+        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
+        [["  ✓ widest normal to bright hue gap        17.36 ≤ 25", 1, 0, 0]],
+        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
+        [["  ✓ ansi0 on the weakest accent             5.24 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi7 on ansi8                          3.02 ≥ 3", 1, 0, 0]],
+        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
+        [["  ✓ cursor on background                    6.51 ≥ 4.5", 1, 0, 0]],
+        [],
+        [["Passes every contrast check", 1, 0, 0]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0]
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "check-hakurei-reimu@near": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" ttheme check hakurei-reimu", 1, 0, 0]
+        ],
+        [["ttheme-project@ttheme/touhou-project/hakurei-reimu  Touhou", 1, 0, 0]],
+        [[" Project", 1, 0, 0]],
+        [],
+        [["  ✓ foreground on background               13.81 ≥ 7", 1, 0, 0]],
+        [["  ✓ weakest accent on background            6.02 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi0 luminance                         0.02 ≤ 0.15", 1, 0, 0]],
+        [["  ✓ ansi7 and ansi15 on background         12.10 ≥ 7", 1, 0, 0]],
+        [["  ✓ ansi8 on background                     3.98 ≥ 3", 1, 0, 0]],
+        [["  ✓ foreground on selection                 8.34 ≥ 7", 1, 0, 0]],
+        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
+        [["  ✓ widest normal to bright hue gap        21.82 ≤ 25", 1, 0, 0]],
+        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
+        [["  ✓ ansi0 on the weakest accent             5.24 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi7 on ansi8                          3.04 ≥ 3", 1, 0, 0]],
+        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
+        [["  ✓ cursor on background                    5.63 ≥ 4.5", 1, 0, 0]],
+        [],
+        [["Passes every contrast check", 1, 0, 0]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0]
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "check-kochiya-sanae@near": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" ttheme check kochiya-sanae", 1, 0, 0]
+        ],
+        [["ttheme-project@ttheme/touhou-project/kochiya-sanae  Touhou", 1, 0, 0]],
+        [[" Project", 1, 0, 0]],
+        [],
+        [["  ✓ foreground on background               13.81 ≥ 7", 1, 0, 0]],
+        [["  ✓ weakest accent on background            5.85 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi0 luminance                         0.02 ≤ 0.15", 1, 0, 0]],
+        [["  ✓ ansi7 and ansi15 on background         12.13 ≥ 7", 1, 0, 0]],
+        [["  ✓ ansi8 on background                     3.98 ≥ 3", 1, 0, 0]],
+        [["  ✓ foreground on selection                11.41 ≥ 7", 1, 0, 0]],
+        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
+        [["  ✓ widest normal to bright hue gap        19.48 ≤ 25", 1, 0, 0]],
+        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
+        [["  ✓ ansi0 on the weakest accent             5.12 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi7 on ansi8                          3.05 ≥ 3", 1, 0, 0]],
+        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
+        [["  ✓ cursor on background                    7.12 ≥ 4.5", 1, 0, 0]],
+        [],
+        [["Passes every contrast check", 1, 0, 0]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0]
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "check-souryuu-asuka-langley@near": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" ttheme check souryuu-asuka-langley", 1, 0, 0]
+        ],
+        [["ttheme-project@ttheme/evangelion/souryuu-asuka-langley  Ev", 1, 0, 0]],
+        [["angelion", 1, 0, 0]],
+        [],
+        [["  ✓ foreground on background               13.77 ≥ 7", 1, 0, 0]],
+        [["  ✓ weakest accent on background            5.98 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi0 luminance                         0.02 ≤ 0.15", 1, 0, 0]],
+        [["  ✓ ansi7 and ansi15 on background         12.07 ≥ 7", 1, 0, 0]],
+        [["  ✓ ansi8 on background                     3.96 ≥ 3", 1, 0, 0]],
+        [["  ✓ foreground on selection                 8.38 ≥ 7", 1, 0, 0]],
+        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
+        [["  ✓ widest normal to bright hue gap        23.28 ≤ 25", 1, 0, 0]],
+        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
+        [["  ✓ ansi0 on the weakest accent             5.22 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi7 on ansi8                          3.04 ≥ 3", 1, 0, 0]],
+        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
+        [["  ✓ cursor on background                    5.60 ≥ 4.5", 1, 0, 0]],
+        [],
+        [["Passes every contrast check", 1, 0, 0]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0]
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
     "browse@near": {
       "lines": [
         [
@@ -19169,9 +19324,8 @@
           [" ", 1, 0, 0],
           [" PREVIEW (PIN) ", 0, 10, 1],
           ["  ", 1, 0, 0],
-          [" ", 1, 12, 2],
-          ["This directory  ", 0, 10, 1],
-          ["And below ", 1, 12, 2],
+          [" This directory ", 0, 10, 1],
+          [" And below ", 1, 12, 2],
           [" …", 1, 0, 0]
         ]
       ]
@@ -24876,6 +25030,279 @@
         [],
         [],
         [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "check-femme-soule@near@light": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" ttheme check femme-soule", 1, 0, 0]
+        ],
+        [["ttheme-project@ttheme/pukey-goddess-shot-trick/femme-soule", 1, 0, 0]],
+        [["  Drunken Goddess Reflux", 1, 0, 0]],
+        [],
+        [["  ✓ foreground on background               15.61 ≥ 7", 1, 0, 0]],
+        [["  ✓ weakest accent on background            5.73 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi0 luminance                            — ≤ 0.15", 1, 0, 0]],
+        [["  ✓ ansi7 and ansi15 on background         13.31 ≥ 7", 1, 0, 0]],
+        [["  ✓ ansi8 on background                     4.27 ≥ 3", 1, 0, 0]],
+        [["  ✓ foreground on selection                11.40 ≥ 7", 1, 0, 0]],
+        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
+        [["  ✓ widest normal to bright hue gap        14.41 ≤ 25", 1, 0, 0]],
+        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
+        [["  ✓ ansi0 on the weakest accent             5.43 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi7 on ansi8                          3.12 ≥ 3", 1, 0, 0]],
+        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
+        [["  ✓ cursor on background                    4.85 ≥ 4.5", 1, 0, 0]],
+        [],
+        [["Passes every contrast check", 1, 0, 0]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0]
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "check-hakurei-reimu@near@light": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" ttheme check hakurei-reimu", 1, 0, 0]
+        ],
+        [["ttheme-project@ttheme/touhou-project/hakurei-reimu  Touhou", 1, 0, 0]],
+        [[" Project", 1, 0, 0]],
+        [],
+        [["  ✓ foreground on background               15.61 ≥ 7", 1, 0, 0]],
+        [["  ✓ weakest accent on background            5.70 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi0 luminance                            — ≤ 0.15", 1, 0, 0]],
+        [["  ✓ ansi7 and ansi15 on background         13.32 ≥ 7", 1, 0, 0]],
+        [["  ✓ ansi8 on background                     4.28 ≥ 3", 1, 0, 0]],
+        [["  ✓ foreground on selection                11.41 ≥ 7", 1, 0, 0]],
+        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
+        [["  ✓ widest normal to bright hue gap        19.64 ≤ 25", 1, 0, 0]],
+        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
+        [["  ✓ ansi0 on the weakest accent             5.39 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi7 on ansi8                          3.12 ≥ 3", 1, 0, 0]],
+        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
+        [["  ✓ cursor on background                    5.28 ≥ 4.5", 1, 0, 0]],
+        [],
+        [["Passes every contrast check", 1, 0, 0]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0]
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "check-hatsune-miku@near@light": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" ttheme check hatsune-miku", 1, 0, 0]
+        ],
+        [["ttheme-project@ttheme/vocaloid/hatsune-miku  Vocaloid", 1, 0, 0]],
+        [],
+        [["  ✓ foreground on background               15.69 ≥ 7", 1, 0, 0]],
+        [["  ✓ weakest accent on background            5.70 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi0 luminance                            — ≤ 0.15", 1, 0, 0]],
+        [["  ✓ ansi7 and ansi15 on background         13.32 ≥ 7", 1, 0, 0]],
+        [["  ✓ ansi8 on background                     4.28 ≥ 3", 1, 0, 0]],
+        [["  ✓ foreground on selection                11.42 ≥ 7", 1, 0, 0]],
+        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
+        [["  ✓ widest normal to bright hue gap        17.30 ≤ 25", 1, 0, 0]],
+        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
+        [["  ✓ ansi0 on the weakest accent             5.41 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi7 on ansi8                          3.11 ≥ 3", 1, 0, 0]],
+        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
+        [["  ✓ cursor on background                    4.59 ≥ 4.5", 1, 0, 0]],
+        [],
+        [["Passes every contrast check", 1, 0, 0]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0]
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "check-izumi-konata@near@light": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" ttheme check izumi-konata", 1, 0, 0]
+        ],
+        [["ttheme-project@ttheme/lucky-star/izumi-konata  Lucky☆Star", 1, 0, 0]],
+        [],
+        [["  ✓ foreground on background               15.66 ≥ 7", 1, 0, 0]],
+        [["  ✓ weakest accent on background            5.65 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi0 luminance                            — ≤ 0.15", 1, 0, 0]],
+        [["  ✓ ansi7 and ansi15 on background         13.21 ≥ 7", 1, 0, 0]],
+        [["  ✓ ansi8 on background                     4.28 ≥ 3", 1, 0, 0]],
+        [["  ✓ foreground on selection                11.42 ≥ 7", 1, 0, 0]],
+        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
+        [["  ✓ widest normal to bright hue gap        13.31 ≤ 25", 1, 0, 0]],
+        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
+        [["  ✓ ansi0 on the weakest accent             5.39 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi7 on ansi8                          3.09 ≥ 3", 1, 0, 0]],
+        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
+        [["  ✓ cursor on background                    5.44 ≥ 4.5", 1, 0, 0]],
+        [],
+        [["Passes every contrast check", 1, 0, 0]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0]
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "check-kochiya-sanae@near@light": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" ttheme check kochiya-sanae", 1, 0, 0]
+        ],
+        [["ttheme-project@ttheme/touhou-project/kochiya-sanae  Touhou", 1, 0, 0]],
+        [[" Project", 1, 0, 0]],
+        [],
+        [["  ✓ foreground on background               15.67 ≥ 7", 1, 0, 0]],
+        [["  ✓ weakest accent on background            5.71 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi0 luminance                            — ≤ 0.15", 1, 0, 0]],
+        [["  ✓ ansi7 and ansi15 on background         13.30 ≥ 7", 1, 0, 0]],
+        [["  ✓ ansi8 on background                     4.29 ≥ 3", 1, 0, 0]],
+        [["  ✓ foreground on selection                11.41 ≥ 7", 1, 0, 0]],
+        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
+        [["  ✓ widest normal to bright hue gap        19.77 ≤ 25", 1, 0, 0]],
+        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
+        [["  ✓ ansi0 on the weakest accent             5.41 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi7 on ansi8                          3.10 ≥ 3", 1, 0, 0]],
+        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
+        [["  ✓ cursor on background                    4.62 ≥ 4.5", 1, 0, 0]],
+        [],
+        [["Passes every contrast check", 1, 0, 0]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0]
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "check-souryuu-asuka-langley@near@light": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" ttheme check souryuu-asuka-langley", 1, 0, 0]
+        ],
+        [["ttheme-project@ttheme/evangelion/souryuu-asuka-langley  Ev", 1, 0, 0]],
+        [["angelion", 1, 0, 0]],
+        [],
+        [["  ✓ foreground on background               15.61 ≥ 7", 1, 0, 0]],
+        [["  ✓ weakest accent on background            5.70 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi0 luminance                            — ≤ 0.15", 1, 0, 0]],
+        [["  ✓ ansi7 and ansi15 on background         13.27 ≥ 7", 1, 0, 0]],
+        [["  ✓ ansi8 on background                     4.27 ≥ 3", 1, 0, 0]],
+        [["  ✓ foreground on selection                11.39 ≥ 7", 1, 0, 0]],
+        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
+        [["  ✓ widest normal to bright hue gap        19.96 ≤ 25", 1, 0, 0]],
+        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
+        [["  ✓ ansi0 on the weakest accent             5.40 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi7 on ansi8                          3.11 ≥ 3", 1, 0, 0]],
+        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
+        [["  ✓ cursor on background                    5.24 ≥ 4.5", 1, 0, 0]],
+        [],
+        [["Passes every contrast check", 1, 0, 0]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0]
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "check-usanuko@near@light": {
+      "lines": [
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0],
+          [" ttheme check usanuko", 1, 0, 0]
+        ],
+        [["ttheme-project@ttheme/pop-n-music/usanuko  pop'n music", 1, 0, 0]],
+        [],
+        [["  ✓ foreground on background               15.62 ≥ 7", 1, 0, 0]],
+        [["  ✓ weakest accent on background            5.71 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi0 luminance                            — ≤ 0.15", 1, 0, 0]],
+        [["  ✓ ansi7 and ansi15 on background         13.32 ≥ 7", 1, 0, 0]],
+        [["  ✓ ansi8 on background                     4.28 ≥ 3", 1, 0, 0]],
+        [["  ✓ foreground on selection                11.40 ≥ 7", 1, 0, 0]],
+        [["  ✓ accent hue outside its ANSI role           0 ≤ 0", 1, 0, 0]],
+        [["  ✓ widest normal to bright hue gap        19.23 ≤ 25", 1, 0, 0]],
+        [["  ✓ accent pairs that read as one color        0 ≤ 0", 1, 0, 0]],
+        [["  ✓ ansi0 on the weakest accent             5.40 ≥ 4.5", 1, 0, 0]],
+        [["  ✓ ansi7 on ansi8                          3.12 ≥ 3", 1, 0, 0]],
+        [["  ✓ red and green a deuteranope confuses       0 ≤ 0", 1, 0, 0]],
+        [["  ✓ cursor on background                    5.85 ≥ 4.5", 1, 0, 0]],
+        [],
+        [["Passes every contrast check", 1, 0, 0]],
+        [
+          ["~", 6, 0, 0],
+          [" ", 1, 0, 0],
+          ["❯", 9, 0, 0]
+        ],
         [],
         [],
         [],

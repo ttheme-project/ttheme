@@ -334,7 +334,9 @@ function framedOf(texts: readonly string[], spot: Area | null, hub: boolean, nea
 
 function ranOf(texts: readonly string[], rows: number): Ran {
   const at = texts.findLastIndex((text, row) => row < rows && promptOf(`${text} `) > 0)
-  const [folder = '~', typed = ''] = (texts[at] ?? '').split(' ❯')
+
+  if (at < 0) throw new Error('the tour finds no prompt to name its window by, `mise run site:tour` captures it again')
+  const [folder = '', typed = ''] = (texts[at] ?? '').split(' ❯')
   const command = typed.trim()
 
   return [folder, at === rows - 1 || command === '' ? SHELL : command]

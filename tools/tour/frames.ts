@@ -26,7 +26,7 @@ interface Frame {
 
 const BOLD = 1
 const FAINT = 2
-const PHONE_COLS = 48
+const WINDOW_COLS = 100
 const NEAR = '@near'
 const LIGHT = '@light'
 const TURN = 0.02
@@ -311,7 +311,7 @@ function framesIn(mode: Mode): Map<string, Frame> {
   for (const { file, name, cols } of files) {
     const step = STEP.exec(name)?.[1]
     const frame = step === undefined ? name : 'dial'
-    const key = `${frame}${cols === PHONE_COLS ? NEAR : ''}`
+    const key = `${frame}${cols < WINDOW_COLS ? NEAR : ''}`
     const lines = linesOf(readFileSync(join(at, file), 'utf8'), { slots: slotsOf(palOf(frame), mode), pairs })
     const miss = missedOf(frame, lines)
     const thumb = thumbOf(lines)

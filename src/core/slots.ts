@@ -72,11 +72,15 @@ export function slotUse(slot: number): string {
 
 export function ruleSlots(list: Hex[], rule: string): number[] {
   const theme = gatedOf(list)
-  const { background: bg, foreground: fg, selection, ansi } = colorsOf(list)
+  const { background: bg, foreground: fg, cursor, selection, ansi } = colorsOf(list)
   const under = (slot: number, color: Hex, against: Hex) => (contrast(color, against) < bound(rule) ? [slot] : [])
 
   if (rule === 'foreground') {
     return contrast(fg, bg) < bound(rule) ? [1, 0] : []
+  }
+
+  if (rule === 'cursor') {
+    return under(2, cursor, bg)
   }
 
   if (rule === 'selection') {
@@ -338,6 +342,7 @@ export function gatedOf(list: Hex[]): Readable {
     name: 'draft',
     background: c.background,
     foreground: c.foreground,
+    cursor: c.cursor,
     selectionBackground: c.selection,
     ansi: c.ansi,
   }

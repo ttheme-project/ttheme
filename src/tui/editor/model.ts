@@ -1165,6 +1165,7 @@ export class PaletteEditor {
     const next = listOf({
       ...this.colors(),
       foreground: fixed.foreground,
+      cursor: need(fixed.cursor, 'the cursor color of a draft'),
       selection: fixed.selectionBackground,
       ansi: fixed.ansi,
     })

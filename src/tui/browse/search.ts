@@ -1,6 +1,6 @@
 import { aboutIn, mergeWorks, type Shelves, shelvesOf, type Work, workOfListed, worksFor } from '../../core/commons.ts'
 import { swatch } from '../../core/manifest.ts'
-import { MAKE_URL, namedWorks, type NameHit, requestUrl } from '../../core/names.ts'
+import { makeUrl, namedWorks, type NameHit, requestUrl } from '../../core/names.ts'
 import { cells, containsText, counted, inert } from '../../core/text.ts'
 import { slugOf } from '../../core/theme.ts'
 import * as say from '../../messages/tui/browse-search.ts'
@@ -394,7 +394,7 @@ export class Search {
 
     return [
       this.row({ kind: 'state' }, offer),
-      ...(offer ? [this.row({ kind: 'request', asked }), this.row({ kind: 'make' })] : []),
+      ...(offer ? [this.row({ kind: 'request', asked }), this.row({ kind: 'make', asked })] : []),
     ]
   }
 
@@ -512,7 +512,7 @@ export class Search {
     }
 
     if (found.kind === 'make') {
-      return this.opening(say.makeCard()[0], say.makeAbout(), MAKE_URL, say.makeHint(), width)
+      return this.opening(say.makeCard()[0], say.makeAbout(), makeUrl(found.asked), say.makeHint(), width)
     }
 
     if (found.kind === 'work') {
@@ -665,7 +665,9 @@ export class Search {
 
   visitFocused(): boolean {
     const found = this.focused()
-    const url = found?.kind === 'request' ? requestUrl(found.asked) : found?.kind === 'make' ? MAKE_URL : undefined
+
+    const url =
+      found?.kind === 'request' ? requestUrl(found.asked) : found?.kind === 'make' ? makeUrl(found.asked) : undefined
 
     if (url === undefined) {
       return false

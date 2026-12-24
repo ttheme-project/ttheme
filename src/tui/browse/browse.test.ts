@@ -603,6 +603,25 @@ test('a search nothing answers offers a request and the builder, and enter on th
   assert.equal(new URL(visited[0] ?? '').searchParams.get('character'), 'moonlit')
 })
 
+test('a search opened on what Browse filtered starts on an answer once nothing matches, and the builder opens under that name', async () => {
+  const visited: string[] = []
+
+  const visit = (url: string) => {
+    visited.push(url)
+
+    return true
+  }
+
+  await drive([...'Moonlit'.split(''), '\r', 800, '\r', 20, DOWN, '\r', 20, '\x1b', '\x1b', '\x1b', '\x1b'], {
+    io: io({ names: () => Promise.resolve([]), visit }),
+  })
+
+  assert.deepEqual(
+    visited.map((url) => [...new URL(url).searchParams.values()].at(-1)),
+    ['Moonlit', 'moonlit'],
+  )
+})
+
 test('where no browser can open, enter on the request shows the address instead', async () => {
   const names = () => Promise.resolve([{ id: 'w/9', label: 'Moonlit Harbor', names: [], tags: [] }])
 

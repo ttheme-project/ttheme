@@ -126,6 +126,10 @@ export function passed(row: Row | undefined): boolean {
   return row?.kind === 'rule'
 }
 
+export function idled(row: Row | undefined): boolean {
+  return row?.kind === 'extra' && row.extra.idle === true
+}
+
 export function matchesIn(entry: PaletteEntry, index: Shelves, search: string): boolean {
   return containsText([entry.name, ...wordsOf(aboutIn(index, entry.subject))], search)
 }

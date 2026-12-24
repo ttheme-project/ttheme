@@ -119,6 +119,10 @@ async function attached(tabs: readonly Tab[]): Promise<Attached[]> {
   })
 }
 
+function halted(jobs: readonly Attached[]): string[] {
+  return jobs.flatMap((job) => (job.state.startsWith('T') ? [`${job.pid} ${job.args}`] : []))
+}
+
 export function warpPaths(place: Place): { settings: string; themes: string; db: string } {
   return process.platform === 'darwin'
     ? {
@@ -1941,12 +1945,10 @@ export class App {
   }
 
   async stopped(): Promise<string[]> {
-    const jobs = await attached(this.tabs)
-
-    return jobs.filter((job) => job.state.startsWith('T')).map((job) => `${job.pid} ${job.args}`)
+    return halted(await attached(this.tabs))
   }
 
-  async close(): Promise<void> {
+  async close(): Promise<string[]> {
     this.kind.closed?.()
     const jobs = await attached(this.tabs)
 
@@ -1954,7 +1956,8 @@ export class App {
       tab.proc?.kill('SIGHUP')
     }
 
-    await Bun.sleep(60)
+    const gone = Promise.all(this.tabs.flatMap((tab) => (tab.proc ? [tab.proc.exited] : [])))
+    await Promise.race([gone, Bun.sleep(60)])
 
     for (const tab of this.tabs) {
       if (!tab.exited) {
@@ -1970,6 +1973,8 @@ export class App {
         process.kill(job.pid, 'SIGKILL')
       } catch {}
     }
+
+    return halted(jobs)
   }
 }
 

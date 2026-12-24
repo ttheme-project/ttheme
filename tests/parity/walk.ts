@@ -27,7 +27,7 @@ const { values } = parseArgs({
   },
 })
 
-const terms = (values.only?.flatMap((item) => item.split(',')).filter(Boolean) ?? [...TERMS]) as Term[]
+const terms = [...new Set(values.only?.flatMap((item) => item.split(',')).filter(Boolean) ?? TERMS)] as Term[]
 const unknown = terms.find((term) => !TERMS.includes(term))
 
 if (unknown !== undefined) {

@@ -608,7 +608,7 @@ export function Picker({ p, track, panes }: { p: PickerView; track: string; pane
       role="dialog"
       aria-label={`${s.name} ${s.hex}`}
       data-picker-card
-      class="grid gap-3 rounded-lg border-2 border-primary bg-popover p-3.25 text-popover-foreground shadow-lg motion-safe:animate-enter"
+      class="grid gap-3 rounded-3xl border-2 border-primary bg-popover p-3.25 text-popover-foreground shadow-lg motion-safe:animate-enter"
     >
       <div class="flex items-center gap-2.5">
         <div data-picker-head class="contents">

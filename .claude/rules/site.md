@@ -30,7 +30,7 @@ paths:
 - Read a CSS feature's floor from `web-features`, never from Playwright's WebKit.
 - There is no second theme: every token maps onto the slots `--bg`, `--fg`, `--cu`, `--se` and `--a0`–`--a15`.
 - Every page lies on `--bg` alone, with no pattern, wash or second tone behind it: color comes from the palette's tab, the landing's field, a work's picture and the footer. A part that stays in the page is told by its hairline and shadow, what a press opens over it by a 2px `--primary` line, and glass is for what floats over the page or lies over a picture.
-- Every box has one corner, `rounded-lg`, but the docs notice and the landing's panels.
+- A box is `rounded-lg`, the docs notice `xl`. Nested corners share a center, so a panel is `2xl` at `p-2`, `3xl` past it.
 - A picked place is lit from its left (`lit`, where `text-muted-foreground` fails 4.5:1 in any palette), and a picked character a pill in its own palette's cursor color (`look="person"`, `cast-row`).
 - Text, radius and spacing come only from the design system's scale; arbitrary values are for layout tracks, breakpoints and blur.
 - A new `--text-*` size is also added to `cn`'s tailwind-merge config (`lib/utils.ts`).
@@ -122,7 +122,7 @@ paths:
 - From 980px of row the tools are as wide closed as the open search makes them, and `data-find-hint` has its glass and words where the field will: an open only folds the palette's name away. Move one with the other.
 - The mark and the name in the palette's tab stay on the row's middle with everything else: only the tab's lower edge moves, to stand on the header's foot.
 - As the search opens, the tab's slant runs on into the panel's corner and `data-dock-wedge` fills what lies under it, in step with the tab's width (`client/tools.ts`), until the name is folded away. `--sole` sits on the button around the tab, since WebKit drops an element's width animation while a variable of its own moves.
-- Every terminal window the site draws is a `TerminalFrame`, and nested corners share a center. Its one bar holds the lights, always macOS's, the title, the tabs (`variant="window"`) and the controls. It follows the slots at once: only the tour and `recolor` fade it.
+- Every terminal window the site draws is a `TerminalFrame`. Its one bar holds the lights, always macOS's, the title, the tabs (`variant="window"`) and the controls. It follows the slots at once: only the tour and `recolor` fade it.
 - One stylesheet colors every terminal screen: never color a run with a class or an inline style.
 - A kaomoji is always `aria-hidden`.
 - The landing's hero never moves under its visitor.

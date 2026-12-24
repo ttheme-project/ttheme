@@ -806,7 +806,7 @@ const cards: Card[] = [
       const community = marketplaces[0].palettes.map((theme: Any) => inMode(theme, 'light'))
       const other = community.find((theme: Any) => theme.gate.some(Number.isNaN)) ?? community[0]
       const panel = async (theme: Any, where: boolean) =>
-        `<div class="grid gap-3 rounded-lg border-2 border-primary bg-popover p-4 shadow-lg" style="width:400px">
+        `<div class="grid gap-3 rounded-3xl border-2 border-primary bg-popover p-4 shadow-lg" style="width:400px">
           ${await parts.ChecksHead({ summary: `${theme.name} passes ${gatePassed(theme, gate)} of ${gate.length}${where ? ', which only advise' : ''}` })}
           ${await parts.GateList({ theme, gate })}
         </div>`
@@ -975,7 +975,7 @@ const cards: Card[] = [
       return page(
         cell(
           `SlotsPanel: ${miku.name}, light, bg just copied`,
-          `<div class="grid gap-3 rounded-lg border-2 border-primary bg-popover p-4 shadow-lg" style="width:400px">${panel}</div>`,
+          `<div class="grid gap-3 rounded-3xl border-2 border-primary bg-popover p-4 shadow-lg" style="width:400px">${panel}</div>`,
         ),
       )
     },

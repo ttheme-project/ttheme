@@ -8,7 +8,7 @@ const meltCardVariants = cva(
     variants: {
       size: {
         tile: 'aspect-[14/11] rounded-lg shadow-sm',
-        feature: 'min-h-80 w-57 flex-none rounded-lg max-[880px]:hidden',
+        feature: 'min-h-80 w-57 flex-none rounded-3xl max-[880px]:hidden',
       },
       lift: {
         true: 'transition-[translate,box-shadow,background-color] duration-200 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:hover:-translate-y-0.5',

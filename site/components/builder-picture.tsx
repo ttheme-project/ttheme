@@ -1,6 +1,7 @@
 import type { PropsWithChildren } from '@kitajs/html'
-import { Check, Image, ImageUp } from 'lucide'
+import { Check, FileText, Image, ImageUp } from 'lucide'
 import { Button } from '@/components/ui/button'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Toggle } from '@/components/ui/toggle'
 import { ToggleGroup } from '@/components/ui/toggle-group'
 import { luminance } from '@/lib/gate'
@@ -59,8 +60,14 @@ export function PictureVeil() {
       class="pointer-events-none fixed inset-0 z-40 grid place-items-center bg-glass opacity-0 backdrop-blur-[14px] transition-opacity duration-150 in-data-dropping:opacity-100"
     >
       <span class="flex items-center gap-3 rounded-lg border-2 border-primary bg-popover px-6 py-4 text-base font-semibold shadow-lg">
-        <Icon node={Image} class="size-5 text-primary" />
-        Drop the picture
+        <span class="contents in-data-[carried=file]:hidden">
+          <Icon node={Image} class="size-5 text-primary" />
+          Drop the picture
+        </span>
+        <span class="hidden in-data-[carried=file]:contents">
+          <Icon node={FileText} class="size-5 text-primary" />
+          Drop the file
+        </span>
       </span>
     </div>
   )
@@ -128,14 +135,12 @@ export function PictureColors({ view }: { view: PicksView }) {
             <OtherColor offer={offer} />
           ))}
         </fieldset>
-        {left.length > 0 ? (
-          <p role="status" class="text-xs text-warning">
-            No slot left for{' '}
-            <code translate="no" class="font-mono" safe>
-              {left.join(', ')}
-            </code>
-          </p>
-        ) : null}
+        <p hidden={left.length === 0} class="text-xs text-warning">
+          No slot left for{' '}
+          <code translate="no" class="font-mono" safe>
+            {left.join(', ')}
+          </code>
+        </p>
       </div>
     </>
   )
@@ -172,21 +177,13 @@ export function PicturePanel() {
       <div data-picture-colors class="contents" />
       <div class="grid gap-2">
         <span class="text-sm text-soft-foreground">Mood</span>
-        <ToggleGroup
-          label="mood"
-          data-picture-mood
-          class="flex h-8 items-center gap-0.5 rounded-full border border-border bg-muted/65 p-0.5"
-        >
+        <RadioGroup label="mood" class="grid w-full grid-cols-3">
           {MOODS.map(([mood, label]) => (
-            <Toggle
-              value={mood}
-              pressed={mood === 'faithful'}
-              class="h-full flex-1 rounded-full text-sm font-medium text-soft-foreground transition-colors duration-150 outline-none hover:text-foreground focus-visible:inset-ring-2 focus-visible:inset-ring-ring aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm aria-pressed:ring-1 aria-pressed:ring-border forced-colors:aria-pressed:bg-[Highlight] forced-colors:aria-pressed:text-[HighlightText]"
-            >
+            <RadioGroupItem name="picture-mood" value={mood} checked={mood === 'faithful'}>
               {label}
-            </Toggle>
+            </RadioGroupItem>
           ))}
-        </ToggleGroup>
+        </RadioGroup>
       </div>
     </div>
   )

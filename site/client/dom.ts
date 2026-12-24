@@ -66,11 +66,19 @@ function follow(one: Node, other: Node) {
   for (const { name, value } of other.attributes) if (one.getAttribute(name) !== value) one.setAttribute(name, value)
 }
 
+function level(one: Node, other: Node) {
+  if (!(one instanceof Element) || !(other instanceof Element)) return
+
+  if (!one.firstChild && other.firstChild instanceof Text) one.append('')
+  else if (!other.firstChild && one.firstChild instanceof Text) other.append('')
+}
+
 function pairs(one: Node | null, other: Node | null, apart: [Node, Node][]): boolean {
   while (one && other) {
     if (!one.isEqualNode(other)) {
       if (one.nodeName !== other.nodeName) return false
       apart.push([one, other])
+      level(one, other)
 
       if (!pairs(one.firstChild, other.firstChild, apart)) return false
     }

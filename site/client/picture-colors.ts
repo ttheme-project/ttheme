@@ -1,5 +1,5 @@
 import { getPaletteSync } from 'colorthief'
-import { apart, heldBy } from '@/lib/picks'
+import { apart, heldBy, span } from '@/lib/picks'
 import type { Hex } from '../../src/core/color.ts'
 
 interface Box {
@@ -11,8 +11,8 @@ interface Box {
 
 const SHOWN = 1600
 const READ = 640
-const WHOLE = { most: 20, whites: false }
-const SPOT = { most: 6, whites: true }
+const WHOLE = { most: 20, whole: true }
+const SPOT = { most: 6, whole: false }
 const SPOT_MOST = 3
 const CLOSE = { share: 0.015, most: 2 }
 const WIDE = 0.06
@@ -24,7 +24,7 @@ function scaled(canvas: HTMLCanvasElement, from: CanvasImageSource, width: numbe
   canvas.getContext('2d', { willReadFrequently: true })?.drawImage(from, 0, 0, canvas.width, canvas.height)
 }
 
-function colorsOf(canvas: HTMLCanvasElement, box: Box, { most, whites }: { most: number; whites: boolean }): Hex[] {
+function colorsOf(canvas: HTMLCanvasElement, box: Box, { most, whole }: { most: number; whole: boolean }): Hex[] {
   const part = document.createElement('canvas')
   part.width = box.width
   part.height = box.height
@@ -32,12 +32,12 @@ function colorsOf(canvas: HTMLCanvasElement, box: Box, { most, whites }: { most:
 
   if (!context) return []
   context.drawImage(canvas, -box.left, -box.top)
-  const blends = getPaletteSync(part, { colorCount: most, quality: 1, ignoreWhite: !whites }) ?? []
+  const blends = getPaletteSync(part, { colorCount: most, quality: 1, ignoreWhite: whole }) ?? []
 
   return heldBy(
-    context.getImageData(0, 0, box.width, box.height).data,
+    context.getImageData(0, 0, box.width, box.height),
     blends.map((color) => color.hex()),
-    whites,
+    whole,
   )
 }
 
@@ -66,13 +66,13 @@ export function colorsAt(canvas: HTMLCanvasElement, x: number, y: number): Hex[]
 
   const around = (share: number) => {
     const reach = Math.max(1, Math.round(long * share))
-    const left = Math.max(0, Math.round(x * canvas.width) - reach)
-    const top = Math.max(0, Math.round(y * canvas.height) - reach)
-    const width = Math.min(canvas.width - left, reach * 2)
-    const height = Math.min(canvas.height - top, reach * 2)
+    const { from: left, size: width } = span(Math.round(x * canvas.width), reach, canvas.width)
+    const { from: top, size: height } = span(Math.round(y * canvas.height), reach, canvas.height)
 
     return colorsOf(canvas, { left, top, width, height }, SPOT)
   }
 
-  return apart([...apart(around(CLOSE.share), CLOSE.most), ...around(WIDE)], SPOT_MOST)
+  const here = apart(around(CLOSE.share), CLOSE.most)
+
+  return here.length === 0 ? here : apart([...here, ...around(WIDE)], SPOT_MOST)
 }

@@ -145,12 +145,12 @@ function resolve(): Resolved {
         probe.style.filter = ''
         if (name === 'drop-shadow-md') {
           probe.style.boxShadow = ''
-          probe.style.filter = 'drop-shadow(var(--elevation-drop))'
-          shadows[name] = getComputedStyle(probe).filter.replace(/^drop-shadow\\((.*)\\)$/, '$1')
+          probe.style.filter = 'drop-shadow(var(--fall-1)) drop-shadow(var(--fall-2))'
+          shadows[name] = getComputedStyle(probe).filter.replace(/^drop-shadow\\((.*)\\)$/, '$1').replaceAll(') drop-shadow(', ', ')
           continue
         }
         probe.style.boxShadow = name === 'shadow-glow'
-          ? '0 8px 22px -8px color-mix(in oklab, var(--primary) 70%, transparent)'
+          ? ['0 1px 2px', '0 4px 8px', '0 16px 32px'].map((fall) => fall + ' color-mix(in oklab, var(--primary) 24%, transparent)').join(', ')
           : 'var(--elevation-' + name.slice(7) + ')'
         shadows[name] = getComputedStyle(probe).boxShadow
       }

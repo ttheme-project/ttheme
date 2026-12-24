@@ -46,13 +46,13 @@ export const COLOR_USAGE: Record<string, string> = {
 }
 
 export const SHADOW_USAGE: Record<string, string> = {
-  'shadow-sm': 'shadow-sm: a resting card, a pressed toggle. Two layers of the shadow ink at strength × 4% and × 9%.',
-  'shadow-md': 'shadow-md: a hovered card. Layers at strength × 3% and × 17%.',
+  'shadow-sm': 'shadow-sm: a resting card, a pressed toggle. The first two layers.',
+  'shadow-md': 'shadow-md: a hovered card. The first three layers.',
   'shadow-lg':
-    "shadow-lg: popovers, dialogs and raised terminal windows; the header's docked panels cast none. Layers at strength × 4% and × 14%.",
+    "shadow-lg: popovers, dialogs and raised terminal windows; the header's docked panels cast none. All four layers.",
   'shadow-glow':
-    "shadow-glow: the page's one main button (Button lead on the landing, Button main in the phone menu). The worn primary itself at 70%; the one shadow that is not ink.",
-  'drop-shadow-md': "drop-shadow-md: a terminal's app icon. The ink at strength × 14%.",
+    "shadow-glow: the page's one main button (Button lead on the landing, Button main in the phone menu). The first three layers in the worn primary at 24%; the one shadow that is not ink.",
+  'drop-shadow-md': "drop-shadow-md: a terminal's app icon. The first two layers.",
 }
 
 const DISPLAY: [string, string, number, string, string, string][] = [
@@ -295,7 +295,7 @@ export function tokensJson(themes: readonly ThemeEntry[], resolved: Resolved, fo
       tokens: RADII.map(([name, value, usage]) => ({ name, value, usage })),
     },
     shadow: {
-      note: 'A shadow takes its colour from the page it falls on, never black: --shadow-ink is the worn --bg with its lightness and its OKLab a and b scaled, and --shadow-strength scales every layer (3.4 in dark mode, 1 in light). Each tier is a wide ambient layer and a key layer with a negative spread; the hairline draws the edge. shadow-glow alone casts the primary.',
+      note: 'A shadow takes its colour from the page it falls on, never black: --shadow-ink is the worn --bg with its lightness and its OKLab a and b scaled, and --shadow-strength scales every layer (3.4 in dark mode, 1 in light). One light casts every shadow, in layers of strength × 6% that fall further and softer: 0 1px 2px, 0 4px 8px, 0 16px 32px and 0 32px 64px. A higher tier adds the next layer, never a shadow of its own; the hairline draws the edge. shadow-glow alone casts the primary.',
       tokens: Object.entries(SHADOW_USAGE).map(([name, usage]) => ({
         name,
         value: perTheme((one) => one.shadows, name),

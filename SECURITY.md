@@ -13,8 +13,8 @@ names.ttheme.dev what a title typed in that search means, reads its list of
 works from there when it installs and once a day, downloads the pictures a
 palette lists when `add`, Browse or `update` installs it, and `find` downloads
 pictures from the booru sites listed in `src/core/booru.ts`. `ttheme palette`
-reads base color schemes from GitHub and fetches the picture at the address
-you give it to measure, and publishing a marketplace runs your own `gh`.
+fetches the picture at the address you give it to measure, and publishing a
+marketplace runs your own `gh`.
 Anything that lets a palette, a marketplace, the index, a downloaded picture or
 what a terminal answers run code, or write outside ttheme's own blocks and
 directories, is in scope.

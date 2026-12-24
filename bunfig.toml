@@ -864,7 +864,6 @@ files = [
   "src/store/installed.ts",
   "src/store/marketplace-index.ts",
   "src/store/names.ts",
-  "src/store/schemes.ts",
   "src/store/sources.ts",
   "src/store/tone.ts",
   "tests/nightly-explain.ts",

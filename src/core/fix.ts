@@ -39,7 +39,7 @@ const PASSES = 6
 const HEADROOM = 0.05
 const CLEAR = 1.05
 
-const toward = (from: number, to: number) => ((to - from + 360) % 360 <= 180 ? 1 : -1)
+export const toward = (from: number, to: number) => ((to - from + 360) % 360 <= 180 ? 1 : -1)
 
 const outside = (v: number) => v < -1e-4 || v > 1 + 1e-4
 
@@ -182,10 +182,10 @@ function place(ansi: Hex[], role: number): [number, number] | undefined {
 
   const [nl, nc, nh] = lchOf(ansiAt(ansi, role))
   const [bl, bc, bh] = lchOf(ansiAt(ansi, role + 8))
-  const count = 2 * band.width + 1
+  const count = 2 * band.width - 1
 
   const candidates = Array.from({ length: count }, (_, i) => {
-    const hue = (band.center - band.width + i + 360) % 360
+    const hue = (band.center - band.width + 1 + i + 360) % 360
 
     return { i, hue, near: hueGap(hue, nh), reach: hueGap(hue, bh) }
   })

@@ -181,16 +181,6 @@ grep -q '^theme = light:ttheme-ttheme-project--ttheme--jujutsu-kaisen--geto-sugu
 printf 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' | base64 -d > "$tmp/dot.png"
 sandboxed node "$tmp/.local/share/ttheme/current/ttheme.js" palette measure "$tmp/dot.png" --preview --json | grep -q '"status": "done"' ||
   { echo "bin:check failed: palette measure did not read a PNG"; exit 1; }
-mkdir -p "$tmp/.cache/ttheme/schemes"
-printf 'Probe\n' > "$tmp/.cache/ttheme/schemes/.index"
-{
-  printf 'background = #1d1f21\nforeground = #c5c8c6\n'
-  i=0
-  for c in 1d1f21 cc6666 c8c800 f0c674 81a2be b294bb 8abeb7 c5c8c6 666666 d54e53 e0e040 e7c547 7aa6da c397d8 70c0b1 eaeaea; do
-    printf 'palette = %s=#%s\n' "$i" "$c"
-    i=$((i + 1))
-  done
-} > "$tmp/.cache/ttheme/schemes/Probe"
 printf '{ "probe": { "slots": { "cursor": ["hair", "#ffa040"], "ansi5": ["eyes", "#c080ff"], "selection": ["coat", "#402a20"] } } }\n' > "$tmp/anchors.json"
 sandboxed node "$tmp/.local/share/ttheme/current/ttheme.js" palette make --anchors "$tmp/anchors.json" --dry-run --json | grep -q '"status": "done"' ||
   { echo "bin:check failed: palette make could not make a palette from anchors"; exit 1; }

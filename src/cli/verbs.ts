@@ -237,7 +237,7 @@ export const VERB_SPECS: VerbSpec[] = [
       ],
       [
         'make [palette]',
-        'Turn an anchors file into palettes: ranks base schemes, harmonizes, fixes the ANSI roles and runs the contrast checks, then writes them into your local marketplace, records in its works/ each work or character the list of works lacks, and installs them',
+        'Turn an anchors file into palettes: keeps the colors you measured, fills in the rest around them and fixes what a contrast check finds, then writes them into your local marketplace, records in its works/ each work or character the list of works lacks, and installs them',
       ],
     ],
     flags: {

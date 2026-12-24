@@ -116,18 +116,6 @@ export function localMarketplace(): string {
   return 'one of your local marketplaces'
 }
 
-export function noBaseScheme(gate: string | undefined): string {
-  return `no base scheme passes the contrast checks with these anchors${gate ? `, ${gate}` : ''}`
-}
-
-export function baseUnavailable(why: string): string {
-  return `base schemes unavailable (${why})`
-}
-
-export function noBaseSchemes(): string {
-  return 'no base schemes to rank, the ANSI colors start from the centers of their roles'
-}
-
 export function worksHold(name: string, booru: string | undefined, tagged: string): string {
   return `${name}: the list of works holds ${booru} as ${tagged}, the palette names that`
 }
@@ -188,12 +176,12 @@ export function exactLine(distinct: number): string {
   return row('Colors', `${distinct} exact`)
 }
 
-export function flatLine(hex: string, share: string, hct: string, shadowOf: string | undefined, lit: boolean): string {
-  return `${hex}  ${share}  ${hct}  ${shadowOf ? `shadow of ${shadowOf}` : lit ? 'lit' : ''}`.trimEnd()
+export function flatLine(hex: string, share: string, look: string, shadowOf: string | undefined, lit: boolean): string {
+  return `${hex}  ${share}  ${look}  ${shadowOf ? `shadow of ${shadowOf}` : lit ? 'lit' : ''}`.trimEnd()
 }
 
-export function medianLine(hex: string, hct: string): string {
-  return row('Median', `${hex}  ${hct}`)
+export function medianLine(hex: string, look: string): string {
+  return row('Median', `${hex}  ${look}`)
 }
 
 export function verdictThin(posts: number): string {
@@ -238,8 +226,8 @@ export function writeLine(changed: boolean, written: boolean, file: string): str
   return row(changed ? (written ? 'Wrote' : 'Would write') : 'Unchanged', file || '(no marketplace yet)')
 }
 
-export function madeHeader(name: string, subject: string | undefined, base: string): string {
-  return `${name}${subject ? `  ${subject}` : ''}  base ${base}`
+export function madeHeader(name: string, subject: string | undefined): string {
+  return `${name}${subject ? `  ${subject}` : ''}`
 }
 
 export function signatureLine(
@@ -254,8 +242,8 @@ export function signatureLine(
   return `  ${slot} ${part}  ${measured} → ${final}  ΔE ${delta}${far ? '  far from its anchor' : ''}${turned ? '  its hue turned' : ''}`
 }
 
-export function turnedLine(slot: string, from: string, to: string, rule: string): string {
-  return row('Turned', `${slot} ${from} → ${to}  ${rule}`)
+export function movedLine(slot: string, from: string, to: string, rule: string): string {
+  return row('Moved', `${slot} ${from} → ${to}  ${rule}`)
 }
 
 export function lookalikeLine(pair: string): string {

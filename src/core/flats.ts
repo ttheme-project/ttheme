@@ -1,7 +1,7 @@
 import type { Hex } from './color.ts'
-import { hctOf } from './hct.ts'
 import { holds, need } from './need.ts'
 import type { Rgba } from './png.ts'
+import { type Look, lookOf } from './tone.ts'
 
 export interface Crop {
   x: number
@@ -10,12 +10,9 @@ export interface Crop {
   height: number
 }
 
-export interface Flat {
+export interface Flat extends Look {
   hex: Hex
   count: number
-  hue: number
-  chroma: number
-  tone: number
   lit: boolean
   shadowOf?: Hex
 }
@@ -36,7 +33,7 @@ interface Flats {
 const OPAQUE = 250
 const TOP = 12
 const PAIR_HUE = 20
-const PAIR_CHROMA = 12
+const PAIR_CHROMA = 0.03
 const PAIR_TONE = { min: 3, max: 30 }
 const PAIR_SHARE = 0.1
 const SLOTS_FIRST = 1 << 12
@@ -141,9 +138,7 @@ class Tally {
 }
 
 function flat(color: Hex, count: number): Flat {
-  const h = hctOf(color)
-
-  return { hex: color, count, hue: h.hue, chroma: h.chroma, tone: h.tone, lit: false }
+  return { hex: color, count, ...lookOf(color), lit: false }
 }
 
 function paired(a: Flat, b: Flat): boolean {

@@ -1,6 +1,6 @@
 ---
 name: ttheme-palette
-description: Make a ttheme terminal palette for an anime, game or other character from its official art — research the character, measure colors from an official picture, and let the installed ttheme CLI harmonize, check and install it. Use when the user asks for a ttheme palette or terminal theme of a character, or of a whole work's cast.
+description: Make a ttheme terminal palette for an anime, game or other character from its official art — research the character, measure colors from an official picture, and let the installed ttheme CLI fill in the rest, check and install it. Use when the user asks for a ttheme palette or terminal theme of a character, or of a whole work's cast.
 ---
 
 # Character palettes with ttheme
@@ -9,7 +9,7 @@ A palette is made from colors measured on the character's own design, never from
 
 ## 0. Check the CLI
 
-Run the CLI the install put there, `node ~/.local/share/ttheme/ttheme.js` (with `$XDG_DATA_HOME` in place of `~/.local/share` where that is set) — this file writes it as `ttheme`. Never the `ttheme` your shell may already know. Run `ttheme help palette` and read the skill format it names. When the file is missing, or the help names no skill format or a skill format below 5, ttheme is not installed or is older than this file: tell the user to run `npx ttheme@latest init` and stop. When it names a skill format above 5, this file is older than that ttheme: tell the user to update the skill the way they added it (`init` again, `npx skills update`, or the ttheme-palette plugin) and stop; on a canary ttheme only `npx ttheme@canary init` brings a matching skill, since `npx skills` and the plugin carry the latest release's. That help is the reference for the flags and the anchors format. Always pass `--json` and read the result from stdout.
+Run the CLI the install put there, `node ~/.local/share/ttheme/ttheme.js` (with `$XDG_DATA_HOME` in place of `~/.local/share` where that is set) — this file writes it as `ttheme`. Never the `ttheme` your shell may already know. Run `ttheme help palette` and read the skill format it names. When the file is missing, or the help names no skill format or a skill format below 6, ttheme is not installed or is older than this file: tell the user to run `npx ttheme@latest init` and stop. When it names a skill format above 6, this file is older than that ttheme: tell the user to update the skill the way they added it (`init` again, `npx skills update`, or the ttheme-palette plugin) and stop; on a canary ttheme only `npx ttheme@canary init` brings a matching skill, since `npx skills` and the plugin carry the latest release's. That help is the reference for the flags and the anchors format. Always pass `--json` and read the result from stdout.
 
 Exit codes: 0 done, 1 failed, 2 nothing changed, 3 your input is invalid (the JSON says which field and what it accepts — fix it and run again), 4 a network request failed (retry once, then tell the user).
 
@@ -41,7 +41,7 @@ Reject episode stills with graded lighting, manga and light-novel covers, fan ar
 ttheme palette measure <file|url> --preview --json
 ```
 
-gives a preview's path in `preview.path` and the picture's main flat colors. Look at the preview, then measure one part at a time with a box in the preview's pixels:
+gives a preview's path in `preview.path` and the picture's main flat colors, each with its OKLCH `hue` and `chroma` and its `tone` from 0, black, to 100, white. Look at the preview, then measure one part at a time with a box in the preview's pixels:
 
 ```
 ttheme palette measure <file|url> --preview --crop x,y,w,h --json
@@ -61,7 +61,7 @@ Measure 3–4 parts per character: hair, eyes, a signature item, the costume.
 Measured values always come from the picture; this step only picks which parts. In order:
 
 1. An official color the design visibly carries (a gem, the eyes, an item the series makes merch of).
-2. Chromatic hair: hair whose lit flat measures `chroma` 10 or more. Paler hair counts as white.
+2. Chromatic hair: hair whose lit flat measures `chroma` 0.025 or more. Paler hair counts as white.
 3. Fan consensus, for black, white or grey hair: the part `consensus`'s `verdict` names, the eyes or an item.
 4. An achromatic identity, when the `verdict` is achromatic: keep it near-neutral and invent no hue.
 5. Your own reading, when the `verdict` finds too few posts or no consensus — say so in the report.
@@ -70,10 +70,10 @@ Measure castmates each on their own design and do not push them apart.
 
 ## 6. Anchors
 
-The anchors file's `slots` puts each part you measured into one of the palette's colors:
+The anchors file's `slots` puts each part you measured into one of the palette's colors. `make` keeps each color as you measured it wherever it reads, and fills in the others around them:
 
 - `cursor`, which every character needs, holds the character's main color: the hair, or the eyes when consensus picked them.
-- A dark identity color goes into `selection`; `make` refuses one in an ANSI color.
+- A dark identity color goes into `selection`: the ANSI colors are for text, so `make` lifts a dark one there until it reads.
 - `ansi1`–`ansi6` keep their roles (red error, green ok, yellow warning, blue, magenta, cyan): put an anchor in the ANSI color whose role matches its hue, a pale one in its bright twin `ansi9`–`ansi14`. A hue no role holds goes in `cursor`, `selection` or `foreground` when it carries the identity; otherwise keep the moved color and say so in the report.
 - White or pale hair can be the `foreground`.
 
@@ -104,12 +104,12 @@ A title goes to the shell in single quotes, an apostrophe in it written `'\''`: 
 shows the result without writing. Read each palette in it:
 
 - `subject`, the work and character it is of: check that it names the character you meant. When it is missing, the list of works does not hold the character: read `references/new-work.md`.
-- `signature`, each anchor's part, `measured` and `final` color, `delta` (the ΔE2000 between them) and `shift` (its hue move in degrees). `far` marks a cursor or selection that moved far from its anchor and `turned` a hue that turned: either usually means the anchor or its slot is wrong, so go back to step 6.
-- `turned`, the ANSI colors the role fixer moved, and why; `lookalikes`, anchors that read as one at text size; `gate`, contrast checks it still fails, normally none.
+- `signature`, each anchor's part, `measured` and `final` color, `delta` (the ΔE2000 between them) and `shift` (its hue move in degrees). `far` marks a color that moved far from its anchor and `turned` a hue that turned: either usually means the anchor or its slot is wrong, so go back to step 6.
+- `moved`, the colors a contrast check moved, and which check; `lookalikes`, anchors that read as one at text size; `gate`, contrast checks it still fails, normally none.
 - `nativeNames`, the names ttheme filled in: set `native_names` in the anchors yourself when they hold a series title or a nickname.
 - `replaces`, set when the marketplace already holds a palette of that name, which `make` writes over: when you did not make it in this task, pick another name or ask the user.
 
-`notes` carries what ttheme noticed on the way (a base scheme list it could not fetch, a character the list of works holds under another work than `--work`), and `works` the work records `make` adds to the marketplace's `works/`, each with the `characters` it records there. `changed` says a file would differ from what is there, and `written` that it was written.
+`notes` carries what ttheme noticed on the way (a character the list of works holds under another work than `--work`), and `works` the work records `make` adds to the marketplace's `works/`, each with the `characters` it records there. `changed` says a file would differ from what is there, and `written` that it was written.
 
 Then run the same command without `--dry-run` to write the palettes into the user's local marketplace (`--in <marketplace>` when they have several) and install them. Exit 2 means they were already there unchanged.
 
@@ -123,7 +123,7 @@ Tell the user, per palette, in their language:
 - the work and character it is of, and whether you added them to the marketplace's `works/`;
 - which picture you measured;
 - each anchor: the part, the measured color, the final color and ΔE, and why that part (an official color, chromatic hair, or consensus with its share and post count);
-- the base scheme, the colors the role fixer turned and why, and any contrast check it still fails;
+- the colors a contrast check moved and which check, and any check it still fails;
 - anything you were unsure of.
 
 Then, once: `ttheme edit <full name>` tunes it by hand, `ttheme` opens Preview, whose palette panel finds background pictures (`f`), and `ttheme share` shares it as a link or a GitHub marketplace — run `share` only when the user asks.

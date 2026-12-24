@@ -2,7 +2,6 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { type Anchors, type Problem, readAnchors } from '../core/anchors.ts'
-import { bestBase, parseScheme, type Ranked, ROLE_BASE, roleBase } from '../core/base.ts'
 import { agentFor, MAX_PIXELS, unsigned } from '../core/booru-terms.ts'
 import { LENDER } from '../core/booru.ts'
 import { messageOf } from '../core/caught.ts'
@@ -17,14 +16,15 @@ import {
   WORKS_DIR,
   workToml,
 } from '../core/commons.ts'
+import { compose, lookalikes } from '../core/compose.ts'
 import { hairOf, readRelated, type Tagged, type Verdict, verdictOf, worn } from '../core/consensus.ts'
 import { check } from '../core/contrast.ts'
+import { type Departure, departures } from '../core/departures.ts'
 import { paletteToml } from '../core/draft.ts'
+import type { Move } from '../core/fix.ts'
 import { type Crop, cropProblem, type Flat, flatsOf } from '../core/flats.ts'
-import { type Anchored, type Departure, departures, lookalikes } from '../core/harmonize.ts'
-import { hctOf } from '../core/hct.ts'
 import { colorsOfTheme } from '../core/manifest.ts'
-import { mirrored, withSlot } from '../core/mirror.ts'
+import { mirrored } from '../core/mirror.ts'
 import { slugOfTag } from '../core/names.ts'
 import { need } from '../core/need.ts'
 import { decodeImage, encodeRgba, resample, type Rgba } from '../core/png.ts'
@@ -36,18 +36,17 @@ import {
   MARKETPLACE_FILE,
   marketplaceId,
   OFFICIAL,
-  type Shade,
   slugOf,
   tailFor,
   textProblem,
   workIdOf,
 } from '../core/theme.ts'
+import { type Look, lookOf } from '../core/tone.ts'
 import {
   actionsAre,
   anchorsFile,
   anchorsNotJson,
   anchorsProblems,
-  baseUnavailable,
   bucketsLine,
   builtinNeedsWork,
   cannotMake,
@@ -69,14 +68,13 @@ import {
   lookalikeLine,
   madeHeader,
   medianLine,
+  movedLine,
   namePicture,
   namesAWork,
   nameTag,
   needsUserId,
   newWork,
   nextLine,
-  noBaseScheme,
-  noBaseSchemes,
   noTags,
   notAnAction,
   noteLine,
@@ -102,7 +100,6 @@ import {
   tagsHeader,
   tagsRow,
   titleFromAninames,
-  turnedLine,
   userIdAt,
   verdictAchromatic,
   verdictEyes,
@@ -119,8 +116,7 @@ import { reach, readMarketplaces } from '../store/available.ts'
 import { writeAtomic } from '../store/edits.ts'
 import { localMarketplaces, ownIn, readMarketplaceDir, setsDir, warning, worksDir, writeOwnIn } from '../store/local.ts'
 import { liveSource, nameIndex } from '../store/names.ts'
-import { type CacheHome, cacheHome, type Homes, homesOf } from '../store/paths.ts'
-import { corpusOf, fetchCorpus, readCorpus } from '../store/schemes.ts'
+import { cacheHome, homesOf } from '../store/paths.ts'
 import { readMarketplaceInfo } from '../store/sources.ts'
 import { normalize } from '../tui/find/attach.ts'
 import { emit, EXIT, InputError } from './answer.ts'
@@ -170,9 +166,8 @@ interface Made {
   source?: string
   nativeNames?: string[]
   colors: Colors
-  base: string
   signature: Departure[]
-  turned: { slot: string; rule: string; from: Hex; to: Hex }[]
+  moved: Move[]
   lookalikes: string[]
   gate: string[]
   text: string
@@ -321,7 +316,7 @@ async function measure(ref: string | undefined, flags: PaletteFlags): Promise<nu
       ...f,
       share: round(count / Math.max(1, counted.opaque), 3),
       hue: round(f.hue),
-      chroma: round(f.chroma),
+      chroma: round(f.chroma, 3),
       tone: round(f.tone),
     })),
     median: counted.median,
@@ -333,10 +328,10 @@ async function measure(ref: string | undefined, flags: PaletteFlags): Promise<nu
   return EXIT.done
 }
 
-function hctText(h: { hue: number; chroma: number; tone: number }): string {
-  const n = (v: number, w: number) => String(Math.round(v)).padStart(w)
+function lookText({ hue, chroma, tone }: Look): string {
+  const n = (v: number) => String(Math.round(v)).padStart(3)
 
-  return `H ${n(h.hue, 3)}  C ${n(h.chroma, 3)}  T ${n(h.tone, 3)}`
+  return `H ${n(hue)}  C ${chroma.toFixed(3)}  T ${n(tone)}`
 }
 
 function measuredLines(m: Measured): string[] {
@@ -350,9 +345,9 @@ function measuredLines(m: Measured): string[] {
     opaqueLine(m.opaque, m.pixels),
     m.quant ? bucketsLine(m.distinct, m.quant) : exactLine(m.distinct),
     '',
-    ...m.flats.map((f) => flatLine(f.hex, pct(f.share), hctText(f), f.shadowOf, f.lit)),
+    ...m.flats.map((f) => flatLine(f.hex, pct(f.share), lookText(f), f.shadowOf, f.lit)),
     '',
-    medianLine(m.median, hctText(hctOf(m.median))),
+    medianLine(m.median, lookText(lookOf(m.median))),
   ]
 }
 
@@ -520,65 +515,6 @@ function taggedIn(works: readonly Work[], tag: string): string | undefined {
   return undefined
 }
 
-function anchoredOf(anchors: Anchors): Anchored {
-  return {
-    name: anchors.name,
-    anchorSlots: anchors.slots.map(([slot]) => slot),
-    ...anchors.slots.reduce((shade, [slot, anchor]) => withSlot(shade, slot, anchor.hex), roleBase()),
-  }
-}
-
-function baseFor(
-  anchors: Anchors,
-  schemes: readonly (readonly [string, Shade | undefined])[],
-): { ranked: Ranked; problems: Problem[] } | { ranked: undefined; problems: Problem[] } {
-  const choice = bestBase(anchoredOf(anchors), schemes)
-
-  if (choice.best !== undefined) return { ranked: choice.best, problems: [] }
-
-  const { dropped } = choice
-  const harmonizer = [...dropped.values()].find((reason) => reason.startsWith('harmonizer: '))
-
-  if (harmonizer) {
-    return {
-      ranked: undefined,
-      problems: [{ path: `${anchors.name}.slots`, problem: harmonizer.replace(/^harmonizer: [^:]+: /, '') }],
-    }
-  }
-
-  const gate = [...dropped.values()].find((reason) => reason.startsWith('gate: '))
-
-  return {
-    ranked: undefined,
-    problems: [
-      {
-        path: `${anchors.name}.slots`,
-        problem: noBaseScheme(gate ? gate.slice(6).split('; ')[0] : undefined),
-      },
-    ],
-  }
-}
-
-async function heldCorpus(cacheHome: CacheHome): Promise<[string, string][]> {
-  return corpusOf(readCorpus(cacheHome)) ?? (await fetchCorpus(cacheHome))
-}
-
-async function corpus(homes: Homes, notes: string[]): Promise<(readonly [string, Shade | undefined])[]> {
-  try {
-    const held = await heldCorpus(homes.cacheHome)
-
-    if (held.length > 0) {
-      return [...held.map(([name, text]) => [name, parseScheme(text)] as const), [ROLE_BASE, roleBase()] as const]
-    }
-  } catch (error) {
-    notes.push(baseUnavailable(messageOf(error)))
-  }
-
-  notes.push(noBaseSchemes())
-
-  return [[ROLE_BASE, roleBase()]]
-}
-
 function workProblems(flags: PaletteFlags): Problem[] {
   const problems: Problem[] = []
   const work = flags.work
@@ -672,19 +608,13 @@ async function make(only: string | undefined, flags: PaletteFlags): Promise<numb
   const held = (id: string) => workOf(target?.builtin ? commons.works : (target?.proposals ?? []), id)
   const owned = target ? ownIn(target.dir) : undefined
   const notes: string[] = []
-  const schemes = await corpus(homesOf(), notes)
   const made: Made[] = []
   const failed: Problem[] = []
   const records = new Map<string, { work: Work; characters: string[] }>()
   const outside: Outside[] = []
 
   for (const anchors of chosen) {
-    const { ranked, problems: why } = baseFor(anchors, schemes)
-
-    if (!ranked) {
-      failed.push(...why)
-      continue
-    }
+    const { shade, moves } = compose(anchors.name, new Map(anchors.slots.map(([slot, { hex }]) => [slot, hex])))
 
     const booru = anchors.booru
     const tagged = booru ? taggedIn(known, booru) : undefined
@@ -734,7 +664,7 @@ async function make(only: string | undefined, flags: PaletteFlags): Promise<numb
       records.set(id, { work: added, characters: [...(was?.characters ?? []), character] })
     }
 
-    const other = target?.builtin ? colorsOfTheme(mirrored({ ...ranked.shade, name: anchors.name }).shade) : undefined
+    const other = target?.builtin ? colorsOfTheme(mirrored({ ...shade, name: anchors.name }).shade) : undefined
 
     const name = target ? fullName(target.id, anchors.name, subject) : anchors.name
     const slots = anchors.slots.map(([slot]) => slot)
@@ -742,13 +672,12 @@ async function make(only: string | undefined, flags: PaletteFlags): Promise<numb
     const text = paletteToml({
       name,
       ...(subject ? { subject } : {}),
-      ...colorsOfTheme(ranked.shade),
+      ...colorsOfTheme(shade),
       ...(other ? { other } : {}),
     })
 
     const own = owned?.get(tailFor(anchors.name, subject))
     const file = target ? (own?.path ?? join(setsDir(target.dir), `${setNameOf(subject)}.toml`)) : ''
-    const theme = { ...ranked.shade, name: anchors.name }
 
     made.push({
       name,
@@ -759,20 +688,15 @@ async function make(only: string | undefined, flags: PaletteFlags): Promise<numb
       replaces: own !== undefined,
       ...(anchors.source ? { source: anchors.source } : {}),
       ...(nativeNames ? { nativeNames } : {}),
-      colors: colorsOfTheme(ranked.shade),
-      base: ranked.name,
-      signature: departures(
-        Object.fromEntries(anchors.slots.map(([slot, a]) => [slot, [a.part, a.hex] as const])),
-        slots,
-        ranked.shade,
-      ).map((d) => ({
+      colors: colorsOfTheme(shade),
+      signature: departures(anchors.slots, shade).map((d) => ({
         ...d,
         delta: round(d.delta, 1),
         ...(d.shift === undefined ? {} : { shift: round(d.shift, 1) }),
       })),
-      turned: ranked.moves,
-      lookalikes: lookalikes(slots, ranked.shade).map(([a, b]) => `${a}/${b}`),
-      gate: check(theme).map((v) => `${v.rule} — ${v.detail}`),
+      moved: moves,
+      lookalikes: lookalikes(slots, shade).map(([a, b]) => `${a}/${b}`),
+      gate: check({ ...shade, name: anchors.name }).map((v) => `${v.rule} — ${v.detail}`),
       text,
     })
   }
@@ -846,11 +770,11 @@ function madeLines(
     const part = Math.max(0, ...m.signature.map((d) => d.part.length))
 
     return [
-      madeHeader(m.name, m.subject, m.base),
+      madeHeader(m.name, m.subject),
       ...m.signature.map((d) =>
         signatureLine(d.slot.padEnd(10), d.part.padEnd(part), d.measured, d.final, d.delta.toFixed(1), d.far, d.turned),
       ),
-      ...m.turned.map((t) => turnedLine(t.slot, t.from, t.to, t.rule)),
+      ...m.moved.map(({ slot, from, to, rule }) => movedLine(slot, from, to, rule)),
       ...m.lookalikes.map(lookalikeLine),
       ...(m.gate.length > 0 ? m.gate.map(contrastLine) : [contrastClean()]),
       ...(m.replaces ? [replacesLine()] : []),

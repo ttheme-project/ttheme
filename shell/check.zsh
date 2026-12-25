@@ -1454,6 +1454,22 @@ __tt_fresh
   __tt_os_put_back
   (( applied == 1 )) || { print -u2 "a switch of the Mac's appearance outside system left a painted Tecolot tab on Tecolot's theme: applied $applied"; exit 1 }
 ) || exit 1
+(
+  source $TTHEME_CODE/adapters/tecolot.zsh
+  held=$TTHEME_PALETTE[ttheme-project@ttheme/evangelion/ayanami-rei]
+  __tt_out() { : }
+  __tt_ask() {
+    local -a p=(${=held})
+    local i
+    REPLY=$'\e]11;rgb:'${p[1][2,3]}/${p[1][4,5]}/${p[1][6,7]}$'\e\\'
+    for i in {0..15}; do REPLY+=$'\e]4;'$i';rgb:'${p[i+5][2,3]}/${p[i+5][4,5]}/${p[i+5][6,7]}$'\e\\'; done
+  }
+  TTHEME_TMUX=0 TTHEME_STARTUP=ttheme-project@ttheme/vocaloid/hatsune-miku TTHEME_SPEC= TTHEME_TECOLOT_OWNED=1
+  __tt_takes_default && { print -u2 "a Tecolot tab on the palette Tecolot started with was taken for one on a newer default"; exit 1 }
+  [[ $TTHEME_SPEC == "$held" ]] || { print -u2 "a Tecolot tab ttheme off gave its own colors still believed it wore none once a new default brought back the palette Tecolot started with, so the next ttheme off passes it over: ${TTHEME_SPEC:-none}"; exit 1 }
+  held=$TTHEME_PALETTE[ttheme-project@ttheme/vocaloid/hatsune-miku] TTHEME_SPEC=
+  __tt_takes_default || { print -u2 "a Tecolot tab on the new default was not taken for one"; exit 1 }
+) || exit 1
 adapter=$TTHEME_ADAPTER
 TTHEME_ITERM_SHOWN=default TTHEME_STARTUP=ttheme-project@ttheme/vocaloid/hatsune-miku
 source $TTHEME_CODE/adapters/iterm2.zsh

@@ -181,7 +181,7 @@ jobs:
         run: |
           set +e
           for run in 1 2 3; do
-            mise run parity $SHARD --balance ~/times/parity.tsv > "$RUNNER_TEMP/parity-$run.log" 2>&1
+            mise run --force parity $SHARD --balance ~/times/parity.tsv > "$RUNNER_TEMP/parity-$run.log" 2>&1
           done
           bun tests/parity/again.ts "$TTHEME_PARITY_AGAIN" 3 2>&1 | tee "$RUNNER_TEMP/flakes.log"
           echo "code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"

@@ -1,6 +1,7 @@
 export XDG_CONFIG_HOME=$(mktemp -d)
 export XDG_DATA_HOME=$XDG_CONFIG_HOME/data
-trap "rm -rf $XDG_CONFIG_HOME" EXIT
+typeset -a aside=()
+trap "kill \$aside 2>/dev/null; rm -rf $XDG_CONFIG_HOME" EXIT
 export HOME=$XDG_CONFIG_HOME/home TTHEME_KEYS=text
 mkdir -p $HOME
 unset TERM_PROGRAM GHOSTTY_RESOURCES_DIR KITTY_WINDOW_ID WEZTERM_PANE ALACRITTY_WINDOW_ID KONSOLE_VERSION ITERM_SESSION_ID WT_SESSION WARP_TERMINAL_SESSION_UUID XDG_STATE_HOME XDG_CACHE_HOME
@@ -972,7 +973,8 @@ TTHEME_STARTUP=
   TTHEME_AUTO_UPDATE=off hub
   CI=true hub
   (( spawned == 6 )) || { print -u2 "the hub checked with updates off or on CI: spawned=$spawned"; exit 1 }
-) || exit 1
+) &
+aside+=($!)
 (
   zmodload -F zsh/datetime p:EPOCHSECONDS b:strftime
   zmodload -F zsh/files b:zf_rm
@@ -986,6 +988,7 @@ TTHEME_STARTUP=
   __tt_cli() { print -r -- "$*" >> $ran; return ${failing:-0} }
   __tt_reload() { : }
   __tt_wake() { : }
+  kill() { : }
   ( zsystem flock -t 0 $TTHEME_STATE_DIR/mode.lock; sleep 1.5 ) &
   sleep 0.4
   __tt_remode
@@ -1020,7 +1023,8 @@ TTHEME_STARTUP=
   __tt_appeared
   sleep 0.3
   [[ ! -e $ran ]] || { print -u2 "a prompt started a remode again for an appearance it had already read"; exit 1 }
-) || exit 1
+) &
+aside+=($!)
 (
   unset CI
   zmodload -F zsh/datetime p:EPOCHSECONDS
@@ -2562,4 +2566,6 @@ __tt_hook
 snap
 [[ ${(F)reply} == ${(F)first} ]] || { print -u2 "the layer loaded again over itself differs from the one first loaded:"; print -u2 -l -- ${${reply:|first}[1,8]}; exit 1 }
 EOF
+for pid in $aside; do wait $pid || exit 1; done
+aside=()
 print "shell layer ok — ${#TTHEME_PALETTE} palettes, adapter=$adapter"

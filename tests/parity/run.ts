@@ -419,9 +419,9 @@ function report(fresh: Table, old: Table): boolean {
     counts.set(`${term}\t${label}`, (counts.get(`${term}\t${label}`) ?? 0) + 1)
   }
 
-  for (const id of fresh.keys()) {
+  for (const id of new Set([...fresh.keys(), ...old.keys()])) {
     const journey = id.split('.')[0] ?? ''
-    const spec = specOf(fresh, id)
+    const spec = fresh.has(id) ? specOf(fresh, id) : 'gone'
     const known = old.get(id)
 
     if (known !== undefined && specOf(old, id) !== spec) {
@@ -430,6 +430,10 @@ function report(fresh: Table, old: Table): boolean {
       for (const term of terms) {
         worse(`${journey} ${term}`, 'changed')
       }
+    }
+
+    if (!fresh.has(id)) {
+      continue
     }
 
     for (const term of terms) {

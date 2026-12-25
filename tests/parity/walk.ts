@@ -3,6 +3,7 @@ import { availableParallelism } from 'node:os'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import type { Mode } from '../../src/core/mode.ts'
+import { slugOf } from '../../src/core/theme.ts'
 import { pending } from '../../src/tui/pending.ts'
 import { explained, type Facts, readGaps } from './facts.ts'
 import { build, type Fixture, PALETTES, PICTURED, reap, restore, shims, workDir } from './home.ts'
@@ -37,7 +38,7 @@ if (unknown !== undefined) {
 
 const RESET = "print -n '\\e]112\\e\\\\\\e]111\\e\\\\'"
 const LETTERS = 'konatakitamikurei'
-const SLUGS = PALETTES.map((name) => name.split('/')[1] ?? name)
+const SLUGS = PALETTES.map(slugOf)
 const ANOTHER = 'souryuu-asuka-langley'
 
 type Step =

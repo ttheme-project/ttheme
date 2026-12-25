@@ -24,6 +24,7 @@ Plus an `init` that ends on where to make a palette of your own, and contrast ch
 
 - **Preview and the palette editor:** A palette whose cursor is hard to see on its background no longer says it passes every contrast check, and `f` in the editor lifts that cursor.
 - **Browse:** A search that finds nothing starts on the first thing you can do, not on a line where `enter` does nothing.
+- **Tecolot:** After you pick a new default with ttheme off, the next `ttheme off` gives every open tab its own colors back.
 
 #### All changes
 
@@ -33,6 +34,7 @@ Plus an `init` that ends on where to make a palette of your own, and contrast ch
 - When nothing matches what you typed in Preview or Browse, the search that opens starts on **Request a character**, one step from **Make one**. Before, the cursor stayed on the line that says nothing was found, where `enter` did nothing
 - Preview and the palette editor count the cursor among the contrast checks. A palette whose cursor is hard to see on its background said it passes every one of them, and `f` in the editor lifts that cursor now
 - The light side ttheme makes for a dark palette, and the dark side for a light one, keeps closer to the palette's own hues. The pale background of a blue or a purple character no longer leans pink, and a golden one's is cream. The built-in palettes get theirs from their marketplace, and one you installed keeps its colors until you take its update, `⇡` in Browse
+- In Tecolot, `ttheme off` reaches every open tab again after `ttheme default` picked another palette while ttheme was off. Before, a tab from then went back to the palette Tecolot started with, ttheme took it for one without a palette, and an `off` typed in another tab passed it over
 
 ## 1.2.141
 

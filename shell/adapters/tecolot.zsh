@@ -7,7 +7,7 @@ __tt_keepable() { __tt_tecolot_wired }
 __tt_os_followable() { [[ -n $TECOLOT_RESOURCES_DIR ]] }
 
 __tt_takes_default() {
-  local REPLY ask=""
+  local REPLY ask=$'\e]11;?\e\\'
   local -a p=(${(L)=TTHEME_PALETTE[$TTHEME_STARTUP]})
   local -A got
   local -i i
@@ -20,7 +20,11 @@ __tt_takes_default() {
   __tt_ask $ask || return 1
   __tt_colors "$REPLY"
   for i in {0..15}; do
-    [[ ${got[4;$i]} == $p[i+5] ]] || return 1
+    [[ ${got[4;$i]} == $p[i+5] ]] && continue
+    [[ -z $TTHEME_SPEC ]] || return 1
+    (( TTHEME_PALETTES_IN )) || __tt_palettes
+    __tt_wearing "$got[11]" && TTHEME_SPEC=$REPLY
+    return 1
   done
 }
 

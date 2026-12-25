@@ -414,8 +414,8 @@ depends = ["build", "bin:build", "install"]
 
 [tasks."ci:all"]
 hide = true
-depends = ["ci:checks", "test", "ci:shells", "shell:latency"]
+depends = ["commits", "bin:check", "site:check", "test", "ci:shells", "shell:latency"]
 
 [tasks.ci]
-description = "everything the ci workflow runs but the parity walk, which the merge queue spreads over eight runners: ci:build, then ci:all on past a failure, skipping each task whose sources are unchanged since it passed and printing one line for each task that passes and all of one that fails, its whole output kept for `mise tasks log <task>` — and, once it passes, marks the tree it checked, which `mise run release` then does not check again"
+description = "everything the ci workflow runs but the parity walk, which the merge queue spreads over eight runners: check, lint and fmt, then ci:build, then ci:all on past a failure, skipping each task whose sources are unchanged since it passed and printing one line for each task that passes and all of one that fails, its whole output kept for `mise tasks log <task>` — and, once it passes, marks the tree it checked, which `mise run release` then does not check again"
 run = "zsh tests/checked.zsh ci"

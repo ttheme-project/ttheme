@@ -1,5 +1,5 @@
 name: times
-description: Starts fetching, behind the steps that follow, the times main recorded nearest behind this commit into ~/times/ — parity.tsv for the parity walks, tests.tsv for the unit test files — for the shards to balance on; the times wait step waits for it. They come from the times artifact of the push run of the newest first-parent ancestor of HEAD whose push run left one before HEAD was made, which a change to the site alone does not, so every shard of a run picks the same. Fetching fails when the artifact it picked will not download, so no two shards of a run split the work differently.
+description: Starts fetching, behind the steps that follow, the times main's parity walks took nearest behind this commit into ~/times/parity.tsv, for the shards to balance on; the times wait step waits for it. They come from the times artifact of the push run of the newest first-parent ancestor of HEAD whose push run left one before HEAD was made, which a change to the site alone does not, so every shard of a run picks the same. Fetching fails when the artifact it picked will not download, so no two shards of a run split the work differently.
 runs:
   using: composite
   steps:

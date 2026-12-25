@@ -51,31 +51,29 @@ const jobsOf = (name: string) => {
   return (YAML.parse(readFileSync(file, 'utf8')) as { jobs: Record<string, Job> }).jobs
 }
 
-const shardsOf = (kind: string) => Object.values(jobsOf('ci.yml')).filter((job) => job.name?.startsWith(`${kind} (`))
+const parityJobs = () => Object.values(jobsOf('ci.yml')).filter((job) => job.name?.startsWith('parity ('))
 const upTo = (count: number) => Array.from({ length: count }, (_, i) => i + 1)
 
-for (const kind of ['parity', 'tests']) {
-  test(`the ci workflow's ${kind} jobs are shards 1 to N, each once`, () => {
-    const jobs = shardsOf(kind)
-    const count = jobs.length
-    assert.ok(count > 1)
-    assert.deepEqual(
-      jobs.map((job) => job.name),
-      upTo(count).map((shard) => `${kind} (${shard}/${count})`),
-    )
-    assert.deepEqual(
-      jobs.map((job) => job.env?.SHARD),
-      upTo(count),
-    )
+test("the ci workflow's parity jobs are shards 1 to N, each once", () => {
+  const jobs = parityJobs()
+  const count = jobs.length
+  assert.ok(count > 1)
+  assert.deepEqual(
+    jobs.map((job) => job.name),
+    upTo(count).map((shard) => `parity (${shard}/${count})`),
+  )
+  assert.deepEqual(
+    jobs.map((job) => job.env?.SHARD),
+    upTo(count),
+  )
 
-    for (const job of jobs) {
-      assert.ok(
-        job.steps.some((step) => step.run?.includes(`"$SHARD/${count}"`)),
-        `${job.name} runs no share of ${count}`,
-      )
-    }
-  })
-}
+  for (const job of jobs) {
+    assert.ok(
+      job.steps.some((step) => step.run?.includes(`"$SHARD/${count}"`)),
+      `${job.name} runs no share of ${count}`,
+    )
+  }
+})
 
 test('every job of the ci workflow a pull request waits on runs under the same condition', () => {
   const { seed, 'seed-queue': seedQueue, ...jobs } = jobsOf('ci.yml')
@@ -85,7 +83,7 @@ test('every job of the ci workflow a pull request waits on runs under the same c
 
 test("the nightly walks parity again in the ci workflow's shards", () => {
   const { flakes } = jobsOf('nightly.yml')
-  const parity = shardsOf('parity')
+  const parity = parityJobs()
   assert.deepEqual(flakes?.strategy?.matrix.shard, upTo(parity.length))
   const slots = /--slots \d+/.exec(String(flakes.env?.SHARD))?.[0]
   assert.ok(slots && parity[0]?.steps.some((step) => step.run?.includes(slots)))

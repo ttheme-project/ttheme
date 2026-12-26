@@ -6277,9 +6277,16 @@ work-opening {
 }
 
 .workspace {
+  --workspace-side: calc(var(--spacing) * 5 + var(--rail));
+  --workspace-details: calc(var(--spacing) * 80);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
+}
+
+palette-builder.workspace {
+  --workspace-side: calc(var(--spacing) * 64);
+  --workspace-details: calc(var(--spacing) * 68);
 }
 
 @media not all and (min-width: 900px) and (min-height: 600px) {
@@ -6377,7 +6384,7 @@ work-opening {
     position: relative;
     flex: 1;
     min-height: 0;
-    grid-template-columns: calc(var(--spacing) * 5 + var(--rail) + 1px) minmax(0, 1fr);
+    grid-template-columns: calc(var(--workspace-side) + 1px) minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas: 'side bar' 'side stage';
     align-content: stretch;
@@ -6393,7 +6400,7 @@ work-opening {
     content: '';
     position: absolute;
     inset-block: var(--lines-top) 0;
-    left: calc(var(--spacing) * 5 + var(--rail));
+    left: var(--workspace-side);
     border-left: 1px solid var(--border);
     pointer-events: none;
   }
@@ -6401,7 +6408,7 @@ work-opening {
 
 @variant beside {
   .workspace {
-    grid-template-columns: calc(var(--spacing) * 5 + var(--rail) + 1px) minmax(0, 1fr) calc(var(--spacing) * 80);
+    grid-template-columns: calc(var(--workspace-side) + 1px) minmax(0, 1fr) var(--workspace-details);
     grid-template-areas: 'side bar details' 'side stage details';
   }
 
@@ -6413,7 +6420,7 @@ work-opening {
     content: '';
     position: absolute;
     inset-block: var(--lines-top) 0;
-    right: calc(var(--spacing) * 80 - 1px);
+    right: calc(var(--workspace-details) - 1px);
     border-left: 1px solid var(--border);
     pointer-events: none;
   }

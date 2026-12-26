@@ -1,10 +1,12 @@
 import { DraftEntries, DraftRoom } from '@/components/builder-drafts'
 import { FilePanel, LinkPanel, MarketSteps } from '@/components/builder-export'
+import { TomlFoot, TomlHead, TomlProblem, TomlRow } from '@/components/builder-file'
 import {
   BaseRow,
   ChangedLabel,
   Checks,
   ContrastHead,
+  ContrastSummary,
   FileNote,
   GateChecks,
   GateSummary,
@@ -26,8 +28,7 @@ import { PictureColors } from '@/components/builder-picture'
 import { StartEntries } from '@/components/builder-start'
 import { PaneBody } from '@/components/mock-window'
 import { PaletteMark } from '@/components/palette-mark'
-import { Verdict } from '@/components/slot-list'
-import { CheckRow, ColorCell, ColorRow, passText } from '@/components/workspace-details'
+import { CheckRow } from '@/components/workspace-details'
 import {
   askedDraft,
   type BuilderData,
@@ -89,6 +90,7 @@ import {
   type StartGroup,
   type StartList,
   statusOf,
+  tomlViewOf,
 } from '@/lib/builder-view'
 import { DRAFT_KEY, STORE } from '@/lib/drafts'
 import type { Mode } from '@/lib/mode'
@@ -234,6 +236,7 @@ class PaletteBuilder extends HTMLElement {
   #format: SlotFormat = 'hex'
   #rows: RowFormat = 'hex'
   #picker: Picking | null = null
+  #from = ''
   #only = false
   #history: Snapshot[] = []
   #future: Snapshot[] = []
@@ -510,6 +513,7 @@ class PaletteBuilder extends HTMLElement {
     const search = this.querySelector<HTMLElement>('[data-drafts-search]')
 
     if (search) search.hidden = drafts.length === 0
+    this.#renderFile()
   }
 
   #deleteDraft(id: string) {
@@ -617,35 +621,17 @@ class PaletteBuilder extends HTMLElement {
         ),
       )
       .set('[data-gate-checks]', (target) => this.#morph(target, html(<GateChecks gate={gate} names={names} />)))
-      .set('[data-detail-base]', (target) =>
-        this.#morphRows(
-          target,
-          list
-            .slice(0, 4)
-            .map((hex, slot) => html(<ColorRow slot={slot} hex={hex} miss={missed.has(slot)} action="edit" />)),
-        ),
-      )
-      .set('[data-detail-ansi]', (target) =>
-        this.#morphRows(
-          target,
-          list
-            .slice(4)
-            .map((hex, at) => html(<ColorCell slot={at + 4} hex={hex} miss={missed.has(at + 4)} action="edit" />)),
-        ),
-      )
       .set('[data-detail-checks]', (target) =>
         this.#morphRows(
           target,
           gate.lines.map((line) => html(<CheckRow line={line} />)),
         ),
       )
-      .set('[data-detail-pass]', (target) => {
-        target.textContent = passText(gate.lines)
-      })
     const empty = this.querySelector<HTMLElement>('[data-rows-empty]')
 
     if (empty) empty.toggleAttribute('hidden', !(this.#only && rows.empty))
     this.#morph(this.querySelector('[data-gate-summary]'), html(<GateSummary gate={gate} />))
+    this.#morph(this.querySelector('[data-contrast-summary]'), html(<ContrastSummary gate={gate} />))
     const made = madeMode(edit)
     const editing = modeOfView(edit, this.#view)
 
@@ -661,8 +647,27 @@ class PaletteBuilder extends HTMLElement {
     this.#renderAbout()
     this.#renderStatus()
     this.#renderExport()
+    this.#renderFile()
     this.#renderShared()
     this.#inspector.redraw()
+  }
+
+  #renderFile() {
+    const open = this.#picker ? { slot: this.#picker.slot, mode: modeOfView(this.#state, this.#view) } : null
+    const view = tomlViewOf(this.#state, this.#drafts, open)
+
+    this.#unseen
+      .set('[data-toml-head]', (target) => this.#morph(target, html(<TomlHead view={view} />)))
+      .set('[data-toml]', (target) =>
+        this.#morphRows(
+          target,
+          view.problem
+            ? [html(<TomlProblem text={view.problem} />)]
+            : view.lines.map((line, at) => html(<TomlRow line={line} number={at + 1} />)),
+        ),
+      )
+      .set('[data-toml-foot]', (target) => this.#morph(target, html(<TomlFoot view={view} />)))
+    this.#show()
   }
 
   #renderShared() {
@@ -794,12 +799,6 @@ class PaletteBuilder extends HTMLElement {
       if (input && document.activeElement !== input && Number(input.value) !== row.value)
         input.value = String(row.value)
     }
-
-    const gate = gateOf(this.#state.made)
-    this.#morph(this.querySelector('[data-seed-verdict]'), html(<Verdict ok={gate.passed === gate.lines.length} />))
-    const passed = this.querySelector('[data-seed-gate]')
-
-    if (passed) passed.textContent = `${gate.passed} / ${gate.lines.length} pass`
   }
 
   #renderPicks(picks: Picks) {
@@ -961,7 +960,19 @@ class PaletteBuilder extends HTMLElement {
 
     this.#render()
 
-    if (refocus) this.querySelector<HTMLElement>(`[data-slot-open="${picker.slot}"]`)?.focus()
+    if (refocus) this.#refocus(picker.slot)
+  }
+
+  #refocus(slot: number) {
+    const opener = `[data-slot-open="${slot}"]`
+
+    for (const selector of [opener + this.#from, opener]) {
+      for (const button of this.querySelectorAll<HTMLElement>(selector)) {
+        button.focus()
+
+        if (document.activeElement === button) return
+      }
+    }
   }
 
   #tail() {
@@ -1593,6 +1604,7 @@ class PaletteBuilder extends HTMLElement {
     this.#renderAbout()
     this.#renderStatus()
     this.#renderExport()
+    this.#renderFile()
     this.#renderShared()
     this.#save()
   }
@@ -1626,7 +1638,13 @@ class PaletteBuilder extends HTMLElement {
         this.#select('colors')
       }
 
-      if (picker?.slot === slot && !opener.closest('[data-inspector]')) return this.#close(true)
+      const mode = opener.dataset.tomlMode as Mode | undefined
+      const turned = mode !== undefined && mode !== modeOfView(this.#state, this.#view)
+
+      if (turned) this.#setView(mode)
+      this.#from = mode ? `[data-toml-mode="${mode}"]` : ''
+
+      if (!turned && picker?.slot === slot && !opener.closest('[data-inspector]')) return this.#close(true)
 
       return this.#openSlot(slot)
     }
@@ -1715,6 +1733,7 @@ class PaletteBuilder extends HTMLElement {
       this.#edit = { ...this.#state, meta: value ? { ...rest, subject: value } : rest, at: Date.now() }
       this.#renderAbout()
       this.#renderExport()
+      this.#renderFile()
       this.#renderShared()
       this.#save()
 

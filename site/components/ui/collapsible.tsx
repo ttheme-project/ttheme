@@ -9,6 +9,7 @@ const triggerVariants = cva('cursor-pointer list-none [&::-webkit-details-marker
   variants: {
     look: {
       plain: '',
+      bar: 'flex h-11 items-center gap-2 px-4 text-xs outline-none hover:bg-muted focus-visible:inset-ring-2 focus-visible:inset-ring-ring',
       round:
         'grid size-11 place-items-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring group-data-open/collapsible:bg-secondary group-data-open/collapsible:text-foreground',
     },

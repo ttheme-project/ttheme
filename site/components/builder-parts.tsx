@@ -2,6 +2,7 @@ import {
   Blend,
   Check,
   ChevronDown,
+  ChevronUp,
   Copy,
   Download,
   FileCode,
@@ -21,11 +22,13 @@ import {
 } from 'lucide'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { DialogTrigger } from '@/components/ui/dialog'
 import { Empty, EmptyFace } from '@/components/ui/empty'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverTrigger } from '@/components/ui/popover'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Slider } from '@/components/ui/slider'
 import { TabsPanel } from '@/components/ui/tabs'
 import { Toggle } from '@/components/ui/toggle'
@@ -58,6 +61,7 @@ import { PhraseText } from './phrase'
 import { PictureList } from './picture-list'
 import { GateRows, Group, Swatch, Verdict } from './slot-list'
 import { MODE_CELL } from './window-mode'
+import { DetailChecks, passText } from './workspace-details'
 import { GateButton, TitleFacts, TitleLine, WorkspaceBar, WorkspaceTitle } from './workspace-shell'
 
 const at = (value: number) => `${(value * 100).toFixed(2)}%`
@@ -172,7 +176,7 @@ export function BuilderBar({
               </Button>
             )}
           />
-          <span data-draft data-gate-summary class="flex flex-none beside:hidden">
+          <span data-draft data-gate-summary class="flex flex-none app:hidden">
             <GateSummary gate={gate} />
           </span>
         </TitleFacts>
@@ -244,7 +248,7 @@ function SeedFields({ seeds }: { seeds: SeedRow[] }) {
   return (
     <>
       {seeds.map((seed) => (
-        <label class="grid gap-1.5 text-sm">
+        <label class="grid gap-1 text-sm">
           <span class="flex items-center justify-between gap-3">
             <span class="text-soft-foreground" safe>
               {seed.label}
@@ -278,38 +282,18 @@ export function SeedStrip({ list }: { list: string[] }) {
   )
 }
 
-export function SeedsPanel({
-  seeds,
-  list,
-  gate,
-  open,
-}: {
-  seeds: SeedRow[]
-  list: string[]
-  gate: Gate
-  open: boolean
-}) {
+export function SeedsPanel({ seeds, list, open }: { seeds: SeedRow[]; list: string[]; open: boolean }) {
   return (
-    <section data-panel-body="seeds" hidden={!open} class="grid content-start gap-4 pb-6">
-      <div
-        data-start-part="seeds"
-        class="flex h-13 items-center gap-2 border-b border-border px-pane text-sm font-semibold beside:hidden"
-      >
-        <span data-seed-verdict class="contents">
-          <Verdict ok={gate.passed === gate.lines.length} />
-        </span>
-        <span data-seed-gate safe>{`${gate.passed} / ${gate.lines.length} pass`}</span>
-        <span class="font-medium text-muted-foreground">at every seed</span>
-      </div>
-      <div data-start-part="seeds" data-seed-fields class="grid gap-4 px-pane beside:pt-5">
+    <section data-panel-body="seeds" hidden={!open} class="grid content-start gap-3 pb-4">
+      <div data-start-part="seeds" data-seed-fields class="grid gap-3 px-pane pt-3">
         <PictureDrop />
         <SeedFields seeds={seeds} />
       </div>
       <PicturePanel />
-      <div data-seed-strip aria-hidden="true" class="mx-pane flex h-6 overflow-hidden rounded-md border">
+      <div data-seed-strip aria-hidden="true" class="mx-pane flex h-5 overflow-hidden rounded-md border">
         <SeedStrip list={list} />
       </div>
-      <div class="flex gap-2 px-pane">
+      <div class="flex flex-wrap gap-2 px-pane">
         <Button size="sm" data-seeds-keep>
           Keep these colors
         </Button>
@@ -330,6 +314,47 @@ export function GateSummary({ gate }: { gate: Gate }) {
       popover="builder-gate"
       render={(props) => <GateButton {...props} marks={gate.lines.map((line) => line.ok)} />}
     />
+  )
+}
+
+export function ContrastSummary({ gate }: { gate: Gate }) {
+  const clear = gate.passed === gate.lines.length
+
+  return (
+    <>
+      <span class={cn('font-semibold', clear ? 'text-soft-foreground' : 'text-warning')} safe>
+        {passText(gate.lines)}
+      </span>
+      <span aria-hidden="true" data-slot="gate-cells" class="ml-auto">
+        {gate.lines.map((line) => (
+          <i data-ok={line.ok ? '' : undefined} />
+        ))}
+      </span>
+    </>
+  )
+}
+
+export function ContrastDrawer({ gate }: { gate: Gate }) {
+  return (
+    <Collapsible class="flex-none border-t border-input">
+      <CollapsibleTrigger look="bar">
+        <span class="text-2xs font-bold tracking-caps text-muted-foreground uppercase">contrast</span>
+        <span data-draft data-contrast-summary class="flex min-w-0 flex-1 items-center gap-2 whitespace-nowrap">
+          <ContrastSummary gate={gate} />
+        </span>
+        <Icon
+          node={ChevronUp}
+          class="size-3.5 flex-none text-muted-foreground group-data-open/collapsible:rotate-180"
+        />
+      </CollapsibleTrigger>
+      <CollapsiblePanel>
+        <ScrollArea>
+          <div data-draft class="max-h-[min(--spacing(80),38dvh)] overflow-y-auto px-4 pb-2">
+            <DetailChecks lines={gate.lines} />
+          </div>
+        </ScrollArea>
+      </CollapsiblePanel>
+    </Collapsible>
   )
 }
 
@@ -363,7 +388,7 @@ function Cell({ row, label }: { row: RowView; label: string }) {
       data-open={row.open ? '' : undefined}
       aria-label={`${row.name} ${row.hex}${row.miss ? ', fails a contrast check' : ''}`}
       aria-expanded={String(row.open)}
-      class="lit group/cell flex h-10 min-w-0 items-center gap-2 rounded-md px-1 text-left outline-none first:-ml-1 last:-mr-1 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-open:bg-transparent data-open:before:opacity-100"
+      class="lit group/cell flex h-9 min-w-0 items-center gap-2 rounded-md px-1 text-left outline-none first:-ml-1 last:-mr-1 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-open:bg-transparent data-open:before:opacity-100"
       style={row.tint}
     >
       <Swatch hex={row.hex} size="cell" miss={row.miss} />
@@ -387,7 +412,7 @@ export function BaseRow({ row }: { row: RowView }) {
     <div
       data-row={String(row.slot)}
       data-open={row.open ? '' : undefined}
-      class="lit grid h-13 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-pane hover:bg-muted data-open:bg-transparent data-open:before:opacity-100"
+      class="lit grid h-11 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-pane hover:bg-muted data-open:bg-transparent data-open:before:opacity-100"
     >
       <button
         type="button"
@@ -429,7 +454,7 @@ function LinkButton({ pair }: { pair: PairView }) {
 
 export function PairRow({ pair }: { pair: PairView }) {
   return (
-    <div data-pair class="grid h-11 grid-cols-[minmax(0,1fr)_24px_minmax(0,1fr)] items-center gap-1 px-pane">
+    <div data-pair class="grid h-10 grid-cols-[minmax(0,1fr)_24px_minmax(0,1fr)] items-center gap-1 px-pane">
       <Cell row={pair.normal} label={pair.label} />
       <LinkButton pair={pair} />
       <Cell row={pair.bright} label="Bright" />

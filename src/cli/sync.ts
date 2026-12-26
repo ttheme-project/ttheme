@@ -208,7 +208,7 @@ export function sync(
     out.changed = false
     wiring.sync(ctx, out)
 
-    if (out.changed) {
+    if (out.changed && wiring.running?.(host) !== false) {
       changed.add(wiring.id)
     }
   }
@@ -326,18 +326,19 @@ export function wiringNext(
   state: Installed,
   pointed: ReadonlyMap<Wired, Pointed>,
   home = homedir(),
+  every = false,
 ): string[] {
   const at = now(homes, state, home)
 
   return wirings(state.terminals).flatMap((wiring) => {
-    const moved = pointed.get(wiring.id)
+    const moved = pointed.get(wiring.id) ?? (every ? { restart: false } : undefined)
 
     if (!moved) {
       return []
     }
 
     return [
-      ...(wiring.reload && moved.changed ? [restartFor(terminalName(wiring.id), wiring.reload)] : []),
+      ...(wiring.reload && moved.changed && !moved.restart ? [restartFor(terminalName(wiring.id), wiring.reload)] : []),
       ...(wiring.next?.(at, moved) ?? []),
     ]
   })

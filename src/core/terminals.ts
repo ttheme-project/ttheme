@@ -247,12 +247,12 @@ const ROWS = {
       palette: { mark: '✓' },
       palettePerTab: {
         mark: '✓',
-        note: 'Shows the palette of the tab in front. Splits and other windows share it. Needs `sqlite3` to switch with the tab.',
+        note: 'Shows the palette of the tab in front. Splits and other windows share it. Switches with the tab by reading Warp’s session database with `sqlite3`.',
       },
       picture: { mark: '✓' },
       picturePerTab: {
         mark: '✓',
-        note: 'Shows the picture of the tab in front. Splits and other windows share it. Needs `sqlite3` to switch with the tab.',
+        note: 'Shows the picture of the tab in front. Splits and other windows share it. Switches with the tab by reading Warp’s session database with `sqlite3`.',
       },
       systemMode: PORTAL_ONLY,
     },

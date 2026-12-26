@@ -224,6 +224,8 @@ export const konsole: Wiring = {
   id: 'konsole',
   emitter,
   shelf: { from: '', dir: (at) => konsoleData(at.home) },
+  reload: 'profiles',
+  running: (host) => konsoles(host).length > 0,
   offered: (_, host) => host.platform !== 'darwin' && host.platform !== 'win32',
   present: (setup) => existsSync(konsoleData(setup.home)) || existsSync(konsolerc(setup.configHome)),
   sync(ctx, out) {

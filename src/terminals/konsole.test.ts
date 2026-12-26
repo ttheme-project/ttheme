@@ -189,7 +189,7 @@ test('Konsole opens new tabs on the default palette’s profile, follows ttheme 
     home,
   )
 
-  assert.equal(on.get('konsole')?.restart, false)
+  assert.deepEqual([...on], [['konsole', { restart: false }]])
   assert.equal(iniValue(readFileSync(rc, 'utf8'), 'Desktop Entry', 'DefaultProfile'), 'ttheme-orla.profile')
   const state: Installed = { terminals: ['konsole'], palettes: ['orla', 'juno'], konsoleBase: 'Mine.profile' }
   assert.equal(readFileSync(backupPath(rc), 'utf8'), mine)
@@ -340,4 +340,17 @@ test('init offers Konsole where it runs, preselects it once it has run, and says
     `Write ${konsoleData(home).replace(home, '~')}/ttheme-*.profile, a "ttheme: <palette>" profile per palette and "ttheme: own", on top of your own`,
     'Edit ~/.config/konsolerc, DefaultProfile; `ttheme off` puts yours back',
   ])
+})
+
+test('a rewritten Konsole file asks for a restart only while a Konsole runs', () => {
+  const { home, homes } = fixture()
+  const state: Installed = { terminals: ['konsole'], palettes: ['orla'] }
+  const live = bus([{ service: 'org.kde.konsole-9', loaded: ['ttheme: orla'] }])
+
+  const changed = (before: Installed, after: Installed, host: Host) =>
+    commit(homes, manifest, before, after, false, host, home).get('konsole')?.changed
+
+  assert.equal(changed(state, state, nobody), undefined)
+  assert.equal(changed(state, { ...state, palettes: ['orla', 'juno'] }, live.host), true)
+  assert.equal(changed(state, { ...state, palettes: ['orla', 'juno'] }, live.host), undefined)
 })

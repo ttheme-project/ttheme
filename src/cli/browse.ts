@@ -2,6 +2,7 @@ import { isHex } from '../core/color.ts'
 import type { Sort } from '../core/commons.ts'
 import { inMode, type Manifest, type PaletteEntry, remeasured } from '../core/manifest.ts'
 import { type Mode, modeOf } from '../core/mode.ts'
+import type { Wired } from '../core/terminals.ts'
 import { marketplaceId, publisherOf } from '../core/theme.ts'
 import * as msg from '../messages/browse.ts'
 import * as shared from '../messages/marketplaces.ts'
@@ -240,7 +241,8 @@ async function applyBrowse(
   }
 
   const next = { ...placed, palettes: wanted }
-  commit(homes, manifest, current, next)
+  const pointed = commit(homes, manifest, current, next)
+  const changed = new Set<Wired>()
   forget(homes, manifest, current.terminals, dropped)
 
   for (const source of result.removes) {
@@ -266,7 +268,7 @@ async function applyBrowse(
   )
 
   if (renew.length > 0) {
-    const notes = await takeUpdates(homes, renew)
+    const notes = await takeUpdates(homes, renew, changed)
 
     for (const name of renew) {
       say(msg.updatedPalette(name))
@@ -277,9 +279,7 @@ async function applyBrowse(
     }
   }
 
-  if (added.length > 0 || dropped.length > 0) {
-    reload(next.terminals)
-  }
+  reload(pointed.get('konsole')?.changed || changed.has('konsole'))
 }
 
 export async function runBrowse(): Promise<number> {

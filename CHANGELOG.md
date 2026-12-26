@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-### Make a palette from a picture! Plus light colors true to the character and measured colors kept as they are (ﾉ◕ヮ◕)ﾉ*:･ﾟ✧
+## 1.2.142
+
+### Make a palette from a picture! Plus light colors true to the character and measured colors kept as they are (ﾉ◕ヮ◕)ﾉ\*:･ﾟ✧
 
 Is your favorite in no marketplace yet? Browse now leads to the [builder](https://ttheme.dev/builder), where a picture of a character becomes a palette of its colors. In this release:
 

@@ -47,7 +47,7 @@ paths:
 - A page wrapper that is a `grid` takes `grid-cols-[minmax(0,1fr)]`.
 - A swatch that stands for a palette is one element, never one element per color.
 - A box that scrolls goes in a `ScrollArea` as its first child, and the page's own bar is the `ScrollBar page` in `app/document.tsx`: both lie over the content and take no room. A browser's own bar stays on touch, in forced colors and without scripts (the `bars` and `lines` variants). It is a stacking context: a `fixed` part in it stays under what follows.
-- Only a long list of works marks its bar, one `tick()` a section, and the header's search marks none; a docs page's bar carries none, since its TOC names the same headings.
+- Only a long list of works marks its bar, one `tick()` a section; the header's search marks none, nor a docs page, whose TOC names them.
 
 ## Client code
 
@@ -57,8 +57,8 @@ paths:
 - A widget re-renders a fragment with the same KitaJS component the server used.
 - The builder draws what is in sight as a color moves. A part inside something hidden or closed waits in `#unseen`, and `#show(true)` draws it in the task that opens the panel, the popover or the fold around it: a new way to open one calls it too.
 - The header's search is one list of works. A row with a chevron folds and unfolds its palettes under it, one work at a time, and a row without one, as every hit of a query is, opens the work's page. The palettes past the first rows of a work wait behind Show All.
-- A fold in the search lays the list out at once, scrolls it so the row pressed stays under the pointer, and slides the rows over the palettes from where they stood (`#slide`): whatever changes a height in the list goes through it, and no transition inside a row moves the rows after it. Typed results take their place with no transition (`data-still`), a screenful first and the rest a few a frame.
-- The row lit in the search is marked along its picture's slant, never at the panel's edge: beside the panel the landing's ground is the cursor color too, and a mark there reads as a notch in the panel.
+- A fold in the search lays the list out at once, scrolls it so the row pressed stays under the pointer, and slides the rows over the palettes from where they stood (`#slide`): whatever changes a height there goes through it, and no transition in a row moves the rows after it. Typed results take their place with no transition (`data-still`), a screenful first and the rest a few a frame.
+- The row lit in the search is marked along its picture's slant, never at the panel's edge: beside the panel the landing's ground is the cursor color too, and a mark there reads as a notch.
 - The header's search never says a work is missing before the name lookup has answered. What it showed dims while the typing goes on and gives way to empty shapes at the pause (`data-wait`), and the line at the header's foot runs once the lookup is late (`data-seeking`). The panel keeps its height through all of it, a late answer moves neither the highlight nor a list the reader has scrolled, and a palette is tried on only once the typing rests.
 - A work's picture in the search is framed by the file it is (`FRAMES` in `lib/search-data.ts`), so a picture a source swaps takes the middle again and never another picture's frame.
 - Every command a page offers to copy is a `CommandRow`.
@@ -91,7 +91,7 @@ paths:
 - The page that arrives holds the bar where it was until it is parsed and on screen itself, two frames on, and only then runs it to its end (`data-arriving="done"`): WebKit sets an animation off before it shows a page's first frame, so on a heavy page the run was over unseen.
 - The route record is written at `navigate`, never at `pagehide`, and says when the bar started only once it has been drawn. The next page reads it at `pagereveal`, since a prerendered page ran its head before the click.
 - A link's page is opened ahead once the mouse has rested on it for 65ms (`data-ahead`, on two links at most), and as it is pressed: by `PRERENDER_RULES` in Chromium and by `PREFETCH_RULES` in the others, since a browser given both asks for the page twice.
-- A page that asks outside never keeps its visitor on the one before: past 0.1s `foundWork` answers a browser with `WorkOpening`, laid out as the page will be and kept by no cache, and `work-opening` fetches the same address and puts the whole page in between the header and the footer, which stay. A browser drops that fetch as its visitor leaves, so a failed one opens the page anew only while nobody has left: `navigate` says so on an iPhone, which has no `beforeunload`.
+- A page that asks outside never keeps its visitor on the one before: past 0.1s `foundWork` answers a browser with `WorkOpening`, laid out as the page will be and kept by no cache, and `work-opening` fetches the same address and puts the whole page in between the header and the footer, which stay. A browser drops that fetch as its visitor leaves, so a failed one reopens the page only while nobody has left: `navigate` says so on an iPhone, which has no `beforeunload`.
 - A terminal's cursor blinks a cover by `opacity`, never the cell's `background-color`.
 - The head's inline scripts share one global scope: keep each script's variables inside its functions.
 - A value the server writes into an inline script goes through `json()`, never a bare `JSON.stringify`.
@@ -99,7 +99,7 @@ paths:
 
 ## Layout
 
-- Every page with something to pick stands on one line: what is picked is on its left (`Side`, the docs' pages, `WorkspaceSide`), what it shows is on its right, and the hairline between them runs from the header's foot to the footer, `--rail` from the page's own left edge. Such a page takes the `wide` header, so the mark stands over the list. Below 900px the list is a strip or a panel above what it shows, with the line under it.
+- Every page with something to pick stands on one line: what is picked is on its left (`Side`, the docs' pages, `WorkspaceSide`), what it shows is on its right, and the hairline between them runs from the header's foot to the footer, `--rail` from the page's own left edge (less for the builder). Such a page takes the `wide` header, so the mark stands over the list. Below 900px the list is a strip or panel above what it shows, the line under it.
 - A line ends on another line, on the window's edge or on the edge of its own column, and fades where it would end on nothing. The line between the columns (`hairline-left`) fades in under the open header, and the one right of the docs (`hairline-right`) also fades out over the footer's bare side. The workspace's header is never open, so its lines are `.workspace`'s own and start 8px above it, to meet the header's line where that steps up.
 - The columns share their sizes on every page: the left one's rules run from the window's edge (`--bleed`) to the line, its rows keep `--rim` clear of the line for the scroll bar, its list scrolls under the rule below its head, and what the page shows starts `--main-inset` from the line.
 - A list opens each row with a line and closes with none, and columns side by side each open with their own.
@@ -107,8 +107,8 @@ paths:
 - Credits and the pages for what is missing have nothing to pick, so they are a stage instead: the title, the stickers or the face large and in the middle, the rest under it.
 - A character on a work's page is a link to its palette that `work-page` turns into a pick: it dresses the page's one terminal window, and a palette that did not load is followed as the link it is.
 - A work's picture starts at the line and melts into the page before anything but the terminal window lies on it, and its height is `--work-hero` for the picture and its edges alike.
-- A palette's colors and contrast checks stand beside its window from 1200px (`beside`, `WorkspaceDetails`), under it on a phone, and in the bar's popovers between the two.
-- The header's breakpoints are its row's own, written only in the custom variants in `globals.css`; a part added to the row, or a label that grows, means measuring the row again at every width.
+- A palette's colors and contrast checks stand beside its window from 1200px (`beside`, `WorkspaceDetails`), under it on a phone, in the bar's popovers between; the builder has its file there and its checks under its list.
+- The header's breakpoints are its row's own, written only in the custom variants in `globals.css`; a part added to the row, or a label that grows, means measuring it again at every width.
 - No header part that cannot shrink gets `min-w-0`.
 - Tailwind's `max-[Npx]` is exclusive and `min-[Npx]` inclusive, so a pair takes the same N.
 - The header is 50px tall (`--header`) on every page and at every scroll, and its hand-off between pages is CSS animations, not script.

@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test'
 import { grow, SEEDS } from '../../src/core/seeds.ts'
 import { listOf } from '../../src/core/slots.ts'
-import { blankEdit, type Edit } from './builder'
-import { fileOf, linkOf, setMembersOf, shared, sharingOf, statusOf } from './builder-view'
+import { blankEdit, type Edit, listIn, madeMode } from './builder'
+import { fileOf, linkOf, setMembersOf, shared, sharingOf, statusOf, tomlViewOf } from './builder-view'
 import { phrase, plain } from './phrase'
 
 const base = blankEdit(listOf(grow(SEEDS)), 'open', 0)
@@ -27,7 +27,18 @@ test('export takes the open palette with the drafts of its work, the open one wi
   expect(members.map((m) => m.id)).toEqual(['open', 'a'])
   expect(left).toEqual(['Pip'])
   expect(fileOf(open, drafts)).toMatchObject({ file: 'starfall.toml', others: ['wren'], left: ['Pip'] })
+  expect(tomlViewOf(open, drafts).text).toBe(fileOf(open, drafts).text)
   expect(setMembersOf(edit('x', 'tamsin'), drafts).members.map((m) => m.name)).toEqual(['quill', 'tamsin'])
+})
+
+test('a color line of the shown file edits the slot that holds its color, in its own mode', () => {
+  const both: Edit = { ...edit('open', 'orla'), other: { base: null, tuned: { 4: '#123456' } } }
+  const marks = tomlViewOf(both).lines.flatMap((line) => (line.mark ? [line.mark] : []))
+
+  expect(new Set(marks.map((mark) => `${mark.mode} ${mark.slot}`)).size).toBe(both.made.length * 2)
+
+  for (const mark of marks)
+    expect(mark.hex).toBe(listIn(both, mark.mode === madeMode(both) ? 'made' : 'other')[mark.slot] as string)
 })
 
 test('a draft the browser refused to write is named as not kept, apart from a browser that keeps none', () => {

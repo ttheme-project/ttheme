@@ -8,7 +8,12 @@ import type { GateLine } from '@/lib/view-types'
 import { slotLabel } from '../../src/core/slots.ts'
 import { Judged, reading, ruleLabel } from './palette-parts'
 
-export function WorkspaceDetails({ class: className, children }: PropsWithChildren<{ class?: string }>) {
+export function WorkspaceDetails({
+  class: className,
+  head,
+  foot,
+  children,
+}: PropsWithChildren<{ class?: string; head?: JSX.Element; foot?: JSX.Element }>) {
   return (
     <aside
       aria-label="details"
@@ -18,9 +23,11 @@ export function WorkspaceDetails({ class: className, children }: PropsWithChildr
         className,
       )}
     >
+      {head ? head : null}
       <ScrollArea corners="bottom" class="beside:flex-1">
         <div class="beside:min-h-0 beside:flex-1 beside:overflow-y-auto beside:overscroll-contain">{children}</div>
       </ScrollArea>
+      {foot ? foot : null}
     </aside>
   )
 }

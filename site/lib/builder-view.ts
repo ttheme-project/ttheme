@@ -25,7 +25,7 @@ import { PLANE_BOTTOM, PLANE_TOP, shareOf } from '../../src/core/plane.ts'
 import { repoFor } from '../../src/core/scaffold.ts'
 import { type Colors, grow, SEED_FIELDS, SEEDS, type Seeds } from '../../src/core/seeds.ts'
 import { readSet, setNameOf, setText } from '../../src/core/sets.ts'
-import { lchIn, lchText, PAIRS, SLOT_NAMES, slotLabel } from '../../src/core/slots.ts'
+import { lchIn, lchText, misses, PAIRS, SLOT_NAMES, slotLabel } from '../../src/core/slots.ts'
 import { ago } from '../../src/core/text.ts'
 import { nameProblem, themeOf } from '../../src/core/theme.ts'
 import { partnerOf } from '../../src/core/tune.ts'
@@ -250,6 +250,33 @@ export interface FileView {
   problem: string | undefined
   others: string[]
   left: string[]
+}
+
+interface TomlMark {
+  slot: number
+  mode: Mode
+  hex: Hex
+  miss: boolean
+  open: boolean
+}
+
+export interface TomlLine {
+  text: string
+  mark: TomlMark | null
+}
+
+export interface TomlView {
+  file: string
+  text: string
+  lines: TomlLine[]
+  others: string[]
+  left: string[]
+  problem: string | undefined
+}
+
+export interface OpenSlot {
+  slot: number
+  mode: Mode
 }
 
 interface SetMembers {
@@ -485,6 +512,53 @@ export function fileOf(edit: Edit, drafts: readonly Edit[] = []): FileView {
   }
 
   return { name: edit.name, file, text: read ? '' : text, problem: read, others, left }
+}
+
+const TOML_COLORS = ['background', 'foreground', 'cursor', 'selection_background']
+const TOML_TABLE = /^\[palette\.colors(?:\.(dark|light))?\]$/
+const TOML_HEX = /"(#[0-9a-fA-F]{6})"/
+
+function tomlLinesOf(edit: Edit, text: string, open: OpenSlot | null): TomlLine[] {
+  const made = madeMode(edit)
+  const missed = new Map<Mode, ReadonlySet<number>>()
+  let mode: Mode | null = null
+  let ansi = TOML_COLORS.length
+
+  const missesIn = (of: Mode) => {
+    const known = missed.get(of) ?? misses(listIn(edit, of === made ? 'made' : 'other'))
+    missed.set(of, known)
+
+    return known
+  }
+
+  return text
+    .trimEnd()
+    .split('\n')
+    .map((line) => {
+      if (line.startsWith('[')) {
+        const table = TOML_TABLE.exec(line)
+        mode = table ? ((table[1] as Mode | undefined) ?? made) : null
+        ansi = TOML_COLORS.length
+      }
+
+      const hex = TOML_HEX.exec(line)?.[1] as Hex | undefined
+
+      if (!hex || !mode) return { text: line, mark: null }
+      const named = TOML_COLORS.indexOf(line.split(' ')[0] ?? '')
+      const slot = named < 0 ? ansi++ : named
+
+      return {
+        text: line,
+        mark: { slot, mode, hex, miss: missesIn(mode).has(slot), open: open?.slot === slot && open.mode === mode },
+      }
+    })
+}
+
+export function tomlViewOf(edit: Edit, drafts: readonly Edit[] = [], open: OpenSlot | null = null): TomlView {
+  const { file, text, others, left, problem } = fileOf(edit, drafts)
+  const own = problem ? '' : setText([{ slug: edit.name, text: paletteToml(draftFrom(edit)) }])
+
+  return { file, text, lines: problem ? [] : tomlLinesOf(edit, own, open), others, left, problem }
 }
 
 export function marketOf(owner: string, name: string): MarketView {

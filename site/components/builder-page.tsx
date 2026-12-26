@@ -13,6 +13,7 @@ import {
   rowsOf,
   seedRowsOf,
   slotVars,
+  tomlViewOf,
 } from '@/lib/builder-view'
 import type { Facts } from '@/lib/facts'
 import { Icon } from '@/lib/icons'
@@ -25,12 +26,22 @@ import { listOf, misses, slotLabel } from '../../src/core/slots.ts'
 import { brightLinks } from '../../src/core/tune.ts'
 import { DraftsPanel } from './builder-drafts'
 import { ExportDialog } from './builder-export'
+import { TomlFoot, TomlHead, TomlProblem, TomlRow } from './builder-file'
 import { AddPopover, LinkSection, LinkStrip } from './builder-link'
-import { AboutPanel, BuilderBar, ColorsPanel, EditMode, GatePopover, SeedsPanel, StatusText } from './builder-parts'
+import {
+  AboutPanel,
+  BuilderBar,
+  ColorsPanel,
+  ContrastDrawer,
+  EditMode,
+  GatePopover,
+  SeedsPanel,
+  StatusText,
+} from './builder-parts'
 import { PictureInput, PictureVeil } from './builder-picture'
 import { StartPopover } from './builder-start'
 import { MockWindow } from './mock-window'
-import { DetailChecks, DetailColors, DetailSection, passText, WorkspaceDetails } from './workspace-details'
+import { WorkspaceDetails } from './workspace-details'
 import { WorkspacePage, WorkspaceSide, WorkspaceStage } from './workspace-shell'
 
 export function BuilderPage({
@@ -54,6 +65,7 @@ export function BuilderPage({
   const rows = rowsOf(list, missed, new Set(), 'hex', null, linked, false)
   const mode = madeMode(edit)
   const about = aboutOf(edit, 'made')
+  const toml = tomlViewOf(edit)
 
   return (
     <WorkspacePage
@@ -75,6 +87,7 @@ export function BuilderPage({
                 variant="track"
                 value="colors"
                 selected
+                class="flex-auto px-1"
                 id="builder-tab-colors"
                 aria-controls="builder-colors"
               >
@@ -85,6 +98,7 @@ export function BuilderPage({
                 variant="track"
                 value="about"
                 selected={false}
+                class="flex-auto px-1"
                 id="builder-tab-about"
                 aria-controls="builder-about"
               >
@@ -95,6 +109,7 @@ export function BuilderPage({
                 variant="track"
                 value="drafts"
                 selected={false}
+                class="flex-auto px-1"
                 id="builder-tab-drafts"
                 aria-controls="builder-drafts"
               >
@@ -108,11 +123,11 @@ export function BuilderPage({
           <ScrollArea corners="bottom" class="app:flex-1">
             <div
               data-side
-              class="[--pane-end:--spacing(5)] [--pane-start:--spacing(5)] app:min-h-0 app:flex-1 app:overflow-y-auto app:overscroll-contain app:[--pane-end:var(--rim)]"
+              class="[--pane-end:--spacing(5)] [--pane-start:--spacing(5)] app:min-h-0 app:flex-1 app:overflow-y-auto app:overscroll-contain app:[--pane-end:var(--rim)] app:[--pane-start:--spacing(4)]"
             >
               <TabsPanel id="builder-colors" aria-labelledby="builder-tab-colors" selected>
                 <PictureInput />
-                <SeedsPanel seeds={seedRowsOf(SEEDS)} list={seeded} gate={gateOf(seeded)} open={blank} />
+                <SeedsPanel seeds={seedRowsOf(SEEDS)} list={seeded} open={blank} />
                 <ColorsPanel rows={rows} format="hex" hidden={blank} />
               </TabsPanel>
               <AboutPanel
@@ -123,6 +138,7 @@ export function BuilderPage({
               <DraftsPanel list={draftListOf([], edit.id, '', null, 0)} />
             </div>
           </ScrollArea>
+          <ContrastDrawer gate={gate} />
         </WorkspaceSide>
         <BuilderBar
           name={edit.name}
@@ -143,22 +159,39 @@ export function BuilderPage({
             />
           </WorkspaceStage>
         </main>
-        <WorkspaceDetails class="hidden">
-          <div data-draft class="grid grid-cols-[minmax(0,1fr)]">
-            <DetailSection name="colors" aside="Click to edit" first>
-              <DetailColors colors={list} missed={missed} action="edit" />
-            </DetailSection>
-            <DetailSection
-              name="contrast"
-              aside={
-                <span data-detail-pass safe>
-                  {passText(gate.lines)}
-                </span>
-              }
+        <WorkspaceDetails
+          class="hidden"
+          head={
+            <div
+              data-draft
+              data-toml-head
+              class="flex h-14 flex-none items-center gap-2 border-b border-border pr-3 pl-4"
             >
-              <DetailChecks lines={gate.lines} />
-            </DetailSection>
-          </div>
+              <TomlHead view={toml} />
+            </div>
+          }
+          foot={
+            <div
+              data-draft
+              data-toml-foot
+              class="flex-none border-t border-border px-4 py-2 text-2xs text-muted-foreground"
+            >
+              <TomlFoot view={toml} />
+            </div>
+          }
+        >
+          <ol
+            data-draft
+            data-toml
+            data-highlight
+            class="py-2 pr-3 font-mono text-2xs leading-relaxed text-soft-foreground"
+          >
+            {toml.problem ? (
+              <TomlProblem text={toml.problem} />
+            ) : (
+              toml.lines.map((line, at) => <TomlRow line={line} number={at + 1} />)
+            )}
+          </ol>
         </WorkspaceDetails>
         <StartPopover />
         <PictureVeil />

@@ -78,14 +78,6 @@ export function modeHint(mode: 'system' | 'light' | 'dark'): string {
   }
 }
 
-export function summaryOf(terminals: readonly string[], palettes: number, startup: string | undefined): string {
-  return [
-    terminals.length > 0 ? terminals.join(', ') : 'no terminal wired',
-    `${palettes} ${plural(palettes, 'palette', 'palettes')}`,
-    startup ? `default ${startup}` : 'no default (ttheme is off)',
-  ].join('  ')
-}
-
 export function applyQuestion(): string {
   return 'Apply these changes?'
 }
@@ -116,10 +108,6 @@ export function planMode(mode: string): string {
     : `Show every palette in its ${mode} mode`
 }
 
-export function planCopy(files: number, dir: string): string {
-  return `Copy ${files} ${plural(files, 'file', 'files')} under ${dir}`
-}
-
 export function planWrite(file: string): string {
   return `Write ${file}`
 }
@@ -144,10 +132,6 @@ export function planSkill(skill: string, paths: readonly string[]): string {
 
 export function planSkillDelete(path: string, skill: string): string {
   return `Delete ${path}, the ${skill} skill ttheme added`
-}
-
-export function planBackup(command: string): string {
-  return `Each config is backed up once to <file>.ttheme.bak before the first edit; \`${command}\` takes it all out`
 }
 
 export function planDefault(wear: boolean, choose: boolean, first: string | undefined): string {
@@ -184,10 +168,6 @@ export function installedTitle(palettes: number): string {
   return `Installed ${palettes} ${plural(palettes, 'palette', 'palettes')}`
 }
 
-export function shelfLine(shelves: string, palettes: number): string {
-  return `${shelves} (${palettes})`
-}
-
 export function defaultNone(): string {
   return row('Default', 'None (new tabs keep the terminal colors)')
 }
@@ -198,10 +178,6 @@ export function turnOn(palette: string | undefined): string {
 
 export function defaultIs(palette: string, painted: boolean): string {
   return row('Default', `${palette}${painted ? ' (this tab shows it already)' : ''}`)
-}
-
-export function changeDefault(): string {
-  return row('Change it', '`ttheme`, enter on a palette, then default')
 }
 
 export function nextTitle(): string {
@@ -220,24 +196,8 @@ export function startUsing(): string {
   return 'Open a new terminal to start using ttheme!'
 }
 
-export function makeRow(url: string): string {
-  return row('Make a palette', `Drop a picture of a character on ${url}`)
-}
-
-export function agentRow(skill: string): string {
-  return row('Skill', `Ask your coding agent to make a ttheme palette for a character: the ${skill} skill knows how`)
-}
-
 export function done(): string {
   return 'Done'
-}
-
-export function upgradedTitle(version: string, summary: string): string {
-  return `Updated to ${version}, kept ${summary}`
-}
-
-export function placedFiles(files: number): string {
-  return `Placed ${files} ${plural(files, 'file', 'files')}`
 }
 
 export function settingsRow(file: string): string {
@@ -250,6 +210,10 @@ export function wiredFile(file: string): string {
 
 export function noPalettesYet(): string {
   return 'No palettes yet: pick them from your marketplaces in `ttheme`'
+}
+
+export function upgradedTitle(version: string): string {
+  return `Updated to ${version}`
 }
 
 export function cardCommand(): string {

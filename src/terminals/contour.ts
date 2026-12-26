@@ -142,7 +142,7 @@ export const contour: Wiring = {
         ]
       : []
   },
-  reload: { how: 'restart', what: 'profile' },
+  reload: 'profile',
   unwire: (at) => ({
     edits: stripped(contourSettings(at), removeContourDefault),
     removals: [profile(at), scheme(at, 'dark'), scheme(at, 'light')].filter((file) => existsSync(file)),

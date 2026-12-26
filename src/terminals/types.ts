@@ -54,6 +54,7 @@ export interface Moment extends Now {
 
 export interface Pointed {
   restart: boolean
+  changed?: true
 }
 
 export interface Defaults {
@@ -88,7 +89,7 @@ export interface Wiring {
   plan(moment: Moment): string[]
   notes(moment: Moment): string[]
   reload?: Reload
-  next?(now: Now, pointed: Pointed | undefined): string[]
+  next?(now: Now, pointed: Pointed): string[]
   unwire(at: At, state: Installed | undefined): Unwired
   release?(moment: Moment): string[]
   defaults?: Defaults

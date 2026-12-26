@@ -3,7 +3,6 @@ import { Cancelled } from '../core/cancelled.ts'
 import { isWired, terminalName, WIRED } from '../core/terminals.ts'
 import {
   wireAlready,
-  wireBackup,
   wireCancelled,
   wireConfirm,
   wireDone,
@@ -22,7 +21,6 @@ import { interactive } from '../tui/terminal.ts'
 import { InputError } from './answer.ts'
 import * as p from './ask.ts'
 import { outdatedTerminals } from './outdated.ts'
-import { launch } from './release.ts'
 import { commit, wiringNext, wiringNotes, wiringPlan } from './sync.ts'
 
 export async function runWire(name: string): Promise<number> {
@@ -61,14 +59,7 @@ export async function runWire(name: string): Promise<number> {
   }
 
   const alone = { ...state, ...wiring.installs?.(setup), terminals: [id] }
-  p.note(
-    [
-      ...wiringPlan(homes, alone, home),
-      ...wiringNotes(homes, alone, home),
-      wireBackup(launch(state.runner ?? 'npx', 'uninstall')),
-    ].join('\n'),
-    wireTitle(shown),
-  )
+  p.note([...wiringPlan(homes, alone, home), ...wiringNotes(homes, alone, home)].join('\n'), wireTitle(shown))
   const ok = await p.confirm({ message: wireConfirm(shown), initialValue: false })
 
   if (p.isCancel(ok) || !ok) {

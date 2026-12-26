@@ -243,6 +243,6 @@ export const ghostty: Wiring = {
       ...(colors ? [ownColors(tilde(colors, now.home), 'a theme')] : []),
     ]
   },
-  reload: { how: 'restart', what: 'config' },
+  reload: 'config',
   unwire: (at) => ({ edits: stripped(ghosttyConfig(at.configHome), removeBlock), removals: [], touches: [] }),
 }

@@ -6,7 +6,7 @@ import type { Manifest } from '../../core/manifest.ts'
 import type { Setting } from '../../core/mode.ts'
 import type { Runner } from '../../core/runner.ts'
 import type { Shell } from '../../core/shell.ts'
-import { terminalName, WIRED, type Wired } from '../../core/terminals.ts'
+import { WIRED, type Wired } from '../../core/terminals.ts'
 import { VERSION } from '../../core/version.ts'
 import * as msg from '../../messages/install.ts'
 import { SHOT_FONTS, SHOT_WASM } from '../../pictures/shot.ts'
@@ -14,7 +14,7 @@ import type { AgentHomes, SkillTarget } from '../../store/agent-skills.ts'
 import { available, type Bundled, readMarketplaces, readPackaged } from '../../store/available.ts'
 import { compileZsh } from '../../store/edits.ts'
 import type { Host } from '../../store/host.ts'
-import { type Installed, type Question, readInstalled, startupPalette, worn } from '../../store/installed.ts'
+import { type Installed, type Question, readInstalled, startupPalette } from '../../store/installed.ts'
 import { heldAt, heldHomes } from '../../store/layout.ts'
 import { type Homes, ttData, ttState } from '../../store/paths.ts'
 import { activePreset, configPath, DEFAULT_PRESET } from '../../store/presets.ts'
@@ -314,16 +314,6 @@ function staleWrites(paths: InitPaths): InitPlan['writes'] {
   return ownsFish(content) && content !== fishText()
     ? [{ file: fish, content: fishText(), about: msg.aboutCommand() }]
     : []
-}
-
-export function summary(state: Installed): string {
-  const startup = worn(state)
-
-  return msg.summaryOf(
-    wirings(state.terminals).map((wiring) => terminalName(wiring.id)),
-    state.palettes.length,
-    startup,
-  )
 }
 
 export function placeCode(plan: InitPlan, homes: Homes, host: Host): void {

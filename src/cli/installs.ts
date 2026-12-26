@@ -6,6 +6,7 @@ import type { Manifest, PaletteEntry } from '../core/manifest.ts'
 import { terminalName, type Wired } from '../core/terminals.ts'
 import { nameProblem, publisherOf } from '../core/theme.ts'
 import * as msg from '../messages/installs.ts'
+import { restartFor } from '../messages/terminals.ts'
 import {
   available,
   find,
@@ -49,8 +50,10 @@ async function listedEntry(name: string): Promise<PaletteEntry> {
   return found
 }
 
-export function reload(count: number): void {
-  say(msg.installedNote(count))
+export function reload(terminals: readonly Wired[]): void {
+  if (terminals.includes('konsole')) {
+    say(restartFor(terminalName('konsole'), 'profiles'))
+  }
 }
 
 export async function runAdd(asked: string[], into?: string): Promise<void> {
@@ -137,7 +140,7 @@ export async function runAdd(asked: string[], into?: string): Promise<void> {
       }),
     next.terminals,
   )
-  reload(next.palettes.length)
+  reload(next.terminals)
 }
 
 export function runDefault(asked: string): void {
@@ -219,7 +222,6 @@ export function restarts(state: Installed, pointed: ReadonlyMap<Wired, Pointed>,
 export function runOff(host: Host = systemHost()): void {
   const homes = homesOf()
   const state = readInstalled(homes)
-  const standing = standingOf(state)
 
   if (state.off) {
     console.log([msg.alreadyOff(), ...restarts(state, pointDefaults(homes, state, false, host), homes)].join('\n'))
@@ -229,35 +231,19 @@ export function runOff(host: Host = systemHost()): void {
 
   const pointed = commit(homes, readMarketplaces(homes), state, { ...state, off: true }, false, host)
 
-  console.log(
-    [msg.off(standing.is === 'empty' ? undefined : standing.startup), ...restarts(state, pointed, homes)].join('\n'),
-  )
+  console.log([msg.off(), ...restarts(state, pointed, homes)].join('\n'))
 }
 
 export function defaultNote(name: string, terminals: Wired[], pointed: ReadonlyMap<Wired, Pointed>): string[] {
-  const wearing = wirings(terminals).filter((wiring) => !wiring.defaults && !wiring.restarts)
+  const wired = wirings(terminals)
 
-  const lines =
-    wearing.length > 0
-      ? [
-          msg.defaultReloads(
-            name,
-            wearing.map((wiring) => terminalName(wiring.id)),
-          ),
-        ]
-      : []
-
-  for (const wiring of wirings(terminals)) {
-    const profile = wiring.defaults?.profile(name)
-
-    if (profile) {
-      lines.push(msg.defaultProfile(terminalName(wiring.id), profile, pointed.get(wiring.id)?.restart === true))
-    } else if (wiring.restarts) {
-      lines.push(msg.defaultRestarts(terminalName(wiring.id)))
-    }
+  if (wired.length === 0) {
+    return [msg.defaultNowhere(name, initCommand())]
   }
 
-  return lines.length > 0 ? lines : [msg.defaultNowhere(name, initCommand())]
+  const restarting = wired.filter((wiring) => (wiring.defaults ? pointed.get(wiring.id)?.restart : wiring.restarts))
+
+  return [msg.defaultSet(name), ...restarting.map((wiring) => msg.defaultRestarts(terminalName(wiring.id)))]
 }
 
 export async function runUpdate(): Promise<number> {
@@ -273,7 +259,10 @@ export async function runUpdate(): Promise<number> {
     }
   }
 
-  console.log(release.note)
+  if (release.note) {
+    console.log(release.note)
+  }
+
   tellQuestions()
 
   return release.failed ? EXIT.failed : EXIT.done

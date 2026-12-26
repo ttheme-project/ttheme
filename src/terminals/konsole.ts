@@ -3,7 +3,7 @@ import { isAbsolute, join } from 'node:path'
 import { rgb } from '../core/color.ts'
 import type { Theme } from '../core/theme.ts'
 import { owned } from '../core/theme.ts'
-import { editFile, profileDefault, profileList, writeFile } from '../messages/terminals.ts'
+import { editFile, restartDefault, writeFile } from '../messages/terminals.ts'
 import { editUserFile, spareBackup } from '../store/edits.ts'
 import type { Host } from '../store/host.ts'
 import { dataHome } from '../store/paths.ts'
@@ -262,15 +262,7 @@ export const konsole: Wiring = {
     ]
   },
   notes: () => [],
-  next(ctx, pointed) {
-    const lines = [profileList('Konsole', 'ttheme: <palette>', 'its profile list')]
-
-    if (ctx.startup) {
-      lines.push(profileDefault('Konsole', profileName(ctx.startup), { restart: pointed?.restart === true }))
-    }
-
-    return lines
-  },
+  next: (ctx, pointed) => (pointed.restart && ctx.startup ? [restartDefault('Konsole', profileName(ctx.startup))] : []),
   unwire(at, state) {
     const file = konsolerc(at.configHome)
     const content = readText(file)

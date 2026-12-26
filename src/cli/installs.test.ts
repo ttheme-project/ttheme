@@ -20,7 +20,7 @@ import { ttShell, ttTerminals } from '../store/paths.ts'
 import { writeTone } from '../store/tone.ts'
 import * as terminal from '../tui/terminal.ts'
 import { runEdit } from './craft.ts'
-import { reload, runAdd, runDefault, runSync } from './installs.ts'
+import { runAdd, runDefault, runSync } from './installs.ts'
 import { checkMarketplace, runMarketplace, withMarketplaces } from './marketplaces.ts'
 import * as redraw from './redraw.ts'
 import { runShare } from './share.ts'
@@ -449,21 +449,6 @@ test('installed.json keeps an auto-update setting only where it differs from the
     withMarketplaces(state, ['ttheme-project/marketplace'], { 'ttheme-project/marketplace': true }).updates,
     undefined,
   )
-})
-
-test('the note after an add counts one palette in the singular', () => {
-  const said: string[] = []
-  const log = spyOn(console, 'log').mockImplementation((line: string) => void said.push(line))
-
-  try {
-    reload(1)
-    reload(2)
-  } finally {
-    log.mockRestore()
-  }
-
-  assert.match(said[0] ?? '', /^\n1 palette installed, /)
-  assert.match(said[1] ?? '', /^\n2 palettes installed, /)
 })
 
 test('a sync writes the palettes installed when it ends, not the ones it read before it drew', async () => {

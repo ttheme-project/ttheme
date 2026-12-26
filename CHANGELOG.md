@@ -4,13 +4,13 @@
 
 ### Make a palette from a picture! Plus light colors true to the character and measured colors kept as they are (ﾉ◕ヮ◕)ﾉ*:･ﾟ✧
 
-Is your favorite in no marketplace yet? Browse and `init` now lead to the [builder](https://ttheme.dev/builder), where a picture of a character becomes a palette of its colors. In this release:
+Is your favorite in no marketplace yet? Browse now leads to the [builder](https://ttheme.dev/builder), where a picture of a character becomes a palette of its colors. In this release:
 
 - **Make one** in Browse's search opens the builder under the name you typed, and a picture makes the palette there
 - The light side of a dark palette, and the dark side of a light one, keeps closer to the character's own colors
 - `ttheme palette make` keeps the colors you measured on a character instead of moving them
 
-Plus an `init` that ends on where to make a palette of your own, and contrast checks that count the cursor.
+Plus shorter command output, and contrast checks that count the cursor.
 
 > A built-in palette you installed keeps its colors until you take its update, `⇡` in Browse.
 
@@ -18,6 +18,7 @@ Plus an `init` that ends on where to make a palette of your own, and contrast ch
 
 - **Browse:** When no marketplace has what you typed, **Make one** opens the builder under that name. Drop a picture of the character on it, and it makes a palette of its colors. The picture never leaves your browser.
 - **Light and dark:** The pale background of a blue or a purple character no longer leans pink, and a golden one's is cream.
+- **Shorter output:** `init`, `update` and the other commands print what they did and what is left for you to do.
 - **Palette make:** A color you measured stays as it is wherever it reads as text, and the rest of the palette is filled in around it. ttheme no longer downloads base color schemes to start from.
 
 #### Bug fixes
@@ -28,9 +29,10 @@ Plus an `init` that ends on where to make a palette of your own, and contrast ch
 
 #### All changes
 
+- `init`, `update`, `default`, `off`, `add`, `mode`, `config`, `wire` and `marketplace` print less: what they did, and what is left for you to do. An update names a terminal to restart only when its settings changed, and no longer shows the logo or what it kept
 - `ttheme palette make` keeps the colors you measured on a character as they are wherever they read as text, and fills in the rest of the palette around them. Before, it gave every ANSI color a set lightness and softened the vivid ones. A dark color put in an ANSI color is lifted until it reads instead of being refused, and ttheme no longer downloads base color schemes to start from
 - The ttheme-palette skill is skill format 6, and an older copy asks to be updated before it starts. `ttheme palette measure` gives `chroma` in OKLCH, where 0.025 is about what 10 was, and `ttheme palette make --json` lists the colors a contrast check moved in `moved` instead of `turned`, sets `far` on any measured color that moved far, and has no `base`
-- **Make one**, which Browse's search offers when no marketplace has what you typed, opens the [builder](https://ttheme.dev/builder) under that name instead of the guide. The builder starts from a picture now: drop one on it, and it makes a palette of its colors. `init` ends on where to find it
+- **Make one**, which Browse's search offers when no marketplace has what you typed, opens the [builder](https://ttheme.dev/builder) under that name instead of the guide. The builder starts from a picture now: drop one on it, and it makes a palette of its colors.
 - When nothing matches what you typed in Preview or Browse, the search that opens starts on **Request a character**, one step from **Make one**. Before, the cursor stayed on the line that says nothing was found, where `enter` did nothing
 - Preview and the palette editor count the cursor among the contrast checks. A palette whose cursor is hard to see on its background said it passes every one of them, and `f` in the editor lifts that cursor now
 - The light side ttheme makes for a dark palette, and the dark side for a light one, keeps closer to the palette's own hues. The pale background of a blue or a purple character no longer leans pink, and a golden one's is cream. The built-in palettes get theirs from their marketplace, and one you installed keeps its colors until you take its update, `⇡` in Browse

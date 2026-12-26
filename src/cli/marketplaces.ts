@@ -233,14 +233,7 @@ async function addSource(homes: Homes, arg: string): Promise<{ source: string; i
 }
 
 async function addMarketplace(arg: string): Promise<void> {
-  const homes = homesOf()
-  const { source, id, fresh } = await addSource(homes, arg)
-
-  if (!fresh) {
-    return
-  }
-
-  console.log(isLocal(source) ? msg.pickLocal() : msg.pickRemote(id))
+  await addSource(homesOf(), arg)
 }
 
 export function dropCache(cacheHome: CacheHome, source: string): void {
@@ -398,7 +391,6 @@ async function initMarketplace(arg: string | undefined, owner?: string): Promise
 
   const dir = arg && pathLike(arg) ? parseSource(arg) : defaultLocal(homes.configHome, name)
   await initLocal(homes, dir, name, owner)
-  console.log(msg.initHint())
 }
 
 interface Findings {

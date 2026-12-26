@@ -2,7 +2,6 @@ import { existsSync, readdirSync } from 'node:fs'
 import { dirname, isAbsolute, join } from 'node:path'
 import type { Mode } from '../core/mode.ts'
 import { owned } from '../core/theme.ts'
-import { row } from '../messages/row.ts'
 import { editBlock, writeFile } from '../messages/terminals.ts'
 import { backgroundsDir } from '../pictures/store.ts'
 import { appearancePath } from '../store/appearance.ts'
@@ -186,7 +185,5 @@ export const kitty: Wiring = {
       ? ['kitty.conf sets its own window_logo_scale or window_logo_alpha, which pictures are drawn with']
       : []
   },
-  reload: { how: 'self', what: 'colors' },
-  next: () => [row('New kitty window', 'Pictures follow it')],
   unwire: (at) => ({ edits: stripped(kittyConfig(at.configHome), removeBlock), removals: [], touches: [] }),
 }

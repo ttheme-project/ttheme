@@ -277,7 +277,7 @@ export const tecolot: Wiring = {
       writeFile(tilde(tecolotSlot(now, slot), now.home), `a theme "${tecolotSlotName(slot)}" for ${PANES[slot]}`),
     ),
   notes: () => [],
-  reload: { how: 'restart', what: 'themes' },
+  reload: 'themes',
   next: (now) =>
     now.startup
       ? [

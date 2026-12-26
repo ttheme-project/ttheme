@@ -1,9 +1,4 @@
-import { counted } from '../core/text.ts'
 import { row } from './row.ts'
-
-export function installedNote(count: number): string {
-  return `\n${counted(count)} installed, open a new tab or reload your terminal config`
-}
 
 export function notShareLink(link: string, start: string): string {
   return `${link} is not a share link, one reads ${start}…`
@@ -45,25 +40,16 @@ export function alreadyOff(): string {
   return 'Already off'
 }
 
-export function off(startup: string | undefined): string {
-  return row(
-    'Off',
-    `new tabs open in the terminal's own colors${startup === undefined ? '' : `, \`ttheme on\` uses ${startup} again`}`,
-  )
-}
-
 export function ownProfile(terminal: string): string {
   return `${terminal} new tabs open on your own profile once ${terminal} restarts`
 }
 
-export function defaultReloads(name: string, terminals: readonly string[]): string {
-  return row('Default', `${name}  ${terminals.join(', ')} open new tabs with it once their config reloads`)
+export function defaultSet(name: string): string {
+  return row('Default', name)
 }
 
-export function defaultProfile(terminal: string, profile: string, restart: boolean): string {
-  return restart
-    ? `${terminal} new tabs open with it once ${terminal} restarts, "${profile}" is now its default profile`
-    : `${terminal} new tabs open with it, "${profile}" is its default profile`
+export function off(): string {
+  return 'Off'
 }
 
 export function ownThemes(terminal: string): string {

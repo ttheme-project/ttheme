@@ -200,10 +200,10 @@ __tt_config() {
   fi
   if [[ ${(M)${(@f)"$(<$TTHEME_CONFIG)"}:#': ${TTHEME_MODE:='*} != "$mode" ]]; then
     __tt_resync here
-    print -r -- "Open tabs take the new mode, and every tab the other settings at its next prompt ($TTHEME_CONFIG)"
+    print -r -- "Open tabs take the new mode, and every tab the other settings at its next prompt"
     return 0
   fi
-  print -r -- "Every tab takes the settings at its next prompt ($TTHEME_CONFIG)"
+  print -r -- "Every tab takes the settings at its next prompt"
 }
 
 __tt_mode() {
@@ -222,7 +222,7 @@ __tt_mode() {
   __tt_config_write TTHEME_MODE $want || { print -u2 -r -- "ttheme: could not write $TTHEME_CONFIG"; return 1 }
   TTHEME_MODE=$want
   __tt_resync here || return 1
-  print -r -- "Open tabs take the $want mode, and so do new ones ($TTHEME_CONFIG)"
+  print -r -- "Open tabs take the $want mode, and so do new ones"
 }
 
 __tt_preset() {

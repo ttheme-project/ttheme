@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { editBlock, leftAlone, reloads } from '../messages/terminals.ts'
+import { editBlock, leftAlone } from '../messages/terminals.ts'
 import { backgroundsDir } from '../pictures/store.ts'
 import { appearancePath } from '../store/appearance.ts'
 import { backupPath } from '../store/edits.ts'
@@ -138,12 +138,6 @@ export const wezterm: Wiring = {
         leftAlone(config, 'has no `return config` line', `call \`dofile("${module(ctx)}")(config)\` from it yourself`),
       )
   },
-  next: (now) => [
-    ...(configs(now).includes(weztermConfig(now.configHome, now.home))
-      ? [reloads('WezTerm', { how: 'self', what: 'config' })]
-      : []),
-    ...(existsSync(kakuConfig(now.configHome)) ? [reloads('Kaku', { how: 'self', what: 'config' })] : []),
-  ],
   unwire: (at) => ({
     edits: [
       join(at.home, '.wezterm.lua'),

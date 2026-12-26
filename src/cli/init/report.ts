@@ -104,8 +104,8 @@ export function receipt(
   p.outro(msg.done())
 }
 
-export function nextLines(plan: InitPlan, pointed: ReadonlyMap<Wired, Pointed>): string[] {
-  return [...wiringNext(plan.homes, plan.installed, pointed, plan.home), ...plan.notes]
+export function nextLines(plan: InitPlan, pointed: ReadonlyMap<Wired, Pointed>, every = false): string[] {
+  return [...wiringNext(plan.homes, plan.installed, pointed, plan.home, every), ...plan.notes]
 }
 
 export function step<T, R = T>(yes: boolean, initial: T, ask: (initial: T) => Promise<R>): Promise<T | R> {

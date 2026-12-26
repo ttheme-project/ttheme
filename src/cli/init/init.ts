@@ -246,10 +246,10 @@ async function upgrade(
   const pointed = applyInit(plan, host)
   verify(plan)
 
-  await moveColors(paths, say(interactive), paths.home)
-  await redrawPictures(paths, say(interactive), paths.home)
+  await moveColors(paths, say(false), paths.home)
+  await redrawPictures(paths, say(false), paths.home)
 
-  console.log([msg.upgradedTitle(pkg.version), ...nextLines(plan, pointed)].join('\n'))
+  console.log([msg.upgradedTitle(pkg.version), ...nextLines(plan, pointed, interactive)].join('\n'))
 }
 
 const LEAST_NODE = Number(/\d+/.exec(pkg.engines.node)?.[0])

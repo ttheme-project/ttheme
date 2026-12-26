@@ -79,6 +79,7 @@ export interface Wiring {
   covers?: true
   restarts?: true
   givesBack?(at: At): boolean
+  running?(host: Host): boolean
   offered(setup: Setup, host: Host): boolean
   present(setup: Setup): boolean
   version?(host: Host): string | undefined

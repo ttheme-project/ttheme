@@ -50,8 +50,8 @@ async function listedEntry(name: string): Promise<PaletteEntry> {
   return found
 }
 
-export function reload(terminals: readonly Wired[]): void {
-  if (terminals.includes('konsole')) {
+export function reload(konsole: boolean | undefined): void {
+  if (konsole) {
     say(restartFor(terminalName('konsole'), 'profiles'))
   }
 }
@@ -123,7 +123,7 @@ export async function runAdd(asked: string[], into?: string): Promise<void> {
   }
 
   const next = { ...state, palettes: [...state.palettes, ...fresh] }
-  commit(homes, manifest, state, next)
+  const pointed = commit(homes, manifest, state, next)
 
   for (const name of fresh) {
     console.log(msg.addedPalette(name))
@@ -140,7 +140,7 @@ export async function runAdd(asked: string[], into?: string): Promise<void> {
       }),
     next.terminals,
   )
-  reload(next.terminals)
+  reload(pointed.get('konsole')?.changed)
 }
 
 export function runDefault(asked: string): void {
@@ -268,7 +268,7 @@ export async function runUpdate(): Promise<number> {
   return release.failed ? EXIT.failed : EXIT.done
 }
 
-export async function takeUpdates(homes: Homes, names: string[]): Promise<string[]> {
+export async function takeUpdates(homes: Homes, names: string[], changed?: Set<Wired>): Promise<string[]> {
   const manifest = readMarketplaces(homes, false)
 
   const fresh = new Map(
@@ -297,7 +297,7 @@ export async function takeUpdates(homes: Homes, names: string[]): Promise<string
   }
 
   const state = readInstalled(homes)
-  sync(homes, manifest, state)
+  sync(homes, manifest, state, undefined, undefined, undefined, changed)
   await followPictures(
     homes,
     available(homes, manifest, false).palettes.filter((e) => fresh.has(e.name)),

@@ -681,10 +681,8 @@ export const warp: Wiring = {
           )
       : []
   },
-  notes: (now) => [
-    'Warp shows one theme for the whole app, set through its settings.toml',
-    'A tab that takes a palette (`ttheme use`, a pin, preview) switches it, and switching tabs puts on the palette of the tab in front, read from Warp’s session database with sqlite3',
-    ...WARP_CHANNELS.flatMap((channel) => {
+  notes: (now) =>
+    WARP_CHANNELS.flatMap((channel) => {
       const file = warpSettings(now.home, now.configHome, channel)
 
       return warpKeyOf(readText(file), 'is_settings_sync_enabled', WARP_ACCOUNT) === 'true'
@@ -693,7 +691,6 @@ export const warp: Wiring = {
           ]
         : []
     }),
-  ],
   next: () => [],
   unwire(at) {
     const unwired: Unwired = { edits: [], removals: [], touches: [] }

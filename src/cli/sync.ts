@@ -6,7 +6,7 @@ import { type Manifest, type PaletteEntry, toTheme } from '../core/manifest.ts'
 import { type Mode, SETTINGS } from '../core/mode.ts'
 import { terminalName, type Wired } from '../core/terminals.ts'
 import { owned, publisherOf, stem, type Theme } from '../core/theme.ts'
-import { reloads, writeFile } from '../messages/terminals.ts'
+import { restartFor, writeFile } from '../messages/terminals.ts'
 import { retint } from '../pictures/backdrop.ts'
 import { type ProfileBackground, readBackdrop } from '../pictures/conf.ts'
 import { backgroundsDir, freshenConfs, freshenLooks, hidePictures, paintFor } from '../pictures/store.ts'
@@ -97,12 +97,13 @@ function readOr(path: string): string | undefined {
   }
 }
 
-function writer(ctx: Ctx): Out & { written: string[]; repainted: boolean } {
+function writer(ctx: Ctx): Out & { written: string[]; repainted: boolean; changed: boolean } {
   const written: string[] = []
 
   const out = {
     written,
     repainted: false,
+    changed: false,
     write(path: string, content: string, aside?: string): boolean {
       written.push(path)
 
@@ -110,6 +111,7 @@ function writer(ctx: Ctx): Out & { written: string[]; repainted: boolean } {
         return false
       }
 
+      out.changed = true
       writeAtomic(path, content, aside)
 
       return true
@@ -118,12 +120,13 @@ function writer(ctx: Ctx): Out & { written: string[]; repainted: boolean } {
       written.push(path)
 
       if (!existsSync(path)) {
+        out.changed = true
         writeAtomic(path, content)
       }
     },
     wire(path: string, content: string): void {
       written.push(path)
-      editUserFile(path, content)
+      out.changed = editUserFile(path, content) || out.changed
     },
     note(path: string): void {
       written.push(path)
@@ -146,6 +149,7 @@ function writer(ctx: Ctx): Out & { written: string[]; repainted: boolean } {
           const path = join(dir, file)
 
           if (!there.has(file)) {
+            out.changed = true
             written.push(path)
             writeAtomic(path, content)
           } else if (addressed) {
@@ -185,6 +189,7 @@ export function sync(
   home = homedir(),
   host: Host = systemHost(),
   settled?: View,
+  changed = new Set<Wired>(),
 ): string[] {
   settle(homes, state, host)
   const view = settled ?? viewOf(homes, manifest)
@@ -200,7 +205,12 @@ export function sync(
   const out = writer(ctx)
 
   for (const wiring of wirings(state.terminals)) {
+    out.changed = false
     wiring.sync(ctx, out)
+
+    if (out.changed) {
+      changed.add(wiring.id)
+    }
   }
 
   out.written.push(...writeTables(ctx, view.untuned.works, kept, host, out.repainted))
@@ -319,10 +329,18 @@ export function wiringNext(
 ): string[] {
   const at = now(homes, state, home)
 
-  return wirings(state.terminals).flatMap((wiring) => [
-    ...(wiring.reload ? [reloads(terminalName(wiring.id), wiring.reload)] : []),
-    ...(wiring.next?.(at, pointed.get(wiring.id)) ?? []),
-  ])
+  return wirings(state.terminals).flatMap((wiring) => {
+    const moved = pointed.get(wiring.id)
+
+    if (!moved) {
+      return []
+    }
+
+    return [
+      ...(wiring.reload && moved.changed ? [restartFor(terminalName(wiring.id), wiring.reload)] : []),
+      ...(wiring.next?.(at, moved) ?? []),
+    ]
+  })
 }
 
 export function forget(
@@ -467,7 +485,8 @@ export function commit(
   const taken = Array.isArray(take) ? take : undefined
   const next = taking ? { ...withBases(homes, only(after, taken), host, home), terminals: after.terminals } : after
   const dropped = before ? before.terminals.filter((id) => !next.terminals.includes(id)) : []
-  sync(homes, manifest, next, home, host)
+  const changed = new Set<Wired>()
+  sync(homes, manifest, next, home, host, undefined, changed)
   writeInstalled(homes, next)
 
   if (before && dropped.length > 0) {
@@ -476,7 +495,14 @@ export function commit(
     applyUnwire(planUnwire(homes, dropped, before, home))
   }
 
-  return taking || was !== worn(next)
-    ? pointDefaults(homes, only(next, taken), taking, host, home)
-    : new Map<Wired, Pointed>()
+  const pointed =
+    taking || was !== worn(next)
+      ? pointDefaults(homes, only(next, taken), taking, host, home)
+      : new Map<Wired, Pointed>()
+
+  for (const id of changed) {
+    pointed.set(id, { restart: false, ...pointed.get(id), changed: true })
+  }
+
+  return pointed
 }

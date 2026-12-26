@@ -278,7 +278,7 @@ async function applyBrowse(
   }
 
   if (added.length > 0 || dropped.length > 0) {
-    reload(next.palettes.length)
+    reload(next.terminals)
   }
 }
 

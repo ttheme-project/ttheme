@@ -20,7 +20,6 @@ import {
   stoppedLeft,
   stoppedStill,
   toolSilent,
-  updatedNote,
   updating,
   upToDate,
   wrongVersion,
@@ -452,7 +451,7 @@ export function upgradeTo(latest: string): number {
 
 export async function newerRelease(): Promise<{ latest?: string; note: string; failed?: true }> {
   if (process.env.TTHEME_UPDATED) {
-    return { note: `  ${updatedNote(pkg.version)}` }
+    return { note: '' }
   }
 
   let found: { latest: string; taken: string }

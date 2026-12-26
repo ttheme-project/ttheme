@@ -117,7 +117,6 @@ export const rio: Wiring = {
         : []),
     ]
   },
-  reload: { how: 'self', what: 'config' },
   unwire: (at) => ({
     edits: stripped(rioConfig(at), removeBlock),
     removals: existsSync(rioOwn(at)) ? [rioOwn(at)] : [],

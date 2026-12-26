@@ -162,7 +162,6 @@ export const windowsTerminal: Wiring = {
         ],
   layer: (ctx): Record<string, string> =>
     ctx.state.wtHome ? { TTHEME_WT_OWN_TABS: ownTabs(wtSettings(ctx.state.wtHome)).join(' ') } : {},
-  reload: { how: 'self', what: 'settings' },
   unwire(_, state) {
     const wtHome = state?.wtHome
     const dir = wtHome ? dirname(wtFragmentPath(wtHome)) : undefined

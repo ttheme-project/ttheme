@@ -61,14 +61,6 @@ export function removed(id: string, shown: string): string {
   return row('Removed', `${id}  ${shown}`)
 }
 
-export function pickLocal(): string {
-  return '\nThe Browse tab of `ttheme` picks them, `ttheme share` puts the folder on GitHub, where `ttheme marketplace add <owner>/<repo>` adds it anywhere'
-}
-
-export function pickRemote(id: string): string {
-  return `\nThe Browse tab of \`ttheme\` picks them, or \`ttheme add ${id}/<palette>\``
-}
-
 export function keptNote(kept: readonly string[]): string {
   const one = kept.length === 1
 
@@ -125,10 +117,6 @@ export function notEmpty(dir: string): string {
 
 export function madeLocal(fresh: boolean, id: string, shown: string): string {
   return row(fresh ? 'Made' : 'Added', `your marketplace ${id}  ${shown}`)
-}
-
-export function initHint(): string {
-  return '\n`ttheme new <palette> --from <palette>` puts palettes in it, `ttheme share` puts it on GitHub, where others add it'
 }
 
 export function at(where: string, text: string): string {

@@ -6,7 +6,7 @@ import { need } from '../core/need.ts'
 import { decodePng, encodeRgb, flatten, pngHead, type Rgba } from '../core/png.ts'
 import type { Theme } from '../core/theme.ts'
 import { owned, stem } from '../core/theme.ts'
-import { profileDefault, profileList } from '../messages/terminals.ts'
+import { restartDefault } from '../messages/terminals.ts'
 import { canvasFor, type WindowSize } from '../pictures/drawing.ts'
 import { rewrite, writeAtomic } from '../store/edits.ts'
 import type { Host } from '../store/host.ts'
@@ -464,20 +464,10 @@ export const terminalApp: Wiring = {
       : []),
   ],
   notes: () => [],
-  next(ctx, pointed) {
-    const lines = [profileList('Terminal.app', terminalProfile('<palette>'), 'Settings › Profiles')]
-
-    if (ctx.startup) {
-      lines.push(
-        profileDefault('Terminal.app', terminalProfile(ctx.startup), {
-          restart: pointed?.restart === true,
-          opens: 'windows and tabs',
-        }),
-      )
-    }
-
-    return lines
-  },
+  next: (ctx, pointed) =>
+    pointed.restart && ctx.startup
+      ? [restartDefault('Terminal.app', terminalProfile(ctx.startup), 'windows and tabs')]
+      : [],
   unwire: () => ({ edits: [], removals: [], touches: [] }),
   defaults,
 }

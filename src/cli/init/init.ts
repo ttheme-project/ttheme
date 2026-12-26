@@ -71,7 +71,6 @@ import {
   planUpgrade,
   renamesFor,
   sourcesOf,
-  summary,
 } from './plan.ts'
 import {
   deckOf,
@@ -250,17 +249,7 @@ async function upgrade(
   await moveColors(paths, say(interactive), paths.home)
   await redrawPictures(paths, say(interactive), paths.home)
 
-  const lines = [msg.startUsing(), ...nextLines(plan, pointed)]
-  const title = msg.upgradedTitle(pkg.version, summary(plan.installed))
-
-  if (!interactive) {
-    console.log([title, ...lines].join('\n'))
-
-    return
-  }
-
-  p.note(lines.join('\n'), title)
-  p.outro(msg.done())
+  console.log([msg.upgradedTitle(pkg.version), ...nextLines(plan, pointed)].join('\n'))
 }
 
 const LEAST_NODE = Number(/\d+/.exec(pkg.engines.node)?.[0])
@@ -288,7 +277,6 @@ export async function runInit(flags: { yes?: boolean; prompt?: boolean } = {}): 
   }
 
   const paint = painter(process.stdout.isTTY === true && !colorless())
-  console.log(['', ...logoOf(paint, ['ttheme', 'Installer']), ''].join('\n'))
 
   for (const file of ['ttheme.js', 'package.json', SHOT_WASM, ...SHOT_FONTS]) {
     if (!existsSync(join(ROOT, 'bin', file))) {
@@ -366,14 +354,16 @@ export async function runInit(flags: { yes?: boolean; prompt?: boolean } = {}): 
   const pending = yes ? [] : unanswered(known, offeredSkills)
   const asks = (question: Question) => pending.includes(question)
 
-  if (!yes) {
-    p.intro(msg.settingUp(paint.accent(pkg.version)))
-  }
-
   if (existing && pending.length === 0) {
     await upgrade(existing, paths, host, !yes, moving, told)
 
     return
+  }
+
+  console.log(['', ...logoOf(paint, ['ttheme', 'Installer']), ''].join('\n'))
+
+  if (!yes) {
+    p.intro(msg.settingUp(paint.accent(pkg.version)))
   }
 
   if (!yes) {
@@ -451,7 +441,6 @@ export async function runInit(flags: { yes?: boolean; prompt?: boolean } = {}): 
       [
         msg.planInstall(palettes.length, shelvesOf(manifest, palettes).join(', ')),
         msg.planMode(mode),
-        msg.planCopy(plan.copies.length, ttData(homes.dataHome)),
         msg.planWrite(plan.settings.file),
         ...plan.edits.map((e) => msg.planEdit(e.file, e.about)),
         ...plan.writes.map((w) => msg.planWriteAbout(w.file, w.about)),
@@ -470,7 +459,6 @@ export async function runInit(flags: { yes?: boolean; prompt?: boolean } = {}): 
           (existing?.skills ?? []).filter((target) => !skills.includes(target)),
           plan.agents,
         ).map((path) => msg.planSkillDelete(tilde(path, home), SKILL)),
-        msg.planBackup(launch(runner, 'uninstall')),
         msg.planDefault(wear, choose, first),
         ...(wear && first
           ? wirings(terminals).flatMap((wiring) =>

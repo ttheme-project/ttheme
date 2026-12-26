@@ -40,10 +40,6 @@ export function wrongVersion(cli: string, now: string | undefined, latest: strin
   return `${cli} is ${now || 'unreadable'} after the update, not ${latest}: run \`${again}\` to try again`
 }
 
-export function updatedNote(version: string): string {
-  return `ttheme ${version} is updated`
-}
-
 export function upToDate(version: string): string {
   return `ttheme ${version} is up to date`
 }

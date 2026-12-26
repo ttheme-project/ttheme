@@ -1,40 +1,14 @@
 import { type Known, terminalName } from '../core/terminals.ts'
 import { row } from './row.ts'
 
-export interface Reload {
-  how: 'self' | 'restart'
-  what: 'config' | 'settings' | 'profile' | 'colors' | 'themes'
+export type Reload = 'config' | 'profile' | 'profiles' | 'themes'
+
+export function restartFor(name: string, what: Reload): string {
+  return row(`Restart ${name}`, `New tabs pick up its ${what}`)
 }
 
-export function reloads(name: string, { how, what }: Reload): string {
-  return how === 'self'
-    ? row(name, `Reloads its ${what} by itself`)
-    : row(`Restart ${name}`, `New tabs pick up its ${what}`)
-}
-
-export function profileList(name: string, profile: string, where: string): string {
-  return row(`${name} profiles`, `A "${profile}" per palette in ${where}`)
-}
-
-export interface ProfileDefault {
-  restart: boolean
-  opens?: string
-  shows?: string
-}
-
-export function profileDefault(
-  name: string,
-  profile: string,
-  { restart, opens = 'tabs', shows }: ProfileDefault,
-): string {
-  if (restart) {
-    return row(`Restart ${name}`, `New ${opens} open on "${profile}"${shows ? `, which shows ${shows}` : ''}`)
-  }
-
-  return row(
-    `${name} default`,
-    `"${profile}", ${shows ? `which shows ${shows} and ` : 'which '}follows \`ttheme default\``,
-  )
+export function restartDefault(name: string, profile: string, opens = 'tabs'): string {
+  return row(`Restart ${name}`, `New ${opens} open on "${profile}"`)
 }
 
 export function editBlock(file: string, keys: string, place?: string): string {

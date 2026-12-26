@@ -2,11 +2,9 @@ import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
 import { aboutOf, worldOrder } from '../../core/commons.ts'
 import type { Manifest } from '../../core/manifest.ts'
-import { MAKE_URL } from '../../core/names.ts'
 import type { Terminal, Wired } from '../../core/terminals.ts'
 import { publisherOf } from '../../core/theme.ts'
 import * as msg from '../../messages/install.ts'
-import { SKILL } from '../../store/agent-skills.ts'
 import { type Installed, startupPalette, worn } from '../../store/installed.ts'
 import { type DataHome, type Homes, ttData } from '../../store/paths.ts'
 import { liveOf } from '../../terminals/live.ts'
@@ -81,7 +79,7 @@ function startupLines(installed: Installed, painted: boolean): string[] {
     return [msg.defaultNone(), msg.turnOn(startupPalette(installed))]
   }
 
-  return [msg.defaultIs(startup, painted), msg.changeDefault()]
+  return [msg.defaultIs(startup, painted)]
 }
 
 export function pickDefault(dataHome: DataHome): void {
@@ -99,18 +97,10 @@ export function receipt(
 ): void {
   const shelves = shelvesOf(manifest, opts.palettes)
   p.note(
-    [msg.shelfLine(shelves.join(', '), opts.palettes.length), ...startupLines(plan.installed, painted)].join('\n'),
+    [shelves.join(', '), ...startupLines(plan.installed, painted)].join('\n'),
     msg.installedTitle(opts.palettes.length),
   )
-  p.note(
-    [
-      msg.startUsing(),
-      ...nextLines(plan, pointed),
-      msg.makeRow(MAKE_URL),
-      ...(plan.installed.skills ? [msg.agentRow(SKILL)] : []),
-    ].join('\n'),
-    msg.nextTitle(),
-  )
+  p.note([msg.startUsing(), ...nextLines(plan, pointed)].join('\n'), msg.nextTitle())
   p.outro(msg.done())
 }
 
@@ -134,14 +124,12 @@ export function tabsOnlyLines(detected: Terminal): string[] {
 
 export function report(plan: InitPlan, pointed: ReadonlyMap<Wired, Pointed>, detected: Terminal): void {
   const lines = [
-    msg.placedFiles(plan.copies.length),
     msg.settingsRow(plan.settings.file),
     ...[...plan.edits, ...plan.writes].map((e) => msg.wiredFile(e.file)),
     ...tabsOnlyLines(detected),
     ...nextLines(plan, pointed),
     msg.startUsing(),
     msg.noPalettesYet(),
-    msg.makeRow(MAKE_URL),
   ]
 
   console.log(lines.join('\n'))

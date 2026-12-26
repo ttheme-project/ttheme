@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { pointXdg } from '../../tests/xdg.ts'
 import { runOff } from '../cli/installs.ts'
-import { commit, sync, wiringNext, wiringPlan } from '../cli/sync.ts'
+import { commit, sync, wiringPlan } from '../cli/sync.ts'
 import { applyUninstall, planUninstall } from '../cli/uninstall.ts'
 import { type Manifest, type PaletteEntry, toTheme } from '../core/manifest.ts'
 import { backupPath } from '../store/edits.ts'
@@ -189,7 +189,7 @@ test('Konsole opens new tabs on the default palette’s profile, follows ttheme 
     home,
   )
 
-  assert.deepEqual([...on], [['konsole', { restart: false }]])
+  assert.equal(on.get('konsole')?.restart, false)
   assert.equal(iniValue(readFileSync(rc, 'utf8'), 'Desktop Entry', 'DefaultProfile'), 'ttheme-orla.profile')
   const state: Installed = { terminals: ['konsole'], palettes: ['orla', 'juno'], konsoleBase: 'Mine.profile' }
   assert.equal(readFileSync(backupPath(rc), 'utf8'), mine)
@@ -234,7 +234,7 @@ test('every running Konsole takes the new default over D-Bus, and one that canno
   ])
 
   const took = commit(homes, manifest, state, { ...state, startup: 'juno' }, true, live.host, home)
-  assert.deepEqual([...took], [['konsole', { restart: false }]])
+  assert.equal(took.get('konsole')?.restart, false)
   assert.deepEqual([...live.defaults.values()], ['ttheme: juno', 'ttheme: juno'])
 
   const stale = bus([{ service: 'org.kde.konsole-9', loaded: ['ttheme: orla'] }])
@@ -339,9 +339,5 @@ test('init offers Konsole where it runs, preselects it once it has run, and says
     `Write ${konsoleData(home).replace(home, '~')}/ttheme-*, the palettes' theme files`,
     `Write ${konsoleData(home).replace(home, '~')}/ttheme-*.profile, a "ttheme: <palette>" profile per palette and "ttheme: own", on top of your own`,
     'Edit ~/.config/konsolerc, DefaultProfile; `ttheme off` puts yours back',
-  ])
-  assert.deepEqual(wiringNext(homes, state, new Map([['konsole', { restart: true }]]), home), [
-    'Konsole profiles  A "ttheme: <palette>" per palette in its profile list',
-    'Restart Konsole   New tabs open on "ttheme: orla"',
   ])
 })

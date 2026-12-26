@@ -14,10 +14,6 @@ export function wireNeedsTerminal(): string {
   return 'wire asks before it edits your configs, so run it in a terminal'
 }
 
-export function wireBackup(uninstall: string): string {
-  return `Each config is backed up once to <file>.ttheme.bak before the first edit, and \`${uninstall}\` takes it all out`
-}
-
 export function wireTitle(terminal: string): string {
   return `Wiring ${terminal}`
 }

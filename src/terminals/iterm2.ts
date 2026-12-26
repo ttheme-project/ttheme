@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { profileDefault, profileList, writeFile } from '../messages/terminals.ts'
+import { restartDefault, writeFile } from '../messages/terminals.ts'
 import type { Host } from '../store/host.ts'
 import type { Installed } from '../store/installed.ts'
 import { modeSetting, settingValue } from '../store/wiring.ts'
@@ -93,17 +93,7 @@ export const iterm2: Wiring = {
   }),
   plan: (ctx) => [writeFile(tilde(itermProfilesPath(ctx.home), ctx.home), 'a "ttheme: <palette>" profile per palette')],
   notes: () => [],
-  next(ctx, pointed) {
-    const lines = [profileList('iTerm2', 'ttheme: <palette>', 'Settings › Profiles')]
-
-    if (ctx.startup) {
-      lines.push(
-        profileDefault('iTerm2', 'ttheme: default', { restart: pointed?.restart === true, shows: ctx.startup }),
-      )
-    }
-
-    return lines
-  },
+  next: (ctx, pointed) => (pointed.restart && ctx.startup ? [restartDefault('iTerm2', 'ttheme: default')] : []),
   unwire: (at) => ({
     edits: [],
     removals: existsSync(itermProfilesPath(at.home)) ? [itermProfilesPath(at.home)] : [],

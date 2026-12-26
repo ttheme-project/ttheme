@@ -250,7 +250,6 @@ export const alacritty: Wiring = {
         : []),
     ]
   },
-  reload: { how: 'self', what: 'config' },
   unwire: (at) => ({
     edits: alacrittyCandidates(at).flatMap((file) => stripped(file, removeBlock)),
     removals: [],

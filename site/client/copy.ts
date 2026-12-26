@@ -18,13 +18,30 @@ async function write(text: string): Promise<boolean> {
   }
 }
 
+function held(button: HTMLElement): HTMLTextAreaElement {
+  const field = document.createElement('textarea')
+
+  field.value = button.dataset.copy ?? ''
+  field.readOnly = true
+  field.className = 'sr-only'
+  field.addEventListener('blur', () => field.remove())
+  field.addEventListener('copy', () => window.setTimeout(() => button.focus({ preventScroll: true })))
+  button.after(field)
+
+  return field
+}
+
 function select(button: HTMLElement) {
   const block = button.closest('[data-slot="command-row"], [data-slot="shell"], [data-slot="file"]')
   const codes = block?.querySelectorAll('code') ?? []
   const shown = [...codes].find((code) => code.getClientRects().length > 0)
 
   selecting()
-  getSelection()?.selectAllChildren(shown ?? button)
+
+  if (shown) return getSelection()?.selectAllChildren(shown)
+  const field = held(button)
+  field.focus({ preventScroll: true })
+  field.select()
 }
 
 async function copy(button: HTMLElement) {

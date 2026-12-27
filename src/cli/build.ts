@@ -114,7 +114,7 @@ export function loadBuiltin(dir: string, commons: Commons): Theme[] {
   return themes
 }
 
-async function fetchedOfficial(commons: Commons): Promise<Theme[]> {
+export async function fetchedOfficial(commons: Commons): Promise<Theme[]> {
   const archive = await fetchArchive(OFFICIAL_SOURCE, FETCH_TIMEOUT)
 
   if (!archive) {
@@ -133,6 +133,10 @@ async function fetchedOfficial(commons: Commons): Promise<Theme[]> {
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+}
+
+export function writeSiteCommons(): void {
+  writeFileSync(join(ROOT, 'site', 'commons.json'), readFileSync(AUTHORITY_PATH))
 }
 
 export async function build({ only }: { only?: string[] } = {}): Promise<void> {
@@ -191,7 +195,7 @@ export async function build({ only }: { only?: string[] } = {}): Promise<void> {
     count++
   }
 
-  writeFileSync(join(ROOT, 'site', 'commons.json'), readFileSync(AUTHORITY_PATH))
+  writeSiteCommons()
 
   console.log(emitted('shared', filesLabel(shared.map((out) => out.path))))
 

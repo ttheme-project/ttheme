@@ -2,9 +2,7 @@ import { existsSync, watch } from 'node:fs'
 import { join } from 'node:path'
 import { Elysia, file, NotFound, sse } from 'elysia'
 import { autoHead } from 'elysia/auto-head'
-import { ASSETS, buildAssets, commands, IMMUTABLE, SITE, snapshot } from './build'
-
-await snapshot(false)
+import { ASSETS, buildAssets, commands, IMMUTABLE, SITE } from './build'
 
 commands()
 
@@ -33,6 +31,8 @@ function rebuild() {
 watch(join(SITE, 'client'), { recursive: true }, rebuild)
 
 watch(join(SITE, 'app', 'globals.css'), rebuild)
+
+for (const pictures of ['terminals', 'stickers']) watch(join(SITE, 'app', pictures), rebuild)
 
 new Elysia()
   .use(autoHead())

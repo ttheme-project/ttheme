@@ -1,4 +1,17 @@
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { basename, dirname, join, parse } from 'node:path'
 import tailwind from '@tailwindcss/postcss'
 import postcss from 'postcss'
@@ -79,6 +92,14 @@ const COMMANDS = join(SITE, 'commands.json')
 const KEPT_INDEX = join(SITE, '..', 'node_modules', '.cache', 'aninames')
 
 const KEPT_PICTURES = join(SITE, '..', 'node_modules', '.cache', 'bangumi-pictures.json')
+
+const KEPT_MS = 24 * 60 * 60 * 1000
+
+const ALREADY_STALE = new Date(0)
+
+const KEPT_FONTS = join(SITE, '..', 'node_modules', '.cache', 'site-fonts')
+
+const CUTTER_VERSIONS = readFileSync(join(SITE, '..', 'bun.lock'))
 
 const SHAPING =
   'rvrn ccmp liga locl mark mkmk rlig frac numr dnom calt clig curs kern rclt valt vert vkrn vpal vrt2 ltra ltrm rtla rtlm rand jalt chws vchw halt vhal palt Harf HARF Buzz BUZZ init medi fina isol med2 fin2 fin3 cswh mset stch ljmo vjmo tjmo abvs blws abvm blwm nukt akhn rphf rkrf pref blwf half abvf pstf cfar vatu cjct pres psts haln dist'.split(
@@ -201,21 +222,48 @@ function rangesOf(text: string): string {
   return runs.map(span).join(',')
 }
 
-function subset(key: string, font: Uint8Array, text: string, weights?: readonly [number, number]): Promise<Uint8Array> {
-  const held = subsets.get(key)
-
-  if (held) return held
-
+function subset(font: Uint8Array, text: string, weights?: readonly [number, number]): Promise<Uint8Array> {
   const options = {
     targetFormat: 'woff2' as const,
     keepFeatures: FEATURES,
     ...(weights ? { variationAxes: { wght: { min: weights[0], max: weights[1] } } } : {}),
   }
 
-  const part: Promise<Uint8Array> = subsetFont(Buffer.from(font), text, options)
-  subsets.set(key, part)
+  const name = `${createHash('sha256')
+    .update(CUTTER_VERSIONS)
+    .update(JSON.stringify([options, text]))
+    .update(font)
+    .digest('hex')}.woff2`
+
+  const held = subsets.get(name)
+
+  if (held) return held
+
+  const part = keptFont(name, () => subsetFont(Buffer.from(font), text, options))
+  subsets.set(name, part)
 
   return part
+}
+
+async function keptFont(name: string, cut: () => Promise<Uint8Array>): Promise<Uint8Array> {
+  const path = join(KEPT_FONTS, name)
+  const held = await readFile(path).catch(() => null)
+
+  if (held) return held
+
+  const font = await cut()
+  const unfinished = `${path}.${process.pid}`
+  mkdirSync(KEPT_FONTS, { recursive: true })
+  writeFileSync(unfinished, font)
+  renameSync(unfinished, path)
+
+  return font
+}
+
+function dropUnusedFonts(): void {
+  for (const name of readdirSync(KEPT_FONTS)) {
+    if (name.endsWith('.woff2') && !subsets.has(name)) rmSync(join(KEPT_FONTS, name), { force: true })
+  }
 }
 
 async function mono(shelf: Shelf): Promise<string> {
@@ -225,7 +273,7 @@ async function mono(shelf: Shelf): Promise<string> {
     const font = readFileSync(join(SITE, 'app', 'fonts', `${file}.woff2`))
 
     for (const [name, ranges] of MONO_SUBSETS) {
-      const src = shelf.put(`${file}-${name}.woff2`, await subset(`${file} ${ranges}`, font, characters(ranges)))
+      const src = shelf.put(`${file}-${name}.woff2`, await subset(font, characters(ranges)))
       faces.push(
         `@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:${weight};font-display:swap;src:url(${src}) format('woff2');unicode-range:${ranges}}`,
       )
@@ -262,7 +310,7 @@ async function fontsource(shelf: Shelf): Promise<string> {
 
     for (const { face, file, ranges } of facesIn(css)) {
       const font = readFileSync(join(dirname(css), 'files', file))
-      const src = shelf.put(file, await subset(file, font, characters(ranges), weights))
+      const src = shelf.put(file, await subset(font, characters(ranges), weights))
       const weighed = weights ? face.replace(/font-weight:\s*[^;]+;/, `font-weight: ${weights.join(' ')};`) : face
       faces.push(moved(weighed, src, ranges))
     }
@@ -310,7 +358,7 @@ async function cjk(shelf: Shelf, text: string): Promise<string> {
 
     if (!here) continue
     const font = readFileSync(join(dirname(css), 'files', file))
-    const src = shelf.put(file, await subset(`${file} ${here}`, font, here))
+    const src = shelf.put(file, await subset(font, here))
     faces.push(moved(face, src, rangesOf(here)))
   }
 
@@ -358,6 +406,7 @@ export async function buildAssets(production: boolean): Promise<void> {
   mkdirSync(ASSETS, { recursive: true })
   const shelf = new Shelf(production)
   const faces = [await mono(shelf), await fontsource(shelf), await cjk(shelf, await drawn())]
+  dropUnusedFonts()
   shelf.put('site.css', await styles(production, faces.join('\n')))
 
   const manifest = {
@@ -418,14 +467,19 @@ export function commands(): void {
 }
 
 async function fetched<T>(path: string, what: string, load: () => Promise<T>, empty: T, fresh: boolean) {
-  if (!fresh && existsSync(path)) return
+  const held = statSync(path, { throwIfNoEntry: false })
+
+  if (!fresh && held && Date.now() - held.mtimeMs < KEPT_MS) return
 
   try {
     writeFileSync(path, `${JSON.stringify(await load())}\n`)
   } catch (error) {
     if (fresh) throw new Error(`the ${what} did not load — ${(error as Error).message}`, { cause: error })
-    process.stderr.write(`site: no ${what} — ${(error as Error).message}\n`)
+    process.stderr.write(`site: no ${held ? 'newer ' : ''}${what} — ${(error as Error).message}\n`)
+
+    if (held) return
     writeFileSync(path, `${JSON.stringify(empty)}\n`)
+    utimesSync(path, ALREADY_STALE, ALREADY_STALE)
   }
 }
 
@@ -578,7 +632,13 @@ export async function snapshot(fresh: boolean): Promise<void> {
   await fetched(SNAPSHOT, 'marketplaces', () => showcase(token), [], fresh)
   await fetched(COMMONS_FILE, 'works', worksWithPalettes, { works: [] }, fresh)
   await fetched(REPO_FILE, `stars of ${REPO}`, () => repoOf(token, say), null, fresh)
-  await fetched(CONTRIBUTORS_FILE, `contributors to ${REPO}`, () => contributorsOrNone(token, say), [], fresh)
+  await fetched(
+    CONTRIBUTORS_FILE,
+    `contributors to ${REPO}`,
+    () => (fresh ? contributorsOrNone(token, say) : contributorsOf(REPO, token)),
+    [],
+    fresh,
+  )
   const works = worksOf()
 
   const keys = {
@@ -711,6 +771,11 @@ async function docsChecked(): Promise<void> {
 }
 
 if (import.meta.main) {
+  if (process.argv[2] === 'snapshot') {
+    await snapshot(false)
+    process.exit(0)
+  }
+
   if (process.argv[2] === 'output') {
     await docsChecked()
     await buildAssets(true)

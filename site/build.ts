@@ -43,6 +43,7 @@ import { REPO } from './lib/gallery'
 import { markMasks, springOf } from './lib/mark-masks'
 import { AGENT_SEARCH_PATH, pageLinks } from './lib/seo'
 import { checkTour } from './lib/tour-frames'
+import { releasedSkill } from './skill-source'
 import vercel from './vercel.json' with { type: 'json' }
 
 export const SITE = import.meta.dirname
@@ -86,6 +87,8 @@ const PEOPLE_FILE = join(SITE, 'people.json')
 const PLACES_FILE = join(SITE, 'places.json')
 
 const LINEAGES_FILE = join(SITE, 'lineages.json')
+
+const SKILL_FILE = join(SITE, 'skill.json')
 
 const COMMANDS = join(SITE, 'commands.json')
 
@@ -641,6 +644,7 @@ export async function snapshot(fresh: boolean): Promise<void> {
     [],
     fresh,
   )
+  await fetched(SKILL_FILE, 'skill of the latest release', releasedSkill, null, fresh)
   const works = worksOf()
 
   const keys = {
@@ -679,7 +683,7 @@ async function prerender(bundle: string): Promise<Record<string, { path: string;
     if (type !== MARKDOWN) throw new Error(`${path} has no Markdown copy: it answered ${type}`)
   }
 
-  const write = (name: string, body: string) => {
+  const write = (name: string, body: string | Uint8Array) => {
     const file = join(OUTPUT, 'static', name)
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, body)
@@ -693,7 +697,7 @@ async function prerender(bundle: string): Promise<Record<string, { path: string;
     if (path !== '/') overrides[`${name}.html`] = { path: name, contentType: HTML }
   }
 
-  for (const path of DATA) write(decodeURIComponent(path.slice(1)), await (await fetched(path)).text())
+  for (const path of DATA) write(decodeURIComponent(path.slice(1)), await (await fetched(path)).bytes())
 
   await copied(`${AGENT_SEARCH_PATH}?q=palette`)
 
@@ -737,12 +741,12 @@ async function output(): Promise<void> {
         { handle: 'hit' },
         { src: '^/(?:index)?$', headers: { link: pageLinks('/') }, continue: true },
         {
-          src: '^/((?!assets/|index$|render$)(?!.*\\.json$).+)$',
+          src: '^/((?!assets/|\\.well-known/|index$|render$)(?!.*\\.json$).+)$',
           headers: { link: pageLinks('/$1') },
           continue: true,
         },
         {
-          src: '^/(?!assets/|render$)(?!.*\\.json$).*$',
+          src: '^/(?!assets/|\\.well-known/|render$)(?!.*\\.json$).*$',
           missing: [{ type: 'header', key: 'sec-purpose' }],
           headers: { vary: 'Accept' },
           continue: true,

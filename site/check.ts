@@ -22,6 +22,7 @@ try {
   writeFileSync(join(stand, 'people.json'), '{}')
   writeFileSync(join(stand, 'places.json'), '{}')
   writeFileSync(join(stand, 'lineages.json'), '{}')
+  writeFileSync(join(stand, 'skill.json'), 'null')
   writeFileSync(join(stand, 'commons.json'), '{"works":[]}')
   writeFileSync(join(stand, 'commands.json'), JSON.stringify({ sections: [], exits: [] }))
   writeFileSync(
@@ -40,6 +41,7 @@ try {
           '@/people.json': [join(stand, 'people.json')],
           '@/places.json': [join(stand, 'places.json')],
           '@/lineages.json': [join(stand, 'lineages.json')],
+          '@/skill.json': [join(stand, 'skill.json')],
           '@/commons.json': [join(stand, 'commons.json')],
           '@/commands.json': [join(stand, 'commands.json')],
           '@/*': [join(SITE, '*')],

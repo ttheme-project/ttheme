@@ -114,6 +114,8 @@ const FACES = [
   { css: '@fontsource/nunito/900.css' },
 ] as const
 
+const SYMBOLS = '-extra-'
+
 const CJK = '@fontsource/biz-udgothic/700.css'
 
 const DRAWN = ['app', 'components', 'client', 'lib', '../docs']
@@ -296,7 +298,6 @@ function facesIn(css: string): { face: string; file: string; ranges: string }[] 
 
 function moved(face: string, src: string, ranges: string): string {
   return face
-    .replace(/,\s*url\(\.\/files\/[^)]+\.woff\) format\('woff'\)/, '')
     .replace(/url\(\.\/files\/[^)]+\.woff2\)/, `url(${src})`)
     .replace(/unicode-range:\s*[^;]+;/, `unicode-range: ${ranges};`)
 }
@@ -309,6 +310,7 @@ async function fontsource(shelf: Shelf): Promise<string> {
     const weights = 'weights' in spec ? spec.weights : undefined
 
     for (const { face, file, ranges } of facesIn(css)) {
+      if (file.includes(SYMBOLS)) continue
       const font = readFileSync(join(dirname(css), 'files', file))
       const src = shelf.put(file, await subset(font, characters(ranges), weights))
       const weighed = weights ? face.replace(/font-weight:\s*[^;]+;/, `font-weight: ${weights.join(' ')};`) : face

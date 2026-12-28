@@ -770,7 +770,7 @@ export function Picker({ p, track, panes }: { p: PickerView; track: string; pane
           </RadioGroupItem>
         ))}
       </RadioGroup>
-      <div class="flex h-10 items-center gap-2 rounded-lg border border-input pr-1 pl-3 has-aria-invalid:border-destructive">
+      <div class="flex h-10 items-center gap-2 rounded-lg border border-input pr-1 pl-3 transition-[border-color,box-shadow] duration-150 has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-4 has-[input:focus-visible]:ring-ring/35 has-aria-invalid:border-destructive has-aria-invalid:ring-destructive/20">
         <input
           data-value
           aria-label="value"

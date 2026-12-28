@@ -143,3 +143,14 @@ jobs:
           for number in $(gh issue list --repo "$GITHUB_REPOSITORY" --label release --state open --json number --jq '.[].number'); do
             gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "Released in $GITHUB_REF_NAME."
           done
+
+  site:
+    needs: publish
+    if: ${{ !contains(github.ref_name, '-canary.') }}
+    runs-on: ubuntu-26.04
+    permissions: {}
+    steps:
+      - name: rebuild the site over the release's skill
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: curl -fsS --retry 3 -X POST "${VERCEL_DEPLOY_HOOK:?VERCEL_DEPLOY_HOOK is not set}" > /dev/null

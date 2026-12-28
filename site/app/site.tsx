@@ -45,6 +45,7 @@ import { avatarFor, dotsOf, frameOf, searchPalettes } from '@/lib/search-data'
 import { AGENT_SEARCH_PATH, article, crumbs, LLMS_PATH, ROBOTS, siteGraph, sitemapXml } from '@/lib/seo'
 import { readShared, type Shared } from '@/lib/share'
 import { shotCard } from '@/lib/shot-card'
+import { skill, SKILL_ARCHIVE_PATH, SKILLS_PATH, skillsIndex } from '@/lib/skill'
 import { faviconIco, touchIconPng } from '@/lib/tab-icon'
 import type { Credited } from '@/lib/thanks'
 import { BUILTIN, type Marketplace, type Theme } from '@/lib/themes'
@@ -107,12 +108,12 @@ function marketplaceTheme(palettes: Theme[]): Theme {
   return leadsOf(palettes)[0] ?? fallback
 }
 
-function image(bytes: Buffer, type: string): Response {
+function binary(bytes: Buffer, type: string): Response {
   return new Response(bytes, { headers: { 'content-type': type, 'content-length': String(bytes.length) } })
 }
 
 function png(bytes: Buffer): Response {
-  return image(bytes, 'image/png')
+  return binary(bytes, 'image/png')
 }
 
 function text(body: string, type: string): Response {
@@ -256,6 +257,8 @@ export const DATA: string[] = [
   '/builder/palettes.json',
   SEARCH_PATH,
   TOUR_PATH,
+  SKILLS_PATH,
+  SKILL_ARCHIVE_PATH,
   ...marketplaces.map((marketplace) => palettesPath(marketplace.id)),
 ]
 
@@ -720,11 +723,17 @@ export const site = new Elysia({ name: 'site' })
   )
   .get('/card.png', { fixed: true }, async () => png(await cardPng(fallback)))
   .get('/apple-touch-icon.png', { fixed: true }, () => png(touchIconPng(fallback)))
-  .get('/favicon.ico', { fixed: true }, () => image(faviconIco(fallback), 'image/x-icon'))
+  .get('/favicon.ico', { fixed: true }, () => binary(faviconIco(fallback), 'image/x-icon'))
   .get('/robots.txt', { fixed: true }, () => text(ROBOTS, 'text/plain'))
   .get('/sitemap.xml', { fixed: true }, () => text(sitemapXml(PRERENDERED, changedAt), 'application/xml'))
   .get(LLMS_PATH, { fixed: true }, () => text(llmsText(), 'text/plain'))
   .get(LLMS_FULL_PATH, { fixed: true }, () => text(llmsFullText(), 'text/plain'))
+  .get(SKILLS_PATH, { fixed: true }, () =>
+    skill ? text(skillsIndex(skill), 'application/json') : gone('the skill did not load'),
+  )
+  .get(SKILL_ARCHIVE_PATH, { fixed: true }, () =>
+    skill ? binary(Buffer.from(skill.archive, 'base64'), 'application/gzip') : gone('the skill did not load'),
+  )
   .get(AGENT_SEARCH_PATH, ({ query }) => copies.search(String(query.q ?? '')))
   .query(AGENT_SEARCH_PATH, { parse: 'none' }, ({ request }) => copies.query(request))
   .all(AGENT_SEARCH_PATH, () => refused('Ask with GET, HEAD or QUERY.', 405, { allow: 'GET, HEAD, QUERY' }))

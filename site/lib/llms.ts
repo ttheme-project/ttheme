@@ -72,6 +72,7 @@ export function llmsText(): string {
       siteMeta().description,
       `Set it up with \`npx ${init}\` or \`bunx ${init}\`. It needs Node.js \`${pkg.engines.node}\` and zsh.`,
       `Search the docs, palettes, works and marketplaces at \`${ORIGIN}${AGENT_SEARCH_PATH}?q={query}\`, with keywords or a question, and get Markdown back.`,
+      `Add the skill that has a coding agent make a character's palette with \`npx skills add ${new URL(ORIGIN).host}\`.`,
       'Each `.md` link below is the Markdown copy of a page: drop the `.md` for the page itself.',
     ].join('\n'),
     ['## Docs', `- [${DOCS_HOME.title}](${twin(DOCS_PATH)}): ${DOCS_HOME.description}`].join('\n'),

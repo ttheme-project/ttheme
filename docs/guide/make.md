@@ -87,7 +87,7 @@ installs the palette.
 skill of the latest release, and `npx skills update` brings the next one's:
 
 ```sh
-npx skills add https://github.com/ttheme-project/ttheme/releases/latest/download/ttheme-palette.tar.gz
+npx skills add ttheme.dev
 ```
 
 ## Share a Link

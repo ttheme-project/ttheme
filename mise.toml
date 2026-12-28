@@ -275,7 +275,7 @@ depends = ["bin:build"]
 run = ["TTHEME_BUILD_OFFICIAL=fetch bun src/bin.ts build > /dev/null", "zsh tools/tour/capture.zsh"]
 
 [tasks."site:check"]
-description = "typecheck the showcase site's server and browser code and run kita-html check over both as site:build does, which reads them with TypeScript 7.1 for content that could carry XSS, without building it: the files its build writes, assets.json, marketplaces.json, commands.json, repo.json, contributors.json and art.json, are typed from stand-ins in a temp dir, so it needs no network and writes nothing into site/; it reads dist/builtin.json and dist/commons.json, so build writes them first"
+description = "typecheck the showcase site's server and browser code and run kita-html check over both as site:build does, which reads them with TypeScript 7.1 for content that could carry XSS, without building it: the files its build writes, assets.json, marketplaces.json, commands.json, repo.json, contributors.json, art.json and skill.json, are typed from stand-ins in a temp dir, so it needs no network and writes nothing into site/; it reads dist/builtin.json and dist/commons.json, so build writes them first"
 dir = "{{config_root}}/site"
 depends = ["install", "build"]
 sources = ["**/*", "!node_modules/**", "!**/.DS_Store", "../src/**", "!../src/**/*.test.ts", "../docs/**", "../dist/**", "../package.json", "../bun.lock", "../tsconfig.json"]

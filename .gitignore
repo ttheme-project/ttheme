@@ -16,6 +16,7 @@ site/places.json
 site/lineages.json
 site/commons.json
 site/commands.json
+site/skill.json
 pages/
 .vercel/
 *.png

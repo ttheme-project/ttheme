@@ -16,8 +16,8 @@ export function missingDist(): string {
   return 'this package is missing dist/: reinstall ttheme'
 }
 
-export function needsZsh(): string {
-  return 'ttheme runs its tab layer in zsh, even for bash and fish, so install zsh first'
+export function needsShell(): string {
+  return 'ttheme runs its tab layer in zsh, or in Bash 5.1 and newer on Linux, so install zsh first'
 }
 
 export function needsNode(least: number): string {
@@ -82,8 +82,8 @@ export function applyQuestion(): string {
   return 'Apply these changes?'
 }
 
-export function aboutSource(): string {
-  return 'source ttheme.zsh'
+export function aboutSource(layer: string): string {
+  return `source ${layer}`
 }
 
 export function aboutCommand(): string {
@@ -152,6 +152,10 @@ export function fishOwn(file: string): string {
   return `${file} is a function of your own, so ttheme left it and fish has no ttheme command`
 }
 
+export function fishWithoutZsh(): string {
+  return 'fish runs ttheme through zsh, which this machine lacks, so fish has no ttheme command'
+}
+
 export function otherShells(shells: readonly string[]): string {
   return `${shells.join(' and ')} run ttheme through zsh, so a pin taking effect on cd, the picture following the tab in front and the palette coming back after a program resets the colors stay with zsh tabs`
 }
@@ -210,6 +214,10 @@ export function wiredFile(file: string): string {
 
 export function noPalettesYet(): string {
   return 'No palettes yet: pick them from your marketplaces in `ttheme`'
+}
+
+export function openNewBash(): string {
+  return 'Open a new terminal: a Bash tab keeps the ttheme it started with'
 }
 
 export function upgradedTitle(version: string): string {

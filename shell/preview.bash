@@ -1,0 +1,353 @@
+source "$TTHEME_CODE/preview/actions.bash" || return 1
+
+source "$TTHEME_CODE/preview/rows.bash" || return 1
+
+source "$TTHEME_CODE/preview/bar.bash" || return 1
+
+source "$TTHEME_CODE/preview/help.bash" || return 1
+
+source "$TTHEME_CODE/preview/settings.bash" || return 1
+
+source "$TTHEME_CODE/preview/draw.bash" || return 1
+
+source "$TTHEME_CODE/preview/input.bash" || return 1
+
+source "$TTHEME_CODE/preview/edit.bash" || return 1
+
+__tt_pv_whole() {
+  local wk='' title='Terminal colors' REPLY
+  local -i i sc=1 sw=$(( pw - 1 )) sbot=$(( ph - 2 )) sfit=$(( ph - 2 )) split=0
+  for (( i = 1; i < ph; i++ )); do
+    out+=$'\e['$i$';1H\e[K'
+  done
+  __tt_pv_sample
+  if [[ -n $an ]]; then
+    __tt_work_of "$an"
+    wk=$REPLY
+    __tt_label "$an"
+    title=$REPLY
+  fi
+  __tt_pv_box 1 "$(( ph - 2 ))" "$title" "$wk"
+  (( ! help )) || __tt_pv_help
+  out+=$'\e['$ph';1H'
+  __tt_pv_foot "$se"
+  __tt_pv_note "$se"
+  (( osdt <= 0 )) || __tt_pv_osd
+  __tt_pv_flush
+}
+
+__tt_pv_sampling() {
+  local REPLY
+  __tt_pv_act sample
+  case $REPLY in
+    quit) return 1 ;;
+    close) screen=edit resized=1 ;;
+    apply)
+      screen=edit resized=1
+      __tt_te_apply
+      return $?
+      ;;
+    help) help=1 ;;
+    previous) scene=$(( scene - 1 )) ;;
+    next) scene=$(( scene + 1 )) ;;
+  esac
+  return 0
+}
+
+__tt_pv_found() {
+  local name=''
+  [[ ${rtype[cur]-} != thm ]] || name=${rval[cur]}
+  flt=$1
+  __tt_pv_rows
+  __tt_pv_first "$name"
+}
+
+__tt_pv_handle() {
+  local name kind REPLY
+  local -a reply
+  local -i n=${#rval[@]}
+  if [[ $key == mouse && $mact == move ]]; then
+    mzone='' mhrow=$mrow mhcol=$mcol mhlive=1
+    __tt_pv_hovered
+    return 0
+  fi
+  pvquiet=0
+  if [[ $key == mouse ]]; then
+    mhrow=$mrow mhcol=$mcol
+    tips=0
+    __tt_pv_mouse
+    return $?
+  fi
+  if (( tips )); then
+    tips=0
+    __tt_pv_act keys
+    case $REPLY in
+      help) help=1; return 0 ;;
+      close) return 0 ;;
+    esac
+    (( --__tt_pv_keys ))
+  fi
+  __tt_pv_layer
+  case $REPLY in
+    help)
+      __tt_pv_act help
+      case $REPLY in
+        quit) return 1 ;;
+        close) help=0 ;;
+      esac
+      return 0
+      ;;
+    pick) __tt_pv_pick; return $? ;;
+    sample) __tt_pv_sampling; return $? ;;
+    edit) __tt_pv_te; return $? ;;
+    group) __tt_pv_gmenu; return $? ;;
+  esac
+  kind=${rtype[cur]-}
+  __tt_pv_act palettes
+  case $REPLY in
+    quit) return 1 ;;
+    clear)
+      if [[ -z $flt ]]; then
+        [[ $key != esc ]] || return 1
+      else
+        name=''
+        [[ $kind != thm ]] || name=${rval[cur]}
+        flt=''
+        if [[ -n $name ]]; then
+          __tt_pv_goto "$name"
+        else
+          __tt_pv_rows
+          (( cur <= ${#rval[@]} )) || cur=${#rval[@]}
+          (( cur >= 1 )) || cur=1
+        fi
+      fi
+      ;;
+    select)
+      if (( ! n )); then
+        __tt_pv_to_search || return 1
+      elif [[ $kind == thm && $key == $'\r' ]]; then
+        __tt_te_open "${rval[cur]}"
+      elif [[ $kind == thm ]]; then
+        if (( canpick )); then
+          pick=${rval[cur]} pk=$pkdef
+        else
+          sel=${rval[cur]}
+          return 1
+        fi
+      elif [[ $kind == @(hdr|cat) ]]; then
+        __tt_pv_toggle
+      fi
+      ;;
+    move)
+      if [[ $key == up ]]; then
+        if (( cur > 1 )); then
+          cur=$(( cur - 1 ))
+          [[ ${rtype[cur]} != rule ]] || cur=$(( cur - 1 ))
+        elif (( n )); then
+          cur=$n
+        fi
+      elif (( cur < n )); then
+        cur=$(( cur + 1 ))
+        [[ ${rtype[cur]} != rule ]] || cur=$(( cur + 1 ))
+      elif (( n )); then
+        cur=1
+      fi
+      ;;
+    next) (( ! hub )) || __tt_pv_screen 1 || return 1 ;;
+    previous) (( ! hub )) || __tt_pv_screen -1 || return 1 ;;
+    open) __tt_pv_fold open ;;
+    collapse) __tt_pv_fold close ;;
+    edge)
+      if [[ $key == home ]]; then
+        cur=1
+      elif (( n )); then
+        cur=$n
+      fi
+      ;;
+    page)
+      if [[ $key == pgdn ]]; then
+        if (( cur >= n )); then
+          cur=1
+        else
+          cur=$(( cur + ph - pvhd - 3 ))
+          (( cur <= n )) || cur=$n
+          [[ ${rtype[cur]} != rule ]] || cur=$(( cur + 1 ))
+        fi
+      elif (( cur <= 1 )); then
+        (( ! n )) || cur=$n
+      else
+        cur=$(( cur - ph + pvhd + 3 ))
+        (( cur >= 1 )) || cur=1
+        [[ ${rtype[cur]} != rule ]] || cur=$(( cur - 1 ))
+      fi
+      ;;
+    toggle) [[ $kind != @(hdr|cat) ]] || __tt_pv_toggle ;;
+    update) [[ -n $pick ]] || (( ! hub || ! vnew )) || { pvupdate=1; return 1; } ;;
+    group) __tt_pv_gopen ;;
+    settings) (( ! hub )) || __tt_pv_tab config || return 1 ;;
+    help) tips=1 ;;
+    erase) [[ -z $flt ]] || __tt_pv_found "${flt%?}" ;;
+    type)
+      __tt_pv_plain "$key"
+      [[ -n $REPLY ]] || return 0
+      __tt_pv_lw
+      __tt_width "$flt$key"
+      (( REPLY <= reply[0] - 12 )) || return 0
+      __tt_pv_found "$flt${key,,}"
+      ;;
+    paste)
+      __tt_pv_lw
+      __tt_pv_cut "$flt${pasted,,}" "$(( reply[0] - 12 ))"
+      __tt_pv_found "$REPLY"
+      ;;
+  esac
+  return 0
+}
+
+__tt_pv_loop() {
+  while (( ! pvdone )); do
+    (( ${EPOCHREALTIME/[.,]} - pvsized < 200000 )) || __tt_pv_size
+    (( ! mhrow )) || __tt_pv_hovered
+    printf '\e[?2026h'
+    if (( tick )) && __tt_pv_hints; then
+      __tt_pv_draw hint
+      [[ -z ${TTHEME_TRACE-} ]] || __tt_mark frame.tick
+    else
+      (( ++pvgframe ))
+      pvmoving=0
+      __tt_pv_focus
+      __tt_pv_draw
+      [[ -z ${TTHEME_TRACE-} ]] || __tt_mark frame.write
+      [[ -z ${TTHEME_SNAPSHOT-} ]] || __tt_pv_snap
+      (( ! pvask )) || __tt_pv_unasked
+    fi
+    tick=0 mlwheel=0 pvquiet=1
+    (( ! mhrow )) || __tt_pv_hovered
+    if (( ! pvquiet && ! pvagain )); then
+      pvagain=1
+      continue
+    fi
+    pvagain=0 pvquiet=1
+    while (( pvquiet )); do
+      if (( pvon )); then
+        printf '\e]7172;on\a'
+        pvon=0
+      fi
+      if (( pvacks )); then
+        printf '\e]7172;stay;%d\a' "$pvacks"
+        pvacks=0
+      fi
+      if ! __tt_pv_read; then
+        (( ! pvgone )) && [[ -t 0 ]] || return 0
+        continue 2
+      fi
+      while :; do
+        [[ $key == @(mouse|nop) ]] || __tt_pv_unhover
+        [[ -z ${TTHEME_TRACE-} || $key == nop || ( $key == mouse && $mact == move ) ]] || __tt_mark input.key "${key/%mouse/mouse.$mact}"
+        __tt_pv_mode
+        pvwas=$REPLY
+        [[ -z ${TTHEME_KEYACK-} || $key == @(nop|mouse) ]] || (( ++pvacks ))
+        __tt_pv_handle || return 0
+        __tt_pv_mode
+        if [[ $REPLY != "$pvwas" ]]; then
+          ! __tt_pv_asks || pvask=1
+          pvquiet=0
+          break
+        fi
+        __tt_pv_read drain || break
+      done
+    done
+  done
+}
+
+__tt_pv_quit() {
+  local spec=${sel:+${TTHEME_PALETTE[$sel]-}} pointed
+  TTHEME_TYPED=$pvrest$TTHEME_TYPED pvrest=''
+  __tt_pv_behind_wait
+  [[ -n $spec && $mode != pin ]] && (( ! ${#bgedit[@]} && ! ${#bgswap[@]} )) && __tt_pv_claim "$sel"
+  printf '\e[?2026h'
+  __tt_pv_bg_close
+  if [[ -n $spec ]]; then
+    if (( pvbare && picked == 1 )) && [[ $mode != pin && $spec == "${TTHEME_PALETTE[${TTHEME_STARTUP:--}]-}" ]]; then
+      [[ $painted == "$spec" && $applied == "$spec" && -z ${TTHEME_PAINTED-} ]] || __tt_osc_reset
+    else
+      [[ $spec == "$painted" ]] && { [[ -n ${TTHEME_PAINTED-} || $mode == pin ]] || (( picked == 1 )); } || __tt_apply "$spec"
+    fi
+  else
+    __tt_pv_unpaint
+  fi
+  pointed=$pvmouse
+  __tt_pv_pointer off
+  printf '\e[?2004l\e[?7h'
+  (( hubleft )) || printf '\e[?1049l'
+  printf '\e[?25h\e[?2026l'
+  [[ -z ${TTHEME_KEYACK-} ]] || printf '\e]7172;leave;%d\a' "$pvacks"
+  [[ -z ${TTHEME_TRACE-} ]] || __tt_mark frame.write leave
+  [[ -z $pointed ]] || __tt_ask ''
+  [[ -z $tty ]] || stty "$tty" 2> /dev/null
+  TTHEME_RAW=0
+  [[ -z $tune ]] || __tt_pv_untune
+  __tt_pv_bg_save
+  if [[ -n $spec ]]; then
+    TTHEME_SPEC=$spec
+    if [[ $mode == pin ]]; then
+      __tt_pin_save "${bgview[$sel]:-$sel}" "${pkeys[picked]}" "$orig" "$pvbare"
+      [[ $TTHEME_SPEC == "$orig" ]] || __tt_announce
+      __tt_sync
+    elif (( picked == 1 )); then
+      __tt_announce
+      __tt_keep "$sel" force
+    else
+      __tt_announce
+      ! __tt_shown "$sel" force || __tt_reload
+    fi
+  elif (( ${#bgedit[@]} + ${#bgswap[@]} )) && [[ -n ${TTHEME_PALETTE[${cn:--}]-} ]]; then
+    ! __tt_shown "$cn" || __tt_reload
+  fi
+  if (( pvpreset )); then
+    __tt_preset_done "${hubwas%% *}"
+  elif (( hubleft )); then
+    __tt_installs_done "$hubwas"
+  fi
+}
+
+__tt_preview() {
+  (( TTHEME_PALETTES_IN )) || __tt_palettes
+  local mode=$1 pdir=${2:-$PWD} pvstart=${3-} hubwas='' vline=''
+  local -i hub=0 hubleft=0 vchk=0 vwarn=0 vnew=0 vgood=0 vspin=0 pvupdate=0 pvpreset=0 pvdone=0
+  if [[ ! -t 0 || ! -t 1 ]]; then
+    printf '%s\n' "ttheme $mode: needs a terminal" >&2
+    return 1
+  fi
+  local -a __tt_pv_acts_palettes=("${__tt_pv_acts_palettes[@]}")
+  [[ $mode != hub ]] || hub=1
+  (( hub )) || unset '__tt_pv_acts_palettes[13]'
+  local orig=$TTHEME_SPEC applied=$TTHEME_SPEC painted=$TTHEME_SPEC flt='' sel='' cn='' cdot='' key='' REPLY='' expal='' extop='' pick='' bgname='' bgshown='' bginc='' osd='' tune='' tpick='' msg='' an='' bgpad='' bgcut='' bgstrip='' bgframe='' pvjob='' pvjobpick='' pvjobwant='' pvjobdone='' pvjobnote='' pvscene='' pvscenes='' screen=list tename='' tlpick='' mact='' mzone='' pvmouse='' pasted='' pvrest='' mhov='' pvwas='' tty=''
+  local -i pvbare=0 cur=1 top=1 color=0 pw=80 ph=24 resized=1 exnext=0 gstep=0 gseed=0 tick=0 pvhd=2 pvsr=1 pvsc=4 pk=1 pkdef=1 picked=0 canpick=0 bgcw=0 bgch=0 osdt=0 tips=0 pvgframe=0 pvmoving=0 tf=1 help=0 msgt=0 bgrel=0 bgmx=0 bgmy=0 bganchor=0 bgnext=0 bgbytes=0 pvsfit=0 scene=0 pvjobfd=0 pvjobtick=0 pvjobat=0 gm=1 tfocus=0 tetop=0 tbtn=0 tearm=0 tl=1 pvgone=0 mrow=0 mcol=0 mclick=0 mwheel=0 mlwheel=0 mlrow=0 mlcol=0 mlast=0 pvsized=0 mhrow=0 mhcol=0 mhi=0 mhp=0 mhand=0 mhlive=0 pvquiet=0 pvagain=0 pvask=0 pvacks=0 pvon=0 TTHEME_RAW=0
+  local -A pvgx=() pvgw=() pvgseen=() bgfrom=() bgurl=() bgby=() bgsent=() bgcost=() bgdim=() bgsrc=() bgfill=() bgfocus=() bgsize=() bgpos=() bgop=() bgdef=() bgoff=() bgbase=() bgload=() bgshot=() bgshotkey=() bgedit=() bgtunef=() bgofff=() bgimages=() bgpic=() bgpics=() bgact=() bgview=() bgswap=() bgthumb=() tsnaps=() pvseek=() bgcolors=() bgedges=() bgcred=() bgpage=() bgprof=() tmembers=() exp=() tstrip=()
+  local -A gshow=([abc]=A-Z [cast]='Cast order')
+  local -a bgorder=() gitems=([1]=TTHEME_GROUP:work TTHEME_GROUP:marketplace TTHEME_SORT:abc TTHEME_SORT:cast) plabel=([1]=' Default ' ' This tab ') pkeys=() reach=() tel7=() tel8=() lz=() pvz=() tops=() rtype=() rval=() rcnt=() rtop=() reply=()
+  [[ -n ${TTHEME_PAINTED-} ]] || pvbare=1
+  [[ $mode != pin ]] || __tt_pin_scopes "$pdir"
+  __tt_pv_canpick
+  __tt_pv_size
+  ! __tt_color || color=1
+  __tt_pv_init
+  __tt_pv_roll
+  __tt_pv_rows
+  [[ -z ${TTHEME_PALETTE[${cn:--}]-} ]] || __tt_pv_goto "$cn"
+  if (( hub )); then
+    __tt_release hub
+    __tt_pv_standing
+  fi
+  tty=$(stty -g 2> /dev/null && stty -echo -icanon -icrnl -ixon min 1 time 0 intr undef quit undef susp undef 2> /dev/null) || tty=''
+  TTHEME_RAW=$(( ${#tty} > 0 ))
+  __tt_pv_bg_open
+  printf '\e[?2026h\e[?1049h\e[?7l\e[?25l\e[?2004h'
+  __tt_pv_pointer
+  [[ -z ${TTHEME_KEYACK-} ]] || pvon=1
+  [[ -z $pvstart ]] || __tt_pv_tab "$pvstart" || pvdone=1
+  __tt_pv_loop
+  __tt_pv_quit
+  (( ! pvupdate )) || __tt_installs update
+}

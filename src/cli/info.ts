@@ -17,6 +17,7 @@ import {
 } from '../core/terminals.ts'
 import { selectIt } from '../messages/clip.ts'
 import {
+  bashLine,
   editorTerminal,
   infoRow,
   linuxLine,
@@ -124,6 +125,10 @@ function osLine(): string {
 }
 
 function shellLine(env: Env): string {
+  if (env.TTHEME_BASH) {
+    return bashLine(env.TTHEME_BASH)
+  }
+
   if (env.TTHEME_ZSH) {
     return zshLine(env.TTHEME_ZSH)
   }

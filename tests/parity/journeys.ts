@@ -408,7 +408,7 @@ export const JOURNEYS: Journey[] = [
     async run(p) {
       const a = await p.open()
       await p.type(a, 'ttheme use kita-ikuyo')
-      await p.type(a, 'clear; NVIM=/tmp/nvim.sock zsh -ic "ttheme use izumi-konata"')
+      await p.type(a, 'clear; NVIM=/tmp/nvim.sock $SHELL -ic "ttheme use izumi-konata"')
       await p.look('after', { want: 'ttheme-project@ttheme/bocchi-the-rock/kita-ikuyo', text: true })
     },
   },

@@ -6,11 +6,18 @@ zmodload -F zsh/stat b:zstat
 
 typeset -g ROOT=${${(%):-%x}:A:h:h}
 typeset -g WORK=$(mktemp -d)
+typeset -g TAB=zsh WAKE=URG
+typeset -g SIGN='bench> '
+typeset -gi EAGER=1
 typeset -g BUF="" FD="" MAIN="" TERMINAL="" BG=""
 typeset -gi MARK=0
 typeset -ga EXTRA=()
 typeset -gA ASKED=() SHOWN=()
 typeset -gF LATE=0
+typeset -gi APART=0
+typeset -ga TRAILS=()
+typeset -g FIRST=""
+typeset -gi MUTE=0
 typeset -ga LATER=()
 typeset -ga METRICS=(first_prompt first_command command input)
 typeset -gA LIMIT=(first_prompt 50 first_command 150 command 10 input 20)
@@ -34,23 +41,42 @@ typeset -gA IDENTITY=(
 )
 trap 'stop; rm -rf $WORK' EXIT
 
+if [[ $1 == --shell ]]; then
+  [[ $2 == (zsh|bash) ]] || { print -u2 "--shell takes zsh or bash"; exit 1 }
+  TAB=$2
+  shift 2
+fi
+if [[ $TAB == bash ]]; then
+  if [[ $OSTYPE != linux* ]] || ! bash -c '(( BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] >= 501 ))'; then
+    print "latency.zsh skipped bash: its layer needs Linux and bash 5.1, and this is $OSTYPE and $(bash -c 'echo bash $BASH_VERSION')"
+    exit 0
+  fi
+  WAKE=WINCH EAGER=0 SIGN=$'\e[?2004h' FORKS=$ROOT/tests/forks-bash.tsv
+  for term in ${(k)IDENTITY}; do [[ -e $ROOT/shell/adapters/$term.bash ]] || unset "IDENTITY[$term]"; done
+fi
+
 TT_VER=${${(M)${(f)"$(<$ROOT/package.json)"}:#*\"version\":*}//[^0-9.]/}
 
 home() {
   local h=$WORK/$1 tab=$2 src=${3:-$ROOT/shell}
   mkdir -p $h
-  print -rl -- 'skip_global_compinit=1' \
-    "if [[ -n \$TT_TRACE ]]; then zmodload zsh/system; setopt prompt_subst; PS4='+\${sysparams[pid]}> '; exec 2>>\$HOME/trace; setopt xtrace; fi" \
-    'print -rn -- UP_$((2*3))_$$_' > $h/.zshenv
-  print -rl -- 'autoload -Uz compinit && compinit -u -d $HOME/.zcompdump' "PROMPT='bench> '" > $h/.zshrc
+  if [[ $TAB == bash ]]; then
+    print -rl -- "if [[ -n \$TT_TRACE ]]; then exec 7>>\$HOME/trace; BASH_XTRACEFD=7 PS4='+\${BASHPID}> '; set -x; fi" \
+      'printf UP_$((2*3))_$$_' 'unset PROMPT_COMMAND' "PS1='bench> '" > $h/.bashrc
+  else
+    print -rl -- 'skip_global_compinit=1' \
+      "if [[ -n \$TT_TRACE ]]; then zmodload zsh/system; setopt prompt_subst; PS4='+\${sysparams[pid]}> '; exec 2>>\$HOME/trace; setopt xtrace; fi" \
+      'print -rn -- UP_$((2*3))_$$_' > $h/.zshenv
+    print -rl -- 'autoload -Uz compinit && compinit -u -d $HOME/.zcompdump' "PROMPT='bench> '" > $h/.zshrc
+  fi
   [[ -n $tab ]] || return 0
   local tt=$h/.config/ttheme sh=$h/.config/ttheme
   [[ "$(<$src/ttheme.zsh)" != *'$TTHEME_HOME/shell/start.zsh'* ]] || { tt=$h/.local/share/ttheme sh=$h/.local/share/ttheme/shell }
   mkdir -p $h/.config/ttheme $tt $sh
   if [[ -r $src/entry.zsh ]]; then
     mkdir -p $tt/versions/$TT_VER
-    cp -R $src/ttheme.zsh $src/preview.zsh(N) $src/layer(N) $src/preview(N) $src/adapters $tt/versions/$TT_VER/
-    cp $src/entry.zsh $tt/ttheme.zsh
+    cp -R $src/ttheme.$TAB $src/preview.$TAB(N) $src/layer(N) $src/preview(N) $src/adapters $tt/versions/$TT_VER/
+    cp $src/entry.$TAB $tt/ttheme.$TAB
     ln -s versions/$TT_VER $tt/current
   else
     cp -R $src/ttheme.zsh $src/preview.zsh(N) $src/layer(N) $src/preview(N) $src/adapters $tt/
@@ -65,7 +91,7 @@ home() {
   cp $h/.warp/themes/*.yaml $h/.local/share/warp-terminal/themes/
   touch -t 202001010000 $h/.warp/themes/*.yaml $h/.local/share/warp-terminal/themes/*.yaml
   print -r -- ": \${TTHEME_TAB_PALETTE:=$tab}" > $h/.config/ttheme/config.zsh
-  print -r -- "source ${tt/#$h/\$HOME}/ttheme.zsh" >> $h/.zshrc
+  print -r -- "source \"${tt/#$h/\$HOME}/ttheme.$TAB\"" >> $h/.${TAB}rc
 }
 
 compiled() {
@@ -81,7 +107,9 @@ setting() {
 }
 
 answer() {
-  local p out="" c k
+  local p c k trails=""
+  local -a out=()
+  local -F until
   for p in "${(@ps:\e:)1}"; do
     case $p in
       \](<->|4\;<->)\;\?*)
@@ -89,22 +117,35 @@ answer() {
         c=${SHOWN[$k]}
         [[ -z $c && $k == 11 ]] && c=$BG
         c=${${c:-#1e1e2e}#\#}
-        out+=$'\e'"${p%%\?*}rgb:${c[1,2]}${c[1,2]}/${c[3,4]}${c[3,4]}/${c[5,6]}${c[5,6]}"$'\e\\'
+        out+=($'\e'"${p%%\?*}rgb:${c[1,2]}${c[1,2]}/${c[3,4]}${c[3,4]}/${c[5,6]}${c[5,6]}"$'\e\\')
         ASKED[$2]=1 ;;
       \](<->|4\;<->)\;\#[[:xdigit:]](#c6)*) SHOWN[${${p#\]}%%\;\#*}]=\#${(L)${p##*\#}[1,6]} ;;
       \]1(10|11|12|17)*) unset "SHOWN[${${p#\]1}[1,2]}]" ;;
       \]104*) for k in ${(k)SHOWN[(I)4;*]}; do unset "SHOWN[$k]"; done ;;
-      \[5n*) out+=$'\e[0n' ;;
-      \[\?996n*) out+=$'\e[?997;1n' ;;
-      \[16t*) out+=$'\e[6;16;8t' ;;
+      \[5n*) out+=($'\e[0n') ;;
+      \[\?996n*) out+=($'\e[?997;1n') ;;
+      \[16t*) out+=($'\e[6;16;8t') ;;
+      \[\?1004h*) trails=$TRAILS[1]; (( ${#TRAILS} < 2 )) || shift TRAILS ;;
+      \[\?2004h*) [[ -z $FIRST ]] || zpty -w -n sh "$FIRST"; FIRST="" ;;
     esac
   done
-  [[ -z $out ]] && return 0
+  (( ! MUTE )) || return 0
+  (( $#out )) || [[ $trails == <-> ]] || return 0
   if (( LATE )); then
-    LATER+=($(( EPOCHREALTIME + LATE )) "$out")
-  else
-    zpty -w -n sh "$out"
+    LATER+=($(( EPOCHREALTIME + LATE )) "${(j::)out}")
+  elif (( APART )); then
+    for p in $out; do
+      zpty -w -n sh "$p"
+      until=$(( EPOCHREALTIME + RANDOM % APART / 1000000. ))
+      while (( EPOCHREALTIME < until )); do :; done
+    done
+  elif (( $#out )); then
+    zpty -w -n sh "${(j::)out}"
   fi
+  [[ $trails == <-> ]] || return 0
+  until=$(( EPOCHREALTIME + trails / 1000000. ))
+  while (( EPOCHREALTIME < until )); do :; done
+  zpty -w -n sh $'\e[I'
 }
 
 later() {
@@ -133,21 +174,27 @@ upto() {
   done
 }
 
-prompts() { REPLY=$(( ${#${(@s:bench> :)BUF}} - 1 )) }
+prompts() {
+  local -a parts=("${(@ps:$SIGN:)BUF}")
+  REPLY=$(( ${#parts} - 1 ))
+}
 
 start() {
   local name=$1 h=$WORK/$1 term=$TERMINAL
   local -a env=(PATH=$PATH HOME=$h ZDOTDIR=$h XDG_CONFIG_HOME=$h/.config XDG_STATE_HOME=$h/.state XDG_CACHE_HOME=$h/.cache TERM=xterm-256color TTHEME_AUTO_UPDATE=off TTHEME_KEYS=text $EXTRA)
-  [[ -n $term ]] || { [[ $name == (ref-|)terminal-app ]] && term=terminal-app || term=ghostty }
+  [[ -n $term ]] || { [[ $name == (ref-|)(terminal-app|konsole) ]] && term=${name#ref-} || term=ghostty }
   env+=(${=IDENTITY[$term]})
   stop
   BUF="" ASKED[$name]=0 SHOWN=()
   typeset -gF T0=$EPOCHREALTIME
-  zpty -b sh env -i ${(q)env} zsh -i
+  zpty -b ${${TAB:#zsh}:+-e} sh env -i ${(q)env} $TAB -i
   FD=$REPLY
   upto '[[ $BUF == *UP_6_<->_* ]]' 5 $name || { fail "$name: the shell never started"; return 1 }
   MAIN=${${BUF##*UP_6_}%%_*}
-  zpty -w -n sh $'print -r -- TYPED_$((6*7))\r'
+  zpty -w -n sh "${2-echo TYPED_\$((6*7))}"
+  [[ -z $2 ]] || return 0
+  (( EAGER )) || upto '(( ASKED[$name] )) || [[ $BUF == *"bench> "* ]]' 2 $name || :
+  zpty -w -n sh $'\r'
 }
 
 stop() {
@@ -175,8 +222,11 @@ mark() {
 }
 
 forked() {
-  local -a pids=(${(u)${(f)"$(tail -c +$(( MARK + 1 )) $WORK/$1/trace | grep -oE '\+[0-9]+> ' | tr -dc '0-9\n')"}})
+  local -a pids=(${(u)${(f)"$(tail -c +$(( MARK + 1 )) $WORK/$1/trace | grep -oE '\+[0-9]+> ' | tr -dc '0-9\n')"}}) words
   REPLY=${#${pids:#$MAIN}}
+  [[ $TAB == bash ]] || return 0
+  words=(${(f)"$(tail -c +$(( MARK + 1 )) $WORK/$1/trace | sed -n "s/^+*$MAIN> \(command \)\{0,1\}\([^ ]*\).*/\2/p")"})
+  REPLY=$(( REPLY + $(bash -c 'for word; do [[ $(type -t -- "$word") != file ]] || echo; done' bash $words | wc -l) ))
 }
 
 fail() {
@@ -191,7 +241,7 @@ measure() {
   start $name
   upto '[[ $BUF == *"bench> "* ]]' 5 $name || { fail "$name: no prompt within 5s"; return 1 }
   typeset -gF fp=$(( (EPOCHREALTIME - T0) * 1000 ))
-  zpty -w -n sh $'print -r -- SYNC_$((1+1))\r'
+  zpty -w -n sh $'echo SYNC_$((1+1))\r'
   upto '[[ $BUF == *(TYPED_42|SYNC_2)* ]]' 2 $name || { fail "$name: the shell stopped answering"; return 1 }
   typeset -g fc=lost
   if [[ $BUF == *TYPED_42* ]]; then
@@ -221,7 +271,7 @@ measure() {
   done
   (( $3 )) && zpty -w -n sh $'\C-u'
   if [[ -n $2 ]]; then
-    zpty -w -n sh $'print -u2 ERR_$((6*7))\r'
+    zpty -w -n sh $'echo ERR_$((6*7)) >&2\r'
     upto '[[ $BUF == *ERR_42* ]]' 2 $name || { fail "$name: stderr no longer reaches the terminal"; return 1 }
   fi
   stop
@@ -292,7 +342,7 @@ pasting() {
   zpty -w -n sh $'ttheme\r'
   upto '[[ $BUF == *$'"'"'\e[?1049h'"'"'*$'"'"'\e[?2026l'"'"'* ]]' 5 $name || { fail "$name: preview never drew"; return 1 }
   [[ ${BUF#*$'\e[?1049h'} == *$'\e[?2004h'* ]] || { fail "$name: preview left bracketed paste off, so a pasted newline pressed enter"; return 1 }
-  zpty -w -n sh $'\e[200~kita-ikuyo\r\rprint -r -- PASTED_$((6*7))\r\e[201~'
+  zpty -w -n sh $'\e[200~kita-ikuyo\r\recho PASTED_$((6*7))\r\e[201~'
   upto false 0.5 $name || :
   [[ $BUF != *$'\e[?1049l'* ]] || { fail "$name: a paste closed preview and ran its last line in the shell"; return 1 }
   zpty -w -n sh $'\e'
@@ -323,7 +373,7 @@ pasting() {
   zpty -w -n sh $'cd ~/a && ttheme unpin\r'
   upto '[[ $BUF == *UNPIN* ]]' 5 $name || { fail "$name: unpin never offered its choice"; return 1 }
   [[ ${BUF##*$'\e[?2004l'} == *$'\e[?2004h'* ]] || { fail "$name: unpin's choice left bracketed paste off, so a pasted newline chose"; return 1 }
-  zpty -w -n sh $'\e[200~x\rprint -r -- PASTED_$((6*7))\r\e[201~'
+  zpty -w -n sh $'\e[200~x\recho PASTED_$((6*7))\r\e[201~'
   upto false 0.5 $name || :
   [[ $BUF != *Unpinned* ]] || { fail "$name: a paste into unpin's choice unpinned"; return 1 }
   zpty -w -n sh $'\e'
@@ -368,9 +418,14 @@ hovering() {
 hostile() {
   local name=$1 REPLY
   home $name off
-  print -rl -- 'autoload -Uz compinit && compinit -u -d $HOME/.zcompdump' "PROMPT='bench> '" \
-    'setopt no_clobber sh_word_split ksh_arrays no_unset warn_create_global glob_subst extended_glob' \
-    'source "$HOME/.local/share/ttheme/ttheme.zsh"' > $WORK/$name/.zshrc
+  if [[ $TAB == bash ]]; then
+    print -rl -- 'printf UP_$((2*3))_$$_' 'unset PROMPT_COMMAND' "PS1='bench> '" 'set -Cu -o vi' 'shopt -s failglob nocasematch dotglob' 'IFS=:' \
+      'source "$HOME/.local/share/ttheme/ttheme.bash"' > $WORK/$name/.bashrc
+  else
+    print -rl -- 'autoload -Uz compinit && compinit -u -d $HOME/.zcompdump' "PROMPT='bench> '" \
+      'setopt no_clobber sh_word_split ksh_arrays no_unset warn_create_global glob_subst extended_glob' \
+      'source "$HOME/.local/share/ttheme/ttheme.zsh"' > $WORK/$name/.zshrc
+  fi
   measure $name stderr 0
   start $name
   upto '[[ $BUF == *TYPED_42* ]] && prompts && (( REPLY >= 2 ))' 5 $name || { fail "$name: no prompt within 5s"; return 1 }
@@ -378,8 +433,8 @@ hostile() {
   step $'cd /\r' $name
   stop
   [[ $BUF == *$'\e]11;#'* ]] || { fail "$name: ttheme use painted nothing under the user's options"; return 1 }
-  [[ $BUF != *(parameter not set|file exists|bad pattern|bad output format|bad substitution|bad math|no matches found|created globally|command not found)* ]] ||
-    { fail "$name: the layer broke under options a user's .zshrc sets before it"; return 1 }
+  [[ $BUF != *(parameter not set|file exists|bad pattern|bad output format|bad substitution|bad math|no matches found|created globally|command not found|unbound variable|cannot overwrite|no match|syntax error)* ]] ||
+    { fail "$name: the layer broke under options a user's .${TAB}rc sets before it"; return 1 }
 }
 
 returning() {
@@ -411,7 +466,7 @@ ahead() {
   start $name
   upto '[[ $BUF == *TYPED_42* ]] && prompts && (( REPLY >= 2 ))' 5 $name || { fail "$name: no prompt within 5s"; return 1 }
   step $'ttheme use kita-ikuyo\r' $name
-  step $'print -r -- HIST_$((3*3))\r' $name
+  step $'echo HIST_$((3*3))\r' $name
   BUF=""
   zpty -w -n sh $'sleep 0.3\r'
   upto false 0.1 $name || :
@@ -425,8 +480,25 @@ ahead() {
   upto '[[ $BUF == *$'"'"'\e]11;?'"'"'* ]]' 3 $name || { fail "$name: the shell never asked after a command"; return 1 }
   upto false 0.6 $name || :
   zpty -w -n sh $'\C-u'
-  step $'print -r -- AFTER_$((4*4))\r' $name
+  step $'echo AFTER_$((4*4))\r' $name
   [[ $BUF == *AFTER_16* && $BUF != *(rgb:|command not found)* ]] || { fail "$name: an escape typed while the shell asked the terminal let the answer onto the command line"; return 1 }
+  stop
+}
+
+slow() {
+  local name=$1 REPLY
+  start $name
+  upto '[[ $BUF == *TYPED_42* ]] && prompts && (( REPLY >= 2 ))' 5 $name || { fail "$name: no prompt within 5s"; return 1 }
+  stop
+  rm -f -- $WORK/$name/.state/ttheme/colors.*(N)
+  BUF="" ASKED[$name]=0
+  start $name 'echo SLOW'
+  upto '(( ASKED[$name] ))' 2 $name || { fail "$name: the layer asked the terminal nothing, so nothing was tested"; return 1 }
+  upto false 0.1 $name || :
+  FIRST=$'T_$((8*8))\r'
+  zpty -w -n sh $'LY_$((7*7)) \'two  words\'; : '${(l:3000::x:)}$'\recho NEX'
+  upto '[[ $BUF == *"SLOWLY_49 two  words"* ]]' 3 $name || { fail "$name: a line typed while a slow .${TAB}rc ran lost its order"; return 1 }
+  upto '[[ $BUF == *NEXT_64* ]]' 3 $name || { fail "$name: the line begun behind a whole one typed ahead lost its start"; return 1 }
   stop
 }
 
@@ -439,9 +511,112 @@ late() {
     { LATE=0; fail "$name: no prompt after the command typed ahead and the answers sent late"; return 1 }
   LATE=0
   (( ASKED[$name] )) || { fail "$name: the layer asked the terminal nothing, so no answer came late"; return 1 }
-  step $'print -r -- AFTER_$((5*5))\r' $name
+  step $'echo AFTER_$((5*5))\r' $name
   [[ $BUF == *AFTER_25* && $BUF != *(command not found|no such file or directory)* ]] ||
     { fail "$name: an answer the terminal sent after the layer stopped waiting reached the command line"; return 1 }
+  stop
+}
+
+listed() {
+  local name=$1 REPLY added=$'ttheme (|\a)add *'
+  home $name off
+  print -l 'set show-all-if-ambiguous on' 'set menu-complete-display-prefix on' 'TAB: menu-complete' > $WORK/$name/.inputrc
+  TRAILS=(150)
+  start $name
+  upto '[[ $BUF == *TYPED_42*$'"'"'\e[?1004h'"'"'*"bench> "*"bench> "* ]]' 5 $name || { fail "$name: no prompt that read the answer to the focus switch"; return 1 }
+  BUF=""
+  zpty -w -n sh $'ttheme \t'
+  upto '[[ $BUF == *unpin*"bench> "* ]]' 3 $name || { fail "$name: the first Tab listed no commands"; return 1 }
+  upto false 0.1 $name || :
+  zpty -w -n sh $'\t'
+  upto '[[ ${BUF##*bench> } == ${~added} ]]' 3 $name || { fail "$name: the terminal reported its focus between two Tabs, and the second one listed the commands again"; return 1 }
+  TRAILS=()
+  stop
+}
+
+mute() {
+  local name=$1 REPLY
+  home $name off
+  print 'set convert-meta on' > $WORK/$name/.inputrc
+  MUTE=1
+  start $name
+  upto '[[ $BUF == *TYPED_42* ]] && prompts && (( REPLY >= 2 ))' 5 $name ||
+    { MUTE=0; fail "$name: a command typed while the shell asked a terminal that never answers was lost"; return 1 }
+  MUTE=0
+  stop
+}
+
+apart() {
+  local name=$1 REPLY
+  home $name off
+  TERMINAL=orca APART=150
+  start $name
+  upto '[[ $BUF == *TYPED_42* ]] && prompts && (( REPLY >= 2 ))' 5 $name || { fail "$name: no prompt within 5s"; return 1 }
+  repeat 120; do step $':\r' $name; done
+  [[ $BUF != *'^['* ]] || { fail "$name: an answer that came apart from the one before it was echoed above the prompt"; return 1 }
+  stop
+}
+
+trailed() {
+  local name=$1 REPLY
+  local -a drawn
+  home $name off
+  TRAILS=(${@:2})
+  start $name
+  upto '[[ $BUF == *TYPED_42* ]] && prompts && (( REPLY >= 2 ))' 5 $name || { fail "$name: no prompt within 5s"; return 1 }
+  upto false 0.1 $name || :
+  repeat 40; do
+    drawn=("${(@ps:bench> :)BUF}")
+    zpty -w -n sh $':\r'
+    upto '(( ${#${(@ps:bench> :)BUF}} > ${#drawn} + 1 ))' 3 $name || { fail "$name: no prompt that read the answer to the focus switch"; return 1 }
+  done
+  [[ $BUF != *'^['* ]] || { fail "$name: an answer to the focus switch that came late was echoed at the prompt"; return 1 }
+  TRAILS=()
+  stop
+}
+
+split() {
+  local name=$1 REPLY tty
+  home $name off
+  print -rl -- 'printf UP_$((2*3))_$$_' "PS1='\nTOP_\$((6*7))\nbench> '" 'source "$HOME/.local/share/ttheme/ttheme.bash"' > $WORK/$name/.bashrc
+  start $name
+  upto '[[ $BUF == *TYPED_42* ]] && prompts && (( REPLY >= 2 ))' 5 $name || { fail "$name: no prompt within 5s"; return 1 }
+  tty=$(readlink /proc/$MAIN/fd/0)
+  zpty -w -n sh 'echo half'
+  upto '[[ $BUF == *"bench> echo half"* ]]' 2 $name || { fail "$name: the line typed never showed"; return 1 }
+  stty ixon < $tty
+  zpty -w -n sh $'\x13\e[O'
+  upto false 0.1 $name || :
+  BUF=""
+  stty -drain cols 60 < $tty
+  zpty -w -n sh $'\x11'
+  upto '[[ $BUF == *"bench> echo half"* ]]' 2 $name || { fail "$name: a window resized as it lost the focus never drew the line being edited again"; return 1 }
+  upto false 0.2 $name || :
+  [[ $BUF != *TOP_42* ]] || { fail "$name: a window resized as it lost the focus drew the first line of a longer prompt a second time"; return 1 }
+  stop
+}
+
+begun() {
+  local name=$1 hosts=$2 REPLY tty seen
+  home $name off
+  print -r -- '/nowhere/** nosuch' > $WORK/$name/.config/ttheme/pins
+  print -rl -- '__bp_inside_preexec=0 at_prompt=' '__bp_interactive_mode() { at_prompt=1; }' \
+    '__bp_precmd_invoke_cmd() { local each; for each in "${precmd_functions[@]}"; do "$each"; done; }' \
+    '__bp_preexec_invoke_exec() { (( __bp_inside_preexec )) || [[ -z $at_prompt ]] || { at_prompt=; printf "BEGUN<%s>" "$BASH_COMMAND"; }; }' \
+    'run_mine() { local each; for each in "${USER_PROMPT_COMMAND[@]}"; do eval $each; done; }' \
+    "$hosts" 'trap __bp_preexec_invoke_exec DEBUG' >> $WORK/$name/.bashrc
+  start $name
+  upto '[[ $BUF == *TYPED_42* ]] && prompts && (( REPLY >= 2 ))' 5 $name || { fail "$name: no prompt within 5s"; return 1 }
+  tty=$(readlink /proc/$MAIN/fd/0)
+  BUF=""
+  step $': one\r' $name
+  stty cols 60 < $tty
+  zpty -w -n sh $'\e[O\e[I'
+  upto false 0.2 $name || :
+  step $': two\r' $name
+  seen=$(print -r -- $BUF | grep -o 'BEGUN<[^>]*>' | tr '\n' ' ')
+  [[ $seen == 'BEGUN<: one> BEGUN<: two> ' ]] ||
+    { fail "$name: a tool that listens for commands through bash-preexec heard ${seen:-nothing} for two commands, a resize and a change of focus"; return 1 }
   stop
 }
 
@@ -452,20 +627,22 @@ noted() {
   print -r -- '/nowhere/** nosuch' > $WORK/$name/.config/ttheme/pins
   start $name
   upto '[[ $BUF == *TYPED_42* ]] && prompts && (( REPLY >= 2 ))' 5 $name || { fail "$name: no prompt within 5s"; return 1 }
+  step $': one two\r' $name
   BUF=""
-  zpty -w -n sh 'print -r -- NOTE_'
+  zpty -w -n sh 'echo NOTE_'
   upto '[[ $BUF == *NOTE_* ]]' 2 $name || { fail "$name: the line typed never showed"; return 1 }
   print -rl -- '/nowhere/** nosuch' '/elsewhere/** nosuch' > $WORK/$name/.config/ttheme/pins
   if [[ $by == focus ]]; then
     zpty -w -n sh $'\e[I'
   else
-    kill -URG $MAIN
+    kill -$WAKE $MAIN
   fi
   upto '[[ $BUF == *"pinned to /elsewhere"* ]]' 3 $name || { fail "$name: $what never read the pins another tab changed"; return 1 }
-  upto '[[ $BUF == *"pinned to /elsewhere"*"bench> print -r -- NOTE_"* ]]' 3 $name || { fail "$name: $what never drew the line being edited again after what it had to say"; return 1 }
-  step $'$((6*7))\r' $name
-  [[ $BUF == *NOTE_42* && $BUF != *NOTE_ttheme:* ]] ||
+  upto '[[ $BUF == *"pinned to /elsewhere"*"bench> echo NOTE_"* ]]' 3 $name || { fail "$name: $what never drew the line being edited again after what it had to say"; return 1 }
+  step $'$((6*7))_$_\r' $name
+  [[ $BUF == *NOTE_42_* && $BUF != *NOTE_ttheme:* ]] ||
     { fail "$name: what $what had to say landed inside the line being edited"; return 1 }
+  [[ $BUF == *NOTE_42_two* ]] || { fail "$name: $what lost the last argument \$_ held"; return 1 }
   stop
 }
 
@@ -478,7 +655,7 @@ urged() {
   zpty -w -n sh $'ttheme\r'
   upto '[[ $BUF == *$'"'"'\e[?1049h'"'"'*$'"'"'\e[?2026l'"'"'* ]]' 5 $name || { fail "$name: preview never drew"; return 1 }
   repeat 30; do
-    kill -URG $MAIN
+    kill -$WAKE $MAIN
     upto false 0.01 $name || :
   done
   upto false 0.3 $name || :
@@ -502,7 +679,7 @@ releasing() {
   upto '[[ $BUF == *TYPED_42* ]] && prompts && (( REPLY >= 2 ))' 5 $name || { fail "$term: no prompt after the command typed ahead"; return 1 }
   upto '[[ -r $log ]]' 3 $name || { fail "$term: a first tab two days after the last check did not start the update check"; return 1 }
   upto '[[ $BUF == *"is out, you have"* ]]' 3 $name || { fail "$term: a newer release known from the stamp was not told at the first prompt"; return 1 }
-  step $'print -r -- NEXT_$((6*7))\r' $name
+  step $'echo NEXT_$((6*7))\r' $name
   (( ${#${(@s:is out, you have:)BUF}} == 2 )) || { fail "$term: a newer release was told more than once in a day"; return 1 }
   runs=(${(f)"$(<$log)"})
   (( ${#runs} == 1 )) && [[ $runs[1] == *"ttheme.js latest" ]] || { fail "$term: the update check was not one run of the latest verb: $(<$log)"; return 1 }
@@ -510,10 +687,11 @@ releasing() {
   TERMINAL="" EXTRA=()
 }
 
-typeset -ga PARTS=(startup paste back ahead hover hostile late noted ${(ok)IDENTITY/#/release:})
+typeset -ga PARTS=(startup paste back ahead ${${TAB:#bash}:+hover} hostile late ${${TAB:#zsh}:+apart} ${${TAB:#zsh}:+trailed} ${${TAB:#zsh}:+split} ${${TAB:#zsh}:+begun} noted ${(ok)IDENTITY/#/release:})
 
 part() {
-  local name
+  local name asks=terminal-app
+  [[ $TAB == zsh ]] || asks=konsole
   case $1 in
     startup)
       home base
@@ -521,15 +699,20 @@ part() {
       home seq seq
       home seq-off seq
       setting $WORK/seq-off 'typeset -g TTHEME_STARTUP='
-      home terminal-app off
-      for name in base off seq seq-off terminal-app; do
+      home $asks off
+      if (( ! EAGER )); then
+        EAGER=1
+        for name in base off seq seq-off $asks; do measure $name stderr 0; done
+        EAGER=0
+      fi
+      for name in base off seq seq-off $asks; do
         measure $name stderr 0
         [[ $name == (base|seq) ]] || (( ASKED[$name] )) || { fail "$name: the layer asked the terminal nothing, so nothing was tested"; return 1 }
       done
-      for name in off seq-off terminal-app; do
+      for name in off seq-off $asks; do
         measure $name stderr 0
         (( ASKED[$name] )) || { fail "$name: a second tab never checked the colors it remembered"; return 1 }
-        [[ ${BUF%%$'\e]11;?'*} == *"bench> "* ]] || { fail "$name: a second tab asked the terminal before its first prompt"; return 1 }
+        [[ $TAB == bash || ${BUF%%$'\e]11;?'*} == *"bench> "* ]] || { fail "$name: a second tab asked the terminal before its first prompt"; return 1 }
       done
       typing off
       flow off
@@ -548,6 +731,9 @@ part() {
     ahead)
       home ahead off
       ahead ahead
+      home slow off
+      print -r -- 'sleep 0.4' >> $WORK/slow/.${TAB}rc
+      slow slow
       ;;
     hover)
       home iterm2 off
@@ -561,12 +747,31 @@ part() {
     hostile)
       hostile options
       hostile 'options with spaces'
-      TERMINAL=iterm2
-      hostile options-iterm2
+      TERMINAL=${${asks:#konsole}:+iterm2}
+      hostile options-${TERMINAL:=konsole}
       TERMINAL=""
       ;;
     late)
       late late
+      mute mute
+      ;;
+    apart)
+      apart apart
+      ;;
+    trailed)
+      trailed trailed 150
+      trailed trailed-later none 5000 150
+      trailed trailed-slow 20000
+      listed listed
+      ;;
+    split)
+      split split
+      ;;
+    begun)
+      begun begun 'PROMPT_COMMAND=(__bp_precmd_invoke_cmd __bp_interactive_mode "${PROMPT_COMMAND[@]}")'
+      TERMINAL=warp
+      begun begun-in-warp 'USER_PROMPT_COMMAND=("${PROMPT_COMMAND[@]}"); PROMPT_COMMAND=(__bp_precmd_invoke_cmd __bp_interactive_mode); precmd_functions=(run_mine) preexec_functions=()'
+      TERMINAL=""
       ;;
     noted)
       noted noted wake
@@ -594,7 +799,7 @@ check() {
     for p in $PARTS; do
       (( ++n ))
       while (( ${#jobstates} >= most )); do sleep 0.05; done
-      ( zsh $ROOT/tests/latency.zsh check $p > $parts/$n 2>&1 || : > $parts/$n.failed ) &
+      ( zsh $ROOT/tests/latency.zsh --shell $TAB check $p > $parts/$n 2>&1 || : > $parts/$n.failed ) &
     done
     wait
     n=0
@@ -609,6 +814,10 @@ check() {
     rm -rf $parts
   }
   (( ! ${#failed} )) || return 1
+  if [[ $TAB == bash ]]; then
+    print "latency check ok in bash tabs — typeahead, whole lines and stderr survive the startup queries, a line typed across a slow .bashrc keeps its order, a tool that listens through bash-preexec hears each command once, preview never echoes keys, its idle hint redraws one row, ctrl+s never stops its output, a paste never presses its keys, a late answer is never typed into it and it redraws for a window resized under another screen, keys typed while the shell asks the terminal reach the command line whole, a .bashrc's own options break none of it, an answer that comes after the layer stopped waiting never reaches the command line, what a shell woken or brought to the front at its prompt has to say lands on a line of its own, a run of wakes leaves preview open, and in every terminal a first tab starts the daily update check once and a newer release is told once at a prompt"
+    return 0
+  fi
   print "latency check ok — typeahead and stderr survive the startup queries (base, off, seq, seq while ttheme is off, terminal-app), a second tab asks only after its prompt, preview never echoes keys, its idle hint redraws one row, its hover in iTerm2 switches profiles where it may and otherwise leaves the ANSI colors alone, ctrl+s never stops its output, a paste never presses its keys, a late answer is never typed into it and it redraws for a window resized under another screen, keys typed while the shell asks the terminal reach the command line whole, a .zshrc's own options break none of it, an answer that comes after the layer stopped waiting never reaches the command line, what a shell woken or brought to the front at its prompt has to say lands on a line of its own, a run of wakes leaves preview open, and in every terminal a first tab starts the daily update check once and a newer release is told once at a prompt"
 }
 
@@ -741,7 +950,7 @@ traced() {
     done
   else
     mark $name
-    step "print -n '\\e]112\\e\\\\'"$'\r' $name
+    step "printf '\\e]112\\e\\\\'"$'\r' $name
     step $'\r' $name
     forked $name
     counts+=($REPLY)
@@ -776,7 +985,7 @@ appeared() {
   heard $name || return 1
   rm -f -- $WORK/$name/.state/ttheme/appearance
   mark $name
-  step $'\r' $name || return 1
+  step ${${TAB:#zsh}:+:}$'\r' $name || return 1
   heard $name || return 1
   forked $name
   stop
@@ -850,13 +1059,13 @@ forks() {
     done
     print
   done
-  print -r -- "processes a shell with ttheme starts beyond a bare zsh, counted from its xtrace: a warm new tab (start, start-seq), an empty command, a focus-in, a cd, a command that resets a painted tab's cursor (mend), and in Ghostty a prompt under system (system) — xtrace is off inside a zle widget, so the ask and the hear are counted by shell/check.zsh, not here"
+  print -r -- "processes a shell with ttheme starts beyond a bare $TAB, counted from its xtrace: a warm new tab (start, start-seq), an empty command, a focus-in, a cd, a command that resets a painted tab's cursor (mend), and in Ghostty a prompt under system (system) — xtrace is off inside a zle widget, so the ask and the hear are counted by shell/check.zsh, not here"
   (( more )) && print -u2 "✗: a hot path starts a process again that $FORKS says it does not — find the new \$(…) or external command"
   (( less )) && print -u2 "+: fewer processes than $FORKS — lock the win in with \`mise run forks --update\`"
   (( more + less == 0 ))
 }
 
-usage() { print -u2 "usage: latency.zsh check [part] | forks [--update] | bench [--against <ref>] [runs]" }
+usage() { print -u2 "usage: latency.zsh [--shell zsh|bash] check [part] | forks [--update] | bench [--against <ref>] [runs]" }
 
 case $1 in
   check) shift; check $@ ;;

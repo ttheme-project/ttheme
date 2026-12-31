@@ -276,9 +276,9 @@ __tt_stamp() {
 __tt_wake() {
   local f
   zmodload -F zsh/files b:zf_rm 2>/dev/null
-  for f in $TTHEME_STATE_DIR/shells/<->(N); do
-    (( ${f:t} == $$ )) && continue
-    kill -URG ${f:t} 2>/dev/null || zf_rm -f -- $f 2>/dev/null
+  for f in $TTHEME_STATE_DIR/shells/<->(|.winch)(N); do
+    (( ${f:t:r} == $$ )) && continue
+    kill -${${(U)f:e}:-URG} ${f:t:r} 2>/dev/null || zf_rm -f -- $f 2>/dev/null
   done
   return 0
 }

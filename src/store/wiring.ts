@@ -46,9 +46,19 @@ export function userSets(content: string, key: string): boolean {
 }
 
 export const LAYER = `"\${XDG_DATA_HOME:-$HOME/.local/share}/ttheme/ttheme.zsh"`
+const BASH_LAYER = `"\${XDG_DATA_HOME:-$HOME/.local/share}/ttheme/ttheme.bash"`
 
 export function zshrcBlock(): string {
   return `# ${MANAGED}\n[[ -r ${LAYER} ]] && source ${LAYER}`
+}
+
+export function bashBlock(): string {
+  return [
+    `# ${MANAGED}`,
+    `if [ -n "\${BASH_VERSION-}" ] && [ -r ${BASH_LAYER} ]; then`,
+    `  . ${BASH_LAYER}`,
+    'fi',
+  ].join('\n')
 }
 
 const CONFIG_HEADER = '# ttheme settings: uncomment a line to change it; exported variables win over this file'

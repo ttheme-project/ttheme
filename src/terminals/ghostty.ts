@@ -17,7 +17,8 @@ import {
 } from '../store/wiring.ts'
 import { blockKeys, pruneThemes, readText, stripped, tilde } from './common.ts'
 import { ghostty as emitter } from './emit/ghostty.ts'
-import type { At, Now, Wiring } from './types.ts'
+import { bashLayer, bashNamed, hasZsh } from './shells.ts'
+import type { At, Moment, Now, Wiring } from './types.ts'
 
 const COLOR_KEYS = [
   'background',
@@ -187,10 +188,13 @@ export function ghosttyOwnText(
   theme: string | undefined,
   launch: boolean,
   integrate: boolean,
+  shell: 'zsh' | 'bash' = 'zsh',
 ): string {
   return [
     `# ${GENERATED}`,
-    ...(launch ? [`command = ${tthemeDir}/launch-tab.zsh`, ...(integrate ? ['shell-integration = zsh'] : [])] : []),
+    ...(launch
+      ? [`command = ${tthemeDir}/launch-tab.${shell}`, ...(integrate ? [`shell-integration = ${shell}`] : [])]
+      : []),
     ...(theme ? [`theme = ${theme}`] : []),
     'config-file = ?../backgrounds/shown.conf',
     '',
@@ -201,12 +205,20 @@ function rotates(now: Now): boolean {
   return settingValue(now, 'TTHEME_TAB_PALETTE') !== 'off'
 }
 
-function ownText(now: Now): string {
+function tabShell({ host }: Moment): 'zsh' | 'bash' {
+  return bashLayer(host) && (bashNamed(host) || !hasZsh(host)) ? 'bash' : 'zsh'
+}
+
+function ownText(moment: Moment): string {
+  const launch = rotates(moment) && setBy(moment, 'command') === undefined
+  const shell = launch ? tabShell(moment) : undefined
+
   return ghosttyOwnText(
-    ttData(now.dataHome),
-    now.startup && ghosttyTheme(now.startup, modeSetting(now)),
-    rotates(now) && setBy(now, 'command') === undefined,
-    setBy(now, 'shell-integration') === undefined,
+    ttData(moment.dataHome),
+    moment.startup && ghosttyTheme(moment.startup, modeSetting(moment)),
+    launch,
+    setBy(moment, 'shell-integration') === undefined && (shell !== 'bash' || bashNamed(moment.host)),
+    shell,
   )
 }
 
@@ -237,7 +249,7 @@ export const ghostty: Wiring = {
     return [
       ...(command && rotates(now)
         ? [
-            `${tilde(command, now.home)} sets its own command, which ttheme leaves, so a new tab takes its palette once zsh starts`,
+            `${tilde(command, now.home)} sets its own command, which ttheme leaves, so a new tab takes its palette once ${tabShell(now)} starts`,
           ]
         : []),
       ...(colors ? [ownColors(tilde(colors, now.home), 'a theme')] : []),

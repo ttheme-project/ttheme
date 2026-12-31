@@ -106,12 +106,16 @@ function makeFixture(): InitPaths {
     'bin/mono-regular.ttf': 'regular',
     'bin/mono-bold.ttf': 'bold',
     'shell/ttheme.zsh': 'ttheme layer',
+    'shell/ttheme.bash': 'ttheme bash layer',
     'shell/entry.zsh': 'ttheme entry',
+    'shell/entry.bash': 'ttheme bash entry',
     'shell/entry.js': 'ttheme cli entry',
     'shell/preview.zsh': 'preview',
+    'shell/preview.bash': 'bash preview',
     'shell/layer/state.zsh': 'layer state',
     'shell/preview/actions.zsh': 'preview actions',
     'shell/launch-tab.zsh': '#!/bin/zsh -f',
+    'shell/launch-tab.bash': '#!/usr/bin/env bash',
     'shell/adapters/_osc.zsh': 'osc',
     'shell/adapters/kitty.zsh': 'kitty adapter',
     'dist/ghostty/themes/ember': 'ember theme',
@@ -149,7 +153,9 @@ test('planInit places the runtime layer and touches only .zshrc', () => {
 
   assert.deepEqual(
     plan.copies.map((c) => c.to),
-    [join(tthemeDir, 'ttheme.zsh'), join(tthemeDir, 'ttheme.js'), join(tthemeDir, 'launch-tab.zsh')],
+    ['ttheme.zsh', 'ttheme.bash', 'ttheme.js', 'launch-tab.zsh', 'launch-tab.bash'].map((file) =>
+      join(tthemeDir, file),
+    ),
   )
 
   for (const expected of [
@@ -157,7 +163,9 @@ test('planInit places the runtime layer and touches only .zshrc', () => {
     'package.json',
     'builtin.json',
     'ttheme.zsh',
+    'ttheme.bash',
     'preview.zsh',
+    'preview.bash',
     join('layer', 'state.zsh'),
     join('preview', 'actions.zsh'),
     join('adapters', '_osc.zsh'),
@@ -199,12 +207,15 @@ test('applyInit leaves a fresh install with an empty table and no terminal theme
   )
 })
 
-test('applyInit creates the layout, marks the launcher executable and wires configs', () => {
+test('applyInit creates the layout, marks the launchers executable and wires configs', () => {
   const paths = makeFixture()
   const plan = planInit(options(), paths)
   applyInit(plan)
-  const launcher = join(ttData(paths.dataHome), 'launch-tab.zsh')
-  assert.ok(statSync(launcher).mode & 0o100, 'launcher is not executable')
+
+  for (const launcher of ['launch-tab.zsh', 'launch-tab.bash']) {
+    assert.ok(statSync(join(ttData(paths.dataHome), launcher)).mode & 0o100, `${launcher} is not executable`)
+  }
+
   const ghostty = readFileSync(join(paths.configHome, 'ghostty', 'config'), 'utf8')
   assert.match(ghostty, /# ttheme begin/)
   assert.match(ghostty, /^config-file = \?~\/\.local\/share\/ttheme\/terminals\/ghostty\.conf$/m)
@@ -312,17 +323,33 @@ test('Ghostty opens new tabs through the launcher only while they rotate, and ne
   const paths = makeFixture()
   const own = join(ttTerminals(paths.dataHome), 'ghostty.conf')
   const config = join(paths.configHome, 'ttheme', 'config.zsh')
-  applyInit(planInit(options(), paths))
+  const mac: Host = { platform: 'darwin', env: { SHELL: '/bin/bash' }, run: () => 'ok' }
+  const linux: Host = { ...mac, platform: 'linux' }
+  applyInit(planInit(options(), paths), linux)
   assert.doesNotMatch(readFileSync(own, 'utf8'), /^command = /m)
   writeFileSync(config, withSetting(readFileSync(config, 'utf8'), 'TTHEME_TAB_PALETTE', 'seq'))
-  applyInit(planInit(options(), paths))
+  applyInit(planInit(options(), paths), mac)
   assert.match(readFileSync(own, 'utf8'), /^command = .*launch-tab\.zsh\nshell-integration = zsh$/m)
+  applyInit(planInit(options(), paths), linux)
+  assert.match(readFileSync(own, 'utf8'), /^command = .*launch-tab\.bash\nshell-integration = bash$/m)
+  applyInit(planInit(options(), paths), { ...linux, env: { SHELL: '/bin/zsh' } })
+  assert.match(readFileSync(own, 'utf8'), /^command = .*launch-tab\.zsh\nshell-integration = zsh$/m)
+
+  const alone: Host = {
+    ...linux,
+    env: { SHELL: '/usr/bin/fish' },
+    run: (command) => (command === 'zsh' ? undefined : 'ok'),
+  }
+
+  applyInit(planInit(options(), paths), alone)
+  assert.match(readFileSync(own, 'utf8'), /^command = .*launch-tab\.bash$/m)
+  assert.doesNotMatch(readFileSync(own, 'utf8'), /^shell-integration = /m)
   writeFileSync(join(paths.configHome, 'ghostty', 'config.ghostty'), 'command = /opt/homebrew/bin/fish\n')
-  applyInit(planInit(options(), paths))
+  applyInit(planInit(options(), paths), linux)
   assert.doesNotMatch(readFileSync(own, 'utf8'), /^command = /m)
 })
 
-test('bash and fish get the ttheme command through zsh, and uninstall takes both out', () => {
+test('bash reads a layer file of its own, fish gets the ttheme command through zsh, and uninstall takes both out', () => {
   const paths: InitPaths = { ...makeFixture(), shells: ['zsh', 'bash', 'fish'], platform: 'darwin' }
   writeFileSync(join(paths.home, '.bashrc'), 'alias ll="ls -l"\n')
   const plan = planInit(options(), paths)
@@ -332,7 +359,7 @@ test('bash and fish get the ttheme command through zsh, and uninstall takes both
   )
   applyInit(plan)
   const fish = join(paths.configHome, 'fish', 'functions', 'ttheme.fish')
-  assert.match(readFileSync(join(paths.home, '.bashrc'), 'utf8'), /^ttheme\(\) \{ zsh -c /m)
+  assert.match(readFileSync(join(paths.home, '.bashrc'), 'utf8'), /^ {2}\. .*\/ttheme\/ttheme\.bash"$/m)
   assert.ok(readFileSync(fish, 'utf8').startsWith(`# ${MANAGED}\nfunction ttheme`))
 
   const uninstall = { home: paths.home, ...homesOf({}, paths.home), zdotdir: paths.zdotdir }
@@ -341,6 +368,35 @@ test('bash and fish get the ttheme command through zsh, and uninstall takes both
   assert.equal(readFileSync(join(paths.home, '.bashrc'), 'utf8'), 'alias ll="ls -l"\n')
   assert.ok(!existsSync(join(paths.home, '.bash_profile')))
   assert.ok(!existsSync(fish))
+})
+
+test('init on a Linux machine without zsh wires bash alone', () => {
+  const paths: InitPaths = { ...makeFixture(), shells: ['bash', 'fish'], bashLayer: true, platform: 'linux' }
+  writeFileSync(join(paths.home, '.bashrc'), 'alias ll="ls -l"\n')
+  const plan = planInit(options(), paths)
+  assert.deepEqual(
+    plan.edits.map((e) => e.file),
+    [join(paths.home, '.bashrc')],
+  )
+  assert.deepEqual(plan.writes, [])
+  applyInit(plan)
+  assert.ok(!existsSync(join(paths.home, '.zshrc')))
+})
+
+test('an upgrade replaces the block that ran ttheme through zsh in bash', () => {
+  const paths: InitPaths = { ...makeFixture(), shells: ['zsh', 'bash'], bashLayer: true, platform: 'linux' }
+  const bashrc = join(paths.home, '.bashrc')
+  const old = `# ttheme begin\n# ${MANAGED}\nttheme() { zsh -c 'source x && ttheme "$@"' ttheme "$@"; }\n# ttheme end\n`
+  writeFileSync(bashrc, `alias ll="ls -l"\n\n${old}`)
+  applyInit(planInit(options(), paths))
+  const wired = readFileSync(bashrc, 'utf8')
+  writeFileSync(bashrc, `alias ll="ls -l"\n\n${old}`)
+  const current = installedState(paths)
+  assert.ok(current)
+  applyInit(planUpgrade(current, paths))
+  assert.equal(readFileSync(bashrc, 'utf8'), wired)
+  assert.doesNotMatch(wired, /zsh -c/)
+  assert.deepEqual(planUpgrade(current, paths).edits, [])
 })
 
 test("a fish function of the user's own named ttheme is left alone", () => {
@@ -567,6 +623,10 @@ function intoOldLayout(paths: InitPaths): void {
     rmSync(dir, { recursive: true })
   }
 
+  for (const name of ['ttheme.bash', 'launch-tab.bash']) {
+    rmSync(join(data, name))
+  }
+
   for (const name of readdirSync(data)) {
     renameSync(join(data, name), join(old, name))
   }
@@ -728,7 +788,7 @@ test('init under Bun finds the Node.js the tab layer runs past the node bunx put
   const host = (found: string, answers: Record<string, string>): Host => ({
     platform: 'linux',
     env: {},
-    run: (command) => (command === 'zsh' ? found : Object.hasOwn(answers, command) ? answers[command] : undefined),
+    run: (command) => (command === 'sh' ? found : Object.hasOwn(answers, command) ? answers[command] : undefined),
   })
 
   const bun = { node: '24.3.0', bun: '1.3.0' }

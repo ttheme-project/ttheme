@@ -82,8 +82,12 @@ function startupLines(installed: Installed, painted: boolean): string[] {
   return [msg.defaultIs(startup, painted)]
 }
 
-export function pickDefault(dataHome: DataHome): void {
-  spawnSync('zsh', ['-c', 'source "$1" && __tt_preview init', 'zsh', join(ttData(dataHome), 'ttheme.zsh')], {
+export function pickDefault(dataHome: DataHome, bash?: string): void {
+  const [shell, layer, preview] = bash
+    ? [bash, 'ttheme.bash', '__tt_calm __tt_preview']
+    : ['zsh', 'ttheme.zsh', '__tt_preview']
+
+  spawnSync(shell, ['-c', `source "$1" && ${preview} init`, shell, join(ttData(dataHome), layer)], {
     stdio: 'inherit',
   })
 }

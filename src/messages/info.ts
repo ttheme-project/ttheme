@@ -40,6 +40,10 @@ export function zshLine(version: string): string {
   return `zsh ${version}`
 }
 
+export function bashLine(version: string): string {
+  return `bash ${version}`
+}
+
 export function unknownShell(): string {
   return 'unknown'
 }

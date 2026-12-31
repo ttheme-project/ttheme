@@ -267,7 +267,9 @@ interface Kind {
 }
 
 function login(app: App): string[] {
-  return [app.place.env.SHELL ?? 'zsh', '-l']
+  const shell = app.place.env.SHELL ?? 'zsh'
+
+  return shell.endsWith('bash') ? [shell] : [shell, '-l']
 }
 
 function vars(app: App, tab: Tab, data: string): void {
@@ -301,9 +303,11 @@ function hooked(app: App, path: string | undefined): void {
   const shells = join(dirname(path), 'shells')
 
   for (const name of existsSync(shells) ? readdirSync(shells) : []) {
-    if (/^\d+$/.test(name)) {
+    const [pid = '', winch] = name.split('.')
+
+    if (/^\d+$/.test(pid)) {
       try {
-        process.kill(Number(name), 'SIGURG')
+        process.kill(Number(pid), winch ? 'SIGWINCH' : 'SIGURG')
       } catch {}
     }
   }

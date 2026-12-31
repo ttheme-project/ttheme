@@ -352,7 +352,7 @@ __tt_warp_line() {
 }
 
 __tt_warp_poke() {
-  local f=$TTHEME_WARP_TABS/$TTHEME_WARP_ID pins
+  local f=$TTHEME_WARP_TABS/$TTHEME_WARP_ID pins signal=URG
   local -a rec at=("")
   local -F end
   [[ -n $TTHEME_WARP_ID && -r $f ]] || return 0
@@ -360,7 +360,8 @@ __tt_warp_poke() {
   zstat -F %s.%N -A at +mtime -- $TTHEME_PINS_FILE 2>/dev/null
   pins=${at[1]:--}
   [[ $rec[1] == <-> && "$rec[5] $rec[6]" != "${TTHEME_PALETTES_AT:--} $pins" ]] || return 0
-  kill -URG $rec[1] 2>/dev/null || return 0
+  [[ -e $TTHEME_STATE_DIR/shells/$rec[1].winch ]] && signal=WINCH
+  kill -$signal $rec[1] 2>/dev/null || return 0
   [[ $rec[6] == "$pins" || ${TTHEME_WARP_WAITED[$rec[1]]} == "$pins" ]] && return 0
   TTHEME_WARP_WAITED[$rec[1]]=$pins
   end=$(( EPOCHREALTIME + 0.15 ))

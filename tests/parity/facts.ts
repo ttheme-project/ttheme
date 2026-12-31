@@ -6,6 +6,7 @@ import { CAPABILITIES, type Capability, MEASURED, REFERENCE, type Term, TERMS } 
 const HERE = import.meta.dirname
 export const FACTS = join(HERE, 'facts.tsv')
 const GAPS = join(HERE, 'gaps.tsv')
+export const BASH_GAPS = join(HERE, 'gaps-bash.tsv')
 const EXPECT = join(HERE, '..', 'compat', 'expect.tsv')
 const EXPECT_LINUX = join(HERE, '..', 'compat', 'expect-linux.tsv')
 export const MEASURES = join(HERE, '..', 'compat', 'measured.tsv')

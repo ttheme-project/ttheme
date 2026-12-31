@@ -6,11 +6,11 @@ import type { Mode } from '../../src/core/mode.ts'
 import { slugOf } from '../../src/core/theme.ts'
 import { pending } from '../../src/tui/pending.ts'
 import { explained, type Facts, readGaps } from './facts.ts'
-import { build, type Fixture, PALETTES, PICTURED, reap, restore, shims, workDir } from './home.ts'
+import { build, type Fixture, PALETTES, PICTURED, reap, restore, shims, termsOf, workDir } from './home.ts'
 import type { Journey, Probe } from './journeys.ts'
 import { App, type Tab } from './model.ts'
 import { probe, type Recorder } from './probe.ts'
-import { CAPABILITIES, type Term, TERMS } from './terms.ts'
+import { CAPABILITIES, type Term } from './terms.ts'
 
 const REPO = join(import.meta.dirname, '..', '..')
 const STAGGER_MS = 40
@@ -25,18 +25,27 @@ const { values } = parseArgs({
     slots: { type: 'string', default: String(availableParallelism() >= 8 ? 2 : 1) },
     jitter: { type: 'boolean', default: false },
     whole: { type: 'boolean', default: false },
+    shell: { type: 'string', default: 'zsh' },
   },
 })
 
-const terms = [...new Set(values.only?.flatMap((item) => item.split(',')).filter(Boolean) ?? TERMS)] as Term[]
-const unknown = terms.find((term) => !TERMS.includes(term))
+const shell = values.shell === 'bash' ? 'bash' : 'zsh'
 
-if (unknown !== undefined) {
-  console.error(`unknown terminal ${unknown} — one of ${TERMS.join(', ')}`)
+if (shell !== values.shell) {
+  console.error('--shell takes zsh or bash')
   process.exit(2)
 }
 
-const RESET = "print -n '\\e]112\\e\\\\\\e]111\\e\\\\'"
+const known = termsOf(shell)
+const terms = [...new Set(values.only?.flatMap((item) => item.split(',')).filter(Boolean) ?? known)] as Term[]
+const unknown = terms.find((term) => !known.includes(term))
+
+if (unknown !== undefined) {
+  console.error(`unknown terminal ${unknown} — one of ${known.join(', ')}`)
+  process.exit(2)
+}
+
+const RESET = "printf '\\e]112\\e\\\\\\e]111\\e\\\\'"
 const LETTERS = 'konatakitamikurei'
 const SLUGS = PALETTES.map(slugOf)
 const ANOTHER = 'souryuu-asuka-langley'
@@ -375,7 +384,10 @@ async function shrunk(fixture: Fixture, steps: Step[], seed: number, kind: Failu
   return { steps: best, failure }
 }
 
-const STORE = join(realpathSync(process.env.TMPDIR ?? '/tmp'), 'ttheme-walks.json')
+const STORE = join(
+  realpathSync(process.env.TMPDIR ?? '/tmp'),
+  shell === 'bash' ? 'ttheme-walks-bash.json' : 'ttheme-walks.json',
+)
 
 interface Kept {
   term: Term
@@ -408,7 +420,7 @@ async function main(): Promise<void> {
 
     const lanes = await Promise.all(
       terms.flatMap((term) =>
-        Array.from({ length: slots }, async (_, slot) => build(term, work, bin, REPO, `walk${slot}`, true)),
+        Array.from({ length: slots }, async (_, slot) => build(term, work, bin, REPO, `walk${slot}`, true, shell)),
       ),
     )
 

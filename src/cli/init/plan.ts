@@ -21,10 +21,18 @@ import { activePreset, configPath, DEFAULT_PRESET } from '../../store/presets.ts
 import { renamedState, type Renames, renamesWith, rewriter } from '../../store/rename.ts'
 import { fromTilde, marketplacesOf } from '../../store/sources.ts'
 import { placeVersion, pointCurrent, pruneVersions } from '../../store/versions.ts'
-import { BLOCK_BEGIN, configFile, presetTemplate, upsertBlock, withSetting, zshrcBlock } from '../../store/wiring.ts'
+import {
+  bashBlock,
+  BLOCK_BEGIN,
+  configFile,
+  presetTemplate,
+  upsertBlock,
+  withSetting,
+  zshrcBlock,
+} from '../../store/wiring.ts'
 import { tilde } from '../../terminals/common.ts'
 import { WIRINGS, wirings } from '../../terminals/index.ts'
-import { bashBlock, bashCandidates, bashFiles, fishFunction, fishText, ownsFish } from '../../terminals/shells.ts'
+import { bashCandidates, bashFiles, fishFunction, fishText, ownsFish } from '../../terminals/shells.ts'
 import type { Setup } from '../../terminals/types.ts'
 import { wiringNotes } from '../sync.ts'
 
@@ -41,6 +49,7 @@ export interface InitPaths extends Setup {
   root: string
   zdotdir: string
   shells?: Shell[]
+  bashLayer?: boolean
   platform?: NodeJS.Platform
   claudeHome?: string
   runner?: Runner
@@ -83,7 +92,9 @@ export function planInit(opts: InitOptions, paths: InitPaths): InitPlan {
     { from: join(paths.root, 'dist', 'builtin.json'), to: 'builtin.json' },
     ...[SHOT_WASM, ...SHOT_FONTS].map((file) => ({ from: join(paths.root, 'bin', file), to: file })),
     { from: join(paths.root, 'shell', 'ttheme.zsh'), to: 'ttheme.zsh' },
+    { from: join(paths.root, 'shell', 'ttheme.bash'), to: 'ttheme.bash' },
     { from: join(paths.root, 'shell', 'preview.zsh'), to: 'preview.zsh' },
+    { from: join(paths.root, 'shell', 'preview.bash'), to: 'preview.bash' },
     ...copyDir(join(paths.root, 'shell', 'layer'), 'layer'),
     ...copyDir(join(paths.root, 'shell', 'preview'), 'preview'),
     ...copyDir(join(paths.root, 'shell', 'adapters'), 'adapters'),
@@ -91,19 +102,25 @@ export function planInit(opts: InitOptions, paths: InitPaths): InitPlan {
 
   const copies: InitPlan['copies'] = [
     { from: join(paths.root, 'shell', 'entry.zsh'), to: join(data, 'ttheme.zsh') },
+    { from: join(paths.root, 'shell', 'entry.bash'), to: join(data, 'ttheme.bash') },
     { from: join(paths.root, 'shell', 'entry.js'), to: join(data, 'ttheme.js'), executable: true },
     { from: join(paths.root, 'shell', 'launch-tab.zsh'), to: join(data, 'launch-tab.zsh'), executable: true },
+    { from: join(paths.root, 'shell', 'launch-tab.bash'), to: join(data, 'launch-tab.bash'), executable: true },
   ]
 
   const shells = paths.shells ?? ['zsh']
+  const zsh = shells.includes('zsh')
+  const through = shells.filter((shell) => shell === 'fish' || (shell === 'bash' && !paths.bashLayer))
 
   const edits: InitPlan['edits'] = [
-    { file: join(paths.zdotdir, '.zshrc'), block: zshrcBlock(), about: msg.aboutSource() },
+    ...(zsh
+      ? [{ file: join(paths.zdotdir, '.zshrc'), block: zshrcBlock(), about: msg.aboutSource('ttheme.zsh') }]
+      : []),
     ...(shells.includes('bash')
       ? bashFiles(paths.home, paths.platform ?? process.platform).map((file) => ({
           file,
           block: bashBlock(),
-          about: msg.aboutCommand(),
+          about: msg.aboutSource('ttheme.bash'),
         }))
       : []),
   ]
@@ -115,7 +132,7 @@ export function planInit(opts: InitOptions, paths: InitPaths): InitPlan {
   const own = preset === DEFAULT_PRESET ? undefined : configPath(paths, preset)
 
   const writes: InitPlan['writes'] = [
-    ...(shells.includes('fish') && ours ? [{ file: fish, content: fishText(), about: msg.aboutCommand() }] : []),
+    ...(shells.includes('fish') && zsh && ours ? [{ file: fish, content: fishText(), about: msg.aboutCommand() }] : []),
     ...(own && opts.mode !== undefined
       ? [
           {
@@ -156,7 +173,8 @@ export function planInit(opts: InitOptions, paths: InitPaths): InitPlan {
   const notes = [
     ...wiringNotes(paths, installed, paths.home),
     ...(shells.includes('fish') && !ours ? [msg.fishOwn(tilde(fish, paths.home))] : []),
-    ...(shells.some((shell) => shell !== 'zsh') ? [msg.otherShells(shells.filter((shell) => shell !== 'zsh'))] : []),
+    ...(shells.includes('fish') && !zsh ? [msg.fishWithoutZsh()] : []),
+    ...(zsh && through.length > 0 ? [msg.otherShells(through)] : []),
   ]
 
   const forget = [join(ttState(paths.stateHome), 'ghostty', '.blind')]
@@ -299,10 +317,10 @@ function stale(file: string, block: string): boolean {
 function staleEdits(paths: InitPaths): InitPlan['edits'] {
   return [
     ...[join(paths.zdotdir, '.zshrc')].flatMap((file) =>
-      stale(file, zshrcBlock()) ? [{ file, block: zshrcBlock(), about: msg.aboutSource() }] : [],
+      stale(file, zshrcBlock()) ? [{ file, block: zshrcBlock(), about: msg.aboutSource('ttheme.zsh') }] : [],
     ),
     ...bashCandidates(paths.home).flatMap((file) =>
-      stale(file, bashBlock()) ? [{ file, block: bashBlock(), about: msg.aboutCommand() }] : [],
+      stale(file, bashBlock()) ? [{ file, block: bashBlock(), about: msg.aboutSource('ttheme.bash') }] : [],
     ),
   ]
 }

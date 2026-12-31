@@ -30,9 +30,9 @@ function invokingShell(run: Host['run'], pid: number): Shell | undefined {
 }
 
 export function shellsOf(host: Host, pid: number): Shell[] {
-  const found = new Set(['zsh', shellNamed(host.env.SHELL), invokingShell(host.run, pid)])
+  const found = new Set([shellNamed(host.env.SHELL), invokingShell(host.run, pid)])
 
-  return SHELLS.filter((shell) => found.has(shell))
+  return SHELLS.filter((shell) => (shell === 'zsh' ? hasZsh(host) : found.has(shell)))
 }
 
 const ZDOTDIR_MARK = 'ttheme-zdotdir:'
@@ -50,6 +50,21 @@ export function zdotdirOf(host: Host, home: string): string {
 
 export function hasZsh(host: Host): boolean {
   return host.run('zsh', ['-fc', 'print ok']) === 'ok'
+}
+
+export function bashNamed(host: Host): boolean {
+  return shellNamed(host.env.SHELL) === 'bash'
+}
+
+export function bashOf(host: Host): string {
+  return bashNamed(host) ? (host.env.SHELL ?? 'bash') : 'bash'
+}
+
+export function bashLayer(host: Host): boolean {
+  return (
+    host.platform === 'linux' &&
+    host.run(bashOf(host), ['-pc', '(( BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] >= 501 )) && echo ok']) === 'ok'
+  )
 }
 
 const BASH_LOGIN = ['.bash_profile', '.bash_login', '.profile']
@@ -71,10 +86,6 @@ export function bashCandidates(home: string): string[] {
 }
 
 const THROUGH_ZSH = `zsh -c 'source ${LAYER} && ttheme "$@"' ttheme`
-
-export function bashBlock(): string {
-  return `# ${MANAGED}\nttheme() { ${THROUGH_ZSH} "$@"; }`
-}
 
 export function fishFunction(configHome: string): string {
   return join(configHome, 'fish', 'functions', 'ttheme.fish')

@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { test } from 'node:test'
+import { oldBash } from '../../tests/shell.ts'
 import type { Work } from '../core/commons.ts'
 import type { PaletteEntry } from '../core/manifest.ts'
 import { shellTables } from './emit-shell.ts'
@@ -80,4 +85,52 @@ test('start.zsh holds what a new tab reads: the palettes, their order, and the s
   assert.match(block(palettes, 'TTHEME_SHELF'), /^ {2}kai@dust\/orla +"kai@dust \/ Starfall"$/m)
   assert.match(block(palettes, 'TTHEME_SHELF'), /^ {2}kai@dust\/glow +"kai@dust"$/m)
   assert.doesNotMatch(start, /TTHEME_SUBJECT|TTHEME_SWATCH|TTHEME_SHORT|TTHEME_LABEL=/)
+})
+
+const DUMP = {
+  zsh: `source $1
+for name in \${(k)parameters[(I)TTHEME_*]}; do
+  case \${(Pt)name} in
+    association*)
+      typeset -A table=("\${(@Pkv)name}")
+      for key in "\${(@k)table}"; do print -r -- "$name $key \${table[$key]}"; done ;;
+    array*) print -r -- "$name \${(j: | :)\${(@P)name}}" ;;
+    *) print -r -- "$name \${(P)name}" ;;
+  esac
+done`,
+  bash: `source "$1"
+for name in "\${!TTHEME_@}"; do
+  declare -n table=$name
+  case $(declare -p "$name") in
+    'declare -A'*) for key in "\${!table[@]}"; do printf '%s\\n' "$name $key \${table[$key]}"; done ;;
+    'declare -a'*)
+      printf -v all ' | %s' "\${table[@]}"
+      printf '%s\\n' "$name \${all:3}" ;;
+    *) printf '%s\\n' "$name $table" ;;
+  esac
+done`,
+}
+
+test('bash reads the same values out of both tables as zsh', { skip: oldBash }, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ttheme-tables-'))
+  const tables = shellTables(PALETTES, WORKS, { startup: 'ttheme-project@ttheme/lumi' })
+
+  for (const [name, text] of Object.entries(tables)) {
+    const file = join(dir, `${name}.zsh`)
+    writeFileSync(file, text)
+
+    const [zsh, bash] = (['zsh', 'bash'] as const).map((shell) => {
+      const read = spawnSync(shell, ['-c', DUMP[shell], shell, file], {
+        encoding: 'utf8',
+        env: { PATH: process.env.PATH },
+      })
+
+      assert.equal(read.stderr, '', shell)
+
+      return read.stdout.split('\n').toSorted()
+    })
+
+    assert.ok((zsh?.length ?? 0) > 10, name)
+    assert.deepEqual(bash, zsh, name)
+  }
 })

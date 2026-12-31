@@ -271,6 +271,26 @@ test('sync moves palettes.zsh whenever it touches Windows Terminal settings, so 
   assert.ok(statSync(table).mtimeMs > 0)
 })
 
+test('sync ends the first line of the tables with the time it wrote them, which a bash tab compares, having no way to read a file time', () => {
+  const home = fixture()
+  const homes = homesAt(home)
+  const state: Installed = { terminals: ['ghostty'], palettes: ['ttheme-project@ttheme/orla'] }
+
+  const firsts = () =>
+    ['palettes.zsh', 'start.zsh'].map(
+      (file) => readFileSync(join(ttShell(homes.dataHome), file), 'utf8').split('\n')[0],
+    )
+
+  const before = Date.now()
+  sync(homes, manifest, state)
+  const [palettes, start] = firsts()
+  assert.equal(palettes, start)
+  const written = Number(/^# .* (\d+)$/.exec(start ?? '')?.[1])
+  assert.ok(written >= before && written <= Date.now())
+  sync(homes, manifest, state)
+  assert.deepEqual(firsts(), [palettes, start])
+})
+
 test('sync writes an empty but valid table when nothing is installed', () => {
   const home = fixture()
   const homes = homesAt(home)

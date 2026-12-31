@@ -6,6 +6,7 @@ import { colorless } from '../../src/terminals/osc.ts'
 import { pending } from '../../src/tui/pending.ts'
 import { warn } from '../annotate.ts'
 import {
+  BASH_GAPS,
   cellValue,
   type Column,
   explained,
@@ -28,7 +29,7 @@ import {
   unmeasured,
   writeTable,
 } from './facts.ts'
-import { build, type Fixture, reap, restore, shims, twin, workDir } from './home.ts'
+import { build, type Fixture, reap, restore, shims, termsOf, twin, workDir } from './home.ts'
 import { type Journey, JOURNEYS, walks } from './journeys.ts'
 import { App, SETTLES } from './model.ts'
 import { probe, type Recorder } from './probe.ts'
@@ -51,6 +52,7 @@ const { values } = parseArgs({
     balance: { type: 'string', default: TIMES },
     times: { type: 'string', default: TIMES },
     slots: { type: 'string', default: String(availableParallelism() * 4) },
+    shell: { type: 'string', default: 'zsh' },
   },
 })
 
@@ -68,11 +70,19 @@ if (of > 1 && values.update) {
   process.exit(2)
 }
 
-const among = [...new Set(split(values.only) ?? TERMS)] as Term[]
-const unknown = among.find((term) => !TERMS.includes(term))
+const shell = values.shell === 'bash' ? 'bash' : 'zsh'
+
+if (shell !== values.shell || (shell === 'bash' && values.update)) {
+  console.error('--shell takes zsh or bash, and bash is held to the facts --update records in zsh')
+  process.exit(2)
+}
+
+const known = termsOf(shell)
+const among = [...new Set(split(values.only) ?? known)] as Term[]
+const unknown = among.find((term) => !known.includes(term))
 
 if (unknown !== undefined) {
-  console.error(`unknown terminal ${unknown} — one of ${TERMS.join(', ')}`)
+  console.error(`unknown terminal ${unknown} — one of ${known.join(', ')}`)
   process.exit(2)
 }
 
@@ -177,7 +187,8 @@ const beat = setInterval(
 beat.unref()
 
 const old = readTable()
-const gaps = readGaps()
+const bashGaps = shell === 'bash' ? readGaps(BASH_GAPS) : []
+const gaps = [...readGaps(), ...bashGaps]
 
 function strays(term: Term, seen: Facts, within: string): string[] {
   return [...new Set([...Object.keys(seen), ...old.keys()])].filter((id) => {
@@ -188,7 +199,7 @@ function strays(term: Term, seen: Facts, within: string): string[] {
     const value = seen[id] ?? '-'
 
     return (
-      (old.has(id) && value !== cellValue(old, id, term)) ||
+      (old.has(id) && value !== cellValue(old, id, term) && !explained(bashGaps, term, id, [])) ||
       (wanted[id] !== undefined && value !== wanted[id] && explained(gaps, term, id, needs.get(id) ?? []) === undefined)
     )
   })
@@ -450,8 +461,15 @@ function report(fresh: Table, old: Table): boolean {
       const before = known ? cellValue(old, id, term) : old.size > 0 ? '(new)' : undefined
 
       if (before !== undefined && before !== value) {
-        worse(key, 'changed')
-        changed.push({ column: term, id, before, cell: value })
+        const gap = explained(bashGaps, term, id, [])
+
+        if (gap) {
+          used.add(gap)
+          worse(key, 'gap')
+        } else {
+          worse(key, 'changed')
+          changed.push({ column: term, id, before, cell: value })
+        }
       }
 
       if (!owed(fresh, id, term)) {
@@ -683,7 +701,9 @@ function report(fresh: Table, old: Table): boolean {
   }
 
   section(
-    'changed facts — mise run parity --update records them once they are right',
+    shell === 'bash'
+      ? 'changed facts — bash tabs show something else than zsh tabs, fix each, or give it a reason in tests/parity/gaps-bash.tsv'
+      : 'changed facts — mise run parity --update records them once they are right',
     TINT.changed,
     changed.map(({ column, id, before, cell }) => [column, id, `${before} → ${cell}`]),
   )
@@ -720,7 +740,7 @@ async function main(): Promise<void> {
 
       const home =
         made[0]?.then((first) => twin(first, work, bin, REPO, slot)) ??
-        build(term, work, bin, REPO, slot, !journey.unwired)
+        build(term, work, bin, REPO, slot, !journey.unwired, shell)
 
       homes.set(kindOf(term, journey), [...made, home])
 

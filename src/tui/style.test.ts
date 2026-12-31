@@ -27,8 +27,8 @@ import {
 } from './style.ts'
 
 const root = ROOT
-const SGR_TABLE = /^typeset -gA TTHEME_SGR=\([\s\S]*?^\)$/m
-const MARK_TABLE = /^typeset -gA TTHEME_MARKS=\(\n([\s\S]*?)^\)$/m
+const SGR_TABLE = /^(?:typeset|declare) -gA TTHEME_SGR=\([\s\S]*?^\)$/m
+const MARK_TABLE = /^(?:typeset|declare) -gA TTHEME_MARKS=\(\n([\s\S]*?)^\)$/m
 
 const SHELL_FILES = [...shellFiles()]
 
@@ -72,14 +72,9 @@ test('every screen takes its SGR from style.ts, and the shell layer from TTHEME_
 })
 
 test('the shell layer gives each role the SGR style.ts gives it', () => {
-  const block = shellText('ttheme.zsh').match(SGR_TABLE)?.[0] ?? ''
-
-  const table = Object.fromEntries(
-    [...block.matchAll(/(\S+) \$'\\e\[([0-9;]*)m'/g)].map(([, key, params]) => [key, `\x1b[${params}m`]),
-  )
-
   const roles = Object.keys(ROLES) as Role[]
-  assert.deepEqual(table, {
+
+  const wanted = {
     reset: RESET,
     '/fg': FG_RESET,
     '/bg': BG_RESET,
@@ -91,7 +86,17 @@ test('the shell layer gives each role the SGR style.ts gives it', () => {
       ]),
     ),
     ...Object.fromEntries(Array.from({ length: 8 }, (_, slot) => [`fg${slot}`, slotFg(slot)])),
-  })
+  }
+
+  for (const file of ['ttheme.zsh', 'ttheme.bash']) {
+    const block = shellText(file).match(SGR_TABLE)?.[0] ?? ''
+
+    const table = Object.fromEntries(
+      [...block.matchAll(/(\S+) \$'\\e\[([0-9;]*)m'/g)].map(([, key, params]) => [key, `\x1b[${params}m`]),
+    )
+
+    assert.deepEqual(table, wanted, file)
+  }
 })
 
 test('a role closes exactly what it opens, so it never ends a painted row early', () => {
@@ -123,10 +128,12 @@ test('a mark means one thing', () => {
 })
 
 test('the shell layer gives each mark the glyph style.ts gives it', () => {
-  const block = shellText('ttheme.zsh').match(MARK_TABLE)?.[1] ?? ''
-  const table = Object.fromEntries([...block.matchAll(/(\S+) (\S+)/g)].map(([, key, glyph]) => [key, glyph]))
+  for (const file of ['ttheme.zsh', 'ttheme.bash']) {
+    const block = shellText(file).match(MARK_TABLE)?.[1] ?? ''
+    const table = Object.fromEntries([...block.matchAll(/(\S+) (\S+)/g)].map(([, key, glyph]) => [key, glyph]))
 
-  assert.deepEqual(table, MARKS)
+    assert.deepEqual(table, MARKS, file)
+  }
 })
 
 test('the shell layer takes every mark from TTHEME_MARKS but the ones that also read as text, and draws no ✕ for ×', () => {

@@ -218,6 +218,10 @@ export function sync(
   return out.written
 }
 
+function undated(text: string): string {
+  return text.slice(text.indexOf('\n'))
+}
+
 function writeTables(
   ctx: Ctx,
   works: readonly Work[],
@@ -252,13 +256,18 @@ function writeTables(
     { file: join(dir, 'start.zsh'), content: tables.start },
   ]
 
-  if (repainted || files.some(({ file, content }) => readText(file) !== content)) {
+  if (repainted || files.some(({ file, content }) => undated(readText(file)) !== undated(content))) {
     for (const { file } of files) {
       rmSync(`${file}.zwc`, { force: true })
     }
 
+    const written = Date.now()
+
     for (const { file, content } of files) {
-      writeAtomic(file, content)
+      writeAtomic(
+        file,
+        content.replace('\n', () => ` ${written}\n`),
+      )
     }
 
     compileZsh(

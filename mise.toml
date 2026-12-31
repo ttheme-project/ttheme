@@ -42,11 +42,11 @@ description = "apply bun lint's fixes, then bun fmt"
 run = "bun lint --fix && bun fmt"
 
 [tasks."shell:check"]
-description = "syntax-check and exercise the zsh layer, and validate the emitted Ghostty and foot files where those terminals are installed: shell/check.zsh, latency.zsh check, the fork ratchet and the Ghostty and foot files, side by side"
-depends = ["shell:layer", "shell:latency", "forks", "shell:ghostty", "shell:foot"]
+description = "syntax-check and exercise the zsh and bash layers, and validate the emitted Ghostty and foot files where those terminals are installed: shell/check.zsh, shell/check.bash, latency.zsh check, the fork ratchet and the Ghostty and foot files, side by side"
+depends = ["shell:layer", "shell:latency", "forks", "forks:bash", "shell:ghostty", "shell:foot"]
 
 [tasks."shell:layer"]
-description = "syntax-check every file of the zsh layer and run shell/check.zsh on a layer assembled in a temp dir"
+description = "syntax-check every file of the zsh layer and shell/entry.bash, the one file any bash reads, run shell/check.zsh on a layer assembled in a temp dir, then shell/check.bash, which syntax-checks the bash layer, asks it what it asks the zsh one and wants the same answers, on Linux with bash 5.1 or newer"
 hide = true
 depends = ["build"]
 extends = "runtime"
@@ -55,15 +55,17 @@ set -e
 for f in shell/*.zsh shell/layer/*.zsh shell/preview/*.zsh shell/adapters/*.zsh; do
   zsh -n "$f"
 done
+bash -n shell/entry.bash
 zsh shell/check.zsh
+bash shell/check.bash
 '''
 
 [tasks."shell:latency"]
-description = "latency.zsh check: the startup queries keep the keys typed ahead and stderr, preview never echoes keys, and the rest of its orders"
+description = "latency.zsh check: the startup queries keep the keys typed ahead and stderr, preview never echoes keys, and the rest of its orders, in zsh tabs and in bash ones"
 hide = true
 depends = ["build"]
 extends = "runtime"
-run = "zsh tests/latency.zsh check"
+run = ["zsh tests/latency.zsh check", "zsh tests/latency.zsh --shell bash check"]
 
 [tasks."shell:ghostty"]
 description = "ghostty +validate-config on every emitted Ghostty theme, eight at a time, where a ghostty binary exists"
@@ -98,6 +100,12 @@ depends = ["build"]
 extends = "runtime"
 run = "zsh tests/latency.zsh forks"
 
+[tasks."forks:bash"]
+description = "the fork ratchet of a bash tab, against tests/forks-bash.tsv — `mise run forks:bash [--update]`"
+depends = ["build"]
+extends = "runtime"
+run = "zsh tests/latency.zsh --shell bash forks"
+
 [tasks."bin:build"]
 description = "bundle the node cli into bin/ttheme.js"
 depends = ["build"]
@@ -109,7 +117,7 @@ bun -e 'const f = "bin/ttheme.js.map"; const m = await Bun.file(f).json(); delet
 '''
 
 [tasks."bin:check"]
-description = "smoke-test the node bundle: help, non-interactive init from the packed tarball, the installed CLI copy, keep surviving an add and an upgrade, idempotency, uninstall"
+description = "smoke-test the node bundle: help, non-interactive init from the packed tarball, the installed CLI copy, keep surviving an add and an upgrade, idempotency, uninstall, and on Linux init, add, default, info and uninstall again in a bash tab on a machine without zsh"
 depends = ["build", "bin:build"]
 extends = "runtime"
 run = '''
@@ -160,7 +168,7 @@ run_init() {
 run_init
 grep -q '^: ${TTHEME_MODE:=system}$' "$tmp/.config/ttheme/config.zsh" ||
   { echo "bin:check failed: a first init --yes in Ghostty should set the mode to system"; exit 1; }
-for f in .local/share/ttheme/current/ttheme.js .local/share/ttheme/current/package.json .local/share/ttheme/current/builtin.json .local/share/ttheme/ttheme.zsh .local/share/ttheme/launch-tab.zsh .local/share/ttheme/current/ttheme.zsh .local/share/ttheme/current/preview.zsh .local/share/ttheme/shell/palettes.zsh .config/ttheme/config.zsh .local/share/ttheme/current/layer/state.zsh .local/share/ttheme/current/preview/actions.zsh .local/share/ttheme/current/adapters/_osc.zsh .local/share/ttheme/terminals/ghostty.conf .config/ghostty/config; do
+for f in .local/share/ttheme/current/ttheme.js .local/share/ttheme/current/package.json .local/share/ttheme/current/builtin.json .local/share/ttheme/ttheme.zsh .local/share/ttheme/launch-tab.zsh .local/share/ttheme/current/ttheme.zsh .local/share/ttheme/current/preview.zsh .local/share/ttheme/shell/palettes.zsh .config/ttheme/config.zsh .local/share/ttheme/current/layer/state.zsh .local/share/ttheme/current/preview/actions.zsh .local/share/ttheme/current/adapters/_osc.zsh .local/share/ttheme/ttheme.bash .local/share/ttheme/launch-tab.bash .local/share/ttheme/current/ttheme.bash .local/share/ttheme/current/preview.bash .local/share/ttheme/current/layer/state.bash .local/share/ttheme/current/preview/actions.bash .local/share/ttheme/current/adapters/_osc.bash .local/share/ttheme/terminals/ghostty.conf .config/ghostty/config; do
   [ -e "$tmp/$f" ] || { echo "bin:check failed: missing $f"; exit 1; }
 done
 layer '(( ${#TTHEME_PALETTE} == 0 ))' ||
@@ -204,6 +212,31 @@ sandboxed node "$tmp/package/bin/ttheme.js" uninstall --yes < /dev/null > /dev/n
 for f in "$tmp/.config/ttheme" "$tmp/.local/share/ttheme" "$tmp/.local/state/ttheme" "$tmp/.cache/ttheme" "$tmp/.config/ghostty/config" "$tmp/.zshrc"; do
   [ -e "$f" ] && { echo "bin:check failed: uninstall left $f behind"; exit 1; }
 done
+if [ "$(uname)" = Linux ] && bash -c '(( BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] >= 501 ))'; then
+  mkdir "$tmp/bin"
+  for command in bash sh env node cat mkdir mv rm stty flock; do ln -s "$(command -v "$command")" "$tmp/bin/$command"; done
+  alone() {
+    env -i PATH="$tmp/bin" SHELL="$tmp/bin/bash" HOME="$tmp" ALACRITTY_WINDOW_ID=1 TTHEME_AUTO_UPDATE=off TTHEME_KEYS=text "$@"
+  }
+  tab() {
+    alone bash -ic "$1" 2> "$tmp/tab.err" ||
+      { echo "bin:check failed: a bash tab on a machine without zsh could not run $1"; cat "$tmp/tab.err"; exit 1; }
+  }
+  printf 'alias ll="ls -l"\n' > "$tmp/.bashrc"
+  alone node "$tmp/package/bin/ttheme.js" init --yes < /dev/null > /dev/null ||
+    { echo "bin:check failed: init on a machine without zsh"; exit 1; }
+  [ ! -e "$tmp/.zshrc" ] ||
+    { echo "bin:check failed: init wrote a .zshrc on a machine without zsh"; exit 1; }
+  tab 'ttheme add gojo-satoru && ttheme default gojo-satoru' > /dev/null
+  tab 'ttheme info' | grep -q 'bash 5' ||
+    { echo "bin:check failed: ttheme info in a bash tab did not name bash"; exit 1; }
+  tab '[[ $TTHEME_STARTUP == ttheme-project@ttheme/jujutsu-kaisen/gojo-satoru && ${#TTHEME_PALETTE[@]} == 1 ]]'
+  alone node "$tmp/.local/share/ttheme/current/ttheme.js" uninstall --yes < /dev/null > /dev/null
+  [ "$(cat "$tmp/.bashrc")" = 'alias ll="ls -l"' ] && [ ! -e "$tmp/.local/share/ttheme" ] ||
+    { echo "bin:check failed: uninstall on a machine without zsh left something behind"; exit 1; }
+else
+  echo "bin:check skipped the machine without zsh: the bash layer needs Linux and bash 5.1"
+fi
 echo "bin:check ok"
 {% endraw %}
 '''
@@ -224,26 +257,31 @@ description = "shell latency with and without ttheme, zsh-bench's four metrics a
 depends = ["build"]
 run = "zsh tests/latency.zsh bench"
 
+[tasks."bench:bash"]
+description = "bench in a bash tab, on Linux with bash 5.1 or newer — `mise run bench:bash [--against <ref>] [runs]`, where <ref> has the bash layer"
+depends = ["build"]
+run = "zsh tests/latency.zsh --shell bash bench"
+
 [tasks.trace]
 description = "where a key's time goes: read a trace a shell wrote under TTHEME_TRACE, record the front window while one is written, or drive a sandbox window through steps N times with real key events and read that — `mise run trace FILE | --watch FILE | --sandbox [--runs N] [--iterm | --kitty | …] [palette…] -- COMMAND STEP…`"
 depends = ["build", "bin:build"]
 run = "zsh tests/trace.zsh"
 
 [tasks.parity]
-description = "walk every journey in a model of each terminal, hold every terminal, Ghostty included, to the spec journeys.ts states, and the misses to tests/parity/facts.tsv and gaps.tsv; its --slots N lanes, four a core, start on the terminals by the time their walks take, and one whose terminal is done takes up the walks another has left; --shard k/N walks the kth of N shares of every walk, of about the same time each by the walk times --balance names, and fails unless it walked exactly its share and the N shares hold every walk once; --times writes the time each walk took, and off CI both name one file in /tmp that every run reads and adds to — `mise run parity [--update] [--only <terminal,…>] [--journey <id,…>] [--show <journey.label>] [-v] [--slots N] [--shard k/N] [--balance <tsv>] [--times <tsv>]`"
+description = "walk every journey in a model of each terminal, hold every terminal, Ghostty included, to the spec journeys.ts states, and the misses to tests/parity/facts.tsv and gaps.tsv; its --slots N lanes, four a core, start on the terminals by the time their walks take, and one whose terminal is done takes up the walks another has left; --shard k/N walks the kth of N shares of every walk, of about the same time each by the walk times --balance names, and fails unless it walked exactly its share and the N shares hold every walk once; --times writes the time each walk took, and off CI both name one file in /tmp that every run reads and adds to — `mise run parity [--shell bash] [--update] [--only <terminal,…>] [--journey <id,…>] [--show <journey.label>] [-v] [--slots N] [--shard k/N] [--balance <tsv>] [--times <tsv>]`"
 depends = ["build", "bin:build"]
 wait_for = ["lint", "check", "test", "shell:check", "bin:check"]
-sources = ["**/*", "!tests/failures.tsv", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!AGENTS.md", "!CHANGELOG.md", "!CONTRIBUTING.md", "!README.md", "!SECURITY.md", "!.agents/**", "!.githooks/**", "!shell/check.zsh", "!tools/**", "!eslint.docs.config.ts"]
+sources = ["**/*", "!tests/failures.tsv", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!AGENTS.md", "!CHANGELOG.md", "!CONTRIBUTING.md", "!README.md", "!SECURITY.md", "!.agents/**", "!.githooks/**", "!shell/check.zsh", "!shell/check.bash", "!tools/**", "!eslint.docs.config.ts"]
 run = "zsh tests/parity/one.zsh bun tests/parity/run.ts"
 
 [tasks.costs]
 description = "the cost ratchet: what each action costs in the parity model of each terminal — the CLI runs it starts, the reload signals and profile switches it sends, the files it writes and the entries it makes in the folders the terminal watches — against tests/costs.tsv: more fails as a regression, fewer fails until --update locks it in — `mise run costs [--update] [--only <terminal,…>] [--show]`"
 depends = ["build", "bin:build"]
-sources = ["**/*", "!tests/failures.tsv", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!AGENTS.md", "!CHANGELOG.md", "!CONTRIBUTING.md", "!README.md", "!SECURITY.md", "!.agents/**", "!.githooks/**", "!shell/check.zsh", "!tools/**", "!eslint.docs.config.ts"]
+sources = ["**/*", "!tests/failures.tsv", "!**/node_modules/**", "!.git/**", "!.claude/**", "!.github/**", "!**/.DS_Store", "!site/**", "!docs/**", "!**/*.test.ts", "!AGENTS.md", "!CHANGELOG.md", "!CONTRIBUTING.md", "!README.md", "!SECURITY.md", "!.agents/**", "!.githooks/**", "!shell/check.zsh", "!shell/check.bash", "!tools/**", "!eslint.docs.config.ts"]
 run = "bun tests/costs.ts"
 
 [tasks.walk]
-description = "walk the parity model at random: seeded sequences of tabs, uses, defaults, off and on, pins, resets, mode switches, the system's appearance, an added palette and preview, held after every step to what any terminal must keep (the shell believes what the tab shows, the tab shows its palette's picture, no escape reaches the screen as text), a failure walked again, shrunk and printed as a journey to start from — `mise run walk [--only <terminal,…>] [--runs N] [--steps N] [--seed N] [--jitter] [--whole] [--slots N]`"
+description = "walk the parity model at random: seeded sequences of tabs, uses, defaults, off and on, pins, resets, mode switches, the system's appearance, an added palette and preview, held after every step to what any terminal must keep (the shell believes what the tab shows, the tab shows its palette's picture, no escape reaches the screen as text), a failure walked again, shrunk and printed as a journey to start from — `mise run walk [--shell bash] [--only <terminal,…>] [--runs N] [--steps N] [--seed N] [--jitter] [--whole] [--slots N]`"
 depends = ["build", "bin:build"]
 run = "zsh tests/parity/one.zsh bun tests/parity/walk.ts"
 
@@ -397,8 +435,8 @@ description = "what the pre-push hook checks in place of ci, and the merge queue
 depends = ["commits", "lint", "fmt", "site:check", "test ./site ./tests/agents.test.ts ./tests/rules.test.ts ./src/terminals/index.test.ts"]
 
 [tasks."ci:shells"]
-description = "the ci workflow's checks that drive a real zsh through a pty or tmux and wait on what it draws: shell:check but the latency parts and the cost ratchet, in a job of their own so the compilers in ci:checks never starve their waits; shell:latency has a job of its own, whose 5 s bound for a first prompt a runner shared with all of these overran"
-depends = ["shell:layer", "forks", "shell:ghostty", "shell:foot", "costs"]
+description = "the ci workflow's checks that drive a real zsh or bash through a pty or tmux and wait on what it draws: shell:check but the latency parts and the cost ratchet, in a job of their own so the compilers in ci:checks never starve their waits; shell:latency has a job of its own, whose 5 s bound for a first prompt a runner shared with all of these overran"
+depends = ["shell:layer", "forks", "forks:bash", "shell:ghostty", "shell:foot", "costs"]
 
 [tasks.log]
 description = "git log without the commits whose subject names the site or a release, nor Dependabot's bumps of site/ and their merges, so the CLI's history reads on its own; git log's options follow — `mise run log --oneline -20`"

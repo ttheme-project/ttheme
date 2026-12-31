@@ -32,6 +32,8 @@ const ZSH = listed(
   '.github/actions/*.sh',
 )
 
+const BASH = listed('shell/*.bash')
+
 const SOURCE = listed('src/*.ts').filter((file) => !file.endsWith('.test.ts'))
 
 const SITE = listed('site/app/*', 'site/client/*', 'site/components/*', 'site/lib/*', 'site/*.ts').filter((file) =>
@@ -48,6 +50,7 @@ test('shell code carries no comments', () => {
       'for f; do t=$(<$f); for w in ${(Z+c+)t}; do [[ $w == \\#* && $w != \\#!* ]] && print -r -- "$f: ${w[1,80]}"; done; done; true',
       'zsh',
       ...ZSH,
+      ...BASH,
     ],
     { cwd: ROOT, encoding: 'utf8' },
   )

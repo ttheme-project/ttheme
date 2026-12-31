@@ -13,7 +13,8 @@
     "dist/builtin.json",
     "skills",
     "shell",
-    "!shell/check.zsh"
+    "!shell/check.zsh",
+    "!shell/check.bash"
   ],
   "description": "Your favorite anime and game characters' colors in your terminal, one tab at a time",
   "license": "MIT",

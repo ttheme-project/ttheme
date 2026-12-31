@@ -2,6 +2,7 @@ import { dlopen, FFIType } from 'bun:ffi'
 import { Database } from 'bun:sqlite'
 import { execFileSync } from 'node:child_process'
 import {
+  appendFileSync,
   chmodSync,
   lstatSync,
   lutimesSync,
@@ -26,7 +27,7 @@ import { withSetting } from '../../src/store/wiring.ts'
 import { TERMINAL_DOMAIN } from '../../src/terminals/terminal-app.ts'
 import { installTestPicture } from '../picture.ts'
 import { COLS, footTerminfo, ITERM_SUITE, lingering, type Place, ROWS, warpPaths } from './model.ts'
-import { BEHAVIOR, OWN, type Term, WIRING, WT_PROFILE } from './terms.ts'
+import { BEHAVIOR, OWN, type Term, TERMS, WIRING, WT_PROFILE } from './terms.ts'
 
 export const PALETTES = [
   'ttheme-project@ttheme/lucky-star/izumi-konata',
@@ -228,7 +229,15 @@ function nodeDir(): string {
   return dirname(nodePath())
 }
 
-export function placeFor(work: string, term: Term, bin: string, slot: string): Place {
+export type TabShell = 'zsh' | 'bash'
+
+export function termsOf(shell: TabShell): readonly Term[] {
+  const adapters = readdirSync(join(import.meta.dirname, '..', '..', 'shell', 'adapters'))
+
+  return TERMS.filter((term) => adapters.includes(`${term}.${shell}`))
+}
+
+export function placeFor(work: string, term: Term, bin: string, slot: string, shell: TabShell = 'zsh'): Place {
   const root = join(work, `${term}-${slot}`)
   const home = join(root, 'home')
   const homes = homesOf({}, home)
@@ -242,12 +251,13 @@ export function placeFor(work: string, term: Term, bin: string, slot: string): P
     env: {},
   }
 
-  const zsh = need('zsh')
+  const path = need(shell)
   place.env = {
     PATH: [
       bin,
       nodeDir(),
-      dirname(zsh),
+      dirname(path),
+      dirname(need('zsh')),
       dirname(need('sqlite3')),
       dirname(need('tmux')),
       '/usr/bin',
@@ -264,7 +274,7 @@ export function placeFor(work: string, term: Term, bin: string, slot: string): P
     XDG_DATA_HOME: place.dataHome,
     XDG_DATA_DIRS: join(home, '.nowhere'),
     TERM: 'xterm-256color',
-    SHELL: zsh,
+    SHELL: path,
     LANG: process.platform === 'darwin' ? 'en_US.UTF-8' : 'C.UTF-8',
     USER: process.env.USER ?? 'parity',
     LOGNAME: process.env.USER ?? 'parity',
@@ -439,7 +449,7 @@ const TMUX_CONF = [
   '',
 ].join('\n')
 
-export const HARNESS = [
+const ZSH_TAB = [
   "PROMPT='pt> '",
   "RPROMPT=''",
   'print -r -- $TTY >| $HOME/.parity/tty.$PT_TAB',
@@ -449,11 +459,20 @@ export const HARNESS = [
   '',
 ].join('\n')
 
+const BASH_TAB = [
+  "PS1='pt> '",
+  'tty >| "$HOME/.parity/tty.$PT_TAB"',
+  '__pt_dump() { echo "$TTHEME_SPEC|$TTHEME_PAINTED|$TTHEME_STARTUP" >| "$HOME/.parity/wears.$PT_TAB"; }',
+  `bind -x '"\\e[5555~": __pt_dump'`,
+  '',
+].join('\n')
+
 export interface Fixture {
   term: Term
   place: Place
   snapshot: string
   wiring: boolean
+  shell: TabShell
 }
 
 const AGED_S = 60
@@ -472,11 +491,18 @@ export async function build(
   repo: string,
   slot: string,
   wiring: boolean,
+  shell: TabShell = 'zsh',
 ): Promise<Fixture> {
-  const place = placeFor(work, term, bin, slot)
+  const place = placeFor(work, term, bin, slot, shell)
   rmSync(place.root, { recursive: true, force: true })
   mkdirSync(place.home, { recursive: true })
   prepare(place, term)
+
+  if (shell === 'bash') {
+    write(join(place.home, '.bashrc'), '')
+    write(join(place.home, '.bash_profile'), '. ~/.bashrc\n')
+  }
+
   await run(place, ['node', join(repo, 'bin', 'ttheme.js'), 'init', '--yes'], {
     GHOSTTY_RESOURCES_DIR: '/nonexistent/ghostty',
   })
@@ -503,11 +529,11 @@ export async function build(
     installTestPicture(place.dataHome, find(palettes, name), 1000 + i, { width: 800, height: 510 })
   })
   await cli(place, 'default', STARTUP)
-  writeFileSync(
-    join(place.home, '.zshrc'),
-    `${readFileSync(join(place.home, '.zshrc'), 'utf8')}${HARNESS}${BEHAVIOR[term].promptTrap ? '' : "trap '' URG\n"}`,
+  appendFileSync(
+    join(place.home, `.${shell}rc`),
+    `${shell === 'bash' ? BASH_TAB : ZSH_TAB}${BEHAVIOR[term].promptTrap ? '' : "trap '' URG\n"}`,
   )
-  await run(place, ['zsh', '-i', '-c', 'exit'], { GHOSTTY_RESOURCES_DIR: '' })
+  await run(place, [shell, '-i', '-c', 'exit'], { GHOSTTY_RESOURCES_DIR: '' })
 
   for (const end = performance.now() + 10000; lingering(place) && performance.now() < end;) {
     await Bun.sleep(20)
@@ -517,7 +543,7 @@ export async function build(
   const snapshot = join(place.root, 'snapshot')
   await copyTree(place, place.home, snapshot)
 
-  return { term, place, snapshot, wiring }
+  return { term, place, snapshot, wiring, shell }
 }
 
 const naming = new WeakMap<Fixture, string[]>()
@@ -535,10 +561,10 @@ export async function twin(first: Fixture, work: string, bin: string, repo: stri
   naming.set(first, files)
 
   if (files.some((file) => /\.[0-9a-f]{8}\.\w+$/.test(file))) {
-    return build(first.term, work, bin, repo, slot, first.wiring)
+    return build(first.term, work, bin, repo, slot, first.wiring, first.shell)
   }
 
-  const place = placeFor(work, first.term, bin, slot)
+  const place = placeFor(work, first.term, bin, slot, first.shell)
   const snapshot = join(place.root, 'snapshot')
   rmSync(place.root, { recursive: true, force: true })
   mkdirSync(join(place.root, 'tmp'), { recursive: true })

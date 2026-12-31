@@ -12,6 +12,7 @@ import { kittyBlock, kittyOwnText } from '../terminals/kitty.ts'
 import { removeLuaBlock, upsertLuaBlock, weztermBlock } from '../terminals/wezterm.ts'
 import { homesOf } from './paths.ts'
 import {
+  bashBlock,
   blurOf,
   coloringFor,
   CONFIG_SETTINGS,
@@ -65,6 +66,10 @@ test("ttheme's Ghostty file routes new tabs through the launcher only while they
     `# ${GENERATED}\ncommand = /cfg/ttheme/launch-tab.zsh\nshell-integration = zsh\ntheme = ttheme-miku.dark\nconfig-file = ?../backgrounds/shown.conf\n`,
   )
   assert.equal(
+    ghosttyOwnText('/cfg/ttheme', undefined, true, true, 'bash'),
+    `# ${GENERATED}\ncommand = /cfg/ttheme/launch-tab.bash\nshell-integration = bash\nconfig-file = ?../backgrounds/shown.conf\n`,
+  )
+  assert.equal(
     ghosttyOwnText('/cfg/ttheme', undefined, false, true),
     `# ${GENERATED}\nconfig-file = ?../backgrounds/shown.conf\n`,
   )
@@ -73,6 +78,19 @@ test("ttheme's Ghostty file routes new tabs through the launcher only while they
 test('zshrcBlock sources the layer only while it is there, from where the layer itself is kept', () => {
   const layer = '"${XDG_DATA_HOME:-$HOME/.local/share}/ttheme/ttheme.zsh"'
   assert.equal(zshrcBlock(), `# ${MANAGED}\n[[ -r ${layer} ]] && source ${layer}`)
+})
+
+test('bashBlock reads its layer in bash alone, since .profile is read by sh too', () => {
+  const home = mkdtempSync(join(tmpdir(), 'ttheme-bash-block-'))
+  const env = { PATH: process.env.PATH, HOME: home }
+
+  const read = (shell: string) => spawnSync(shell, ['-c', bashBlock()], { encoding: 'utf8', env })
+
+  assert.deepEqual([read('bash').stdout, read('bash').stderr], ['', ''])
+  mkdirSync(join(home, '.local', 'share', 'ttheme'), { recursive: true })
+  writeFileSync(join(home, '.local', 'share', 'ttheme', 'ttheme.bash'), 'echo "read by ${BASH_VERSION:+bash}"\n')
+  assert.deepEqual([read('bash').stdout, read('bash').stderr], ['read by bash\n', ''])
+  assert.deepEqual([read('zsh').stdout, read('zsh').stderr], ['', ''])
 })
 
 test('the WezTerm block runs the module only while it is there', () => {
@@ -165,17 +183,19 @@ test('upsertAlacrittyImport leaves a config alone when it already imports or def
   assert.equal(upsertAlacrittyImport('general.live_config_reload = true\n', theme), undefined)
 })
 
-test('a setting stays the text it was when zsh reads config.zsh back', () => {
+test('a setting stays the text it was when a shell reads config.zsh back', () => {
   const file = join(mkdtempSync(join(tmpdir(), 'ttheme-setting-')), 'config.zsh')
 
   for (const value of ['$(echo ran)', '`echo ran`', "it's", 'a}b', '"x"', 'a\\b', '*', '~/x', '=ls', '$& $1', 'a b']) {
     writeFileSync(file, withSetting(withSetting('', 'TTHEME_FIND_HIDE_TAGS', 'before'), 'TTHEME_FIND_HIDE_TAGS', value))
 
-    const read = spawnSync('zsh', ['-fc', 'source $1; print -r -- "$TTHEME_FIND_HIDE_TAGS"', 'zsh', file], {
-      encoding: 'utf8',
-    })
+    for (const shell of ['zsh', 'bash']) {
+      const read = spawnSync(shell, ['-c', 'source "$1"; printf "%s\\n" "$TTHEME_FIND_HIDE_TAGS"', shell, file], {
+        encoding: 'utf8',
+      })
 
-    assert.deepEqual([read.stdout, read.stderr], [`${value}\n`, ''], value)
+      assert.deepEqual([read.stdout, read.stderr], [`${value}\n`, ''], `${value} in ${shell}`)
+    }
   }
 })
 
@@ -337,13 +357,15 @@ test('new pictures keep their own colors unless config.zsh names another colorin
 })
 
 test('the shell layer falls back to the same default config.zsh documents for every setting it reads', () => {
-  const layer = ['ttheme.zsh', 'preview.zsh'].map((file) => shellText(file)).join('\n')
+  for (const shell of ['zsh', 'bash']) {
+    const layer = [`ttheme.${shell}`, `preview.${shell}`].map((file) => shellText(file)).join('\n')
 
-  const defaults = [...layer.matchAll(/^: \$\{(TTHEME_\w+):=(.*)\}$/gm)]
-  assert.ok(defaults.length > 0)
+    const defaults = [...layer.matchAll(/^: \$\{(TTHEME_\w+):=(.*)\}$/gm)]
+    assert.ok(defaults.length > 0, shell)
 
-  for (const [, name = '', value] of defaults) {
-    assert.ok(SETTING_NAMES.includes(name), `${name} is not a config.zsh setting`)
-    assert.equal(value, settingDefault(name), name)
+    for (const [, name = '', value] of defaults) {
+      assert.ok(SETTING_NAMES.includes(name), `${name} is not a config.zsh setting`)
+      assert.equal(value, settingDefault(name), `${name} in ${shell}`)
+    }
   }
 })

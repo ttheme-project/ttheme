@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { extname, join } from 'node:path'
 import { test } from 'node:test'
 import { shellFiles, shellText } from '../../tests/shell.ts'
 import type { PaletteEntry } from '../core/manifest.ts'
@@ -132,35 +132,57 @@ test('detectTerminal answers what the shell layer detects, for every terminal an
 })
 
 test('the shell adapters open find and repaint in part exactly where the traits say', () => {
-  const adapters = readdirSync(join(root, 'shell', 'adapters'))
-    .filter((file) => !file.startsWith('_'))
-    .map((file) => file.replace(/\.zsh$/, ''))
+  for (const shell of ['zsh', 'bash']) {
+    const adapters = readdirSync(join(root, 'shell', 'adapters'))
+      .filter((file) => !file.startsWith('_') && file.endsWith(`.${shell}`))
+      .map((file) => file.slice(0, file.lastIndexOf('.')))
 
-  for (const adapter of adapters) {
-    assert.ok(
-      TERMINAL_KINDS.some((terminal) => terminal === adapter),
-      `shell/adapters/${adapter}.zsh has no terminal`,
+    for (const adapter of adapters) {
+      assert.ok(
+        TERMINAL_KINDS.some((terminal) => terminal === adapter),
+        `shell/adapters/${adapter}.${shell} has no terminal`,
+      )
+    }
+
+    const code = (adapter: string) => read('shell', 'adapters', `${adapter}.${shell}`)
+
+    const having = (trait: (terminal: Terminal) => boolean) =>
+      TERMINAL_KINDS.filter((terminal) => adapters.includes(terminal) && trait(terminal)).toSorted()
+
+    assert.deepEqual(
+      adapters
+        .filter(
+          (a) =>
+            code(a).includes(`source "$TTHEME_CODE/adapters/_bg.${shell}"`) &&
+            !/^__tt_pv_bg_findable\(\) \{ return 1;? \}$/m.test(code(a)),
+        )
+        .sort(),
+      having((t) => traitsOf(t).previews),
+      shell,
+    )
+    assert.deepEqual(
+      adapters.filter((a) => /^__tt_pv_paint\(\)/m.test(code(a))).sort(),
+      having((t) => traitsOf(t).repaint !== undefined && t !== 'konsole'),
+      shell,
     )
   }
+})
 
-  const code = (adapter: string) => read('shell', 'adapters', `${adapter}.zsh`)
+test('the bash layer has a file for each zsh file but those of the terminals only macOS has', () => {
+  const mac = ['iterm2', 'tecolot', 'terminal-app']
 
-  const having = (trait: (terminal: Terminal) => boolean) =>
-    TERMINAL_KINDS.filter((terminal) => adapters.includes(terminal) && trait(terminal)).toSorted()
+  const named = (shell: string) =>
+    ['.', 'layer', 'preview', 'adapters'].flatMap((dir) =>
+      readdirSync(join(root, 'shell', dir))
+        .filter((file) => file.endsWith(`.${shell}`))
+        .map((file) => join(dir, file.slice(0, file.lastIndexOf('.')))),
+    )
 
   assert.deepEqual(
-    adapters
-      .filter(
-        (a) =>
-          code(a).includes('source "$TTHEME_CODE/adapters/_bg.zsh"') &&
-          !/^__tt_pv_bg_findable\(\) \{ return 1 \}$/m.test(code(a)),
-      )
-      .sort(),
-    having((t) => traitsOf(t).previews),
-  )
-  assert.deepEqual(
-    adapters.filter((a) => /^__tt_pv_paint\(\)/m.test(code(a))).sort(),
-    having((t) => traitsOf(t).repaint !== undefined && t !== 'konsole'),
+    named('bash').toSorted(),
+    named('zsh')
+      .filter((file) => !mac.some((terminal) => file === join('adapters', terminal)))
+      .toSorted(),
   )
 })
 
@@ -168,12 +190,15 @@ test('the layer and preview source each of their parts once, stopping if it fail
   for (const [file, dir] of [
     ['ttheme.zsh', 'layer'],
     ['preview.zsh', 'preview'],
+    ['ttheme.bash', 'layer'],
+    ['preview.bash', 'preview'],
   ] as const) {
     const lines = readFileSync(join(ROOT, 'shell', file), 'utf8').split('\n')
+    const parts = readdirSync(join(ROOT, 'shell', dir)).filter((part) => extname(part) === extname(file))
 
-    for (const part of readdirSync(join(ROOT, 'shell', dir))) {
+    for (const part of parts) {
       assert.deepEqual(
-        lines.filter((line) => line.includes(`/${dir}/${part}`)),
+        lines.filter((line) => line.includes(`/${dir}/${part}`)).map((line) => line.trim()),
         [`source "$TTHEME_CODE/${dir}/${part}" || return 1`],
         `shell/${file} sources shell/${dir}/${part}`,
       )
@@ -184,14 +209,17 @@ test('the layer and preview source each of their parts once, stopping if it fail
 test('the shared layer names no terminal, and an adapter names only itself', () => {
   const terminals = TERMINAL_KINDS.filter((t) => t !== 'unknown')
   const named = (text: string) => terminals.filter((t) => new RegExp(String.raw`(?<![\w-])${t}(?![\w-])`).test(text))
-  assert.deepEqual(named(shellText('ttheme.zsh') + shellText('preview.zsh')), [])
 
-  for (const shared of ['_osc.zsh', '_bg.zsh', '_startup.zsh']) {
-    assert.deepEqual(named(read('shell', 'adapters', shared)), [], shared)
+  for (const shell of ['zsh', 'bash']) {
+    assert.deepEqual(named(shellText(`ttheme.${shell}`) + shellText(`preview.${shell}`)), [], shell)
+
+    for (const shared of ['_osc', '_bg', '_startup']) {
+      assert.deepEqual(named(read('shell', 'adapters', `${shared}.${shell}`)), [], `${shared}.${shell}`)
+    }
   }
 
   for (const file of readdirSync(join(root, 'shell', 'adapters')).filter((f) => !f.startsWith('_'))) {
-    const self = file.replace(/\.zsh$/, '')
+    const self = file.slice(0, file.lastIndexOf('.'))
     assert.deepEqual(
       named(read('shell', 'adapters', file)).filter((t) => t !== self),
       [],
@@ -349,7 +377,9 @@ test('every function the shell calls on its own runs under zsh defaults, whateve
   const layer = [
     shellText('ttheme.zsh'),
     shellText('preview.zsh'),
-    ...readdirSync(join(root, 'shell', 'adapters')).map((file) => read('shell', 'adapters', file)),
+    ...readdirSync(join(root, 'shell', 'adapters'))
+      .filter((file) => file.endsWith('.zsh'))
+      .map((file) => read('shell', 'adapters', file)),
   ].join('\n')
 
   const called = [

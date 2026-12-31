@@ -23,11 +23,11 @@ import { type Homes, homesOf, ttData } from '../../store/paths.ts'
 import { moveNames, namesMoved, renamedState, type Renames } from '../../store/rename.ts'
 import { isLocal } from '../../store/sources.ts'
 import { versionsDir } from '../../store/versions.ts'
-import { coloringFor, modeFor, modeSetting, upsertBlock } from '../../store/wiring.ts'
+import { bashBlock, coloringFor, modeFor, modeSetting, upsertBlock } from '../../store/wiring.ts'
 import { tilde } from '../../terminals/common.ts'
 import { wirings } from '../../terminals/index.ts'
 import { colorless } from '../../terminals/osc.ts'
-import { hasZsh, shellsOf, zdotdirOf } from '../../terminals/shells.ts'
+import { bashLayer, bashOf, shellsOf, zdotdirOf } from '../../terminals/shells.ts'
 import { sendColors, settingsFor, startsSystem, tabsOnlyName } from '../../terminals/terminal.ts'
 import type { Pointed } from '../../terminals/types.ts'
 import { warpChannelOf, warpSettings } from '../../terminals/warp.ts'
@@ -249,10 +249,17 @@ async function upgrade(
   await moveColors(paths, say(false), paths.home)
   await redrawPictures(paths, say(false), paths.home)
 
-  console.log([msg.upgradedTitle(pkg.version), ...nextLines(plan, pointed, interactive)].join('\n'))
+  console.log(
+    [
+      msg.upgradedTitle(pkg.version),
+      ...nextLines(plan, pointed, interactive),
+      ...(plan.edits.some((e) => e.block === bashBlock()) ? [msg.openNewBash()] : []),
+    ].join('\n'),
+  )
 }
 
 const LEAST_NODE = Number(/\d+/.exec(pkg.engines.node)?.[0])
+const EVERY_NODE = 'IFS=:; for dir in $PATH; do [ ! -x "$dir/node" ] || echo "$dir/node"; done'
 
 export function layerNode(host: Host, versions: { node: string; bun?: string } = process.versions): string | undefined {
   if (!versions.bun) {
@@ -260,7 +267,7 @@ export function layerNode(host: Host, versions: { node: string; bun?: string } =
   }
 
   return host
-    .run('zsh', ['-fc', 'whence -ap node'])
+    .run('sh', ['-c', EVERY_NODE])
     ?.split('\n')
     .values()
     .map((node) => host.run(node, ['-p', 'process.versions.bun ? "" : process.versions.node']))
@@ -296,8 +303,11 @@ export async function runInit(flags: { yes?: boolean; prompt?: boolean } = {}): 
   const homes = homesOf()
   const host = systemHost()
 
-  if (!hasZsh(host)) {
-    throw new Error(msg.needsZsh())
+  const shells = shellsOf(host, process.ppid)
+  const bash = shells.includes('bash') && bashLayer(host)
+
+  if (!shells.includes('zsh') && !bash) {
+    throw new Error(msg.needsShell())
   }
 
   const node = layerNode(host)
@@ -325,7 +335,8 @@ export async function runInit(flags: { yes?: boolean; prompt?: boolean } = {}): 
     home,
     ...homes,
     zdotdir: zdotdirOf(host, home),
-    shells: shellsOf(host, process.ppid),
+    shells,
+    bashLayer: bash,
     platform: host.platform,
     claudeHome: agentHomes(home, process.env).claude,
     runner,
@@ -491,7 +502,7 @@ export async function runInit(flags: { yes?: boolean; prompt?: boolean } = {}): 
   }
 
   if (wear && choose) {
-    pickDefault(homes.dataHome)
+    pickDefault(homes.dataHome, bash ? bashOf(host) : undefined)
   }
 
   const installed = readInstalled(homes)

@@ -407,10 +407,6 @@ __tt_pv_foot() {
       (( vnew )) && ver=$b$ku$z$d" update"$z"   "$ver
     fi
   fi
-  if [[ $screen == edit && -z $pick ]] && (( ${#hpast} && ${kk[(Ie)s]} )); then
-    i=${kk[(Ie)s]}
-    kk[i]=(s u) kl[i]=(save undo)
-  fi
   if (( color )) && [[ -n $rk && $mhov == "key $rk" ]]; then
     right=$hl${right//$'\e'\[[0-9;]##m/}$hx
   fi

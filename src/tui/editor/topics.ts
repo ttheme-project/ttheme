@@ -13,7 +13,7 @@ import { MARKS } from '../style.ts'
 import { undoTopics } from '../undoing.ts'
 import type { Editing } from './model.ts'
 
-const BOX_KEYS = new Set(['n N', 'f', 'u / ctrl+z', 'ctrl+r / ctrl+y', 'space'])
+const BOX_KEYS = new Set(['n N', 'f', 'space'])
 
 const BOX_LAYERS = new Set(['list', 'inspect', 'tune'])
 

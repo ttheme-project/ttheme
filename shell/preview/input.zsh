@@ -295,7 +295,6 @@ __tt_pv_word() {
     alt+u) REPLY=altu ;;
     alt+g) REPLY=altg ;;
     alt+c) REPLY=altc ;;
-    ctrl+z) REPLY=undo ;;
     ←) REPLY=left ;;
     →) REPLY=right ;;
     '?'|'#'|[a-zA-Z]|'='|'+') REPLY=$1 ;;

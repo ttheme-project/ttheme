@@ -71,7 +71,7 @@ test('a run that comes back to where it began is no step, and goes on as a new o
   assert.equal(state.value, 0)
   to(2, DRAG)
   to(0, DRAG)
-  assert.equal(history.undoable(), false)
+  assert.equal(history.undo(), false)
   to(3, DRAG)
   history.undo()
   assert.equal(state.value, 0)

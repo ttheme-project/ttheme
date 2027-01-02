@@ -147,7 +147,8 @@ export class Tuner {
   }
 
   start(): Tuning {
-    const tuning: Tuning = { from: this.swatches.snapshot(), mark: this.history.mark() }
+    const tuning: Tuning = { from: this.swatches.snapshot() }
+    this.history.mark()
     this.holds = new Map()
     this.tuning = tuning
     this.hold()
@@ -155,8 +156,8 @@ export class Tuner {
     return tuning
   }
 
-  keep(tuning: Tuning): void {
-    this.history.fold(tuning.mark)
+  keep(): void {
+    this.history.fold()
     this.tuning = undefined
   }
 
@@ -195,7 +196,7 @@ export class Tuner {
       { name: 'link', keys: ['l'], run: () => this.linkKey() },
       { name: 'reset', keys: ['r'], run: () => this.take(this.originalAt(this.slot()), 'reset') },
       { name: 'apply', keys: ['s', 'ctrl-s'], run: () => this.apply() },
-      { name: 'keep', keys: ['enter'], run: () => this.keep(tuning) },
+      { name: 'keep', keys: ['enter'], run: () => this.keep() },
       { name: 'cancel', keys: ['esc'], run: () => this.cancel(tuning) },
     ]
   }
@@ -300,7 +301,7 @@ export class Tuner {
   }
 
   private cancel(tuning: Tuning): void {
-    this.history.drop(tuning.mark)
+    this.history.drop()
     this.swatches.restore(tuning.from)
     this.tuning = undefined
   }

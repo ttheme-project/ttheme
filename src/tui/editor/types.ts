@@ -85,7 +85,6 @@ export interface Look extends Snapshot {
 
 export interface Tuning {
   readonly from: Snapshot
-  readonly mark: number
 }
 
 export const QUIT_ANSWERS = ['yes', 'no', 'keep'] as const

@@ -600,7 +600,7 @@ __tt_pv_lost() {
 }
 
 __tt_pv_back() {
-  printf '\e[?2026h\e[?25l\e[?2004h\e[?u%s' "$pvmouse"
+  printf '\e[?2026h\e[?25l\e[?2004h%s' "$pvmouse"
   __tt_pv_bg_back
   mhand=0
   __tt_pv_unhover
@@ -611,6 +611,7 @@ __tt_pv_back() {
     __tt_osc_reset
     painted=""
   fi
+  printf '\e[?u'
   __tt_pv_size
 }
 

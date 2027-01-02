@@ -35,7 +35,7 @@ __tt_te_forget() {
 }
 
 __tt_te_track() {
-  [[ -n $tename && -z $pvjob && -z $hway ]] || return 0
+  [[ -n $tename && -z $hway ]] && ! __tt_pv_held || return 0
   local run="" REPLY
   local -a reply
   if [[ $1 == mouse ]]; then
@@ -64,7 +64,12 @@ __tt_te_track() {
     run=""
   fi
   [[ $run == key:* ]] && (( EPOCHREALTIME - hat > 2 )) && hrun=""
-  [[ -n $run && $run == "$hrun" ]] || hpast+=("$hnow")
+  if [[ -n $run && $run == "$hrun" ]]; then
+    __tt_te_moved "$hpast[-1]" "$look"
+    (( ${#reply} )) || hpast[-1]=() run=""
+  else
+    hpast+=("$hnow")
+  fi
   hnow=$look hnext=() hrun=$run hat=$EPOCHREALTIME
   return 0
 }
@@ -91,6 +96,7 @@ __tt_te_reach() {
   now=(${=REPLY})
   if [[ $want[1] != "$now[1]" ]]; then
     if (( ! ${${=bgpics[$tune]}[(Ie)$want[1]]} )); then
+      msg="Nothing to $hway" msgt=200
       __tt_te_forget
       return 0
     fi

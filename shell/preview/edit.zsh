@@ -224,6 +224,7 @@ __tt_te_to_top() {
 __tt_te_find() {
   local name=$tename
   __tt_pv_bg_findable $name || return 0
+  __tt_pv_behind_wait
   __tt_te_save_image
   __tt_pv_untune
   __tt_pv_bg_find $name

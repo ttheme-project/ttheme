@@ -1,5 +1,13 @@
 import { afterEach, expect, mock, spyOn, test } from 'bun:test'
-import { BangumiPictures, fetchCasts, fetchPeople, recordedWorks, withPalettes } from '@/lib/art-source'
+import {
+  BangumiPictures,
+  fetchArt,
+  fetchCasts,
+  fetchPeople,
+  recordedWorks,
+  withPalettes,
+  worksShown,
+} from '@/lib/art-source'
 
 const { preconnect } = fetch
 
@@ -13,15 +21,15 @@ function refused() {
   )
 }
 
-test('a cast the name index cannot give fails the build, which leaves the last deploy up', async () => {
+test('a cast the name index cannot give fails, so the collection keeps the one before', async () => {
   refused()
 
   const works = [{ id: 'moonlit-harbor', tag: 'moonlit_harbor', lang: null, held: [] }]
 
-  await expect(fetchCasts(works, () => undefined)).rejects.toThrow()
+  await expect(fetchCasts(works)).rejects.toThrow()
 })
 
-test('a name the name index cannot give fails the build too', async () => {
+test('a name the name index cannot give fails too', async () => {
   refused()
 
   const works = [
@@ -118,4 +126,68 @@ test('a Bangumi that stays silent is asked no more', async () => {
 
   for (let id = 1; id <= 100; id += 1) expect(await pictures.of(id)).not.toBeNull()
   expect(asked).toBeLessThan(30)
+})
+
+function answering(answer: (url: string) => Response) {
+  spyOn(globalThis, 'fetch').mockImplementation(
+    Object.assign(
+      async (input: string | URL | Request) => answer(input instanceof Request ? input.url : String(input)),
+      {
+        preconnect,
+      },
+    ),
+  )
+}
+
+const hero = (app: string) => ({
+  src: `https://shared.steamstatic.com/store_item_assets/steam/apps/${app}/library_hero.jpg`,
+  srcset: null,
+  from: 'steam' as const,
+  cover: false,
+})
+
+test('a work whose picture source is silent keeps the picture it had, and a new one goes without', async () => {
+  answering((url) => new Response('', { status: url.includes('/420/') ? 200 : 403 }))
+
+  const works = ['420', '421', '422'].map((steam) => ({
+    id: `work-${steam}`,
+    name: steam,
+    art: { steam },
+    characters: [],
+  }))
+
+  const last = { 'work-420': { art: null, cast: {} }, 'work-421': { art: hero('421'), cast: { nell: 'nell.jpg' } } }
+  const index = { tagged: async () => [], title: async () => undefined, person: async () => undefined }
+  const { art, unsettled } = await fetchArt(works, {}, last, new BangumiPictures(), index)
+
+  expect(unsettled).toEqual(['work-421', 'work-422'])
+  expect(Object.keys(art)).toEqual(['work-420', 'work-421', 'work-422'])
+  expect(art['work-420']?.art?.src).toContain('/420/')
+  expect(art['work-421']?.art).toEqual(hero('421'))
+  expect(art['work-422']).toEqual({ art: null, cast: {} })
+})
+
+test('the works shown are the recorded ones, then those only a marketplace proposes', () => {
+  const recorded = [{ id: 'moonlit-harbor', name: 'Moonlit Harbor', characters: [{ id: 'nell' }, { id: 'quill' }] }]
+
+  const marketplaces = [
+    {
+      palettes: [],
+      works: [
+        { id: 'moonlit-harbor', name: 'Another name' },
+        { id: 'starfall-academy', name: 'Starfall Academy' },
+      ],
+    },
+  ]
+
+  expect(
+    worksShown(recorded, marketplaces, ['moonlit-harbor/nell']).map(({ id, name, characters }) => [
+      id,
+      name,
+      characters.map((character) => character.id),
+    ]),
+  ).toEqual([
+    ['moonlit-harbor', 'Moonlit Harbor', ['nell']],
+    ['starfall-academy', 'Starfall Academy', []],
+  ])
 })

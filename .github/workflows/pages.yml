@@ -18,20 +18,44 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-26.04
+    timeout-minutes: 30
     permissions:
       contents: read
     outputs:
       changed: ${{ steps.compare.outputs.changed }}
+      due: ${{ steps.data.outputs.due }}
+      trouble: ${{ steps.data.outputs.trouble }}
+      digest: ${{ steps.data.outputs.digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
       - run: bun install --frozen-lockfile
-      - run: mise run pages
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            node_modules/.cache/aninames
+            node_modules/.cache/bangumi-pictures.json
+          key: site-sources-${{ github.run_id }}
+          restore-keys: site-sources-
+      - id: data
+        run: mise run pages
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          SITE_DATA: ${{ (github.event.schedule == '5 4 * * *' || github.event_name == 'workflow_dispatch') && 'collect' || '' }}
           TTHEME_BUILD_OFFICIAL: fetch
+          GITHUB_TOKEN: ${{ github.token }}
+          TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
+          TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
+          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+          BANGUMI_TOKEN: ${{ secrets.BANGUMI_TOKEN }}
+      - if: steps.data.outputs.collected == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            node_modules/.cache/aninames
+            node_modules/.cache/bangumi-pictures.json
+          key: site-sources-${{ github.run_id }}
       - id: compare
         if: github.event_name != 'workflow_dispatch'
         run: |
@@ -66,37 +90,37 @@ jobs:
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   site:
+    needs: [build, deploy]
+    if: ${{ !cancelled() && needs.deploy.result != 'failure' && needs.build.outputs.due == 'true' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions: {}
+    steps:
+      - name: wait until the data is served, which a cache may hold back ten minutes
+        env:
+          DIGEST: ${{ needs.build.outputs.digest }}
+        run: |
+          for _ in $(seq 45); do
+            served=$(curl -fsS https://index.ttheme.dev/site.json | sha256sum | cut -d' ' -f1) || served=
+            [ "$served" = "$DIGEST" ] && exit 0
+            sleep 20
+          done
+          echo "::error::index.ttheme.dev never served the data this run collected"
+          exit 1
+      - name: rebuild the site over it
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: curl -fsS --retry 3 -X POST "${VERCEL_DEPLOY_HOOK:?VERCEL_DEPLOY_HOOK is not set}" > /dev/null
+
+  sources:
     needs: build
-    if: github.event_name == 'schedule' && github.event.schedule == '5 4 * * *'
+    if: needs.build.outputs.trouble != ''
     runs-on: ubuntu-26.04
     permissions: {}
     steps:
-      - run: |
-          mkdir built
-          curl -fsS https://index.ttheme.dev/marketplaces.json -o built/marketplaces.json
-          curl -fsS https://index.ttheme.dev/stars.json -o built/stars.json
-          curl -fsS https://names.ttheme.dev/authority.json -o built/authority.json
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: rebuilt
-          key: site-index-${{ github.run_id }}
-          restore-keys: site-index-
-      - id: compare
-        run: |
-          due=false
-          if [ "$(date -u +%u)" = 1 ] || ! diff -r built rebuilt > /dev/null 2>&1; then
-            due=true
-          fi
-          echo "due=$due" >> "$GITHUB_OUTPUT"
-      - if: steps.compare.outputs.due == 'true'
+      - name: a source of the site's data needs a look, though what was published stays up
         env:
-          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+          TROUBLE: ${{ needs.build.outputs.trouble }}
         run: |
-          curl -fsS -X POST "${VERCEL_DEPLOY_HOOK:?VERCEL_DEPLOY_HOOK is not set}" > /dev/null
-          rm -rf rebuilt
-          mv built rebuilt
-      - if: steps.compare.outputs.due == 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: rebuilt
-          key: site-index-${{ github.run_id }}
+          echo "::error::$TROUBLE"
+          exit 1

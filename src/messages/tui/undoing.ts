@@ -1,11 +1,3 @@
-export function nothingToUndo(): string {
-  return 'Nothing to undo'
-}
-
-export function nothingToRedo(): string {
-  return 'Nothing to redo'
-}
-
 export function undoes(): string {
   return 'Undo'
 }

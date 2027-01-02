@@ -605,7 +605,7 @@ screen=list tune= tpick= bgcw=0 out=
   local -a hpast=() hnext=()
   local -F hat=0
   local -i hjobs=0
-  hnow= hwant= hway= hrun= pvjob= screen=edit tename=$name tune=$name tpick=$name
+  hnow= hwant= hway= hrun= msg= pvjob= screen=edit tename=$name tune=$name tpick=$name
   fine() { [[ "$bgsize[$name] $bgpos[$name] $bgop[$name] ${#hpast} ${#hnext}" == "$1" ]] || { print -u2 "$2: $bgsize[$name] $bgpos[$name] $bgop[$name], ${#hpast} to undo and ${#hnext} to redo"; exit 1 } }
   __tt_te_track
   bgop[$name]=0.36; __tt_te_track right
@@ -618,7 +618,7 @@ screen=list tune= tpick= bgcw=0 out=
   fine "70 1 0.38 4 0" "a pause, another row and a digit were not a step each"
   __tt_te_travel undo; __tt_te_travel undo
   fine "80 9 0.38 2 2" "undo did not take back one step at a time"
-  [[ $tf == 1 && $msg == "Undid Size" ]] || { print -u2 "undo did not go to the row it changed: row $tf, $msg"; exit 1 }
+  [[ $tf == 1 && -z $msg ]] || { print -u2 "undo did not go to the row it changed, or said so: row $tf, $msg"; exit 1 }
   __tt_te_travel redo
   bgop[$name]=0.5; __tt_te_track right
   fine "70 9 0.5 4 0" "a change after an undo kept what could be redone"
@@ -658,7 +658,7 @@ screen=list tune= tpick= bgcw=0 out=
   __tt_te_forget
   __tt_te_track
   __tt_te_travel undo
-  [[ $msg == "Nothing to undo" ]] || { print -u2 "undo with nothing to take back said $msg"; exit 1 }
+  [[ -z $msg && -z $hway ]] || { print -u2 "undo with nothing to take back did not stay still: $msg"; exit 1 }
 ) || exit 1
 tune= tpick= bgcw=0 out=
 (

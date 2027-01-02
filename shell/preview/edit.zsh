@@ -507,9 +507,11 @@ __tt_pv_te_ghost() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
   local z=$TTHEME_SGR[reset] d=$TTHEME_SGR[dim]
   local -a labs=($TTHEME_PANEL_LABELS) at=($TTHEME_PANEL_ROWS)
-  local -i r0=$1 col=$2 T=$(( $3 - $2 - TTHEME_PANEL[spare] )) v=$(( $2 + TTHEME_PANEL[value] )) i
+  local -a reply
+  local -i r0=$1 col=$2 T v=$(( $2 + TTHEME_PANEL[value] )) i
   (( color )) || z= d=
-  (( T < TTHEME_PANEL[least] )) && T=$TTHEME_PANEL[least]
+  __tt_pv_te_room $2 $3
+  T=$reply[1]
   out+=$'\e['$(( r0 + at[4] ))';'$col'H  '$d$labs[4]$'\e['$(( r0 + at[4] ))';'$v'H'" $TTHEME_PANEL_COLORINGS[2]  $TTHEME_PANEL_COLORINGS[4] "$z
   out+=$'\e['$(( r0 + at[5] ))';'$col'H  '$d$labs[5]$'\e['$(( r0 + at[5] ))';'$v'H'" $TTHEME_PANEL_EDGES[2]  $TTHEME_PANEL_EDGES[4]  $TTHEME_PANEL_EDGES[6] "$z
   out+=$'\e['$(( r0 + at[1] ))';'$col'H  '$d$labs[1]$'\e['$(( r0 + at[1] ))';'$v'H'${(l:T::─:)}$z
@@ -581,15 +583,42 @@ __tt_pv_te_searchrow() {
   pvz+=("$y $x $(( x + 17 )) tesearch")
 }
 
+__tt_pv_te_room() {
+  (( TTHEME_PALETTES_IN )) || __tt_palettes
+  local -i room=$(( $2 - $1 )) bw=0 T
+  (( room >= TTHEME_PANEL[roomy] )) && bw=$TTHEME_PANEL[reset]
+  T=$(( room - TTHEME_PANEL[spare] - bw ))
+  (( T < TTHEME_PANEL[least] )) && T=$TTHEME_PANEL[least]
+  reply=($T $bw)
+}
+
+__tt_pv_te_default() {
+  (( $3 )) || return 0
+  local -i y=$1 end=$2 x=$(( $2 - $3 + 1 ))
+  out+=$'\e['$y';'$x'H'
+  __tt_pv_te_chip "tedefault $4" Reset
+  pvz+=("$y $x $end tedefault $4")
+}
+
+__tt_pv_te_chip() {
+  local face=chip
+  if (( ! color )); then
+    out+="[$2]"
+    return 0
+  fi
+  [[ $mhov == "$1" ]] && face=hot
+  [[ $mhov == "$1" && $mhp == 1 ]] && face=pill
+  out+=$TTHEME_SGR[$face]" $2 "$TTHEME_SGR[/$face]
+}
+
 __tt_pv_te_pill() {
-  local z=$TTHEME_SGR[reset] face=chip
+  local z=$TTHEME_SGR[reset]
   (( color )) || z=
   if (( $1 )); then
     (( color )) && out+=$ac$TTHEME_MARKS[focus]$z" "$pl" $3 "$z || out+="$TTHEME_MARKS[focus] [$3]"
   elif (( color )); then
-    [[ $mhov == "$2" ]] && face=hot
-    [[ $mhov == "$2" && $mhp == 1 ]] && face=pill
-    out+="  "$TTHEME_SGR[$face]" $3 "$TTHEME_SGR[/$face]
+    out+="  "
+    __tt_pv_te_chip "$2" "$3"
   else
     out+="   $3 "
   fi

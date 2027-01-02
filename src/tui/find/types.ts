@@ -304,6 +304,7 @@ export type FindSpot =
   | { kind: 'field'; field: number }
   | { kind: 'track'; field: number }
   | { kind: 'place'; at: number }
+  | { kind: 'reset'; field: number }
   | { kind: 'coloring'; coloring: Coloring }
   | { kind: 'edge'; edge: Edge }
   | { kind: 'scene'; scene: number }
@@ -324,6 +325,7 @@ export const isFindSpot = spotGuard<FindSpot>({
   field: true,
   track: true,
   place: true,
+  reset: true,
   coloring: true,
   edge: true,
   scene: true,

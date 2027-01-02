@@ -1,23 +1,28 @@
-import { nothingToRedo, nothingToUndo, redoes, redoMore, undoes, undoMore } from '../messages/tui/undoing.ts'
+import { redoes, redoMore, undoes, undoMore } from '../messages/tui/undoing.ts'
 import type { Topic } from './help.ts'
 import type { Action } from './kit/action.ts'
 
 interface Undoing {
   undo: () => boolean
   redo: () => boolean
-  say: (text: string) => void
 }
 
 export function undoing(host: Undoing, letters = true): Action[] {
-  const step = (way: () => boolean, nothing: () => string) => () => {
-    if (!way()) {
-      host.say(nothing())
-    }
-  }
-
   return [
-    { name: 'undo', keys: letters ? ['u', 'undo'] : ['undo'], run: step(host.undo, nothingToUndo) },
-    { name: 'redo', keys: ['ctrl-r', 'redo'], run: step(host.redo, nothingToRedo) },
+    {
+      name: 'undo',
+      keys: letters ? ['u', 'undo'] : ['undo'],
+      run: () => {
+        host.undo()
+      },
+    },
+    {
+      name: 'redo',
+      keys: ['ctrl-r', 'redo'],
+      run: () => {
+        host.redo()
+      },
+    },
   ]
 }
 

@@ -913,13 +913,14 @@ __tt_pv_bg_tuned() {
 
 __tt_pv_bg_panel() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
-  local name=$1 z=$TTHEME_SGR[reset] b=$TTHEME_SGR[bold] d=$TTHEME_SGR[dim] c=$ac val sty mark choice shown zone REPLY
+  local name=$1 z=$TTHEME_SGR[reset] b=$TTHEME_SGR[bold] d=$TTHEME_SGR[dim] c=$ac val sty choice shown zone REPLY
   local -a labs=($TTHEME_PANEL_LABELS) at=($TTHEME_PANEL_ROWS) chips words reply
   local -i held trackhov trackpress trackquiet
   local trackoff
-  local -i r0=$2 col=$3 end=$4 off=${bgoff[$1]} T=$(( $4 - $3 - TTHEME_PANEL[spare] )) lo=$TTHEME_PANEL[low] hi=$TTHEME_PANEL[whole] k i r knob pos=${bgpos[$1]} o tuned over x v=$(( $3 + TTHEME_PANEL[value] ))
+  local -i r0=$2 col=$3 end=$4 off=${bgoff[$1]} bw=0 T=0 lo=$TTHEME_PANEL[low] hi=$TTHEME_PANEL[whole] k i r knob pos=${bgpos[$1]} o tuned over x v=$(( $3 + TTHEME_PANEL[value] ))
   (( color )) || z= b= d= c=
-  (( T < TTHEME_PANEL[least] )) && T=$TTHEME_PANEL[least]
+  __tt_pv_te_room $col $end
+  T=$reply[1] bw=$reply[2]
   __tt_pv_bg_fs $name && (( REPLY > hi )) && hi=$REPLY
   for k in 1 2 3 4 5; do
     r=$(( r0 + at[k] ))
@@ -930,6 +931,7 @@ __tt_pv_bg_panel() {
       place\ *) (( k != 2 )) || over=1 ;;
       colors\ *) (( k != 4 )) || over=1 ;;
       edge\ *) (( k != 5 )) || over=1 ;;
+      "tedefault $k") over=1 ;;
     esac
     (( color )) || over=0
     (( over )) && sty=""
@@ -968,10 +970,8 @@ __tt_pv_bg_panel() {
       __tt_pv_thumb $zone $reply[1] $reply[2]
       __tt_track $held $reply[1] $reply[2] $words
       out+=$REPLY
-      if (( k == 5 )) && __tt_bg_edge_picked $name; then
-        mark=$d
-        (( tf == k )) && mark=$b$c
-        out+=$'\e['$r';'$end'H'$mark"↺"$z
+      if (( k == 5 && ! off )) && __tt_bg_edge_picked $name; then
+        __tt_pv_te_default $r $end $bw $k
       fi
       continue
     fi
@@ -1023,11 +1023,9 @@ __tt_pv_bg_panel() {
         out+=${(l:$(( T - 1 - knob ))::─:)}$z
       fi
     fi
-    out+=$'\e['$r';'$(( end - ${#val} - 1 ))'H'$sty$val$z
+    out+=$'\e['$r';'$(( end - bw - ${#val} ))'H'$sty$val$z
     if (( tuned )); then
-      mark=$d
-      (( tf == k )) && mark=$b$c
-      out+=$'\e['$r';'$end'H'$mark"↺"$z
+      __tt_pv_te_default $r $end $bw $k
     fi
   done
 }

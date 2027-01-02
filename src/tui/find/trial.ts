@@ -383,10 +383,7 @@ export class Trial {
   }
 
   tryActions(): Action[] {
-    return [
-      ...this.keys.actions(),
-      ...undoing({ undo: () => this.history.undo(), redo: () => this.history.redo(), say: (text) => this.hint(text) }),
-    ]
+    return [...this.keys.actions(), ...undoing(this.history)]
   }
 
   step(key: string): void {

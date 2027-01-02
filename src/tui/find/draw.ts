@@ -101,6 +101,7 @@ const SPOT_LOOKS: Partial<Record<FindSpot['kind'], Look>> = {
   query: LOOKS.soft,
   track: LOOKS.soft,
   place: LOOKS.mark,
+  reset: LOOKS.flat,
   coloring: LOOKS.flat,
   setting: LOOKS.topic,
 }
@@ -140,6 +141,7 @@ export function findHovers(view: FindView, spot: FindSpot | undefined): boolean 
         kind === 'field' ||
         kind === 'track' ||
         kind === 'place' ||
+        kind === 'reset' ||
         kind === 'coloring' ||
         kind === 'edge'
       )

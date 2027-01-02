@@ -264,7 +264,7 @@ market_scenes() {
   local cols
   for cols in $WINDOW_COLS $PHONE_COLS; do
     ttheme_quiet marketplace remove alice@pastel
-    scene market $cols -r '$ttheme marketplace add alice/ttheme-pastel' '~once a day' y '~Browse tab' =market
+    scene market $cols -r '$ttheme marketplace add alice/ttheme-pastel' '~once a day' y '~Added ' =market
   done
   together "browse_scene $WINDOW_COLS" "browse_scene $PHONE_COLS Right"
 }

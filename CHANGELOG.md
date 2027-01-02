@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.2.143
+
 ### Undo what you tried on a picture! Plus cmd+z where your terminal passes it on, and a Reset button on each row ヽ(＾▽＾)ノ
 
 Made a picture bigger, fainter or another color, and liked it better before? One key takes it back. In this release:

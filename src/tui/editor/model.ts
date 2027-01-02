@@ -487,7 +487,7 @@ export class PaletteEditor {
 
   private modeActions(): Action[] {
     const steps = undoing({
-      undo: () => this.history.undo(this.tuner.tuning?.mark),
+      undo: () => this.history.undo(),
       redo: () => this.history.redo(),
       say: (text) => this.say(text),
     })
@@ -728,7 +728,7 @@ export class PaletteEditor {
         return
       }
 
-      this.tuner.keep(this.tuner.tuning)
+      this.tuner.keep()
     }
 
     this.notice = undefined
@@ -866,7 +866,7 @@ export class PaletteEditor {
     this.compare = false
 
     if (this.tuner.tuning) {
-      this.tuner.keep(this.tuner.tuning)
+      this.tuner.keep()
     }
 
     this.leave()
@@ -959,7 +959,7 @@ export class PaletteEditor {
     const again = tuning !== undefined && slot === this.slot()
 
     if (tuning) {
-      this.tuner.keep(tuning)
+      this.tuner.keep()
     }
 
     if (again) {
@@ -980,7 +980,7 @@ export class PaletteEditor {
     }
 
     this.modal = undefined
-    this.tuner.keep(tuning)
+    this.tuner.keep()
   }
 
   plane(lightness: number, chroma: number): void {
@@ -1196,7 +1196,7 @@ export class PaletteEditor {
     }
 
     if (this.tuner.tuning) {
-      this.tuner.keep(this.tuner.tuning)
+      this.tuner.keep()
     }
 
     const problem = this.options.check(this.edited())
@@ -1226,7 +1226,7 @@ export class PaletteEditor {
     }
 
     if (this.tuner.tuning) {
-      this.tuner.keep(this.tuner.tuning)
+      this.tuner.keep()
     }
 
     this.history.change(() => this.swatches.open(one.list))

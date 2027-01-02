@@ -622,6 +622,24 @@ screen=list tune= tpick= bgcw=0 out=
   __tt_te_travel redo
   bgop[$name]=0.5; __tt_te_track right
   fine "70 9 0.5 4 0" "a change after an undo kept what could be redone"
+  (( hat -= 3 ))
+  bgop[$name]=0.51; __tt_te_track right
+  bgop[$name]=0.5; __tt_te_track left
+  fine "70 9 0.5 4 0" "arrow keys that came back to where they began were a step"
+  (
+    pvjob=other
+    bgop[$name]=0.6; __tt_te_track +
+    fine "70 9 0.6 5 0" "a change made while another palette's picture was drawn was no step"
+    bgcolors[${name}:k1]=original; __tt_te_track c
+    __tt_pv_bg_recolor() {
+      exec {pvjobfd}< /dev/null
+      pvjobdone=: pvjobbuf=$'\x1e1'
+      __tt_pv_behind_ended
+      pvjob=$name
+    }
+    __tt_te_travel undo
+    [[ $hway == undo && $hjobs == 1 && ${#hpast} == 6 ]] || { print -u2 "another palette's drawing ended an undo of the colors: '$hway', $hjobs drawn, ${#hpast} to undo"; exit 1 }
+  ) || exit 1
   (
     __tt_pv_bg_recolor() { pvjob=$name }
     bgcolors[${name}:k1]=original; __tt_te_track c

@@ -13,36 +13,42 @@ export class History<T> {
   private future: T[] = []
   private run: string | undefined
   private at = 0
+  private floor = { past: 0, future: 0 }
   private readonly source: Source<T>
 
   constructor(source: Source<T>) {
     this.source = source
   }
 
-  mark(): number {
-    this.future = []
+  mark(): void {
+    this.floor = { past: this.past.length, future: this.future.length }
     this.pause()
-
-    return this.past.length
   }
 
   change(edit: () => void, run?: string): boolean {
     const before = this.source.take()
     edit()
+    const after = this.source.take()
 
-    if (this.source.same(before, this.source.take())) {
+    if (this.source.same(before, after)) {
       return false
     }
 
     const now = Date.now()
-
-    if (run === undefined || run !== this.run || (run !== DRAG && now - this.at > PAUSE)) {
-      this.past.push(before)
-    }
+    const goesOn = run !== undefined && run === this.run && (run === DRAG || now - this.at <= PAUSE)
+    const began = goesOn ? this.past.at(-1) : undefined
 
     this.future = []
+    this.floor.future = 0
     this.run = run
     this.at = now
+
+    if (!goesOn) {
+      this.past.push(before)
+    } else if (began !== undefined && this.source.same(began, after)) {
+      this.past.pop()
+      this.pause()
+    }
 
     return true
   }
@@ -55,39 +61,46 @@ export class History<T> {
     this.run = undefined
   }
 
-  undo(floor = 0): boolean {
-    return this.past.length > floor && this.step(this.past, this.future)
+  undo(): boolean {
+    return this.past.length > this.floor.past && this.step(this.past, this.future)
   }
 
   redo(): boolean {
-    return this.step(this.future, this.past)
+    return this.future.length > this.floor.future && this.step(this.future, this.past)
   }
 
-  fold(mark: number): void {
-    const from = this.past[mark]
+  fold(): void {
+    const { past } = this.floor
+    const from = this.past[past]
 
     if (from !== undefined) {
-      this.past.length = this.source.same(from, this.source.take()) ? mark : mark + 1
+      this.past.length = this.source.same(from, this.source.take()) ? past : past + 1
     }
 
-    this.pause()
+    this.unmark()
   }
 
-  drop(mark: number): void {
-    const from = this.past[mark]
+  drop(): void {
+    const { past, future } = this.floor
+    const from = this.past[past]
 
     if (from !== undefined) {
       this.source.put(from)
-      this.past.length = mark
+      this.past.length = past
     }
 
-    this.future = []
-    this.pause()
+    this.future.length = future
+    this.unmark()
   }
 
   clear(): void {
     this.past = []
     this.future = []
+    this.unmark()
+  }
+
+  private unmark(): void {
+    this.floor = { past: 0, future: 0 }
     this.pause()
   }
 

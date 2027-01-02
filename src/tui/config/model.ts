@@ -618,7 +618,8 @@ export class Config {
     const moved = this.fields.find((field) => values.get(field.name) !== this.values.value(field))
     this.values.restore(values)
 
-    if (moved) {
+    if (moved && !this.list.select(moved.name)) {
+      this.clear()
       this.list.select(moved.name)
     }
 
@@ -689,6 +690,7 @@ export class Config {
 
     if (named && this.values.value(named) === NEW_PRESET) {
       this.values.set(named, this.values.saved(named))
+      this.history.clear()
     }
 
     if (!this.values.dirty()) {

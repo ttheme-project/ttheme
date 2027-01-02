@@ -91,6 +91,18 @@ test('ctrl+z puts a setting back and goes to it, even one already saved, and ctr
   model.stop()
 })
 
+test('ctrl+z shows a setting the filter hides', () => {
+  const { model, press, to } = config()
+  to('TTHEME_MODE')
+  press(' ')
+  press('b', 'l', 'u', 'r')
+  assert.notEqual(model.focusedField()?.name, 'TTHEME_MODE')
+  press('undo')
+  assert.equal(model.focusedField()?.name, 'TTHEME_MODE')
+  assert.equal(model.values.dirty(), false)
+  model.stop()
+})
+
 test('stepping back to the saved value leaves nothing to save', () => {
   const { model, press, to } = config({ TTHEME_MODE: 'light' })
   to('TTHEME_MODE')

@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+### Undo what you tried on a picture! Plus cmd+z where your terminal passes it on, and a Reset button on each row ヽ(＾▽＾)ノ
+
+Made a picture bigger, fainter or another color, and liked it better before? One key takes it back. In this release:
+
+- `u` or `ctrl+z` takes back the last change to a picture, a setting or a palette's colors, and `ctrl+r` or `ctrl+y` makes it again
+- `cmd+z` does too, in a terminal that passes it on, such as Ghostty
+- A row of a picture you changed shows a **Reset** button that puts its default back
+
+Plus undo that still works after you save.
+
+> In the first five seconds of a new tab, Ghostty takes `cmd+z` for itself and can close the tab. `ctrl+z` always reaches ttheme.
+
+#### New in this release
+
+- **Undo and redo:** In Preview, and while you try a picture on, `u` takes back its colors, edge, size, position, opacity or the picture you picked, one step at a time. Config and the palette editor take `ctrl+z` and `ctrl+y` too, and the palette editor still takes `u`.
+- **Pictures:** Click **Reset** at the end of a row, or press `=`, and that row alone goes back to its default.
+
+#### All changes
+
 - **Undo and redo:** `u` or `ctrl+z` takes back the last change to a picture's colors, edge, size, position or opacity, in Preview and while you try a picture on, and `ctrl+r` or `ctrl+y` makes it again. It works after you save, too. Config takes `ctrl+z` and `ctrl+y`, and so does the palette editor. In a terminal that passes them on, such as Ghostty, `cmd+z`, `cmd+shift+z` and `cmd+y` do the same.
 - **Pictures:** A row you changed shows a **Reset** button to click, where only a mark showed and `=` was the one way back to its default.
 

@@ -53,10 +53,6 @@ export class History<T> {
     return true
   }
 
-  undoable(): boolean {
-    return this.past.length > 0
-  }
-
   pause(): void {
     this.run = undefined
   }

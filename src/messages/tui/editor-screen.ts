@@ -126,7 +126,6 @@ export const seedsFoot = {
 
 export const tuneFoot = {
   badge: 'EDIT (TUNE)',
-  undo: 'undo',
   reset: 'reset',
   scope: 'scope',
   type: 'type',

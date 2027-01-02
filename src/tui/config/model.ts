@@ -610,10 +610,6 @@ export class Config {
     }
   }
 
-  undoable(): boolean {
-    return this.history.undoable()
-  }
-
   private restore(values: ReadonlyMap<Name, string>): void {
     const moved = this.fields.find((field) => values.get(field.name) !== this.values.value(field))
     this.values.restore(values)

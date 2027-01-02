@@ -767,10 +767,6 @@ export class PaletteEditor {
     this.tuner.slide(channel, fraction)
   }
 
-  undoable(): boolean {
-    return this.history.undoable()
-  }
-
   touch(): void {
     this.history.pause()
   }

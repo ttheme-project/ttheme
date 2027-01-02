@@ -431,23 +431,16 @@ const WORDS = new Map([
   ['del', 'delete'],
   ['←', 'left'],
   ['→', 'right'],
-  ['ctrl+z', 'undo'],
 ])
 
 export function hintKey(word: string): string | undefined {
-  const named = WORDS.get(word)
-
-  if (named) {
-    return named
-  }
-
   const modified = /^(ctrl|alt)\+([a-z])$/.exec(word)
 
   if (modified) {
     return `${modified[1]}-${modified[2]}`
   }
 
-  return characters(word).length === 1 && word !== ' ' ? word : undefined
+  return WORDS.get(word) ?? (characters(word).length === 1 && word !== ' ' ? word : undefined)
 }
 
 export function keyZone(word: string, text: string): string {

@@ -25,7 +25,7 @@ export function undoTopics(group: string, press?: (key: string) => void, letters
   const runs = (key: string) => (press ? { run: () => press(key) } : {})
 
   return [
-    { group, keys: letters ? 'u / ctrl+z' : 'ctrl+z', does: undoes(), more: undoMore(), ...runs('undo') },
-    { group, keys: 'ctrl+r / ctrl+y', does: redoes(), more: redoMore(), ...runs('redo') },
+    { group, keys: letters ? 'u / ctrl+z' : 'ctrl+z', does: undoes(), more: undoMore(), onBar: true, ...runs('undo') },
+    { group, keys: 'ctrl+r / ctrl+y', does: redoes(), more: redoMore(), onBar: true, ...runs('redo') },
   ]
 }

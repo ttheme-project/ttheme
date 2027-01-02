@@ -248,7 +248,6 @@ export function footer(c: View): Bar {
   const filter = c.filter.value
 
   const tail: Hint[] = [
-    ...(c.undoable() ? [['ctrl+z', 'undo'] as Hint] : []),
     ...(filter ? [['bksp', 'edit'] as Hint] : []),
     ...(c.hub ? [['tab', 'switch'] as Hint] : []),
     ['?', 'keys'],

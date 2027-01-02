@@ -93,7 +93,14 @@ function shellScript(body: string[]): string {
     shellFunction('__tt_pv_bg_panel'),
     shellFunction('__tt_bg_resized'),
     layerFunction('ttheme.zsh', '__tt_track'),
-    ...['__tt_pv_span_of', '__tt_pv_thumb', '__tt_pv_chase'].map((name) => layerFunction('preview.zsh', name)),
+    ...[
+      '__tt_pv_span_of',
+      '__tt_pv_thumb',
+      '__tt_pv_chase',
+      '__tt_pv_te_room',
+      '__tt_pv_te_default',
+      '__tt_pv_te_chip',
+    ].map((name) => layerFunction('preview.zsh', name)),
     ...body,
   ].join('\n')
 }

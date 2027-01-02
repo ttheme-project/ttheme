@@ -141,7 +141,8 @@ In a palette's panel, **Search picture** (or `f`) opens find.
 
 The panel tunes a picture with `←` `→`: **Colors** tints it into the palette,
 **Edge** picks **original**, **cut** or **sticker**, and **Size**,
-**Position** and **Opacity** place it. `s` saves.
+**Position** and **Opacity** place it. **Reset** beside a row, or `=`, puts its
+default back. `s` saves.
 
 `u` or `ctrl+z` takes back the last change, and `ctrl+r` or `ctrl+y` makes it
 again, even after `s`. `cmd+z`, `cmd+shift+z` and `cmd+y` do the same in a

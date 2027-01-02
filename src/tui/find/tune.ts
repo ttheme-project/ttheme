@@ -4,6 +4,7 @@ import {
   type EdgeBlocks,
   frameCells,
   orbitLit,
+  resetCells,
   resized,
   STRIP,
   stripFirst,
@@ -19,6 +20,7 @@ import {
   tuneTrack,
 } from '../../core/picture-panel.ts'
 import { POSITIONS } from '../../core/theme.ts'
+import { resetButton } from '../../messages/tui/builder.ts'
 import { lineStep } from '../keys.ts'
 import type { Action } from '../kit/action.ts'
 import type { Placement } from '../kitty.ts'
@@ -276,6 +278,7 @@ function tuneRows(lines: FindLine[], r0: number, col: number, end: number, view:
   const lo = TUNE_SIZE_LEAST
   const hi = Math.max(TUNE_SIZE_WHOLE, view.fill ?? 0)
   const valueAt = col + TUNE_VALUE_AT
+  const reset = resetCells(col, end)
 
   for (const [k, { label, row }] of TUNE_ROWS.entries()) {
     const r = r0 + row
@@ -315,7 +318,7 @@ function tuneRows(lines: FindLine[], r0: number, col: number, end: number, view:
       )
 
       if (view.picked) {
-        lines[r]?.put(end, '↺', on ? B + accent : D)
+        putReset(lines[r], end, reset, k)
       }
 
       continue
@@ -355,11 +358,17 @@ function tuneRows(lines: FindLine[], r0: number, col: number, end: number, view:
       lines[r]?.mark(valueAt, track, { kind: 'track', field: k })
     }
 
-    lines[r]?.right(end - 1, [[value, style]])
+    lines[r]?.right(end - reset, [[value, style]])
 
     if (tunedField(view, k)) {
-      lines[r]?.put(end, '↺', on ? B + accent : D)
+      putReset(lines[r], end, reset, k)
     }
+  }
+}
+
+function putReset(line: FindLine | undefined, end: number, cells: number, field: number): void {
+  if (cells > 0) {
+    line?.put(end - cells + 1, ` ${resetButton()} `, open('chip'), undefined, { kind: 'reset', field })
   }
 }
 

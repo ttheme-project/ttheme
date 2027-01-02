@@ -28,14 +28,19 @@ export const TUNE_EDGES = [
 ] as const satisfies readonly (readonly [Edge, string])[]
 
 export const TUNE_VALUE_AT = 12
-export const TUNE_SPARE = 21
+export const TUNE_SPARE = 20
+export const TUNE_RESET = { cells: 7, roomy: 43 } as const
 export const TUNE_TRACK_LEAST = 8
 export const TUNE_SIZE_LEAST = 20
 export const TUNE_SIZE_WHOLE = 100
 export const STRIP = { rows: 3, short: 2, gap: 3, most: 5, step: 2, narrowest: 4, widest: 16 } as const
 
+export function resetCells(col: number, end: number): number {
+  return end - col >= TUNE_RESET.roomy ? TUNE_RESET.cells : 0
+}
+
 export function tuneTrack(col: number, end: number): number {
-  return Math.max(TUNE_TRACK_LEAST, end - col - TUNE_SPARE)
+  return Math.max(TUNE_TRACK_LEAST, end - col - TUNE_SPARE - resetCells(col, end))
 }
 
 export function stripShown(count: number, cols: number, room: number): number {

@@ -486,11 +486,7 @@ export class PaletteEditor {
   }
 
   private modeActions(): Action[] {
-    const steps = undoing({
-      undo: () => this.history.undo(),
-      redo: () => this.history.redo(),
-      say: (text) => this.say(text),
-    })
+    const steps = undoing(this.history)
 
     if (this.tuner.tuning) {
       return [...this.tuner.actions(this.tuner.tuning), ...steps]

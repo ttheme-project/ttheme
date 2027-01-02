@@ -77,10 +77,10 @@ __tt_te_track() {
 __tt_te_travel() {
   __tt_pv_held && return 0
   if [[ $1 == undo ]]; then
-    (( ${#hpast} )) || { msg="Nothing to undo" msgt=200; return 0 }
+    (( ${#hpast} )) || return 0
     hwant=$hpast[-1]
   else
-    (( ${#hnext} )) || { msg="Nothing to redo" msgt=200; return 0 }
+    (( ${#hnext} )) || return 0
     hwant=$hnext[-1]
   fi
   hway=$1 hjobs=0
@@ -90,13 +90,12 @@ __tt_te_travel() {
 __tt_te_reach() {
   (( TTHEME_PALETTES_IN )) || __tt_palettes
   local -a want=(${=hwant}) now reply
-  local -A rows=(key 6 color 4 edge 5 size 1 pos 2 op 3) labs=(key Picture color Colors edge Edge size Size pos Position op Opacity off Picture)
-  local did=Undid REPLY
+  local -A rows=(key 6 color 4 edge 5 size 1 pos 2 op 3)
+  local REPLY
   __tt_te_look
   now=(${=REPLY})
   if [[ $want[1] != "$now[1]" ]]; then
     if (( ! ${${=bgpics[$tune]}[(Ie)$want[1]]} )); then
-      msg="Nothing to $hway" msgt=200
       __tt_te_forget
       return 0
     fi
@@ -122,13 +121,8 @@ __tt_te_reach() {
   if [[ $hway == undo ]]; then
     hnext+=("$hnow") hpast[-1]=()
   else
-    did=Redid hpast+=("$hnow") hnext[-1]=()
+    hpast+=("$hnow") hnext[-1]=()
   fi
   hnow=$hwant hway="" hrun=""
-  if (( ${#reply} == 1 )); then
-    msg="$did $labs[$reply[1]]" msgt=200
-  else
-    msg="$did the last change" msgt=200
-  fi
   return 0
 }

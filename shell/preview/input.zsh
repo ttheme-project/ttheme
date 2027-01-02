@@ -446,7 +446,7 @@ __tt_pv_press() {
     tesearch) tfocus=1 tf=9 ;;
     tepic) tfocus=1 tf=6 tl=1; __tt_pv_bg_take $5 ;;
     telink) tfocus=1 tf=$5 tl=$6 ;;
-    tefield|track|place|colors|edge)
+    tefield|tedefault|track|place|colors|edge)
       (( tfocus == 1 )) || __tt_te_to_image
       case $4 in
         place) tf=2 ;;
@@ -518,6 +518,13 @@ __tt_pv_release() {
       __tt_pv_visit "${urls[$6]}"
       ;;
     place) __tt_pv_bg_adjust at $5 ;;
+    tedefault)
+      if (( $5 == 5 )); then
+        __tt_pv_bg_reedge follow
+      else
+        __tt_pv_bg_adjust def $5
+      fi
+      ;;
     colors)
       __tt_bg_coloring $tpick
       [[ $5 == "$REPLY" ]] || __tt_pv_bg_recolor

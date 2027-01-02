@@ -276,7 +276,8 @@ test('undo takes back the size, the colors and the edge one at a time, and the o
   await next(0.18)
   assert.equal(view.tune.size, 'fill')
   trial.tryKey('u')
-  assert.deepEqual(told, ['Nothing to undo'])
+  assert.equal(view.tune.size, 'fill')
+  assert.deepEqual(told, [])
 })
 
 test('an opaque picture with a transparent copy in its set is swapped for the copy', async () => {

@@ -357,16 +357,7 @@ export class Config {
       ),
       { name: 'leave', keys: ['esc'], run: () => this.leave(undefined) },
       { name: 'help', keys: ['?'], run: () => this.openTips() },
-      ...undoing(
-        {
-          undo: () => this.history.undo(),
-          redo: () => this.history.redo(),
-          say: (text) => {
-            this.notice = { text, tone: 'info' }
-          },
-        },
-        false,
-      ),
+      ...undoing(this.history, false),
       this.switchAction(),
       {
         name: 'drop',

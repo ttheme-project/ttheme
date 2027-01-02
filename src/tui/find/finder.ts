@@ -908,6 +908,9 @@ export class Finder {
         if (spot?.kind === 'place') {
           this.trial.tuneOn(TUNE.position, true)
           this.trial.tuneKey(String(spot.at))
+        } else if (spot?.kind === 'reset') {
+          this.trial.tuneOn(spot.field, true)
+          this.trial.tuneKey('=')
         } else if (spot?.kind === 'coloring') {
           this.trial.tuneOn(TUNE.colors)
 

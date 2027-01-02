@@ -432,6 +432,10 @@ __tt_pv_behind_ended() {
   [[ $1 == drop ]] && return 0
   text=${${text//$'\n'/ }## #}
   $done "$job" "$text" $rc
+  if [[ -n $hway ]]; then
+    (( rc )) && hway="" || __tt_te_reach
+  fi
+  __tt_te_track
   return 0
 }
 
@@ -461,10 +465,14 @@ __tt_pv_behind_tick() {
 }
 
 __tt_pv_behind_wait() {
+  [[ -n $pvjob ]] || return 0
   local -a ready
+  local -i keyed=$pvkeyed
+  __tt_pv_keyboard off
   until [[ -z $pvjob ]] || __tt_pv_behind_tick; do
-    (( pvint )) && { __tt_pv_behind_ended drop; return 0 }
+    (( pvint )) && { __tt_pv_behind_ended drop; break }
     zselect -a ready -t 8 -r $pvjobfd || :
   done
+  (( keyed )) && __tt_pv_keyboard on
   return 0
 }

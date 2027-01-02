@@ -10,9 +10,10 @@ import {
 } from '../../messages/tui/editor-topics.ts'
 import type { Legend, Topic } from '../help.ts'
 import { MARKS } from '../style.ts'
+import { undoTopics } from '../undoing.ts'
 import type { Editing } from './model.ts'
 
-const BOX_KEYS = new Set(['n N', 'f', 'u', 'ctrl+r', 'space'])
+const BOX_KEYS = new Set(['n N', 'f', 'u / ctrl+z', 'ctrl+r / ctrl+y', 'space'])
 
 const BOX_LAYERS = new Set(['list', 'inspect', 'tune'])
 
@@ -29,7 +30,8 @@ export function editorTopics(e: Editing): Topic[] {
   const ansi = e.slot() >= BASE.length
   const others = (e.options.palettes ?? []).length > 0
   const roomy = list && e.roomy
-  const when = (on: boolean, key: string) => (on ? { run: () => e.press(key) } : {})
+  const press = (key: string) => e.press(key)
+  const when = (on: boolean, key: string) => (on ? { run: () => press(key) } : {})
   const close: Topic = { group: g.help, keys: '? / esc', ...w.closeHelp, run: () => {} }
 
   const leave = (on: boolean): Topic => ({
@@ -55,6 +57,7 @@ export function editorTopics(e: Editing): Topic[] {
       { group: g.seeds, keys: 'home end', ...w.seedEnds },
       { group: g.seeds, keys: 'enter', ...w.seedKeep, ...when(true, 'enter') },
       { group: g.seeds, keys: 'o', ...w.seedOther, ...when(others, 'o') },
+      ...undoTopics(g.seeds, press),
       ...pictures,
       leave(true),
       close,
@@ -84,8 +87,7 @@ export function editorTopics(e: Editing): Topic[] {
     { group: g.tune, keys: 'a', ...w.scope, ...when(tuning && ansi, 'a') },
     { group: g.tune, keys: 'enter', ...w.keep, ...when(tuning, 'enter') },
     { group: g.tune, keys: 'esc', ...w.cancel, ...when(tuning && !e.compare, 'esc') },
-    { group: g.edit, keys: 'u', ...w.undo, ...when(list || tuning, 'u') },
-    { group: g.edit, keys: 'ctrl+r', ...w.redo, ...when(list || tuning, 'ctrl-r') },
+    ...undoTopics(g.edit, press),
     { group: g.edit, keys: 'c', ...w.copy },
     { group: g.edit, keys: 'v', ...w.paste },
     { group: g.edit, keys: 'r', does: putBackDoes(e.based()), more: putBackMore(e.roomy, MARKS.off) },

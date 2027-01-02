@@ -130,7 +130,7 @@ await() {
 typeset -gA TMUX_KEYS=(
   ' ' Space space Space enter Enter esc Escape tab Tab shift-tab BTab backspace BSpace
   up Up down Down left Left right Right shift-left S-Left shift-right S-Right
-  pgup PPage pgdn NPage home Home end End shift-enter $'\e[13;2u'
+  undo C-z redo C-y pgup PPage pgdn NPage home Home end End shift-enter $'\e[13;2u'
 )
 
 tmux_key() {

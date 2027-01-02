@@ -71,6 +71,26 @@ test('a change waits until enter saves it, with the work its setting needs', asy
   model.stop()
 })
 
+test('ctrl+z puts a setting back and goes to it, even one already saved, and ctrl+y changes it again', async () => {
+  const { model, press, to } = config()
+  to('TTHEME_BG_BLUR')
+  press('right', 'right', 'enter')
+  await model.idle()
+  to('TTHEME_MODE')
+  press(' ')
+  const mode = model.valueOf('TTHEME_MODE')
+  press('undo', 'undo')
+  assert.equal(model.valueOf('TTHEME_BG_BLUR'), '0')
+  assert.equal(model.focusedField()?.name, 'TTHEME_BG_BLUR')
+  assert.equal(model.values.count(), 1)
+  press('undo')
+  assert.equal(model.notice?.text, 'Nothing to undo')
+  press('redo', 'ctrl-r')
+  assert.equal(model.valueOf('TTHEME_BG_BLUR'), '2')
+  assert.equal(model.valueOf('TTHEME_MODE'), mode)
+  model.stop()
+})
+
 test('stepping back to the saved value leaves nothing to save', () => {
   const { model, press, to } = config({ TTHEME_MODE: 'light' })
   to('TTHEME_MODE')

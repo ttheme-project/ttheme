@@ -55,6 +55,16 @@ export class Values {
     return true
   }
 
+  all(): ReadonlyMap<Name, string> {
+    return new Map(this.fields.map((field) => [field.name, this.value(field)]))
+  }
+
+  restore(values: ReadonlyMap<Name, string>): void {
+    for (const field of this.fields) {
+      this.set(field, values.get(field.name) ?? this.value(field))
+    }
+  }
+
   changed(field: Field): boolean {
     return this.edits.has(field.name)
   }

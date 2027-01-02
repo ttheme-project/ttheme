@@ -63,8 +63,6 @@ export const topicWords = {
   },
   keep: { does: 'Keep', more: 'A click outside the picker keeps too' },
   cancel: { does: 'Cancel the tune', more: 'Every color the tune moved goes back' },
-  undo: { does: 'Undo' },
-  redo: { does: 'Redo' },
   copy: { does: 'Copy the color' },
   paste: { does: 'Paste a color' },
   resetAll: { does: 'Put every color back' },

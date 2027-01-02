@@ -23,8 +23,6 @@ import {
   notAColor,
   nothingChanged,
   nothingCopied,
-  nothingToRedo,
-  nothingToUndo,
   passesEveryCheck,
   picturesNeed,
   tookPalette,
@@ -34,16 +32,18 @@ import type { Tone } from '../bar.ts'
 import { cycling } from '../behaviors.ts'
 import { pastedRefs, type Start } from '../find/attach.ts'
 import { Help } from '../help.ts'
+import { DRAG, History } from '../history.ts'
 import { lineStep } from '../keys.ts'
 import { type Action, dispatch } from '../kit/action.ts'
 import type { Component, Item, Snapshot as ScreenSnapshot } from '../kit/component.ts'
 import { dialog, form, listbox, textbox } from '../kit/components.ts'
 import { Slides } from '../track.ts'
+import { undoing } from '../undoing.ts'
 import { Dialogs, NAME_CHAR } from './dialogs.ts'
-import { History, keptOf, same } from './history.ts'
 import { Inspector, UNBUILT } from './inspect.ts'
+import { keptOf, same } from './kept.ts'
 import { viewSpan } from './paint.ts'
-import { Swatches } from './swatches.ts'
+import { sameLinks, Swatches } from './swatches.ts'
 import { editorLegend, editorTopics } from './topics.ts'
 import { alongside, clamp, FAST, type Scope, Tuner } from './tuning.ts'
 import type {
@@ -55,6 +55,7 @@ import type {
   Found,
   Kept,
   Layer,
+  Look,
   Menu,
   Modal,
   Mode,
@@ -111,7 +112,7 @@ export class PaletteEditor {
   private seeded = false
   private clip: Hex | undefined
   private readonly swatches: Swatches
-  private readonly history: History
+  private readonly history: History<Look>
   private readonly tuner: Tuner
   private readonly dialogs: Dialogs
   private readonly inspector: Inspector
@@ -124,7 +125,11 @@ export class PaletteEditor {
     this.start = list
     this.original = options.original ? listOf(options.original) : list
     this.swatches = new Swatches(list, this.original)
-    this.history = new History(this.swatches)
+    this.history = new History<Look>({
+      take: () => ({ ...this.swatches.snapshot(), seeds: this.seeds, holds: new Map(this.tuner.holds) }),
+      put: (look) => this.restore(look),
+      same: (one, other) => same(one.list, other.list) && sameLinks(one.links, other.links),
+    })
     this.tuner = new Tuner({
       swatches: this.swatches,
       history: this.history,
@@ -133,7 +138,7 @@ export class PaletteEditor {
       partner: () => this.partner(),
       ratio: () => this.ratio(),
       originalAt: (slot) => this.originalAt(slot),
-      set: (slot, color, edit) => this.set(slot, color, edit),
+      set: (slot, color) => this.set(slot, color),
       openHex: () => this.openHex(),
       linkKey: () => this.linkKey(),
       apply: () => this.apply(),
@@ -352,8 +357,7 @@ export class PaletteEditor {
     const drawn = this.options.decode?.(text)
 
     if (drawn) {
-      this.history.remember('open')
-      this.swatches.open(listOf(drawn))
+      this.history.change(() => this.swatches.open(listOf(drawn)))
       this.say(tookShareCode(), 'ok')
 
       return
@@ -482,11 +486,17 @@ export class PaletteEditor {
   }
 
   private modeActions(): Action[] {
+    const steps = undoing({
+      undo: () => this.history.undo(this.tuner.tuning?.mark),
+      redo: () => this.history.redo(),
+      say: (text) => this.say(text),
+    })
+
     if (this.tuner.tuning) {
-      return this.tuner.actions(this.tuner.tuning)
+      return [...this.tuner.actions(this.tuner.tuning), ...steps]
     }
 
-    return this.mode === 'seeds' ? this.seedActions() : this.slotActions()
+    return [...(this.mode === 'seeds' ? this.seedActions() : this.slotActions()), ...steps]
   }
 
   private seedActions(): Action[] {
@@ -528,13 +538,11 @@ export class PaletteEditor {
       { name: 'hex', keys: ['#'], run: () => this.openHex() },
       { name: 'copy', keys: ['c'], run: () => this.copySlot() },
       { name: 'paste', keys: ['v'], run: () => this.pasteSlot() },
-      { name: 'reset', keys: ['r'], run: () => this.set(this.slot(), this.originalAt(this.slot()), 'reset') },
+      { name: 'reset', keys: ['r'], run: () => this.set(this.slot(), this.originalAt(this.slot())) },
       { name: 'reset-all', keys: ['R'], run: () => this.resetAll() },
       { name: 'follow', keys: ['='], run: () => this.follow() },
       { name: 'fix', keys: ['f'], run: () => this.fix() },
       { name: 'open', keys: ['o'], enabled: () => !this.tone, run: () => this.openPalettes() },
-      { name: 'undo', keys: ['u'], run: () => this.undo() },
-      { name: 'redo', keys: ['ctrl-r'], run: () => this.redo() },
       { name: 'version', keys: ['[', ']'], run: (key) => this.stepVersion(key === '[' ? 1 : -1) },
       { name: 'apply', keys: ['s', 'ctrl-s'], run: () => this.apply() },
       { name: 'back', keys: ['esc'], run: () => this.leave() },
@@ -615,8 +623,7 @@ export class PaletteEditor {
   private seedNudge(key: string): void {
     const field = need(SEED_FIELDS[this.field], 'a seed field')
     const steps = (key.endsWith('left') ? -1 : 1) * (key.startsWith('shift') ? (field.wraps ? 10 : FAST) : 1)
-    this.seeds = nudge(this.seeds, field, steps)
-    this.swatches.take(listOf(grow(this.seeds)))
+    this.sown(nudge(this.seeds, field, steps), field.key)
   }
 
   private fieldAt(field: number): void {
@@ -626,7 +633,6 @@ export class PaletteEditor {
   private moveRow(key: string): void {
     const step = key === 'up' ? -1 : 1
     this.land(this.row + step, step)
-    this.history.lastEdit = undefined
   }
 
   private edgeRow(key: string): void {
@@ -640,7 +646,6 @@ export class PaletteEditor {
   private column(col: number): void {
     if (this.row >= BASE.length && this.visible(this.slotAt(this.row, col))) {
       this.col = col
-      this.history.lastEdit = undefined
     }
   }
 
@@ -693,20 +698,18 @@ export class PaletteEditor {
 
   private pasteSlot(): void {
     if (this.clip) {
-      this.set(this.slot(), this.clip, 'paste')
+      this.set(this.slot(), this.clip)
     } else {
       this.say(nothingCopied())
     }
   }
 
   private resetAll(): void {
-    this.history.remember('reset-all')
-    this.swatches.take(this.original)
+    this.history.change(() => this.swatches.take(this.original))
   }
 
   private adopt(choice: Choice): void {
-    this.history.remember('open')
-    this.swatches.open(listOf(choice.colors))
+    this.history.change(() => this.swatches.open(listOf(choice.colors)))
     this.modal = undefined
     this.say(tookPalette(choice.name), 'ok')
 
@@ -730,7 +733,6 @@ export class PaletteEditor {
 
     this.notice = undefined
     this.seat(slot)
-    this.history.lastEdit = undefined
   }
 
   private seat(slot: number): void {
@@ -762,11 +764,15 @@ export class PaletteEditor {
       return
     }
 
-    this.tuner.slide(tuning, channel, fraction)
+    this.tuner.slide(channel, fraction)
+  }
+
+  undoable(): boolean {
+    return this.history.undoable()
   }
 
   touch(): void {
-    this.tuner.touch()
+    this.history.pause()
   }
 
   sow(field: number, fraction: number): void {
@@ -779,8 +785,20 @@ export class PaletteEditor {
     this.notice = undefined
     this.field = field
     const at = Math.min(1, Math.max(0, fraction))
-    this.seeds = nudge({ ...this.seeds, [seed.key]: alongside(seed, at) }, seed, 0)
-    this.swatches.take(listOf(grow(this.seeds)))
+    this.sown(nudge({ ...this.seeds, [seed.key]: alongside(seed, at) }, seed, 0), DRAG)
+  }
+
+  private sown(seeds: Seeds, run: string): void {
+    this.history.change(() => {
+      this.seeds = seeds
+      this.swatches.take(listOf(grow(seeds)))
+    }, run)
+  }
+
+  private restore(look: Look): void {
+    this.seeds = look.seeds
+    this.swatches.restore(look)
+    this.tuner.holds = new Map(look.holds)
   }
 
   scroll(step: number): void {
@@ -794,12 +812,11 @@ export class PaletteEditor {
     } else if (modal) {
       return
     } else if (tuning) {
-      this.tuner.scroll(tuning, step)
+      this.tuner.scroll(step)
     } else if (this.mode === 'seeds') {
       this.field = clamp(this.field, SEED_FIELDS.length - 1)
     } else {
       this.row = clamp(this.row, ROWS - 1)
-      this.history.lastEdit = undefined
     }
   }
 
@@ -824,6 +841,7 @@ export class PaletteEditor {
     this.original = this.list
     this.swatches.relink(this.original)
     this.seeded = true
+    this.history.clear()
   }
 
   private leave(): void {
@@ -972,7 +990,7 @@ export class PaletteEditor {
       return
     }
 
-    this.tuner.plane(tuning, lightness, chroma)
+    this.tuner.plane(lightness, chroma)
   }
 
   private linkKey(): void {
@@ -988,19 +1006,16 @@ export class PaletteEditor {
     const bright = normal + 8
     const names = [slotLabel(bright).name, slotLabel(normal).name] as const
 
-    if (!this.tuner.tuning) {
-      this.history.remember('link')
-    }
+    const together = !this.swatches.links.has(bright)
 
-    if (this.swatches.links.has(bright)) {
-      this.swatches.unlink(bright)
-      this.say(linkMoved(...names, false))
-
-      return
-    }
-
-    this.swatches.link(normal, bright)
-    this.say(linkMoved(...names, true))
+    this.history.change(() => {
+      if (together) {
+        this.swatches.link(normal, bright)
+      } else {
+        this.swatches.unlink(bright)
+      }
+    })
+    this.say(linkMoved(...names, together))
   }
 
   private nextMiss(way: number): void {
@@ -1037,7 +1052,7 @@ export class PaletteEditor {
       return
     }
 
-    this.tuner.scopeTo(tuning, scope)
+    this.tuner.scopeTo(scope)
   }
 
   entryTo(entry: number): void {
@@ -1117,14 +1132,15 @@ export class PaletteEditor {
     return { hex, lch: this.lchOf(hex), ratio: contrast(hex, this.originalAt(this.partner().against)) }
   }
 
-  private set(slot: number, color: Hex, edit: string): void {
+  private set(slot: number, color: Hex): void {
     if (!isHex(color) || this.list[slot] === color) {
       return
     }
 
-    this.history.remember(edit)
-    this.swatches.put(slot, color)
-    this.swatches.trail([slot])
+    this.history.change(() => {
+      this.swatches.put(slot, color)
+      this.swatches.trail([slot])
+    })
   }
 
   private follow(): void {
@@ -1137,9 +1153,11 @@ export class PaletteEditor {
     const normal = this.row
     const bright = this.row + 8
     const from = this.lchAt(normal)
-    this.history.remember('follow')
-    this.swatches.place(bright, clamp(from.l + 0.06, 0, 1), from.c, from.h)
-    this.swatches.link(normal, bright)
+
+    this.history.change(() => {
+      this.swatches.place(bright, clamp(from.l + 0.06, 0, 1), from.c, from.h)
+      this.swatches.link(normal, bright)
+    })
     this.seat(bright)
     this.say(follows(slotLabel(bright).name, slotLabel(normal).name), 'ok')
   }
@@ -1160,8 +1178,6 @@ export class PaletteEditor {
       return
     }
 
-    this.history.remember('fix')
-
     const next = listOf({
       ...this.colors(),
       foreground: fixed.foreground,
@@ -1170,7 +1186,7 @@ export class PaletteEditor {
       ansi: fixed.ansi,
     })
 
-    this.swatches.fixed(next)
+    this.history.change(() => this.swatches.fixed(next))
     this.say(fixMoved(moves.length, left.length === 0), left.length === 0 ? 'ok' : 'info')
   }
 
@@ -1213,25 +1229,12 @@ export class PaletteEditor {
       this.tuner.keep(this.tuner.tuning)
     }
 
-    this.history.remember('version')
-    this.swatches.open(one.list)
+    this.history.change(() => this.swatches.open(one.list))
   }
 
   private stepVersion(way: number): void {
     const count = this.kept().length
     const at = this.keptAt()
     this.takeVersion(Math.max(0, Math.min(count - 1, at < 0 ? (way > 0 ? 0 : count - 1) : at + way)))
-  }
-
-  private undo(): void {
-    if (!this.history.undo()) {
-      this.say(nothingToUndo())
-    }
-  }
-
-  private redo(): void {
-    if (!this.history.redo()) {
-      this.say(nothingToRedo())
-    }
   }
 }

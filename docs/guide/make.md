@@ -37,6 +37,7 @@ already pass every contrast check.
 - `↑` `↓` pick a color, and `enter` opens its picker.
 - `#` takes a color as `#rrggbb`, `rgb(…)` or `oklch(…)`.
 - `✗` marks a color that fails a check, and `f` fixes it.
+- `u` or `ctrl+z` undoes, and `ctrl+r` or `ctrl+y` redoes.
 - `s` saves the colors and puts the palette on this tab.
 
 Your palettes live in a marketplace of your own, named

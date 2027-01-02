@@ -70,14 +70,6 @@ export function passesEveryCheck(): string {
   return 'Passes every contrast check'
 }
 
-export function nothingToUndo(): string {
-  return 'Nothing to undo'
-}
-
-export function nothingToRedo(): string {
-  return 'Nothing to redo'
-}
-
 export function baseMovesAlone(): string {
   return 'A base color moves alone'
 }

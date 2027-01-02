@@ -406,7 +406,7 @@ interface Host {
   recolor: () => void
   edge: (edge: Edge) => void
   followEdge: () => void
-  retune: () => void
+  tuned: (change: () => void, run?: string) => void
   install: () => void
   back: () => void
 }
@@ -420,7 +420,7 @@ export class TuneKeys {
   private readonly recolor: () => void
   private readonly edge: (edge: Edge) => void
   private readonly followEdge: () => void
-  private readonly retune: () => void
+  private readonly tuned: (change: () => void, run?: string) => void
   private readonly install: () => void
   private readonly back: () => void
 
@@ -433,7 +433,7 @@ export class TuneKeys {
     this.recolor = host.recolor
     this.edge = host.edge
     this.followEdge = host.followEdge
-    this.retune = host.retune
+    this.tuned = host.tuned
     this.install = host.install
     this.back = host.back
   }
@@ -475,7 +475,6 @@ export class TuneKeys {
 
   private adjust(field: number, key: string): void {
     const view = this.view
-    const tune = view.tune
     const step = STEPS.get(key) ?? 0
 
     if (field === TUNE.colors) {
@@ -495,22 +494,25 @@ export class TuneKeys {
       return
     }
 
-    if (field === TUNE.size) {
-      tune.size = resized(tune.size, step, view.fill ?? 0)
-    } else if (field === TUNE.position) {
-      tune.at = ((tune.at - 1 + Math.sign(step) + 9) % 9) + 1
-    } else {
-      tune.opacity = Math.max(0, Math.min(100, Math.round(tune.opacity * 100) + step)) / 100
-      view.rescale = undefined
-    }
+    this.tuned(() => {
+      const { tune } = view
 
-    this.retune()
+      if (field === TUNE.size) {
+        tune.size = resized(tune.size, step, view.fill ?? 0)
+      } else if (field === TUNE.position) {
+        tune.at = ((tune.at - 1 + Math.sign(step) + 9) % 9) + 1
+      } else {
+        tune.opacity = Math.max(0, Math.min(100, Math.round(tune.opacity * 100) + step)) / 100
+        view.rescale = undefined
+      }
+    }, String(field))
   }
 
   private place(key: string): void {
     this.view.mode = { on: 'tune', field: TUNE.position }
-    this.view.tune.at = Number(key)
-    this.retune()
+    this.tuned(() => {
+      this.view.tune.at = Number(key)
+    })
   }
 
   private reset(field: number): boolean {
@@ -524,28 +526,27 @@ export class TuneKeys {
       return false
     }
 
-    const view = this.view
-    const tune = view.tune
-    const base = view.untuned
+    this.tuned(() => {
+      const { tune, untuned: base } = this.view
 
-    if (field === TUNE.size) {
-      tune.size = base.size
-    } else if (field === TUNE.position) {
-      tune.at = base.at
-    } else {
-      tune.opacity = base.opacity
-      view.rescale = undefined
-    }
-
-    this.retune()
+      if (field === TUNE.size) {
+        tune.size = base.size
+      } else if (field === TUNE.position) {
+        tune.at = base.at
+      } else {
+        tune.opacity = base.opacity
+        this.view.rescale = undefined
+      }
+    })
 
     return true
   }
 
   private resetAll(): void {
-    this.view.tune = { ...this.view.untuned }
-    this.view.rescale = undefined
-    this.retune()
+    this.tuned(() => {
+      this.view.tune = { ...this.view.untuned }
+      this.view.rescale = undefined
+    })
   }
 
   private installTuned(): void {

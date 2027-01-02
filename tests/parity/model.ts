@@ -2029,6 +2029,8 @@ const KEYS = new Map([
   ['bs', '\x7f'],
   ['ctrl-c', '\x03'],
   ['ctrl-u', '\x15'],
+  ['redo', '\x19'],
+  ['undo', '\x1a'],
   ['shift-tab', '\x1b[Z'],
   ['shift-enter', '\x1b[13;2u'],
   ['shift-left', '\x1b[1;2D'],

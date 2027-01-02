@@ -100,12 +100,15 @@ __tt_te_open() {
   tename=$name tfocus=3 tetop=0 msgt=0 screen=edit tbtn=0 tearm=0
   (( bgcw )) && __tt_pv_bg_state $name && __tt_pv_tune_open $name
   [[ -n $tune ]] && __tt_te_to_image 1
+  __tt_te_forget
+  __tt_te_track
   resized=1
   return 0
 }
 
 __tt_te_close() {
   [[ -n $tune ]] && __tt_pv_untune
+  __tt_te_forget
   screen=list tfocus=0 tename="" tetop=0 tbtn=0 tearm=0 help=0 pick="" resized=1
   return 0
 }
@@ -247,6 +250,7 @@ __tt_te_edit() {
   local name=$tename err back=$applied REPLY
   local -i rc
   __tt_te_save_image
+  __tt_te_forget
   __tt_pv_untune
   __tt_pv_leave
   __tt_bg_hide $name
@@ -280,6 +284,7 @@ __tt_te_reset() {
   __tt_pv_behind_wait
   local name=$tename
   __tt_te_save_image
+  __tt_te_forget
   tbtn=0 tearm=0
   __tt_pv_behind $name "$tpick" __tt_te_was_reset "Putting the original colors back" __tt_te_reset_job $name
 }
@@ -450,6 +455,7 @@ __tt_pv_te() {
     quit) return 1 ;;
     apply) __tt_te_apply; return $? ;;
     help) help=1; return 0 ;;
+    undo|redo) __tt_te_travel $REPLY; return 0 ;;
   esac
   case $tfocus in
     0) __tt_te_palette ;;

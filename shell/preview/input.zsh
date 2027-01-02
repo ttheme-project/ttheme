@@ -57,8 +57,7 @@ __tt_pv_read() {
   key=$REPLY
   [[ -z $flt && $key == ç ]] && key=altc
   [[ -z $flt && $key == © ]] && key=altg
-  [[ $key == $'\n' ]] && key=down
-  [[ $key == $'\v' ]] && key=up
+  __tt_pv_control
   [[ $key == $'\e' ]] || return 0
   local seq="" lead
   local -i late=0
@@ -90,6 +89,14 @@ __tt_pv_read() {
     seq+=$REPLY
     [[ $REPLY == [A-Za-z~] ]] && break
   done
+  if [[ $seq == <->\;<65->[A-HZ~] ]]; then
+    local -i held=$(( ((${${seq#*;}%?} - 1) & 63) + 1 ))
+    if (( held > 1 )); then
+      seq="${seq%%;*};$held$seq[-1]"
+    else
+      seq=${${seq%%;*}:#1}$seq[-1]
+    fi
+  fi
   case $seq in
     A) key=up ;;
     B) key=down ;;
@@ -106,8 +113,83 @@ __tt_pv_read() {
     '<'<->';'<->';'<->[Mm]) __tt_pv_sgr $seq ;;
     M) __tt_pv_x10 ;;
     "200~") __tt_pv_paste ;;
+    '?'<->u) key=nop; __tt_pv_keyboard on ;;
+    *u) __tt_pv_coded ${seq%u} ;;
     *) key=nop ;;
   esac
+}
+
+__tt_pv_control() {
+  case $key in
+    $'\n') key=down ;;
+    $'\v') key=up ;;
+    $'\x19') key=redo ;;
+    $'\x1a') key=undo ;;
+  esac
+}
+
+__tt_pv_keyboard() {
+  if [[ $1 == on ]]; then
+    (( pvkeyed )) || printf '\e[>5u'
+    pvkeyed=1
+  elif (( pvkeyed )); then
+    printf '\e[<u'
+    pvkeyed=0
+  fi
+}
+
+__tt_pv_coded() {
+  key=nop
+  [[ $1 == <->* && $1 != *[^0-9:\;]* ]] || return 0
+  local -a parts=("${(@s:;:)1}") codes
+  codes=("${(@s.:.)parts[1]}")
+  local -i code=$codes[1] mods=$(( ${${parts[2]:-1}%%:*} - 1 )) shift ch
+  (( mods &= ~192, shift = mods & 1 ))
+  (( code > 127 && ${codes[3]:-0} > 32 && ${codes[3]:-0} < 127 )) && code=$codes[3]
+  (( code == 12619 )) && code=122
+  (( code == 12635 )) && code=121
+  local moves=(left right up down pgup pgdn home end)
+  if (( code == 57414 )); then
+    code=13
+  elif (( code >= 57417 && code <= 57424 )); then
+    (( mods )) || key=$moves[code-57416]
+    (( shift && code <= 57418 )) && key=s$moves[code-57416]
+    return 0
+  fi
+  case $(( mods & ~1 )) in
+    0)
+      case $code in
+        27) key=esc ;;
+        13) (( shift )) && key=senter || key=$'\r' ;;
+        9) (( shift )) && key=stab || key=$'\t' ;;
+        127) key=$'\x7f' ;;
+        *)
+          (( shift && ${codes[2]:-0} )) && code=$codes[2]
+          (( code >= 32 && code < 57344 )) && key=${(#)code}
+          ;;
+      esac
+      ;;
+    2) (( code == 99 || code == 103 || code == 117 )) && key=alt${(#)code} ;;
+    4)
+      if (( code == 122 && shift )); then
+        key=redo
+      elif (( code >= 97 && code <= 122 )); then
+        ch=$(( code - 96 ))
+        key=${(#)ch}
+        __tt_pv_control
+      elif (( code == 91 )); then
+        key=esc
+      fi
+      ;;
+    8)
+      if (( code == 122 )); then
+        (( shift )) && key=redo || key=undo
+      elif (( code == 121 )); then
+        key=redo
+      fi
+      ;;
+  esac
+  return 0
 }
 
 __tt_pv_string() {
@@ -213,6 +295,7 @@ __tt_pv_word() {
     alt+u) REPLY=altu ;;
     alt+g) REPLY=altg ;;
     alt+c) REPLY=altc ;;
+    ctrl+z) REPLY=undo ;;
     ←) REPLY=left ;;
     →) REPLY=right ;;
     '?'|'#'|[a-zA-Z]|'='|'+') REPLY=$1 ;;
@@ -503,6 +586,7 @@ __tt_pv_pick() {
 
 __tt_pv_leave() {
   __tt_pv_behind_wait
+  __tt_pv_keyboard off
   __tt_pv_unhover
   printf '\e[?2026h'
   __tt_pv_bg_close
@@ -516,7 +600,7 @@ __tt_pv_lost() {
 }
 
 __tt_pv_back() {
-  printf '\e[?2026h\e[?25l\e[?2004h%s' "$pvmouse"
+  printf '\e[?2026h\e[?25l\e[?2004h\e[?u%s' "$pvmouse"
   __tt_pv_bg_back
   mhand=0
   __tt_pv_unhover

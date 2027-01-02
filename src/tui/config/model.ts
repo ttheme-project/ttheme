@@ -8,6 +8,7 @@ import type { Tone } from '../bar.ts'
 import { choosing, clearing, editing, into, navigation } from '../behaviors.ts'
 import { Field as Input } from '../field.ts'
 import { Help } from '../help.ts'
+import { History } from '../history.ts'
 import { HUB_PRESET, HUB_UPDATE, hubGoto, hubSpan, type HubTab, hubTo } from '../hub.ts'
 import { capsFor, useCaps } from '../keycaps.ts'
 import type { Mouse } from '../keys.ts'
@@ -19,6 +20,7 @@ import { SearchHint } from '../palette-prompt.ts'
 import { promptFx } from '../palette-rows.ts'
 import { type Paint, painter } from '../style.ts'
 import { Slides } from '../track.ts'
+import { undoing } from '../undoing.ts'
 import { type Hit, spotOf } from '../zones.ts'
 import {
   cycled,
@@ -78,6 +80,11 @@ export class Config {
   readonly slides = new Slides()
   readonly fields: readonly Field[]
   readonly values: Values
+  private readonly history = new History<ReadonlyMap<Name, string>>({
+    take: () => this.values.all(),
+    put: (values) => this.restore(values),
+    same: (one, other) => one.entries().every(([name, value]) => other.get(name) === value),
+  })
   readonly list: Settings
   readonly filter = new Input()
   readonly hint: SearchHint
@@ -350,6 +357,16 @@ export class Config {
       ),
       { name: 'leave', keys: ['esc'], run: () => this.leave(undefined) },
       { name: 'help', keys: ['?'], run: () => this.openTips() },
+      ...undoing(
+        {
+          undo: () => this.history.undo(),
+          redo: () => this.history.redo(),
+          say: (text) => {
+            this.notice = { text, tone: 'info' }
+          },
+        },
+        false,
+      ),
       this.switchAction(),
       {
         name: 'drop',
@@ -404,6 +421,7 @@ export class Config {
     if (written) {
       field.choices = field.choices.filter((choice) => choice.value !== name)
       this.values.set(field, this.values.saved(field))
+      this.history.clear()
     }
 
     this.notice = { text: inert(note ?? say.dropped(name)), tone: written ? 'ok' : 'error' }
@@ -529,7 +547,7 @@ export class Config {
       return
     }
 
-    this.change(field, stepped(field, this.values.value(field), by))
+    this.change(field, stepped(field, this.values.value(field), by), field.name)
   }
 
   private toggle(): void {
@@ -586,10 +604,25 @@ export class Config {
     }
   }
 
-  private change(field: Field, value: string): void {
-    if (this.values.set(field, value)) {
+  private change(field: Field, value: string, run?: string): void {
+    if (this.history.change(() => this.values.set(field, value), run)) {
       this.relive()
     }
+  }
+
+  undoable(): boolean {
+    return this.history.undoable()
+  }
+
+  private restore(values: ReadonlyMap<Name, string>): void {
+    const moved = this.fields.find((field) => values.get(field.name) !== this.values.value(field))
+    this.values.restore(values)
+
+    if (moved) {
+      this.list.select(moved.name)
+    }
+
+    this.relive()
   }
 
   private relive(): void {

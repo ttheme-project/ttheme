@@ -143,6 +143,11 @@ The panel tunes a picture with `←` `→`: **Colors** tints it into the palette
 **Edge** picks **original**, **cut** or **sticker**, and **Size**,
 **Position** and **Opacity** place it. `s` saves.
 
+`u` or `ctrl+z` takes back the last change, and `ctrl+r` or `ctrl+y` makes it
+again, even after `s`. `cmd+z`, `cmd+shift+z` and `cmd+y` do the same in a
+terminal that passes them on, such as Ghostty, kitty, Alacritty, Rio or Warp. A
+picture `D` removed does not come back.
+
 **Pictures** in Config, or `TTHEME_BG=off`, takes every picture off at once.
 
 To bring in palettes from other marketplaces, see

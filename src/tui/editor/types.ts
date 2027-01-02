@@ -1,5 +1,5 @@
 import type { Hex, Oklch } from '../../core/color.ts'
-import type { Colors } from '../../core/seeds.ts'
+import type { Colors, Seeds } from '../../core/seeds.ts'
 import type { Copied } from '../../messages/clip.ts'
 import type { AppliedVersion } from '../../store/applied.ts'
 import type { Start } from '../find/attach.ts'
@@ -78,16 +78,14 @@ export interface Snapshot {
   links: Links
 }
 
-export interface Step extends Snapshot {
-  holds: Map<number, number>
+export interface Look extends Snapshot {
+  seeds: Seeds
+  holds: ReadonlyMap<number, number>
 }
 
 export interface Tuning {
   readonly from: Snapshot
-  holds: Map<number, number>
-  steps: Step[]
-  redos: Step[]
-  last: string | undefined
+  readonly mark: number
 }
 
 export const QUIT_ANSWERS = ['yes', 'no', 'keep'] as const

@@ -235,6 +235,50 @@ test('a tuning changed while a picture is drawn for the first time is drawn agai
   assert.match(view.shown?.path ?? '', /-19\.png$/)
 })
 
+test('undo takes back the size, the colors and the edge one at a time, and the opacity those colors came with', async () => {
+  const { view, trial, asked, landed, told } = bench([7])
+
+  const drawn = (opacity: number, outline: 'cut' | 'sticker' = 'cut') => ({
+    clear: 40,
+    fill: 120,
+    opacity,
+    outline,
+    stands: true,
+  })
+
+  const next = async (opacity: number, outline?: 'cut' | 'sticker') => {
+    ;(await asked.take()).done(drawn(opacity, outline))
+    await landed.take()
+  }
+
+  trial.select()
+  ;(await asked.take()).done(drawn(0.18))
+  await next(0.18)
+  trial.tuneOn(TUNE.size)
+  trial.tuneKey('left')
+  const { size } = view.tune
+  assert.notEqual(size, 'fill')
+  await next(0.18)
+  trial.recolor()
+  await next(0.4)
+  assert.equal(view.tune.opacity, 0.4)
+  trial.edge('sticker')
+  await next(0.4, 'sticker')
+  assert.equal(view.sticker, true)
+
+  trial.tryKey('undo')
+  await next(0.4)
+  assert.deepEqual([view.sticker, view.coloring, view.mode], [false, 'original', { on: 'tune', field: TUNE.edge }])
+  trial.tryKey('u')
+  await next(0.18)
+  assert.deepEqual([view.coloring, view.tune, view.untuned.opacity], ['tone', { size, at: 3, opacity: 0.18 }, 0.18])
+  trial.tryKey('u')
+  await next(0.18)
+  assert.equal(view.tune.size, 'fill')
+  trial.tryKey('u')
+  assert.deepEqual(told, ['Nothing to undo'])
+})
+
 test('an opaque picture with a transparent copy in its set is swapped for the copy', async () => {
   const { view, trial, asked, landed, told } = bench([7, 8])
   trial.select()

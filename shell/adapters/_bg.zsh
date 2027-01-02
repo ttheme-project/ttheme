@@ -688,6 +688,7 @@ __tt_pv_bg_find() {
   (( n )) && TTHEME_SCENE=${(L)TTHEME_SCENES[(scene % n + n) % n + 1]}
   [[ $applied == "$painted" ]] || { __tt_apply "$applied" && painted=$applied }
   __tt_pv_bg_commit $name
+  __tt_pv_keyboard off
   __tt_pv_bg_close
   __tt_bg_hide $name
   err=$(__tt_cli find $name 2>&1 >/dev/tty)
@@ -791,6 +792,7 @@ __tt_pv_bg_drop() {
   local name=$tune key=${tpick##*:} next REPLY
   local -i row=$tf
   [[ $tpick == *:* ]] || key=${bgact[$name]}
+  __tt_te_forget
   __tt_pv_bg_unlist $name $key
   next=$REPLY
   __tt_pv_untune

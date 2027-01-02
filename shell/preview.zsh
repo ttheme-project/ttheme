@@ -14,6 +14,8 @@ source "$TTHEME_CODE/preview/input.zsh" || return 1
 
 source "$TTHEME_CODE/preview/edit.zsh" || return 1
 
+source "$TTHEME_CODE/preview/undo.zsh" || return 1
+
 __tt_pv_whole() {
   local wk="" title="Terminal colors" REPLY
   local -i i sc=1 sw=$(( pw - 1 )) sbot=$(( ph - 2 )) sfit=$(( ph - 2 )) split=0
@@ -254,6 +256,10 @@ __tt_preview() {
   local -A gshow=(abc A-Z cast "Cast order")
   local -a plabel=(" Default " " This tab ") pkeys=() reach=()
   local tfocus=0 tetop=0 tbtn=0 tearm=0 tename="" tl=1 tlpick=""
+  local hnow="" hwant="" hway="" hrun=""
+  local -a hpast=() hnext=()
+  local -F hat=0
+  local -i hjobs=0 pvkeyed=0
   local -a tel7=() tel8=() lz=()
   local -i pvgone=0 mrow=0 mcol=0 mclick=0 mwheel=0 mlwheel=0 mlrow=0 mlcol=0
   local -F mlast=0 pvsized=0
@@ -277,10 +283,10 @@ __tt_preview() {
   local tty=""
   local -i TTHEME_RAW=0
   {
-    tty=$(stty -g 2>/dev/null) && stty -echo -icanon -icrnl -ixon min 1 time 0 2>/dev/null || tty=""
+    tty=$(stty -g 2>/dev/null) && stty -echo -icanon -icrnl -ixon -iexten susp undef min 1 time 0 2>/dev/null || tty=""
     TTHEME_RAW=$(( ${#tty} > 0 ))
     __tt_pv_bg_open
-    printf '\e[?2026h\e[?1049h\e[?7l\e[?25l\e[?2004h'
+    printf '\e[?2026h\e[?1049h\e[?7l\e[?25l\e[?2004h\e[?u'
     __tt_pv_pointer
     [[ -z ${TTHEME_KEYACK-} ]] || pvon=1
     [[ -n $pvstart ]] && ! __tt_pv_tab $pvstart && pvdone=1
@@ -328,6 +334,7 @@ __tt_preview() {
           pvwas=$REPLY
           [[ -z ${TTHEME_KEYACK-} || $key == (nop|mouse) ]] || (( ++pvacks ))
           __tt_pv_handle || break 3
+          [[ -z $tename || $key == nop || $key == mouse && $mact == move ]] || __tt_te_track $key
           __tt_pv_mode
           if [[ $REPLY != "$pvwas" ]]; then
             __tt_pv_asks && pvask=1
@@ -342,6 +349,7 @@ __tt_preview() {
     trap 'pvint=1' INT
     TTHEME_TYPED=$pvrest$TTHEME_TYPED pvrest=""
     __tt_pv_behind_wait
+    __tt_pv_keyboard off
     local spec=${sel:+${TTHEME_PALETTE[$sel]}}
     [[ -n $spec && $mode != pin ]] && (( ! ${#bgedit} && ! ${#bgswap} )) && __tt_pv_claim "$sel"
     printf '\e[?2026h'
@@ -355,7 +363,6 @@ __tt_preview() {
     else
       __tt_pv_unpaint
     fi
-    local pointed=$pvmouse
     __tt_pv_pointer off
     printf '\e[?2004l\e[?7h'
     (( hubleft )) || printf '\e[?1049l'
@@ -363,7 +370,7 @@ __tt_preview() {
     [[ -z ${TTHEME_KEYACK-} ]] || printf '\e]7172;leave;%d\a' $pvacks
     [[ -z ${TTHEME_TRACE-} ]] || __tt_mark frame.write leave
     trap '' INT
-    [[ -n $pointed ]] && __tt_ask ""
+    [[ -n $tty ]] && __tt_ask ""
     [[ -n $tty ]] && stty "$tty" 2>/dev/null
     trap 'pvint=1' INT
     TTHEME_RAW=0

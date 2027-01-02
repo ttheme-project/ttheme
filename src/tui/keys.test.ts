@@ -320,6 +320,18 @@ test('a kitty keyboard reply and its CSI u keys read as the names the legacy byt
   assert.deepEqual(decode('\x1b[27'), { events: [], rest: '\x1b[27' })
 })
 
+test('ctrl and cmd with z undo, with shift or y redo, in legacy bytes, CSI u and on another layout', () => {
+  assert.deepEqual(keysOf('\x1a\x1b[122;5u\x1b[122;9u\x1b[12619::122;9u'), ['undo', 'undo', 'undo', 'undo'])
+  assert.deepEqual(keysOf('\x1b[12619;9u\x1b[12619:122;10u\x1b[12635;9u'), ['undo', 'redo', 'redo'])
+  assert.deepEqual(keysOf('\x19\x1b[121;5u\x1b[121;9u\x1b[122:90;10u\x1b[122:90;6u'), [
+    'redo',
+    'redo',
+    'redo',
+    'redo',
+    'redo',
+  ])
+})
+
 test('every key a CSI u report names reads as the legacy bytes of the same key did', () => {
   for (let code = 1; code < 27; code++) {
     const letter = code + 96

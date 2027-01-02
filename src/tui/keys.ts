@@ -78,6 +78,8 @@ const NAMED = new Map([
   ['\x7f', 'backspace'],
   ['\x1b', 'esc'],
   ['\x00', 'ctrl-space'],
+  ['\x19', 'redo'],
+  ['\x1a', 'undo'],
 ])
 
 const CODED = new Map([
@@ -93,6 +95,20 @@ const CTRL_ALIASES = new Map([
   ['h', 'backspace'],
   ['i', 'tab'],
   ['m', 'enter'],
+  ['y', 'redo'],
+  ['z', 'undo'],
+])
+
+const COMMANDS = new Map([
+  ['cmd-y', 'redo'],
+  ['cmd-z', 'undo'],
+  ['cmd-shift-z', 'redo'],
+  ['ctrl-shift-z', 'redo'],
+])
+
+const HANGUL = new Map([
+  ['ㅋ', 'z'],
+  ['ㅛ', 'y'],
 ])
 
 const ALT_CONTROLS = new Map([
@@ -127,7 +143,9 @@ export function pageStep(name: string | undefined, size: number): number | undef
   return name === undefined ? undefined : steps.get(name)
 }
 
-const NOT_TEXT = 8 | 16 | 32
+const SUPER = 8
+
+const NOT_TEXT = 16 | 32
 
 const LOCKS = 64 | 128
 
@@ -318,7 +336,9 @@ function glyph(code: number, shifted: number, base: number, shift: boolean, chor
   }
 
   if (chord) {
-    return code > 127 && base >= 33 && base < 127 ? String.fromCharCode(base) : String.fromCodePoint(code)
+    const pressed = String.fromCodePoint(code)
+
+    return code > 127 && base >= 33 && base < 127 ? String.fromCharCode(base) : (HANGUL.get(pressed) ?? pressed)
   }
 
   const plain = String.fromCodePoint(code)
@@ -354,12 +374,20 @@ function coded(params: string): Inbound[] {
   const shift = (bits & 1) !== 0
   const alt = (bits & 2) !== 0
   const ctrl = (bits & 4) !== 0
-  const chord = ctrl || alt
+  const cmd = (bits & SUPER) !== 0
+  const chord = ctrl || alt || cmd
   const named = CODED.get(code)
   const label = named ?? glyph(code, shifted, base, shift, chord)
 
   if (label === undefined) {
     return []
+  }
+
+  const name = [ctrl && 'ctrl', alt && 'alt', cmd && 'cmd', shift && 'shift', label].filter(Boolean).join('-')
+  const command = COMMANDS.get(name)
+
+  if (command !== undefined || cmd) {
+    return command === undefined ? [] : [key(command)]
   }
 
   const alias = ctrl && !alt && !shift ? CTRL_ALIASES.get(label) : undefined
@@ -372,7 +400,7 @@ function coded(params: string): Inbound[] {
     return [key(named === 'space' ? ' ' : label)]
   }
 
-  return [key([ctrl && 'ctrl', alt && 'alt', shift && 'shift', label].filter(Boolean).join('-'))]
+  return [key(name)]
 }
 
 function unlocked(params: string, final: string): string {

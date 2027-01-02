@@ -3,6 +3,7 @@ import { SCENES } from '../../core/scenes.ts'
 import * as does from '../../messages/tui/find-help.ts'
 import type { Legend, Topic } from '../help.ts'
 import { MARKS } from '../style.ts'
+import { undoTopics } from '../undoing.ts'
 import type { Seen } from './draw.ts'
 import { SETTINGS } from './settings.ts'
 import type { FindView, Mode } from './types.ts'
@@ -24,6 +25,10 @@ interface Key {
   onBar?: boolean
 }
 
+function steps(group: string): Key[] {
+  return undoTopics(group).map((topic, i) => ({ ...topic, press: i === 0 ? 'undo' : 'redo' }))
+}
+
 const OPEN: Key = {
   group: 'Picture',
   keys: 'o',
@@ -42,6 +47,7 @@ const TUNE_KEYS: Key[] = [
   { group: 'Tune', keys: '1-9', does: does.placeIt() },
   { group: 'Tune', keys: '=', does: does.resetThis(), press: '=' },
   { group: 'Tune', keys: '+', does: does.resetAll() },
+  ...steps('Tune'),
   {
     group: 'Tune',
     keys: 'c',
@@ -161,6 +167,7 @@ export const KEYS: Record<Mode['on'], Key[]> = {
       more: SCENES.map((scene) => scene.name).join(', '),
       onBar: true,
     },
+    ...steps('Picture'),
     OPEN,
     CREDIT,
     {

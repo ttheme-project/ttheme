@@ -106,9 +106,11 @@ export function pointEditor(e: Editing, hit: Hit | undefined, event: Mouse): voi
     return
   }
 
-  if ((target.kind === 'plane' || target.kind === 'bar') && event.action === 'press') {
+  if (event.action === 'press') {
     e.touch()
+  }
 
+  if ((target.kind === 'plane' || target.kind === 'bar') && event.action === 'press') {
     if (e.mode === 'tune' && e.roomy && onBase(e, target, hit.x, hit.width)) {
       e.press('r')
 

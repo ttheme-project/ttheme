@@ -812,6 +812,10 @@ export class Finder {
 
     if (spot?.kind === 'track' && hit && event.action !== 'release') {
       if (layer.on === 'try' || layer.on === 'tune') {
+        if (event.action === 'press') {
+          this.trial.grip()
+        }
+
         this.trial.slide(spot.field, hit)
       }
     } else if (event.action === 'press') {

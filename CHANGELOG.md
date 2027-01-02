@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Undo and redo:** `u` or `ctrl+z` takes back the last change to a picture's colors, edge, size, position or opacity, in Preview and while you try a picture on, and `ctrl+r` or `ctrl+y` makes it again. It works after you save, too. Config takes `ctrl+z` and `ctrl+y`, and so does the palette editor. In a terminal that passes them on, such as Ghostty, `cmd+z`, `cmd+shift+z` and `cmd+y` do the same.
+
 ## 1.2.142
 
 ### Make a palette from a picture! Plus light colors true to the character and measured colors kept as they are (ﾉ◕ヮ◕)ﾉ\*:･ﾟ✧

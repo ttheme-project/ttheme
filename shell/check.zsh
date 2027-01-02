@@ -101,6 +101,15 @@ out=$(__tt_preview hub </dev/null 2>&1) && { print -u2 "preview ran without a tt
     pvrest=$typed key=""
     __tt_pv_read && [[ $key == "$want" ]] || { print -u2 "$typed with '$flt' in the filter read as $key, not $want"; exit 1 }
   done
+  for typed want in $'\x1a' undo $'\x19' redo $'\e[122;5u' undo $'\e[122;9u' undo $'\e[12619::122;9u' undo $'\e[122:90;10u' redo $'\e[121;9u' redo $'\e[12619;9u' undo $'\e[12619:122;10u' redo $'\e[12635;9u' redo \
+    $'\e[27u' esc $'\e[99;5u' $'\x03' $'\e[117;5u' $'\x15' $'\e[106;5u' down $'\e[99;3u' altc $'\e[13;2u' senter $'\e[9;2u' stab $'\e[97:65;2u' A \
+    $'\e[57419u' up $'\e[1;129B' down $'\e[1;130C' sright $'\e[5;129~' pgup $'\e[114;9u' nop; do
+    pvrest=$typed key="" flt=""
+    __tt_pv_read && [[ $key == "$want" && -z $pvrest ]] || { print -u2 "${(q+)typed} read as ${(q+)key}, not ${(q+)want}"; exit 1 }
+  done
+  pvrest=$'\e[?0u' key="" pvkeyed=0
+  out=$(__tt_pv_read; __tt_pv_read; print -rn -- $key)
+  [[ $out == $'\e[>5u'* ]] || { print -u2 "preview did not turn on the keyboard mode the terminal said it has: ${(q+)out}"; exit 1 }
   pvrest=$'\e\e[<35;5;2M' key="" flt=""
   __tt_pv_read && [[ $key == esc ]] || { print -u2 "an esc right before a mouse report read as $key"; exit 1 }
   __tt_pv_read && [[ $key == mouse && $mact == move && -z $pvrest ]] || { print -u2 "the mouse report after an esc read as $key, leaving ${(q+)pvrest}"; exit 1 }
@@ -589,6 +598,49 @@ screen=list tune= tpick= bgcw=0 out=
   __tt_pv_behind_wait
   [[ "$(<$bgd/cli.log)" == "image ttheme-project@ttheme/lucky-star/hiiragi-kagami tone safebooru_2" && $tf == 4 ]] ||
     { print -u2 "the Colors row did not switch back on an arrow key: $(<$bgd/cli.log) tf=$tf"; exit 1 }
+) || exit 1
+(
+  name=ttheme-project@ttheme/lucky-star/hiiragi-kagami
+  local -A bgsize=($name 80) bgpos=($name 9) bgop=($name 0.35) bgoff=($name 0) bgcolors=("${name}:k1" tone) bgedges=("${name}:k1" "cut set") bgact=($name k1) bgpics=($name k1)
+  local -a hpast=() hnext=()
+  local -F hat=0
+  local -i hjobs=0
+  hnow= hwant= hway= hrun= pvjob= screen=edit tename=$name tune=$name tpick=$name
+  fine() { [[ "$bgsize[$name] $bgpos[$name] $bgop[$name] ${#hpast} ${#hnext}" == "$1" ]] || { print -u2 "$2: $bgsize[$name] $bgpos[$name] $bgop[$name], ${#hpast} to undo and ${#hnext} to redo"; exit 1 } }
+  __tt_te_track
+  bgop[$name]=0.36; __tt_te_track right
+  bgop[$name]=0.37; __tt_te_track right
+  fine "80 9 0.37 1 0" "two arrow keys on one row were not one step"
+  (( hat -= 3 ))
+  bgop[$name]=0.38; __tt_te_track right
+  bgsize[$name]=70; __tt_te_track left
+  bgpos[$name]=1; __tt_te_track 1
+  fine "70 1 0.38 4 0" "a pause, another row and a digit were not a step each"
+  __tt_te_travel undo; __tt_te_travel undo
+  fine "80 9 0.38 2 2" "undo did not take back one step at a time"
+  [[ $tf == 1 && $msg == "Undid Size" ]] || { print -u2 "undo did not go to the row it changed: row $tf, $msg"; exit 1 }
+  __tt_te_travel redo
+  bgop[$name]=0.5; __tt_te_track right
+  fine "70 9 0.5 4 0" "a change after an undo kept what could be redone"
+  (
+    __tt_pv_bg_recolor() { pvjob=$name }
+    bgcolors[${name}:k1]=original; __tt_te_track c
+    __tt_te_travel undo
+    [[ $hway == undo && ${#hpast} == 5 ]] || { print -u2 "undo of the colors did not wait for the picture to be drawn again"; exit 1 }
+    exec {pvjobfd}< /dev/null
+    pvjobdone=: pvjobbuf=$'\x1e1'
+    __tt_pv_behind_ended
+    [[ -z $hway && ${#hpast} == 5 && ${#hnext} == 0 ]] || { print -u2 "an undo whose drawing failed lost its step: ${#hpast} to undo"; exit 1 }
+    __tt_te_travel undo
+    bgcolors[${name}:k1]=tone pvjobdone=: pvjobbuf=$'\x1e0'
+    exec {pvjobfd}< /dev/null
+    __tt_pv_behind_ended
+    [[ -z $hway && ${#hpast} == 4 && ${#hnext} == 1 ]] || { print -u2 "an undo of the colors did not end with its drawing: ${#hpast} to undo"; exit 1 }
+  ) || exit 1
+  __tt_te_forget
+  __tt_te_track
+  __tt_te_travel undo
+  [[ $msg == "Nothing to undo" ]] || { print -u2 "undo with nothing to take back said $msg"; exit 1 }
 ) || exit 1
 tune= tpick= bgcw=0 out=
 (

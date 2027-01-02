@@ -6,7 +6,7 @@ typeset -ga __tt_pv_acts_palettes=('quit ctrl-c' 'clear esc ctrl-u' 'select ente
 typeset -ga __tt_pv_acts_pick=('quit ctrl-c' 'cancel esc' 'previous left shift-tab' 'next right tab' 'select enter shift-enter')
 typeset -ga __tt_pv_acts_group=('quit ctrl-c' 'move down up j k' 'pick space enter' 'close esc alt-g ©' 'help ?')
 typeset -ga __tt_pv_acts_sample=('quit ctrl-c' 'close esc enter' 'apply shift-enter' 'help ?' 'previous left shift-left' 'next right shift-right')
-typeset -ga __tt_pv_acts_edit=('quit ctrl-c' 'apply shift-enter' 'help ?')
+typeset -ga __tt_pv_acts_edit=('quit ctrl-c' 'apply shift-enter' 'help ?' 'undo u undo' 'redo ctrl-r redo')
 typeset -ga __tt_pv_acts_edit_palette=('select enter' 'switch left right h l' 'save s' 'close esc' 'previous up k' 'next down j' 'last end' 'first home')
 typeset -ga __tt_pv_acts_edit_picture=('save s' 'close esc' 'previous up k' 'next down j' 'first home' 'last end' 'select enter' 'find f' 'adjust left right shift-left shift-right' 'default =' 'tune any')
 typeset -ga __tt_pv_acts_edit_sample=('select enter' 'save s' 'close esc' 'previous up k' 'next down j end' 'first home')
@@ -20,6 +20,7 @@ __tt_pv_kname() {
   case $key in
     $'\r') REPLY=enter ;;
     $'\x03') REPLY=ctrl-c ;;
+    $'\x12') REPLY=ctrl-r ;;
     $'\x15') REPLY=ctrl-u ;;
     $'\t') REPLY=tab ;;
     $'\x7f'|$'\x08') REPLY=backspace ;;

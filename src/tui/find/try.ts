@@ -324,6 +324,7 @@ export function trial(
         ...(tuning.field === TUNE.colors || (tuning.field === TUNE.edge && !edgePicked(view))
           ? []
           : ([['=', 'reset']] as [string, string][])),
+        ['u', 'undo'],
         ['+', 'reset all'],
         ...(tuning.field === TUNE.position
           ? ([['1-9', 'place']] as [string, string][])

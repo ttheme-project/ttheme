@@ -2,6 +2,7 @@ import * as say from '../../messages/tui/config.ts'
 import type { Legend, Topic } from '../help.ts'
 import type { HubTab } from '../hub.ts'
 import { MARKS } from '../style.ts'
+import { undoTopics } from '../undoing.ts'
 
 export const CHANGED = '•'
 
@@ -34,6 +35,7 @@ export function configTopics(host: TopicsHost): Topic[] {
     { group: 'Change', keys: 'space', does: say.tickIt(), run: () => host.tick() },
     { group: 'Change', keys: 'enter on a text', does: say.typeIt() },
     { group: 'Change', keys: 'bksp on a preset', does: say.deleteIt(), onBar: true },
+    ...undoTopics('Change', (key) => host.key(key), false),
     { group: 'Filter', keys: 'type', does: say.filterList() },
     { group: 'Filter', keys: 'ctrl+u', does: say.clearFilter() },
     {

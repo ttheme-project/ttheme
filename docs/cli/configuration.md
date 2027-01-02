@@ -6,6 +6,9 @@ Settings live in `~/.config/ttheme/config.zsh`. The Config tab in `ttheme`
 edits them in place, and `ttheme config` opens the file in `$EDITOR`. Ten of
 them belong to each [preset](../guide/use.md#presets-for-home-and-away).
 
+In Config, `ctrl+z` puts the last setting you changed back, and `ctrl+y` changes it
+again. `enter` saves.
+
 ## Files
 
 ttheme follows the XDG folders ([Environment Variables](environment.md#folders)).

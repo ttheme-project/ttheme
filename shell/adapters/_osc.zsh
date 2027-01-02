@@ -263,7 +263,7 @@ __tt_ask() {
       REPLY+=$match[1] buf=$match[-1]
     elif [[ $buf == (#b)($'\e['[0-?]#[ -/]#[@-~])(*) ]]; then
       seq=$match[1] buf=$match[-1]
-      if [[ $seq == $'\e[<'*[Mm] ]]; then
+      if [[ $seq == $'\e[<'*[Mm] || $seq == $'\e[?'*u ]]; then
         :
       elif [[ $seq == *[nt] || $seq == $'\e['[?\>]*c || $seq == *'$y' ]]; then
         REPLY+=$seq

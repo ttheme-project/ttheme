@@ -21,7 +21,9 @@ import { fillSize, rescaled } from '../../pictures/drawing.ts'
 import type { Pick } from '../../pictures/fit.ts'
 import type { Lane, Renderer, Shown } from '../../pictures/render.ts'
 import { type Box, stageOf } from '../../pictures/stage.ts'
+import { DRAG, History } from '../history.ts'
 import { type Action, dispatch } from '../kit/action.ts'
+import { undoing } from '../undoing.ts'
 import type { Hit } from '../zones.ts'
 import type { Boards } from './boards.ts'
 import { LinkKeys } from './credits.ts'
@@ -46,6 +48,30 @@ const JPEG = new Set(['jpg', 'jpeg'])
 
 export function sameTuning(a: Tuning, b: Tuning): boolean {
   return a.size === b.size && a.at === b.at && a.opacity === b.opacity
+}
+
+function sameLook(one: Look, other: Look): boolean {
+  return changedField(one, other) === undefined
+}
+
+function changedField(one: Look, other: Look): number | undefined {
+  if (one.coloring !== other.coloring) {
+    return TUNE.colors
+  }
+
+  if ((one.current === other.current && one.using !== other.using) || one.sticker !== other.sticker) {
+    return TUNE.edge
+  }
+
+  if (one.tune.size !== other.tune.size) {
+    return TUNE.size
+  }
+
+  if (one.tune.at !== other.tune.at) {
+    return TUNE.position
+  }
+
+  return one.tune.opacity !== other.tune.opacity || one.rescale !== other.rescale ? TUNE.opacity : undefined
 }
 
 function scaleOf(opacity: number, base: number): number | undefined {
@@ -129,6 +155,16 @@ interface Showing {
   over: Promise<Error | undefined>
 }
 
+interface Look {
+  tune: Tuning
+  base: number
+  rescale?: number
+  coloring: TrialView['coloring']
+  sticker: boolean
+  current?: Current
+  using?: Current['using']
+}
+
 export class Trial {
   current?: Current
   private job?: Job
@@ -140,6 +176,11 @@ export class Trial {
   private readonly tunedFiles: string[] = []
   private aheadTail: Promise<unknown> = Promise.resolve()
   private readonly twins = new Map<string, boolean>()
+  private readonly history = new History<Look>({
+    take: () => this.look(),
+    put: (look) => this.restore(look),
+    same: sameLook,
+  })
 
   private readonly view: Owns<TrialView>
   private readonly grid: () => Grid
@@ -194,7 +235,7 @@ export class Trial {
       recolor: () => this.recolor(),
       edge: (edge) => this.edge(edge),
       followEdge: () => this.followEdge(),
-      retune: () => this.retune(),
+      tuned: (change, run) => this.tuned(change, run),
       install: () => this.install(),
       back: () => this.tryKey('esc'),
     })
@@ -322,15 +363,19 @@ export class Trial {
     const fill = view.fill ?? 0
     view.mode = { on: 'tune', field }
 
-    if (field === TUNE.size) {
-      const top = Math.max(100, fill)
-      const size = TUNE_SIZE_LEAST + Math.round(along * (top - TUNE_SIZE_LEAST + 1))
-      view.tune.size = along === 1 || (fill > 0 && size >= fill) ? 'fill' : Math.min(top, size)
-    } else {
-      view.tune.opacity = Math.round(along * 100) / 100
-    }
+    this.tuned(() => {
+      if (field === TUNE.size) {
+        const top = Math.max(100, fill)
+        const size = TUNE_SIZE_LEAST + Math.round(along * (top - TUNE_SIZE_LEAST + 1))
+        view.tune.size = along === 1 || (fill > 0 && size >= fill) ? 'fill' : Math.min(top, size)
+      } else {
+        view.tune.opacity = Math.round(along * 100) / 100
+      }
+    }, DRAG)
+  }
 
-    this.retune()
+  grip(): void {
+    this.history.pause()
   }
 
   tryKey(key: string): void {
@@ -338,7 +383,10 @@ export class Trial {
   }
 
   tryActions(): Action[] {
-    return this.keys.actions()
+    return [
+      ...this.keys.actions(),
+      ...undoing({ undo: () => this.history.undo(), redo: () => this.history.redo(), say: (text) => this.hint(text) }),
+    ]
   }
 
   step(key: string): void {
@@ -367,17 +415,68 @@ export class Trial {
 
   recolor(): void {
     const view = this.view
+    const current = this.current
 
-    if (!this.current || view.shown?.id !== this.current.key) {
+    if (!current || view.shown?.id !== current.key) {
       return
     }
 
-    view.rescale ??= scaleOf(view.tune.opacity, view.untuned.opacity)
-    view.coloring = view.coloring === 'tone' ? 'original' : 'tone'
-    view.tune.opacity = view.untuned.opacity
-    view.redraw = { key: this.current.key, from: view.beat, done: false }
+    this.history.change(() => {
+      view.rescale ??= scaleOf(view.tune.opacity, view.untuned.opacity)
+      view.coloring = view.coloring === 'tone' ? 'original' : 'tone'
+      view.tune.opacity = view.untuned.opacity
+    })
+    this.redrawn(current)
     this.paint.draw()
     this.reveal()
+  }
+
+  private tuned(change: () => void, run?: string): void {
+    this.history.change(change, run)
+    this.retune()
+  }
+
+  private redrawn(current: Current): void {
+    this.view.redraw = { key: current.key, from: this.view.beat, done: false }
+  }
+
+  private look(): Look {
+    const { tune, untuned, coloring, rescale, sticker } = this.view
+    const current = this.current
+
+    return {
+      tune: { ...tune },
+      base: untuned.opacity,
+      coloring,
+      sticker,
+      ...(rescale === undefined ? {} : { rescale }),
+      ...(current ? { current, using: current.using } : {}),
+    }
+  }
+
+  private restore(look: Look): void {
+    const view = this.view
+    const current = this.current
+    const field = changedField(this.look(), look)
+    const recolored = view.coloring !== look.coloring
+    view.tune = { ...look.tune }
+    view.untuned.opacity = look.base
+    view.coloring = look.coloring
+    view.rescale = look.rescale
+
+    if (current && look.using && look.current === current) {
+      this.dress(current, look.using, look.sticker)
+    }
+
+    if (current && recolored) {
+      this.redrawn(current)
+    }
+
+    if (view.mode.on === 'tune' && field !== undefined) {
+      view.mode = { on: 'tune', field }
+    }
+
+    this.retune()
   }
 
   private retune(): void {
@@ -416,6 +515,7 @@ export class Trial {
 
   private begin(tile: Tile, wait: number): void {
     this.cancel()
+    this.history.clear()
     this.view.sticker = this.view.stickerDefault
     const job: Job = { key: tile.key, control: new AbortController() }
     this.job = job
@@ -878,10 +978,21 @@ export class Trial {
   }
 
   private wear(using: Current['using'], sticker: boolean): void {
-    const view = this.view
     const current = this.current
 
-    if (!current || !view.shown || (current.using === using && view.sticker === sticker)) {
+    if (!current) {
+      return
+    }
+
+    if (this.history.change(() => this.dress(current, using, sticker))) {
+      this.reveal()
+    }
+  }
+
+  private dress(current: Current, using: Current['using'], sticker: boolean): void {
+    const view = this.view
+
+    if (!view.shown || (current.using === using && view.sticker === sticker)) {
       return
     }
 
@@ -898,8 +1009,7 @@ export class Trial {
       outline: known?.outline ?? (stands ? (sticker ? 'sticker' : 'cut') : 'whole'),
     }
 
-    view.redraw = { key: current.key, from: view.beat, done: false }
-    this.reveal()
+    this.redrawn(current)
   }
 
   private stage(): Box {

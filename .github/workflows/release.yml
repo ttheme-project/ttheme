@@ -148,9 +148,10 @@ jobs:
     needs: publish
     if: ${{ !contains(github.ref_name, '-canary.') }}
     runs-on: ubuntu-26.04
-    permissions: {}
+    permissions:
+      actions: write
     steps:
-      - name: rebuild the site over the release's skill
+      - name: collect the site's data over the release's skill, which rebuilds the site
         env:
-          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
-        run: curl -fsS --retry 3 -X POST "${VERCEL_DEPLOY_HOOK:?VERCEL_DEPLOY_HOOK is not set}" > /dev/null
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main

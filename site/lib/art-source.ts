@@ -31,13 +31,14 @@ import { langOf } from '@/lib/theme-entry'
 import { AGENT } from '../../src/core/booru-terms.ts'
 import type { Character, Work } from '../../src/core/commons.ts'
 import { type CastMember, slugOfTag, type TaggedWork } from '../../src/core/names.ts'
+import type { Shown } from '../../src/store/marketplace-index.ts'
 import { liveSource, nameIndex } from '../../src/store/names.ts'
 
 export const LIVE: Reach = { tries: 1, timeout: 3000, agent: AGENT }
 
-const BUILD: Reach = { tries: 3, timeout: 5000, agent: AGENT }
+const COLLECTING: Reach = { tries: 3, timeout: 5000, agent: AGENT }
 
-const ONCE: Reach = { ...BUILD, tries: 1 }
+const ONCE: Reach = { ...COLLECTING, tries: 1 }
 
 const MOST_UNANSWERED = 24
 
@@ -46,8 +47,6 @@ const KEPT_MS = 30 * 24 * 60 * 60 * 1000
 const INDEX_MS = 15_000
 
 const AT_ONCE = 6
-
-const MOST_UNSETTLED = 0.1
 
 interface KeptPicture {
   file: string
@@ -169,7 +168,22 @@ export function withPalettes(works: readonly unknown[], palettes: ReadonlySet<st
   })
 }
 
+export function worksShown(
+  recorded: readonly unknown[],
+  marketplaces: readonly Pick<Shown, 'palettes' | 'works'>[],
+  subjects: readonly string[],
+): Recorded[] {
+  const shown = new Set([...subjects, ...marketplaces.flatMap((one) => one.palettes.flatMap((p) => p.subject ?? []))])
+  const works = recordedWorks({ works: withPalettes(recorded, shown) })
+  const known = new Set(works.map((work) => work.id))
+  const proposed = marketplaces.flatMap((one) => one.works).filter((work) => !known.has(work.id))
+
+  return [...works, ...proposed.map((work) => ({ ...work, characters: work.characters ?? [] }))]
+}
+
 type Index = ReturnType<typeof nameIndex>
+
+type Asked = Pick<Index, 'tagged' | 'title' | 'person'>
 
 let shared: Index | undefined
 
@@ -195,7 +209,7 @@ async function eachOf<T>(items: readonly T[], run: (item: T) => Promise<void>): 
   )
 }
 
-async function membersIn(index: Index, work: Recorded): Promise<TaggedWork[]> {
+async function membersIn(index: Asked, work: Recorded): Promise<TaggedWork[]> {
   const slug = work.danbooru ? slugOfTag(work.danbooru) : undefined
 
   if (slug) return membersOf(slug, await index.tagged(slug, AbortSignal.timeout(INDEX_MS)))
@@ -204,13 +218,13 @@ async function membersIn(index: Index, work: Recorded): Promise<TaggedWork[]> {
   return title ? [title] : []
 }
 
-async function coverOfTag(index: Index, tag: string): Promise<string | null> {
+async function coverOfTag(index: Asked, tag: string): Promise<string | null> {
   const slug = slugOfTag(tag)
   const tagged = slug ? membersOf(slug, await index.tagged(slug, AbortSignal.timeout(INDEX_MS))) : []
   const title = await index.title(tag.replace(/_/g, ' '), AbortSignal.timeout(INDEX_MS))
   const subject = picksOf([...tagged, ...(title ? [title] : [])]).bangumi
 
-  return subject ? (await liveCover(subject, BUILD, 'common')).value : null
+  return subject ? (await liveCover(subject, COLLECTING, 'common')).value : null
 }
 
 export class BangumiPictures {
@@ -247,7 +261,7 @@ export class BangumiPictures {
 }
 
 async function slotOf(
-  index: Index,
+  index: Asked,
   character: RecordedCharacter,
   pictures: ReadonlyMap<number, string>,
   bangumiPictures: BangumiPictures,
@@ -273,18 +287,18 @@ async function slotOf(
   if (file) return file
   const anilist = anilistCharacter(member)
 
-  return anilist ? ((await picturesOf([anilist], BUILD)).get(anilist) ?? null) : null
+  return anilist ? ((await picturesOf([anilist], COLLECTING)).get(anilist) ?? null) : null
 }
 
 async function artOf(
-  index: Index,
+  index: Asked,
   work: Recorded,
   keys: Keys,
   pictures: ReadonlyMap<number, string>,
   bangumiPictures: BangumiPictures,
 ): Promise<{ art: WorkArt; settled: boolean }> {
   const members = await membersIn(index, work)
-  const key = await keyArtOf([work.art ?? {}, picksOf(members)], keys, BUILD)
+  const key = await keyArtOf([work.art ?? {}, picksOf(members)], keys, COLLECTING)
   const cast: WorkArt['cast'] = {}
 
   await eachOf(work.characters, async (character) => {
@@ -296,46 +310,48 @@ async function artOf(
   return { art: { art: key.value, cast }, settled: key.settled }
 }
 
+export interface FoundArt {
+  art: Art
+  unsettled: string[]
+}
+
 export async function fetchArt(
   works: readonly Recorded[],
   keys: Keys,
-  warn: (message: string) => void,
+  last: Art,
   bangumiPictures = new BangumiPictures(),
-): Promise<Art> {
-  const index = theIndex()
-
-  if (!keys.tmdb) warn('no key art from TMDB — TMDB_TOKEN is not set')
-
-  if (!keys.twitch) warn('no key art from IGDB — TWITCH_CLIENT_ID and TWITCH_CLIENT_SECRET are not set')
-
-  if (!keys.bangumi) warn('no Bangumi cover of an adult work — BANGUMI_TOKEN is not set')
-
-  const pictures = await picturesOf(
-    works.flatMap((work) => work.characters.flatMap((character) => character.anilist ?? [])),
-    BUILD,
-  )
-
-  const art: Art = {}
-  const unsettled: string[] = []
+  index: Asked = theIndex(),
+): Promise<FoundArt> {
+  const ids = works.flatMap((work) => work.characters.flatMap((character) => character.anilist ?? []))
+  const pictures = await picturesOf(ids, COLLECTING).catch(() => undefined)
+  const found = new Map<string, WorkArt>()
+  const unsettled = new Set<string>()
 
   await eachOf(works, async (work) => {
-    const found = await artOf(index, work, keys, pictures, bangumiPictures)
+    const before = Object.hasOwn(last, work.id) ? last[work.id] : undefined
+    const unnamed = !pictures && work.characters.some(({ anilist, picture }) => anilist && !picture)
 
-    art[work.id] = found.art
+    const now = unnamed
+      ? undefined
+      : await artOf(index, work, keys, pictures ?? new Map(), bangumiPictures).catch(() => undefined)
 
-    if (!found.settled) unsettled.push(work.id)
+    if (now?.settled) {
+      found.set(work.id, now.art)
+
+      return
+    }
+
+    unsettled.add(work.id)
+    found.set(work.id, { art: before?.art ?? now?.art.art ?? null, cast: now?.art.cast ?? before?.cast ?? {} })
   })
 
-  if (unsettled.length > MOST_UNSETTLED * works.length) {
-    throw new Error(`the key art of ${unsettled.length} works did not answer: ${unsettled.join(', ')}`)
+  return {
+    art: Object.fromEntries(works.flatMap(({ id }) => (found.has(id) ? [[id, found.get(id) as WorkArt]] : []))),
+    unsettled: works.flatMap(({ id }) => (unsettled.has(id) ? [id] : [])),
   }
-
-  if (unsettled.length > 0) warn(`the key art of ${unsettled.join(', ')} did not answer`)
-
-  return art
 }
 
-export async function fetchCasts(works: readonly CastWork[], warn: (message: string) => void): Promise<Casts> {
+export async function fetchCasts(works: readonly CastWork[]): Promise<Casts> {
   const index = theIndex()
   const found = new Map<string, CastMember[]>()
 
@@ -349,12 +365,7 @@ export async function fetchCasts(works: readonly CastWork[], warn: (message: str
     found.set(work.id, untaken(castLeads(members), work.held))
   }
 
-  const pictures = await picturesOf(anilistIdsOf([...found.values()].flat()), BUILD).catch((error: unknown) => {
-    warn(`no AniList pictures for the casts — ${error instanceof Error ? error.message : String(error)}`)
-
-    return new Map<number, string>()
-  })
-
+  const pictures = await picturesOf(anilistIdsOf([...found.values()].flat()), COLLECTING)
   const casts: Casts = {}
 
   for (const work of works) {

@@ -973,7 +973,7 @@ no-restricted-imports = ["error", { patterns = [{ group = ["../*", "../**"], mes
 
 [[lint.overrides]]
 files = ["site/**"]
-excludeFiles = ["site/build.ts", "**/*.test.ts"]
+excludeFiles = ["site/build.ts", "site/collect.ts", "**/*.test.ts"]
 
 [lint.overrides.rules]
 no-restricted-imports = ["error", { patterns = [{ group = ["**/src/terminals/**", "**/src/tui/**", "**/src/cli/**"], message = "the site renders from src/core, src/store and src/pictures — never a terminal, a screen or a verb" }] }]

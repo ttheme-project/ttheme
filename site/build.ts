@@ -1,49 +1,23 @@
 import { createHash } from 'node:crypto'
-import {
-  cpSync,
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  renameSync,
-  rmSync,
-  statSync,
-  utimesSync,
-  writeFileSync,
-} from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { basename, dirname, join, parse } from 'node:path'
 import tailwind from '@tailwindcss/postcss'
 import postcss from 'postcss'
 import subsetFont from 'subset-font'
 import { EXIT_CODES } from '../src/cli/answer.ts'
-import { type Contributor, contributorsIn } from '../src/cli/github.ts'
-import { repoFacts, showcase } from '../src/cli/showcase.ts'
 import { DOCS_URL, docsOf, flagRows, headOf, SECTIONS, usageOf, VERB_SPECS } from '../src/cli/verbs.ts'
 import { messageOf } from '../src/core/caught.ts'
 import { listAt, recordAt, textAt } from '../src/core/record.ts'
 import { reach } from '../src/store/available.ts'
-import {
-  BangumiPictures,
-  castWorks,
-  fetchArt,
-  fetchCasts,
-  fetchLineages,
-  fetchPeople,
-  fetchPlaces,
-  keepIndexIn,
-  type Recorded,
-  recordedWorks,
-  withPalettes,
-} from './lib/art-source'
+import { DATA_URL, parseData, type SiteData } from './data'
+import { withPalettes } from './lib/art-source'
 import { entries, themes } from './lib/builtin'
 import type { Commands } from './lib/commands'
-import type { Repo } from './lib/facts'
 import { REPO } from './lib/gallery'
 import { markMasks, springOf } from './lib/mark-masks'
 import { AGENT_SEARCH_PATH, pageLinks } from './lib/seo'
 import { checkTour } from './lib/tour-frames'
-import { releasedSkill } from './skill-source'
 import vercel from './vercel.json' with { type: 'json' }
 
 export const SITE = import.meta.dirname
@@ -64,41 +38,9 @@ const HTML = 'text/html; charset=utf-8'
 
 const MARKDOWN = 'text/markdown; charset=utf-8'
 
-const SNAPSHOT = join(SITE, 'marketplaces.json')
-
-const REPO_FILE = join(SITE, 'repo.json')
-
-const CONTRIBUTORS_FILE = join(SITE, 'contributors.json')
-
-const UNLISTED = new Set(['kecan0406', 'claude', 'ampagent'])
-
-const ART_FILE = join(SITE, 'art.json')
-
-const COMMONS_FILE = join(SITE, 'commons.json')
-
-const AUTHORITY_URL = 'https://names.ttheme.dev/authority.json'
-
-const AUTHORITY_COPY = join(SITE, '..', 'node_modules', '@kecan0406', 'aninames', 'lib', 'authority.json')
-
-const CAST_FILE = join(SITE, 'cast.json')
-
-const PEOPLE_FILE = join(SITE, 'people.json')
-
-const PLACES_FILE = join(SITE, 'places.json')
-
-const LINEAGES_FILE = join(SITE, 'lineages.json')
-
-const SKILL_FILE = join(SITE, 'skill.json')
-
 const COMMANDS = join(SITE, 'commands.json')
 
-const KEPT_INDEX = join(SITE, '..', 'node_modules', '.cache', 'aninames')
-
-const KEPT_PICTURES = join(SITE, '..', 'node_modules', '.cache', 'bangumi-pictures.json')
-
-const KEPT_MS = 24 * 60 * 60 * 1000
-
-const ALREADY_STALE = new Date(0)
+const KEPT_DATA = join(SITE, '..', 'node_modules', '.cache', 'site-data.json')
 
 const KEPT_FONTS = join(SITE, '..', 'node_modules', '.cache', 'site-fonts')
 
@@ -471,60 +413,8 @@ export function commands(): void {
   kept(COMMANDS, `${JSON.stringify(data, null, 2)}\n`)
 }
 
-async function fetched<T>(path: string, what: string, load: () => Promise<T>, empty: T, fresh: boolean) {
-  const held = statSync(path, { throwIfNoEntry: false })
-
-  if (!fresh && held && Date.now() - held.mtimeMs < KEPT_MS) return
-
-  try {
-    writeFileSync(path, `${JSON.stringify(await load())}\n`)
-  } catch (error) {
-    if (fresh) throw new Error(`the ${what} did not load — ${(error as Error).message}`, { cause: error })
-    process.stderr.write(`site: no ${held ? 'newer ' : ''}${what} — ${(error as Error).message}\n`)
-
-    if (held) return
-    writeFileSync(path, `${JSON.stringify(empty)}\n`)
-    utimesSync(path, ALREADY_STALE, ALREADY_STALE)
-  }
-}
-
-type Credited = Pick<Contributor, 'login' | 'id'>
-
 function githubHeaders(token: string | undefined) {
   return { accept: 'application/vnd.github+json', ...(token ? { authorization: `Bearer ${token}` } : {}) }
-}
-
-async function contributorsOf(repo: string, token: string | undefined): Promise<Credited[]> {
-  const listed: Credited[] = []
-  const headers = githubHeaders(token)
-
-  for (let page = 1; page <= 10; page++) {
-    const url = `https://api.github.com/repos/${repo}/contributors?per_page=100&page=${page}`
-    const response = await reach(url, undefined, undefined, headers)
-
-    if (response.status === 204) break
-    const batch = contributorsIn(await response.json())
-
-    listed.push(
-      ...batch.flatMap(({ login, id, type }) =>
-        type === 'User' && !UNLISTED.has(login.toLowerCase()) ? [{ login, id }] : [],
-      ),
-    )
-
-    if (batch.length < 100) break
-  }
-
-  return listed
-}
-
-async function contributorsOrNone(token: string | undefined, say: (message: string) => void): Promise<Credited[]> {
-  try {
-    return await contributorsOf(REPO, token)
-  } catch (error) {
-    say(`no contributors to ${REPO}, so Special thanks lists none — ${messageOf(error)}`)
-
-    return []
-  }
 }
 
 function docsWritten(): string[] {
@@ -581,88 +471,49 @@ async function changedOf(token: string | undefined, say: (message: string) => vo
   return Object.fromEntries(dated.flat())
 }
 
-async function repoOf(token: string | undefined, say: (message: string) => void): Promise<Repo> {
-  const [facts, changed] = await Promise.all([repoFacts(REPO, token), changedOf(token, say)])
-
-  return { ...facts, changed }
-}
-
-async function authority(): Promise<{ works: unknown[] }> {
+async function readData(): Promise<SiteData> {
   try {
-    const response = await fetch(AUTHORITY_URL, { signal: AbortSignal.timeout(15000) })
+    const text = await (await reach(DATA_URL, 15_000)).text()
+    const data = parseData(text)
 
-    if (response.ok) return (await response.json()) as { works: unknown[] }
-    process.stderr.write(`site: ${AUTHORITY_URL} answered ${response.status}, so the works are the package's\n`)
+    if (!data) throw new Error(`${DATA_URL} is of another format`)
+    mkdirSync(dirname(KEPT_DATA), { recursive: true })
+    writeFileSync(KEPT_DATA, text)
+
+    return data
   } catch (error) {
-    process.stderr.write(`site: ${AUTHORITY_URL} — ${(error as Error).message}, so the works are the package's\n`)
-  }
+    const held = existsSync(KEPT_DATA) ? parseData(readFileSync(KEPT_DATA, 'utf8')) : undefined
 
-  return JSON.parse(readFileSync(AUTHORITY_COPY, 'utf8')) as { works: unknown[] }
-}
+    if (!held) throw new Error(`no data for the site — ${messageOf(error)}`, { cause: error })
+    process.stderr.write(`site: the data is the last one read — ${messageOf(error)}\n`)
 
-async function worksWithPalettes(): Promise<{ works: unknown[] }> {
-  const { works } = await authority()
-  const shown = JSON.parse(readFileSync(SNAPSHOT, 'utf8')) as { palettes: { subject?: string }[] }[]
-  const palettes = [...entries, ...shown.flatMap((one) => one.palettes)]
-
-  return { works: withPalettes(works, new Set(palettes.flatMap(({ subject }) => subject ?? []))) }
-}
-
-async function keptArt<T>(load: (pictures: BangumiPictures) => Promise<T>): Promise<T> {
-  const pictures = new BangumiPictures(
-    existsSync(KEPT_PICTURES) ? JSON.parse(readFileSync(KEPT_PICTURES, 'utf8')) : undefined,
-  )
-
-  try {
-    return await load(pictures)
-  } finally {
-    mkdirSync(dirname(KEPT_PICTURES), { recursive: true })
-    writeFileSync(KEPT_PICTURES, JSON.stringify(pictures.kept()))
+    return held
   }
 }
 
-function worksOf(): Recorded[] {
-  const recorded = recordedWorks(JSON.parse(readFileSync(COMMONS_FILE, 'utf8')))
-  const known = new Set(recorded.map((work) => work.id))
-  const shown = JSON.parse(readFileSync(SNAPSHOT, 'utf8')) as { works: Recorded[] }[]
-  const proposed = shown.flatMap((one) => one.works).filter((work) => !known.has(work.id))
-
-  return [...recorded, ...proposed.map((work) => ({ ...work, characters: work.characters ?? [] }))]
-}
-
-export async function snapshot(fresh: boolean): Promise<void> {
-  const token = process.env.GITHUB_TOKEN
+export async function snapshot(): Promise<void> {
   const say = (message: string) => process.stderr.write(`site: ${message}\n`)
+  const data = await readData()
+  const changed = await changedOf(process.env.GITHUB_TOKEN, say)
 
-  await fetched(SNAPSHOT, 'marketplaces', () => showcase(token), [], fresh)
-  await fetched(COMMONS_FILE, 'works', worksWithPalettes, { works: [] }, fresh)
-  await fetched(REPO_FILE, `stars of ${REPO}`, () => repoOf(token, say), null, fresh)
-  await fetched(
-    CONTRIBUTORS_FILE,
-    `contributors to ${REPO}`,
-    () => (fresh ? contributorsOrNone(token, say) : contributorsOf(REPO, token)),
-    [],
-    fresh,
+  const subjects = [...entries, ...data.marketplaces.flatMap((one) => one.palettes)].flatMap(
+    ({ subject }) => subject ?? [],
   )
-  await fetched(SKILL_FILE, 'skill of the latest release', releasedSkill, null, fresh)
-  const works = worksOf()
 
-  const keys = {
-    ...(process.env.TMDB_TOKEN ? { tmdb: process.env.TMDB_TOKEN } : {}),
-    ...(process.env.TWITCH_CLIENT_ID && process.env.TWITCH_CLIENT_SECRET
-      ? { twitch: { id: process.env.TWITCH_CLIENT_ID, secret: process.env.TWITCH_CLIENT_SECRET } }
-      : {}),
-    ...(process.env.BANGUMI_TOKEN ? { bangumi: process.env.BANGUMI_TOKEN } : {}),
+  const files = {
+    marketplaces: data.marketplaces,
+    commons: { works: withPalettes(data.works, new Set(subjects)) },
+    repo: { ...data.repo, changed },
+    contributors: data.contributors,
+    skill: data.skill,
+    art: data.art,
+    cast: data.casts,
+    people: data.people,
+    places: data.places,
+    lineages: data.lineages,
   }
 
-  keepIndexIn(KEPT_INDEX)
-  await Promise.all([
-    fetched(ART_FILE, 'key art', () => keptArt((pictures) => fetchArt(works, keys, say, pictures)), {}, fresh),
-    fetched(CAST_FILE, 'casts', () => fetchCasts(castWorks(works), say), {}, fresh),
-    fetched(PEOPLE_FILE, 'people', () => fetchPeople(works), {}, fresh),
-    fetched(PLACES_FILE, 'places', () => fetchPlaces(works), {}, fresh),
-    fetched(LINEAGES_FILE, 'lineages', () => fetchLineages(works), {}, fresh),
-  ])
+  for (const [name, value] of Object.entries(files)) kept(join(SITE, `${name}.json`), `${JSON.stringify(value)}\n`)
 }
 
 async function prerender(bundle: string): Promise<Record<string, { path: string; contentType: string }>> {
@@ -778,7 +629,7 @@ async function docsChecked(): Promise<void> {
 
 if (import.meta.main) {
   if (process.argv[2] === 'snapshot') {
-    await snapshot(false)
+    await snapshot()
     process.exit(0)
   }
 
@@ -790,7 +641,7 @@ if (import.meta.main) {
   }
 
   checkTour()
-  await snapshot(true)
+  await snapshot()
   commands()
 
   const { exitCode } = Bun.spawnSync([process.execPath, import.meta.path, 'output'], {

@@ -48,7 +48,7 @@ function listedWork({ id, name, native, danbooru, characters }: Work): ListedWor
   }
 }
 
-async function shown(r: Found): Promise<Shown[]> {
+async function shown(r: Found, last: readonly Shown[]): Promise<Shown[]> {
   const source = `${r.owner.login.toLowerCase()}/${r.name}`
 
   try {
@@ -84,7 +84,7 @@ async function shown(r: Found): Promise<Shown[]> {
   } catch (error) {
     process.stderr.write(`${skippedUnread(source, messageOf(error))}\n`)
 
-    return []
+    return last.filter((m) => m.add === source)
   }
 }
 
@@ -133,8 +133,8 @@ export function listable(
   })
 }
 
-export async function showcase(token?: string): Promise<Shown[]> {
-  return listable((await Promise.all((await found(token)).map(shown))).flat())
+export async function showcase(token?: string, last: readonly Shown[] = []): Promise<Shown[]> {
+  return listable((await Promise.all((await found(token)).map((r) => shown(r, last)))).flat())
 }
 
 function listedPalette(entry: PaletteEntry): ListedPalette & { signatureSlots: string[] } {
